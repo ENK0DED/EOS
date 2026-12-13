@@ -1,0 +1,2006 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandascoretz/zone_facts",
+ "function": "parity.targets.pandascoretz:zone_facts",
+ "description": "tz_compare of pydantic_core.TzInfo with the zones of the other classes, both ways, and is_utc.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "core plus one same object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one other core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 1
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one core plus two",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 7200
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one timezone seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3661000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one timezone plus one and a half seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600500000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one timezone minus half hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": -1800000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one timezone plus one named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "X"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one pendulum fixed plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core plus one pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero same object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero other core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 1
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero core plus two",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 7200
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero timezone seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3661000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero timezone plus one and a half seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600500000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero timezone minus half hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": -1800000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero timezone plus one named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "X"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero pendulum fixed plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core zero pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds same object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds other core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 1
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds core plus two",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 7200
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds timezone seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3661000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds timezone plus one and a half seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600500000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds timezone minus half hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": -1800000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds timezone plus one named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "X"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds pendulum fixed plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core seconds pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour same object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour other core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 1
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour core plus two",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 7200
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour timezone seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3661000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour timezone plus one and a half seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600500000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour timezone minus half hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": -1800000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": true,
+    "tz_compare_reflected": true,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour timezone plus one named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "X"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour pendulum fixed plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  },
+  {
+   "label": "core minus half hour pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "a": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -1800
+     }
+    },
+    "b": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    }
+   },
+   "result": {
+    "tz_compare": false,
+    "tz_compare_reflected": false,
+    "is_utc": false
+   }
+  }
+ ]
+}

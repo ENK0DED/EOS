@@ -59,6 +59,7 @@ import pendulum
 import pendulum.parsing
 from dateutil.parser import _parser as dateutil_parser  # type: ignore[import-untyped]
 from pendulum.tz.timezone import FixedTimezone, Timezone
+from pydantic_core import TzInfo
 from pydantic_extra_types import pendulum_dt
 
 from akkudoktoreos.utils import datetimeutil as dtu
@@ -336,9 +337,12 @@ def _context(ctx: dict[str, Any]) -> Iterator[None]:
 # ---------------------------------------------------------------- descriptors
 
 
-def _decode_tz(desc: Optional[dict[str, Any]]) -> Optional[datetime.tzinfo]:
+def _decode_tz(desc: Any) -> Optional[datetime.tzinfo]:
     if desc is None:
         return None
+    if isinstance(desc, datetime.tzinfo):
+        # A zone object a target resolved before the call (one object for several values).
+        return desc
     kind = desc["type"]
     if kind == "local":
         return pendulum.local_timezone()
@@ -353,6 +357,9 @@ def _decode_tz(desc: Optional[dict[str, Any]]) -> Optional[datetime.tzinfo]:
         if desc.get("name") is None:
             return datetime.timezone(offset)
         return datetime.timezone(offset, desc["name"])
+    if kind == "TzInfo":
+        # `TzInfo(0)` is a singleton, every other call a new object.
+        return TzInfo(desc["seconds"])
     raise ValueError(f"unknown zone descriptor {desc}")
 
 
@@ -439,6 +446,10 @@ def _encode_tz(tz: Optional[datetime.tzinfo]) -> Optional[dict[str, Any]]:
             "offset_us": _us(offset),
             "name": tz.tzname(None),
         }
+    if isinstance(tz, TzInfo):
+        core_offset = tz.utcoffset(None)
+        seconds = int(core_offset.total_seconds()) if core_offset is not None else 0
+        return {"type": "TzInfo", "seconds": seconds}
     return {"type": type(tz).__name__, "repr": repr(tz)}
 
 

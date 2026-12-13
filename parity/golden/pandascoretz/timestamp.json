@@ -1,0 +1,2435 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandascoretz/timestamp",
+ "function": "parity.targets.pandascoretz:timestamp",
+ "description": "pd.Timestamp of a datetime whose zone is pydantic_core.TzInfo, and of strings, ints and Timestamps with tz=TzInfo(seconds).",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "datetime 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0000', tz='UTC')",
+    "str": "2024-03-10 12:00:00+00:00",
+    "isoformat": "2024-03-10T12:00:00+00:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0000', tz='UTC')",
+    "str": "2024-03-10 12:00:00+00:00",
+    "isoformat": "2024-03-10T12:00:00+00:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0000', tz='UTC')",
+    "str": "2024-03-10 12:00:00+00:00",
+    "isoformat": "2024-03-10T12:00:00+00:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 7, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 07:00:00+0000', tz='UTC')",
+    "str": "2024-03-10 07:00:00+00:00",
+    "isoformat": "2024-03-10T07:00:00+00:00",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710068400000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0100', tz='+01:00')",
+    "str": "2024-03-10 12:00:00+01:00",
+    "isoformat": "2024-03-10T12:00:00+01:00",
+    "timestamp": {"$f64": "41d97b64ac000000", "repr": "1710068400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710068400000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0100', tz='+01:00')",
+    "str": "2024-03-10 12:00:00+01:00",
+    "isoformat": "2024-03-10T12:00:00+01:00",
+    "timestamp": {"$f64": "41d97b64ac000000", "repr": "1710068400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 13, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 13:00:00+0100', tz='+01:00')",
+    "str": "2024-03-10 13:00:00+01:00",
+    "isoformat": "2024-03-10T13:00:00+01:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 8, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 08:00:00+0100', tz='+01:00')",
+    "str": "2024-03-10 08:00:00+01:00",
+    "isoformat": "2024-03-10T08:00:00+01:00",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710075600000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-0100', tz='-01:00')",
+    "str": "2024-03-10 12:00:00-01:00",
+    "isoformat": "2024-03-10T12:00:00-01:00",
+    "timestamp": {"$f64": "41d97b6bb4000000", "repr": "1710075600.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710075600000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-0100', tz='-01:00')",
+    "str": "2024-03-10 12:00:00-01:00",
+    "isoformat": "2024-03-10T12:00:00-01:00",
+    "timestamp": {"$f64": "41d97b6bb4000000", "repr": "1710075600.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 11, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 11:00:00-0100', tz='-01:00')",
+    "str": "2024-03-10 11:00:00-01:00",
+    "isoformat": "2024-03-10T11:00:00-01:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 6, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 06:00:00-0100', tz='-01:00')",
+    "str": "2024-03-10 06:00:00-01:00",
+    "isoformat": "2024-03-10T06:00:00-01:00",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710052200000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0530', tz='+05:30')",
+    "str": "2024-03-10 12:00:00+05:30",
+    "isoformat": "2024-03-10T12:00:00+05:30",
+    "timestamp": {"$f64": "41d97b54da000000", "repr": "1710052200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 19800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710052200000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0530', tz='+05:30')",
+    "str": "2024-03-10 12:00:00+05:30",
+    "isoformat": "2024-03-10T12:00:00+05:30",
+    "timestamp": {"$f64": "41d97b54da000000", "repr": "1710052200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 19800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 17, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 17:30:00+0530', tz='+05:30')",
+    "str": "2024-03-10 17:30:00+05:30",
+    "isoformat": "2024-03-10T17:30:00+05:30",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 19800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:30:00+0530', tz='+05:30')",
+    "str": "2024-03-10 12:30:00+05:30",
+    "isoformat": "2024-03-10T12:30:00+05:30",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 19800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710091800000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-0530', tz='-05:30')",
+    "str": "2024-03-10 12:00:00-05:30",
+    "isoformat": "2024-03-10T12:00:00-05:30",
+    "timestamp": {"$f64": "41d97b7b86000000", "repr": "1710091800.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 66600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710091800000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-0530', tz='-05:30')",
+    "str": "2024-03-10 12:00:00-05:30",
+    "isoformat": "2024-03-10T12:00:00-05:30",
+    "timestamp": {"$f64": "41d97b7b86000000", "repr": "1710091800.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 66600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 6, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 06:30:00-0530', tz='-05:30')",
+    "str": "2024-03-10 06:30:00-05:30",
+    "isoformat": "2024-03-10T06:30:00-05:30",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 66600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 1, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 01:30:00-0530', tz='-05:30')",
+    "str": "2024-03-10 01:30:00-05:30",
+    "isoformat": "2024-03-10T01:30:00-05:30",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 66600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710068339000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+010101', tz='+01:01:01')",
+    "str": "2024-03-10 12:00:00+01:01:01",
+    "isoformat": "2024-03-10T12:00:00+01:01:01",
+    "timestamp": {"$f64": "41d97b649cc00000", "repr": "1710068339.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3661,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710068339000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+010101', tz='+01:01:01')",
+    "str": "2024-03-10 12:00:00+01:01:01",
+    "isoformat": "2024-03-10T12:00:00+01:01:01",
+    "timestamp": {"$f64": "41d97b649cc00000", "repr": "1710068339.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3661,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 13, 1, 1, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 13:01:01+010101', tz='+01:01:01')",
+    "str": "2024-03-10 13:01:01+01:01:01",
+    "isoformat": "2024-03-10T13:01:01+01:01:01",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3661,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 8, 1, 1, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 08:01:01+010101', tz='+01:01:01')",
+    "str": "2024-03-10 08:01:01+01:01:01",
+    "isoformat": "2024-03-10T08:01:01+01:01:01",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3661,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710075661000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-010101', tz='-01:01:01')",
+    "str": "2024-03-10 12:00:00-01:01:01",
+    "isoformat": "2024-03-10T12:00:00-01:01:01",
+    "timestamp": {"$f64": "41d97b6bc3400000", "repr": "1710075661.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82739,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710075661000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-010101', tz='-01:01:01')",
+    "str": "2024-03-10 12:00:00-01:01:01",
+    "isoformat": "2024-03-10T12:00:00-01:01:01",
+    "timestamp": {"$f64": "41d97b6bc3400000", "repr": "1710075661.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82739,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 10, 58, 59, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 10:58:59-010101', tz='-01:01:01')",
+    "str": "2024-03-10 10:58:59-01:01:01",
+    "isoformat": "2024-03-10T10:58:59-01:01:01",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82739,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 5, 58, 59, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 05:58:59-010101', tz='-01:01:01')",
+    "str": "2024-03-10 05:58:59-01:01:01",
+    "isoformat": "2024-03-10T05:58:59-01:01:01",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82739,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710071941000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+000059', tz='+00:00:59')",
+    "str": "2024-03-10 12:00:00+00:00:59",
+    "isoformat": "2024-03-10T12:00:00+00:00:59",
+    "timestamp": {"$f64": "41d97b6821400000", "repr": "1710071941.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 59,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710071941000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+000059', tz='+00:00:59')",
+    "str": "2024-03-10 12:00:00+00:00:59",
+    "isoformat": "2024-03-10T12:00:00+00:00:59",
+    "timestamp": {"$f64": "41d97b6821400000", "repr": "1710071941.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 59,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 59, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:59+000059', tz='+00:00:59')",
+    "str": "2024-03-10 12:00:59+00:00:59",
+    "isoformat": "2024-03-10T12:00:59+00:00:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 59,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 7, 0, 59, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 07:00:59+000059', tz='+00:00:59')",
+    "str": "2024-03-10 07:00:59+00:00:59",
+    "isoformat": "2024-03-10T07:00:59+00:00:59",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 59,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072059000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-000059', tz='-00:00:59')",
+    "str": "2024-03-10 12:00:00-00:00:59",
+    "isoformat": "2024-03-10T12:00:00-00:00:59",
+    "timestamp": {"$f64": "41d97b683ec00000", "repr": "1710072059.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 86341,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072059000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-000059', tz='-00:00:59')",
+    "str": "2024-03-10 12:00:00-00:00:59",
+    "isoformat": "2024-03-10T12:00:00-00:00:59",
+    "timestamp": {"$f64": "41d97b683ec00000", "repr": "1710072059.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 86341,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 11, 59, 1, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 11:59:01-000059', tz='-00:00:59')",
+    "str": "2024-03-10 11:59:01-00:00:59",
+    "isoformat": "2024-03-10T11:59:01-00:00:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 86341,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 6, 59, 1, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 06:59:01-000059', tz='-00:00:59')",
+    "str": "2024-03-10 06:59:01-00:00:59",
+    "isoformat": "2024-03-10T06:59:01-00:00:59",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 86341,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1709985601000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+235959', tz='+23:59:59')",
+    "str": "2024-03-10 12:00:00+23:59:59",
+    "isoformat": "2024-03-10T12:00:00+23:59:59",
+    "timestamp": {"$f64": "41d97b13d0400000", "repr": "1709985601.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1709985601000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+235959', tz='+23:59:59')",
+    "str": "2024-03-10 12:00:00+23:59:59",
+    "isoformat": "2024-03-10T12:00:00+23:59:59",
+    "timestamp": {"$f64": "41d97b13d0400000", "repr": "1709985601.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 11, 11, 59, 59, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-03-11 11:59:59+235959', tz='+23:59:59')",
+    "str": "2024-03-11 11:59:59+23:59:59",
+    "isoformat": "2024-03-11T11:59:59+23:59:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 11, 6, 59, 59, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-03-11 06:59:59+235959', tz='+23:59:59')",
+    "str": "2024-03-11 06:59:59+23:59:59",
+    "isoformat": "2024-03-11T06:59:59+23:59:59",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "datetime -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710158399000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-235959', tz='-23:59:59')",
+    "str": "2024-03-10 12:00:00-23:59:59",
+    "isoformat": "2024-03-10T12:00:00-23:59:59",
+    "timestamp": {"$f64": "41d97bbc8fc00000", "repr": "1710158399.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 1,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "string tz -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710158399000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00-235959', tz='-23:59:59')",
+    "str": "2024-03-10 12:00:00-23:59:59",
+    "isoformat": "2024-03-10T12:00:00-23:59:59",
+    "timestamp": {"$f64": "41d97bbc8fc00000", "repr": "1710158399.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 1,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "int tz -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": 1710072000,
+    "kwargs": {
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 9, 12, 0, 1, 0, 0],
+    "weekday": 5,
+    "repr": "Timestamp('2024-03-09 12:00:01-235959', tz='-23:59:59')",
+    "str": "2024-03-09 12:00:01-23:59:59",
+    "isoformat": "2024-03-09T12:00:01-23:59:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 1,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware string tz -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2024-03-10 12:00+05:00",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710054000000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 9, 7, 0, 1, 0, 0],
+    "weekday": 5,
+    "repr": "Timestamp('2024-03-09 07:00:01-235959', tz='-23:59:59')",
+    "str": "2024-03-09 07:00:01-23:59:59",
+    "isoformat": "2024-03-09T07:00:01-23:59:59",
+    "timestamp": {"$f64": "41d97b569c000000", "repr": "1710054000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 1,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "aware datetime tz -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot pass a datetime or Timestamp with tzinfo with the tz parameter. Use tz_convert instead."
+   }
+  },
+  {
+   "label": "near max tz 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2262-04-11 23:47:16",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 9223285637000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "fold": 0,
+    "fields": [2262, 4, 11, 23, 47, 16, 0, 0],
+    "weekday": 4,
+    "repr": "Timestamp('2262-04-11 23:47:16+235959', tz='+23:59:59')",
+    "str": "2262-04-11 23:47:16+23:59:59",
+    "isoformat": "2262-04-11T23:47:16+23:59:59",
+    "timestamp": {"$f64": "42012e015c280000", "repr": "9223285637.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "near min tz 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "1677-09-21 00:12:44",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": -9223458435000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "fold": 0,
+    "fields": [1677, 9, 21, 0, 12, 44, 0, 0],
+    "weekday": 1,
+    "repr": "Timestamp('1677-09-21 00:12:44+235959', tz='+23:59:59')",
+    "str": "1677-09-21 00:12:44+23:59:59",
+    "isoformat": "1677-09-21T00:12:44+23:59:59",
+    "timestamp": {"$f64": "c2012e1674180000", "repr": "-9223458435.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "near max tz -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2262-04-11 23:47:16",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 9223458435000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "fold": 0,
+    "fields": [2262, 4, 11, 23, 47, 16, 0, 0],
+    "weekday": 4,
+    "repr": "Timestamp('2262-04-11 23:47:16-235959', tz='-23:59:59')",
+    "str": "2262-04-11 23:47:16-23:59:59",
+    "isoformat": "2262-04-11T23:47:16-23:59:59",
+    "timestamp": {"$f64": "42012e1674180000", "repr": "9223458435.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 1,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "near min tz -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "1677-09-21 00:12:44",
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": -9223285637000000,
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "fold": 0,
+    "fields": [1677, 9, 21, 0, 12, 44, 0, 0],
+    "weekday": 1,
+    "repr": "Timestamp('1677-09-21 00:12:44-235959', tz='-23:59:59')",
+    "str": "1677-09-21 00:12:44-23:59:59",
+    "isoformat": "1677-09-21T00:12:44-23:59:59",
+    "timestamp": {"$f64": "c2012e015c280000", "repr": "-9223285637.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 1,
+     "microseconds": 0
+    }
+   }
+  }
+ ]
+}

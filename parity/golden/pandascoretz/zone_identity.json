@@ -1,0 +1,5574 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandascoretz/zone_identity",
+ "function": "parity.targets.pandascoretz:zone_identity",
+ "description": "Which of the pydantic_core.TzInfo objects passed in is the zone of the result.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAyGU0wTBgAAsBkqTRMGAA=="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAyGU0wTBgAAsBkqTRMGAABUrQBOEwYA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAyGU0wTBgAAAAAAAAAAgACwGSpNEwYA"}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAyGU0wTBgAAsBkqTRMGAAAAAAAAAACA"}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [52], "zlib": "eNpj4GkL9hFmY2DYIKnlC6JH+YOKDwASKkSP"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "wKDtZQAAAADQru1lAAAAAOC87WUAAAAA8MrtZQAAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "Index one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAyGU0wTBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "to_datetime one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAyGU0wTBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "to_datetime utc one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAyGU0wTBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false]
+   }
+  },
+  {
+   "label": "DatetimeIndex one tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAyGU0wTBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "DatetimeIndex one tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAyGU0wTBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "Index a a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "to_datetime a a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "to_datetime utc a a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a a tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "DatetimeIndex a a tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "Index a b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime a b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime utc a b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "Index a b c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 2
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "to_datetime a b c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 2
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "to_datetime utc a b c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 2
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false, false, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b c tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 2
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b c tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 2
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "Index a none b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null,
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime a none b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null,
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime utc a none b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null,
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a none b tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null,
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "DatetimeIndex a none b tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null,
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "Index a b none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     null
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime a b none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     null
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime utc a b none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     null
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b none tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     null
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b none tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     null
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "Index a b a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true, false]
+   }
+  },
+  {
+   "label": "to_datetime a b a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true, false]
+   }
+  },
+  {
+   "label": "to_datetime utc a b a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b a tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [true, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a b a tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "Index a string b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "Index",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "datetime",
+       "class": "stdlib",
+       "fields": [2024, 3, 10, 12, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       },
+       "offset_us": 3600000000,
+       "epoch_us": 1710068400000000,
+       "tzname": "+01:00",
+       "dst_us": null
+      },
+      "2024-03-10 13:00+01:00",
+      {
+       "kind": "datetime",
+       "class": "stdlib",
+       "fields": [2024, 3, 10, 14, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       },
+       "offset_us": 3600000000,
+       "epoch_us": 1710075600000000,
+       "tzname": "+01:00",
+       "dst_us": null
+      }
+     ]
+    },
+    "is": [false, false]
+   }
+  },
+  {
+   "label": "to_datetime a string b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime utc a string b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex a string b tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "DatetimeIndex a string b tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 14, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "Index many a b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime many a b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "to_datetime utc many a b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "is": [false, false]
+   }
+  },
+  {
+   "label": "DatetimeIndex many a b tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "DatetimeIndex many a b tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[us, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "date_range a b tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "values": [
+     {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 0
+       }
+      }
+     },
+     {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 1
+       }
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[s, +01:00]"
+    },
+    "is": [true, false]
+   }
+  },
+  {
+   "label": "date_range b a tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "values": [
+     {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 1
+       }
+      }
+     },
+     {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 0
+       }
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[s, +01:00]"
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "date_range a b tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "values": [
+     {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 0
+       }
+      }
+     },
+     {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 1
+       }
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[s, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "date_range b a tz c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "values": [
+     {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 1
+       }
+      }
+     },
+     {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 0
+       }
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 2
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "dtype": "datetime64[s, +01:00]"
+    },
+    "is": [false, false, true]
+   }
+  },
+  {
+   "label": "Timestamp a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Timestamp",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "tz": null
+   },
+   "result": {
+    "value": {
+     "kind": "Timestamp",
+     "value": 1710068400000000,
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "fold": 0,
+     "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+     "weekday": 6,
+     "repr": "Timestamp('2024-03-10 12:00:00+0100', tz='+01:00')",
+     "str": "2024-03-10 12:00:00+01:00",
+     "isoformat": "2024-03-10T12:00:00+01:00",
+     "timestamp": {"$f64": "41d97b64ac000000", "repr": "1710068400.0"},
+     "utcoffset": {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 0,
+      "seconds": 3600,
+      "microseconds": 0
+     }
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "Timestamp a tz b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Timestamp",
+    "values": ["2024-03-10 12:00"],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 1
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "Timestamp",
+     "value": 1710068400000000,
+     "unit": "us",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "fold": 0,
+     "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+     "weekday": 6,
+     "repr": "Timestamp('2024-03-10 12:00:00+0100', tz='+01:00')",
+     "str": "2024-03-10 12:00:00+01:00",
+     "isoformat": "2024-03-10T12:00:00+01:00",
+     "timestamp": {"$f64": "41d97b64ac000000", "repr": "1710068400.0"},
+     "utcoffset": {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 0,
+      "seconds": 3600,
+      "microseconds": 0
+     }
+    },
+    "is": [true]
+   }
+  },
+  {
+   "label": "tz_convert a to b",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "values": [
+     {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 0
+       }
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 1
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "Timestamp",
+     "value": 1710072000,
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "fold": 0,
+     "fields": [2024, 3, 10, 13, 0, 0, 0, 0],
+     "weekday": 6,
+     "repr": "Timestamp('2024-03-10 13:00:00+0100', tz='+01:00')",
+     "str": "2024-03-10 13:00:00+01:00",
+     "isoformat": "2024-03-10T13:00:00+01:00",
+     "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+     "utcoffset": {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 0,
+      "seconds": 3600,
+      "microseconds": 0
+     }
+    },
+    "is": [false, true]
+   }
+  },
+  {
+   "label": "tz_convert a to a",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "values": [
+     {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600,
+        "object": 0
+       }
+      }
+     }
+    ],
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600,
+      "object": 0
+     }
+    }
+   },
+   "result": {
+    "value": {
+     "kind": "Timestamp",
+     "value": 1710072000,
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     },
+     "fold": 0,
+     "fields": [2024, 3, 10, 13, 0, 0, 0, 0],
+     "weekday": 6,
+     "repr": "Timestamp('2024-03-10 13:00:00+0100', tz='+01:00')",
+     "str": "2024-03-10 13:00:00+01:00",
+     "isoformat": "2024-03-10T13:00:00+01:00",
+     "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+     "utcoffset": {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 0,
+      "seconds": 3600,
+      "microseconds": 0
+     }
+    },
+    "is": [true]
+   }
+  }
+ ]
+}

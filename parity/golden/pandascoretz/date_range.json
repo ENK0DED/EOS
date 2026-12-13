@@ -1,0 +1,3894 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandascoretz/date_range",
+ "function": "parity.targets.pandascoretz:date_range",
+ "description": "pd.date_range with tz=TzInfo and with endpoints whose zone is pydantic_core.TzInfo.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "wKDtZQAAAADQru1lAAAAAOC87WUAAAAA8MrtZQAAAAA="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wKDtZQAAAABEpO1lAAAAAMin7WUAAAAA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wKDtZQAAAADQru1lAAAAAA=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "0K7tZQAAAADgvO1lAAAAAPDK7WUAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "tz 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAuG0MTBgAApMHxQxMGAABIVchEEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "tz 0 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAuG0MTBgAAYAU5VxMGAADA3FZrEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "endpoints 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "start periods 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "linspace 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "tz 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AFyaREITBgAAAC4bQxMGAACkwfFDEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "tz 3600 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AFyaREITBgAAvHFiVhMGAAAcSYBqEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "endpoints 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "start periods 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "linspace 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "tz -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AKTB8UMTBgAASFXIRBMGAADs6J5FEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[us, -01:00]"
+   }
+  },
+  {
+   "label": "tz -3600 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AKTB8UMTBgAABJkPWBMGAABkcC1sEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[us, -01:00]"
+   }
+  },
+  {
+   "label": "endpoints -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "start periods -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3600
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "linspace -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3600
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "tz 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APoBfz4TBgAAnpVVPxMGAABCKSxAEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[us, +05:30]"
+   }
+  },
+  {
+   "label": "tz 19800 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APoBfz4TBgAAWtmcUhMGAAC6sLpmEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[us, +05:30]"
+   }
+  },
+  {
+   "label": "endpoints 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 19800
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 19800
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "start periods 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 19800
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "linspace 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 19800
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 19800
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "tz -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAZat0cTBgAAqu2NSBMGAABOgWRJEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[us, -05:30]"
+   }
+  },
+  {
+   "label": "tz -19800 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAZat0cTBgAAZjHVWxMGAADGCPNvEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[us, -05:30]"
+   }
+  },
+  {
+   "label": "endpoints -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -19800
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -19800
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "start periods -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -19800
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "linspace -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -19800
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -19800
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "tz 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wJL3QEITBgDANosXQxMGAMDaHu5DEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "tz 3661 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wJL3QEITBgDA8s5eVhMGAMBSpnxqEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "endpoints 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3661
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3661
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "start periods 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3661
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "linspace 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3661
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3661
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "tz -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "QG1k9UMTBgBAEfjLRBMGAEC1i6JFEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[us, -01:01:01]"
+   }
+  },
+  {
+   "label": "tz -3661 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "QG1k9UMTBgBAzTsTWBMGAEAtEzFsEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[us, -01:01:01]"
+   }
+  },
+  {
+   "label": "endpoints -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3661
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3661
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "start periods -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3661
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "linspace -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3661
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -3661
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "tz 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "QLupF0MTBgBAXz3uQxMGAEAD0cREEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[us, +00:00:59]"
+   }
+  },
+  {
+   "label": "tz 59 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "QLupF0MTBgBAG4E1VxMGAEB7WFNrEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[us, +00:00:59]"
+   }
+  },
+  {
+   "label": "endpoints 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 59
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 59
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "start periods 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 59
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "linspace 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 59
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 59
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "tz -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wESyHkMTBgDA6EX1QxMGAMCM2ctEEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[us, -00:00:59]"
+   }
+  },
+  {
+   "label": "tz -59 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wESyHkMTBgDApIk8VxMGAMAEYVprEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[us, -00:00:59]"
+   }
+  },
+  {
+   "label": "endpoints -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -59
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -59
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "start periods -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -59
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "linspace -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -59
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -59
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "tz 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "QOJl/S4TBgBAhvnTLxMGAEAqjaowEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[us, +23:59:59]"
+   }
+  },
+  {
+   "label": "tz 86399 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "QOJl/S4TBgBAQj0bQxMGAECiFDlXEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[us, +23:59:59]"
+   }
+  },
+  {
+   "label": "endpoints 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 86399
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 86399
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "start periods 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 86399
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "linspace 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 86399
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 86399
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "tz -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "periods": 3,
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wB32OFcTBgDAwYkPWBMGAMBlHeZYEwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[us, -23:59:59]"
+   }
+  },
+  {
+   "label": "tz -86399 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-10",
+     "end": "2024-03-12",
+     "freq": "D",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wB32OFcTBgDAfc1WaxMGAMDdpHR/EwYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[us, -23:59:59]"
+   }
+  },
+  {
+   "label": "endpoints -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -86399
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -86399
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "start periods -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -86399
+       }
+      }
+     },
+     "periods": 3,
+     "freq": "15min"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "linspace -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -86399
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": -86399
+       }
+      }
+     },
+     "periods": 4
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "endpoints plus one tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "endpoints plus one tz core plus two",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints plus one tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints plus one tz timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints plus one tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[s, UTC+01:00]"
+   }
+  },
+  {
+   "label": "endpoints plus one tz timezone plus one named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": "X"
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "X",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[s, X]"
+   }
+  },
+  {
+   "label": "endpoints plus one tz zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "UTC"
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints plus one tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints plus one tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints plus one tz pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints plus one tz pendulum fixed plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 3600,
+     "name": "+01:00"
+    },
+    "dtype": "datetime64[s, FixedTimezone(3600, name=\"+01:00\")]"
+   }
+  },
+  {
+   "label": "endpoints plus one tz pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 0,
+       "name": null
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints zero tz UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "freq": "h",
+     "tz": "UTC"
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "endpoints zero tz utc string",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "freq": "h",
+     "tz": "utc"
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "Inferred time zone not equal to passed time zone"
+   }
+  },
+  {
+   "label": "start plus one end core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "start core plus one end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "start plus one end core plus two",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 7200
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != +02:00"
+    }
+   }
+  },
+  {
+   "label": "start core plus two end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 7200
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +02:00 != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != UTC"
+    }
+   }
+  },
+  {
+   "label": "start core zero end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, UTC != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "timezone",
+        "offset_us": 0,
+        "name": null
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != UTC"
+    }
+   }
+  },
+  {
+   "label": "start timezone utc end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "timezone",
+        "offset_us": 0,
+        "name": null
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, UTC != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "timezone",
+        "offset_us": 3600000000,
+        "name": null
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "start timezone plus one end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "timezone",
+        "offset_us": 3600000000,
+        "name": null
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[s, UTC+01:00]"
+   }
+  },
+  {
+   "label": "start plus one end timezone plus one named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "timezone",
+        "offset_us": 3600000000,
+        "name": "X"
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "start timezone plus one named end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "timezone",
+        "offset_us": 3600000000,
+        "name": "X"
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "X",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[s, X]"
+   }
+  },
+  {
+   "label": "start plus one end zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "ZoneInfo",
+        "key": "UTC"
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != UTC"
+    }
+   }
+  },
+  {
+   "label": "start zoneinfo utc end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "ZoneInfo",
+        "key": "UTC"
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, UTC != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "ZoneInfo",
+        "key": "Europe/Berlin"
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "start zoneinfo berlin end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "ZoneInfo",
+        "key": "Europe/Berlin"
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, Europe/Berlin != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != Europe/Berlin"
+    }
+   }
+  },
+  {
+   "label": "start pendulum berlin end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, Europe/Berlin != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != UTC"
+    }
+   }
+  },
+  {
+   "label": "start pendulum utc end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, UTC != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end pendulum fixed plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 3600,
+        "name": null
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "start pendulum fixed plus one end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 3600,
+        "name": null
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, FixedTimezone(3600, name=\"+01:00\") != +01:00"
+    }
+   }
+  },
+  {
+   "label": "start plus one end pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710072000,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 0,
+        "name": null
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != FixedTimezone(0, name=\"+00:00\")"
+    }
+   }
+  },
+  {
+   "label": "start pendulum fixed zero end plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710075600,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 0,
+        "name": null
+       }
+      }
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, FixedTimezone(0, name=\"+00:00\") != +01:00"
+    }
+   }
+  }
+ ]
+}

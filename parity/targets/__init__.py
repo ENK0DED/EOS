@@ -264,6 +264,12 @@ TARGETS = {
             "pandas DatetimeIndex and TimedeltaIndex as EOS uses them",
         ),
         Target(
+            "pandascoretz",
+            "pandascoretz",
+            "parity.targets.pandascoretz",
+            "pandas Timestamps and DatetimeIndexes whose zone is pydantic_core.TzInfo",
+        ),
+        Target(
             "measurement_energy",
             "measurement/energy",
             "parity.targets.measurementenergy",

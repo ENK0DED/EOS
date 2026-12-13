@@ -1,0 +1,5362 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandascoretz/index_method",
+ "function": "parity.targets.pandascoretz:index_method",
+ "description": "Methods of a DatetimeIndex whose zone is pydantic_core.TzInfo, and tz_localize and tz_convert to such a zone.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wKDtZQAAAADQru1lAAAAAAAAAAAAAACA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAKEAAAAAAAAAqQAAAAAAAAPh/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAJEAAAAAAAAAkQAAAAAAAAPh/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/"}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBXdGxluxcAIBClsmi7FwAAAAAAAACA"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////38BAAAAAAAAgA=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAKkAAAAAAAAAsQAAAAAAAAPh/"}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "0K7tZQAAAADgvO1lAAAAAAAAAAAAAACA"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "cDvuZQAAAABwO+5lAAAAAAAAAAAAAACA"}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "sJLtZQAAAADAoO1lAAAAAAAAAAAAAACA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAJkAAAAAAAAAoQAAAAAAAAPh/"}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "EAbtZQAAAAAQBu1lAAAAAAAAAAAAAACA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAPkAAAAAAAAA+QAAAAAAAAPh/"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "GO7tZQAAAAAo/O1lAAAAAAAAAAAAAACA"}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "uJntZQAAAADIp+1lAAAAAAAAAAAAAACA"}},
+  "s15": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "KPztZQAAAAAo/O1lAAAAAAAAAAAAAACA"}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "aFPtZQAAAAB4Ye1lAAAAAAAAAAAAAACA"}},
+  "s17": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "WEXtZQAAAABYRe1lAAAAAAAAAAAAAACA"}},
+  "s18": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "Da/tZQAAAAAdve1lAAAAAAAAAAAAAACA"}},
+  "s19": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "MzvuZQAAAAAzO+5lAAAAAAAAAAAAAACA"}},
+  "s20": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "c5LtZQAAAACDoO1lAAAAAAAAAAAAAACA"}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "TQbtZQAAAABNBu1lAAAAAAAAAAAAAACA"}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "+6DtZQAAAAALr+1lAAAAAAAAAAAAAACA"}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "haDtZQAAAACVru1lAAAAAAAAAAAAAACA"}},
+  "s24": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "RUnuZQAAAABFSe5lAAAAAAAAAAAAAACA"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAACATUAAAAAAAIBNQAAAAAAAAPh/"}},
+  "s26": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "P/LuZQAAAABPAO9lAAAAAAAAAAAAAACA"}},
+  "s27": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "QU/sZQAAAABRXexlAAAAAAAAAAAAAACA"}},
+  "s28": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "f0nuZQAAAAB/Se5lAAAAAAAAAAAAAACA"}}
+ },
+ "calls": [
+  {
+   "label": "0 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "0 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "0 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "0 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "0 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:00+0000', tz='UTC')",
+    "str": "2024-03-10 12:00:00+00:00",
+    "isoformat": "2024-03-10T12:00:00+00:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "0 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "0 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "0 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "0 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APjsZQAAAAAA+OxlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "0 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "0 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "gEnuZQAAAACASe5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "0 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APjsZQAAAACASe5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "0 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 0
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "naive tz_localize 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "utc tz_convert 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "bounds tz_localize 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "3600 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "3600 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s6"}
+   }
+  },
+  {
+   "label": "3600 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "3600 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "3600 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 13, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 13:00:00+0100', tz='+01:00')",
+    "str": "2024-03-10 13:00:00+01:00",
+    "isoformat": "2024-03-10T13:00:00+01:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "3600 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s7"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "3600 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "3600 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "3600 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "8OnsZQAAAADw6exlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "3600 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "3600 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s8"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "3600 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s8"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "3600 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3600
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[ns, +01:00]"
+   }
+  },
+  {
+   "label": "naive tz_localize 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s9"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "utc tz_convert 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[s, +01:00]"
+   }
+  },
+  {
+   "label": "bounds tz_localize 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "-3600 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "-3600 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "-3600 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "-3600 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "-3600 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 11, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 11:00:00-0100', tz='-01:00')",
+    "str": "2024-03-10 11:00:00-01:00",
+    "isoformat": "2024-03-10T11:00:00-01:00",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "-3600 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s9"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "-3600 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "-3600 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "-3600 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s11"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "-3600 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "-3600 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "kFfuZQAAAACQV+5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "-3600 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s11"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "-3600 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3600
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[ns, -01:00]"
+   }
+  },
+  {
+   "label": "naive tz_localize -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s7"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "utc tz_convert -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3600
+    },
+    "dtype": "datetime64[s, -01:00]"
+   }
+  },
+  {
+   "label": "bounds tz_localize -3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3600
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "19800 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "19800 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAMUAAAAAAAAAyQAAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "19800 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "19800 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "19800 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 17, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 17:30:00+0530', tz='+05:30')",
+    "str": "2024-03-10 17:30:00+05:30",
+    "isoformat": "2024-03-10T17:30:00+05:30",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 19800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "19800 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s13"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "19800 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "19800 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "19800 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "qKrsZQAAAACoquxlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "19800 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s14"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "19800 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s15"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "19800 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s15"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "19800 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 19800
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[ns, +05:30]"
+   }
+  },
+  {
+   "label": "naive tz_localize 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s16"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "utc tz_convert 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 19800
+    },
+    "dtype": "datetime64[s, +05:30]"
+   }
+  },
+  {
+   "label": "bounds tz_localize 19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 19800
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "-19800 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "-19800 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAGEAAAAAAAAAcQAAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "-19800 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "-19800 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "-19800 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 6, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 06:30:00-0530', tz='-05:30')",
+    "str": "2024-03-10 06:30:00-05:30",
+    "isoformat": "2024-03-10T06:30:00-05:30",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 66600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "-19800 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s16"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "-19800 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "-19800 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "-19800 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s17"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "-19800 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s14"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "-19800 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "2JbuZQAAAADYlu5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "-19800 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s17"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "-19800 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -19800
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[ns, -05:30]"
+   }
+  },
+  {
+   "label": "naive tz_localize -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s13"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "utc tz_convert -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -19800
+    },
+    "dtype": "datetime64[s, -05:30]"
+   }
+  },
+  {
+   "label": "bounds tz_localize -19800",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -19800
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "3661 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "3661 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s6"}
+   }
+  },
+  {
+   "label": "3661 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "3661 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "3661 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 13, 1, 1, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 13:01:01+010101', tz='+01:01:01')",
+    "str": "2024-03-10 13:01:01+01:01:01",
+    "isoformat": "2024-03-10T13:01:01+01:01:01",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3661,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "3661 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s18"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "3661 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "3661 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "3661 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "s+nsZQAAAACz6exlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "3661 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "g6DtZQAAAACTru1lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "3661 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s19"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "3661 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s19"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "3661 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 3661
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[ns, +01:01:01]"
+   }
+  },
+  {
+   "label": "naive tz_localize 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s20"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "utc tz_convert 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[s, +01:01:01]"
+   }
+  },
+  {
+   "label": "bounds tz_localize 3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "-3661 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "-3661 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAJEAAAAAAAAAmQAAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "-3661 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "-3661 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAATUAAAAAAAABNQAAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "-3661 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 10, 58, 59, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 10:58:59-010101', tz='-01:01:01')",
+    "str": "2024-03-10 10:58:59-01:01:01",
+    "isoformat": "2024-03-10T10:58:59-01:01:01",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 82739,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "-3661 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s20"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "-3661 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "-3661 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "-3661 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s21"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "-3661 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "7ZLtZQAAAAD9oO1lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "-3661 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "zVfuZQAAAADNV+5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "-3661 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s21"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "-3661 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -3661
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[ns, -01:01:01]"
+   }
+  },
+  {
+   "label": "naive tz_localize -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s18"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "utc tz_convert -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[s, -01:01:01]"
+   }
+  },
+  {
+   "label": "bounds tz_localize -3661",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "59 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "59 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "59 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "59 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "59 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 12, 0, 59, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 12:00:59+000059', tz='+00:00:59')",
+    "str": "2024-03-10 12:00:59+00:00:59",
+    "isoformat": "2024-03-10T12:00:59+00:00:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 59,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "59 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s22"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "59 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "59 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "59 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "xffsZQAAAADF9+xlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "59 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s23"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "59 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s24"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "59 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s24"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "59 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 59
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[ns, +00:00:59]"
+   }
+  },
+  {
+   "label": "naive tz_localize 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s23"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "utc tz_convert 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 59
+    },
+    "dtype": "datetime64[s, +00:00:59]"
+   }
+  },
+  {
+   "label": "bounds tz_localize 59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 59
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "-59 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "-59 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "-59 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "-59 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "-59 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "fold": 0,
+    "fields": [2024, 3, 10, 11, 59, 1, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-10 11:59:01-000059', tz='-00:00:59')",
+    "str": "2024-03-10 11:59:01-00:00:59",
+    "isoformat": "2024-03-10T11:59:01-00:00:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 86341,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "-59 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s23"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "-59 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "-59 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "-59 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "O/jsZQAAAAA7+OxlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "-59 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "65LtZQAAAAD7oO1lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "-59 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "u0nuZQAAAAC7Se5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "-59 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "O/jsZQAAAAC7Se5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "-59 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -59
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[ns, -00:00:59]"
+   }
+  },
+  {
+   "label": "naive tz_localize -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s22"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "utc tz_convert -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -59
+    },
+    "dtype": "datetime64[s, -00:00:59]"
+   }
+  },
+  {
+   "label": "bounds tz_localize -59",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -59
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "86399 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "86399 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "86399 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAJkAAAAAAAAAmQAAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "86399 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "86399 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 11, 11, 59, 59, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-03-11 11:59:59+235959', tz='+23:59:59')",
+    "str": "2024-03-11 11:59:59+23:59:59",
+    "isoformat": "2024-03-11T11:59:59+23:59:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "86399 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s26"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "86399 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "86399 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "86399 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AfjsZQAAAAAB+OxlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "86399 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "sZLtZQAAAADBoO1lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "86399 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "gUnuZQAAAACBSe5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "86399 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AfjsZQAAAACBSe5lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "86399 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": 86399
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[ns, +23:59:59]"
+   }
+  },
+  {
+   "label": "naive tz_localize 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s27"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "utc tz_convert 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 86399
+    },
+    "dtype": "datetime64[s, +23:59:59]"
+   }
+  },
+  {
+   "label": "bounds tz_localize 86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 86399
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "-86399 unit ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": "s"
+  },
+  {
+   "label": "-86399 hour ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "-86399 day ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "writeable": false, "b64": "AAAAAAAAIkAAAAAAAAAiQAAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "-86399 minute ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "-86399 __getitem__ 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1710072000,
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "fold": 0,
+    "fields": [2024, 3, 9, 12, 0, 1, 0, 0],
+    "weekday": 5,
+    "repr": "Timestamp('2024-03-09 12:00:01-235959', tz='-23:59:59')",
+    "str": "2024-03-09 12:00:01-23:59:59",
+    "isoformat": "2024-03-09T12:00:01-23:59:59",
+    "timestamp": {"$f64": "41d97b6830000000", "repr": "1710072000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 1,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "-86399 tz_localize None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s27"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "-86399 tz_convert 'UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "-86399 tz_convert 'Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "-86399 normalize ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "//fsZQAAAAD/9+xlAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "-86399 floor 'h'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "v6DtZQAAAADPru1lAAAAAAAAAAAAAACA"}},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "-86399 ceil 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s28"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "-86399 round 'D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s28"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "-86399 as_unit 'ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "TzInfo",
+      "seconds": -86399
+     }
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "ns",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[ns, -23:59:59]"
+   }
+  },
+  {
+   "label": "naive tz_localize -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s26"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "utc tz_convert -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "s",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -86399
+    },
+    "dtype": "datetime64[s, -23:59:59]"
+   }
+  },
+  {
+   "label": "bounds tz_localize -86399",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -86399
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 overflows past 2262-04-11 23:47:16.854775807"
+   }
+  }
+ ]
+}

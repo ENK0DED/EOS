@@ -1,0 +1,7899 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandascoretz/construct",
+ "function": "parity.targets.pandascoretz:construct",
+ "description": "pd.DatetimeIndex(list, tz=...) and pd.Index(list) of datetimes whose zone is pydantic_core.TzInfo: one object, two objects of one offset, mixed offsets, TzInfo(0) next to timezone.utc, and tz=TzInfo.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAyGU0wTBgAAsBkqTRMGAA=="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAyGU0wTBgAADIZTTBMGAA=="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ALAZKk0TBgAAVK0AThMGAA=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAyGU0wTBgAAAAAAAAAAgA=="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAyGU0wTBgAAVK0AThMGAA=="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ALAZKk0TBgAADIZTTBMGAA=="}}
+ },
+ "calls": [
+  {
+   "label": "DatetimeIndex one object no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex one object tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex one object tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex one object tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex one object tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex one object tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex one object tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex one object tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index one object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex two objects tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index two objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 1
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex mixed offsets tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s1"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index mixed offsets",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+01:00",
+      "dst_us": null
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 7200
+      },
+      "offset_us": 7200000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+02:00",
+      "dst_us": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero and timezone utc tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index zero and timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      },
+      "offset_us": 0,
+      "epoch_us": 1710072000000000,
+      "tzname": "UTC",
+      "dst_us": null
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      },
+      "offset_us": 0,
+      "epoch_us": 1710075600000000,
+      "tzname": "UTC",
+      "dst_us": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone utc and zero tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index timezone utc and zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      },
+      "offset_us": 0,
+      "epoch_us": 1710072000000000,
+      "tzname": "UTC",
+      "dst_us": null
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      },
+      "offset_us": 0,
+      "epoch_us": 1710075600000000,
+      "tzname": "UTC",
+      "dst_us": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex zero twice tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index zero twice",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and timezone plus one tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index core and timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex timezone plus one and core tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index timezone plus one and core",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 3600,
+     "name": "+01:00"
+    },
+    "dtype": "datetime64[us, FixedTimezone(3600, name=\"+01:00\")]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and pendulum fixed tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index core and pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 3600,
+     "name": "+01:00"
+    },
+    "dtype": "datetime64[us, FixedTimezone(3600, name=\"+01:00\")]"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex pendulum fixed and core tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index pendulum fixed and core",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": "+01:00"
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+01:00",
+      "dst_us": 0
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710072000000000,
+      "tzname": "+01:00",
+      "dst_us": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and berlin tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index core and berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+01:00",
+      "dst_us": null
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710072000000000,
+      "tzname": "CET",
+      "dst_us": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and none tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index core and none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     null
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s3"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot mix tz-aware with tz-naive values"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot mix tz-aware with tz-naive values"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAyGU0wTBgDA5nYmTRMGAA=="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s4"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and naive tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index core and naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+01:00",
+      "dst_us": null
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 13, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and offset string tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index core and offset string",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "2024-03-10 13:00+01:00"
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+01:00",
+      "dst_us": null
+     },
+     "2024-03-10 13:00+01:00"
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex offset string and core tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s5"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index offset string and core",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     "2024-03-10 13:00+01:00",
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+01:00",
+      "dst_us": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex core and dateutil string tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index core and dateutil string",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 0
+      }
+     },
+     "10 March 2024 13:00 +0100"
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "object",
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600
+      },
+      "offset_us": 3600000000,
+      "epoch_us": 1710068400000000,
+      "tzname": "+01:00",
+      "dst_us": null
+     },
+     "10 March 2024 13:00 +0100"
+    ]
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex seconds tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wELjT0wTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[us, -01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Passed data is timezone-aware, incompatible with 'tz=None'. Use obj.tz_localize(None) instead."
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex negative seconds tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index negative seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 10, 12, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "TzInfo",
+       "seconds": -3661
+      }
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QB1QBE4TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": -3661
+    },
+    "dtype": "datetime64[us, -01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings tz core plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3600,
+       "object": 5
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings tz core zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 0
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 0
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings tz core seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "TzInfo",
+       "seconds": 3661
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wELjT0wTBgDA5nYmTRMGAA=="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3661
+    },
+    "dtype": "datetime64[us, +01:01:01]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings tz timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s2"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "DatetimeIndex naive strings tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s0"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "Index naive strings",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": ["2024-03-10 12:00", "2024-03-10 13:00"],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "str",
+    "values": ["2024-03-10 12:00", "2024-03-10 13:00"]
+   }
+  }
+ ]
+}
