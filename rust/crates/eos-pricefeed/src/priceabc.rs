@@ -504,4 +504,27 @@ mod tests {
         );
         Ok(())
     }
+
+    #[test]
+    fn five_weeks_of_quarter_hours_and_interleaved_writes() -> Result<()> {
+        let mut sequence = DataSequence::new(crate::elecpriceabc::record_class(), "Price");
+        let keys = &crate::elecpriceabc::KEYS;
+        let mut history = Series::new(
+            None,
+            (0..3360).map(|i| i * 900 * US_PER_SECOND).collect(),
+            Column::Float(vec![0.0001; 3360]),
+        );
+        write_series(&mut sequence, keys.raw, &history)?;
+        store_gross_series(&mut sequence, keys, None, None, None)?;
+        assert_eq!(sequence.records()?.len(), 3360);
+
+        for t in &mut history.index {
+            *t += 450 * US_PER_SECOND;
+        }
+        assert!(
+            matches!(write_series(&mut sequence, keys.raw, &history), Err(e) if e.class == "NotSupported")
+        );
+        assert_eq!(sequence.records()?.len(), 3360);
+        Ok(())
+    }
 }
