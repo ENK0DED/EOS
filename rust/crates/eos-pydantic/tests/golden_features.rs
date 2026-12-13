@@ -812,6 +812,13 @@ fn registry() -> &'static Registry {
         let inf_nan_strings = inf_nan("InfNanStrings", InfNan::Strings);
         let passed: eos_pydantic::validate::ValidatorFn =
             Arc::new(|value: &Value, _| Ok(value.clone()));
+        let before_model_enum = ModelBuilder::new("BeforeModelEnum")
+            .field("level", Type::Enum(Arc::clone(&level)), Field::required())
+            .model_validator(
+                "copy_input",
+                ModelValidatorFn::Before(Arc::new(|data: &Value, _| Ok(data.clone()))),
+            )
+            .build();
         let enum_kinds = ModelBuilder::new("EnumKinds")
             .field(
                 "plain",
@@ -1603,6 +1610,7 @@ fn registry() -> &'static Registry {
             &tuple_set,
             &any_containers,
             &enum_kinds,
+            &before_model_enum,
             &inf_nan_leaf_constants,
             &inf_nan_leaf_strings,
             &inf_nan_null,

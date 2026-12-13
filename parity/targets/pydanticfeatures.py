@@ -419,6 +419,18 @@ class EnumKinds(BaseModel):
     passed_uuid: Annotated[Optional[UUID], BeforeValidator(_passed)] = None
 
 
+class BeforeModelEnum(BaseModel):
+    """A plain enum below a before model validator that hands on a new dict."""
+
+    level: Level
+
+    @model_validator(mode="before")
+    @classmethod
+    def copy_input(cls, data: Any) -> Any:
+        """Return a copy of a dict input."""
+        return dict(data) if isinstance(data, dict) else data
+
+
 class Inner(BaseModel):
     """A nested model."""
 
@@ -1187,7 +1199,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        BeforeModelEnum, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -2288,6 +2300,8 @@ def record() -> list[Case]:
                 [(f"{kind_field}={kind_value!r}", {kind_field: kind_value})],
                 ("python", "strict"),
             )
+    for text in ('{"level": 1}', '{"level": 3}', '{"level": "1"}'):
+        _calls(enums, "BeforeModelEnum", [(text, text)], ("json", "json_strict"))
     cases.append(enums)
 
     unions = Case(

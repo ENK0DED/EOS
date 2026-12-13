@@ -17888,6 +17888,208 @@
      }
     }
    }
+  },
+  {
+   "label": "BeforeModelEnum json {\"level\": 1}",
+   "args": {
+    "model": "BeforeModelEnum",
+    "data": "{\"level\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "BeforeModelEnum(level=<Level.LOW: 1>)"
+     },
+     "fields_set": ["level"],
+     "value": [
+      "model",
+      "BeforeModelEnum",
+      {
+       "level": ["enum", "Level", "LOW"]
+      },
+      ["level"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "level": ["enum", "Level", "LOW"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"level\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "BeforeModelEnum json_strict {\"level\": 1}",
+   "args": {
+    "model": "BeforeModelEnum",
+    "data": "{\"level\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "BeforeModelEnum(level=<Level.LOW: 1>)"
+     },
+     "fields_set": ["level"],
+     "value": [
+      "model",
+      "BeforeModelEnum",
+      {
+       "level": ["enum", "Level", "LOW"]
+      },
+      ["level"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "level": ["enum", "Level", "LOW"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "level": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"level\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "BeforeModelEnum json {\"level\": 3}",
+   "args": {
+    "model": "BeforeModelEnum",
+    "data": "{\"level\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "BeforeModelEnum",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "level"],
+       "msg": "Input should be 1 or 2",
+       "input": 3,
+       "ctx": {
+        "expected": "1 or 2"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for BeforeModelEnum\nlevel\n  Input should be 1 or 2 [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":3,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "BeforeModelEnum json_strict {\"level\": 3}",
+   "args": {
+    "model": "BeforeModelEnum",
+    "data": "{\"level\": 3}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "BeforeModelEnum",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "level"],
+       "msg": "Input should be 1 or 2",
+       "input": 3,
+       "ctx": {
+        "expected": "1 or 2"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for BeforeModelEnum\nlevel\n  Input should be 1 or 2 [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":3,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "BeforeModelEnum json {\"level\": \"1\"}",
+   "args": {
+    "model": "BeforeModelEnum",
+    "data": "{\"level\": \"1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "BeforeModelEnum",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "level"],
+       "msg": "Input should be 1 or 2",
+       "input": "1",
+       "ctx": {
+        "expected": "1 or 2"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for BeforeModelEnum\nlevel\n  Input should be 1 or 2 [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"1\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "BeforeModelEnum json_strict {\"level\": \"1\"}",
+   "args": {
+    "model": "BeforeModelEnum",
+    "data": "{\"level\": \"1\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "BeforeModelEnum",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "level"],
+       "msg": "Input should be 1 or 2",
+       "input": "1",
+       "ctx": {
+        "expected": "1 or 2"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for BeforeModelEnum\nlevel\n  Input should be 1 or 2 [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"1\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
   }
  ]
 }
