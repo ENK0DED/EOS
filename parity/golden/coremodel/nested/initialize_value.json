@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "coremodel/nested/initialize_value",
  "function": "parity.targets.coremodelnested:initialize_value",
- "description": "_initialize_value of the types _get_key_types returns: list, dict, a model (model_construct, required fields missing), int, float, str, bool, an enum, a root model, Any, Literal, X | None, Annotated, tuple[int, ...].",
+ "description": "_initialize_value of the types _get_key_types returns: list, dict, a model (model_construct, required fields missing), int, float, str, bool, an enum, a root model, Any, Literal, X | None, Annotated, tuple[int, ...], frozenset, the bound of a type variable.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -443,6 +443,61 @@
    "raises": {
     "type": "TypeError",
     "message": "Unsupported type hint 'typing.Annotated[str, StringConstraints(strip_whitespace=True, to_upper=None, to_lower=None, strict=None, min_length=1, max_length=32, pattern=None, ascii_only=None)]' for initialization."
+   }
+  },
+  {
+   "label": "type var",
+   "args": {
+    "model": "Boxed",
+    "key": "item",
+    "position": 0
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Failed to initialize instance of 'Any': Any cannot be instantiated"
+   }
+  },
+  {
+   "label": "type var in list",
+   "args": {
+    "model": "Boxed",
+    "key": "items",
+    "position": 1
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Failed to initialize instance of 'Any': Any cannot be instantiated"
+   }
+  },
+  {
+   "label": "bound type var",
+   "args": {
+    "model": "Boxed",
+    "key": "bound",
+    "position": 0
+   },
+   "result": [
+    "model",
+    "Item",
+    {
+     "name": "item",
+     "value": 0,
+     "tags": ["list"]
+    },
+    [],
+    null
+   ]
+  },
+  {
+   "label": "frozenset",
+   "args": {
+    "model": "Boxed",
+    "key": "tags",
+    "position": 0
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unsupported type hint 'frozenset[str]' for initialization."
    }
   }
  ]

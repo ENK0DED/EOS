@@ -175,7 +175,9 @@
       }
      ],
      "str": "1 validation error for Settings\ncount\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"count\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"count\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -359,7 +361,9 @@
       }
      ],
      "str": "1 validation error for Settings\n  Value error, count too large [type=value_error, input_value={'name': 'x', 'count': 12...89012345678901234567890}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, count too large\",\"input\":{\"name\":\"x\",\"count\":123456789012345678901234567890},\"ctx\":{\"error\":\"count too large\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, count too large\",\"input\":{\"name\":\"x\",\"count\":123456789012345678901234567890},\"ctx\":{\"error\":\"count too large\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -387,7 +391,9 @@
       }
      ],
      "str": "1 validation error for Settings\n  Input should be a valid dictionary or instance of Settings [type=model_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Settings\",\"input\":[1,2],\"ctx\":{\"class_name\":\"Settings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Settings\",\"input\":[1,2],\"ctx\":{\"class_name\":\"Settings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },

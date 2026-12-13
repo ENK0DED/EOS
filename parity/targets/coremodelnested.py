@@ -493,9 +493,10 @@ def _key_types_case() -> Case:
         get_key_types,
         "_get_key_types of every field of the small models and of the real models: Optional "
         "and Union unwrapped, X | None kept whole, list and dict origins, typing.List, "
-        "bare list and dict, Annotated kept whole, unknown and computed fields.",
+        "bare list and dict, Annotated kept whole, frozenset, type variables as their bound "
+        "or Any, unknown and computed fields.",
     )
-    for model in ("Settings", "Defaults", "Dumped", "Open", "Tags", "PlainMixin"):
+    for model in ("Settings", "Defaults", "Dumped", "Open", "Tags", "PlainMixin", "Boxed"):
         cls = MODELS[model]
         for key in list(cls.model_fields) + list(cls.model_computed_fields):
             case.call(f"{model}.{key}", model, key)
@@ -528,7 +529,8 @@ def _initialize_case() -> Case:
         initialize_value,
         "_initialize_value of the types _get_key_types returns: list, dict, a model "
         "(model_construct, required fields missing), int, float, str, bool, an enum, a "
-        "root model, Any, Literal, X | None, Annotated, tuple[int, ...].",
+        "root model, Any, Literal, X | None, Annotated, tuple[int, ...], frozenset, the "
+        "bound of a type variable.",
     )
     calls = [
         ("list", "Settings", "items", 0),
@@ -563,6 +565,10 @@ def _initialize_case() -> Case:
         ("forecast meta", "AkkudoktorForecast", "meta", 0),
         ("terminal diagnostics", "TerminalValueReport", "tail_diagnostics", 0),
         ("dash annotated", "EOSdashPlanSettings", "alias", 1),
+        ("type var", "Boxed", "item", 0),
+        ("type var in list", "Boxed", "items", 1),
+        ("bound type var", "Boxed", "bound", 0),
+        ("frozenset", "Boxed", "tags", 0),
     ]
     for label, model, key, position in calls:
         case.call(label, model, key, position)
@@ -883,6 +889,12 @@ def _set_case() -> Case:
         ("dash dict replaced", "EOSdashPlanSettings", DASH, [], "alias", {"pv": "  Solar  "}),
         ("dash dict invalid", "EOSdashPlanSettings", DASH, [], "width", {"pv": 9}),
         ("dash dict raw", "EOSdashPlanSettings", DASH, [], "width/pv", 9),
+        ("type var bound initialized", "Boxed", {}, [], "bound/name", "x"),
+        ("type var bound in dict", "Boxed", {}, [], "bounds/k", {"value": 3}),
+        ("type var any extended", "Boxed", {}, [], "items/1", ["list", 5]),
+        ("type var any", "Boxed", {}, [], "item", ["tuple", 1]),
+        ("frozenset field", "Boxed", {}, [], "tags", ["list", "b", "a"]),
+        ("into frozenset", "Boxed", {}, [], "tags/0", "x"),
     ]
     for label, model, data, track, path, value in calls:
         case.call(label, model, data, track, path, value)

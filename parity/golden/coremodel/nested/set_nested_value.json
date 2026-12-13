@@ -22539,6 +22539,189 @@
     "log": [],
     "error": null
    }
+  },
+  {
+   "label": "type var bound initialized",
+   "args": {
+    "model": "Boxed",
+    "data": {},
+    "track": [],
+    "path": "bound/name",
+    "value": "x"
+   },
+   "result": {
+    "model": [
+     "model",
+     "Boxed",
+     {
+      "item": null,
+      "items": ["list"],
+      "bound": [
+       "model",
+       "Item",
+       {
+        "name": "x",
+        "value": 0,
+        "tags": ["list"]
+       },
+       ["name"],
+       null
+      ],
+      "bounds": {},
+      "tags": ["frozenset"]
+     },
+     ["bound"],
+     null
+    ],
+    "log": [],
+    "error": null
+   }
+  },
+  {
+   "label": "type var bound in dict",
+   "args": {
+    "model": "Boxed",
+    "data": {},
+    "track": [],
+    "path": "bounds/k",
+    "value": {
+     "value": 3
+    }
+   },
+   "result": {
+    "model": [
+     "model",
+     "Boxed",
+     {
+      "item": null,
+      "items": ["list"],
+      "bound": null,
+      "bounds": {},
+      "tags": ["frozenset"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Expected type <class 'parity.coremodelmodels.Item'> for key 'k' in path 'bounds/k', but got <class 'dict'>: {'value': 3}"
+    }
+   }
+  },
+  {
+   "label": "type var any extended",
+   "args": {
+    "model": "Boxed",
+    "data": {},
+    "track": [],
+    "path": "items/1",
+    "value": ["list", 5]
+   },
+   "result": {
+    "model": [
+     "model",
+     "Boxed",
+     {
+      "item": null,
+      "items": ["list"],
+      "bound": null,
+      "bounds": {},
+      "tags": ["frozenset"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Failed to initialize instance of 'Any': Any cannot be instantiated"
+    }
+   }
+  },
+  {
+   "label": "type var any",
+   "args": {
+    "model": "Boxed",
+    "data": {},
+    "track": [],
+    "path": "item",
+    "value": ["tuple", 1]
+   },
+   "result": {
+    "model": [
+     "model",
+     "Boxed",
+     {
+      "item": ["tuple", 1],
+      "items": ["list"],
+      "bound": null,
+      "bounds": {},
+      "tags": ["frozenset"]
+     },
+     ["item"],
+     null
+    ],
+    "log": [],
+    "error": null
+   }
+  },
+  {
+   "label": "frozenset field",
+   "args": {
+    "model": "Boxed",
+    "data": {},
+    "track": [],
+    "path": "tags",
+    "value": ["list", "b", "a"]
+   },
+   "result": {
+    "model": [
+     "model",
+     "Boxed",
+     {
+      "item": null,
+      "items": ["list"],
+      "bound": null,
+      "bounds": {},
+      "tags": ["frozenset", "a", "b"]
+     },
+     ["tags"],
+     null
+    ],
+    "log": [],
+    "error": null
+   }
+  },
+  {
+   "label": "into frozenset",
+   "args": {
+    "model": "Boxed",
+    "data": {},
+    "track": [],
+    "path": "tags/0",
+    "value": "x"
+   },
+   "result": {
+    "model": [
+     "model",
+     "Boxed",
+     {
+      "item": null,
+      "items": ["list"],
+      "bound": null,
+      "bounds": {},
+      "tags": ["frozenset"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "KeyError",
+     "message": "\"Key '0' not found in model.\""
+    }
+   }
   }
  ]
 }

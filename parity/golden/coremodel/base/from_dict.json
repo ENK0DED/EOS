@@ -304,7 +304,9 @@
       }
      ],
      "str": "2 validation errors for Settings\nname\n  Value error, name must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\ncount\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"name\"],\"msg\":\"Value error, name must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"name must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"greater_than_equal\",\"loc\":[\"count\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"name\"],\"msg\":\"Value error, name must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"name must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"greater_than_equal\",\"loc\":[\"count\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -329,7 +331,9 @@
       }
      ],
      "str": "1 validation error for Address\ncity\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"city\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"city\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },

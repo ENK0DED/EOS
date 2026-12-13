@@ -5,8 +5,9 @@ Two groups, both declared again in Rust (``rust/crates/eos-coremodel/tests/commo
 - small models written for the cases: every kind of annotation the nested-value mixin walks
   (``Optional`` and ``X | None``, ``Union``, ``list`` and ``typing.List``, ``dict``,
   nested models, a plain ``BaseModel``, a ``RootModel``, a frozen model, ``Literal``,
-  ``Any``, an enum, ``Annotated`` and bare ``list`` / ``dict``), with a field validator, a
-  model validator and a computed field;
+  ``Any``, an enum, ``Annotated`` and bare ``list`` / ``dict``, ``frozenset``, a generic
+  model with open and bound type variables), with a field validator, a model validator and
+  a computed field;
 - five date-free models of EOS with nested lists of models and dicts:
   ``TibberGraphQLResponse``, ``FRBCOperationMode``, ``AkkudoktorForecast``,
   ``TerminalValueReport`` and ``EOSdashPlanSettings``.
@@ -15,7 +16,7 @@ The values of the cases are in the tagged form of ``parity/pydanticcodec.py``.
 """
 
 import enum
-from typing import Annotated, Any, List, Literal, Optional, Union
+from typing import Annotated, Any, Generic, List, Literal, Optional, TypeVar, Union
 
 from pydantic import (
     BaseModel,
@@ -346,6 +347,20 @@ class Counted(PydanticBaseModel):
         return {"a": [1, 2]}
 
 
+Open_T = TypeVar("Open_T")
+Item_T = TypeVar("Item_T", bound=Item)
+
+
+class Boxed(PydanticBaseModel, Generic[Open_T, Item_T]):
+    """A generic model left open: ``_get_key_types`` takes a type variable as its bound."""
+
+    item: Optional[Open_T] = None
+    items: list[Open_T] = Field(default_factory=list)
+    bound: Optional[Item_T] = None
+    bounds: dict[str, Item_T] = Field(default_factory=dict)
+    tags: frozenset[str] = frozenset()
+
+
 SMALL: tuple[type[BaseModel], ...] = (
     Address,
     Item,
@@ -364,6 +379,7 @@ SMALL: tuple[type[BaseModel], ...] = (
     Aliased,
     AnyItems,
     Counted,
+    Boxed,
 )
 
 REAL: tuple[type[BaseModel], ...] = (

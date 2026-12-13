@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "coremodel/nested/get_key_types",
  "function": "parity.targets.coremodelnested:get_key_types",
- "description": "_get_key_types of every field of the small models and of the real models: Optional and Union unwrapped, X | None kept whole, list and dict origins, typing.List, bare list and dict, Annotated kept whole, unknown and computed fields.",
+ "description": "_get_key_types of every field of the small models and of the real models: Optional and Union unwrapped, X | None kept whole, list and dict origins, typing.List, bare list and dict, Annotated kept whole, frozenset, type variables as their bound or Any, unknown and computed fields.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -561,6 +561,46 @@
     "key": "items"
    },
    "result": ["<class 'list'>", "<class 'int'>"]
+  },
+  {
+   "label": "Boxed.item",
+   "args": {
+    "model": "Boxed",
+    "key": "item"
+   },
+   "result": ["typing.Any"]
+  },
+  {
+   "label": "Boxed.items",
+   "args": {
+    "model": "Boxed",
+    "key": "items"
+   },
+   "result": ["<class 'list'>", "typing.Any"]
+  },
+  {
+   "label": "Boxed.bound",
+   "args": {
+    "model": "Boxed",
+    "key": "bound"
+   },
+   "result": ["<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Boxed.bounds",
+   "args": {
+    "model": "Boxed",
+    "key": "bounds"
+   },
+   "result": ["<class 'dict'>", "<class 'parity.coremodelmodels.Item'>"]
+  },
+  {
+   "label": "Boxed.tags",
+   "args": {
+    "model": "Boxed",
+    "key": "tags"
+   },
+   "result": ["frozenset[str]"]
   },
   {
    "label": "unknown",
