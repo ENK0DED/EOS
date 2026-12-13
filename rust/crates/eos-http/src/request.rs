@@ -1,11 +1,12 @@
 //! A request as a handler sees it: uvicorn's ASGI scope (path decoding, proxy headers)
 //! and Starlette's `Request`, `URL`, `Headers` and `QueryParams` over it.
 
+use crate::params::Arguments;
 use crate::parse::Head;
 use crate::pyurl::{self, SplitResult};
 
 /// One request: the scope uvicorn builds and the body.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default)]
 pub struct Request {
     /// `scope["method"]`.
     pub method: String,
@@ -31,6 +32,9 @@ pub struct Request {
     /// The body. Read only for a route that reads it (FastAPI reads the body only for an
     /// operation with a body parameter); empty for every other route.
     pub body: Vec<u8>,
+    /// The validated arguments of the handler: [`crate::params::Signature::solve`] of the
+    /// route's signature, solved before the handler runs.
+    pub arguments: Arguments,
 }
 
 /// `host` of a valid `Host` header, as `starlette._utils.ParsedHost`.
@@ -192,6 +196,7 @@ impl Request {
             client,
             path_params: Vec::new(),
             body: Vec::new(),
+            arguments: Arguments::default(),
         };
         request.apply_proxy_headers();
         request
@@ -239,6 +244,16 @@ impl Request {
             .iter()
             .find(|(found, _)| found.as_slice() == name.as_bytes())
             .map(|(_, value)| pyurl::decode_latin1(value))
+    }
+
+    /// Every value of a header (`Headers.getlist`), latin-1 decoded.
+    pub fn header_list(&self, name: &str) -> Vec<String> {
+        let name = name.to_ascii_lowercase();
+        self.headers
+            .iter()
+            .filter(|(found, _)| found.as_slice() == name.as_bytes())
+            .map(|(_, value)| pyurl::decode_latin1(value))
+            .collect()
     }
 
     /// `str(request.url)`: Starlette's `URL(scope=...)`.

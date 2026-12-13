@@ -130,6 +130,33 @@ pub struct RequestValidationError {
     pub text: String,
 }
 
+impl RequestValidationError {
+    /// The error of `errors` raised for the endpoint `"<METHOD> <path>"`.
+    ///
+    /// `text` is `str(exc)` without the file, line and function of the Python handler,
+    /// which a Rust handler does not have: FastAPI's form for that case,
+    /// `"\n  Endpoint: <METHOD> <path>"`.
+    #[must_use]
+    pub fn new(errors: Vec<Value>, endpoint: &str) -> Self {
+        let mut text = format!(
+            "{} validation error{}:\n",
+            errors.len(),
+            if errors.len() == 1 { "" } else { "s" }
+        );
+        for error in &errors {
+            text.push_str("  ");
+            text.push_str(&error.repr());
+            text.push('\n');
+        }
+        if !endpoint.is_empty() {
+            text.push_str("\n  Endpoint: ");
+            text.push_str(endpoint);
+        }
+        let text = text.trim_end_matches(char::is_whitespace).to_owned();
+        Self { errors, text }
+    }
+}
+
 /// What a handler raises (boxed: a result of a handler stays small).
 #[derive(Clone, Debug)]
 pub enum Raised {

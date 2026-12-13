@@ -721,5 +721,11 @@ TARGETS = {
             "parity.targets.pvadapt",
             "Adaptive PV correction and issued forecast archive",
         ),
+        Target(
+            "http_requests",
+            "http/requests",
+            "parity.targets.httprequests",
+            "FastAPI's reading of query, path and body parameters with the EOS error handlers",
+        ),
     )
 }

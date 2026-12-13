@@ -11387,9 +11387,48 @@ reply and answers what is raised.
 | The documentation routes answer the recorded bytes of the reference (`data/`, checked against `a/docs` by `tests/docs.rs`). | `a/docs` |
 | `/`, `/eosdash...` and the other paths of the catch-all routes: `eos.py`'s `redirect` with the server settings (`eosredirect::ServerSettings`), the host trusted only if it is a loopback name, the configured host or EOSdash host, or the address of the host. | `a/docs`, `eosredirect::tests` |
 
+### Rules of requests
+
+A handler declares its parameters as a `params::Signature` (`Route::with_signature`);
+the layer solves it before the handler runs and puts the values in
+`Request::arguments`, or answers the `RequestValidationError` with the EOS 422 problem
+document and its log line. Proved by `parity/targets/httprequests.py` (a FastAPI
+application of the same parameter shapes with the EOS handlers, called as uvicorn calls
+it), replayed by `tests/requests.rs`: all 119 requests of `http/requests/answer_query`,
+`answer_path` and `answer_body` match (status, headers, body and the `repr` of every
+error).
+
+| Rule | Proof |
+|---|---|
+| Query values: `parse_qsl` of the latin-1 query, blank values kept (`key` and `key=` are `""`), `+` a space, escapes UTF-8 with replacement, `;` no separator; a scalar takes the last of repeated values, a list all of them; an empty list is missing. | `answer_query` |
+| Path values: the decoded path matched by the route (an escaped `/` splits segments), validated like the others. | `answer_path` |
+| Missing and required: `{'type': 'missing', 'loc': (<place>, <alias>), 'msg': 'Field required', 'input': None}`. Missing with a default: the default, deep-copied, not validated (unless `validate_default`); a default factory is called. | `required missing`, `unvalidated default`, `default factory without body` |
+| Values validate with `TypeAdapter(annotation).validate_python` (pydantic's lax mode: bool words, `" 5 "`, `5.0`, `1_000`, `nan`), the errors with `include_url=False` and `loc` prefixed by place and alias. | `answer_query` |
+| The errors of all parameters together, path first, then query, then header, then the body, whatever the order of the signature. | `order errors of path and query`, `mixed errors of every place` |
+| The body is read only for an operation with a body parameter. No bytes: missing. JSON when the content type (as `email.message` reads it: before `;`, stripped, lower case, exactly one `/`) is `application/json` or `application/<x>+json`; any other type, or none (`strict_content_type`), passes the bytes to validation. | `model text plain`, `model no content type`, `model two slashes`, `model json-seq`, `model text json`, `any form` |
+| JSON as `json.loads` of bytes: the encoding by BOM or zero bytes (UTF-8, UTF-8 with BOM, UTF-16 and UTF-32 of both orders), `NaN`, big integers, the last of duplicate keys. Malformed JSON: at once a 422 with the single error `json_invalid`, `loc` `('body', <char position>)`, `ctx` the message of `JSONDecodeError`. Bytes that do not decode: Starlette's `HTTPException` 400, which FastAPI's own handler answers as `{"detail":"There was an error parsing the body"}` (not the EOS problem document). | `model malformed`, `model malformed later`, `model trailing data`, `model utf-*`, `model invalid utf-8`, `any *` |
+| A model body from a non-dict: `model_attributes_type` (FastAPI validates `from_attributes=True`). | `model array`, `model null`, `model text plain` |
+| The text of the log line (`str(exc)`): `N validation error(s):`, the `repr` of each error, then `Endpoint: <METHOD> <path>` (FastAPI's form when it has no source file and line, which a Rust handler does not have; the reference names the file, line and function of the Python handler). | `tests/requests.rs` compares the error lines |
+
 ### Deliberate changes and the case that catches them
 
-(Filled per step, see the final report of the port.)
+Each change was made in the source, `cargo test -p eos-http` run, and the file restored.
+
+| Change | Failing test (case) |
+|---|---|
+| 400 text `Invalid HTTP request.` instead of `Invalid HTTP request received.` | `wire::wire_probes_answer_as_the_reference` |
+| The body of a HEAD answer is sent | `wire::wire_probes_answer_as_the_reference` |
+| No `connection: close` appended when the connection closes | `wire::wire_probes_answer_as_the_reference` |
+| `$` does not match before a final newline | `framework::python_re_semantics_of_newlines` |
+| `redirect_slashes` answers 308 | `framework::redirect_slashes_without_catch_all_routes` |
+| The catch-all routes come before the documentation routes | `framework::a_running_handler_survives_the_server` |
+| `text/json` read as JSON | `requests::body_parameters` (`model text json`), `body::tests` |
+| No content type read as JSON | `requests::body_parameters` (`model no content type`) |
+| No UTF-16-BE detection | `requests::body_parameters` (`model utf-16-be`), `body::tests` |
+| The first of repeated query values | `requests::query_parameters` (`required repeated: the last`) |
+| Query errors before path errors | `requests::path_parameters` (`order errors of path and query`) |
+| `input` of a missing error `{}` instead of `None` | `requests::query_parameters`, `requests::body_parameters` |
+| Defaults validated | `requests::query_parameters` (`unvalidated default`) |
 
 ### Left out
 
@@ -11402,3 +11441,8 @@ reply and answers what is raised.
   answer); the cases ignore it.
 - uvicorn's flow control on writing (`pause_writing`): the port writes each answer at
   once.
+- Cookie and form parameters (EOS declares none) and embedded or several body
+  parameters. A JSON body with a lone surrogate (`"\ud800"`, valid for `json.loads`
+  with `surrogatepass`) cannot be held by a Rust `String`: answered as an unexpected
+  exception (500).
+- `from_attributes`: see `params::from_attributes_error`, WAITING for eos-pydantic.

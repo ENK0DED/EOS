@@ -19,6 +19,7 @@ use eos_pydantic::value::Value;
 
 use crate::encode;
 use crate::log::{LogSink, StderrLog};
+use crate::params::Signature;
 use crate::problem::{self, Raised, StarletteHttpException};
 use crate::request::Request;
 use crate::response::Response;
@@ -113,6 +114,8 @@ pub struct Route {
     pub reads_body: bool,
     /// The serialization of the reply.
     pub response_model: ResponseModel,
+    /// The parameters FastAPI validates before the handler runs, if declared.
+    pub signature: Option<Arc<Signature>>,
     /// The handler.
     pub handler: Handler,
 }
@@ -121,6 +124,14 @@ impl Route {
     /// The route reads the body (an operation with a body parameter).
     pub fn with_body(mut self) -> Self {
         self.reads_body = true;
+        self
+    }
+
+    /// The route validates `signature` before its handler runs; it reads the body if the
+    /// signature has a body parameter.
+    pub fn with_signature(mut self, signature: Signature) -> Self {
+        self.reads_body = signature.body.is_some();
+        self.signature = Some(Arc::new(signature));
         self
     }
 
@@ -190,6 +201,7 @@ impl App {
             include_in_schema: true,
             reads_body: false,
             response_model: ResponseModel::None,
+            signature: None,
             handler,
         })
     }
@@ -212,6 +224,7 @@ impl App {
             include_in_schema: false,
             reads_body: false,
             response_model: ResponseModel::None,
+            signature: None,
             handler,
         })
     }
@@ -279,6 +292,12 @@ impl App {
                 let Some(route) = self.routes.get(index) else {
                     return self.raised(&StarletteHttpException::new(404).into(), &request);
                 };
+                if let Some(signature) = &route.signature {
+                    match signature.solve(&request) {
+                        Ok(arguments) => request.arguments = arguments,
+                        Err(raised) => return self.raised(&raised, &request),
+                    }
+                }
                 let outcome = run_handler(&route.handler, request.clone()).await;
                 let rendered = match outcome {
                     Ok(reply) => encode::render_reply(reply, &route.response_model, &route.handler),

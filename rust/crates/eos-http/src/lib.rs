@@ -6,11 +6,13 @@
 //! prove them.
 
 pub mod app;
+pub mod body;
 pub mod docs;
 pub mod encode;
 pub mod eosredirect;
 pub mod eosroutes;
 pub mod log;
+pub mod params;
 pub mod parity;
 pub mod parse;
 pub mod problem;
