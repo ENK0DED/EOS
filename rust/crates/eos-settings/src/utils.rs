@@ -5,8 +5,10 @@
 
 use std::sync::Arc;
 
-use eos_pydantic::schema::{Config, Field, Meta, ModelClass, ModelField, Type};
-use eos_pydantic::value::{EnumKind, Value};
+use eos_pydantic::schema::{
+    AliasChoice, AliasPath, Config, Field, Meta, ModelClass, ModelField, Type, ValidationAlias,
+};
+use eos_pydantic::value::Value;
 
 use crate::exceptions::PyError;
 
@@ -51,41 +53,44 @@ impl FieldInfo {
         }
     }
 
-    /// `field_info.validation_alias`: `Field(alias=...)` sets it when it is not given.
+    /// `field_info.validation_alias`: the declared one, else `Field(alias=...)` as a `str`.
     #[must_use]
-    pub fn validation_alias(&self) -> Vec<String> {
-        if self.field.validation_alias.is_empty() {
-            self.field.alias.iter().cloned().collect()
-        } else {
-            self.field.validation_alias.clone()
-        }
+    pub fn validation_alias(&self) -> Option<ValidationAlias> {
+        self.field.effective_validation_alias()
     }
 
-    /// Whether `field_info.validation_alias` is true in a truth test: not `None` and not
-    /// the empty `str` (`Field(alias="")`, `validation_alias=""`). `eos-pydantic` holds one
-    /// alias as a list of one name, so `AliasChoices("")` reads as the empty `str` too.
-    #[must_use]
-    pub fn validation_alias_is_true(&self) -> bool {
-        is_true(&self.validation_alias())
-    }
-
-    /// `any((field_info.alias, field_info.validation_alias))`.
+    /// `any((field_info.alias, field_info.validation_alias))`: an empty `str` is false, an
+    /// `AliasPath` or `AliasChoices` true (also one of a single empty name).
     #[must_use]
     pub fn any_alias_is_true(&self) -> bool {
         self.field
             .alias
             .as_deref()
             .is_some_and(|alias| !alias.is_empty())
-            || is_true(&self.field.validation_alias)
+            || match self.validation_alias() {
+                None => false,
+                Some(ValidationAlias::Name(name)) => !name.is_empty(),
+                Some(ValidationAlias::Path(_) | ValidationAlias::Choices(_)) => true,
+            }
     }
-}
 
-/// The truth of a validation alias as `eos-pydantic` holds it.
-fn is_true(aliases: &[String]) -> bool {
-    match aliases {
-        [] => false,
-        [only] => !only.is_empty(),
-        _ => true,
+    /// The paths of `field_info.validation_alias` of more than one item whose first key is
+    /// a `str` (`_matches_alias_path_head`): of an `AliasPath`, or of the `AliasPath`
+    /// choices of an `AliasChoices`.
+    #[must_use]
+    pub fn alias_path_heads(&self) -> Vec<String> {
+        let long = |path: &AliasPath| (!path.rest.is_empty()).then(|| path.first.clone());
+        match self.validation_alias() {
+            Some(ValidationAlias::Path(path)) => long(&path).into_iter().collect(),
+            Some(ValidationAlias::Choices(choices)) => choices
+                .iter()
+                .filter_map(|choice| match choice {
+                    AliasChoice::Path(path) => long(path),
+                    AliasChoice::Name(_) => None,
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
     }
 }
 
@@ -147,7 +152,9 @@ pub fn union_args(annotation: &Type) -> Vec<Type> {
 pub fn type_args(annotation: &Type) -> Vec<Type> {
     match annotation {
         Type::Optional(_) | Type::Union(_) => union_args(annotation),
-        Type::List(inner) | Type::Set(inner) | Type::TupleOf(inner) => vec![(**inner).clone()],
+        Type::List(inner) | Type::Set(inner) | Type::FrozenSet(inner) | Type::TupleOf(inner) => {
+            vec![(**inner).clone()]
+        }
         Type::Tuple(items) => items.clone(),
         Type::Dict(key, value) => vec![(**key).clone(), (**value).clone()],
         Type::Annotated(inner, _) => vec![(**inner).clone()],
@@ -172,7 +179,10 @@ pub fn annotation_is_complex(annotation: &Type, metadata: &[Meta]) -> bool {
         | Type::Tuple(_)
         | Type::TupleOf(_)
         | Type::Set(_)
-        | Type::Dict(_, _) => true,
+        | Type::FrozenSet(_)
+        | Type::Dict(_, _)
+        // `dict`, `list`, `set`, `frozenset` and `tuple` without parameters.
+        | Type::Bare(_) => true,
         _ => false,
     }
 }
@@ -213,13 +223,14 @@ pub fn union_has_strict_types(annotation: &Type) -> bool {
     })
 }
 
-/// `_literal_has_numeric_enum(annotation)`: a `Literal` of members of an int enum.
+/// `_literal_has_numeric_enum(annotation)`: a `Literal` of members of an int enum
+/// (`IntEnum` or `class X(int, Enum)`; eos-pydantic has no float enums).
 #[must_use]
 pub fn literal_has_numeric_enum(annotation: &Type) -> bool {
     match annotation {
         Type::Literal(values) => values
             .iter()
-            .any(|v| matches!(v, Value::Enum(m) if m.class.kind == EnumKind::IntMixin)),
+            .any(|v| matches!(v, Value::Enum(m) if m.class.kind.is_int())),
         Type::Annotated(inner, _) => literal_has_numeric_enum(inner),
         Type::Optional(_) | Type::Union(_) => {
             union_args(annotation).iter().any(literal_has_numeric_enum)
@@ -245,7 +256,9 @@ pub fn annotation_enum_name_to_val(annotation: &Type, name: &Value) -> Option<Va
 
 /// `_get_alias_names(field_name, field_info, case_sensitive=..., populate_by_name=...,
 /// validate_by_alias=...)`: the names that populate a field, the key sources pass the value
-/// under first, and whether only alias paths name it (never here: there are no alias paths).
+/// under first, and whether only alias paths name it (`is_alias_path_only`). The first key of
+/// an `AliasPath` counts only where no `str` names the field, and then only that of the
+/// first path.
 #[must_use]
 pub fn get_alias_names(
     field_name: &str,
@@ -253,15 +266,48 @@ pub fn get_alias_names(
     case_sensitive: bool,
     populate_by_name: bool,
     validate_by_alias: bool,
-) -> Vec<String> {
-    let aliases = field.validation_alias();
+) -> (Vec<String>, bool) {
     let mut names: Vec<String> = Vec::new();
+    let mut path_only = true;
     if !validate_by_alias || !field.any_alias_is_true() {
         names.push(field_name.to_owned());
+        path_only = false;
     } else {
-        names.extend(aliases);
+        let mut paths: Vec<&AliasPath> = Vec::new();
+        let alias = field.validation_alias();
+        match &alias {
+            Some(ValidationAlias::Name(name)) => {
+                names.push(name.clone());
+                path_only = false;
+            }
+            Some(ValidationAlias::Choices(choices)) => {
+                for choice in choices {
+                    match choice {
+                        AliasChoice::Name(name) => {
+                            names.push(name.clone());
+                            path_only = false;
+                        }
+                        AliasChoice::Path(path) => paths.push(path),
+                    }
+                }
+            }
+            Some(ValidationAlias::Path(path)) => paths.push(path),
+            // Not reached: `any_alias_is_true` holds, so there is an alias.
+            None => {}
+        }
+        for path in paths {
+            let head = if case_sensitive {
+                path.first.clone()
+            } else {
+                eos_time::pystr::lower(&path.first)
+            };
+            if names.is_empty() && path_only {
+                names.push(head);
+            }
+        }
         if populate_by_name && !names.iter().any(|n| n == field_name) {
             names.push(field_name.to_owned());
+            path_only = false;
         }
     }
     if !case_sensitive {
@@ -273,14 +319,28 @@ pub fn get_alias_names(
             unique.push(name);
         }
     }
-    unique
+    (unique, path_only)
 }
 
-/// `_validate_by_name_enabled(config)`: `validate_by_name`, else `populate_by_name` (the
-/// port has no `validate_by_alias=False`, so the last fallback is `False`).
+/// `_validate_by_alias_enabled(config)`: `validate_by_alias` is not `False`.
+#[must_use]
+pub fn validate_by_alias_enabled(config: &Config) -> bool {
+    config.validate_by_alias != Some(false)
+}
+
+/// `_validate_by_name_enabled(config)`: `validate_by_name` where given, else
+/// `populate_by_name` where given, else whether `validate_by_alias` is `False`.
+///
+/// Stopgap, kept: `Config::populate_by_name` of eos-pydantic is a `bool`, so an explicit
+/// `populate_by_name=False` reads as not given. With `validate_by_alias=False` and no
+/// `validate_by_name`, Python returns `False` there and this `True`.
 #[must_use]
 pub fn validate_by_name_enabled(config: &Config) -> bool {
-    config.populate_by_name
+    match config.validate_by_name {
+        Some(by_name) => by_name,
+        None if config.populate_by_name => true,
+        None => config.validate_by_alias == Some(false),
+    }
 }
 
 /// A value of the environment: a `str`, or an `EnvNoneType`, the `str` subclass that marks

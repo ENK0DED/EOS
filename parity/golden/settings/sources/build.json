@@ -18370,6 +18370,4160 @@
    }
   },
   {
+   "label": "LoneChoice env",
+   "args": {
+    "settings": "LoneChoice",
+    "environ": [
+     ["P_LONE", "1"],
+     ["ONLY", "2"],
+     ["P_ONE", "3"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "only": "2"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "only": "2"
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "LoneChoice(lone=0, one=2)"
+      },
+      "fields_set": ["one"],
+      "value": [
+       "model",
+       "LoneChoice",
+       {
+        "lone": 0,
+        "one": 2
+       },
+       ["one"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "lone": 0,
+        "one": 2
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "lone": 0,
+        "one": 2
+       }
+      },
+      "dump_json": {
+       "ok": "{\"lone\":0,\"one\":2}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "LoneChoice init by the empty choice",
+   "args": {
+    "settings": "LoneChoice",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "": 4
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "": 4
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "": 4
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "LoneChoice(lone=4, one=0)"
+      },
+      "fields_set": ["lone"],
+      "value": [
+       "model",
+       "LoneChoice",
+       {
+        "lone": 4,
+        "one": 0
+       },
+       ["lone"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "lone": 4,
+        "one": 0
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "lone": 4,
+        "one": 0
+       }
+      },
+      "dump_json": {
+       "ok": "{\"lone\":4,\"one\":0}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "LoneChoice init by field name",
+   "args": {
+    "settings": "LoneChoice",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "lone": 4
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "lone": 4
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "lone": 4
+    },
+    "outcome": {
+     "error": {
+      "title": "LoneChoice",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "lone"],
+        "msg": "Extra inputs are not permitted",
+        "input": 4,
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for LoneChoice\nlone\n  Extra inputs are not permitted [type=extra_forbidden, input_value=4, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": {
+       "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"lone\"],\"msg\":\"Extra inputs are not permitted\",\"input\":4,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "LoneChoice init by the choice in capitals",
+   "args": {
+    "settings": "LoneChoice",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "ONLY": 5
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "only": 5
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "only": 5
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "LoneChoice(lone=0, one=5)"
+      },
+      "fields_set": ["one"],
+      "value": [
+       "model",
+       "LoneChoice",
+       {
+        "lone": 0,
+        "one": 5
+       },
+       ["one"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "lone": 0,
+        "one": 5
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "lone": 0,
+        "one": 5
+       }
+      },
+      "dump_json": {
+       "ok": "{\"lone\":0,\"one\":5}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths pair",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["PAIR", "[1, 2]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "pair": ["list", 1, 2]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "pair": ["list", 1, 2]
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=1, second=2, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["first", "second"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 1,
+        "second": 2,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["first", "second"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 1,
+        "second": 2,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 1,
+        "second": 2,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":1,\"second\":2,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths name before path",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["SEC", "5"],
+     ["PAIR", "[1, 2]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "pair": ["list", 1, 2],
+       "sec": "5"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "pair": ["list", 1, 2],
+     "sec": "5"
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=1, second=5, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["first", "second"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 1,
+        "second": 5,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["first", "second"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 1,
+        "second": 5,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 1,
+        "second": 5,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":1,\"second\":5,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths first path of choices",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["DEEP", "{\"k\": 3}"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "deep": {
+        "k": 3
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "deep": {
+      "k": 3
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=3, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["third"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 3,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["third"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 3,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 3,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":3,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths second path of choices",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["OTHER", "[4]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "other": ["list", 4]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "other": ["list", 4]
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=4, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["third"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 4,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["third"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 4,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 4,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":4,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths path of one item",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["WHOLE_KEY", "6"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "whole_key": "6"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "whole_key": "6"
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=6, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["whole"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 6,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["whole"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 6,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 6,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":6,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths name after a path",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["FNAME", "7"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "fname": "7"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "fname": "7"
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=7, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["fourth"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 7,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["fourth"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 7,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 7,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":7,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths path before a name",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["FP", "[8]"],
+     ["FNAME", "7"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "fp": ["list", 8]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "fp": ["list", 8]
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=8, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["fourth"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 8,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["fourth"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 8,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 8,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":8,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths pair broken",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["PAIR", "[1,"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "SettingsError",
+    "message": "error parsing value for field \"first\" from source \"EnvSettingsSource\"",
+    "cause": {
+     "type": "JSONDecodeError",
+     "message": "Expecting value: line 1 column 4 (char 3)"
+    }
+   }
+  },
+  {
+   "label": "AliasPaths pair not json",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["PAIR", "x"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "SettingsError",
+    "message": "error parsing value for field \"first\" from source \"EnvSettingsSource\"",
+    "cause": {
+     "type": "JSONDecodeError",
+     "message": "Expecting value: line 1 column 1 (char 0)"
+    }
+   }
+  },
+  {
+   "label": "AliasPaths field names",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["P_FIRST", "1"],
+     ["FIRST", "2"],
+     ["P_WHOLE", "3"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": [],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths nested path head",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["P_SUB__VALS", "[3, 4]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "vals": ["list", 3, 4]
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "vals": ["list", 3, 4]
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=0, sub=PathSub(pick=4, chosen=0))"
+      },
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 4,
+          "chosen": 0
+         },
+         ["pick"],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 4,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 4,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":4,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths nested path head not json",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["P_SUB__VALS", "x"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "vals": "x"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "vals": "x"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths nested path of choices",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["P_SUB__CHS", "[7]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "chs": ["list", 7]
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "chs": ["list", 7]
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=7))"
+      },
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 7
+         },
+         ["chosen"],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 7
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 7
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":7}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths nested name of choices",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["P_SUB__CH", "8"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "ch": "8"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "ch": "8"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=8))"
+      },
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 8
+         },
+         ["chosen"],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 8
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 8
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":8}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths nested field name",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["P_SUB__PICK", "9"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "pick": "9"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "pick": "9"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=0, second=0, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 0,
+        "second": 0,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":0,\"second\":0,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths init by path head",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "pair": ["list", 1, 2]
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "pair": ["list", 1, 2]
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "pair": ["list", 1, 2]
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=1, second=2, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["first", "second"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 1,
+        "second": 2,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["first", "second"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 1,
+        "second": 2,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 1,
+        "second": 2,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":1,\"second\":2,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths init by path head in capitals",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "PAIR": ["list", 1, 2],
+     "Deep": {
+      "k": 3
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "pair": ["list", 1, 2],
+       "deep": {
+        "k": 3
+       }
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "pair": ["list", 1, 2],
+     "deep": {
+      "k": 3
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=1, second=2, third=3, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["first", "second", "third"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 1,
+        "second": 2,
+        "third": 3,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["first", "second", "third"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 1,
+        "second": 2,
+        "third": 3,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 1,
+        "second": 2,
+        "third": 3,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":1,\"second\":2,\"third\":3,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths init by field name",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "first": 1
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "first": 1
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "first": 1
+    },
+    "outcome": {
+     "error": {
+      "title": "AliasPaths",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "first"],
+        "msg": "Extra inputs are not permitted",
+        "input": 1,
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for AliasPaths\nfirst\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": {
+       "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"first\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasPaths init and env",
+   "args": {
+    "settings": "AliasPaths",
+    "environ": [
+     ["PAIR", "[5, 6]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "sec": 7
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "sec": 7
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "pair": ["list", 5, 6]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "pair": ["list", 5, 6],
+     "sec": 7
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "AliasPaths(first=5, second=7, third=0, whole=0, fourth=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["first", "second"],
+      "value": [
+       "model",
+       "AliasPaths",
+       {
+        "first": 5,
+        "second": 7,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["first", "second"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "first": 5,
+        "second": 7,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "first": 5,
+        "second": 7,
+        "third": 0,
+        "whole": 0,
+        "fourth": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"first\":5,\"second\":7,\"third\":0,\"whole\":0,\"fourth\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByName env",
+   "args": {
+    "settings": "ByName",
+    "environ": [
+     ["P_ALIASED", "1"],
+     ["THE_ALIAS", "2"],
+     ["P_PATHED", "3"],
+     ["PP", "[4]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "aliased": "1",
+       "pathed": "3"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "aliased": "1",
+     "pathed": "3"
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByName(aliased=1, pathed=3, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["aliased", "pathed"],
+      "value": [
+       "model",
+       "ByName",
+       {
+        "aliased": 1,
+        "pathed": 3,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["aliased", "pathed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 1,
+        "pathed": 3,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 1,
+        "pathed": 3,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":1,\"pathed\":3,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByName env aliases only",
+   "args": {
+    "settings": "ByName",
+    "environ": [
+     ["THE_ALIAS", "2"],
+     ["PP", "[4]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByName(aliased=0, pathed=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": [],
+      "value": [
+       "model",
+       "ByName",
+       {
+        "aliased": 0,
+        "pathed": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 0,
+        "pathed": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 0,
+        "pathed": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":0,\"pathed\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByName nested path head",
+   "args": {
+    "settings": "ByName",
+    "environ": [
+     ["P_SUB__VALS", "[3, 4]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "vals": ["list", 3, 4]
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "vals": ["list", 3, 4]
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByName(aliased=0, pathed=0, sub=PathSub(pick=4, chosen=0))"
+      },
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "ByName",
+       {
+        "aliased": 0,
+        "pathed": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 4,
+          "chosen": 0
+         },
+         ["pick"],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 0,
+        "pathed": 0,
+        "sub": {
+         "pick": 4,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 0,
+        "pathed": 0,
+        "sub": {
+         "pick": 4,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":0,\"pathed\":0,\"sub\":{\"pick\":4,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByName init by field names",
+   "args": {
+    "settings": "ByName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "aliased": 1,
+     "pathed": 2
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "aliased": 1,
+       "pathed": 2
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "aliased": 1,
+     "pathed": 2
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByName(aliased=1, pathed=2, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["aliased", "pathed"],
+      "value": [
+       "model",
+       "ByName",
+       {
+        "aliased": 1,
+        "pathed": 2,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["aliased", "pathed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 1,
+        "pathed": 2,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 1,
+        "pathed": 2,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":1,\"pathed\":2,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByName init by alias",
+   "args": {
+    "settings": "ByName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "the_alias": 1
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "the_alias": 1
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "the_alias": 1
+    },
+    "outcome": {
+     "error": {
+      "title": "ByName",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "the_alias"],
+        "msg": "Extra inputs are not permitted",
+        "input": 1,
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for ByName\nthe_alias\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": {
+       "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"the_alias\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ByName init by field name in capitals",
+   "args": {
+    "settings": "ByName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "ALIASED": 1
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "aliased": 1
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "aliased": 1
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByName(aliased=1, pathed=0, sub=PathSub(pick=0, chosen=0))"
+      },
+      "fields_set": ["aliased"],
+      "value": [
+       "model",
+       "ByName",
+       {
+        "aliased": 1,
+        "pathed": 0,
+        "sub": [
+         "model",
+         "PathSub",
+         {
+          "pick": 0,
+          "chosen": 0
+         },
+         [],
+         null
+        ]
+       },
+       ["aliased"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 1,
+        "pathed": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 1,
+        "pathed": 0,
+        "sub": {
+         "pick": 0,
+         "chosen": 0
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":1,\"pathed\":0,\"sub\":{\"pick\":0,\"chosen\":0}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName env aliases",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [
+     ["THE_ALIAS", "1"],
+     ["ONLY", "3"],
+     ["PP", "[5]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "the_alias": "1",
+       "only": "3",
+       "pp": ["list", 5]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "the_alias": "1",
+     "only": "3",
+     "pp": ["list", 5]
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=1, one=3, pathed=5)"
+      },
+      "fields_set": ["aliased", "one", "pathed"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 1,
+        "one": 3,
+        "pathed": 5
+       },
+       ["aliased", "one", "pathed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 1,
+        "one": 3,
+        "pathed": 5
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 1,
+        "one": 3,
+        "pathed": 5
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":1,\"one\":3,\"pathed\":5}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName env names",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [
+     ["ALIASED", "2"],
+     ["ONE", "4"],
+     ["PATHED", "6"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "aliased": "2",
+       "one": "4",
+       "pathed": "6"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "aliased": "2",
+     "one": "4",
+     "pathed": "6"
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=2, one=4, pathed=6)"
+      },
+      "fields_set": ["aliased", "one", "pathed"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 2,
+        "one": 4,
+        "pathed": 6
+       },
+       ["aliased", "one", "pathed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 2,
+        "one": 4,
+        "pathed": 6
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 2,
+        "one": 4,
+        "pathed": 6
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":2,\"one\":4,\"pathed\":6}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName env both",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [
+     ["ALIASED", "2"],
+     ["THE_ALIAS", "1"],
+     ["ONE", "4"],
+     ["ONLY", "3"],
+     ["PATHED", "6"],
+     ["PP", "[5]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "the_alias": "1",
+       "only": "3",
+       "pp": ["list", 5]
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "the_alias": "1",
+     "only": "3",
+     "pp": ["list", 5]
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=1, one=3, pathed=5)"
+      },
+      "fields_set": ["aliased", "one", "pathed"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 1,
+        "one": 3,
+        "pathed": 5
+       },
+       ["aliased", "one", "pathed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 1,
+        "one": 3,
+        "pathed": 5
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 1,
+        "one": 3,
+        "pathed": 5
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":1,\"one\":3,\"pathed\":5}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName init by name",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "one": 1
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "only": 1
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "one": 1
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=0, one=1, pathed=0)"
+      },
+      "fields_set": ["one"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 0,
+        "one": 1,
+        "pathed": 0
+       },
+       ["one"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 0,
+        "one": 1,
+        "pathed": 0
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 0,
+        "one": 1,
+        "pathed": 0
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":0,\"one\":1,\"pathed\":0}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName init by both",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "only": 2,
+     "one": 3
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "only": 2
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "one": 2
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=0, one=2, pathed=0)"
+      },
+      "fields_set": ["one"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       },
+       ["one"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":0,\"one\":2,\"pathed\":0}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName init by both reversed",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "one": 3,
+     "only": 2
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "only": 2
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "one": 2
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=0, one=2, pathed=0)"
+      },
+      "fields_set": ["one"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       },
+       ["one"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":0,\"one\":2,\"pathed\":0}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName init by path head",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "pp": ["list", 8]
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "pp": ["list", 8]
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "pp": ["list", 8]
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=0, one=0, pathed=8)"
+      },
+      "fields_set": ["pathed"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 0,
+        "one": 0,
+        "pathed": 8
+       },
+       ["pathed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 0,
+        "one": 0,
+        "pathed": 8
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 0,
+        "one": 0,
+        "pathed": 8
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":0,\"one\":0,\"pathed\":8}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName init by path head and name",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "pathed": 7,
+     "pp": ["list", 8]
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "pp": ["list", 8]
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {}
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "pathed": ["list", 8]
+    },
+    "outcome": {
+     "error": {
+      "title": "ByAliasAndName",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "int_type",
+        "loc": ["tuple", "pathed"],
+        "msg": "Input should be a valid integer",
+        "input": ["list", 8],
+        "url": "https://errors.pydantic.dev/2.14/v/int_type"
+       }
+      ],
+      "str": "1 validation error for ByAliasAndName\npathed\n  Input should be a valid integer [type=int_type, input_value=[8], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+      "json": {
+       "ok": "[{\"type\":\"int_type\",\"loc\":[\"pathed\"],\"msg\":\"Input should be a valid integer\",\"input\":[8],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "ByAliasAndName init and env",
+   "args": {
+    "settings": "ByAliasAndName",
+    "environ": [
+     ["ONLY", "5"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "one": 2
+    },
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {
+       "only": 2
+      }
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "only": "5"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "one": 2
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "ByAliasAndName(aliased=0, one=2, pathed=0)"
+      },
+      "fields_set": ["one"],
+      "value": [
+       "model",
+       "ByAliasAndName",
+       {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       },
+       ["one"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "aliased": 0,
+        "one": 2,
+        "pathed": 0
+       }
+      },
+      "dump_json": {
+       "ok": "{\"aliased\":0,\"one\":2,\"pathed\":0}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "BareDict nested list",
+   "args": {
+    "settings": "BareDict",
+    "environ": [
+     ["P_BARE__X", "[1]"],
+     ["P_TYPED__X", "[1]"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "bare": {
+        "x": ["list", 1]
+       },
+       "typed": {
+        "x": "[1]"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "bare": {
+      "x": ["list", 1]
+     },
+     "typed": {
+      "x": "[1]"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "BareDict(bare={'x': [1]}, typed={'x': '[1]'})"
+      },
+      "fields_set": ["bare", "typed"],
+      "value": [
+       "model",
+       "BareDict",
+       {
+        "bare": {
+         "x": ["list", 1]
+        },
+        "typed": {
+         "x": "[1]"
+        }
+       },
+       ["bare", "typed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "bare": {
+         "x": ["list", 1]
+        },
+        "typed": {
+         "x": "[1]"
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "bare": {
+         "x": ["list", 1]
+        },
+        "typed": {
+         "x": "[1]"
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"bare\":{\"x\":[1]},\"typed\":{\"x\":\"[1]\"}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "BareDict nested text",
+   "args": {
+    "settings": "BareDict",
+    "environ": [
+     ["P_BARE__X", "text"],
+     ["P_TYPED__X", "text"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "bare": {
+        "x": "text"
+       },
+       "typed": {
+        "x": "text"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "bare": {
+      "x": "text"
+     },
+     "typed": {
+      "x": "text"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "BareDict(bare={'x': 'text'}, typed={'x': 'text'})"
+      },
+      "fields_set": ["bare", "typed"],
+      "value": [
+       "model",
+       "BareDict",
+       {
+        "bare": {
+         "x": "text"
+        },
+        "typed": {
+         "x": "text"
+        }
+       },
+       ["bare", "typed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "bare": {
+         "x": "text"
+        },
+        "typed": {
+         "x": "text"
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "bare": {
+         "x": "text"
+        },
+        "typed": {
+         "x": "text"
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"bare\":{\"x\":\"text\"},\"typed\":{\"x\":\"text\"}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "BareDict nested broken",
+   "args": {
+    "settings": "BareDict",
+    "environ": [
+     ["P_BARE__X", "[1,"],
+     ["P_TYPED__X", "[1,"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "bare": {
+        "x": "[1,"
+       },
+       "typed": {
+        "x": "[1,"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "bare": {
+      "x": "[1,"
+     },
+     "typed": {
+      "x": "[1,"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "BareDict(bare={'x': '[1,'}, typed={'x': '[1,'})"
+      },
+      "fields_set": ["bare", "typed"],
+      "value": [
+       "model",
+       "BareDict",
+       {
+        "bare": {
+         "x": "[1,"
+        },
+        "typed": {
+         "x": "[1,"
+        }
+       },
+       ["bare", "typed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "bare": {
+         "x": "[1,"
+        },
+        "typed": {
+         "x": "[1,"
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "bare": {
+         "x": "[1,"
+        },
+        "typed": {
+         "x": "[1,"
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"bare\":{\"x\":\"[1,\"},\"typed\":{\"x\":\"[1,\"}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "BareDict two levels",
+   "args": {
+    "settings": "BareDict",
+    "environ": [
+     ["P_BARE__X__Y", "1"],
+     ["P_TYPED__X__Y", "1"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "bare": {
+        "x": {
+         "y": 1
+        }
+       },
+       "typed": {
+        "x": {
+         "y": 1
+        }
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "bare": {
+      "x": {
+       "y": 1
+      }
+     },
+     "typed": {
+      "x": {
+       "y": 1
+      }
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "BareDict(bare={'x': {'y': 1}}, typed={'x': {'y': 1}})"
+      },
+      "fields_set": ["bare", "typed"],
+      "value": [
+       "model",
+       "BareDict",
+       {
+        "bare": {
+         "x": {
+          "y": 1
+         }
+        },
+        "typed": {
+         "x": {
+          "y": 1
+         }
+        }
+       },
+       ["bare", "typed"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "bare": {
+         "x": {
+          "y": 1
+         }
+        },
+        "typed": {
+         "x": {
+          "y": 1
+         }
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "bare": {
+         "x": {
+          "y": 1
+         }
+        },
+        "typed": {
+         "x": {
+          "y": 1
+         }
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"bare\":{\"x\":{\"y\":1}},\"typed\":{\"x\":{\"y\":1}}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "BareDict object and nested",
+   "args": {
+    "settings": "BareDict",
+    "environ": [
+     ["P_BARE", "{\"a\": 1}"],
+     ["P_BARE__B", "2"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "bare": {
+        "a": 1,
+        "b": 2
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "bare": {
+      "a": 1,
+      "b": 2
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "BareDict(bare={'a': 1, 'b': 2}, typed={})"
+      },
+      "fields_set": ["bare"],
+      "value": [
+       "model",
+       "BareDict",
+       {
+        "bare": {
+         "a": 1,
+         "b": 2
+        },
+        "typed": {}
+       },
+       ["bare"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "bare": {
+         "a": 1,
+         "b": 2
+        },
+        "typed": {}
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "bare": {
+         "a": 1,
+         "b": 2
+        },
+        "typed": {}
+       }
+      },
+      "dump_json": {
+       "ok": "{\"bare\":{\"a\":1,\"b\":2},\"typed\":{}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "Levels enum literal",
+   "args": {
+    "settings": "Levels",
+    "environ": [
+     ["P_SUB__LEVEL", "2"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "level": ["enum", "Level", "HIGH"]
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "level": ["enum", "Level", "HIGH"]
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": {
+       "ok": "Levels(sub=Leveled(level=<Level.HIGH: 2>, plain=None))"
+      },
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "Levels",
+       {
+        "sub": [
+         "model",
+         "Leveled",
+         {
+          "level": ["enum", "Level", "HIGH"],
+          "plain": null
+         },
+         ["level"],
+         null
+        ]
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "ok": {
+        "sub": {
+         "level": ["enum", "Level", "HIGH"],
+         "plain": null
+        }
+       }
+      },
+      "dump_json_mode": {
+       "ok": {
+        "sub": {
+         "level": 2,
+         "plain": null
+        }
+       }
+      },
+      "dump_json": {
+       "ok": "{\"sub\":{\"level\":2,\"plain\":null}}"
+      },
+      "private": null
+     }
+    }
+   }
+  },
+  {
+   "label": "Levels enum literal other member",
+   "args": {
+    "settings": "Levels",
+    "environ": [
+     ["P_SUB__LEVEL", "1"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "level": "1"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "level": "1"
+     }
+    },
+    "outcome": {
+     "error": {
+      "title": "Levels",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "literal_error",
+        "loc": ["tuple", "sub", "level"],
+        "msg": "Input should be <Level.HIGH: 2>",
+        "input": "1",
+        "ctx": {
+         "expected": "<Level.HIGH: 2>"
+        },
+        "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+       }
+      ],
+      "str": "1 validation error for Levels\nsub.level\n  Input should be <Level.HIGH: 2> [type=literal_error, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+      "json": {
+       "ok": "[{\"type\":\"literal_error\",\"loc\":[\"sub\",\"level\"],\"msg\":\"Input should be <Level.HIGH: 2>\",\"input\":\"1\",\"ctx\":{\"expected\":\"<Level.HIGH: 2>\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Levels enum literal not json",
+   "args": {
+    "settings": "Levels",
+    "environ": [
+     ["P_SUB__LEVEL", "x"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "level": "x"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "level": "x"
+     }
+    },
+    "outcome": {
+     "error": {
+      "title": "Levels",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "literal_error",
+        "loc": ["tuple", "sub", "level"],
+        "msg": "Input should be <Level.HIGH: 2>",
+        "input": "x",
+        "ctx": {
+         "expected": "<Level.HIGH: 2>"
+        },
+        "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+       }
+      ],
+      "str": "1 validation error for Levels\nsub.level\n  Input should be <Level.HIGH: 2> [type=literal_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+      "json": {
+       "ok": "[{\"type\":\"literal_error\",\"loc\":[\"sub\",\"level\"],\"msg\":\"Input should be <Level.HIGH: 2>\",\"input\":\"x\",\"ctx\":{\"expected\":\"<Level.HIGH: 2>\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "Levels int literal",
+   "args": {
+    "settings": "Levels",
+    "environ": [
+     ["P_SUB__PLAIN", "2"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "plain": "2"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "plain": "2"
+     }
+    },
+    "outcome": {
+     "error": {
+      "title": "Levels",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "literal_error",
+        "loc": ["tuple", "sub", "plain"],
+        "msg": "Input should be 2",
+        "input": "2",
+        "ctx": {
+         "expected": "2"
+        },
+        "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+       }
+      ],
+      "str": "1 validation error for Levels\nsub.plain\n  Input should be 2 [type=literal_error, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+      "json": {
+       "ok": "[{\"type\":\"literal_error\",\"loc\":[\"sub\",\"plain\"],\"msg\":\"Input should be 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+      }
+     }
+    }
+   }
+  },
+  {
    "label": "NoDecode not decoded",
    "args": {
     "settings": "NoDecode",

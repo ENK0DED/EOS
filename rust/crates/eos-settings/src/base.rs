@@ -4,13 +4,15 @@
 use std::sync::Arc;
 
 use eos_pydantic::adapter::TypeAdapter;
-use eos_pydantic::schema::{Default as FieldDefault, ModelClass, SerMode, Type};
+use eos_pydantic::schema::{Default as FieldDefault, ModelClass, SerMode, Type, ValidationAlias};
 use eos_pydantic::serialize::{self, DumpOptions};
 use eos_pydantic::value::{Dict, Value, py_eq};
 
 use crate::deep::{self, Deep};
 use crate::exceptions::Error;
-use crate::utils::{FieldInfo, get_alias_names, lower_key, validate_by_name_enabled};
+use crate::utils::{
+    FieldInfo, get_alias_names, lower_key, validate_by_alias_enabled, validate_by_name_enabled,
+};
 
 /// `deep_update(mapping, updating_mapping)`: a copy of `mapping` with the entries of the
 /// update, dicts under the same key merged the same way, at any depth (see [`deep`]).
@@ -71,6 +73,7 @@ impl InitSettingsSource {
         nested_model_default_partial_update: bool,
     ) -> Result<Self, Error> {
         let include_name = validate_by_name_enabled(&class.config);
+        let by_alias = validate_by_alias_enabled(&class.config);
         let normalize = |key: &Value| -> Result<Value, Error> {
             if case_sensitive {
                 Ok(key.clone())
@@ -94,9 +97,9 @@ impl InitSettingsSource {
         let mut kwargs = Deep::new(Dict::new());
         for model_field in &class.fields {
             let info = FieldInfo::of(model_field);
-            let canonical = get_alias_names(&model_field.name, &info, true, false, true);
-            let mut matchable =
-                get_alias_names(&model_field.name, &info, case_sensitive, false, true);
+            let (canonical, _) = get_alias_names(&model_field.name, &info, true, false, by_alias);
+            let (mut matchable, _) =
+                get_alias_names(&model_field.name, &info, case_sensitive, false, by_alias);
             if include_name {
                 let name = if case_sensitive {
                     model_field.name.clone()
@@ -184,11 +187,12 @@ impl DefaultSettingsSource {
         let mut defaults = Dict::new();
         let mut discriminator_tags = Vec::new();
         if nested_model_default_partial_update {
+            let by_alias = validate_by_alias_enabled(&class.config);
             for model_field in &class.fields {
                 let info = FieldInfo::of(model_field);
                 let discriminator = info.field.discriminator.clone();
                 // `get_alias_names` gives at least one name: the field name or an alias.
-                let aliases = get_alias_names(&model_field.name, &info, true, false, true);
+                let (aliases, _) = get_alias_names(&model_field.name, &info, true, false, by_alias);
                 let Some(preferred) = aliases.first().cloned() else {
                     continue;
                 };
@@ -199,11 +203,13 @@ impl DefaultSettingsSource {
                     );
                     if let (Some(name), Value::Model(instance)) = (discriminator, default) {
                         let mut keys = vec![name.clone()];
-                        if let Some(member) = instance.class.field(&name) {
-                            let alias = FieldInfo::of(member).validation_alias();
-                            if alias.len() == 1 {
-                                keys.push(alias[0].clone());
-                            }
+                        // `_get_discriminator_keys`: the name, and the validation alias
+                        // where it is a `str`.
+                        if let Some(member) = instance.class.field(&name)
+                            && let Some(ValidationAlias::Name(alias)) =
+                                FieldInfo::of(member).validation_alias()
+                        {
+                            keys.push(alias);
                         }
                         let tag = instance.get(&name).cloned().unwrap_or(Value::None);
                         discriminator_tags.push((preferred, vec![(keys, tag)]));

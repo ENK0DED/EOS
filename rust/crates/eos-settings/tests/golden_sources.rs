@@ -15,7 +15,10 @@ use common::Registry;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::ext::PathObject;
 use eos_pydantic::model;
-use eos_pydantic::schema::{Config, Field, Meta, ModelBuilder, ModelClass, Type};
+use eos_pydantic::schema::{
+    AliasChoice, AliasPath, Config, Field, Meta, ModelBuilder, ModelClass, PathItem, Type,
+    ValidationAlias,
+};
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{Dict, EnumClass, EnumKind, PyErrorValue, Value};
 use eos_settings::config::{PrefixTarget, SettingsConfig, base_settings_model_config};
@@ -64,6 +67,19 @@ fn settings_model(
     builder.build()
 }
 
+/// A settings model with its own pydantic config.
+fn settings_model_with(
+    name: &str,
+    config: Config,
+    fields: Vec<(&str, Type, Field)>,
+) -> Arc<ModelClass> {
+    let mut builder = ModelBuilder::new(name).config(config);
+    for (field, annotation, declared) in fields {
+        builder = builder.field(field, annotation, declared);
+    }
+    builder.build()
+}
+
 fn json_customise(order: &'static str) -> CustomiseFn {
     Arc::new(
         move |class: &SettingsClass, builtin: BuiltinSources, inputs: Inputs<'_>| {
@@ -102,6 +118,14 @@ fn classes() -> &'static Classes {
         registry
             .enums
             .insert("Color".to_owned(), Arc::clone(&color));
+        let level = EnumClass::new(
+            "Level",
+            EnumKind::IntEnum,
+            vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
+        );
+        registry
+            .enums
+            .insert("Level".to_owned(), Arc::clone(&level));
         let deep = ModelBuilder::new("Deep")
             .field("z", Type::list(Type::Int), Field::default(empty_list()))
             .field(
@@ -553,7 +577,7 @@ fn classes() -> &'static Classes {
                 false,
                 vec![
                     ("extra", Type::Int, Field::default(2).alias("")),
-                    ("va", Type::Int, Field::default(0).validation_alias(&[""])),
+                    ("va", Type::Int, Field::default(0).validation_alias_name("")),
                     (
                         "choice",
                         Type::Int,
@@ -565,6 +589,174 @@ fn classes() -> &'static Classes {
                 env_prefix: "P_".into(),
                 ..SettingsConfig::default()
             },
+            None,
+        );
+        let path = |first: &str, rest: Vec<PathItem>| AliasPath::new(first, rest);
+        let by_path = |first: &str, rest: Vec<PathItem>| {
+            Field::default(0).validation_alias_form(ValidationAlias::Path(path(first, rest)))
+        };
+        add(
+            settings_model(
+                "LoneChoice",
+                false,
+                false,
+                vec![
+                    ("lone", Type::Int, Field::default(0).validation_alias(&[""])),
+                    (
+                        "one",
+                        Type::Int,
+                        Field::default(0).validation_alias(&["only"]),
+                    ),
+                ],
+            ),
+            SettingsConfig {
+                env_prefix: "P_".into(),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
+        let path_sub = ModelBuilder::new("PathSub")
+            .field("pick", Type::Int, by_path("vals", vec![PathItem::Index(1)]))
+            .field(
+                "chosen",
+                Type::Int,
+                Field::default(0).validation_alias_form(ValidationAlias::Choices(vec![
+                    AliasChoice::Name("ch".into()),
+                    AliasChoice::Path(path("chs", vec![PathItem::Index(0)])),
+                ])),
+            )
+            .build();
+        let path_sub_field = || {
+            (
+                "sub",
+                Type::Model(Arc::clone(&path_sub)),
+                Field::default(instance(&path_sub)),
+            )
+        };
+        let delimited = || SettingsConfig {
+            env_prefix: "P_".into(),
+            env_nested_delimiter: Some("__".into()),
+            ..SettingsConfig::default()
+        };
+        add(
+            settings_model(
+                "AliasPaths",
+                false,
+                false,
+                vec![
+                    (
+                        "first",
+                        Type::Int,
+                        by_path("pair", vec![PathItem::Index(0)]),
+                    ),
+                    (
+                        "second",
+                        Type::Int,
+                        Field::default(0).validation_alias_form(ValidationAlias::Choices(vec![
+                            AliasChoice::Name("sec".into()),
+                            AliasChoice::Path(path("pair", vec![PathItem::Index(1)])),
+                        ])),
+                    ),
+                    (
+                        "third",
+                        Type::Int,
+                        Field::default(0).validation_alias_form(ValidationAlias::Choices(vec![
+                            AliasChoice::Path(path("deep", vec![PathItem::Key("k".into())])),
+                            AliasChoice::Path(path("other", vec![PathItem::Index(0)])),
+                        ])),
+                    ),
+                    ("whole", Type::Int, by_path("whole_key", Vec::new())),
+                    (
+                        "fourth",
+                        Type::Int,
+                        Field::default(0).validation_alias_form(ValidationAlias::Choices(vec![
+                            AliasChoice::Path(path("fp", vec![PathItem::Index(0)])),
+                            AliasChoice::Name("fname".into()),
+                        ])),
+                    ),
+                    path_sub_field(),
+                ],
+            ),
+            delimited(),
+            None,
+        );
+        add(
+            settings_model_with(
+                "ByName",
+                Config {
+                    validate_by_alias: Some(false),
+                    ..base_settings_model_config()
+                },
+                vec![
+                    ("aliased", Type::Int, Field::default(0).alias("the_alias")),
+                    ("pathed", Type::Int, by_path("pp", vec![PathItem::Index(0)])),
+                    path_sub_field(),
+                ],
+            ),
+            delimited(),
+            None,
+        );
+        add(
+            settings_model_with(
+                "ByAliasAndName",
+                Config {
+                    validate_by_name: Some(true),
+                    ..base_settings_model_config()
+                },
+                vec![
+                    ("aliased", Type::Int, Field::default(0).alias("the_alias")),
+                    (
+                        "one",
+                        Type::Int,
+                        Field::default(0).validation_alias(&["only"]),
+                    ),
+                    ("pathed", Type::Int, by_path("pp", vec![PathItem::Index(0)])),
+                ],
+            ),
+            SettingsConfig::default(),
+            None,
+        );
+        add(
+            settings_model(
+                "BareDict",
+                false,
+                false,
+                vec![
+                    ("bare", Type::bare_dict(), Field::default(empty_dict())),
+                    (
+                        "typed",
+                        Type::dict(Type::Any, Type::Any),
+                        Field::default(empty_dict()),
+                    ),
+                ],
+            ),
+            delimited(),
+            None,
+        );
+        let leveled = ModelBuilder::new("Leveled")
+            .field(
+                "level",
+                Type::optional(Type::Literal(vec![level.member("HIGH")])),
+                Field::default(Value::None),
+            )
+            .field(
+                "plain",
+                Type::optional(Type::Literal(vec![Value::from(2)])),
+                Field::default(Value::None),
+            )
+            .build();
+        add(
+            settings_model(
+                "Levels",
+                false,
+                false,
+                vec![(
+                    "sub",
+                    Type::Model(Arc::clone(&leveled)),
+                    Field::default(instance(&leveled)),
+                )],
+            ),
+            delimited(),
             None,
         );
         add(
@@ -619,7 +811,7 @@ fn classes() -> &'static Classes {
             },
             None,
         );
-        registry.add(&[&deep, &sub, &cat, &dog, &rated]);
+        registry.add(&[&deep, &sub, &cat, &dog, &rated, &path_sub, &leveled]);
         let models: Vec<Arc<ModelClass>> = settings.iter().map(|s| Arc::clone(&s.model)).collect();
         registry.add(&models.iter().collect::<Vec<_>>());
         Classes { registry, settings }
@@ -1354,7 +1546,7 @@ fn str_hash() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("settings/sources/pyset/str_hash")?.calls {
         let text = call.arg("text")?.as_str()?;
-        report.add(call.compare_result(Golden::Int(pyset::str_hash(text))));
+        report.add(call.compare_result(Golden::Int(eos_pydantic::value::str_hash(text))));
     }
     report.finish();
     Ok(())

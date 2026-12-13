@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::model::{self, ValidateOptions};
-use eos_pydantic::schema::{Config, ModelClass, Type};
+use eos_pydantic::schema::{AliasChoice, Config, ModelClass, Type, ValidationAlias};
 use eos_pydantic::value::{Dict, ExtObject, ExtValue, Value};
 
 use crate::base::deep_update_owned;
@@ -21,7 +21,7 @@ use crate::pyjson;
 use crate::utils::{
     EnvValue, FieldInfo, annotation_enum_name_to_val, annotation_is_complex, get_alias_names,
     is_union, literal_has_numeric_enum, parse_env_vars, strip_annotated, type_args, union_args,
-    union_has_strict_types, union_is_complex, validate_by_name_enabled,
+    union_has_strict_types, union_is_complex, validate_by_alias_enabled, validate_by_name_enabled,
 };
 
 /// An `EnvNoneType`: the value `env_parse_none_str`, a `str` that the source turns into
@@ -235,8 +235,19 @@ impl EnvSettingsSource {
         model_config: &Config,
     ) -> Vec<(String, String, bool)> {
         let mut infos = Vec::new();
-        let aliases = field.validation_alias();
-        let aliased = field.validation_alias_is_true();
+        // `v_alias`: `None` where aliases do not validate, else `convert_to_aliases()` of an
+        // `AliasChoices` (one list per choice) or an `AliasPath` (one flat list), or the `str`.
+        let alias = if validate_by_alias_enabled(model_config) {
+            field.validation_alias()
+        } else {
+            None
+        };
+        let aliased = match &alias {
+            None => false,
+            Some(ValidationAlias::Name(name)) => !name.is_empty(),
+            Some(ValidationAlias::Choices(choices)) => !choices.is_empty(),
+            Some(ValidationAlias::Path(_)) => true,
+        };
         if aliased {
             let prefix = if matches!(
                 self.env_prefix_target,
@@ -246,12 +257,25 @@ impl EnvSettingsSource {
             } else {
                 ""
             };
-            for alias in &aliases {
+            let mut push = |key: &str, complex: bool| {
                 infos.push((
-                    alias.clone(),
-                    self.apply_case(&format!("{prefix}{alias}")),
-                    false,
+                    key.to_owned(),
+                    self.apply_case(&format!("{prefix}{key}")),
+                    complex,
                 ));
+            };
+            match &alias {
+                Some(ValidationAlias::Choices(choices)) => {
+                    for choice in choices {
+                        match choice {
+                            AliasChoice::Name(name) => push(name, false),
+                            AliasChoice::Path(path) => push(&path.first, !path.rest.is_empty()),
+                        }
+                    }
+                }
+                Some(ValidationAlias::Path(path)) => push(&path.first, !path.rest.is_empty()),
+                Some(ValidationAlias::Name(name)) => push(name, false),
+                None => {}
             }
         }
         if !aliased || validate_by_name_enabled(model_config) {
@@ -272,6 +296,15 @@ impl EnvSettingsSource {
             ));
         }
         infos
+    }
+
+    /// `_matches_alias_path_head(field, key)`: whether `key` is the first key of a path of
+    /// more than one item in the validation alias of the field.
+    fn matches_alias_path_head(&self, field: &FieldInfo, key: &str) -> bool {
+        field
+            .alias_path_heads()
+            .iter()
+            .any(|head| self.apply_case(head) == key)
     }
 
     /// `get_field_value(field, field_name)`.
@@ -472,7 +505,12 @@ impl EnvSettingsSource {
         else {
             return Ok(Deep::default());
         };
-        let is_dict = matches!(field.annotation, Type::Dict(_, _));
+        // `ann is dict or _lenient_issubclass(get_origin(ann), dict)`.
+        let is_dict = match &field.annotation {
+            Type::Dict(_, _) => true,
+            Type::Bare(form) => matches!(**form, Type::Dict(_, _)),
+            _ => false,
+        };
         let prefixes: Vec<String> = self
             .extract_field_info(field, field_name, &self.class.config)
             .into_iter()
@@ -504,7 +542,12 @@ impl EnvSettingsSource {
             if (target.is_some() || is_dict) && truthy(&env_val) {
                 let (is_complex, allow_json_failure) = match &target {
                     Some(Target::Field(info, _)) => {
-                        let found = Self::field_is_complex(info);
+                        let mut found = Self::field_is_complex(info);
+                        if !found.0 && self.matches_alias_path_head(info, &last_key) {
+                            // The value sits under the first key of an `AliasPath`: decoded so
+                            // that pydantic can follow the path into it.
+                            found = (true, true);
+                        }
                         env_val = self.parse_enums(&info.annotation, env_val);
                         found
                     }
@@ -758,7 +801,13 @@ pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: Dict) -
         let mut found: Option<(String, FieldInfo)> = None;
         for model_field in &class.fields {
             let info = FieldInfo::of(model_field);
-            let aliases = get_alias_names(&model_field.name, &info, true, false, true);
+            let (aliases, _) = get_alias_names(
+                &model_field.name,
+                &info,
+                true,
+                false,
+                validate_by_alias_enabled(&class.config),
+            );
             if let Some(alias) = aliases
                 .into_iter()
                 .find(|a| Some(eos_time::pystr::lower(a)) == wanted)

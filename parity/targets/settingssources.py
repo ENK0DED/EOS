@@ -34,6 +34,7 @@ from unittest import mock
 from pydantic import (
     AfterValidator,
     AliasChoices,
+    AliasPath,
     BaseModel,
     Field,
     StrictBool,
@@ -60,6 +61,13 @@ class Color(enum.StrEnum):
 
     RED = "red"
     GREEN = "green"
+
+
+class Level(enum.IntEnum):
+    """An ``IntEnum``, whose members in a ``Literal`` make the environment source coerce."""
+
+    LOW = 1
+    HIGH = 2
 
 
 class Deep(BaseModel):
@@ -407,6 +415,83 @@ class EmptyAlias(BaseSettings):  # type: ignore[no-redef]  # the plugin names a 
     choice: int = Field(0, validation_alias=AliasChoices("", "c2"))
 
 
+class LoneChoice(BaseSettings):
+    """``AliasChoices`` of one name: an alias, also when the name is empty."""
+
+    model_config = SettingsConfigDict(env_prefix="P_")
+
+    lone: int = Field(0, validation_alias=AliasChoices(""))
+    one: int = Field(0, validation_alias=AliasChoices("only"))
+
+
+class PathSub(BaseModel):
+    """A nested model whose fields read an item of a list under an ``AliasPath``."""
+
+    pick: int = Field(0, validation_alias=AliasPath("vals", 1))
+    chosen: int = Field(0, validation_alias=AliasChoices("ch", AliasPath("chs", 0)))
+
+
+class AliasPaths(BaseSettings):
+    """``AliasPath`` validation aliases: bare, among choices, only paths, of one item."""
+
+    model_config = SettingsConfigDict(env_prefix="P_", env_nested_delimiter="__")
+
+    first: int = Field(0, validation_alias=AliasPath("pair", 0))
+    second: int = Field(0, validation_alias=AliasChoices("sec", AliasPath("pair", 1)))
+    third: int = Field(
+        0, validation_alias=AliasChoices(AliasPath("deep", "k"), AliasPath("other", 0))
+    )
+    whole: int = Field(0, validation_alias=AliasPath("whole_key"))
+    fourth: int = Field(0, validation_alias=AliasChoices(AliasPath("fp", 0), "fname"))
+    sub: PathSub = PathSub()
+
+
+class ByName(BaseSettings):
+    """``validate_by_alias=False``: only the field names populate the fields."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="P_", env_nested_delimiter="__", validate_by_alias=False
+    )
+
+    aliased: int = Field(0, alias="the_alias")
+    pathed: int = Field(0, validation_alias=AliasPath("pp", 0))
+    sub: PathSub = PathSub()
+
+
+class ByAliasAndName(BaseSettings):
+    """``validate_by_name=True``: the field name populates the field next to its aliases."""
+
+    model_config = SettingsConfigDict(validate_by_name=True)
+
+    aliased: int = Field(0, alias="the_alias")
+    one: int = Field(0, validation_alias=AliasChoices("only"))
+    pathed: int = Field(0, validation_alias=AliasPath("pp", 0))
+
+
+class BareDict(BaseSettings):
+    """A bare ``dict``, below which nested values are decoded, and ``dict[Any, Any]``."""
+
+    model_config = SettingsConfigDict(env_prefix="P_", env_nested_delimiter="__")
+
+    bare: dict = {}
+    typed: dict[Any, Any] = {}
+
+
+class Leveled(BaseModel):
+    """A ``Literal`` of an ``IntEnum`` member and one of an int."""
+
+    level: Optional[Literal[Level.HIGH]] = None
+    plain: Optional[Literal[2]] = None
+
+
+class Levels(BaseSettings):
+    """A nested model of ``Literal`` fields below a nested delimiter."""
+
+    model_config = SettingsConfigDict(env_prefix="P_", env_nested_delimiter="__")
+
+    sub: Leveled = Leveled()
+
+
 class Deeper(BaseSettings):
     """Values nested as deep as ``json.loads`` decodes, from init, the environment and a file.
 
@@ -486,13 +571,28 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         Unions,
         Raising,
         EmptyAlias,
+        LoneChoice,
+        AliasPaths,
+        ByName,
+        ByAliasAndName,
+        BareDict,
+        Levels,
         Deeper,
         Container,
     )
 }
-MODEL_CLASSES: tuple[type[BaseModel], ...] = (Deep, Sub, Cat, Dog, Rated, *SETTINGS.values())
+MODEL_CLASSES: tuple[type[BaseModel], ...] = (
+    Deep,
+    Sub,
+    Cat,
+    Dog,
+    Rated,
+    PathSub,
+    Leveled,
+    *SETTINGS.values(),
+)
 MODELS: dict[str, type[BaseModel]] = {cls.__name__: cls for cls in MODEL_CLASSES}
-ENUMS: dict[str, type[enum.Enum]] = {"Color": Color}
+ENUMS: dict[str, type[enum.Enum]] = {"Color": Color, "Level": Level}
 
 
 # --------------------------------------------------------------------------------------
@@ -1258,6 +1358,93 @@ def _others(case: Case) -> None:
             ("nothing", [], {}),
             ("init by field name", [], {"extra": 4}),
             ("init by field name in capitals", [], {"EXTRA": 4}),
+        ],
+    )
+    _calls(
+        case,
+        "LoneChoice",
+        [
+            ("env", _env("P_LONE=1", "ONLY=2", "P_ONE=3"), {}),
+            ("init by the empty choice", [], {"": 4}),
+            ("init by field name", [], {"lone": 4}),
+            ("init by the choice in capitals", [], {"ONLY": 5}),
+        ],
+    )
+    _calls(
+        case,
+        "AliasPaths",
+        [
+            ("pair", _env("PAIR=[1, 2]"), {}),
+            ("name before path", _env("SEC=5", "PAIR=[1, 2]"), {}),
+            ("first path of choices", _env('DEEP={"k": 3}'), {}),
+            ("second path of choices", _env("OTHER=[4]"), {}),
+            ("path of one item", _env("WHOLE_KEY=6"), {}),
+            ("name after a path", _env("FNAME=7"), {}),
+            ("path before a name", _env("FP=[8]", "FNAME=7"), {}),
+            ("pair broken", _env("PAIR=[1,"), {}),
+            ("pair not json", _env("PAIR=x"), {}),
+            ("field names", _env("P_FIRST=1", "FIRST=2", "P_WHOLE=3"), {}),
+            ("nested path head", _env("P_SUB__VALS=[3, 4]"), {}),
+            ("nested path head not json", _env("P_SUB__VALS=x"), {}),
+            ("nested path of choices", _env("P_SUB__CHS=[7]"), {}),
+            ("nested name of choices", _env("P_SUB__CH=8"), {}),
+            ("nested field name", _env("P_SUB__PICK=9"), {}),
+            ("init by path head", [], {"pair": [1, 2]}),
+            ("init by path head in capitals", [], {"PAIR": [1, 2], "Deep": {"k": 3}}),
+            ("init by field name", [], {"first": 1}),
+            ("init and env", _env("PAIR=[5, 6]"), {"sec": 7}),
+        ],
+    )
+    _calls(
+        case,
+        "ByName",
+        [
+            ("env", _env("P_ALIASED=1", "THE_ALIAS=2", "P_PATHED=3", "PP=[4]"), {}),
+            ("env aliases only", _env("THE_ALIAS=2", "PP=[4]"), {}),
+            ("nested path head", _env("P_SUB__VALS=[3, 4]"), {}),
+            ("init by field names", [], {"aliased": 1, "pathed": 2}),
+            ("init by alias", [], {"the_alias": 1}),
+            ("init by field name in capitals", [], {"ALIASED": 1}),
+        ],
+    )
+    _calls(
+        case,
+        "ByAliasAndName",
+        [
+            ("env aliases", _env("THE_ALIAS=1", "ONLY=3", "PP=[5]"), {}),
+            ("env names", _env("ALIASED=2", "ONE=4", "PATHED=6"), {}),
+            (
+                "env both",
+                _env("ALIASED=2", "THE_ALIAS=1", "ONE=4", "ONLY=3", "PATHED=6", "PP=[5]"),
+                {},
+            ),
+            ("init by name", [], {"one": 1}),
+            ("init by both", [], {"only": 2, "one": 3}),
+            ("init by both reversed", [], {"one": 3, "only": 2}),
+            ("init by path head", [], {"pp": [8]}),
+            ("init by path head and name", [], {"pathed": 7, "pp": [8]}),
+            ("init and env", _env("ONLY=5"), {"one": 2}),
+        ],
+    )
+    _calls(
+        case,
+        "BareDict",
+        [
+            ("nested list", _env("P_BARE__X=[1]", "P_TYPED__X=[1]"), {}),
+            ("nested text", _env("P_BARE__X=text", "P_TYPED__X=text"), {}),
+            ("nested broken", _env("P_BARE__X=[1,", "P_TYPED__X=[1,"), {}),
+            ("two levels", _env("P_BARE__X__Y=1", "P_TYPED__X__Y=1"), {}),
+            ("object and nested", _env('P_BARE={"a": 1}', "P_BARE__B=2"), {}),
+        ],
+    )
+    _calls(
+        case,
+        "Levels",
+        [
+            ("enum literal", _env("P_SUB__LEVEL=2"), {}),
+            ("enum literal other member", _env("P_SUB__LEVEL=1"), {}),
+            ("enum literal not json", _env("P_SUB__LEVEL=x"), {}),
+            ("int literal", _env("P_SUB__PLAIN=2"), {}),
         ],
     )
     _calls(

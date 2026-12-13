@@ -17,7 +17,9 @@ use crate::env::{EnvOptions, EnvSettingsSource};
 use crate::exceptions::{Error, PyError};
 use crate::json::JsonConfigSettingsSource;
 use crate::pyset::StrSet;
-use crate::utils::{FieldInfo, get_alias_names, validate_by_name_enabled};
+use crate::utils::{
+    FieldInfo, get_alias_names, validate_by_alias_enabled, validate_by_name_enabled,
+};
 
 /// A settings source.
 #[derive(Clone)]
@@ -277,10 +279,11 @@ fn restore_init_kwarg_names(
     };
     let state_names = StrSet::from_items(str_keys(state).iter().map(String::as_str));
     let init_names = StrSet::from_items(str_keys(init_kwargs).iter().map(String::as_str));
+    let by_alias = validate_by_alias_enabled(&class.config);
     let by_name = validate_by_name_enabled(&class.config);
     for model_field in &class.fields {
         let info = FieldInfo::of(model_field);
-        let aliases = get_alias_names(&model_field.name, &info, true, false, true);
+        let (aliases, _) = get_alias_names(&model_field.name, &info, true, false, by_alias);
         let mut matchable = StrSet::from_items(aliases.iter().map(String::as_str));
         if by_name {
             matchable.add(&model_field.name);

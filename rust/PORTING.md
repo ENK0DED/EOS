@@ -5519,7 +5519,8 @@ that was made to the port, and a call (by its label) that then failed.
   that source has values: the dumps of model-instance defaults). (No stripping: build
   "Partial nothing", json/build "FromJsonList second file only".)
 - **Dump of the init values.** With partial update the init values are
-  `TypeAdapter(dict[str, Any]).dump_python`: the dict is typed, its values are inferred,
+  `TypeAdapter(dict[str, Any]).dump_python` (that of eos-pydantic): the dict is typed, its
+  values are inferred,
   so pydantic-core's recursion guard (255) dumps a model up to level 255 below the init
   values and returns it as it is below that. (The whole dict inferred: build_deep "init
   model at level 255".)
@@ -5529,9 +5530,9 @@ that was made to the port, and a call (by its label) that then failed.
 - **Init names restored.** A value given under a field name or another alias is passed on
   under the name the caller used, moved to the end of the dict; which name of two is kept
   is `next(iter(set & set))`, so it follows CPython's set order of `str` with
-  `PYTHONHASHSEED=0` (`pyset::StrSet`, SipHash-1-3 over the PEP 393 bytes, linear probing,
-  resizing, the smaller set walked by an intersection, the second one of two sets of equal
-  size). Cases `build` "Populate init both", "init choices",
+  `PYTHONHASHSEED=0` (`pyset::StrSet`: the hash and the order of a set built item by item
+  are eos-pydantic's `str_hash` and `py_set`; the intersection walks the smaller set, the
+  second one of two sets of equal size). Cases `build` "Populate init both", "init choices",
   `settings/sources/pyset/str_hash` and `pyset/set_order` (no linear probing: set_order
   "resized"; the first set walked on a tie: set_order "equal sizes, colliding").
 - **Init keys.** `InitSettingsSource` lowers the keys when the *config* is
@@ -5540,27 +5541,37 @@ that was made to the port, and a call (by its label) that then failed.
   reaches the model raises `TypeError: keywords must be strings`. (Alias names not lowered:
   build "Nested init by alias".)
 - **Environment names.** The prefix goes in front of the field name; in front of an alias
-  only with `env_prefix_target` `alias` or `all`; the field name next to an alias only with
-  `populate_by_name`. Case-insensitive names are lowered (`str.lower`), the last of two
+  only with `env_prefix_target` `alias` or `all`; the field name next to an alias only
+  where validation by name is on (`_validate_by_name_enabled`: `validate_by_name`, else
+  `populate_by_name`, else `validate_by_alias=False`). Case-insensitive names are lowered (`str.lower`), the last of two
   variables that lower to the same name wins. (Prefix not in front of aliases with `all`:
   build "Nested prefix target all".) An alias is taken by its truth (`if v_alias`,
   `any((alias, validation_alias))`): an empty `str` alias is none, the field name is used;
-  `AliasChoices("", "c2")` is an alias (build "EmptyAlias by field names", "EmptyAlias by
-  the second choice", "EmptyAlias init by field name in capitals"). eos-pydantic holds a
-  validation alias as a list of names, so `AliasChoices("")`, one empty choice, which
-  Python takes as an alias, cannot be told from `validation_alias=""` and is taken as
-  none.
+  `AliasChoices("", "c2")` and `AliasChoices("")` are aliases (build "EmptyAlias by field
+  names", "EmptyAlias by the second choice", "EmptyAlias init by field name in capitals",
+  "LoneChoice env"; the declaration is `Field::validation_alias_form` of eos-pydantic, read
+  with `effective_validation_alias`, so a one-name `AliasChoices` stays apart from a
+  `str`).
+- **Aliases off and alias paths.** With `validate_by_alias=False` only the field names
+  count, in the environment and the init values (build "ByName …"; a nested model reads
+  its own config: "ByName nested path head"). An `AliasPath` names the variable by its
+  first key, which counts as complex where the path has more items, so the value is
+  decoded and kept under that key (the preferred key is not taken from a complex entry);
+  the first key of an `AliasPath` among `AliasChoices` comes after the `str` choices, and
+  only that of the first path counts in `_get_alias_names` where no `str` choice exists.
+  Below a nested delimiter, a value under the first key of a path of more than one item is
+  decoded even for a scalar field, a failure kept as a string (`_matches_alias_path_head`).
+  Cases build "AliasPaths …", "ByAliasAndName …".
 - **Complex values.** A model, list, tuple, set or dict field takes JSON
   (`pyjson::loads`), and the variables below it (`explode_env_vars`) are merged into it,
   split by `env_nested_delimiter` at most `env_nested_max_split - 1` times. A value that is
   no JSON raises `SettingsError('error parsing value for field "x" from source
   "EnvSettingsSource"')` from the `JSONDecodeError`; for a union with a complex member
   (`Optional[Model]`), also for the value type of a dict (`dict[str, str | list[int]]`,
-  only an array or an object is taken), it stays a string. A bare `dict` (no arguments)
-  has no declaration of its own in eos-pydantic, so it is `dict[Any, Any]`, whose value
-  type is not complex: `P_BARE__X=[1]` stays the string `'[1]'` where Python, which finds
-  no field for `x` below a bare `dict`, decodes it to `[1]`. No field of `ConfigEOS` is a
-  bare `dict`. Only a `ValueError` is caught
+  only an array or an object is taken), it stays a string. Below a bare `dict`
+  (`Type::bare_dict()`) no field is found, so a nested value is decoded where it is JSON:
+  `P_BARE__X=[1]` is `[1]`, below `dict[Any, Any]` the string `'[1]'` (build "BareDict
+  nested list", "two levels"). Only a `ValueError` is caught
   there: a `RecursionError` of `json.loads` propagates. (Every error caught: build "Unions
   union too deep".) (Union tolerance off: build "Nested optional
   not json"; `max_split` not less one: build "Nested max split"; `enable_decoding=False`
@@ -5572,7 +5583,10 @@ that was made to the port, and a call (by its label) that then failed.
   `sources/providers/env.py`; an `EnvNoneType` left in a value is
   `Value::Ext(env::EnvNone)`, golden `["env_none", text]`. Strict classes coerce a variable
   with a `TypeAdapter` of the field's type in the default config first and keep the string
-  where that fails. Cases `build` "NoneStr …", "Strict …", "Flat parse enums".
+  where that fails; below a nested delimiter so does a field of a union with a strict
+  member or of a `Literal` of an `IntEnum` or `(int, Enum)` member (`EnumKind::is_int`;
+  eos-pydantic has no `(float, Enum)`, which Python counts too). Cases `build` "NoneStr …",
+  "Strict …", "Flat parse enums", "Levels enum literal".
 - **JSON files.** `JsonConfigSettingsSource` reads the existing files (`Path.is_file`,
   `~` from `HOME` of the environment, the rest of the path joined to the parsed home folder
   as parts, so `~/file` with `HOME=/` is `/file` and with `HOME=.` (no parts) `file`: case
@@ -5700,26 +5714,33 @@ beyond 9998 (`pyjson::MAX_DEPTH`); the cases prove 9000 levels (every caller) an
 (no caller). The nested delimiters of a name and the init values set any depth (Python
 builds both without recursion). The walks named here keep their own stack on the heap
 (module `deep`) and walk model instances (their fields, extra and private values) like
-lists and dicts; the claim is no wider than these walks and the depths of the cases below,
-and the walks of eos-pydantic recurse (`Drop`, `Clone`, `PartialEq` and `Debug` of a
-`Value`, the serializer, validation). The walks: the merge of the sources
-(`deep_update`), the stripping of defaults (`deep::eq`), the descent along nested
-delimiters (`deep::at_path`), the copies of the states and the init values
-(`deep::clone`), the dump of the init values, `_merge_settings`,
-`_keep_out_of_config_file`, a value replaced under a key (`deep::insert`), and the drop of
-values given up (`deep::drop_value`), also of what a source or a walk leaves when it
-raises. `Drop` of a `Value` recurses (eos-pydantic): 30,000 levels of dicts end the process
-with a stack overflow on a 2 MiB thread. So what the crate returns and holds whose depth
-the input sets is a `deep::Deep` (the instance of `settings::construct` and `validate`, the
-values of each source, `Built`, the init values of a source, the results of
-`deep_update`, `merge_settings` and `loaded_source`), which drops it with
-`deep::drop_value`; a value taken out with `Deep::into_inner` is the caller's to drop
-that way. `deep::clone` returns a plain `Value`, as does `pyjson::loads` (9998 levels at
-most, which `Drop` takes on a 2 MiB thread). The serializer and validation of eos-pydantic
-recurse: the dump of a model in the init values, validation and the coercion of strict
-unions run, for a value of more than 64 levels, on a thread with 16 KiB of stack a level
-(validation takes about 1.7 KiB a level without optimization), and a system that gives no
-such thread raises `MemoryError`. Case `settings/sources/build_deep` (each source with 9000
+lists and dicts; the claim is no wider than these walks and the depths of the cases below.
+`Clone`, `py_eq` and `Debug` of a `Value` do not recurse on the stack (eos-pydantic), so
+copies and comparisons are theirs; `Dict::get_mut`, `insert` and `remove` change a dict in
+place. The walks: the merge of the sources (`deep_update`), the descent along nested
+delimiters (`deep::at_path`), `_merge_settings`, `_keep_out_of_config_file`, a value
+replaced under a key (`deep::insert`), and the drop of values given up
+(`deep::drop_value`), also of what a source or a walk leaves when it raises. `Drop` of a
+`Value` recurses (eos-pydantic): 30,000 levels of dicts end the process with a stack
+overflow on a 2 MiB thread. So what the crate returns and holds whose depth the input
+sets is a `deep::Deep` (the instance of `settings::construct` and `validate`, the values
+of each source, `Built`, the init values of a source, the results of `deep_update`,
+`merge_settings` and `loaded_source`), which drops it with `deep::drop_value`; a value
+taken out with `Deep::into_inner` is the caller's to drop that way. `pyjson::loads`
+returns a plain `Value` (9998 levels at most, which `Drop` takes on a 2 MiB thread).
+Stopgap, kept: validation and serialization in eos-pydantic drop copies of their input
+with the recursive `Drop` (`validate_model` replaces `state.data`, the fields validated so
+far, by a new copy before each field; a `ValidationError` holds the input), and the
+serializer recurses. So validation (`settings::validate`, the `TypeAdapter` of the strict
+coercion) and the dump of the init values run, for a value of more than 64 levels, on a
+thread with 16 KiB of stack a level (`deep::on_stack_for`), and a system that gives no
+such thread raises `MemoryError`; without it, `deep_walks` and `construct_deep` abort (a
+model with `validate_default` holding 30,000 nested dicts; measured on eos-pydantic part
+2). Values equal past 9,999
+levels compare unequal (`py_eq`), where Python raises `RecursionError`; only the stripping
+of defaults and `_keep_out_of_config_file` compare such values, and the defaults are not
+as deep as the input, while Python's `_keep_out_of_config_file` raises long before (see
+below). Case `settings/sources/build_deep` (each source with 9000
 levels from the environment, 9000 nested delimiters, also over a list of 9000 levels, a
 JSON file, init values, and the validated fields; each value as its chain of single items)
 replays on a 2 MiB thread in a child process (`tests/child`), and so do case
@@ -5728,13 +5749,12 @@ over them, a variable that raises after them, a model of 9000 lists and one of 3
 as init value, the instance dropped by the test), the tests `deep_walks` (the copy of init
 values that hold a model of 9000 lists, the drop of a model of 30000 dicts and of 30000
 dicts), `deepest_json` (9998 levels, also below 9000 delimiters and merged along them) and
-`deep_merges` (`_merge_settings` and `_keep_out_of_config_file` 9000 levels deep). Measured
-by taking each back: the recursive state copy aborts `deep_builds` and `deepest_json`;
-models walked as leaves in the copy or the drop, `Dict::insert` in place of `deep::insert`
-below the delimiters, the plain `Drop` in `Deep`, the plain `Drop` in `deep::drop_value`,
-and a plain `Dict` for the result of `explode_env_vars` abort `construct_deep` (the copy and
-the drop also `deep_walks`); keeping what a failed walk rebuilt aborts the unit test
-`rebuild_drops_what_an_error_leaves`.
+`deep_merges` (`_merge_settings` and `_keep_out_of_config_file` 9000 levels deep).
+Measured by taking each back, before eos-pydantic part 2: models walked as leaves in the
+drop, `Dict::insert` in place of `deep::insert` below the delimiters, the plain `Drop` in
+`Deep`, the plain `Drop` in `deep::drop_value`, and a plain `Dict` for the result of
+`explode_env_vars` abort `construct_deep` (the drop also `deep_walks`); keeping what a
+failed walk rebuilt aborts the unit test `rebuild_drops_what_an_error_leaves`.
 
 **`RecursionError` of the Python walks: not emulated.** `deep_update` of pydantic,
 `_replace_env_none_type_values` of the environment source, and `_merge_settings` and
@@ -5750,13 +5770,19 @@ at any depth (`deep_merges`, `deepest_json`). `json.loads` keeps its own limit (
 - pydantic-settings: the CLI source, reading a dotenv file (EOS never sets `env_file` and
   no caller passes `_env_file`, so `DotEnvSettingsSource` returns `{}`; an `env_file` gives
   `Error::NotPorted`), secrets folders (`secrets_dir`, `NotPorted`), the TOML, YAML,
-  pyproject and cloud providers, `AliasPath` (eos-pydantic has none), the `NoDecode` /
-  `ForceDecode` annotations (only `enable_decoding`), `validate_by_alias=False`, a JSON
+  pyproject and cloud providers, the `NoDecode` /
+  `ForceDecode` annotations (only `enable_decoding`), a JSON
   encoding other than UTF-8 (see above), `~user` and `~` without `HOME` (`NotPorted`), the warnings
   (`_settings_warn_unused_config_keys`, incomplete fields) and the debug log,
   `settings_cached`. The set of init names counts only `str` keys, so a non-`str` key
   that reaches `_settings_restore_init_kwarg_names` (only with a case-sensitive config)
-  could change the order of a colliding set.
+  could change the order of a colliding set. `alias_path_args` of `_get_alias_names` (no
+  caller of the ported sources passes it).
+- Stopgap, kept: an explicit `populate_by_name=False` next to `validate_by_alias=False`
+  without `validate_by_name`. `Config::populate_by_name` of eos-pydantic is a `bool`, so it
+  reads as not given and `utils::validate_by_name_enabled` returns `True`, where Python's
+  `_validate_by_name_enabled` returns `False` (a field name then counts in the environment
+  and in the init values). Not recorded, since the port cannot express the input.
 - `json.loads` of a lone surrogate escape, a high one (`\ud800`) that no low one follows or
   a low one (`\udc00`) alone, gives a `str` with a lone surrogate, which a Rust `String`
   cannot hold. Such escapes are plain ASCII, so they reach the scanner from an environment
