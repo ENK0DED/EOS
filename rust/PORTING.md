@@ -11280,3 +11280,33 @@ days and 5,300,000 minutes per Solcast period. No missing days are generated.
   to 16,384 rows, 256 planes, 1,048,576 plane slots, 16,384 horizon points per
   plane and 64 million row/point pairs. Meter inputs allow 256 keys and two
   million total readings. Resampling slices to the meter window before expanding gaps.
+
+## Adaptive PV forecasts (`eos-pvadapt`)
+
+`provider::update` takes a sequence, `AdaptiveInputs` and an HTTP transport. It
+combines Open-Meteo and `eos-pvlib` curves with measured production, fits daily
+gain and shape, and validates local, trend, solar and weather corrections against
+issued forecasts. It writes the fourteen interval fields, archives the candidates
+and exposes paired errors and daily energy. The `pvadapt` cases include late
+readings, an outage, a hybrid plant and the Berlin spring clock change.
+
+The caller supplies ordered validated settings dumps, recent measurements, monthly
+Linke turbidity and an optional cached reply. The provider integration still needs
+to bind the cache and returned update time. Route updates and imports for one
+archive to one owning worker. Separate archives can run independently. The store
+uses `eos-database` SQLite directly in memory or in a dedicated file. It omits
+Python's backend mirroring, legacy import, work files and thread scheduling.
+Retries have no backoff here. The unused ratio-only `apply_nowcast` is omitted.
+
+Times are UTC microseconds with millisecond archive keys. Elapsed local days
+can have 92 or 100 quarters. Scalar reductions and a small dense solver can
+differ from NumPy in the low bits. The replay compares discrete results exactly
+and floats within 1e-9 relative or 1e-12 absolute.
+
+Before ordered decoding, the provider limits replies to 4 MiB, eight container
+levels, 256 keys per object and 2048 entries per array. Weather timestamps must
+be unique and fit pvlib's nanosecond range. Gaps never expand the grid. Elevation
+is bounded to −500 through 10000 m. There are at most 64 planes and 32 weather
+models. Snapshots are limited to 256 KiB and metadata to 4 MiB per entry.
+Short archive reads have a 64 MiB payload budget. Long histories stream in pages
+of 128 with a 200000-row limit.
