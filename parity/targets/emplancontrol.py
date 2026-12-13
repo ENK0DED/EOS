@@ -721,7 +721,8 @@ def _resource_id_case() -> Case:
         "str() of the resource_id that accept_resource_id formats before it asks for a UUID: "
         "the ValueError of an int beyond 4300 digits and of a date-time with an offset of "
         "+24:00 (and none in the repr inside a container), the repr of containers and other "
-        "values; then a valid instruction, whose id shows the UUIDs asked for.",
+        "values; then a valid instruction, whose id shows the UUIDs asked for. Assigning the "
+        "computed resource_id.",
     )
     base = {"execution_time": T0, "operation_mode_id": "heat", "operation_mode_factor": 0.5}
     plan = emplan.EnergyManagementPlan.model_validate(
@@ -774,6 +775,14 @@ def _resource_id_case() -> Case:
                 ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
             ],
         )
+    case.call(
+        "setattr resource_id",
+        UTC_CTX,
+        [
+            ["setattr", "OMBCInstruction", encode(base), "resource_id", "new"],
+            ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
+        ],
+    )
     return case
 
 
