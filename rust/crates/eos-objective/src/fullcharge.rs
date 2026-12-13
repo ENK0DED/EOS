@@ -14,6 +14,7 @@ use std::cmp::Ordering;
 
 use eos_time::datetime::{DateTime, Units};
 use eos_time::error::PyError;
+use eos_time::pyint::BigInt;
 use eos_time::timedelta::{Num, TimeDelta};
 
 use crate::datetimes;
@@ -34,8 +35,8 @@ pub enum SampleValue {
     None,
     /// A `bool`.
     Bool(bool),
-    /// An `int` (of 64 bits).
-    Int(i64),
+    /// An `int` of any size.
+    Int(BigInt),
     /// A `float`.
     Float(f64),
     /// Any other value: a string, a list, ...
@@ -48,55 +49,31 @@ pub type Sample = (DateTime, SampleValue);
 /// The result of a function of this module: the exceptions of the date-time arithmetic.
 pub type Result<T> = std::result::Result<T, PyError>;
 
-/// `int < float`, `int >= float`, ... of Python: the exact comparison, `None` for NaN.
-fn cmp_int_float(int: i128, float: f64) -> Option<Ordering> {
-    // 2^127: every i128 lies below, every float from here on above.
-    const LIMIT: f64 = 170_141_183_460_469_231_731_687_303_715_884_105_728.0;
-    if float.is_nan() {
-        return None;
-    }
-    if float >= LIMIT {
-        return Some(Ordering::Less);
-    }
-    if float < -LIMIT {
-        return Some(Ordering::Greater);
-    }
-    let whole = float.trunc();
-    // Exact: an integral float of less than 2^127 in magnitude.
-    #[allow(clippy::cast_possible_truncation)]
-    let whole_int = whole as i128;
-    Some(int.cmp(&whole_int).then_with(|| {
-        let fraction = float - whole;
-        if fraction > 0.0 {
-            Ordering::Less
-        } else if fraction < 0.0 {
-            Ordering::Greater
-        } else {
-            Ordering::Equal
-        }
-    }))
-}
-
 /// `value * 100 >= detect_percentage - 1e-9` of a number sample: an int product (a bool is
-/// 0 or 1) compares exactly with the float.
+/// 0 or 1) compares exactly with the float, `False` for NaN.
 fn counts_as_full(value: &SampleValue, threshold: f64) -> bool {
     let int = match value {
         SampleValue::Float(v) => return v * 100.0 >= threshold,
-        SampleValue::Int(v) => i128::from(*v),
-        SampleValue::Bool(b) => i128::from(*b),
+        SampleValue::Int(v) => v.mul_i64(100),
+        SampleValue::Bool(b) => BigInt::from(i64::from(*b) * 100),
         SampleValue::None | SampleValue::Other => return false,
     };
-    cmp_int_float(int * 100, threshold).is_some_and(|o| o != Ordering::Less)
+    int.cmp_f64(threshold).is_some_and(|o| o != Ordering::Less)
 }
 
 /// `value is not None and isinstance(value, (int, float)) and math.isfinite(value)`.
-fn finite_number(value: &SampleValue) -> bool {
-    match value {
+///
+/// # Errors
+///
+/// `OverflowError: int too large to convert to float` of `math.isfinite` for an int of
+/// 2^1024 or more in magnitude (after rounding): it converts the int to a float.
+fn finite_number(value: &SampleValue) -> Result<bool> {
+    Ok(match value {
         SampleValue::Float(v) => v.is_finite(),
-        // `math.isfinite` of an int converts it to a float: finite for 64 bits.
-        SampleValue::Int(_) | SampleValue::Bool(_) => true,
+        SampleValue::Int(v) => v.to_f64()?.is_finite(),
+        SampleValue::Bool(_) => true,
         SampleValue::None | SampleValue::Other => false,
-    }
+    })
 }
 
 /// `timedelta(days=interval_days)`.
@@ -135,7 +112,8 @@ fn extreme<'a>(dates: &[&'a DateTime], largest: bool) -> Result<&'a DateTime> {
 /// # Errors
 ///
 /// The errors of `timedelta(days=interval_days)` (raised before the samples are read),
-/// of `timestamp()` and of the addition.
+/// the `OverflowError` of `math.isfinite` for an int too large for a float (raised before
+/// the time of its sample is read), the errors of `timestamp()` and of the addition.
 pub fn full_charge_deadline(
     samples: &[Sample],
     now: &DateTime,
@@ -146,7 +124,7 @@ pub fn full_charge_deadline(
     let mut valid: Vec<&Sample> = Vec::new();
     for sample in samples {
         // `date.timestamp() <= now.timestamp()` is evaluated last, and `now` each time.
-        if finite_number(&sample.1) && sample.0.timestamp()? <= now.timestamp()? {
+        if finite_number(&sample.1)? && sample.0.timestamp()? <= now.timestamp()? {
             valid.push(sample);
         }
     }
@@ -175,14 +153,16 @@ pub fn full_charge_deadline(
 ///
 /// # Errors
 ///
-/// The errors of `timestamp()`.
+/// The `OverflowError` of `math.isfinite` for an int too large for a float (raised before
+/// the time of its sample is read), the errors of `timestamp()`.
 pub fn valid_samples(samples: &[Sample], now: &DateTime) -> Result<Vec<(DateTime, f64)>> {
     let mut valid: Vec<(f64, DateTime, f64)> = Vec::new();
     for (date, value) in samples {
-        #[allow(clippy::cast_precision_loss)]
+        // `math.isfinite(value)` converts an int as `float(value)` does, so the conversion
+        // raises where the reference raises: before the time is read.
         let number = match value {
             SampleValue::Float(v) if v.is_finite() => *v,
-            SampleValue::Int(v) => *v as f64,
+            SampleValue::Int(v) => v.to_f64()?,
             _ => continue,
         };
         if date.timestamp()? <= now.timestamp()? {

@@ -263,6 +263,178 @@
    "result": null
   },
   {
+   "label": "an int of 2**70",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 2, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {
+       "kind": "bigint",
+       "text": "1180591620717411303424"
+      }
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "detect": {"$f64": "4058800000000000", "repr": "98.0"}
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 6, 13, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1718233200000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "an int of -2**70",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 2, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {
+       "kind": "bigint",
+       "text": "-1180591620717411303424"
+      }
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "detect": {"$f64": "4058800000000000", "repr": "98.0"}
+   },
+   "result": null
+  },
+  {
+   "label": "an int of 2**1100",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 2, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {
+       "kind": "bigint",
+       "text": "13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376"
+      }
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "detect": {"$f64": "4058800000000000", "repr": "98.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
    "label": "at the threshold",
    "args": {
     "ctx": {

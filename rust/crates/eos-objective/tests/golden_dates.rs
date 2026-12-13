@@ -16,6 +16,7 @@ use eos_objective::reserve::{
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_time::context::with_context;
 use eos_time::error::PyError;
+use eos_time::pyint::BigInt;
 use eos_timewindow::configabc::TimeWindowSequence;
 
 /// Replays every call of the case `name` in the context of the call; `run` compares.
@@ -111,8 +112,20 @@ fn samples(call: &Call) -> Result<Vec<Sample>, Error> {
             let value = match &pair[1] {
                 Value::Null => SampleValue::None,
                 Value::Bool(b) => SampleValue::Bool(*b),
-                Value::Int(i) => SampleValue::Int(*i),
+                Value::Int(i) => SampleValue::Int(BigInt::from(*i)),
                 Value::Float(f) => SampleValue::Float(*f),
+                // `{"kind": "bigint", "text": ...}`: an int beyond 64 bits (`py_int`).
+                Value::Map(map) if map.get("kind") == Some(&Value::Str("bigint".to_owned())) => {
+                    let text = pair[1].get("text")?.as_str()?;
+                    let (negative, digits) = match text.strip_prefix('-') {
+                        Some(rest) => (true, rest),
+                        None => (false, text),
+                    };
+                    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+                        return Err(Error::Value(format!("bigint {text:?}")));
+                    }
+                    SampleValue::Int(BigInt::from_ascii_digits(digits.as_bytes(), negative))
+                }
                 _ => SampleValue::Other,
             };
             Ok((datetime(&pair[0])?, value))

@@ -20,6 +20,7 @@ from akkudoktoreos.optimization import reserve as rs
 from parity.case import Case
 from parity.targets import datetimeutil as dtu_target
 from parity.targets import timewindow as tw_target
+from parity.targets.appliancehistory import int_of, py_int
 from parity.targets.datetimeutil import _ctx, _dt, _tz, decode
 from parity.targets.timewindow import _date, _dur, _time
 
@@ -95,7 +96,8 @@ def reserve_window_percent(
 
 
 def _samples(samples: list[list[Any]]) -> list[tuple[Any, Any]]:
-    return [(decode(date), decode(value)) for date, value in samples]
+    """The samples; an int beyond 64 bits is a bigint descriptor (``py_int``)."""
+    return [(decode(date), decode(int_of(value))) for date, value in samples]
 
 
 def full_charge_deadline(
@@ -404,6 +406,16 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     for detect in (95.0, 100, 101, 97.0):
         deadline.call(f"mixed, detect {detect}", ctx, mixed, now, 14.0, detect)
     deadline.call("no sample", ctx, [], now, 14.0, 95.0)
+    # math.isfinite converts an int to a float: from 2**1024 on it raises, before the date.
+    for label, value, hours in (
+        ("int 2**70", 2**70, 1.0),
+        ("int -2**70", -(2**70), 1.0),
+        ("int 2**63", 2**63, 1.0),
+        ("int 2**1100", 2**1100, 1.0),
+        ("int 2**1100 after now", 2**1100, 70.0),
+        ("int -2**1100 after now", -(2**1100), 70.0),
+    ):
+        deadline.call(label, ctx, [[at(0.5), 0.5], [at(hours), py_int(value)]], now, 1, 95.0)
     deadline.call("same instants, full", ctx, same_instants, now, 7, 98.5)
     deadline.call("same instants, none full", ctx, same_instants, now, 7, 99.9)
     deadline.call(
@@ -506,6 +518,13 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     valid.call("none", ctx, [], now)
     valid.call("naive and aware", ctx, [[_dt((2024, 6, 14, 1, 0, 0)), 1.0], [at(1.0), 0.5]], now)
     # A naive time is read in the zone of the process (TZ), not in pendulum's local zone.
+    for label, value, hours in (
+        ("int 2**70", 2**70, 1.0),
+        ("int 2**63 + 1", 2**63 + 1, 1.0),
+        ("int 2**1100 after now", 2**1100, 70.0),
+        ("int -2**1100", -(2**1100), 1.0),
+    ):
+        valid.call(label, ctx, [[at(0.5), 0.5], [at(hours), py_int(value)]], now)
     for zone in ("Europe/Berlin", "America/New_York"):
         valid.call(
             f"naive, process zone {zone}",
@@ -527,6 +546,14 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
         14.0,
     )
     counter.call("reset", ctx, [[at(1.0), 3], [at(2.0), 0], [at(3.0), 0]], now, 14)
+    counter.call(
+        "ints beyond 64 bits",
+        ctx,
+        [[at(1.0), py_int(2**70)], [at(2.0), py_int(2**70 + 1)], [at(3.0), py_int(2**71)]],
+        now,
+        14,
+    )
+    counter.call("an int of 2**1100", ctx, [[at(1.0), 3], [at(2.0), py_int(2**1100)]], now, 14)
     counter.call("no increase", ctx, [[at(4.0), 3], [at(1.0), 3]], now, 2.5)
     counter.call("no reading", ctx, [[at(4.0), None], [at(1.0), True]], now, 2.5)
     counter.call(
@@ -567,6 +594,9 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     hold.call("latest not full", ctx, [[at(1.0), 1.0], [at(2.0), 0.9]], now, 98.0)
     hold.call("all full", ctx, [[at(2.0), 1.0], [at(1.0), 0.995]], now, 99)
     hold.call("none", ctx, [], now, 98.0)
+    hold.call("an int of 2**70", ctx, [[at(1.0), 1.0], [at(2.0), py_int(2**70)]], now, 98.0)
+    hold.call("an int of -2**70", ctx, [[at(1.0), 1.0], [at(2.0), py_int(-(2**70))]], now, 98.0)
+    hold.call("an int of 2**1100", ctx, [[at(1.0), 1.0], [at(2.0), py_int(2**1100)]], now, 98.0)
     hold.call("at the threshold", ctx, [[at(1.0), 0.95], [at(2.0), 0.9500000000001]], now, 95.0)
     hold.call("exactly at the threshold", ctx, [[at(1.0), 0.95]], now, 95.000000001)
     hold.call("nan detect", ctx, [[at(1.0), 1.0]], now, float("nan"))
