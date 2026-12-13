@@ -702,11 +702,11 @@ def _constructed_duration_case() -> Case:
     power = emplan.PowerValue(
         commodity_quantity=emplan.CommodityQuantity.ELECTRIC_POWER_L1, value=1
     )
-    hollow = emplan.PEBCPowerEnvelope.model_construct(
-        id="e", commodity_quantity=L1, power_envelope_elements=""
-    )
+    # model_construct takes the values as they are: str elements, a str commodity.
+    fields: dict[str, Any] = {"id": "e", "commodity_quantity": L1}
+    hollow = emplan.PEBCPowerEnvelope.model_construct(**{**fields, "power_envelope_elements": ""})
     letters = emplan.PEBCPowerEnvelope.model_construct(
-        id="e", commodity_quantity=L1, power_envelope_elements="ab"
+        **{**fields, "power_envelope_elements": "ab"}
     )
     for label, envelopes in (
         ("empty str", ""),
@@ -727,7 +727,11 @@ def _constructed_duration_case() -> Case:
         ("envelope with empty str elements", [hollow]),
         ("envelope with str elements", [letters]),
     ):
-        data = {"execution_time": T0, "power_constraints_id": "pc", "power_envelopes": envelopes}
+        data: dict[str, Any] = {
+            "execution_time": T0,
+            "power_constraints_id": "pc",
+            "power_envelopes": envelopes,
+        }
         case.call(label, UTC_CTX, "PEBCInstruction", encode(data))
     return case
 

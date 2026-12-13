@@ -53,9 +53,9 @@ def _at(text: str) -> pendulum.DateTime:
     return parsed
 
 
-def _zoned(*fields: int) -> pendulum.DateTime:
+def _zoned(year: int, month: int, day: int, hour: int) -> pendulum.DateTime:
     """A date-time in the zone Europe/Berlin (a ``Timezone``, not a ``FixedTimezone``)."""
-    return pendulum.datetime(*fields, tz=BERLIN)
+    return pendulum.datetime(year, month, day, hour, tz=BERLIN)
 
 
 def frbc(at: str, mode: str, factor: float, resource: str = "battery1") -> dict[str, Any]:
