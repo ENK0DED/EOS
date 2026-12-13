@@ -3,8 +3,9 @@
 Each call is an end-to-end search (``searchsearch.solve_given``: the problem, the objective
 settings and the search settings as objects, a scripted clock) of four hourly slots where a
 rule of the reference decides the plan: the refined outcomes that are twice in the pool of the
-winner without a warm plan, CPython's order of NaN totals (also of 64 starts, where its sort
-merges runs), the target inserted among the nodes. Two more calls search the problem
+winner without a warm plan, CPython's order of NaN totals (also of 63 and 64 starts whose
+totals are all NaN: one run, in the order of the starts), the target inserted among the
+nodes. Two more calls search the problem
 ``small`` itself with a full-charge hold of 1 and of 2**63 - 1 slots.
 """
 
@@ -188,8 +189,9 @@ def _cases() -> list[Case]:
         [],
         [0.0, 1.0],
     )
-    # 63 and 64 starts whose totals are NaN (the NaN price of slot 3 reaches the balance):
-    # from 64 on CPython's sort merges runs.
+    # 63 and 64 starts whose totals are all NaN (the NaN price of slot 3 reaches the
+    # balance): no comparison with NaN is a descent, so CPython's sort keeps the starts as
+    # one run in their order; f6cfa2d refused 64 keys and more with NaN.
     nan_price = minimal.import_price_per_wh.copy()
     nan_price[3] = NAN
     for random_starts in (59, 60):

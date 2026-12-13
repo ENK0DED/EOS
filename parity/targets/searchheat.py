@@ -13,8 +13,8 @@ it was given.
   points on a line, NaN, infinities, -0.0, too few points; equal x of a segment
   (``ZeroDivisionError``).
 - ``heat_levels``: also a device whose first two operating heats sum to infinity
-  (``heated~huge``: the midpoint of 1e308 and 1.1e308 is 1.05e308 only if the sum is halved
-  last).
+  (``heated~huge``: the reference adds 1e308 and 1.1e308 first, so the midpoint is
+  infinite; halving each operand first would give 1.05e308).
 - ``plan_heat``: the calls of the moves without a time limit and with one that is not hit
   (600 s, the same result), an infeasible program (status 2, ``heated~fixed``), unbounded
   programs (a negative comfort price, a slot without levels), a curve where heat earns (the

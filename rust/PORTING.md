@@ -9029,11 +9029,15 @@ wins (`dpkernel.py:509-510`, then every label). The port takes them as the six f
 `dpkernel::Labels`, each an array of its own, and Rust's borrows do not let two of them
 share memory; the moves allocate six separate arrays (`moves.py:393-398`), as the port
 does. Two inputs of the review show the difference, and the port cannot express either:
-on `many: targets, fewer`, storages 0 and 1 (the first call of the moves), one zero array
-`(49, 9)` passed as `label_a` and `label_b` changes 250 costs of Python's result, among
-them `label_cost[1, 0]` from 1272.9866472937467 to infinity; the overlapping views
-`q[:, :-1]` and `q[:, 1:]` of one zero array `(49, 10)` change 290. With separate arrays
-the port gives Python's result of separate arrays (`search/dpkernel/solve_pair`).
+on `many: targets, fewer`, storages 0 and 1 (the first call of the moves, as recorded),
+one zero array `(49, 9)` passed as `label_a` and `label_b` changes 254 costs of Python's
+result, among them `label_cost[1, 0]` from 50.27195870864506 to infinity; the
+overlapping views `q[:, :-1]` and `q[:, 1:]` of one zero array `(49, 10)` change 263,
+among them `label_cost[2, 1]` from 52.37902262241709 to infinity (measured by the third
+review, `alias2.log`). The first review's figures (250 and 290 costs, 1272.9866472937467
+at `[1, 0]`) are of the same call with the random normal prices of iteration 1 of its
+`dp.py`. With separate arrays the port gives Python's result of separate arrays
+(`search/dpkernel/solve_pair`).
 
 ### Proving the port
 

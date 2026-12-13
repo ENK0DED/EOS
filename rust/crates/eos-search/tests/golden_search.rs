@@ -4,7 +4,7 @@ mod support;
 
 use eos_kernel::{Plan, PlanningProblem};
 use eos_objective::objective::Objective;
-use eos_parity::{Call, Error, Value};
+use eos_parity::{Call, Error, Report, Value};
 use eos_search::search::{
     STOP_CONVERGED, STOP_MAX_PASSES, STOP_TIME, StepClock, Tally, cheapest, device_order,
     first_changed_slot, pair_moves,
@@ -172,32 +172,41 @@ fn first_changed_slots_match_python() -> Result<(), Error> {
 
 #[test]
 fn cheapest_candidates_match_python() -> Result<(), Error> {
-    replay("search/search/cheapest_valid", |call, report| {
-        let totals = common::floats(call.arg("totals")?)?;
-        let valid: Vec<bool> = call
-            .arg("valid")?
-            .as_list()?
-            .iter()
-            .map(Value::as_bool)
-            .collect::<Result<_, _>>()?;
-        let mut checked = Vec::new();
-        let actual = cheapest(&totals, |position| {
-            checked.push(position);
-            Ok(valid[position])
-        })
-        .map(|(chosen, flag)| {
-            Value::map([
-                (
-                    "checked",
-                    Value::list(checked.iter().map(|&position| int(position))),
-                ),
-                ("chosen", int(chosen)),
-                ("valid", Value::from(flag)),
-            ])
-        });
-        report.add(compare_outcome(call, actual));
-        Ok(())
+    replay("search/search/cheapest_valid", replay_cheapest)
+}
+
+/// Two ascending runs whose merge in CPython's sort gallops.
+#[test]
+fn cheapest_candidates_of_galloping_runs_match_python() -> Result<(), Error> {
+    replay("search/search/cheapest_valid_runs", replay_cheapest)
+}
+
+/// Replays a call of `DeviceSearch._cheapest_valid`.
+fn replay_cheapest(call: &Call, report: &mut Report) -> Result<(), Error> {
+    let totals = common::floats(call.arg("totals")?)?;
+    let valid: Vec<bool> = call
+        .arg("valid")?
+        .as_list()?
+        .iter()
+        .map(Value::as_bool)
+        .collect::<Result<_, _>>()?;
+    let mut checked = Vec::new();
+    let actual = cheapest(&totals, |position| {
+        checked.push(position);
+        Ok(valid[position])
     })
+    .map(|(chosen, flag)| {
+        Value::map([
+            (
+                "checked",
+                Value::list(checked.iter().map(|&position| int(position))),
+            ),
+            ("chosen", int(chosen)),
+            ("valid", Value::from(flag)),
+        ])
+    });
+    report.add(compare_outcome(call, actual));
+    Ok(())
 }
 
 #[test]

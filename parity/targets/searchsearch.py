@@ -26,6 +26,8 @@ time limit on the real clock.
   stretches, up to 400 candidates with NaN (where Python's ``sorted`` keeps an order of its
   own: binary insertion below 64, the merges of timsort with galloping from 64 on) and
   without; ``checked`` lists the candidates in the order they were checked.
+- ``cheapest_valid_runs``: two ascending runs with a descent between them whose merge
+  gallops (long streaks of one run), also with NaN.
 - ``order`` and ``pairs``: the devices of every setup in both orders and every thermal order,
   and every pair move.
 - ``solve``: every setup from scratch, also the variants ``heated~fixed``, ``heated~blocked``
@@ -577,7 +579,8 @@ def _structure_cases() -> list[Case]:
         values = long_rng.integers(0, 6, size).astype(float)
         values[long_rng.random(size) < 0.2] = NAN
         long_lists.append((f"{size} with NaN", [float(value) for value in values]))
-    # Two long ascending runs merge with galloping; the NaN ends the first run.
+    # An ascending list around a NaN: no comparison with the NaN is a descent, so CPython's
+    # sort finds one run of 201 elements in 200 comparisons and merges nothing.
     runs = [float(value) for value in range(100)] + [NAN] + [float(v) for v in range(50, 150)]
     long_lists.append(("two ascending runs around NaN", runs))
     long_lists.append(("a descending run of 80 then NaN", [*map(float, range(80, 0, -1)), NAN]))
@@ -586,6 +589,32 @@ def _structure_cases() -> list[Case]:
         valid = [bool(flag) for flag in long_rng.random(len(totals)) < 0.3]
         cheapest.call(f"{tag}, some valid", totals, valid)
     cases.append(cheapest)
+
+    # Two runs with a real descent between them, whose merge has long streaks of one run:
+    # CPython's sort gallops there (from 7 wins in a row on).
+    runs_case = Case(
+        "search/search/cheapest_valid_runs",
+        cheapest_valid,
+        "DeviceSearch._cheapest_valid of two ascending runs that merge with galloping.",
+    )
+    above = [float(value) for value in range(100, 200)]
+    below = [float(value) for value in range(100)]
+    with_nan = [*above, *below]
+    with_nan[50] = with_nan[150] = NAN
+    streaks = [
+        *(float(value) for value in range(0, 400, 2)),
+        *(float(value) for value in range(1, 41, 2)),
+        *(float(value) for value in range(1000, 1100)),
+    ]
+    for tag, totals in (
+        ("the second run of 100 below the first", [*above, *below]),
+        ("the second run below the first, a NaN in each", with_nan),
+        ("200 even, then 20 odd among them and 100 above all", streaks),
+    ):
+        runs_case.call(f"{tag}, none valid", totals, [False] * len(totals))
+        valid = [position % 7 == 3 for position in range(len(totals))]
+        runs_case.call(f"{tag}, every seventh valid", totals, valid)
+    cases.append(runs_case)
 
     order_case = Case(
         "search/search/order", order, "DeviceSearch._order of both orders and the thermal orders."
