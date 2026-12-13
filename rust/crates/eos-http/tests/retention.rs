@@ -405,3 +405,197 @@ fn retention_manager_scenarios() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+#[test]
+fn panicking_jobs_and_hooks_run_the_finally_of_run_job() {
+    // `_run_job` stores the outcome in its `finally` whatever the job or its hook raise;
+    // a panic is the exception `PanicException`, and the next due tick runs the job again.
+    let clock: Shared<f64> = Arc::new(Mutex::new(0.0));
+    let now = clock.clone();
+    let monotonic: MonotonicClock = Arc::new(move || get(&now));
+    let getter: ConfigGetter = Arc::new(|_key: &str| Ok(Value::Float(5.0)));
+    let log = Arc::new(MemoryLog::default());
+    let sink: Arc<dyn LogSink> = log.clone();
+    let manager = RetentionManager::new(getter, PyNum::Float(1.0), monotonic, sink);
+    let failing = |message: &'static str| {
+        JobFn::Sync(Arc::new(move || {
+            Err(PyException::new("ValueError", message))
+        }))
+    };
+    let jobs: Vec<(&str, JobFn, Option<HookFn>)> = vec![
+        (
+            "async job",
+            JobFn::Async(Arc::new(|| Box::pin(async { panic!("async job broke") }))),
+            None,
+        ),
+        (
+            "async job closure",
+            JobFn::Async(Arc::new(|| panic!("closure broke"))),
+            None,
+        ),
+        (
+            "sync job",
+            JobFn::Sync(Arc::new(|| panic!("sync job broke"))),
+            None,
+        ),
+        (
+            "async hook",
+            failing("first"),
+            Some(HookFn::Async(Arc::new(|_error| {
+                Box::pin(async { panic!("async hook broke") })
+            }))),
+        ),
+        (
+            "async hook closure",
+            failing("second"),
+            Some(HookFn::Async(Arc::new(|_error| {
+                panic!("hook closure broke")
+            }))),
+        ),
+        (
+            "sync hook",
+            failing("third"),
+            Some(HookFn::Sync(Arc::new(|_error| panic!("sync hook broke")))),
+        ),
+    ];
+    for (name, func, hook) in jobs {
+        manager
+            .register(name, func, "interval", PyNum::Float(5.0), hook)
+            .unwrap_or_else(|error| panic!("{error:?}"));
+    }
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let expected_errors = [
+        "async job broke",
+        "closure broke",
+        "sync job broke",
+        "first",
+        "second",
+        "third",
+    ];
+    for (tick, at) in [(1, 10.0), (2, 20.0)] {
+        update(&clock, |now| *now = at);
+        runtime.block_on(async {
+            manager.tick();
+            settle(&manager).await;
+        });
+        let status: Vec<String> = manager.status().iter().map(Value::repr).collect();
+        for (summary, error) in status.iter().zip(expected_errors) {
+            assert!(
+                summary.contains(&format!("'last_error': '{error}'"))
+                    && summary.contains(&format!("'run_count': {tick}"))
+                    && summary.contains("'is_running': False")
+                    && summary.contains(&format!("'last_run_at': {at:.1}")),
+                "tick {tick}: {summary}"
+            );
+        }
+    }
+    let records = log.take();
+    for error in &expected_errors[..3] {
+        assert!(
+            records.iter().any(|record| record
+                .exception
+                .as_ref()
+                .is_some_and(|(class, text)| class == "PanicException" && text == error)),
+            "{error}: {records:?}"
+        );
+    }
+}
+
+#[test]
+fn a_panicking_getter_or_condition_is_an_exception() {
+    // The getter and the activation condition run on the manager's task; Python's
+    // exception handling of `register`, `interval()` and `run` applies to their panics.
+    let broken: Shared<bool> = Arc::new(Mutex::new(true));
+    let flag = broken.clone();
+    let getter: ConfigGetter = Arc::new(move |_key: &str| {
+        assert!(!get(&flag), "getter broke");
+        Ok(Value::Float(5.0))
+    });
+    let monotonic: MonotonicClock = Arc::new(|| 10.0);
+    let log = Arc::new(MemoryLog::default());
+    let sink: Arc<dyn LogSink> = log.clone();
+    let manager = RetentionManager::new(getter, PyNum::Float(1.0), monotonic, sink);
+    let error = manager
+        .register(
+            "job",
+            JobFn::Sync(Arc::new(|| Ok(()))),
+            "interval",
+            PyNum::Float(7.0),
+            None,
+        )
+        .err()
+        .map(|error| error.error.repr());
+    assert_eq!(
+        error.as_deref(),
+        Some(
+            "ValueError(\"RetentionManager: interval_attr 'interval' for job 'job' is not \
+             accessible via config_getter: getter broke\")"
+        )
+    );
+    update(&broken, |flag| *flag = false);
+    manager
+        .register(
+            "job",
+            JobFn::Sync(Arc::new(|| Ok(()))),
+            "interval",
+            PyNum::Float(7.0),
+            None,
+        )
+        .unwrap_or_else(|error| panic!("{error:?}"));
+    update(&broken, |flag| *flag = true);
+    let jobs = manager.jobs();
+    let interval = jobs.first().and_then(|job| manager.interval(job));
+    assert_eq!(
+        interval.map(|number| number.to_string()).as_deref(),
+        Some("7.0")
+    );
+    let records = log.take();
+    assert!(
+        records.iter().any(|record| record.message
+            == "RetentionManager: config key 'interval' failed with \
+                PanicException('getter broke'), using fallback 7.0s"),
+        "{records:?}"
+    );
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let never: Sleeper = Arc::new(|_seconds| Box::pin(async { Err(Cancelled) }));
+    let conditions = [
+        Condition::Sync(Arc::new(|| panic!("sync condition broke"))),
+        Condition::Async(Arc::new(|| panic!("condition closure broke"))),
+        Condition::Async(Arc::new(|| {
+            Box::pin(async { panic!("async condition broke") })
+        })),
+    ];
+    for (condition, text) in conditions.into_iter().zip([
+        "sync condition broke",
+        "condition closure broke",
+        "async condition broke",
+    ]) {
+        let end = runtime.block_on(manager.run(
+            PyNum::Float(1.0),
+            Some(condition),
+            PyNum::Float(1.0),
+            &never,
+        ));
+        assert_eq!(
+            end.err().map(|error| error.class).as_deref(),
+            Some("UnboundLocalError"),
+            "{text}"
+        );
+        let records = log.take();
+        assert!(
+            records.iter().any(|record| record.message
+                == format!("RetentionManager: startup condition raised exception: {text}")
+                && record
+                    .exception
+                    .as_ref()
+                    .is_some_and(|(class, _)| class == "PanicException")),
+            "{text}: {records:?}"
+        );
+    }
+}

@@ -239,7 +239,7 @@ impl JobState {
                 ),
             ));
         };
-        match getter(&self.interval_attr) {
+        match contained(|| getter(&self.interval_attr)) {
             Err(error) => {
                 warn(&error);
                 Some(self.fallback_interval)
@@ -364,7 +364,7 @@ impl RetentionManager {
                 ),
             });
         }
-        if let Err(error) = (self.getter)(interval_attr) {
+        if let Err(error) = contained(|| (self.getter)(interval_attr)) {
             if error.class == "KeyError" || error.class == "IndexError" {
                 self.info(
                     Level::Warning,
@@ -475,7 +475,7 @@ impl RetentionManager {
             &format!("RetentionManager: starting job '{name}'"),
         );
         let outcome = match func {
-            JobFn::Async(function) => function().await,
+            JobFn::Async(function) => in_task(move || function()).await,
             JobFn::Sync(function) => in_threadpool(move || function()).await,
         };
         let mut hook_error = None;
@@ -502,7 +502,7 @@ impl RetentionManager {
                 ));
                 if let Some(hook) = hook {
                     let result = match hook {
-                        HookFn::Async(function) => function(error).await,
+                        HookFn::Async(function) => in_task(move || function(error)).await,
                         HookFn::Sync(function) => in_threadpool(move || function(error)).await,
                     };
                     hook_error = result.err();
@@ -606,8 +606,11 @@ impl RetentionManager {
             let mut ready: Option<bool> = None;
             loop {
                 let answer = match &condition {
-                    Condition::Sync(function) => function(),
-                    Condition::Async(function) => function().await,
+                    Condition::Sync(function) => contained(|| function()),
+                    Condition::Async(function) => {
+                        let function = Arc::clone(function);
+                        in_task(move || function()).await
+                    }
                 };
                 match answer {
                     Ok(value) => ready = Some(value),
@@ -670,8 +673,43 @@ where
 {
     match tokio::task::spawn_blocking(function).await {
         Ok(result) => result,
-        Err(error) => Err(PyException::new("PanicException", &error.to_string())),
+        Err(error) => Err(panic_exception(error)),
     }
+}
+
+/// `await function()` of an `async def` job, hook or condition, in its own task: a panic of the
+/// closure or of its future is an exception of the job, and the `finally` of `_run_job`
+/// runs.
+async fn in_task<F, T>(function: F) -> Result<T, PyException>
+where
+    F: FnOnce() -> Pin<Box<dyn Future<Output = Result<T, PyException>> + Send>> + Send + 'static,
+    T: Send + 'static,
+{
+    match tokio::spawn(async move { function().await }).await {
+        Ok(result) => result,
+        Err(error) => Err(panic_exception(error)),
+    }
+}
+
+/// `function()`, a panic of it the exception `PanicException` (the configuration getter
+/// and a synchronous activation condition run on the manager's task).
+fn contained<T>(function: impl FnOnce() -> Result<T, PyException>) -> Result<T, PyException> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(function)).unwrap_or_else(|payload| {
+        Err(PyException::new(
+            "PanicException",
+            &crate::app::panic_text(payload.as_ref()),
+        ))
+    })
+}
+
+/// The exception `PanicException` of a task that panicked (or was cancelled).
+fn panic_exception(error: tokio::task::JoinError) -> PyException {
+    let message = if error.is_panic() {
+        crate::app::panic_text(error.into_panic().as_ref())
+    } else {
+        "the job was cancelled".to_owned()
+    };
+    PyException::new("PanicException", &message)
 }
 
 /// Seconds as a duration: none for zero, negative and NaN (asyncio waits no time).

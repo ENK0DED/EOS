@@ -11512,9 +11512,17 @@ Routes of the reference with a response model (`route.response_model`):
 `server/retentionmanager.py` in full (`eos_http::retention`). The clock
 (`time.monotonic`), the configuration getter, the sleeps of the tick loop and the log are
 inputs; jobs run as tokio tasks (`async def` on the event loop, `def` on the blocking
-pool, a panic answered as the exception `PanicException`). Proof: the golden case
-`http/retention/scenario` (`parity/targets/retention.py`, 10 scenarios) replayed by
-`tests/retention.rs`; every call matches.
+pool). An `async def` job, hook or activation condition is called inside a task of its
+own and a `def` one on the blocking pool; the configuration getter and a `def`
+condition run under `catch_unwind`. A panic of any of them (also of a closure before
+its future exists) is the exception `PanicException` with the panic's text, handled
+where Python handles the exception: the `finally` of `_run_job` stores the error,
+calls the hook, sets `is_running` false and the next due tick runs the job again
+(`retention::panicking_jobs_and_hooks_run_the_finally_of_run_job`); the getter's panic
+is the `ValueError` of `register` or the warning of `interval()`, the condition's the
+logged exception of `run` (`retention::a_panicking_getter_or_condition_is_an_exception`).
+Proof: the golden case `http/retention/scenario` (`parity/targets/retention.py`, 10
+scenarios) replayed by `tests/retention.rs`; every call matches.
 
 | Rule | Proof (call of `http/retention/scenario`) |
 |---|---|
@@ -11622,6 +11630,10 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | The closure of an `async def` handler called before its task is spawned | `framework::panicking_code_on_the_real_server_is_an_unexpected_exception` (`/before`) |
 | A panic of a default factory not caught | `framework::panicking_code_on_the_real_server_is_an_unexpected_exception` (`/factory`) |
 | `location` before `content-length` | `responses::response_classes`, `wire::wire_probes_answer_as_the_reference` |
+| An `async def` job awaited on the manager's task (its panic skips the `finally`) | `retention::panicking_jobs_and_hooks_run_the_finally_of_run_job` |
+| An `async def` hook awaited on the manager's task | `retention::panicking_jobs_and_hooks_run_the_finally_of_run_job` |
+| The getter of `interval()` called without `catch_unwind` | `retention::a_panicking_getter_or_condition_is_an_exception` |
+| A `def` condition called without `catch_unwind` | `retention::a_panicking_getter_or_condition_is_an_exception` |
 | A falsy `int` interval not replaced by the fallback | `retention::retention_manager_scenarios` (`registration`) |
 | The warning `failed: <exc>` instead of `failed with <exc>` | `retention::retention_manager_scenarios` (`registration`) |
 | `completed in {:.2f}s` | `control::step_route` (`jobs`), `retention::retention_manager_scenarios` |
