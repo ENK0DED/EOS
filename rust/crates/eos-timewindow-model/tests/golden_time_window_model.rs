@@ -17,7 +17,7 @@ use eos_coremodel::pydantic::DumpArgs;
 use eos_parity::{Array, Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{Int, PyErrorValue, Value, try_py_eq};
+use eos_pydantic::value::{Dict, Int, PyErrorValue, Value, try_py_eq};
 use eos_pydantic_time::objects::{
     as_datetime, as_duration, from_date, from_datetime, from_duration,
 };
@@ -749,4 +749,59 @@ fn replay_sequence_method(case: &str) -> Result<(), Error> {
             Err(error) => call.compare_raised(&error),
         })
     })
+}
+
+/// A validated instance gives the plain sequences of `eos-timewindow` that `eos-objective`
+/// and `eos-appliance` take, with the windows and values it holds; an instance of
+/// `model_construct` with an item that is no window gives none.
+#[test]
+fn plain_sequences() -> Result<(), PyError> {
+    let models = configabc::models();
+    let dict = |entries: Vec<(&str, Value)>| {
+        let mut dict = Dict::new();
+        for (key, value) in entries {
+            dict.insert(Value::Str(key.into()), value);
+        }
+        Value::Dict(dict)
+    };
+    let window = |start: &str, value: f64| {
+        dict(vec![
+            ("start_time", Value::Str(start.into())),
+            ("duration", Value::Str("1 hour".into())),
+            ("value", Value::Float(value)),
+        ])
+    };
+    let data = dict(vec![(
+        "windows",
+        Value::List(vec![window("08:00", 1.0), window("10:00", 2.5)]),
+    )]);
+    let validated = model::model_validate(&models.cycle_time_window_sequence, &data, None)
+        .map_err(|_| PyError::new("ValidationError", "the cycle sequence"))?;
+    let Value::Model(instance) = &validated else {
+        return Err(PyError::new("TypeError", "not a model"));
+    };
+    let fields = SequenceFields::of(instance).map_err(|e| raised(&e))?;
+    let cycles = fields
+        .to_plain_cycles()
+        .ok_or_else(|| PyError::new("TypeError", "no plain cycles"))?;
+    let values: Vec<Option<f64>> = cycles.windows.iter().map(|w| w.value).collect();
+    assert_eq!(values, [Some(1.0), Some(2.5)]);
+    let plain = fields
+        .to_plain()
+        .ok_or_else(|| PyError::new("TypeError", "no plain sequence"))?;
+    let hours: Vec<u32> = plain.windows.iter().map(|w| w.start_time.hour).collect();
+    assert_eq!(hours, [8, 10]);
+    assert!(fields.to_plain_values().is_some());
+
+    let constructed = model::model_construct(
+        &models.cycle_time_window_sequence,
+        vec![("windows".into(), Value::List(vec![Value::Str("x".into())]))],
+    )
+    .map_err(|e| raised(&e))?;
+    let Value::Model(instance) = &constructed else {
+        return Err(PyError::new("TypeError", "not a model"));
+    };
+    let fields = SequenceFields::of(instance).map_err(|e| raised(&e))?;
+    assert!(fields.to_plain().is_none() && fields.to_plain_cycles().is_none());
+    Ok(())
 }

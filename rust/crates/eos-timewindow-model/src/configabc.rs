@@ -1579,6 +1579,29 @@ impl SequenceFields {
         self.plain_values().map(CycleTimeWindowSequence::new)
     }
 
+    /// The plain sequence of `eos-timewindow` that the ports of the users take
+    /// (`eos-objective`'s reserve windows), or `None` if an item is no plain window: a
+    /// validated instance always has one.
+    pub fn to_plain(&self) -> Option<TimeWindowSequence> {
+        self.items
+            .iter()
+            .map(|item| item.plain().cloned())
+            .collect::<Option<Vec<_>>>()
+            .map(TimeWindowSequence::new)
+    }
+
+    /// The plain value sequence, or `None` if an item is no plain window with a float or
+    /// `None` value; its `sequence` is the `TimeWindowSequence<ValueTimeWindow>` of
+    /// `eos-objective`.
+    pub fn to_plain_values(&self) -> Option<ValueTimeWindowSequence> {
+        self.plain_values().map(ValueTimeWindowSequence::new)
+    }
+
+    /// The plain cycle sequence that `eos-appliance` takes, as [`Self::to_plain_values`].
+    pub fn to_plain_cycles(&self) -> Option<CycleTimeWindowSequence> {
+        self.plain_cycles()
+    }
+
     /// The `AttributeError` of a method of `ValueTimeWindowSequence` (or, with `cycle`, of
     /// `CycleTimeWindowSequence`) that the class of the instance lacks.
     fn require(&self, method: &str, cycle: bool) -> Result<(), PyErrorValue> {
