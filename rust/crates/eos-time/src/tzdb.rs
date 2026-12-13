@@ -163,8 +163,10 @@ pub fn lookup(source: &TzSource, key: &str) -> PyResult<Arc<ZoneData>> {
         Some(d) => d,
         None => load_bundled(key)?,
     };
+    // Another thread may have loaded the key meanwhile: the entry already in the cache
+    // wins, so every caller gets the one instance (`ZoneInfo(key) is ZoneInfo(key)`).
     if let Ok(mut c) = cache().lock() {
-        c.insert(cache_key, Arc::clone(&data));
+        return Ok(Arc::clone(c.entry(cache_key).or_insert(data)));
     }
     Ok(data)
 }
