@@ -916,6 +916,113 @@ def _sequence_case() -> Case:
     return case
 
 
+def _value_sequences() -> list[tuple[str, str, bool, bool, dict[str, Any]]]:
+    """Sequences of the value cases: (label, model, constructed, numbers, data).
+
+    ``numbers`` says that every value is a float, an int, a bool or ``None``: only those
+    get the calls of the grids and the cycles (what numpy and ``int()`` make of a str is
+    not ported).
+    """
+    hours = pendulum_dt.Duration
+    day = {"start_time": "08:00", "duration": "2 hours"}
+    night = {"start_time": "22:00", "duration": "4 hours"}
+    monday = {"start_time": "10:00", "duration": "1 hour", "day_of_week": 0}
+    late = {"start_time": "18:00", "end_time": "20:00"}
+    noon = {"start_time": "12:00", "duration": "1 hour"}
+
+    def valued(fields: dict[str, Any], value: Any, **update: Any) -> BaseModel:
+        window = configabc.ValueTimeWindow.model_validate(fields)
+        return window.model_copy(update={"value": value, **update})
+
+    def raw(**fields: Any) -> BaseModel:
+        return configabc.ValueTimeWindow.model_construct(**fields)
+
+    text_start = raw(start_time="x", duration=hours(hours=1), value=1.0)
+    text_start_two = raw(start_time="x", duration=hours(hours=1), value=2.0)
+    window = configabc.TimeWindow.model_validate(day)
+    value, cycle = "ValueTimeWindowSequence", "CycleTimeWindowSequence"
+    return [
+        ("values", value, False, True, {"windows": [{**day, "value": 1.5},
+         {**night, "value": None}, {**monday, "value": 0.0}, {**late, "value": 3.25}]}),
+        ("cycles", cycle, False, True, {"windows": [{**day, "value": 0.0},
+         {**night, "value": 1.0}, {**monday, "value": 1.75}, {**late, "value": None},
+         {**noon, "value": 1e20}]}),
+        ("no cycles", cycle, False, True, {"windows": [{**day, "value": None}]}),
+        ("empty cycles", cycle, False, True, {"windows": []}),
+        ("the base class", "TimeWindowSequence", False, False, {"windows": [day]}),
+        ("constructed numbers", cycle, True, True, {"windows": [valued(day, 3),
+         valued(night, True), valued(late, -2.5), valued(noon, None)]}),
+        ("a zero int and an empty str", value, True, False,
+         {"windows": [valued(day, 0), valued(night, "")]}),
+        ("a text value", cycle, True, False, {"windows": [valued(day, "x")]}),
+        ("a nan value", cycle, True, True, {"windows": [valued(day, 1.0),
+         valued(night, float("nan"))]}),
+        ("an inf value", cycle, True, True, {"windows": [valued(day, float("inf"))]}),
+        ("a time window", cycle, True, True, {"windows": [window, valued(night, 1.0)]}),
+        ("a text start", cycle, True, True, {"windows": [text_start, valued(day, 1.0)]}),
+        ("a text start of another cycle", cycle, True, True,
+         {"windows": [valued(day, 1.0), valued(late, 1.0), text_start_two]}),
+        ("a text month", cycle, True, True, {"windows": [valued(day, 2.0, month="x"),
+         valued(night, 1.0), valued(late, 2.0)]}),
+        ("a str item", value, True, True, {"windows": [valued(day, 2.0), "x"]}),
+        ("a str item of cycles", cycle, True, True, {"windows": [valued(day, 2.0), "x"]}),
+    ]  # fmt: skip
+
+
+def _value_case() -> Case:
+    case = Case(
+        "timewindow_model/value_sequence/sequence_method",
+        sequence_method,
+        "The methods of ValueTimeWindowSequence and CycleTimeWindowSequence on validated"
+        " sequences and on sequences of model_construct whose values the validator refuses"
+        " (ints, bools, negative, NaN, inf, str), with windows of model_construct and items"
+        " that are no value windows.",
+    )
+    berlin = "Europe/Berlin"
+    times = [
+        ("morning", pendulum.datetime(2024, 6, 15, 8, 30, tz=berlin)),
+        ("night", pendulum.datetime(2024, 6, 16, 0, 30, tz=berlin)),
+        ("monday", pendulum.datetime(2024, 6, 17, 10, 30, tz=berlin)),
+        ("evening", pendulum.datetime(2024, 6, 15, 19, 0, tz=berlin)),
+        ("stdlib", datetime.datetime(2024, 6, 15, 12, 30)),
+    ]
+    day = pendulum.datetime(2024, 6, 15, tz=berlin)
+    grids = [
+        ("day", day, day.add(days=1, hours=2), pendulum_dt.Duration(hours=2)),
+        ("unaligned", day.add(hours=7, minutes=50), day.add(hours=9),
+         pendulum_dt.Duration(minutes=25)),
+        ("no interval", day, day.add(hours=2), pendulum_dt.Duration()),
+        ("end before start", day.add(hours=10), day.add(hours=6), pendulum_dt.Duration(hours=1)),
+        ("end at start", day.add(hours=8, minutes=30), day.add(hours=8, minutes=30),
+         pendulum_dt.Duration(hours=1)),
+    ]  # fmt: skip
+    for label, model, construct, numbers, data in _value_sequences():
+        calls: list[tuple[str, str, list[Any]]] = []
+        for name, moment in times:
+            calls.append((f"value {name}", "get_value_for_datetime", [moment]))
+        if numbers:
+            for name, start, end, interval in grids[:2]:
+                for method in ("to_array", "to_series"):
+                    for dropna in (True, False):
+                        for align in (True, False):
+                            calls.append((f"{method} {name} {dropna} {align}", method,
+                                          [start, end, interval, dropna, "context", align]))  # fmt: skip
+            calls.append(("to_array boundary", "to_array", [*grids[0][1:], True, "x", True]))
+            calls.append(("num_cycles", "num_cycles", []))
+            for number in (0, 1, 2, -2, 3):
+                for name, start, end, interval in grids[:3]:
+                    calls.append((f"cycle {number} {name}", "cycle_to_array",
+                                  [number, start, end, interval, True, "context", True]))  # fmt: skip
+            calls.append(("cycle 1 day unaligned", "cycle_to_array",
+                          [1, *grids[0][1:], True, "context", False]))  # fmt: skip
+            for name, start, end, interval in grids:
+                calls.append((f"matrix {name}", "cycles_to_matrix", [start, end, interval]))
+        for call_label, name, args in calls:
+            case.call(f"{label}: {call_label}", BERLIN_CTX, model, encode(data), construct,
+                      name, [encode(arg) for arg in args])  # fmt: skip
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the time window models."""
     logger.disable("akkudoktoreos")
@@ -930,6 +1037,7 @@ def record() -> list[Case]:
                 _equal_case(),
                 _method_case(),
                 _sequence_case(),
+                _value_case(),
             ]
     finally:
         logger.enable("akkudoktoreos")

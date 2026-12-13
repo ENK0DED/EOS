@@ -14,19 +14,21 @@ mod describe;
 use common::{Registry, context, decode, encode, error_outcome};
 use eos_coremodel::error::{PyError, class_name};
 use eos_coremodel::pydantic::DumpArgs;
-use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_parity::{Array, Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{PyErrorValue, Value, try_py_eq};
+use eos_pydantic::value::{Int, PyErrorValue, Value, try_py_eq};
 use eos_pydantic_time::objects::{
     as_datetime, as_duration, from_date, from_datetime, from_duration,
 };
 use eos_time::context::with_context;
 use eos_time::datetime::DateTime;
 use eos_time::duration::{Duration, IntervalEnd};
+use eos_timewindow::configabc::Cycle;
 use eos_timewindow_model::configabc::{
     self, DayNames, GridArgs, Models, SequenceFields, WindowFields,
 };
+use num_bigint::BigInt;
 
 // ---------------------------------------------------------------- helpers
 
@@ -502,6 +504,38 @@ fn windows_of(instance: &Value) -> Vec<Value> {
     }
 }
 
+/// The grid arguments `start_datetime, end_datetime, interval, dropna, boundary,
+/// align_to_interval`.
+fn grid_of(args: &[Value]) -> Option<GridArgs<'_>> {
+    let flag = |i: usize| match args.get(i) {
+        Some(Value::Bool(b)) => Some(*b),
+        _ => None,
+    };
+    let Some(Value::Str(boundary)) = args.get(4) else {
+        return None;
+    };
+    Some(GridArgs {
+        start_datetime: args.first().and_then(as_datetime)?,
+        end_datetime: args.get(1).and_then(as_datetime)?,
+        interval: args.get(2).and_then(as_duration)?,
+        dropna: flag(3)?,
+        boundary,
+        align_to_interval: flag(5)?,
+    })
+}
+
+/// A cycle as Python's `int`.
+fn cycle_golden(cycle: Cycle) -> Golden {
+    let int = match cycle {
+        Cycle::Int(i) => Int::Small(i),
+        Cycle::Big(f) => match format!("{f:.0}").parse::<BigInt>() {
+            Ok(big) => Int::Big(big),
+            Err(_) => return Golden::Null,
+        },
+    };
+    encode(&Value::Int(int))
+}
+
 /// What a sequence method gives the target: its result, or the parts of `to_series`.
 enum SequenceResult {
     Value(Golden),
@@ -534,24 +568,7 @@ fn call_sequence_method(
     };
     let place = |i: usize| window_ref(places[i]);
     let list = |found: Vec<usize>| tagged("list", found.into_iter().map(place).collect());
-    let grid = || -> Result<GridArgs<'_>, PyErrorValue> {
-        let flag = |i: usize| match args.get(i) {
-            Some(Value::Bool(b)) => Ok(*b),
-            _ => Err(unknown()),
-        };
-        let boundary = match args.get(4) {
-            Some(Value::Str(s)) => s.as_str(),
-            _ => return Err(unknown()),
-        };
-        Ok(GridArgs {
-            start_datetime: datetime(0).ok_or_else(unknown)?,
-            end_datetime: datetime(1).ok_or_else(unknown)?,
-            interval: duration(2).ok_or_else(unknown)?,
-            dropna: flag(3)?,
-            boundary,
-            align_to_interval: flag(5)?,
-        })
-    };
+    let grid = || grid_of(args).ok_or_else(unknown);
     let value = match name {
         "contains" => Golden::Bool(fields.contains(datetime(0).ok_or_else(unknown)?, duration(1))?),
         "earliest_start_time" => optional_datetime(
@@ -588,6 +605,29 @@ fn call_sequence_method(
                 .collect(),
         ),
         "to_array" => Golden::from(fields.to_array(&grid()?)?),
+        "get_value_for_datetime" => {
+            encode(&fields.get_value_for_datetime(datetime(0).ok_or_else(unknown)?)?)
+        }
+        "num_cycles" => Golden::Int(i64::try_from(fields.num_cycles()?).unwrap_or(i64::MAX)),
+        "cycle_to_array" => {
+            let cycle = Cycle::Int(int(0)?);
+            let rest = &args[1..];
+            Golden::from(fields.cycle_to_array(cycle, &grid_of(rest).ok_or_else(unknown)?)?)
+        }
+        "cycles_to_matrix" => {
+            let (cycles, matrix) = fields.cycles_to_matrix(
+                datetime(0).ok_or_else(unknown)?,
+                datetime(1).ok_or_else(unknown)?,
+                duration(2).ok_or_else(unknown)?,
+            )?;
+            tagged(
+                "tuple",
+                vec![
+                    tagged("list", cycles.into_iter().map(cycle_golden).collect()),
+                    Golden::Array(Array::from(&matrix)),
+                ],
+            )
+        }
         "to_series" => {
             let (timestamps, values) = fields.to_series(&grid()?)?;
             return Ok(SequenceResult::Series(timestamps, values));
@@ -624,8 +664,17 @@ fn call_sequence_method(
 
 #[test]
 fn sequence_method() -> Result<(), Error> {
+    replay_sequence_method("timewindow_model/sequence/sequence_method")
+}
+
+#[test]
+fn value_sequence_method() -> Result<(), Error> {
+    replay_sequence_method("timewindow_model/value_sequence/sequence_method")
+}
+
+fn replay_sequence_method(case: &str) -> Result<(), Error> {
     let registry = registry(configabc::models());
-    replay("timewindow_model/sequence/sequence_method", |call| {
+    replay(case, |call| {
         let class = registry.model(str_arg(call, "model")?);
         let data = decoded(call.arg("data")?, &registry);
         let construct = call.arg("construct")?.as_bool()?;
@@ -659,12 +708,17 @@ fn sequence_method() -> Result<(), Error> {
             let result = call_sequence_method(&mut instance, &mut places, name, &args)
                 .map_err(|e| raised(&e))?;
             // The windows after the call, read from the instance: the place of each among
-            // the objects before it (each instance has its own `_uuid`).
+            // the objects before it (each instance has its own `_uuid`). A window with a NaN
+            // value equals no window, itself included: its debug form finds it.
             let mut used = vec![false; objects.len()];
             let mut after = Vec::new();
             for item in windows_of(&instance) {
+                let same = |i: usize| {
+                    try_py_eq(&objects[i], &item).unwrap_or(false)
+                        || format!("{:?}", objects[i]) == format!("{item:?}")
+                };
                 let found = (0..objects.len())
-                    .find(|&i| !used[i] && try_py_eq(&objects[i], &item).unwrap_or(false))
+                    .find(|&i| !used[i] && same(i))
                     .ok_or_else(|| PyError::new("LookupError", "a window of no place"))?;
                 used[found] = true;
                 after.push(window_ref(found));

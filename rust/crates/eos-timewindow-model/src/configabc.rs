@@ -8,7 +8,7 @@
 use std::sync::{Arc, OnceLock};
 
 use eos_coremodel::pydantic::pydantic_base_model;
-use eos_numeric::PyException;
+use eos_numeric::{NdArray, PyException};
 use eos_pydantic::errors::ErrorKind;
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{
@@ -26,7 +26,8 @@ use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 use eos_timewindow::Error;
 use eos_timewindow::configabc::{
-    AsWindow, C_DAY_NAMES, DayOfWeek, TimeWindow, TimeWindowSequence, context_grid, zero_duration,
+    AsWindow, C_DAY_NAMES, Cycle, CycleTimeWindowSequence, DayOfWeek, TimeWindow,
+    TimeWindowSequence, ValueTimeWindow, ValueTimeWindowSequence, context_grid, zero_duration,
 };
 
 /// `__module__` of every class.
@@ -955,21 +956,20 @@ fn today() -> Result<DateTime, PyErrorValue> {
 
 /// Whether a class is `TimeWindow` of this module or derives from it.
 fn is_window_class(class: &ModelClass) -> bool {
-    (class.name == TIME_WINDOW && class.module.as_deref() == Some(MODULE))
-        || class.bases.iter().any(|base| is_window_class(base))
+    derives_from(class, TIME_WINDOW)
 }
 
 /// An item of `windows`: a window, or a value that `model_construct` or `add_window`
 /// (which validates nothing) put there.
 #[derive(Clone, Debug)]
 pub enum Item {
-    /// An instance of `TimeWindow` or of a subclass: its fields and its `value` (`None`
-    /// for a `TimeWindow`).
+    /// An instance of `TimeWindow` or of a subclass: its fields and what reading its
+    /// `value` gives (the `AttributeError` of a `TimeWindow`).
     Window {
         /// The fields.
         fields: Box<WindowFields>,
-        /// `value`.
-        value: Value,
+        /// `window.value`.
+        value: Result<Value, PyErrorValue>,
     },
     /// Any other value: each method of a window is an `AttributeError` on it.
     Other(Value),
@@ -981,7 +981,7 @@ impl Item {
         match value {
             Value::Model(model) if is_window_class(&model.class) => Self::Window {
                 fields: Box::new(WindowFields::of(model)),
-                value: model.get("value").cloned().unwrap_or(Value::None),
+                value: model.getattr("value").cloned(),
             },
             other => Self::Other(other.clone()),
         }
@@ -1008,6 +1008,58 @@ impl Item {
         duration: Option<&Duration>,
     ) -> Result<bool, PyErrorValue> {
         self.fields("contains")?.contains(date_time, duration)
+    }
+
+    /// `item.value`.
+    fn value(&self) -> Result<&Value, PyErrorValue> {
+        match self {
+            Self::Window { value, .. } => value.as_ref().map_err(Clone::clone),
+            Self::Other(other) => Err(no_attribute(other, "value")),
+        }
+    }
+
+    /// The plain value window, for a plain window whose `value` is a float or `None`.
+    fn plain_value(&self) -> Option<ValueTimeWindow> {
+        let value = match self.value() {
+            Ok(Value::None) => None,
+            Ok(Value::Float(f)) => Some(*f),
+            _ => return None,
+        };
+        self.plain().map(|window| ValueTimeWindow {
+            window: window.clone(),
+            value,
+        })
+    }
+
+    /// `int(item.value)` of an item whose `value` is not `None`.
+    fn cycle(&self) -> Result<Option<Cycle>, PyErrorValue> {
+        match self.value()? {
+            Value::None => Ok(None),
+            value => Cycle::of(number(value, true)?)
+                .map(Some)
+                .map_err(|e| exception(&e)),
+        }
+    }
+}
+
+/// The float of a number that `model_construct` put in `value`: a float, a bool or an int
+/// (with `cycle`, `int()` comes next, and an int beyond 2**53 has no float that keeps it).
+///
+/// # Errors
+///
+/// `NotImplementedError` for a value of another type, and for an int that the float does
+/// not hold: what numpy (or `int()`) makes of it is not ported.
+fn number(value: &Value, cycle: bool) -> Result<f64, PyErrorValue> {
+    const EXACT: i64 = 1 << 53;
+    #[allow(clippy::cast_precision_loss)] // `float(int)`: the nearest float, ties to even
+    match value {
+        Value::Float(f) => Ok(*f),
+        Value::Bool(b) => Ok(f64::from(u8::from(*b))),
+        Value::Int(Int::Small(i)) if !cycle || (-EXACT..=EXACT).contains(i) => Ok(*i as f64),
+        other => Err(PyErrorValue {
+            class: "NotImplementedError".into(),
+            message: format!("a value of type {} has no Rust form", other.type_name()),
+        }),
     }
 }
 
@@ -1069,6 +1121,57 @@ impl Carried {
 pub struct SequenceFields {
     /// The items of `windows`, in order.
     pub items: Vec<Item>,
+    /// The class of the instance.
+    pub class: SequenceClass,
+}
+
+/// The class of a sequence instance, for the methods it has.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SequenceClass {
+    /// `TimeWindowSequence` or `TimeWindowSequence[ValueTimeWindow]` (named).
+    Base(String),
+    /// `ValueTimeWindowSequence`: `to_array` and `to_series` give the values.
+    Value,
+    /// `CycleTimeWindowSequence`: also the cycle methods.
+    Cycle,
+}
+
+impl SequenceClass {
+    /// The class of `class`, by the classes of this module it is or derives from.
+    pub fn of(class: &ModelClass) -> Self {
+        let derives = |name: &str| derives_from(class, name);
+        if derives(CYCLE_TIME_WINDOW_SEQUENCE) {
+            Self::Cycle
+        } else if derives(VALUE_TIME_WINDOW_SEQUENCE) {
+            Self::Value
+        } else {
+            Self::Base(class.name.clone())
+        }
+    }
+
+    /// Whether `to_array` and `to_series` are those of `ValueTimeWindowSequence`.
+    fn has_values(&self) -> bool {
+        !matches!(self, Self::Base(_))
+    }
+
+    /// The `AttributeError` of a method of a subclass on an instance of `self`.
+    fn lacks(&self, method: &str) -> PyErrorValue {
+        let name = match self {
+            Self::Base(name) => name.as_str(),
+            Self::Value => VALUE_TIME_WINDOW_SEQUENCE,
+            Self::Cycle => CYCLE_TIME_WINDOW_SEQUENCE,
+        };
+        PyErrorValue {
+            class: "AttributeError".into(),
+            message: format!("'{name}' object has no attribute '{method}'"),
+        }
+    }
+}
+
+/// Whether `class` is the class `name` of this module or derives from it.
+fn derives_from(class: &ModelClass, name: &str) -> bool {
+    (class.name == name && class.module.as_deref() == Some(MODULE))
+        || class.bases.iter().any(|base| derives_from(base, name))
 }
 
 impl SequenceFields {
@@ -1082,6 +1185,7 @@ impl SequenceFields {
         match instance.getattr("windows")? {
             Value::List(items) | Value::Tuple(items) => Ok(Self {
                 items: items.iter().map(Item::of).collect(),
+                class: SequenceClass::of(&instance.class),
             }),
             other => Err(PyErrorValue {
                 class: "NotImplementedError".into(),
@@ -1409,12 +1513,17 @@ impl SequenceFields {
     }
 
     /// `to_array(start_datetime, end_datetime, interval, dropna, boundary,
-    /// align_to_interval)`.
+    /// align_to_interval)` of the class of the instance (that of `ValueTimeWindowSequence`
+    /// gives the values).
     ///
     /// # Errors
     ///
-    /// Those of [`TimeWindowSequence::to_array`] and of the windows.
+    /// Those of [`TimeWindowSequence::to_array`] (or
+    /// [`ValueTimeWindowSequence::to_array`]) and of the windows.
     pub fn to_array(&self, grid: &GridArgs<'_>) -> Result<Vec<f64>, PyErrorValue> {
+        if self.class.has_values() {
+            return self.value_to_array(grid);
+        }
         if let Some(plain) = self.plain() {
             return plain
                 .to_array(
@@ -1441,6 +1550,9 @@ impl SequenceFields {
         &self,
         grid: &GridArgs<'_>,
     ) -> Result<(Vec<DateTime>, Vec<f64>), PyErrorValue> {
+        if self.class.has_values() {
+            return self.value_to_series(grid);
+        }
         if let Some(plain) = self.plain() {
             return plain
                 .to_series(
@@ -1454,6 +1566,308 @@ impl SequenceFields {
                 .map_err(|e| exception(&e));
         }
         self.foreign_grid(grid)
+    }
+
+    /// The plain value windows, if every item is a plain window with a float or `None`
+    /// value.
+    fn plain_values(&self) -> Option<Vec<ValueTimeWindow>> {
+        self.items.iter().map(Item::plain_value).collect()
+    }
+
+    /// The plain cycle sequence, as [`Self::plain_values`].
+    fn plain_cycles(&self) -> Option<CycleTimeWindowSequence> {
+        self.plain_values().map(CycleTimeWindowSequence::new)
+    }
+
+    /// The `AttributeError` of a method of `ValueTimeWindowSequence` (or, with `cycle`, of
+    /// `CycleTimeWindowSequence`) that the class of the instance lacks.
+    fn require(&self, method: &str, cycle: bool) -> Result<(), PyErrorValue> {
+        match self.class {
+            SequenceClass::Cycle => Ok(()),
+            SequenceClass::Value if !cycle => Ok(()),
+            _ => Err(self.class.lacks(method)),
+        }
+    }
+
+    /// `ValueTimeWindowSequence.get_value_for_datetime(dt)`: `window.value or 0.0` of the
+    /// first window that contains `dt` (the value itself, of whatever type
+    /// `model_construct` gave it), else `0.0`.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows, and the `AttributeError` of an item without `value`.
+    pub fn get_value_for_datetime(&self, dt: &DateTime) -> Result<Value, PyErrorValue> {
+        self.require("get_value_for_datetime", false)?;
+        if let Some(windows) = self.plain_values() {
+            return ValueTimeWindowSequence::new(windows)
+                .get_value_for_datetime(dt)
+                .map(Value::Float)
+                .map_err(|e| exception(&e));
+        }
+        for item in &self.items {
+            if item.contains(dt, None)? {
+                let value = item.value()?;
+                return Ok(if truthy(value) {
+                    value.clone()
+                } else {
+                    Value::Float(0.0)
+                });
+            }
+        }
+        Ok(Value::Float(0.0))
+    }
+
+    /// The grid of `ValueTimeWindowSequence.to_array` and `to_series` of a sequence with a
+    /// foreign item: the steps are walked first, then `np.array(result,
+    /// dtype=np.float64)` converts the values.
+    fn value_grid(&self, grid: &GridArgs<'_>) -> Result<(Vec<DateTime>, Vec<f64>), PyErrorValue> {
+        let mut carried = Carried::default();
+        let mut unconvertible: Option<PyErrorValue> = None;
+        let walked = context_grid(
+            grid.start_datetime,
+            grid.end_datetime,
+            grid.interval,
+            grid.boundary,
+            grid.align_to_interval,
+            |current| {
+                for item in &self.items {
+                    match item.contains(current, None) {
+                        Ok(true) => {
+                            let value = item.value().map_err(|e| carried.carry(e))?;
+                            return Ok(match value {
+                                Value::None if grid.dropna => None,
+                                Value::None => Some(f64::NAN),
+                                value => Some(number(value, false).unwrap_or_else(|e| {
+                                    unconvertible.get_or_insert(e);
+                                    f64::NAN
+                                })),
+                            });
+                        }
+                        Ok(false) => {}
+                        Err(error) => return Err(carried.carry(error)),
+                    }
+                }
+                Ok(Some(0.0))
+            },
+        );
+        let walked = walked.map_err(|e| carried.error(&e))?;
+        unconvertible.map_or(Ok(walked), Err)
+    }
+
+    /// `ValueTimeWindowSequence.to_array(...)`: the value of the first window that contains
+    /// a step, `0.0` where none does, `NaN` (or, with `dropna`, no step) for a `None`
+    /// value.
+    fn value_to_array(&self, grid: &GridArgs<'_>) -> Result<Vec<f64>, PyErrorValue> {
+        if let Some(windows) = self.plain_values() {
+            return ValueTimeWindowSequence::new(windows)
+                .to_array(
+                    grid.start_datetime,
+                    grid.end_datetime,
+                    grid.interval,
+                    grid.dropna,
+                    grid.boundary,
+                    grid.align_to_interval,
+                )
+                .map_err(|e| exception(&e));
+        }
+        self.value_grid(grid).map(|(_, values)| values)
+    }
+
+    /// `ValueTimeWindowSequence.to_series(...)` up to the `pd.Series`.
+    // WAITING (eos-pandas-time): the `pd.Series`.
+    fn value_to_series(
+        &self,
+        grid: &GridArgs<'_>,
+    ) -> Result<(Vec<DateTime>, Vec<f64>), PyErrorValue> {
+        if let Some(windows) = self.plain_values() {
+            return ValueTimeWindowSequence::new(windows)
+                .to_series(
+                    grid.start_datetime,
+                    grid.end_datetime,
+                    grid.interval,
+                    grid.dropna,
+                    grid.boundary,
+                    grid.align_to_interval,
+                )
+                .map_err(|e| exception(&e));
+        }
+        self.value_grid(grid)
+    }
+
+    /// `{int(window.value) for window in windows if window.value is not None}`, in the
+    /// order first seen.
+    fn cycle_set(&self) -> Result<Vec<Cycle>, PyErrorValue> {
+        let mut cycles = Vec::new();
+        for item in &self.items {
+            if let Some(cycle) = item.cycle()?
+                && !cycles.contains(&cycle)
+            {
+                cycles.push(cycle);
+            }
+        }
+        Ok(cycles)
+    }
+
+    /// `CycleTimeWindowSequence.num_cycles()`.
+    ///
+    /// # Errors
+    ///
+    /// The `AttributeError` of an item without `value`, those of `int()` of the values.
+    pub fn num_cycles(&self) -> Result<usize, PyErrorValue> {
+        self.require("num_cycles", true)?;
+        if let Some(plain) = self.plain_cycles() {
+            return plain.num_cycles().map_err(|e| exception(&e));
+        }
+        self.cycle_set().map(|cycles| cycles.len())
+    }
+
+    /// `CycleTimeWindowSequence.cycle_to_array(cycle, ...)`: `to_array` of
+    /// `TimeWindowSequence[ValueTimeWindow]` of the windows of `cycle` (which validates
+    /// the instances it is given as they are); `dropna` and `boundary` have no effect.
+    ///
+    /// # Errors
+    ///
+    /// Those of the values, then those of [`TimeWindowSequence::to_array`] and of the
+    /// windows.
+    pub fn cycle_to_array(
+        &self,
+        cycle: Cycle,
+        grid: &GridArgs<'_>,
+    ) -> Result<Vec<f64>, PyErrorValue> {
+        self.require("cycle_to_array", true)?;
+        if let Some(plain) = self.plain_cycles() {
+            return plain
+                .cycle_to_array(
+                    cycle,
+                    grid.start_datetime,
+                    grid.end_datetime,
+                    grid.interval,
+                    grid.dropna,
+                    grid.boundary,
+                    grid.align_to_interval,
+                )
+                .map_err(|e| exception(&e));
+        }
+        if grid.interval.total_seconds() <= 0.0 {
+            return Ok(Vec::new());
+        }
+        let mut items = Vec::new();
+        for item in &self.items {
+            if item.cycle()? == Some(cycle) {
+                items.push(item.clone());
+            }
+        }
+        let windows = Self {
+            items,
+            class: SequenceClass::Base(VALUE_WINDOWS_GENERIC.into()),
+        };
+        windows.to_array(&GridArgs {
+            dropna: true,
+            boundary: "context",
+            ..*grid
+        })
+    }
+
+    /// `CycleTimeWindowSequence.cycles_to_matrix(start_datetime, end_datetime, interval)`:
+    /// the sorted cycles and one row of `cycle_to_array` per cycle.
+    ///
+    /// With a foreign item, the plain sequence gives each part in the order of the
+    /// reference: the floor of the start (an empty sequence up to the start), the cycles
+    /// (in the reference's order of the values, sorted by a sequence of windows that never
+    /// match), the number of steps (an empty sequence), the matrix, and then the rows of
+    /// [`Self::cycle_to_array`] from the floored start, the first step of the grid.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`CycleTimeWindowSequence::cycles_to_matrix`], of the values and of the
+    /// windows.
+    pub fn cycles_to_matrix(
+        &self,
+        start_datetime: &DateTime,
+        end_datetime: &DateTime,
+        interval: &Duration,
+    ) -> Result<(Vec<Cycle>, NdArray<f64>), PyErrorValue> {
+        self.require("cycles_to_matrix", true)?;
+        let py = |e: Error| exception(&e);
+        if let Some(plain) = self.plain_cycles() {
+            return plain
+                .cycles_to_matrix(start_datetime, end_datetime, interval)
+                .map_err(py);
+        }
+        let empty = CycleTimeWindowSequence::default();
+        empty
+            .cycles_to_matrix(start_datetime, start_datetime, interval)
+            .map_err(py)?;
+        let stand_ins = self
+            .cycle_set()?
+            .into_iter()
+            .map(|cycle| ValueTimeWindow {
+                window: never_window(),
+                value: Some(match cycle {
+                    // The int of a float, which the float holds.
+                    #[allow(clippy::cast_precision_loss)]
+                    Cycle::Int(i) => i as f64,
+                    Cycle::Big(f) => f,
+                }),
+            })
+            .collect();
+        let (cycles, _) = CycleTimeWindowSequence::new(stand_ins)
+            .cycles_to_matrix(start_datetime, start_datetime, interval)
+            .map_err(py)?;
+        let (_, shape) = empty
+            .cycles_to_matrix(start_datetime, end_datetime, interval)
+            .map_err(py)?;
+        let width = shape.shape().get(1).copied().unwrap_or(0);
+        let rows = i128::try_from(cycles.len()).unwrap_or(i128::MAX);
+        let columns = i128::try_from(width).unwrap_or(i128::MAX);
+        let mut matrix =
+            NdArray::try_filled_signed(&[rows, columns], 0.0).map_err(|e| py(Error::from(e)))?;
+        if width == 0 {
+            return Ok((cycles, matrix));
+        }
+        let (steps, _) = context_grid(
+            start_datetime,
+            end_datetime,
+            interval,
+            "context",
+            true,
+            |_| Ok(Some(0.0)),
+        )
+        .map_err(py)?;
+        let Some(start) = steps.first() else {
+            return Ok((cycles, matrix));
+        };
+        let grid = GridArgs {
+            start_datetime: start,
+            end_datetime,
+            interval,
+            dropna: true,
+            boundary: "context",
+            align_to_interval: false,
+        };
+        for (row, cycle) in cycles.iter().enumerate() {
+            let values = self.cycle_to_array(*cycle, &grid)?;
+            let Some(target) = matrix
+                .as_mut_slice()
+                .get_mut(row * width..(row + 1) * width)
+            else {
+                break;
+            };
+            if values.len() == width {
+                target.copy_from_slice(&values);
+            } else if let [value] = values[..] {
+                target.fill(value);
+            } else {
+                return Err(PyErrorValue {
+                    class: "ValueError".into(),
+                    message: format!(
+                        "could not broadcast input array from shape ({},) into shape ({width},)",
+                        values.len()
+                    ),
+                });
+            }
+        }
+        Ok((cycles, matrix))
     }
 
     /// The order of `sort_windows_by_start_time(reference_date)`: the places of the items
