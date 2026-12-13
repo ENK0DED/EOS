@@ -23844,8 +23844,7 @@
      ],
      "load_profile_interval_seconds": 900,
      "duration_h": null,
-     "consumption_wh": null,
-     "unvalidated": true
+     "consumption_wh": null
     },
     "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
     "total_slots": 96,

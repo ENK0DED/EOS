@@ -105,16 +105,27 @@ def _checked(desc: dict[str, Any], ctx: dict[str, Any]) -> None:
     """Refuse a descriptor whose validated fields differ from what it holds.
 
     A descriptor with ``"unvalidated": True`` is one the validation refuses on purpose: it
-    shows what the scheduling does with settings built without it.
+    shows what the scheduling does with settings built without it. A computed field that
+    raises (``effective_num_cycles`` of an infinite cycle value, which the validation
+    accepts) must raise the same exception on both.
     """
     if desc.get("unvalidated"):
         return
+
+    def read(settings: HomeApplianceCommonSettings, key: str) -> Any:
+        try:
+            return getattr(settings, key)
+        except Exception as error:  # noqa: BLE001 - the exception is the value compared
+            return {"raises": type(error).__name__, "message": str(error)}
+
     with dtu_target._context(ctx):
         built = _settings(desc)
         validated = HomeApplianceCommonSettings(**_settings_kwargs(desc))
         for key in (*SETTINGS_FIELDS, "effective_num_cycles"):
-            mine, theirs = getattr(built, key), getattr(validated, key)
-            if key in ("time_windows", "cycle_time_windows"):
+            mine, theirs = read(built, key), read(validated, key)
+            if isinstance(mine, dict) or isinstance(theirs, dict):
+                pass
+            elif key in ("time_windows", "cycle_time_windows"):
                 mine = None if mine is None else [tw_target._encode_window(w) for w in mine.windows]
                 theirs = (
                     None
@@ -1379,7 +1390,7 @@ def _times_cases() -> list[Case]:
         case,
         "infinite cycle value",
         ctx,
-        _with(DISHWASHER, cycle_time_windows=[_window((7, 0), 5, value=INF)], unvalidated=True),
+        _with(DISHWASHER, cycle_time_windows=[_window((7, 0), 5, value=INF)]),
         0.25,
         96,
         0,
