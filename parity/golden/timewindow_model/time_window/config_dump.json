@@ -1,0 +1,2072 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow_model/time_window/config_dump",
+ "function": "parity.targets.timewindowmodel:config_dump",
+ "description": "The dumps of config/config.py (exclude_defaults, exclude_none, by_alias, without computed fields) of every JSON input of the validate case that validates.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "TimeWindow minimal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow full",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"22:00\", \"duration\": \"3 hours\", \"end_time\": \"01:00\", \"day_of_week\": 4, \"date\": \"2024-03-01\", \"month\": 3, \"locale\": \"de\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "22:00:00.000000",
+      "duration": "3 hours",
+      "end_time": "01:00:00.000000",
+      "day_of_week": 4,
+      "date": [
+       "date",
+       "pydantic",
+       [2024, 3, 1]
+      ],
+      "month": 3,
+      "locale": "de"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "22:00:00.000000",
+      "duration": "3 hours",
+      "end_time": "01:00:00.000000",
+      "day_of_week": 4,
+      "date": [
+       "date",
+       "pydantic",
+       [2024, 3, 1]
+      ],
+      "month": 3,
+      "locale": "de"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"22:00:00.000000\", \"duration\": \"3 hours\", \"end_time\": \"01:00:00.000000\", \"day_of_week\": 4, \"date\": \"2024-03-01\", \"month\": 3, \"locale\": \"de\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow start aware text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00:00+02:00\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow start seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:15:30.123456\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:15:30.123456",
+      "duration": "PT0S"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:15:30.123456",
+      "duration": "PT0S"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:15:30.123456\", \"duration\": \"PT0S\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow start int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": 8}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"2 hours 30 minutes\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "2 hours 30 minutes"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "2 hours 30 minutes"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours 30 minutes\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration iso",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"PT1H30M\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour 30 minutes"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour 30 minutes"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour 30 minutes\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration iso years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"P1Y2M3D\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 year 2 months 3 days"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 year 2 months 3 days"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 year 2 months 3 days\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": 3600}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration float",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": 1.5}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 second"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 second"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 second\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration bool",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": true}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 second"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 second"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 second\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": 0}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": -60}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "-1 minute"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "-1 minute"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"-1 minute\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration two days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"2 days\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "2 days"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "2 days"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 days\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": [1, 2, 3, 4]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 day 2 hours 3 minutes 4 seconds"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 day 2 hours 3 minutes 4 seconds"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 day 2 hours 3 minutes 4 seconds\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow end text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"end_time\": \"12:00\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "end_time": "12:00:00.000000"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "end_time": "12:00:00.000000"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"12:00:00.000000\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow end aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"end_time\": \"12:00+01:00\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "end_time": "12:00:00.000000"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "end_time": "12:00:00.000000"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"12:00:00.000000\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow end none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"end_time\": null}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": 6}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 6
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 6
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 6}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day true",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": true}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 1
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 1
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 1}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day float",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": 1.0}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 1
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 1
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 1}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": \"Monday\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 0
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 0
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 0}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day upper",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": \"SUNDAY\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 6
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 6
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 6}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day german",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": \"Mittwoch\", \"locale\": \"de\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 2,
+      "locale": "de"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 2,
+      "locale": "de"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 2, \"locale\": \"de\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day french region",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": \"dimanche\", \"locale\": \"fr_CA\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 6,
+      "locale": "fr_CA"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 6,
+      "locale": "fr_CA"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 6, \"locale\": \"fr_CA\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day int unknown locale",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"day_of_week\": 2, \"locale\": \"xx\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 2,
+      "locale": "xx"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "day_of_week": 2,
+      "locale": "xx"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 2, \"locale\": \"xx\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow date text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"date\": \"2024-03-01\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "date": [
+       "date",
+       "pydantic",
+       [2024, 3, 1]
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "date": [
+       "date",
+       "pydantic",
+       [2024, 3, 1]
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"date\": \"2024-03-01\"}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow month text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"month\": \"5\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "month": 5
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "month": 5
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"month\": 5}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow month float",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"month\": 5.0}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "month": 5
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S",
+      "month": 5
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"month\": 5}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindow extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"colour\": \"red\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "PT0S"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"1 hour\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour"
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour"
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\"}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"1 hour\", \"value\": 0.288}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "3fd26e978d4fdf3b", "repr": "0.288"}
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "3fd26e978d4fdf3b", "repr": "0.288"}
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"value\": 0.288}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"1 hour\", \"value\": 2}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"value\": 2.0}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"1 hour\", \"value\": \"1.5\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"value\": 1.5}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value true",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"1 hour\", \"value\": true}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"value\": 1.0}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value negative zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"1 hour\", \"value\": -0.0}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"value\": -0.0}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value inf",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "text": "{\"start_time\": \"08:00\", \"duration\": \"1 hour\", \"value\": Infinity}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+     }
+    },
+    "backup": {
+     "ok": {
+      "start_time": "08:00:00.000000",
+      "duration": "1 hour",
+      "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+     }
+    },
+    "saved": {
+     "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"value\": Infinity}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "text": "{}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}, {\"start_time\": \"22:00\", \"duration\": \"2 hours\", \"value\": 1}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\"}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence negative value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\", \"value\": -1}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\", \"day_of_week\": \"Friday\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 4}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "text": "{\"windows\": [], \"colour\": \"red\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "text": "{}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}, {\"start_time\": \"22:00\", \"duration\": \"2 hours\", \"value\": 1}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\"}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] negative value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\", \"value\": -1}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\", \"day_of_week\": \"Friday\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 4}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "text": "{\"windows\": [], \"colour\": \"red\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[ValueTimeWindow] empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[ValueTimeWindow]",
+    "text": "{}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[ValueTimeWindow] windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[ValueTimeWindow]",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}, {\"start_time\": \"22:00\", \"duration\": \"2 hours\", \"value\": 1}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours",
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours",
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"value\": 1.0}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[ValueTimeWindow] tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[ValueTimeWindow]",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[ValueTimeWindow] day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[ValueTimeWindow]",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\", \"day_of_week\": \"Friday\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 4}]}"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[ValueTimeWindow] extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[ValueTimeWindow]",
+    "text": "{\"windows\": [], \"colour\": \"red\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindowSequence empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "text": "{}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindowSequence windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}, {\"start_time\": \"22:00\", \"duration\": \"2 hours\", \"value\": 1}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours",
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours",
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"value\": 1.0}]}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindowSequence tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}]}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindowSequence day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\", \"day_of_week\": \"Friday\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 4}]}"
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindowSequence extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "text": "{\"windows\": [], \"colour\": \"red\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "CycleTimeWindowSequence empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CycleTimeWindowSequence",
+    "text": "{}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "CycleTimeWindowSequence windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CycleTimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}, {\"start_time\": \"22:00\", \"duration\": \"2 hours\", \"value\": 1}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours",
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       },
+       {
+        "start_time": "22:00:00.000000",
+        "duration": "2 hours",
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"value\": 1.0}]}"
+    }
+   }
+  },
+  {
+   "label": "CycleTimeWindowSequence tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CycleTimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S"
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\"}]}"
+    }
+   }
+  },
+  {
+   "label": "CycleTimeWindowSequence day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CycleTimeWindowSequence",
+    "text": "{\"windows\": [{\"start_time\": \"08:00\", \"day_of_week\": \"Friday\"}]}"
+   },
+   "result": {
+    "changed": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "backup": {
+     "ok": {
+      "windows": [
+       "list",
+       {
+        "start_time": "08:00:00.000000",
+        "duration": "PT0S",
+        "day_of_week": 4
+       }
+      ]
+     }
+    },
+    "saved": {
+     "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"day_of_week\": 4}]}"
+    }
+   }
+  },
+  {
+   "label": "CycleTimeWindowSequence extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CycleTimeWindowSequence",
+    "text": "{\"windows\": [], \"colour\": \"red\"}"
+   },
+   "result": {
+    "changed": {
+     "ok": {}
+    },
+    "backup": {
+     "ok": {}
+    },
+    "saved": {
+     "ok": "{}"
+    }
+   }
+  }
+ ]
+}

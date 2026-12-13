@@ -499,6 +499,55 @@ def _sequence_inputs() -> list[tuple[str, dict[str, Any]]]:
     ]  # fmt: skip
 
 
+def config_dump(ctx: dict[str, Any], model: str, text: str) -> dict[str, Any]:
+    """The dumps ``config/config.py`` writes of an instance validated from the JSON ``text``.
+
+    ``changed`` and ``backup`` are ``model_dump`` with the keywords of
+    ``config/config.py:180`` and ``:1392``, ``saved`` is ``model_dump_json`` with those of
+    ``:1586`` (the overrides of ``PydanticBaseModel``).
+    """
+    with _context(ctx), _quiet():
+        instance: Any = MODELS[model].model_validate_json(text)
+        return {
+            "changed": attempt(lambda: encode(instance.model_dump(
+                exclude_defaults=True, exclude_computed_fields=True))),
+            "backup": attempt(lambda: encode(instance.model_dump(
+                exclude_none=True, exclude_defaults=True, exclude_computed_fields=True))),
+            "saved": attempt(lambda: instance.model_dump_json(
+                exclude_computed_fields=True, exclude_defaults=True, exclude_none=True,
+                by_alias=True)),
+        }  # fmt: skip
+
+
+def _config_dump_case() -> Case:
+    case = Case(
+        "timewindow_model/time_window/config_dump",
+        config_dump,
+        "The dumps of config/config.py (exclude_defaults, exclude_none, by_alias, without"
+        " computed fields) of every JSON input of the validate case that validates.",
+    )
+    inputs = [("TimeWindow", label, data) for label, data in _window_inputs()]
+    inputs += [("ValueTimeWindow", label, data) for label, data in _value_inputs()]
+    for model in MODELS:
+        if "Sequence" in model:
+            inputs += [(model, label, data) for label, data in _sequence_inputs()]
+    for model, label, data in inputs:
+        text = _json_text(data)
+        if text is not None and _validates(model, text):
+            case.call(f"{model} {label}", UTC_CTX, model, text)
+    return case
+
+
+def _validates(model: str, text: str) -> bool:
+    """Whether ``model_validate_json(text)`` returns an instance (in the UTC process)."""
+    try:
+        with _context(UTC_CTX), _quiet():
+            MODELS[model].model_validate_json(text)
+    except Exception:  # noqa: BLE001 - only inputs that validate are dumped
+        return False
+    return True
+
+
 def _json_text(data: dict[str, Any]) -> Optional[str]:
     import json
 
@@ -1411,6 +1460,7 @@ def record() -> list[Case]:
                 _validate_case(),
                 _transform_case(),
                 _naive_time_case(),
+                _config_dump_case(),
                 _construct_case(),
                 _day_validator_case(),
                 _assign_case(),
