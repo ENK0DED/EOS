@@ -22,6 +22,7 @@ from akkudoktoreos.prediction import pvakkuadaptstore as archive
 from akkudoktoreos.prediction.pvforecast import PVForecastPlaneSetting
 from akkudoktoreos.prediction.pvforecastakkudoktorlocal import OPENMETEO_URL, OPENMETEO_VARIABLES
 from akkudoktoreos.utils.datetimeutil import to_datetime
+from parity import reference
 from parity.case import Case
 from parity.rest import harness
 
@@ -449,9 +450,8 @@ def _provider_args(variant: str) -> tuple[str, str, str]:
         ),
         channels={k: channel.model_dump(mode="json") for k in ("plant", "micro")},
     )
-    hourly = json.loads((Path("tests/testdata") / "pvforecast_snow_feb2026.json").read_text())[
-        "openmeteo"
-    ]["hourly"]
+    snow_path = reference.source_checkout() / "tests" / "testdata" / "pvforecast_snow_feb2026.json"
+    hourly = json.loads(snow_path.read_text())["openmeteo"]["hourly"]
     times = pd.date_range(NOW - 3 * STEP, periods=16, freq=STEP)
     raw: dict[str, Any] = {"time": times.strftime("%Y-%m-%dT%H:%M").tolist()}
     for name in OPENMETEO_VARIABLES:
