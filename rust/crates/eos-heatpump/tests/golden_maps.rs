@@ -95,6 +95,9 @@ fn operating_points() -> Result<(), Error> {
             number(call.arg("delivery_temperature_c")?)?,
             optional_number(call.arg("source_temperature_c")?)?,
         );
+        if common::skip_set_table(call, &result) {
+            continue;
+        }
         report.add(common::compare_outcome(call, result, |points| {
             points_golden(&points)
         }));

@@ -9263,6 +9263,24 @@ identifiers (`read_catalog`, `list_heat_pump_presets`).
   `ValidationError` (800 first) or two (the NaN first). In the last case the recorder's
   CPython put 800 first every time (the hashes of 20,000 fresh NaNs all fell into odd slots
   of a set of eight, 800 takes slot 0), but the order is still one of addresses.
+- The port does not model the table of CPython's `set`. Which orders of a set Python can
+  produce depends on the order of insertion, the hashes of the numbers and the size of the
+  table (a number that takes its slot before the NaN is inserted keeps it), and only the
+  NaN's slot follows its address. The rule is: the result where every order agrees, up to
+  seven items; a typed refusal (`Error::Unported`) otherwise. Such inputs exist only in a
+  profile built with `model_construct` or changed by `model_copy(update=...)`: validation
+  refuses NaN levels. Refused although Python is determined (source 5 °C, heat 1 W,
+  electric 300 W, each recorded as `set table: ...` in the operating points and the inverse
+  at 300 W, and skipped by their replays with the reason `SET_TABLE_NOT_MODELLED`):
+  - deliveries 32, 33 and NaN at (5, 32.5): 32 and 33 own slots 0 and 1 of the eight before
+    the NaN comes, so Python always iterates `[32, 33, NaN]` and returns one point at 1 W
+    and 300 W (the inverse 1 W); the order `[32, NaN, 33]`, which this table cannot
+    produce, gives `()`;
+  - sources 0 and NaN at delivery 35 (query (5, 35)): 0 owns slot 0, so Python iterates
+    `[0, NaN]` and raises `IndexError("list index out of range")` in both calls; `[NaN, 0]`
+    cannot occur;
+  - deliveries 30 to 36 and NaN at (5, 40.5): all 40,320 orders give `()` (and the inverse
+    the `ValueError` of no slice), but the set has eight items, more than the port tries.
 - The port treats every NaN as an object of its own; the same NaN object twice in a profile
   compares equal to itself in Python's tuples, dict keys and sets. Only `model_construct`
   or an unvalidated `model_copy(update=...)` can build such a profile, never validated JSON.

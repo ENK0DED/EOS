@@ -565,6 +565,10 @@ def _operating_case() -> Case:
         # A NaN level among numbers whose result is the same in every order of the set.
         ("nan sink, query below", (point(0.0, nan(), 1.0, 300.0), point(0.0, 45.0, 1.0, 300.0)), 5.0, 40.0),
         ("nan sink, query above", (point(0.0, 35.0, 1.0, 300.0), point(0.0, nan(), 1.0, 300.0)), 0.0, 30.0),
+        # Determined in Python by the set table, which the port does not model (it refuses).
+        ("set table: sinks 32, 33, nan", (point(5.0, 32.0, 1.0, 300.0), point(5.0, 33.0, 1.0, 300.0), point(5.0, nan(), 1.0, 300.0)), 5.0, 32.5),
+        ("set table: sources 0, nan", (point(0.0, 35.0, 1.0, 300.0), point(nan(), 35.0, 1.0, 300.0)), 5.0, 35.0),
+        ("set table: eight sinks", tuple(point(5.0, 30.0 + sink, 1.0, 300.0) for sink in range(7)) + (point(5.0, nan(), 1.0, 300.0),), 5.0, 40.5),
     ]  # fmt: skip
     for label, points, outdoor, sink in nan_cases:
         data = encode(grid.model_copy(update={"operating_points": points}))

@@ -198,6 +198,24 @@ def _inverse_case() -> Case:
     )
     # Empty in every order of the set {NaN, 45}.
     calls.append(("constructed nan sink", nan_sink, 5.0, 40.0, 300.0, settings["defaults"], None))
+
+    def table_point(outdoor: float, sink: float) -> Any:
+        return construct(
+            outdoor_temperature_c=outdoor, delivery_temperature_c=sink, thermal_power_w=1.0,
+            electric_power_w=300.0, point_id="p", source="s", quality_flags=(),
+        )  # fmt: skip
+
+    # Determined in Python by the set table, which the port does not model (it refuses).
+    tables = [
+        ("sinks 32, 33, nan", (table_point(5.0, 32.0), table_point(5.0, 33.0), table_point(5.0, nan())), 32.5),
+        ("sources 0, nan", (table_point(0.0, 35.0), table_point(nan(), 35.0)), 35.0),
+        ("eight sinks", tuple(table_point(5.0, 30.0 + sink) for sink in range(7)) + (table_point(5.0, nan()),), 40.5),
+    ]  # fmt: skip
+    for label, points, delivery in tables:
+        data = encode(linear_model.model_copy(update={"operating_points": points}))
+        calls.append(
+            (f"set table: {label}", data, 5.0, delivery, 300.0, settings["defaults"], None)
+        )
     # COP 2 and 1000/2000 W at (0, 35): the heat may pass each bound by 1e-5 W.
     fixed = _validated(
         hp.HeatPumpProfile,

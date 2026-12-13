@@ -10,6 +10,24 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use eos_parity::{Call, Map, Value as Golden};
+
+/// The reason to skip a recorded call labelled `set table: ...`: Python's answer is
+/// determined by the table of its `set` (the slots the numbers take before the NaN), which
+/// the port does not model; it refuses because some order of the set gives another result
+/// (`rust/PORTING.md`, section `eos-heatpump`).
+pub const SET_TABLE_NOT_MODELLED: &str = "SET_TABLE_NOT_MODELLED: the set orders CPython can \
+     produce follow its table, which the port does not model";
+
+/// Skips `call` with [`SET_TABLE_NOT_MODELLED`] if its label marks it and the port refuses
+/// it with `Unported`; `true` if skipped.
+pub fn skip_set_table<T>(call: &Call, result: &Result<T, eos_heatpump::error::Error>) -> bool {
+    let skip = call.label.contains("set table:")
+        && matches!(result, Err(eos_heatpump::error::Error::Unported(_)));
+    if skip {
+        call.skip(SET_TABLE_NOT_MODELLED);
+    }
+    skip
+}
 use eos_pydantic::errors::ValidationError;
 use eos_pydantic::ext::{PathObject, UuidObject};
 use eos_pydantic::model::Error as ModelError;

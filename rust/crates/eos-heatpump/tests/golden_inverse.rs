@@ -31,6 +31,9 @@ fn inverse() -> Result<(), Error> {
             &electrical,
             optional_number(call.arg("source_temperature_c")?)?,
         );
+        if common::skip_set_table(call, &result) {
+            continue;
+        }
         report.add(common::compare_outcome(call, result, |r| fields(r.value())));
     }
     report.finish();
