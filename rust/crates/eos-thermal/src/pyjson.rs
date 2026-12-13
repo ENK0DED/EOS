@@ -392,14 +392,84 @@ impl Scanner<'_> {
 
 /// `json.dumps(value, indent=indent)` (`ensure_ascii=True`, `allow_nan=True`).
 ///
+/// The writer keeps the open containers on a stack of its own, so any depth the reader
+/// accepts ([`MAX_DEPTH`]) is written without recursion, as Python writes it.
+///
 /// # Errors
 ///
 /// `TypeError` for a value JSON cannot write, as `json.dumps` raises it, and for a key that is
 /// not a string (the absence file has none).
 pub fn dumps_indented(value: &Value, indent: usize) -> Result<String, Error> {
     let mut out = String::new();
-    write(&mut out, value, indent, 0)?;
+    let mut stack: Vec<Open<'_>> = Vec::new();
+    let mut pending = Some(value);
+    loop {
+        if let Some(value) = pending.take() {
+            match value {
+                Value::List(items) | Value::Tuple(items) if !items.is_empty() => {
+                    out.push('[');
+                    stack.push(Open {
+                        items: Items::List(items.iter()),
+                        written: false,
+                    });
+                }
+                Value::Dict(dict) if !dict.is_empty() => {
+                    out.push('{');
+                    stack.push(Open {
+                        items: Items::Dict(dict.iter().collect::<Vec<_>>().into_iter()),
+                        written: false,
+                    });
+                }
+                scalar => write_scalar(&mut out, scalar)?,
+            }
+        }
+        // The children of the innermost container stand at the depth of the stack.
+        let level = stack.len();
+        let Some(open) = stack.last_mut() else {
+            break;
+        };
+        let (next, close) = match &mut open.items {
+            Items::List(items) => (items.next().map(|item| (None, item)), ']'),
+            Items::Dict(entries) => (entries.next().map(|(key, item)| (Some(key), item)), '}'),
+        };
+        let Some((key, item)) = next else {
+            stack.pop();
+            newline(&mut out, indent, level - 1);
+            out.push(close);
+            continue;
+        };
+        if open.written {
+            out.push(',');
+        }
+        open.written = true;
+        newline(&mut out, indent, level);
+        if let Some(key) = key {
+            let Value::Str(key) = key else {
+                return Err(Error::Type(format!(
+                    "keys must be str, int, float, bool or None, not {}",
+                    key.type_name()
+                )));
+            };
+            write_str(&mut out, key);
+            out.push_str(": ");
+        }
+        pending = Some(item);
+    }
     Ok(out)
+}
+
+/// An open container of [`dumps_indented`].
+struct Open<'a> {
+    /// The items not written yet.
+    items: Items<'a>,
+    /// An item has been written, so the next one follows a comma.
+    written: bool,
+}
+
+/// The items of an open list, or the entries of an open dict.
+enum Items<'a> {
+    List(std::slice::Iter<'a, Value>),
+    Dict(std::vec::IntoIter<(&'a Value, &'a Value)>),
 }
 
 fn newline(out: &mut String, indent: usize, level: usize) {
@@ -407,7 +477,8 @@ fn newline(out: &mut String, indent: usize, level: usize) {
     out.extend(std::iter::repeat_n(' ', indent * level));
 }
 
-fn write(out: &mut String, value: &Value, indent: usize, level: usize) -> Result<(), Error> {
+/// A value that is no container, or an empty one.
+fn write_scalar(out: &mut String, value: &Value) -> Result<(), Error> {
     match value {
         Value::None => out.push_str("null"),
         Value::Bool(true) => out.push_str("true"),
@@ -423,46 +494,8 @@ fn write(out: &mut String, value: &Value, indent: usize, level: usize) -> Result
         }
         Value::Float(_) => out.push_str(&value.repr()),
         Value::Str(text) => write_str(out, text),
-        Value::List(items) | Value::Tuple(items) => {
-            if items.is_empty() {
-                out.push_str("[]");
-                return Ok(());
-            }
-            out.push('[');
-            for (position, item) in items.iter().enumerate() {
-                if position > 0 {
-                    out.push(',');
-                }
-                newline(out, indent, level + 1);
-                write(out, item, indent, level + 1)?;
-            }
-            newline(out, indent, level);
-            out.push(']');
-        }
-        Value::Dict(dict) => {
-            if dict.is_empty() {
-                out.push_str("{}");
-                return Ok(());
-            }
-            out.push('{');
-            for (position, (key, item)) in dict.iter().enumerate() {
-                if position > 0 {
-                    out.push(',');
-                }
-                newline(out, indent, level + 1);
-                let Value::Str(key) = key else {
-                    return Err(Error::Type(format!(
-                        "keys must be str, int, float, bool or None, not {}",
-                        key.type_name()
-                    )));
-                };
-                write_str(out, key);
-                out.push_str(": ");
-                write(out, item, indent, level + 1)?;
-            }
-            newline(out, indent, level);
-            out.push('}');
-        }
+        Value::List(_) | Value::Tuple(_) => out.push_str("[]"),
+        Value::Dict(_) => out.push_str("{}"),
         other => {
             return Err(Error::Type(format!(
                 "Object of type {} is not JSON serializable",
@@ -562,6 +595,26 @@ mod tests {
                     .to_owned()
             )
         );
+    }
+
+    #[test]
+    fn dumps_writes_deep_nesting_without_recursion() {
+        // 9,000 arrays around `0`, indent 0: Python returns 36,001 characters.
+        let depth = 9000;
+        let run = move || {
+            let text = format!("{}0{}", "[".repeat(depth), "]".repeat(depth));
+            loads(&text).and_then(|value| dumps_indented(&value, 0))
+        };
+        let handle = std::thread::Builder::new()
+            .stack_size(2 << 20)
+            .spawn(run)
+            .map(std::thread::JoinHandle::join);
+        let Ok(Ok(Ok(written))) = handle else {
+            panic!("the thread failed");
+        };
+        let expected = format!("{}0{}", "[\n".repeat(depth), "\n]".repeat(depth));
+        assert_eq!(written.len(), 36_001);
+        assert_eq!(written, expected);
     }
 
     #[test]
