@@ -91,12 +91,6 @@ fn validated_assignment_to_profile_documents() -> Result<(), Error> {
     Ok(())
 }
 
-/// Why the `json_mode` dump of documents with infinite or NaN floats is not compared.
-const JSON_MODE_INF_NAN: &str = "eos-pydantic's model_dump(mode=\"json\") turns infinite and NaN \
-     floats into None (eos-pydantic/src/serialize.rs, JsonOut::Float), pydantic 2.14.4 keeps \
-     them as floats; a gap of eos-pydantic, which this crate may not change (rust/PORTING.md, \
-     eos-profile)";
-
 #[test]
 fn pydantic_dumps_of_profile_documents() -> Result<(), Error> {
     let mut report = Report::new();
@@ -123,11 +117,7 @@ fn pydantic_dumps_of_profile_documents() -> Result<(), Error> {
         match entries {
             Ok(entries) => {
                 for (key, value) in entries {
-                    if key == "json_mode" && call.label.contains("infinite") {
-                        call.skip_result_entry(key, JSON_MODE_INF_NAN);
-                    } else {
-                        report.add(call.compare_result_entry(key, value));
-                    }
+                    report.add(call.compare_result_entry(key, value));
                 }
             }
             Err(error) => report.add(call.compare_raised(&error)),
