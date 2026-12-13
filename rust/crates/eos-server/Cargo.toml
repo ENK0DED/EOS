@@ -1,6 +1,6 @@
 [package]
 name = "eos-server"
-description = "The REST server helpers of EOS: secrets kept out of responses"
+description = "Wattwerk application server and EOS REST handlers"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-http.workspace = true
+tokio.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
 

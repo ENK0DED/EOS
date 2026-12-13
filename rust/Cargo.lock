@@ -728,12 +728,14 @@ dependencies = [
 name = "eos-server"
 version = "0.0.0"
 dependencies = [
+ "eos-http",
  "eos-numeric",
  "eos-parity",
  "eos-pydantic",
  "eos-pydantic-time",
  "eos-time",
  "num-bigint",
+ "tokio",
 ]
 
 [[package]]

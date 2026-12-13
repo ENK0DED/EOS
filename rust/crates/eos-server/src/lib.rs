@@ -7,5 +7,6 @@
 
 pub mod error;
 pub mod secrets;
+pub mod worker;
 
 pub use error::Error;

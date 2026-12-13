@@ -11806,3 +11806,17 @@ The loader accepts up to 512 regular files in the flat assets directory,
 `eos-http/tests/dashboard.rs` check path matching, headers and the startup
 snapshot. API-only servers can omit the dashboard and keep the original
 redirects.
+
+## The Wattwerk server worker
+
+`eos_server::worker` constructs the state shared by the handlers and maintenance
+jobs on one blocking thread. The API routes enqueue work there. Documentation
+and dashboard files remain available on the event loop. There is room for eight
+queued calls in addition to the active one. A full or closed queue returns 503.
+The owner skips cancelled jobs before dispatch and finishes a mutation already
+in progress even if its caller disconnects.
+
+`eos-server/tests/worker.rs` exercises the router with a thread-confined store.
+After building the web app, run the optional loopback check from `rust/` with
+`cargo test -p eos-server --test worker -- --include-ignored`. It compares the
+page and every asset received over HTTP to the built files.
