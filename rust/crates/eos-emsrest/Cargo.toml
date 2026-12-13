@@ -1,0 +1,32 @@
+[package]
+name = "eos-emsrest"
+description = "HTTP handlers for energy management, optimization and resource status"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-config.workspace = true
+eos-data.workspace = true
+eos-emplan.workspace = true
+eos-ems.workspace = true
+eos-http.workspace = true
+eos-legacy.workspace = true
+eos-optimization.workspace = true
+eos-pydantic.workspace = true
+eos-time.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+eos-commonsettings.workspace = true
+eos-providersettings.workspace = true
+sha2.workspace = true
+base64.workspace = true
+miniz_oxide.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }

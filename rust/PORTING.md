@@ -11953,3 +11953,18 @@ Series input supports common float, int64, bool, string and object columns.
 Other pandas dtypes are refused. List and series imports are limited to two
 million cells and 256 MiB of repeated key bytes. Dataframes are limited to
 4,096 columns to bound column discovery work. The eos-data limits also apply.
+
+## Energy management HTTP handlers (`eos-emsrest`)
+
+Pass the worker's services directly to `handle`. For scheduled runs wrap them
+with `with_legacy` using the same `Legacy` instance. The worker's publication
+hook runs first so a rejected plan leaves the previous readbacks intact.
+Only `/v1/optimize` requests binary discharge and requires GENETIC conversion
+to succeed before publication. The hourly endpoint uses the configured local
+clock and bypasses adapters. Each PDF follows its own last successful run.
+
+The offline route tests compare the recorded HTTP bodies and headers, including
+`e/sequence` and `d/measurement_reads`. An older resource report replaces a
+newer one on arrival. The tests supply imported forecasts through `Services`.
+Server startup, networking and persistence across restarts are outside this
+crate. The REST recordings have no populated thermal plan.

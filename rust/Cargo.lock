@@ -381,6 +381,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-emsrest"
+version = "0.0.0"
+dependencies = [
+ "base64",
+ "eos-commonsettings",
+ "eos-config",
+ "eos-data",
+ "eos-emplan",
+ "eos-ems",
+ "eos-http",
+ "eos-legacy",
+ "eos-optimization",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-time",
+ "miniz_oxide",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "eos-gbm"
 version = "0.0.0"
 dependencies = [
