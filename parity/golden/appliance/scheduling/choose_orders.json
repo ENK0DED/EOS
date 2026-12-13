@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "appliance/scheduling/choose_orders",
  "function": "parity.targets.appliancescheduling:choose_orders",
- "description": "_choose_orders of runs a caller builds, by the strict and the exact rule: a run without starts raises when it is sorted, an exact option that is not allowed is skipped before it is sorted, a negative cycle raises at its shift, the first option beyond the choices stops the enumeration.",
+ "description": "_choose_orders of runs a caller builds, by the strict and the exact rule: a run without starts raises when it is sorted, an exact option that is not allowed is skipped before it is sorted, a negative cycle raises at its shift, the first option beyond the choices stops the enumeration, and the bits of a cycle twice carry.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -719,6 +719,45 @@
     "type": "IndexError",
     "message": "list index out of range"
    }
+  },
+  {
+   "label": "strict, cycle 63 twice, bit 64 touched",
+   "args": {
+    "runs": [
+     [
+      63,
+      null,
+      [0],
+      false
+     ],
+     [
+      63,
+      null,
+      [1],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 65,
+     "left": 2,
+     "touched": {
+      "kind": "bigint",
+      "text": "18446744073709551616"
+     },
+     "safe": null
+    },
+    "separation": 1,
+    "planned": 0,
+    "earliest": 0
+   },
+   "result": [
+    [
+     63,
+     null,
+     [0],
+     false
+    ]
+   ]
   }
  ]
 }

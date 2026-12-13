@@ -1827,7 +1827,7 @@ def _plan_desc(
     }
 
 
-def _strict(num_orders: int, left: int, touched: int = 0) -> dict[str, Any]:
+def _strict(num_orders: int, left: int, touched: Any = 0) -> dict[str, Any]:
     return {"num_orders": num_orders, "left": left, "touched": touched, "safe": None}
 
 
@@ -1901,7 +1901,7 @@ def _direct_cases() -> list[Case]:
         "_choose_orders of runs a caller builds, by the strict and the exact rule: a run "
         "without starts raises when it is sorted, an exact option that is not allowed is "
         "skipped before it is sorted, a negative cycle raises at its shift, the first option "
-        "beyond the choices stops the enumeration.",
+        "beyond the choices stops the enumeration, and the bits of a cycle twice carry.",
     )
     pair = [[0, _date((2024, 1, 1)), [0, 1], False], [1, _date((2024, 1, 1)), [2, 3], False]]
     for label, choose_runs, orders, separation, planned in (
@@ -1928,6 +1928,15 @@ def _direct_cases() -> list[Case]:
             "exact, 20 of 40 runs, one choice",
             [[cycle, None, [0], False] for cycle in range(40)],
             _exact(40, 20, [True]),
+            1,
+            0,
+        ),
+        # Twice cycle 63: the sum of the bits carries to bit 64, which was touched, so only
+        # the first run is chosen (an `or` of the bits would allow both).
+        (
+            "strict, cycle 63 twice, bit 64 touched",
+            [[63, None, [0], False], [63, None, [1], False]],
+            _strict(65, 2, touched=py_int(2**64)),
             1,
             0,
         ),
