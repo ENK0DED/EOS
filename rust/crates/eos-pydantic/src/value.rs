@@ -404,6 +404,13 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
         let _ = other;
         None
     }
+    /// The items `iter(object)` yields, for an object that pydantic-core's lax validation of
+    /// a list, tuple, set or frozenset iterates (`extract_sequence_iterable`: an iterable that
+    /// is no str, bytes or mapping, such as a numpy array); `None`, the default, for an
+    /// object it refuses.
+    fn sequence_items(&self) -> Option<Vec<Value>> {
+        None
+    }
 }
 
 /// A value of an extension type.

@@ -1796,7 +1796,9 @@ impl<'a> Item<'a> {
 /// `validate_list`, `validate_tuple` and `validate_set`: the items of a sequence input and
 /// whether it was the exact type. In lax mode a model is an iterable that is not a mapping
 /// (`extract_sequence_iterable`): `BaseModel.__iter__` yields the `(name, value)` pairs of
-/// `__dict__` without a leading underscore, then those of the extra, kept in `pairs`.
+/// `__dict__` without a leading underscore, then those of the extra, kept in `pairs`; an
+/// extension object yields its [`crate::value::ExtObject::sequence_items`], also kept in
+/// `pairs`.
 fn sequence<'a>(
     input: Input<'a>,
     strict: bool,
@@ -1838,6 +1840,13 @@ fn sequence<'a>(
                     );
                     (&*pairs, false)
                 }
+                (Value::Ext(ext), _) if !strict => match ext.0.sequence_items() {
+                    Some(items) => {
+                        pairs.extend(items);
+                        (&*pairs, false)
+                    }
+                    None => return Err(error(type_error, input)),
+                },
                 _ => return Err(error(type_error, input)),
             };
             Ok((items.iter().map(Item::Py).collect(), exact))
@@ -1846,10 +1855,11 @@ fn sequence<'a>(
 }
 
 /// The length pydantic-core reports in `too_long`: `None` for an input it iterates without a
-/// length (`generic_len` of a model is `None`).
+/// length (`generic_len` of a model or an extension object is `None`, whether the object
+/// has a `__len__` or not).
 fn known_length(input: Input<'_>, length: usize) -> Option<usize> {
     match input {
-        Input::Py(Value::Model(_)) => None,
+        Input::Py(Value::Model(_) | Value::Ext(_)) => None,
         _ => Some(length),
     }
 }

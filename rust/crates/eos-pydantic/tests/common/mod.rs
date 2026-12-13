@@ -5,6 +5,7 @@
 
 pub mod celsius;
 pub mod describe;
+pub mod samples;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -160,6 +161,9 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
                     })
                 }
                 "stamp" => celsius::StampObject::value(),
+                "samples" => samples::SamplesObject::value(
+                    items.iter().map(|item| decode(item, registry)).collect(),
+                ),
                 "model" => {
                     let class = registry.model(items[0].as_str().expect("class"));
                     let dict = items[1]
@@ -307,6 +311,8 @@ pub fn encode(value: &Value) -> Golden {
                 )
             } else if let Some(celsius) = ext.0.as_any().downcast_ref::<celsius::CelsiusObject>() {
                 tagged("celsius", [encode(&Value::Float(celsius.0))])
+            } else if let Some(samples) = ext.0.as_any().downcast_ref::<samples::SamplesObject>() {
+                tagged("samples", samples.0.iter().map(encode))
             } else if ext.0.as_any().is::<celsius::StampObject>() {
                 tagged("stamp", [])
             } else if ext.0.as_any().is::<UuidObject>() {

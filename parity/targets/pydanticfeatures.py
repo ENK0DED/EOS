@@ -1641,6 +1641,51 @@ def _stamp() -> Stamp:
 register_ext(Stamp, "stamp", lambda value: [], _stamp)
 
 
+class Samples:
+    """An iterable with a length that pydantic-core knows as no sequence (as a numpy array)."""
+
+    def __init__(self, *items: Any) -> None:
+        """Hold ``items``."""
+        self.items = list(items)
+
+    def __iter__(self) -> Any:
+        """Iterate the items."""
+        return iter(self.items)
+
+    def __len__(self) -> int:
+        """Return the number of items."""
+        return len(self.items)
+
+    def __repr__(self) -> str:
+        """Return ``Samples(<items>)``."""
+        return f"Samples({self.items!r})"
+
+
+register_ext(Samples, "samples", lambda value: list(value.items), Samples)
+
+
+class SampledRates(BaseModel):
+    """Containers given a ``Samples``: lax validation iterates it, strict refuses it.
+
+    ``marked`` turns its input into a ``Samples`` before validation, as the validator of
+    ``charge_rates`` turns it into a numpy array, also from JSON.
+    """
+
+    rates: list[float] = []
+    pair: tuple[float, ...] = ()
+    unique: set[float] = set()
+    short: Annotated[list[float], Field(max_length=1)] = []
+    marked: list[float] = []
+
+    @field_validator("marked", mode="before")
+    @classmethod
+    def as_samples(cls, value: Any) -> Samples:
+        """Return the items of a list as ``Samples``, else ``Samples(0.0, 0.5)``."""
+        if isinstance(value, list):
+            return Samples(*value)
+        return Samples(0.0, 0.5)
+
+
 class Temperatures(BaseModel):
     """A ``Celsius`` in every slot a serializer reaches."""
 
@@ -1685,6 +1730,7 @@ class OrderedBounds(BaseModel):
 
 
 MODELS["OrderedBounds"] = OrderedBounds
+MODELS["SampledRates"] = SampledRates
 
 
 class Holder:
@@ -3516,6 +3562,27 @@ def record() -> list[Case]:
     for name in _EXT_CLASSES:
         class_reprs.call(name, None, name)
     cases.append(class_reprs)
+    iterables = Case(
+        "pydantic/features/iterable/validate",
+        validate,
+        "An iterable that is no sequence of pydantic-core in a list, a tuple and a set: "
+        "items in lax mode, the type error with the object as input in strict mode.",
+    )
+    sample_inputs: list[tuple[str, Any]] = [
+        ("rates", {"rates": Samples(0.5, 1.0)}), ("pair", {"pair": Samples(0.25)}),
+        ("unique", {"unique": Samples(1.0, 1.0)}), ("rates bad item", {"rates": Samples("x")}),
+        ("short too long", {"short": Samples(1.0, 2.0)}), ("marked null", {"marked": None}),
+        ("marked list", {"marked": [0.25]}),
+    ]  # fmt: skip
+    _calls(iterables, "SampledRates", sample_inputs, ("python", "strict"))
+    marked_inputs = [("marked null", {"marked": None}), ("marked list", {"marked": [0.25]})]
+    _calls(
+        iterables,
+        "SampledRates",
+        [(label, json.dumps(v)) for label, v in marked_inputs],
+        ("json", "json_strict"),
+    )
+    cases.append(iterables)
     orders = Case(
         "pydantic/features/order",
         order,

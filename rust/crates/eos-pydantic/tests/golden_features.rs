@@ -16,7 +16,7 @@ use eos_pydantic::schema::{
     JsonSchemaMode, Meta, ModelBuilder, ModelClass, ModelValidatorFn, PathItem, Revalidate,
     SerMode, StringConstraints, Type, TypeVar, ValidationAlias,
 };
-use eos_pydantic::validate::{FnError, Handler, Info};
+use eos_pydantic::validate::{FnError, Handler, Info, ValidatorFn};
 use eos_pydantic::value::{
     CompareOp, Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set,
     try_py_compare,
@@ -897,6 +897,48 @@ fn registry() -> &'static Registry {
             },
         )
         .build();
+        // An iterable that is no sequence of pydantic-core, as a numpy array.
+        let as_samples: ValidatorFn = Arc::new(|value, _| {
+            Ok(common::samples::SamplesObject::value(match value {
+                Value::List(items) => items.clone(),
+                _ => vec![Value::Float(0.0), Value::Float(0.5)],
+            }))
+        });
+        let sampled_rates = ModelBuilder::new("SampledRates")
+            .field(
+                "rates",
+                Type::list(Type::Float),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field(
+                "pair",
+                Type::tuple_of(Type::Float),
+                Field::default(Value::Tuple(Vec::new())),
+            )
+            .field(
+                "unique",
+                Type::set(Type::Float),
+                Field::factory("set", || Value::Set(Vec::new())),
+            )
+            .field(
+                "short",
+                Type::Annotated(
+                    Box::new(Type::list(Type::Float)),
+                    vec![Meta::field_info(&Field::required().max_length(1))],
+                ),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field(
+                "marked",
+                Type::list(Type::Float),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field_validator(
+                &["marked"],
+                "as_samples",
+                FieldValidatorFn::Before(as_samples),
+            )
+            .build();
         let excluded = ModelBuilder::new("Excluded")
             .config(Config {
                 validate_assignment: true,
@@ -2231,6 +2273,7 @@ fn registry() -> &'static Registry {
             &metadata_order,
             &annotated_reprs,
             &ordered_bounds,
+            &sampled_rates,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -2723,6 +2766,11 @@ fn py_compare_follows_the_operators() -> Result<(), Error> {
 #[test]
 fn bounds_checked_by_order_comparisons() -> Result<(), Error> {
     common::replay_validate("pydantic/features/order/validate", registry())
+}
+
+#[test]
+fn iterables_that_are_no_sequence() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/iterable/validate", registry())
 }
 
 #[test]

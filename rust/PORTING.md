@@ -4548,6 +4548,12 @@ that was made to the port, and the first call that then failed.
 - **Keys of a JSON object** are their own input (`impl Input for str`): `str` strict,
   bool, int and float parsed laxly also in strict mode, bytes strict, containers a type
   error. Case `pydantic/features/containers/validate`.
+- **An iterable that is no sequence** (`ExtObject::sequence_items`, a numpy array as the
+  validator of `charge_rates` returns it): lax validation of a list, tuple, set or
+  frozenset iterates an extension object that yields items, with no known length
+  (`too_long` writes `actual_length` `None`, as for a model); strict validation refuses
+  it with the object as input ("Input should be a valid list", "... a valid array" for
+  JSON input, also after a before validator). Case `pydantic/features/iterable/validate`.
 - **Constraints in pydantic-core's order**: an int and a float check `multiple_of`,
   `le`, `lt`, `ge`, `gt` in this order and report the first that fails; a str strips
   whitespace, then checks the lengths and the pattern; lists, sets, dicts and tuples
