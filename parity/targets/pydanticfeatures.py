@@ -3431,6 +3431,22 @@ def equal(model: str, first: Any, second: Any) -> bool:
     )
 
 
+def equal_self(model: str, data: Any, other: str) -> bool:
+    """Return ``n == n``, ``n == n.model_copy()``, ``n == n.model_copy(deep=True)`` or ``n.x == n.x``.
+
+    ``n`` is the model validated from ``data``; ``other`` names the right operand.
+    """
+    instance: Any = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    if other == "field itself":
+        return bool(instance.x == instance.x)
+    right = {
+        "itself": instance,
+        "copy": instance.model_copy(),
+        "deep copy": instance.model_copy(deep=True),
+    }[other]
+    return instance == right
+
+
 def hash_value(value: Any) -> int:
     """Return ``hash`` of the decoded value."""
     return hash(decode(value, ENUMS, MODELS))
@@ -5524,6 +5540,23 @@ def record() -> list[Case]:
             encode(root_second),
         )
     cases.append(equality)
+    self_equality = Case(
+        "pydantic/features/equal_self",
+        equal_self,
+        "A model compared with itself and with its copies: the identity shortcut of the "
+        "dict comparison takes a NaN value as equal to itself.",
+    )
+    for self_model, self_data in (("FloatField", {"x": math.nan}), ("FloatField", {"x": 1.5}),
+                                  ("AnyField", {"x": [math.nan]}), ("AnyField", {"x": {"k": math.nan}}),
+                                  ("AnyField", {"x": {math.nan: 1}})):  # fmt: skip
+        for self_other in ("itself", "copy", "deep copy", "field itself"):
+            self_equality.call(
+                f"{self_model} {self_data!r} == {self_other}",
+                self_model,
+                encode(self_data),
+                self_other,
+            )
+    cases.append(self_equality)
     dicts = Case(
         "pydantic/features/dict_ops",
         dict_ops,

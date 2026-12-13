@@ -3849,6 +3849,53 @@ fn equality() -> Result<(), Error> {
     common::replay_equal("pydantic/features/equal", registry())
 }
 
+/// Whether a float NaN is in `value`, in its containers or the fields of a model.
+fn holds_nan(value: &Value) -> bool {
+    match value {
+        Value::Float(float) => float.is_nan(),
+        Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+            items.iter().any(holds_nan)
+        }
+        Value::Dict(dict) => dict.iter().any(|(k, v)| holds_nan(k) || holds_nan(v)),
+        Value::Model(model) => model.dict.iter().any(|(_, v)| holds_nan(v)),
+        _ => false,
+    }
+}
+
+#[test]
+fn equality_with_itself() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/equal_self")?.calls {
+        let class = registry().model(common::str_arg(call, "model")?);
+        let instance = common::validated(class, call.arg("data")?, registry());
+        let other = common::str_arg(call, "other")?;
+        let equal = match other {
+            "itself" => py_eq(&instance, &instance),
+            "field itself" => {
+                let field = field(&instance, "x");
+                py_eq(field, field)
+            }
+            "copy" | "deep copy" => {
+                let copied = model::model_copy(&instance, None, other == "deep copy");
+                let equal = py_eq(&instance, &copied);
+                if holds_nan(&instance) {
+                    // The documented limit: Python's copies share the NaN object, which the
+                    // dict comparison takes as equal to itself; the port's copy is a new
+                    // value.
+                    assert!(!equal, "{}", call.label);
+                    call.skip("a copy shares no NaN object: a documented limit");
+                    continue;
+                }
+                equal
+            }
+            unknown => panic!("no right operand {unknown}"),
+        };
+        report.add(call.compare_result(Golden::Bool(equal)));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// The annotation of `CONSTRAINED_TYPES[name]` of the recorder.
 fn constrained_type(name: &str) -> Type {
     let unchanged: eos_pydantic::validate::ValidatorFn =

@@ -503,7 +503,8 @@ fn extra_of(text: &str) -> Extra {
     }
 }
 
-fn validated(class: &Arc<ModelClass>, data: &Golden, registry: &Registry) -> Value {
+/// The instance of `class` validated from the recorded `data`.
+pub fn validated(class: &Arc<ModelClass>, data: &Golden, registry: &Registry) -> Value {
     model::model_validate(class, &decode(data, registry), None).expect("valid data")
 }
 

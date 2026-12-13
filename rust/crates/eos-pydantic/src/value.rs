@@ -1266,8 +1266,9 @@ pub fn py_eq(a: &Value, b: &Value) -> bool {
 /// Each comparison CPython makes counts against its recursion limit
 /// ([`crate::stack::C_RECURSION_REMAINING`]); the items of containers are compared as
 /// `PyObject_RichCompareBool` compares them, an object being equal to itself without a
-/// comparison. The port has no identity: it takes two values for one object where Python
-/// shares the object (None, bools, enum members, ints from -5 to 256, the empty str and the
+/// comparison. The port's only identity is the address: a value at one address is one
+/// object (`py_eq(&n, &n)` takes a NaN in `n` as equal to itself, as `n == n` does). It
+/// takes two values for one object where Python shares the object (None, bools, enum members, ints from -5 to 256, the empty str and the
 /// strs of one character below U+0100, bytes of at most one byte, the empty tuple), and
 /// two equal values of other kinds for two objects, as two values made by `json.loads` are.
 ///
@@ -1358,9 +1359,11 @@ fn shared(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// `PyObject_RichCompareBool(a, b, Py_EQ)`: one object is equal to itself.
+/// `PyObject_RichCompareBool(a, b, Py_EQ)`: one object is equal to itself. A value at one
+/// address is one object (`n == n` compares the values of one `__dict__`), as are the
+/// values Python shares ([`shared`]).
 fn item_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
-    if shared(a, b) {
+    if std::ptr::eq(a, b) || shared(a, b) {
         return Ok(true);
     }
     rich_eq(a, b)
@@ -1489,7 +1492,9 @@ pub fn try_model_eq(x: &ModelInstance, y: &ModelInstance) -> Result<bool, PyErro
         }
         for (key, value) in p {
             match q.iter().find(|(other, _)| other == key) {
-                Some((_, other)) if try_py_eq(value, other)? => {}
+                // `dict_equal` compares the values by `PyObject_RichCompareBool`: the
+                // value at one address (`n == n`) is equal to itself without a comparison.
+                Some((_, other)) if std::ptr::eq(value, other) || try_py_eq(value, other)? => {}
                 _ => return Ok(false),
             }
         }

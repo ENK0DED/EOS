@@ -5322,7 +5322,13 @@ that was made to the port, and the first call that then failed.
   next to others has no fixed order in Python either.
 - What Python decides by identity: a value that holds itself, and `[nan] == [nan]`, true
   in Python for the same object and false here (the targets use distinct NaN objects).
-  A `Value` has no identity: the same Python object at two places is two values here, and
+  A `Value`'s only identity is its address: the items and the `__dict__` values of one
+  value at one address compare as one object (`n == n` with `x: float = nan` is true, as
+  `py_eq(&n, &n)`; case `pydantic/features/equal_self`, without the shortcut of the
+  container items call 11 fails, of the model's values call 0). A copy is a new value:
+  `n == n.model_copy()` and `n == n.model_copy(deep=True)` are true in Python, whose
+  copies share the NaN float object, and false here (calls 1, 2, pinned by the test).
+  The same Python object at two places is two values here, and
   `model_copy` copies the whole tree whether `deep` is set or not, so a shallow copy that
   shares a mutable list with its original in Python shares nothing here.
 - `model_copy()` without `deep`: Python copies `__dict__` with `copy.copy`, so the copy
