@@ -54756,6 +54756,49 @@
      }
     ]
    }
+  },
+  {
+   "label": "many: a start of 2**63 - 1",
+   "args": {
+    "problem": "many",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s27"},
+     "battery_discharge_limit": {"$shared": "s28"},
+     "battery_pv_charge": {"$shared": "s28"},
+     "battery_export": {"$shared": "s27"},
+     "vehicle_charge": {"$shared": "s29"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "/////////38BAAAAAAAAAP////////////////////8="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null
+   },
+   "result": [
+    {
+     "device": "appliance",
+     "index": 0,
+     "slot": 0,
+     "reason": "start slot not allowed"
+    },
+    {
+     "device": "appliance",
+     "index": 0,
+     "slot": 1,
+     "reason": "start slot not allowed"
+    },
+    {
+     "device": "appliance",
+     "index": 1,
+     "slot": 0,
+     "reason": "cycle not run"
+    },
+    {
+     "device": "appliance",
+     "index": 1,
+     "slot": 1,
+     "reason": "cycle not run"
+    }
+   ]
   }
  ]
 }

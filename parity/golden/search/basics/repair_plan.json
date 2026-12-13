@@ -8327,6 +8327,32 @@
      }
     ]
    }
+  },
+  {
+   "label": "many: a start of 2**63 - 1",
+   "args": {
+    "problem": "many",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s37"},
+     "battery_discharge_limit": {"$shared": "s38"},
+     "battery_pv_charge": {"$shared": "s38"},
+     "battery_export": {"$shared": "s37"},
+     "vehicle_charge": {"$shared": "s39"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "/////////38BAAAAAAAAAP////////////////////8="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s37"},
+    "battery_discharge_limit": {"$shared": "s38"},
+    "battery_pv_charge": {"$shared": "s38"},
+    "battery_export": {"$shared": "s37"},
+    "vehicle_charge": {"$shared": "s39"},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "KAAAAAAAAAAsAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAA="}},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+   }
   }
  ]
 }

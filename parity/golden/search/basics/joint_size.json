@@ -43,7 +43,8 @@
   "s0": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAKAAAAAAAAAAsAAAAAAAAA"}},
   "s1": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAA=="}},
   "s2": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
-  "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}}
+  "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}}
  },
  "calls": [
   {
@@ -134,7 +135,7 @@
    "label": "negative gap",
    "args": {
     "allowed": [
-     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}},
+     {"$shared": "s3"},
      {"$shared": "s2"}
     ],
     "gap": -3,
@@ -147,7 +148,7 @@
    "args": {
     "allowed": [
      {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     {"$shared": "s3"}
+     {"$shared": "s4"}
     ],
     "gap": 1,
     "cycles": 2
@@ -158,7 +159,7 @@
    "label": "no cycles",
    "args": {
     "allowed": [
-     {"$shared": "s3"}
+     {"$shared": "s4"}
     ],
     "gap": 1,
     "cycles": 0
@@ -193,7 +194,7 @@
    "label": "more cycles than windows",
    "args": {
     "allowed": [
-     {"$shared": "s3"}
+     {"$shared": "s4"}
     ],
     "gap": 1,
     "cycles": 2
@@ -202,6 +203,30 @@
     "type": "IndexError",
     "message": "tuple index out of range"
    }
+  },
+  {
+   "label": "gap of 2**63 - 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+    ],
+    "gap": 9223372036854775807,
+    "cycles": 2
+   },
+   "result": 1
+  },
+  {
+   "label": "gap of -2**63",
+   "args": {
+    "allowed": [
+     {"$shared": "s3"},
+     {"$shared": "s2"}
+    ],
+    "gap": -9223372036854775808,
+    "cycles": 2
+   },
+   "result": 6
   },
   {
    "label": "random 0",

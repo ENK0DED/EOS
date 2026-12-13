@@ -402,6 +402,8 @@ def _schedules(rng: np.random.Generator) -> list[tuple[str, list[np.ndarray], in
         ("unsorted, a window left empty", [slots(9, 1), slots(5, 3)], 6, 2),
         ("unsorted slots", [slots(7, 2, 5), slots(9, 4, 8)], 1, 2),
         ("more cycles than windows", [slots(1, 2)], 1, 2),
+        ("gap of 2**63 - 1", [slots(1), slots(2)], 2**63 - 1, 2),
+        ("gap of -2**63", [slots(4, 5), slots(1, 2, 3)], -(2**63), 2),
     ]
     for number in range(4):
         cycles = int(rng.integers(1, 4))
@@ -447,6 +449,10 @@ def _appliance_cases(rng: np.random.Generator) -> list[Case]:
             close = current.copy()
             close[1] = close[0]
             moved.call(f"{label}: starts without the gap", allowed, gap, close, 1)
+    beyond = np.asarray((2**63 - 1, 1), dtype=np.int64)
+    one_each = [np.asarray((0,), dtype=np.int64), np.asarray((1,), dtype=np.int64)]
+    moved.call("a start of 2**63 - 1 before, gap 1", one_each, 1, beyond, 1)
+    moved.call("a start of 2**63 - 1 after, gap 1", one_each, 1, beyond[::-1].copy(), 0)
     whole = Case(
         "search/basics/anywhere",
         anywhere,
@@ -720,6 +726,10 @@ def _check_cases(rng: np.random.Generator) -> list[Case]:
     late = [([np.asarray((5, 6), dtype=np.int64), np.asarray((1, 2), dtype=np.int64)], 1)] * 2
     checked.call("many: a cycle that cannot run", "many", many, late, None)
     repaired.call("many: a cycle that cannot run", "many", many, late, None)
+    far = Plan.idle(ss.problem("many"))
+    far.appliance_starts[0] = (2**63 - 1, 1)
+    checked.call("many: a start of 2**63 - 1", "many", far, None, None)
+    repaired.call("many: a start of 2**63 - 1", "many", far, None, None)
     return [checked, repaired]
 
 

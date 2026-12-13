@@ -5,7 +5,7 @@
 //! previous cycle.
 
 use crate::error::Error;
-use crate::settings::ApplianceSchedule;
+use crate::settings::{ApplianceSchedule, keeps_gap_after, keeps_gap_before};
 
 /// Returns an upper bound of the number of start combinations of all cycles.
 ///
@@ -70,7 +70,9 @@ fn extend(
         return;
     }
     for &start in &windows[cycle] {
-        if previous.is_some_and(|previous| start < previous + schedule.min_gap_slots) {
+        if previous
+            .is_some_and(|previous| !keeps_gap_after(start, previous, schedule.min_gap_slots))
+        {
             continue;
         }
         prefix.push(start);
@@ -99,11 +101,11 @@ pub fn cycle_rows(
     let mut options = windows[cycle].clone();
     if cycle > 0 {
         let before = current[cycle - 1];
-        options.retain(|&slot| slot >= before + schedule.min_gap_slots);
+        options.retain(|&slot| keeps_gap_after(slot, before, schedule.min_gap_slots));
     }
     if cycle + 1 < count {
         let after = current[cycle + 1];
-        options.retain(|&slot| slot <= after - schedule.min_gap_slots);
+        options.retain(|&slot| keeps_gap_before(slot, after, schedule.min_gap_slots));
     }
     let own = current[cycle];
     Ok(options

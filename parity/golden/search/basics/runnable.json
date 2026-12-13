@@ -362,6 +362,65 @@
    }
   },
   {
+   "label": "gap of 2**63 - 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+    ],
+    "gap": 9223372036854775807,
+    "cycles": 2
+   },
+   "result": [
+    1,
+    [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["result", 1, 0]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "gap of -2**63",
+   "args": {
+    "allowed": [
+     {"$shared": "s7"},
+     {"$shared": "s6"}
+    ],
+    "gap": -9223372036854775808,
+    "cycles": 2
+   },
+   "result": [
+    2,
+    [
+     {"$shared": "s7"},
+     {"$shared": "s6"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 1],
+       ["result", 1, 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
    "label": "random 0",
    "args": {
     "allowed": [

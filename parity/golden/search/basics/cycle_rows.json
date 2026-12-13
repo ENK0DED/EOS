@@ -70,23 +70,25 @@
   "s27": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAABAAAAAAAAAA=="}},
   "s28": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAACAAAAAAAAAA=="}},
   "s29": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAADAAAAAAAAAA=="}},
-  "s30": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////////////////w=="}},
-  "s31": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAABAAAAAAAAAA=="}},
-  "s32": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}},
-  "s33": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAD//////////w=="}},
-  "s34": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BwAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
-  "s35": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CQAAAAAAAAAEAAAAAAAAAAgAAAAAAAAA"}},
-  "s36": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAJAAAAAAAAAA=="}},
-  "s37": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAIAAAAAAAAAA=="}},
-  "s38": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAJAAAAAAAAAAwAAAAAAAAADgAAAAAAAAASAAAAAAAAABcAAAAAAAAA"}},
-  "s39": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAAFAAAAAAAAAAaAAAAAAAAAA=="}},
-  "s40": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AQAAAAAAAAAFAAAAAAAAAAkAAAAAAAAADQAAAAAAAAAQAAAAAAAAABMAAAAAAAAAGQAAAAAAAAAbAAAAAAAAAB0AAAAAAAAA"}},
-  "s41": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAABYAAAAAAAAA"}},
-  "s42": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAFAAAAAAAAAAwAAAAAAAAAEQAAAAAAAAAVAAAAAAAAABcAAAAAAAAAGQAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHQAAAAAAAAA="}},
-  "s43": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAAAAAAAAAAAA"}},
-  "s44": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAAOAAAAAAAAABcAAAAAAAAAGwAAAAAAAAA="}},
-  "s45": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CgAAAAAAAAAWAAAAAAAAAA=="}},
-  "s46": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAKAAAAAAAAABcAAAAAAAAA"}}
+  "s30": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAEAAAAAAAAAA=="}},
+  "s31": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////////////////w=="}},
+  "s32": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAABAAAAAAAAAA=="}},
+  "s33": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}},
+  "s34": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAD//////////w=="}},
+  "s35": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAD//////////w=="}},
+  "s36": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BwAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
+  "s37": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CQAAAAAAAAAEAAAAAAAAAAgAAAAAAAAA"}},
+  "s38": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAJAAAAAAAAAA=="}},
+  "s39": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAIAAAAAAAAAA=="}},
+  "s40": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAJAAAAAAAAAAwAAAAAAAAADgAAAAAAAAASAAAAAAAAABcAAAAAAAAA"}},
+  "s41": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAAFAAAAAAAAAAaAAAAAAAAAA=="}},
+  "s42": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AQAAAAAAAAAFAAAAAAAAAAkAAAAAAAAADQAAAAAAAAAQAAAAAAAAABMAAAAAAAAAGQAAAAAAAAAbAAAAAAAAAB0AAAAAAAAA"}},
+  "s43": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAABYAAAAAAAAA"}},
+  "s44": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAFAAAAAAAAAAwAAAAAAAAAEQAAAAAAAAAVAAAAAAAAABcAAAAAAAAAGQAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHQAAAAAAAAA="}},
+  "s45": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAAAAAAAAAAAA"}},
+  "s46": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAAOAAAAAAAAABcAAAAAAAAAGwAAAAAAAAA="}},
+  "s47": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CgAAAAAAAAAWAAAAAAAAAA=="}},
+  "s48": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAKAAAAAAAAABcAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -562,7 +564,7 @@
      {"$shared": "s22"}
     ],
     "gap": -3,
-    "current": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAEAAAAAAAAAA=="}},
+    "current": {"$shared": "s30"},
     "cycle": 1
    },
    "result": [
@@ -579,7 +581,7 @@
      {"$shared": "s24"}
     ],
     "gap": 1,
-    "current": {"$shared": "s30"},
+    "current": {"$shared": "s31"},
     "cycle": 0
    },
    "result": []
@@ -592,7 +594,7 @@
      {"$shared": "s24"}
     ],
     "gap": 1,
-    "current": {"$shared": "s30"},
+    "current": {"$shared": "s31"},
     "cycle": 1
    },
    "result": []
@@ -605,7 +607,7 @@
      {"$shared": "s24"}
     ],
     "gap": 1,
-    "current": {"$shared": "s30"},
+    "current": {"$shared": "s31"},
     "cycle": 2
    },
    "result": []
@@ -614,26 +616,26 @@
    "label": "unsorted, a window left empty: earliest, cycle 0",
    "args": {
     "allowed": [
-     {"$shared": "s31"},
-     {"$shared": "s32"}
+     {"$shared": "s32"},
+     {"$shared": "s33"}
     ],
     "gap": 6,
-    "current": {"$shared": "s33"},
+    "current": {"$shared": "s34"},
     "cycle": 0
    },
    "result": [
-    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAD//////////w=="}}
+    {"$shared": "s35"}
    ]
   },
   {
    "label": "unsorted, a window left empty: earliest, cycle 1",
    "args": {
     "allowed": [
-     {"$shared": "s31"},
-     {"$shared": "s32"}
+     {"$shared": "s32"},
+     {"$shared": "s33"}
     ],
     "gap": 6,
-    "current": {"$shared": "s33"},
+    "current": {"$shared": "s34"},
     "cycle": 1
    },
    "result": []
@@ -642,11 +644,11 @@
    "label": "unsorted, a window left empty: earliest, cycle 2",
    "args": {
     "allowed": [
-     {"$shared": "s31"},
-     {"$shared": "s32"}
+     {"$shared": "s32"},
+     {"$shared": "s33"}
     ],
     "gap": 6,
-    "current": {"$shared": "s33"},
+    "current": {"$shared": "s34"},
     "cycle": 2
    },
    "result": []
@@ -655,11 +657,11 @@
    "label": "unsorted slots: earliest, cycle 0",
    "args": {
     "allowed": [
-     {"$shared": "s34"},
-     {"$shared": "s35"}
+     {"$shared": "s36"},
+     {"$shared": "s37"}
     ],
     "gap": 1,
-    "current": {"$shared": "s36"},
+    "current": {"$shared": "s38"},
     "cycle": 0
    },
    "result": [
@@ -671,26 +673,26 @@
    "label": "unsorted slots: earliest, cycle 1",
    "args": {
     "allowed": [
-     {"$shared": "s34"},
-     {"$shared": "s35"}
+     {"$shared": "s36"},
+     {"$shared": "s37"}
     ],
     "gap": 1,
-    "current": {"$shared": "s36"},
+    "current": {"$shared": "s38"},
     "cycle": 1
    },
    "result": [
-    {"$shared": "s37"}
+    {"$shared": "s39"}
    ]
   },
   {
    "label": "unsorted slots: earliest, cycle 2",
    "args": {
     "allowed": [
-     {"$shared": "s34"},
-     {"$shared": "s35"}
+     {"$shared": "s36"},
+     {"$shared": "s37"}
     ],
     "gap": 1,
-    "current": {"$shared": "s36"},
+    "current": {"$shared": "s38"},
     "cycle": 2
    },
    "result": []
@@ -699,23 +701,123 @@
    "label": "unsorted slots: starts without the gap",
    "args": {
     "allowed": [
-     {"$shared": "s34"},
-     {"$shared": "s35"}
+     {"$shared": "s36"},
+     {"$shared": "s37"}
     ],
     "gap": 1,
     "current": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAHAAAAAAAAAA=="}},
     "cycle": 1
    },
    "result": [
-    {"$shared": "s36"},
-    {"$shared": "s37"}
+    {"$shared": "s38"},
+    {"$shared": "s39"}
+   ]
+  },
+  {
+   "label": "gap of 2**63 - 1: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+    ],
+    "gap": 9223372036854775807,
+    "current": {"$shared": "s35"},
+    "cycle": 0
+   },
+   "result": []
+  },
+  {
+   "label": "gap of 2**63 - 1: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+    ],
+    "gap": 9223372036854775807,
+    "current": {"$shared": "s35"},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "gap of 2**63 - 1: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+    ],
+    "gap": 9223372036854775807,
+    "current": {"$shared": "s35"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "gap of -2**63: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -9223372036854775808,
+    "current": {"$shared": "s27"},
+    "cycle": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAABAAAAAAAAAA=="}}
+   ]
+  },
+  {
+   "label": "gap of -2**63: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -9223372036854775808,
+    "current": {"$shared": "s27"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s28"},
+    {"$shared": "s29"}
+   ]
+  },
+  {
+   "label": "gap of -2**63: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -9223372036854775808,
+    "current": {"$shared": "s27"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "gap of -2**63: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -9223372036854775808,
+    "current": {"$shared": "s30"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s27"},
+    {"$shared": "s28"},
+    {"$shared": "s29"}
    ]
   },
   {
    "label": "random 0: earliest, cycle 0",
    "args": {
     "allowed": [
-     {"$shared": "s38"}
+     {"$shared": "s40"}
     ],
     "gap": 1,
     "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
@@ -736,7 +838,7 @@
    "label": "random 0: earliest, cycle 1",
    "args": {
     "allowed": [
-     {"$shared": "s38"}
+     {"$shared": "s40"}
     ],
     "gap": 1,
     "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
@@ -748,7 +850,7 @@
    "label": "random 1: earliest, cycle 0",
    "args": {
     "allowed": [
-     {"$shared": "s39"}
+     {"$shared": "s41"}
     ],
     "gap": 1,
     "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
@@ -765,7 +867,7 @@
    "label": "random 1: earliest, cycle 1",
    "args": {
     "allowed": [
-     {"$shared": "s39"}
+     {"$shared": "s41"}
     ],
     "gap": 1,
     "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
@@ -777,12 +879,12 @@
    "label": "random 2: earliest, cycle 0",
    "args": {
     "allowed": [
-     {"$shared": "s40"},
-     {"$shared": "s41"},
-     {"$shared": "s42"}
+     {"$shared": "s42"},
+     {"$shared": "s43"},
+     {"$shared": "s44"}
     ],
     "gap": 4,
-    "current": {"$shared": "s43"},
+    "current": {"$shared": "s45"},
     "cycle": 0
    },
    "result": []
@@ -791,12 +893,12 @@
    "label": "random 2: earliest, cycle 1",
    "args": {
     "allowed": [
-     {"$shared": "s40"},
-     {"$shared": "s41"},
-     {"$shared": "s42"}
+     {"$shared": "s42"},
+     {"$shared": "s43"},
+     {"$shared": "s44"}
     ],
     "gap": 4,
-    "current": {"$shared": "s43"},
+    "current": {"$shared": "s45"},
     "cycle": 1
    },
    "result": []
@@ -805,12 +907,12 @@
    "label": "random 2: earliest, cycle 2",
    "args": {
     "allowed": [
-     {"$shared": "s40"},
-     {"$shared": "s41"},
-     {"$shared": "s42"}
+     {"$shared": "s42"},
+     {"$shared": "s43"},
+     {"$shared": "s44"}
     ],
     "gap": 4,
-    "current": {"$shared": "s43"},
+    "current": {"$shared": "s45"},
     "cycle": 2
    },
    "result": [
@@ -828,12 +930,12 @@
    "label": "random 2: earliest, cycle 3",
    "args": {
     "allowed": [
-     {"$shared": "s40"},
-     {"$shared": "s41"},
-     {"$shared": "s42"}
+     {"$shared": "s42"},
+     {"$shared": "s43"},
+     {"$shared": "s44"}
     ],
     "gap": 4,
-    "current": {"$shared": "s43"},
+    "current": {"$shared": "s45"},
     "cycle": 3
    },
    "result": []
@@ -842,9 +944,9 @@
    "label": "random 2: starts without the gap",
    "args": {
     "allowed": [
-     {"$shared": "s40"},
-     {"$shared": "s41"},
-     {"$shared": "s42"}
+     {"$shared": "s42"},
+     {"$shared": "s43"},
+     {"$shared": "s44"}
     ],
     "gap": 4,
     "current": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAABAAAAAAAAAAAAAAAAAAAA"}},
@@ -856,12 +958,12 @@
    "label": "random 3: earliest, cycle 0",
    "args": {
     "allowed": [
-     {"$shared": "s44"},
-     {"$shared": "s45"},
+     {"$shared": "s46"},
+     {"$shared": "s47"},
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
     ],
     "gap": 5,
-    "current": {"$shared": "s46"},
+    "current": {"$shared": "s48"},
     "cycle": 0
    },
    "result": []
@@ -870,12 +972,12 @@
    "label": "random 3: earliest, cycle 1",
    "args": {
     "allowed": [
-     {"$shared": "s44"},
-     {"$shared": "s45"},
+     {"$shared": "s46"},
+     {"$shared": "s47"},
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
     ],
     "gap": 5,
-    "current": {"$shared": "s46"},
+    "current": {"$shared": "s48"},
     "cycle": 1
    },
    "result": []
@@ -884,12 +986,12 @@
    "label": "random 3: earliest, cycle 2",
    "args": {
     "allowed": [
-     {"$shared": "s44"},
-     {"$shared": "s45"},
+     {"$shared": "s46"},
+     {"$shared": "s47"},
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
     ],
     "gap": 5,
-    "current": {"$shared": "s46"},
+    "current": {"$shared": "s48"},
     "cycle": 2
    },
    "result": []
@@ -898,12 +1000,12 @@
    "label": "random 3: earliest, cycle 3",
    "args": {
     "allowed": [
-     {"$shared": "s44"},
-     {"$shared": "s45"},
+     {"$shared": "s46"},
+     {"$shared": "s47"},
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
     ],
     "gap": 5,
-    "current": {"$shared": "s46"},
+    "current": {"$shared": "s48"},
     "cycle": 3
    },
    "result": []
@@ -912,8 +1014,8 @@
    "label": "random 3: starts without the gap",
    "args": {
     "allowed": [
-     {"$shared": "s44"},
-     {"$shared": "s45"},
+     {"$shared": "s46"},
+     {"$shared": "s47"},
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
     ],
     "gap": 5,
@@ -921,7 +1023,35 @@
     "cycle": 1
    },
    "result": [
-    {"$shared": "s46"}
+    {"$shared": "s48"}
+   ]
+  },
+  {
+   "label": "a start of 2**63 - 1 before, gap 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    ],
+    "gap": 1,
+    "current": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////38BAAAAAAAAAA=="}},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "a start of 2**63 - 1 after, gap 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    ],
+    "gap": 1,
+    "current": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAD/////////fw=="}},
+    "cycle": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAD/////////fw=="}}
    ]
   }
  ]

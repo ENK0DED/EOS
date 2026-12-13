@@ -13,7 +13,7 @@ use crate::actions::{
     planned_levels, row, row_mut,
 };
 use crate::error::{Error, tuple_item};
-use crate::settings::{SearchSettings, SearchSpace, signed};
+use crate::settings::{SearchSettings, SearchSpace, keeps_gap_after, signed};
 
 /// Tolerance of a control value against its level.
 pub const TOLERANCE: f64 = 1e-9;
@@ -390,7 +390,8 @@ pub fn check_plan(
                 continue;
             }
             let allowed = window.iter().any(|&slot| {
-                previous.is_none_or(|previous| slot >= previous + schedule.min_gap_slots)
+                previous
+                    .is_none_or(|previous| keeps_gap_after(slot, previous, schedule.min_gap_slots))
                     && slot == start
             });
             if !allowed {
@@ -577,7 +578,9 @@ pub fn repair_plan(
                 .iter()
                 .copied()
                 .filter(|&slot| {
-                    previous.is_none_or(|previous| slot >= previous + schedule.min_gap_slots)
+                    previous.is_none_or(|previous| {
+                        keeps_gap_after(slot, previous, schedule.min_gap_slots)
+                    })
                 })
                 .collect();
             let mut wanted = repaired.appliance_starts[[index, cycle]];

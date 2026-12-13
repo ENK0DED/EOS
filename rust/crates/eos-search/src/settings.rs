@@ -286,6 +286,19 @@ pub struct ApplianceSchedule {
     pub min_gap_slots: i64,
 }
 
+/// Returns `slot >= previous + gap` of Python ints: the sum does not overflow (a gap of
+/// `i64::MAX` after slot 1 is beyond every slot).
+#[must_use]
+pub fn keeps_gap_after(slot: i64, previous: i64, gap: i64) -> bool {
+    i128::from(slot) >= i128::from(previous) + i128::from(gap)
+}
+
+/// Returns `slot <= latest - gap` of Python ints.
+#[must_use]
+pub fn keeps_gap_before(slot: i64, latest: i64, gap: i64) -> bool {
+    i128::from(slot) <= i128::from(latest) - i128::from(gap)
+}
+
 impl ApplianceSchedule {
     /// Returns a schedule with the default gap of the dataclass, 0.
     #[must_use]
@@ -313,7 +326,7 @@ impl ApplianceSchedule {
         for cycle in 0..cycles {
             let mut allowed = tuple_item(&self.allowed_starts, cycle)?.clone();
             if let Some(previous) = previous {
-                allowed.retain(|&slot| slot >= previous + self.min_gap_slots);
+                allowed.retain(|&slot| keeps_gap_after(slot, previous, self.min_gap_slots));
             }
             let Some(&first) = allowed.first() else {
                 break;
@@ -326,7 +339,7 @@ impl ApplianceSchedule {
         for cycle in (0..count).rev() {
             let mut allowed = tuple_item(&self.allowed_starts, cycle)?.clone();
             if let Some(latest) = latest {
-                allowed.retain(|&slot| slot <= latest - self.min_gap_slots);
+                allowed.retain(|&slot| keeps_gap_before(slot, latest, self.min_gap_slots));
             }
             let last = allowed.last().copied();
             windows.push(allowed);
