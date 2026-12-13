@@ -274,6 +274,30 @@ impl Drop for Connection {
     }
 }
 
+/// Whether `sql` holds only whitespace and comments (`lstrip_sql` of `sqlite3`).
+fn only_comments(mut sql: &[u8]) -> bool {
+    loop {
+        match sql {
+            [] => return true,
+            [b' ' | b'\t' | b'\n' | b'\r' | b'\x0c', rest @ ..] => sql = rest,
+            [b'-', b'-', rest @ ..] => {
+                let end = rest
+                    .iter()
+                    .position(|&b| b == b'\n')
+                    .map_or(rest.len(), |i| i + 1);
+                sql = rest.get(end..).unwrap_or_default();
+            }
+            [b'/', b'*', rest @ ..] => {
+                let Some(end) = rest.windows(2).position(|pair| pair == b"*/") else {
+                    return true;
+                };
+                sql = rest.get(end + 2..).unwrap_or_default();
+            }
+            _ => return false,
+        }
+    }
+}
+
 /// A prepared statement, finalized when dropped.
 struct Statement {
     db: *mut ffi::sqlite3,
@@ -281,27 +305,48 @@ struct Statement {
 }
 
 impl Statement {
-    /// `sqlite3_prepare_v2` of one statement.
+    /// `sqlite3_prepare_v2` of one statement, refused as `sqlite3` refuses them: SQL
+    /// with a NUL character, and SQL with more than one statement (anything but
+    /// whitespace and comments after the first).
     fn prepare(db: *mut ffi::sqlite3, sql: &str) -> DbResult<Self> {
+        if sql.contains('\0') {
+            return Err(DbError::new(
+                "ProgrammingError",
+                "the query contains a null character",
+            ));
+        }
         let Ok(length) = c_int::try_from(sql.len()) else {
             return Err(DbError::new("DataError", "query string is too large"));
         };
         let mut statement: *mut ffi::sqlite3_stmt = ptr::null_mut();
+        let mut tail: *const std::ffi::c_char = ptr::null();
         // SAFETY: `sql` is valid for `length` bytes; `statement` receives the statement
-        // or NULL.
+        // or NULL and `tail` a pointer into `sql` after the first statement.
         let code = unsafe {
             ffi::sqlite3_prepare_v2(
                 db,
                 sql.as_ptr().cast(),
                 length,
                 &raw mut statement,
-                ptr::null_mut(),
+                &raw mut tail,
             )
         };
         if code != ffi::SQLITE_OK {
             return Err(last_error(db));
         }
-        Ok(Self { db, statement })
+        let prepared = Self { db, statement };
+        let consumed = if tail.is_null() {
+            sql.len()
+        } else {
+            (tail as usize).saturating_sub(sql.as_ptr() as usize)
+        };
+        if !only_comments(sql.as_bytes().get(consumed..).unwrap_or_default()) {
+            return Err(DbError::new(
+                "ProgrammingError",
+                "You can only execute one statement at a time.",
+            ));
+        }
+        Ok(prepared)
     }
 
     /// `sqlite3_reset`, whose result the module ignores before binding.
@@ -313,6 +358,18 @@ impl Statement {
     /// Binds the parameters `1..=n` as `bind_param` of `cursor.c` binds `str` and
     /// `bytes`.
     fn bind(&self, params: &[Param<'_>]) -> DbResult<()> {
+        // SAFETY: the statement is prepared and not finalized.
+        let wanted = unsafe { ffi::sqlite3_bind_parameter_count(self.statement) };
+        if usize::try_from(wanted).ok() != Some(params.len()) {
+            return Err(DbError::new(
+                "ProgrammingError",
+                format!(
+                    "Incorrect number of bindings supplied. The current statement uses \
+                     {wanted}, and there are {} supplied.",
+                    params.len()
+                ),
+            ));
+        }
         for (index, param) in params.iter().enumerate() {
             let position = c_int::try_from(index + 1).unwrap_or(c_int::MAX);
             let code = match param {
