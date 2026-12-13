@@ -11683,7 +11683,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 - Cookie and form parameters (EOS declares none) and embedded or several body
   parameters. A JSON body with a lone surrogate (`"\ud800"`, valid for `json.loads`
   with `surrogatepass`) cannot be held by a Rust `String`: answered as an unexpected
-  exception (500).
+  exception (500); the dependency (eos-coremodel's `pyjson`) refuses it.
 - `from_attributes`: see `params::from_attributes_error`, WAITING for eos-pydantic.
 - `by_alias` of `TypeAdapter.dump_json`: a top-level model is dumped with
   `model_dump_json(by_alias=True)`; models inside another annotation are dumped by the
@@ -11726,3 +11726,15 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 - The endpoint context of `str(RequestValidationError)` and `str(ResponseValidationError)`:
   `Endpoint: <METHOD> <path>` where the reference names the file, line and function of
   the Python handler (the cases cut it off).
+
+### Outside the parity bar
+
+Dropped on 2026-12-13 under the lowered bar (`/var/tmp/eos-common/BAR2.md`): an interval
+setting given as `bytes` is not read with `float(bytes)` (the retention manager logs a
+`TypeError` warning and takes the fallback; only a Python getter can return bytes); a
+response header value outside Latin-1 is written with `?` and the status of the handler,
+not answered with the 500 of Starlette's `UnicodeEncodeError` (EOS sets no such header);
+`--help` without `COLUMNS` is laid out for 80 columns, not the width of the terminal
+(that needs a system call through `unsafe` or a new crate); take-back runs for every
+single fix (each fix has its test, take-backs were run where a wrong branch would pass
+unnoticed).
