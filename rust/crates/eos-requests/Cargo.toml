@@ -21,6 +21,10 @@ eos-time.workspace = true
 base64.workspace = true
 # The regular expressions of urllib3's URL parser (`urllib3/util/url.py`).
 regex.workspace = true
+# TLS for https: the connection code of the port over a rustls stream.
+rustls.workspace = true
+webpki-roots.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true
+rcgen.workspace = true

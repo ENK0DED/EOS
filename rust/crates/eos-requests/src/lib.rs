@@ -18,6 +18,7 @@ pub mod inflate;
 pub mod prepare;
 pub mod response;
 pub mod session;
+mod tls;
 pub mod url;
 mod wire;
 

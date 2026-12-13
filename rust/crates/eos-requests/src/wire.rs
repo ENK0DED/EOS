@@ -11,7 +11,10 @@
 use std::collections::VecDeque;
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
+
+use rustls::{ClientConfig, ClientConnection};
 
 use eos_time::pystr;
 
@@ -19,6 +22,7 @@ use crate::decoders::{CONTENT_DECODERS, ContentDecoder};
 use crate::error::{Class, Error, Result, encode_below};
 use crate::headers::Headers;
 use crate::prepare::PreparedRequest;
+use crate::tls;
 use crate::url::{encode_target, parse_url, urlsplit};
 
 /// A timeout in seconds as the caller wrote it: Python prints `10` and `10.0` apart.
@@ -198,10 +202,18 @@ enum SockError {
     Other(String),
     /// A limit of the port that Python does not have: the text of its `ConnectionError`.
     Limit(String),
+    /// A failure of TLS (requests' `SSLError`): the text of the port.
+    Tls(String),
 }
 
 impl SockError {
     fn from_io(error: &io::Error) -> SockError {
+        if let Some(tls) = error
+            .get_ref()
+            .and_then(|inner| inner.downcast_ref::<rustls::Error>())
+        {
+            return SockError::Tls(format!("EOS TLS: {tls}"));
+        }
         if matches!(
             error.kind(),
             io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
@@ -225,6 +237,7 @@ impl SockError {
             )),
             SockError::Other(text) => Err(Error::unported(format!("a socket error: {text}"))),
             SockError::Limit(text) => Err(Error::new(Class::ConnectionError, text.clone())),
+            SockError::Tls(text) => Err(Error::new(Class::SslError, text.clone())),
         }
     }
 
@@ -235,24 +248,76 @@ impl SockError {
             SockError::Os(errno) => Ok(format!("[Errno {errno}] {}", strerror(*errno))),
             SockError::Other(text) => Err(Error::unported(format!("a socket error: {text}"))),
             SockError::Limit(text) => Err(Error::new(Class::ConnectionError, text.clone())),
+            SockError::Tls(text) => Err(Error::new(Class::SslError, text.clone())),
         }
     }
 }
 
-/// An open connection.
+/// An open connection: TCP, with a TLS session over it for https.
 #[derive(Debug)]
 pub(crate) struct Stream {
     tcp: TcpStream,
+    tls: Option<Box<ClientConnection>>,
 }
 
 impl Stream {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         loop {
-            match self.tcp.read(buf) {
+            let read = match self.tls.as_mut() {
+                Some(session) => {
+                    match rustls::Stream::new(session.as_mut(), &mut self.tcp).read(buf) {
+                        // A close without close_notify is the end, as Python's ssl module
+                        // takes it (`suppress_ragged_eofs`).
+                        Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => Ok(0),
+                        other => other,
+                    }
+                }
+                None => self.tcp.read(buf),
+            };
+            match read {
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
                 other => return other,
             }
         }
+    }
+
+    fn write_all(&mut self, bytes: &[u8]) -> io::Result<()> {
+        match self.tls.as_mut() {
+            Some(session) => rustls::Stream::new(session.as_mut(), &mut self.tcp).write_all(bytes),
+            None => self.tcp.write_all(bytes),
+        }
+    }
+
+    /// The TLS handshake of a new https connection, under the connect timeout as
+    /// urllib3 does it.
+    fn handshake(
+        &mut self,
+        config: Arc<ClientConfig>,
+        host: &str,
+        timeout: Option<Duration>,
+    ) -> std::result::Result<(), SockError> {
+        let mut session = tls::session(config, host).map_err(SockError::Tls)?;
+        let wait = Some(timeout.unwrap_or(MAX_ANSWER_TIME));
+        let _ = self.tcp.set_read_timeout(wait);
+        let _ = self.tcp.set_write_timeout(wait);
+        let started = Instant::now();
+        while session.is_handshaking() {
+            if started.elapsed() >= MAX_ANSWER_TIME {
+                return Err(SockError::Timeout);
+            }
+            match session.complete_io(&mut self.tcp) {
+                Ok(_) => {}
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+                Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => {
+                    return Err(SockError::Tls(
+                        "EOS TLS: the server closed the connection in the handshake".to_owned(),
+                    ));
+                }
+                Err(e) => return Err(SockError::from_io(&e)),
+            }
+        }
+        self.tls = Some(Box::new(session));
+        Ok(())
     }
 
     /// `is_connection_dropped`: readable at once (closed by the server, or data that
@@ -842,6 +907,7 @@ impl WireResponse {
         match error {
             SockError::Timeout => BodyError::ReadTimeout,
             SockError::Limit(text) => BodyError::Limit(text),
+            SockError::Tls(text) => BodyError::Raised(Error::new(Class::SslError, text)),
             other => match other.repr() {
                 Ok(repr) => BodyError::Protocol(format!(
                     "({}, {repr})",
@@ -1370,6 +1436,7 @@ pub(crate) fn send(
     pools: &mut Pools,
     request: &PreparedRequest,
     timeout: &Timeout,
+    tls_config: Option<&Arc<ClientConfig>>,
 ) -> Result<WireResponse> {
     // get_connection_with_tls_context: the pool of scheme, host and port; the
     // `ValueError` of a port and the `LocationValueError` of no host become `InvalidURL`.
@@ -1385,10 +1452,7 @@ pub(crate) fn send(
     let Some(host) = split.hostname() else {
         return Err(Error::new(Class::InvalidUrl, "No host specified."));
     };
-    if scheme == "https" {
-        return Err(Error::unported("https (TLS) is not ported yet"));
-    }
-    let port = port.unwrap_or(80);
+    let port = port.unwrap_or(if scheme == "https" { 443 } else { 80 });
     let key = PoolKey { scheme, host, port };
     // request_url: the path, `//` at its start made one.
     let mut target = request.path_url()?;
@@ -1424,7 +1488,45 @@ pub(crate) fn send(
         None => {
             let connect_timeout = timeout.connect.map(Seconds::duration).transpose()?;
             match connect(&key.host, key.port, connect_timeout) {
-                Ok(tcp) => Stream { tcp },
+                Ok(tcp) => {
+                    let mut stream = Stream { tcp, tls: None };
+                    if key.scheme == "https" {
+                        let config = match tls_config {
+                            Some(config) => Arc::clone(config),
+                            None => tls::default_config().map_err(|text| {
+                                Error::new(Class::SslError, format!("EOS TLS: {text}"))
+                            })?,
+                        };
+                        match stream.handshake(config, &key.host, connect_timeout) {
+                            Ok(()) => {}
+                            // urllib3's `_raise_timeout`: a timeout of the handshake is a
+                            // read timeout with the connect timeout as its value.
+                            Err(SockError::Timeout) => {
+                                return Err(Error::new(
+                                    Class::ReadTimeout,
+                                    format!(
+                                        "{}: Read timed out. (read timeout={})",
+                                        key.describe(),
+                                        timeout.connect.map_or("None".to_owned(), Seconds::repr)
+                                    ),
+                                ));
+                            }
+                            Err(SockError::Tls(text)) => {
+                                return Err(Error::new(
+                                    Class::SslError,
+                                    max_retries(format!("SSLError({})", pystr::repr(&text))),
+                                ));
+                            }
+                            Err(error) => {
+                                return Err(Error::new(
+                                    Class::ConnectionError,
+                                    format!("('Connection aborted.', {})", error.repr()?),
+                                ));
+                            }
+                        }
+                    }
+                    stream
+                }
                 Err(ConnectError::Sock(SockError::Timeout)) => {
                     let message = format!(
                         "Connection to {} timed out. (connect timeout={})",
@@ -1470,7 +1572,7 @@ pub(crate) fn send(
     let _ = stream
         .tcp
         .set_write_timeout(Some(write_timeout.unwrap_or(MAX_ANSWER_TIME)));
-    if let Err(error) = stream.tcp.write_all(&bytes) {
+    if let Err(error) = stream.write_all(&bytes) {
         match error.raw_os_error() {
             // BrokenPipeError and ECONNRESET: the response may still be readable.
             Some(32 | 104) => {}

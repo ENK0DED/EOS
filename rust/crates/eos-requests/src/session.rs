@@ -8,6 +8,7 @@
 //! `HTTPAdapter.send` and leaves the session as it is.
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use crate::error::{Class, Error, Result, encode_below};
 use crate::headers::Headers;
@@ -106,11 +107,34 @@ pub trait Transport {
     ) -> Result<Reply>;
 }
 
-/// The network: TCP (and TLS) as urllib3 and `http.client` send.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Network;
+/// The network: TCP, and TLS for https, as urllib3 and `http.client` send. TLS verifies
+/// the certificate and the host name with the bundled Mozilla roots (`webpki-roots`).
+#[derive(Clone, Debug, Default)]
+pub struct Network {
+    /// The TLS settings when a test trusts a root of its own; `None`: the bundled roots.
+    tls: Option<Arc<rustls::ClientConfig>>,
+}
 
 impl Network {
+    /// The network with the bundled roots: what every call site uses.
+    #[must_use]
+    pub fn new() -> Self {
+        Network::default()
+    }
+
+    /// For tests only: the network that also trusts `root` (a DER certificate), so that a
+    /// test can verify against a TLS server of its own on 127.0.0.1.
+    ///
+    /// # Errors
+    ///
+    /// `Unported` with the text of rustls when `root` is no certificate it takes as a
+    /// root.
+    #[doc(hidden)]
+    pub fn trusting_also_for_tests(root: &[u8]) -> Result<Self> {
+        let config = crate::tls::config(Some(root)).map_err(Error::unported)?;
+        Ok(Network { tls: Some(config) })
+    }
+
     /// The settings of the environment that would change a call, by the name that
     /// sets them: proxies (`*_proxy`), a CA bundle (`REQUESTS_CA_BUNDLE`,
     /// `CURL_CA_BUNDLE`) and a `.netrc` (`NETRC`, `~/.netrc`, `~/_netrc`).
@@ -165,7 +189,7 @@ impl Transport for Network {
         request: &PreparedRequest,
         timeout: &Timeout,
     ) -> Result<Reply> {
-        let response = wire::send(pools, request, timeout)?;
+        let response = wire::send(pools, request, timeout, self.tls.as_ref())?;
         Ok(Reply {
             status: response.status,
             reason: response.reason.clone(),

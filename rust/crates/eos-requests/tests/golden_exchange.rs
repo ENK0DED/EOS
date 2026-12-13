@@ -151,7 +151,12 @@ fn exchange(call: &Call) -> Result<Vec<(&'static str, common::Answer)>, Error> {
         .replace("{closed}", &closed.to_string())
         .replace("{stuck}", &stuck_port.unwrap_or(0).to_string());
     let arguments = common::arguments(call.arg("options")?)?;
-    let outcome = eos_requests::request(&Network, call.arg("method")?.as_str()?, &url, &arguments);
+    let outcome = eos_requests::request(
+        &Network::new(),
+        call.arg("method")?.as_str()?,
+        &url,
+        &arguments,
+    );
     let outcome = match outcome {
         Ok(answer) => response(&answer, &norm).map(|r| Golden::map([("response", r)])),
         Err(error) if error.class() == eos_requests::Class::Unported => {

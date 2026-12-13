@@ -67,6 +67,11 @@ regex = "1"
 tzf-rs = { version = "=2.1.4", default-features = false, features = ["bundled"] }
 tzf-dist = "=0.0.2026-f"
 geometry-rs = "=0.5.1"
+# TLS of eos-requests: rustls with the ring provider and the bundled Mozilla roots (as
+# requests uses the bundle of certifi); rcgen makes the certificates of its tests.
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+webpki-roots = "=1.0.11"
+rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "crypto"] }
 
 # Warnings are errors: a crate inherits these with `[lints] workspace = true`.
 [workspace.lints.rust]

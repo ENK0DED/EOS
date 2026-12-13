@@ -10622,7 +10622,8 @@ Every call of `grep -rn "requests\.\|urllib.request\|urlopen" src/akkudoktoreos`
 `server/dash/`. "Reads" is what the caller takes from the response; `repr` is
 `<Response [200]>` in a log line. No call site passes `data`, `files`, `cookies`, `auth`,
 `verify`, `allow_redirects`, `stream` or `proxies`: redirects are followed, certificates
-checked with the bundle of `certifi`, proxies taken from the environment.
+checked with the bundle of `certifi` (the port: the Mozilla roots of `webpki-roots`),
+proxies taken from the environment.
 
 | Call site | Call | Arguments | Reads | Catches | Text of an exception ends up in |
 |---|---|---|---|---|---|
@@ -10801,15 +10802,29 @@ that fails to decode; proxies, `.netrc` and CA bundles from the environment (ref
 before anything is sent); lone surrogates in JSON; the `history` of the responses in
 `history`; `data`, `files`, `cookies`, `auth`, hooks, `stream` and long-lived sessions;
 and the exact texts of failures that no call site distinguishes beyond those recorded
-already. TLS is not among them, see below.
+already. 
+### https (`tests/tls.rs`)
+
+TLS is rustls 0.23.46 with the `ring` provider under the port's own connection code
+(`src/tls.rs`): the same pools, timeouts and limits as http, the server name from the
+URL (SNI for a DNS name, none for an IP address, as Python's `ssl` does), ALPN `http/1.1`,
+TLS 1.2 and 1.3. Certificates are verified with the Mozilla roots of `webpki-roots`
+1.0.11, as requests verifies with those of `certifi`; neither the store of the system
+nor a bundle from the environment is read (`REQUESTS_CA_BUNDLE` and `CURL_CA_BUNDLE`
+stay refused). Certificate and host name are always verified: no call site of EOS
+passes `verify=` (`grep -rn "verify *=" src/akkudoktoreos` finds nothing; the three other hits of `verify` are docstrings). A failed handshake or
+certificate raises `SSLError` (a `ConnectionError`) in the form of requests with the
+port's own reason, e.g. `HTTPSConnectionPool(host='h', port=p): Max retries exceeded
+with url: / (Caused by SSLError('EOS TLS: invalid peer certificate: UnknownIssuer'))`;
+a close in the handshake is an `SSLError` too (`SSLEOFError` in Python); a handshake
+that does not finish within the connect timeout raises `ReadTimeout` with the connect
+timeout as its value, as urllib3's `_raise_timeout` does; a TLS failure while reading
+the body is an `SSLError`. A close without `close_notify` ends the body (Python's
+`suppress_ragged_eofs`). The tests run a TLS server of their own on 127.0.0.1 with
+certificates made by rcgen, trusted through `Network::trusting_also_for_tests`.
 
 ### Still to port
 
-- https: `https://` URLs are refused (`Unported: https (TLS) is not ported yet`). Every
-  provider but Home Assistant, Node-RED and a local PVNode server needs it. No HTTP
-  client or TLS library is in the lock file or vendored; rustls 0.23 (with ring 0.17 and
-  webpki-roots 1.0 or rustls-native-certs 0.8) and ureq 3.4 are in the local cargo cache,
-  and taking one in is a decision about dependencies.
 - The fixture transport of the REST cases (`EOS_PARITY_FIXTURES`, `parity/rest/harness.py`)
   as a second `Transport`.
 - `urllib.request` of `core/ems.py` (the notification POST).

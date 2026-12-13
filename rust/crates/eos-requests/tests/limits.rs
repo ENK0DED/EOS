@@ -44,7 +44,11 @@ fn fails_beyond_the_limit(head: &'static [u8], block: Vec<u8>, repeat: bool) {
         timeout: Timeout::both(Seconds::Int(10)),
         ..Arguments::default()
     };
-    let outcome = eos_requests::get(&Network, &format!("http://127.0.0.1:{port}/"), &arguments);
+    let outcome = eos_requests::get(
+        &Network::new(),
+        &format!("http://127.0.0.1:{port}/"),
+        &arguments,
+    );
     let error = outcome.expect_err("no answer beyond the limit");
     assert_eq!(error.class(), Class::ConnectionError);
     assert_eq!(
