@@ -264,6 +264,12 @@ TARGETS = {
             "akkudoktoreos.thermal.thermalabsences: the absence store and PresenceAbsence.resolve",
         ),
         Target(
+            "thermalcomfort",
+            "thermalcomfort",
+            "parity.targets.thermalcomfort",
+            "akkudoktoreos.thermal.thermalcomfort: comfort bands from presence and windows",
+        ),
+        Target(
             "datetimeutil",
             "datetimeutil",
             "parity.targets.datetimeutil",

@@ -1,0 +1,2681 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermalcomfort/apply_comfort_windows",
+ "function": "parity.targets.thermalcomfort:apply_comfort_windows",
+ "description": "Comfort windows over a baseline: the first window holding a slot start, ordering, quarter-hour alignment and the band validation.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "no windows",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": ["list"]
+   },
+   "result": [
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ]
+   ]
+  },
+  {
+   "label": "two adjacent windows",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "max_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 7, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "result": [
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "max_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "max_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ]
+   ]
+  },
+  {
+   "label": "windows out of order",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "max_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 7, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Comfort windows must be ordered and non-overlapping"
+   }
+  },
+  {
+   "label": "overlapping windows",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 7, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Comfort windows must be ordered and non-overlapping"
+   }
+  },
+  {
+   "label": "one second off the quarter",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 30, 1, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Comfort windows must align with quarter-hour boundaries"
+   }
+  },
+  {
+   "label": "a microsecond off",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Comfort windows must align with quarter-hour boundaries"
+   }
+  },
+  {
+   "label": "window in Berlin",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 8, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 8, 15, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 8, 30, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 8, 45, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "result": [
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ]
+   ]
+  },
+  {
+   "label": "naive starts",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      null
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't compare offset-naive and offset-aware datetimes"
+   }
+  },
+  {
+   "label": "baseline too short",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Comfort baseline and horizon must have the same length"
+   }
+  },
+  {
+   "label": "empty horizon",
+   "args": {
+    "starts": ["list"],
+    "baseline": ["list"],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "result": []
+  },
+  {
+   "label": "window before the epoch",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [1969, 12, 31, 23, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [1969, 12, 31, 23, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [1970, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "result": [
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ]
+   ]
+  },
+  {
+   "label": "constructed window with an int and a bad band",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": 22,
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 0, 0, 0],
+        0,
+        ["timezone", 0, null]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["timezone", 0, null]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for ThermalComfortBand\n  Value error, Temperatures must satisfy minimum <= target <= maximum [type=value_error, input_value={'min_temperature_c': 22,...ax_temperature_c': 23.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+   }
+  },
+  {
+   "label": "a constructed backwards window between two that hold one slot",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 30, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 7, 45, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4033800000000000", "repr": "19.5"},
+       "max_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 7, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 7, 0, 0, 0],
+        0,
+        ["timezone", 0, null]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["timezone", 0, null]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "target_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 45, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "result": [
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4033800000000000", "repr": "19.5"},
+      "max_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4033800000000000", "repr": "19.5"},
+      "max_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4033800000000000", "repr": "19.5"},
+      "max_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4033800000000000", "repr": "19.5"},
+      "max_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ],
+    [
+     "model",
+     "ThermalComfortBand",
+     {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+     },
+     ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+     null
+    ]
+   ]
+  },
+  {
+   "label": "constructed window with naive bounds",
+   "args": {
+    "starts": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 12, 13, 6, 15, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "baseline": [
+     "list",
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ],
+     [
+      "model",
+      "ThermalComfortBand",
+      {
+       "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+       "target_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"}
+      },
+      ["max_temperature_c", "min_temperature_c", "target_temperature_c"],
+      null
+     ]
+    ],
+    "windows": [
+     "list",
+     [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 0, 0, 0],
+        0,
+        null
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2026, 12, 13, 6, 15, 0, 0],
+        0,
+        null
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ]
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can't compare offset-naive and offset-aware datetimes"
+   }
+  }
+ ]
+}

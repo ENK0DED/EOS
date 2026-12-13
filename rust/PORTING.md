@@ -8009,7 +8009,7 @@ stand-ins are removed:
 `thermal/thermaldistribution.py`, `thermal/thermallearning.py`,
 `thermal/thermaldistributionlearning.py`, `thermal/thermaldiagnostics.py` and
 `measurement/quality.py` (module `quality`; it moves to a measurement crate when one
-exists), and of part 2 `thermal/thermalabsences.py` with the presence models
+exists), and of part 2 `thermal/thermalabsences.py`, `thermal/thermalcomfort.py` and the presence models
 `PresenceAbsence`, `PresenceCorrection` and `PresenceEstimate` of `prediction/presence.py`
 (module `presence`). `thermaldiagnostics` also holds `calculate_dew_point` and `_finite` of
 `devices/heatpump.py` until a heat-pump crate exists. The models are declared on
@@ -8021,7 +8021,7 @@ Golden cases, one target per Python module: `parity/targets/thermalmodels.py`
 their descriptions by `describe_class` of `parity/targets/pydanticmodels.py`), `thermaldistribution.py`, `thermallearning.py`,
 `thermaldistributionlearning.py`, `thermaldiagnostics.py` and `thermalabsences.py`
 (`thermalabsences/store`, `thermalabsences/resolve`; the five models of part 2 are in
-`thermalmodels/...`). Every replayed call matches
+`thermalmodels/...`) and `thermalcomfort.py` (`thermalcomfort/...`). Every replayed call matches
 bit for bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and
 could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Eight recorded
 calls are skipped with a reason, all listed under "Left out": they pass a value that no
@@ -8308,10 +8308,49 @@ Absences and presence models (`thermalabsences/store`, `thermalabsences/resolve`
   of a script; `nested 5000 deep reads` and `damaged: nested 9999 deep` record both sides
   (4000 fails the first). The parser keeps its own stack (unit test on a 2 MiB thread).
 
+Comfort bands (`thermalcomfort/apply_comfort_windows`, `.../comfort_bands_from_presence`,
+`.../reported_absence_band`; the deliberate changes were each caught by the named case):
+
+- The functions take the instances the reference takes and read their fields as Python
+  reads attributes (module `pyops`): Python's comparisons (two date-times by their
+  instants, naive against aware the `TypeError`; `naive starts`), `max` and `min` keeping
+  the first of equal values (`bool target tied with the minimum: max keeps the first`,
+  `bool occupied minimum tied: min keeps the first`; `>=` or `<=` fails them), truth values
+  (`constructed estimates`: `0`, `""`, `None`, `"yes"`) and `+ 0.3` (`default minimum`;
+  `+ 0.25` fails it). A band built from them is validated (`constructed window with an int
+  and a bad band`, `constructed NaN maximum`); a band returned as given is the argument.
+- `apply_comfort_windows`: lengths must match (`baseline too short`), windows must not
+  overlap, adjacent ones may touch (`two adjacent windows`; `>=` fails it), bounds must be
+  whole quarter-hours as `timestamp() % 900` (`a microsecond off`; 1800 fails `two
+  adjacent windows`); a slot takes the first window with `start <= slot < end` as a new
+  band (`window in Berlin`; `<=` for the end, the last window, or the window itself fail
+  `two adjacent windows`, `a constructed backwards window between two that hold one slot`,
+  `window before the epoch`).
+- `comfort_bands_from_presence`: the lead must be an `int` (no bool, no float) and not
+  negative, the coasting flag a `bool` (`negative lead`, `bool lead`, `float lead`, `int
+  coasting flag`; refusing 0 fails `no absence band`). At most 288 estimates, each 900 s
+  after the previous as UTC instants (`289 estimates`, `a gap`, `a duplicate`, `Berlin
+  offsets in the estimates`; 289 or keeping the zone fails them). Without an absence band
+  and a reported band every slot is `occupied`, before the lead is added (`lead 10**15 s,
+  no absence band`; requiring both fails `absence band`). The slot end is pendulum's
+  `add(seconds=lead)` for every slot before its comfort check: `OverflowError` "Python int
+  too large to convert to C int" from 10**15 s, "int too large to convert to float" beyond
+  the float range (`lead 10**15 s`, `lead 2**63 s`, `lead 10**400 s`). A slot requires
+  comfort if `require_comfort` is true or the source is `unknown` (`absence band`); a later
+  slot that requires comfort with a start `<= end` gives the warm-up band (`lead 900 s`;
+  `<` fails it) with the occupied target (`lead 900 s`); warm coasting raises the absence
+  maximum to the occupied one (`warm coasting`); a reported-absence slot uses the reported
+  band (`reported band only`). The warm-up band can raise `ValidationError` when the
+  absence minimum exceeds the occupied target (`warm-up band refused: ...`).
+- `reported_absence_band`: an absence band with no explicit minimum is returned as is;
+  otherwise the minimum is `min(occupied minimum, explicit or 14.0)` (`default minimum`;
+  15 fails it; `absence band and a minimum` fails returning the absence band). A NaN
+  minimum loses to `min` (`NaN minimum`); a text one is `min`'s `TypeError` (`text
+  minimum`).
+
 ### Left out
 
-- `thermaltracking.py`, `thermalcomfort.py`, `planninginput.py` and `thermalsettings.py`
-  (not yet ported). They call the ported functions with validated models and settings,
+- `thermaltracking.py`, `planninginput.py` and `thermalsettings.py` (not yet ported). They call the ported functions with validated models and settings,
   which the typed arguments here accept.
 - `PresenceAbsence` is also declared in `eos-providersettings`, without the date fields.
   This crate's declaration is the complete one; the two are to be joined once both crates
