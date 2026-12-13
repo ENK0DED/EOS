@@ -247,7 +247,7 @@ impl Type {
                 inner.text(),
                 metadata
                     .iter()
-                    .map(Meta::text)
+                    .flat_map(Meta::item_texts)
                     .collect::<Vec<_>>()
                     .join(", ")
             ),
@@ -383,9 +383,84 @@ pub enum Meta {
     /// becomes a tagged union, wherever the annotation stands (an item of a list, a value of
     /// a dict, inside an `Optional`).
     Discriminator(String),
+    /// `Field(...)` inside `Annotated`: a `FieldInfo` whose metadata (and `discriminator`)
+    /// pydantic applies at its place, as if the items stood there.
+    FieldInfo(Vec<Meta>),
+    /// `StringConstraints(...)` inside `Annotated`: grouped metadata pydantic expands into
+    /// [`StringConstraints::items`].
+    StringConstraints(StringConstraints),
+}
+
+/// `StringConstraints(...)` of pydantic: the arguments the port takes.
+#[derive(Debug, Clone, std::default::Default, PartialEq, Eq)]
+pub struct StringConstraints {
+    /// `strip_whitespace=`.
+    pub strip_whitespace: Option<bool>,
+    /// `strict=`.
+    pub strict: Option<bool>,
+    /// `min_length=`.
+    pub min_length: Option<usize>,
+    /// `max_length=`.
+    pub max_length: Option<usize>,
+    /// `pattern=`.
+    pub pattern: Option<String>,
+}
+
+impl StringConstraints {
+    /// The metadata pydantic's `__iter__` expands it into.
+    #[must_use]
+    pub fn items(&self) -> Vec<Meta> {
+        Meta::string_constraints(
+            self.strict,
+            self.min_length,
+            self.max_length,
+            self.pattern.as_deref(),
+            self.strip_whitespace,
+        )
+    }
+
+    /// `repr` of the dataclass: every field in order, `None` where it is not given.
+    #[must_use]
+    pub fn repr(&self) -> String {
+        let flag = |value: Option<bool>| value.map_or("None".to_owned(), |b| Value::Bool(b).repr());
+        let count = |value: Option<usize>| value.map_or("None".to_owned(), |n| n.to_string());
+        format!(
+            "StringConstraints(strip_whitespace={}, to_upper=None, to_lower=None, strict={}, \
+             min_length={}, max_length={}, pattern={}, ascii_only=None)",
+            flag(self.strip_whitespace),
+            flag(self.strict),
+            count(self.min_length),
+            count(self.max_length),
+            self.pattern
+                .as_deref()
+                .map_or("None".to_owned(), |pattern| Value::from(pattern).repr()),
+        )
+    }
 }
 
 impl Meta {
+    /// The metadata pydantic applies for this item: the items of a `FieldInfo` and of
+    /// `StringConstraints`, else the item itself.
+    #[must_use]
+    pub fn expanded(&self) -> Vec<Self> {
+        match self {
+            Self::FieldInfo(items) => items.iter().flat_map(Self::expanded).collect(),
+            Self::StringConstraints(constraints) => constraints.items(),
+            other => vec![other.clone()],
+        }
+    }
+
+    /// `Field(...)` inside `Annotated`: its constraints in the order pydantic collects them,
+    /// and its `discriminator`.
+    #[must_use]
+    pub fn field_info(field: &Field) -> Self {
+        let mut items = field.all_metadata();
+        if let Some(key) = &field.discriminator {
+            items.push(Self::Discriminator(key.clone()));
+        }
+        Self::FieldInfo(items)
+    }
+
     /// `StringConstraints(...)`: expanded as pydantic's `__iter__` does.
     #[must_use]
     pub fn string_constraints(
@@ -471,7 +546,34 @@ impl Meta {
             Self::After(_, name) => format!("AfterValidator({name})"),
             Self::Wrap(_, name) => format!("WrapValidator({name})"),
             Self::Plain(_, name) => format!("PlainValidator({name})"),
+            // `FieldInfo.__repr_args__`: the attributes that are set, `metadata` last.
+            Self::FieldInfo(items) => {
+                let mut text = "FieldInfo(annotation=NoneType, required=True".to_owned();
+                let mut metadata = Vec::new();
+                for item in items {
+                    match item {
+                        Self::Discriminator(_) => {
+                            text.push_str(", ");
+                            text.push_str(&item.text());
+                        }
+                        other => metadata.push(other.text()),
+                    }
+                }
+                if !metadata.is_empty() {
+                    text.push_str(&format!(", metadata=[{}]", metadata.join(", ")));
+                }
+                text.push(')');
+                text
+            }
+            Self::StringConstraints(constraints) => constraints.repr(),
         }
+    }
+
+    /// The texts of the recorder for the item (`_meta_texts`): those of the items a
+    /// `FieldInfo` or `StringConstraints` holds, else [`Meta::text`].
+    #[must_use]
+    pub fn item_texts(&self) -> Vec<String> {
+        self.expanded().iter().map(Self::text).collect()
     }
 }
 
@@ -1687,8 +1789,16 @@ fn field_schema(
     field: &Field,
     config: &Config,
 ) -> Result<CoreSchema, PyErrorValue> {
-    let mut schema = type_schema(annotation, config)?;
-    for meta in field.all_metadata() {
+    // pydantic moves the metadata of an outer `Annotated` into `FieldInfo.metadata` after
+    // the constraints of `Field(...)`, and applies them in that order to the type inside.
+    let mut outer = Vec::new();
+    let mut bare = annotation;
+    while let Type::Annotated(inner, metadata) = bare {
+        outer.splice(0..0, metadata.iter().cloned());
+        bare = inner;
+    }
+    let mut schema = type_schema(bare, config)?;
+    for meta in field.all_metadata().into_iter().chain(outer) {
         schema = apply_meta(schema, &meta)?;
     }
     if let Some(discriminator) = &field.discriminator {
@@ -2006,6 +2116,13 @@ fn refused(schema: CoreSchema, key: &str, error: PyErrorValue) -> CoreSchema {
 /// schema without the constraint is kept with it ([`CoreSchema::Refused`]), so that
 /// pydantic's own exceptions of the rest of the declaration come first.
 fn apply_meta(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
+    if matches!(meta, Meta::FieldInfo(_) | Meta::StringConstraints(_)) {
+        let mut schema = schema;
+        for item in meta.expanded() {
+            schema = apply_meta(schema, &item)?;
+        }
+        return Ok(schema);
+    }
     if let Some(parts) = general_parts(meta) {
         let mut schema = schema;
         for part in &parts {
@@ -2530,9 +2647,12 @@ pub(crate) fn type_repr_error(annotation: &Type) -> Option<PyErrorValue> {
         | Type::Bare(inner) => type_repr_error(inner),
         Type::Union(members) | Type::Tuple(members) => members.iter().find_map(type_repr_error),
         Type::Dict(key, value) => type_repr_error(key).or_else(|| type_repr_error(value)),
-        Type::Annotated(inner, metadata) => {
-            type_repr_error(inner).or_else(|| metadata.iter().find_map(bound_repr_error))
-        }
+        Type::Annotated(inner, metadata) => type_repr_error(inner).or_else(|| {
+            metadata
+                .iter()
+                .flat_map(Meta::expanded)
+                .find_map(|meta| bound_repr_error(&meta))
+        }),
         _ => None,
     }
 }
@@ -2748,12 +2868,14 @@ fn python_constraint_checked(schema: CoreSchema, meta: &Meta) -> Result<CoreSche
             }
         }
         Meta::Strict(_) => return Err(cannot_apply("strict", &schema)),
-        // Validators and discriminators are applied before.
+        // Validators, discriminators and grouped metadata are applied before.
         Meta::Before(..)
         | Meta::After(..)
         | Meta::Wrap(..)
         | Meta::Plain(..)
-        | Meta::Discriminator(_) => return apply_meta(schema, meta),
+        | Meta::Discriminator(_)
+        | Meta::FieldInfo(_)
+        | Meta::StringConstraints(_) => return apply_meta(schema, meta),
     })
 }
 

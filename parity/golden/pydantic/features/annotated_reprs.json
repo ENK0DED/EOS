@@ -1,0 +1,148 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/annotated_reprs",
+ "function": "parity.targets.pydanticfeatures:annotated_reprs",
+ "description": "repr of the metadata of an Annotated below the top level: FieldInfo, annotated_types objects, Strict, StringConstraints.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "field_bounds",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_bounds"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=1), Le(le=5)])"]
+  },
+  {
+   "label": "bare_bounds",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "bare_bounds"
+   },
+   "result": ["Ge(ge=1)", "Le(le=5)"]
+  },
+  {
+   "label": "field_text",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_text"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), _PydanticGeneralMetadata(pattern='x')])"]
+  },
+  {
+   "label": "field_finite",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_finite"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), AllowInfNan(allow_inf_nan=False)])"]
+  },
+  {
+   "label": "strict",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "strict"
+   },
+   "result": ["Strict(strict=True)"]
+  },
+  {
+   "label": "field_strict",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_strict"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True)])"]
+  },
+  {
+   "label": "field_numbers",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_numbers"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0), Lt(lt=9), MultipleOf(multiple_of=2)])"]
+  },
+  {
+   "label": "field_length",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_length"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[MaxLen(max_length=3)])"]
+  },
+  {
+   "label": "bare_length",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "bare_length"
+   },
+   "result": ["MinLen(min_length=1)"]
+  },
+  {
+   "label": "mixed",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "mixed"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=1)])", "Le(le=5)"]
+  },
+  {
+   "label": "grouped",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "grouped"
+   },
+   "result": ["StringConstraints(strip_whitespace=False, to_upper=None, to_lower=None, strict=True, min_length=1, max_length=None, pattern=None, ascii_only=None)"]
+  },
+  {
+   "label": "grouped_pattern",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "grouped_pattern"
+   },
+   "result": ["StringConstraints(strip_whitespace=True, to_upper=None, to_lower=None, strict=None, min_length=None, max_length=4, pattern='^a', ascii_only=None)"]
+  },
+  {
+   "label": "tagged",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "tagged"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, discriminator='kind')"]
+  }
+ ]
+}

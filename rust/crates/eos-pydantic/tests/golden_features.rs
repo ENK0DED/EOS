@@ -14,7 +14,7 @@ use eos_pydantic::model;
 use eos_pydantic::schema::{
     AliasChoice, AliasPath, Config, ExtType, Extra, Field, FieldValidatorFn, InfNan,
     JsonSchemaMode, Meta, ModelBuilder, ModelClass, ModelValidatorFn, PathItem, Revalidate,
-    SerMode, Type, TypeVar, ValidationAlias,
+    SerMode, StringConstraints, Type, TypeVar, ValidationAlias,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
@@ -725,6 +725,132 @@ fn registry() -> &'static Registry {
                 Field::default(Value::None),
             )
             .build();
+        // The order of `Field(...)` and `Annotated` metadata, `Field(...)` inside `Annotated`.
+        let annotated =
+            |inner: Type, metadata: Vec<Meta>| Type::Annotated(Box::new(inner), metadata);
+        let metadata_order = ModelBuilder::new("MetadataOrder")
+            .field(
+                "union",
+                annotated(
+                    union(vec![Type::Str, Type::list(Type::Int)]),
+                    vec![Meta::MaxLen(2)],
+                ),
+                Field::default("").min_length(5),
+            )
+            .field(
+                "nullable",
+                annotated(Type::optional(Type::Int), vec![Meta::Ge(10.into())]),
+                Field::default(Value::None).le(3),
+            )
+            .field(
+                "nested",
+                annotated(
+                    annotated(Type::optional(Type::Int), vec![Meta::Ge(10.into())]),
+                    vec![Meta::Le(3.into())],
+                ),
+                Field::default(Value::None).multiple_of(7),
+            )
+            .build();
+        let field_info = |field: Field| Meta::field_info(&field);
+        let annotated_reprs = [
+            (
+                "field_bounds",
+                annotated(Type::Int, vec![field_info(Field::required().ge(1).le(5))]),
+            ),
+            (
+                "bare_bounds",
+                annotated(Type::Int, vec![Meta::Ge(1.into()), Meta::Le(5.into())]),
+            ),
+            (
+                "field_text",
+                annotated(
+                    Type::Str,
+                    vec![field_info(Field::required().min_length(1).pattern("x"))],
+                ),
+            ),
+            (
+                "field_finite",
+                annotated(
+                    Type::Float,
+                    vec![field_info(
+                        Field::required().strict(true).allow_inf_nan(false),
+                    )],
+                ),
+            ),
+            ("strict", annotated(Type::Int, vec![Meta::Strict(true)])),
+            (
+                "field_strict",
+                annotated(Type::Int, vec![field_info(Field::required().strict(true))]),
+            ),
+            (
+                "field_numbers",
+                annotated(
+                    Type::Int,
+                    vec![field_info(Field::required().gt(0).lt(9).multiple_of(2))],
+                ),
+            ),
+            (
+                "field_length",
+                annotated(
+                    Type::list(Type::Int),
+                    vec![field_info(Field::required().max_length(3))],
+                ),
+            ),
+            ("bare_length", annotated(Type::Str, vec![Meta::MinLen(1)])),
+            (
+                "mixed",
+                annotated(
+                    Type::Int,
+                    vec![field_info(Field::required().ge(1)), Meta::Le(5.into())],
+                ),
+            ),
+            (
+                "grouped",
+                annotated(
+                    Type::Str,
+                    vec![Meta::StringConstraints(StringConstraints {
+                        strict: Some(true),
+                        min_length: Some(1),
+                        strip_whitespace: Some(false),
+                        ..StringConstraints::default()
+                    })],
+                ),
+            ),
+            (
+                "grouped_pattern",
+                annotated(
+                    Type::Str,
+                    vec![Meta::StringConstraints(StringConstraints {
+                        strip_whitespace: Some(true),
+                        max_length: Some(4),
+                        pattern: Some("^a".into()),
+                        ..StringConstraints::default()
+                    })],
+                ),
+            ),
+            (
+                "tagged",
+                annotated(
+                    union(vec![
+                        Type::Model(Arc::clone(&cat)),
+                        Type::Model(Arc::clone(&dog)),
+                    ]),
+                    vec![field_info(Field::required().discriminator("kind"))],
+                ),
+            ),
+        ]
+        .into_iter()
+        .fold(
+            ModelBuilder::new("AnnotatedReprs"),
+            |builder, (name, annotation)| {
+                builder.field(
+                    name,
+                    Type::optional(annotation),
+                    Field::default(Value::None),
+                )
+            },
+        )
+        .build();
         let excluded = ModelBuilder::new("Excluded")
             .config(Config {
                 validate_assignment: true,
@@ -2056,6 +2182,8 @@ fn registry() -> &'static Registry {
             &validate_alias_off,
             &populate_alias_off,
             &by_name_holder,
+            &metadata_order,
+            &annotated_reprs,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -2456,6 +2584,40 @@ fn class_reprs() -> Result<(), Error> {
 }
 
 #[test]
+fn metadata_order_and_field_info_in_annotated() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/metadata/validate", registry())
+}
+
+#[test]
+fn annotated_reprs() -> Result<(), Error> {
+    let class = registry().model("AnnotatedReprs");
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/annotated_reprs")?.calls {
+        let Golden::Str(name) = call.arg("field")? else {
+            panic!("no field name in {}", call.label);
+        };
+        let field = class
+            .fields
+            .iter()
+            .find(|field| &field.name == name)
+            .expect("a declared field");
+        let Type::Optional(inner) = &field.annotation else {
+            panic!("{name} is not Optional");
+        };
+        let Type::Annotated(_, metadata) = inner.as_ref() else {
+            panic!("{name} holds no Annotated");
+        };
+        let texts = metadata
+            .iter()
+            .map(|item| Golden::Str(item.text()))
+            .collect();
+        report.add(call.compare_result(Golden::List(texts)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn core_validate_assignment() -> Result<(), Error> {
     common::replay_assign_with(
         "pydantic/features/validate_assignment",
@@ -2610,7 +2772,8 @@ fn constrained_model(
     constraint: &str,
     bound: &Value,
 ) -> Result<Arc<ModelClass>, PyErrorValue> {
-    let mut annotation = constrained_type(annotation);
+    let annotation = constrained_type(annotation);
+    // The constraints of the `Field(...)` inside `Annotated`.
     let mut field = Field::required();
     let length = || match bound {
         Value::Int(int) => usize::try_from(int.as_i64().expect("a small bound")).expect("a length"),
@@ -2628,20 +2791,26 @@ fn constrained_model(
         "pattern" => field.pattern(bound.as_str_like().expect("a pattern")),
         "allow_inf_nan" => field.allow_inf_nan(matches!(bound, Value::Bool(true))),
         "strip_whitespace" => {
-            annotation = Type::Annotated(
-                Box::new(annotation),
-                vec![Meta::General {
-                    pattern: None,
-                    strip_whitespace: Some(matches!(bound, Value::Bool(true))),
-                    allow_inf_nan: None,
-                }],
-            );
-            field
+            let constraints = StringConstraints {
+                strip_whitespace: Some(matches!(bound, Value::Bool(true))),
+                ..StringConstraints::default()
+            };
+            return ModelBuilder::new("Constrained")
+                .field(
+                    "x",
+                    Type::Annotated(
+                        Box::new(annotation),
+                        vec![Meta::StringConstraints(constraints)],
+                    ),
+                    Field::required(),
+                )
+                .try_build();
         }
         other => panic!("no constraint {other}"),
     };
+    let annotated = Type::Annotated(Box::new(annotation), vec![Meta::field_info(&field)]);
     ModelBuilder::new("Constrained")
-        .field("x", annotation, field)
+        .field("x", annotated, Field::required())
         .try_build()
 }
 
@@ -2928,14 +3097,18 @@ fn declaration(name: &str) -> Result<(), PyErrorValue> {
         )),
         "float gt huge then multiple_of=0" => adapter(Type::annotated(
             Type::Float,
-            vec![Meta::Gt(huge()), Meta::MultipleOf(0.into())],
+            vec![
+                Meta::field_info(&Field::required().gt(huge())),
+                Meta::field_info(&Field::required().multiple_of(0)),
+            ],
         )),
-        "Any multiple_of huge" => {
-            adapter(Type::annotated(Type::Any, vec![Meta::MultipleOf(huge())]))
-        }
+        "Any multiple_of huge" => adapter(Type::annotated(
+            Type::Any,
+            vec![Meta::field_info(&Field::required().multiple_of(huge()))],
+        )),
         "list of Any multiple_of huge" => adapter(Type::list(Type::annotated(
             Type::Any,
-            vec![Meta::MultipleOf(huge())],
+            vec![Meta::field_info(&Field::required().multiple_of(huge()))],
         ))),
         "gt then after then min_length" => adapter(Type::annotated(
             gt_float(),

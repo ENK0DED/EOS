@@ -18,9 +18,12 @@ import json
 import math
 import subprocess
 import sys
+import typing
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Generic, Literal, Optional, TypeVar, Union
+
+import annotated_types
 from uuid import UUID
 
 from pydantic import (
@@ -41,6 +44,7 @@ from pydantic import (
     PlainValidator,
     PrivateAttr,
     RootModel,
+    Strict,
     StrictBool,
     StringConstraints,
     TypeAdapter,
@@ -1432,6 +1436,42 @@ class KeysStrings(KeysNull):
     model_config = ConfigDict(ser_json_inf_nan="strings")
 
 
+class MetadataOrder(BaseModel):
+    """Constraints of ``Field(...)`` and of the outer ``Annotated`` that both fail.
+
+    pydantic applies the ``Field(...)`` constraints first; where a constraint becomes an
+    after validator (on a union, on ``Optional``), the first one applied fails first.
+    """
+
+    union: Annotated[Union[str, list[int]], annotated_types.MaxLen(2)] = Field("", min_length=5)
+    nullable: Annotated[Optional[int], annotated_types.Ge(10)] = Field(None, le=3)
+    nested: Annotated[Annotated[Optional[int], annotated_types.Ge(10)], annotated_types.Le(3)] = (
+        Field(None, multiple_of=7)
+    )
+
+
+class AnnotatedReprs(BaseModel):
+    """``Annotated`` below the top level, holding a ``FieldInfo`` or metadata objects."""
+
+    field_bounds: Optional[Annotated[int, Field(ge=1, le=5)]] = None
+    bare_bounds: Optional[Annotated[int, annotated_types.Ge(1), annotated_types.Le(5)]] = None
+    field_text: Optional[Annotated[str, Field(min_length=1, pattern="x")]] = None
+    field_finite: Optional[Annotated[float, Field(strict=True, allow_inf_nan=False)]] = None
+    strict: Optional[Annotated[int, Strict()]] = None
+    field_strict: Optional[Annotated[int, Field(strict=True)]] = None
+    field_numbers: Optional[Annotated[int, Field(gt=0, lt=9, multiple_of=2)]] = None
+    field_length: Optional[Annotated[list[int], Field(max_length=3)]] = None
+    bare_length: Optional[Annotated[str, annotated_types.MinLen(1)]] = None
+    mixed: Optional[Annotated[int, Field(ge=1), annotated_types.Le(5)]] = None
+    grouped: Optional[
+        Annotated[str, StringConstraints(strict=True, min_length=1, strip_whitespace=False)]
+    ] = None
+    grouped_pattern: Optional[
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=4, pattern="^a")]
+    ] = None
+    tagged: Optional[Annotated[Union[Cat, Dog], Field(discriminator="kind")]] = None
+
+
 MODELS: dict[str, type[BaseModel]] = {
     model.__name__: model
     for model in (
@@ -1448,6 +1488,7 @@ MODELS: dict[str, type[BaseModel]] = {
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
+        MetadataOrder, AnnotatedReprs,
     )
 }  # fmt: skip
 
@@ -2397,6 +2438,13 @@ def deep_value(op: str, levels: int, kind: str, leaf: Any, other: Any) -> Any:
     if "raises" in outcome:
         raise RecursionError(outcome["raises"])
     return outcome["result"]
+
+
+def annotated_reprs(model: str, field: str) -> list[str]:
+    """Return ``repr`` of each metadata item of the ``Annotated`` inside the field's ``Optional``."""
+    annotation = MODELS[model].model_fields[field].annotation
+    inner = next(arg for arg in typing.get_args(annotation) if arg is not type(None))
+    return [repr(item) for item in inner.__metadata__]
 
 
 def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
@@ -3441,6 +3489,44 @@ def record() -> list[Case]:
     for name in _EXT_CLASSES:
         class_reprs.call(name, None, name)
     cases.append(class_reprs)
+    annotated = Case(
+        "pydantic/features/annotated_reprs",
+        annotated_reprs,
+        "repr of the metadata of an Annotated below the top level: FieldInfo, annotated_types "
+        "objects, Strict, StringConstraints.",
+    )
+    for field in AnnotatedReprs.model_fields:
+        annotated.call(field, "AnnotatedReprs", field)
+    cases.append(annotated)
+    metadata = Case(
+        "pydantic/features/metadata/validate",
+        validate,
+        "The order of the metadata of Field(...) and of Annotated, and Annotated items that "
+        "hold a FieldInfo or StringConstraints.",
+    )
+    order_inputs: list[tuple[str, Any]] = [
+        ("union='abc'", {"union": "abc"}), ("union=[1, 2, 3]", {"union": [1, 2, 3]}),
+        ("union='abcdef'", {"union": "abcdef"}), ("nullable=5", {"nullable": 5}),
+        ("nullable=2", {"nullable": 2}), ("nullable=None", {"nullable": None}),
+        ("nested=5", {"nested": 5}), ("nested=14", {"nested": 14}),
+        ("nested=None", {"nested": None}),
+    ]  # fmt: skip
+    repr_inputs: list[tuple[str, Any]] = [
+        ("field_bounds=0", {"field_bounds": 0}), ("field_bounds=3", {"field_bounds": 3}),
+        ("bare_bounds=6", {"bare_bounds": 6}), ("field_text=''", {"field_text": ""}),
+        ("field_text='y'", {"field_text": "y"}), ("field_finite=1", {"field_finite": 1}),
+        ("field_finite=inf", {"field_finite": math.inf}), ("mixed=0", {"mixed": 0}),
+        ("mixed=6", {"mixed": 6}), ("grouped=''", {"grouped": ""}), ("grouped=1", {"grouped": 1}),
+        ("grouped_pattern=' ab '", {"grouped_pattern": " ab "}),
+        ("grouped_pattern='abcdef'", {"grouped_pattern": "abcdef"}),
+        ("tagged=dog", {"tagged": {"kind": "dog"}}), ("tagged=bird", {"tagged": {"kind": "bird"}}),
+        ("field_numbers=3", {"field_numbers": 3}),
+        ("field_length=[1, 2, 3, 4]", {"field_length": [1, 2, 3, 4]}),
+    ]  # fmt: skip
+    for model, inputs in (("MetadataOrder", order_inputs), ("AnnotatedReprs", repr_inputs)):
+        _calls(metadata, model, inputs, ("python", "strict"))
+        _calls(metadata, model, [(label, json.dumps(v)) for label, v in inputs], ("json",))
+    cases.append(metadata)
     ext_cases = Case(
         "pydantic/features/ext/validate",
         validate,

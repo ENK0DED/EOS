@@ -1,0 +1,3249 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/metadata/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "The order of the metadata of Field(...) and of Annotated, and Annotated items that hold a FieldInfo or StringConstraints.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "MetadataOrder python union='abc'",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "union": "abc"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at least 5 items after validation, not 3",
+       "input": "abc",
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 5,
+        "actual_length": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at least 5 items after validation, not 3 [type=too_short, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"union\"],\"msg\":\"Value should have at least 5 items after validation, not 3\",\"input\":\"abc\",\"ctx\":{\"field_type\":\"Value\",\"min_length\":5,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict union='abc'",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "union": "abc"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at least 5 items after validation, not 3",
+       "input": "abc",
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 5,
+        "actual_length": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at least 5 items after validation, not 3 [type=too_short, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"union\"],\"msg\":\"Value should have at least 5 items after validation, not 3\",\"input\":\"abc\",\"ctx\":{\"field_type\":\"Value\",\"min_length\":5,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python union=[1, 2, 3]",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "union": ["list", 1, 2, 3]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at least 5 items after validation, not 3",
+       "input": ["list", 1, 2, 3],
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 5,
+        "actual_length": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at least 5 items after validation, not 3 [type=too_short, input_value=[1, 2, 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"union\"],\"msg\":\"Value should have at least 5 items after validation, not 3\",\"input\":[1,2,3],\"ctx\":{\"field_type\":\"Value\",\"min_length\":5,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict union=[1, 2, 3]",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "union": ["list", 1, 2, 3]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at least 5 items after validation, not 3",
+       "input": ["list", 1, 2, 3],
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 5,
+        "actual_length": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at least 5 items after validation, not 3 [type=too_short, input_value=[1, 2, 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"union\"],\"msg\":\"Value should have at least 5 items after validation, not 3\",\"input\":[1,2,3],\"ctx\":{\"field_type\":\"Value\",\"min_length\":5,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python union='abcdef'",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "union": "abcdef"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at most 2 items after validation, not 6",
+       "input": "abcdef",
+       "ctx": {
+        "field_type": "Value",
+        "max_length": 2,
+        "actual_length": 6
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at most 2 items after validation, not 6 [type=too_long, input_value='abcdef', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"union\"],\"msg\":\"Value should have at most 2 items after validation, not 6\",\"input\":\"abcdef\",\"ctx\":{\"field_type\":\"Value\",\"max_length\":2,\"actual_length\":6},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict union='abcdef'",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "union": "abcdef"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at most 2 items after validation, not 6",
+       "input": "abcdef",
+       "ctx": {
+        "field_type": "Value",
+        "max_length": 2,
+        "actual_length": 6
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at most 2 items after validation, not 6 [type=too_long, input_value='abcdef', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"union\"],\"msg\":\"Value should have at most 2 items after validation, not 6\",\"input\":\"abcdef\",\"ctx\":{\"field_type\":\"Value\",\"max_length\":2,\"actual_length\":6},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python nullable=5",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nullable": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "nullable"],
+       "msg": "Input should be less than or equal to 3",
+       "input": 5,
+       "ctx": {
+        "le": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnullable\n  Input should be less than or equal to 3 [type=less_than_equal, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"nullable\"],\"msg\":\"Input should be less than or equal to 3\",\"input\":5,\"ctx\":{\"le\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict nullable=5",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nullable": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "nullable"],
+       "msg": "Input should be less than or equal to 3",
+       "input": 5,
+       "ctx": {
+        "le": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnullable\n  Input should be less than or equal to 3 [type=less_than_equal, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"nullable\"],\"msg\":\"Input should be less than or equal to 3\",\"input\":5,\"ctx\":{\"le\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python nullable=2",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nullable": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "nullable"],
+       "msg": "Input should be greater than or equal to 10",
+       "input": 2,
+       "ctx": {
+        "ge": 10
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnullable\n  Input should be greater than or equal to 10 [type=greater_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"nullable\"],\"msg\":\"Input should be greater than or equal to 10\",\"input\":2,\"ctx\":{\"ge\":10},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict nullable=2",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nullable": 2
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "nullable"],
+       "msg": "Input should be greater than or equal to 10",
+       "input": 2,
+       "ctx": {
+        "ge": 10
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnullable\n  Input should be greater than or equal to 10 [type=greater_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"nullable\"],\"msg\":\"Input should be greater than or equal to 10\",\"input\":2,\"ctx\":{\"ge\":10},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python nullable=None",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nullable": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MetadataOrder(union='', nullable=None, nested=None)"
+     },
+     "fields_set": ["nullable"],
+     "value": [
+      "model",
+      "MetadataOrder",
+      {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      },
+      ["nullable"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"union\":\"\",\"nullable\":null,\"nested\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict nullable=None",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nullable": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MetadataOrder(union='', nullable=None, nested=None)"
+     },
+     "fields_set": ["nullable"],
+     "value": [
+      "model",
+      "MetadataOrder",
+      {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      },
+      ["nullable"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"union\":\"\",\"nullable\":null,\"nested\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python nested=5",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nested": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "nested"],
+       "msg": "Input should be a multiple of 7",
+       "input": 5,
+       "ctx": {
+        "multiple_of": 7
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnested\n  Input should be a multiple of 7 [type=multiple_of, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"nested\"],\"msg\":\"Input should be a multiple of 7\",\"input\":5,\"ctx\":{\"multiple_of\":7},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict nested=5",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nested": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "nested"],
+       "msg": "Input should be a multiple of 7",
+       "input": 5,
+       "ctx": {
+        "multiple_of": 7
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnested\n  Input should be a multiple of 7 [type=multiple_of, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"nested\"],\"msg\":\"Input should be a multiple of 7\",\"input\":5,\"ctx\":{\"multiple_of\":7},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python nested=14",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nested": 14
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "nested"],
+       "msg": "Input should be less than or equal to 3",
+       "input": 14,
+       "ctx": {
+        "le": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnested\n  Input should be less than or equal to 3 [type=less_than_equal, input_value=14, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"nested\"],\"msg\":\"Input should be less than or equal to 3\",\"input\":14,\"ctx\":{\"le\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict nested=14",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nested": 14
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "nested"],
+       "msg": "Input should be less than or equal to 3",
+       "input": 14,
+       "ctx": {
+        "le": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnested\n  Input should be less than or equal to 3 [type=less_than_equal, input_value=14, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"nested\"],\"msg\":\"Input should be less than or equal to 3\",\"input\":14,\"ctx\":{\"le\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder python nested=None",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nested": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MetadataOrder(union='', nullable=None, nested=None)"
+     },
+     "fields_set": ["nested"],
+     "value": [
+      "model",
+      "MetadataOrder",
+      {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      },
+      ["nested"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"union\":\"\",\"nullable\":null,\"nested\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder strict nested=None",
+   "args": {
+    "model": "MetadataOrder",
+    "data": {
+     "nested": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MetadataOrder(union='', nullable=None, nested=None)"
+     },
+     "fields_set": ["nested"],
+     "value": [
+      "model",
+      "MetadataOrder",
+      {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      },
+      ["nested"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"union\":\"\",\"nullable\":null,\"nested\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json union='abc'",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"union\": \"abc\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at least 5 items after validation, not 3",
+       "input": "abc",
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 5,
+        "actual_length": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at least 5 items after validation, not 3 [type=too_short, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"union\"],\"msg\":\"Value should have at least 5 items after validation, not 3\",\"input\":\"abc\",\"ctx\":{\"field_type\":\"Value\",\"min_length\":5,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json union=[1, 2, 3]",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"union\": [1, 2, 3]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at least 5 items after validation, not 3",
+       "input": ["list", 1, 2, 3],
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 5,
+        "actual_length": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at least 5 items after validation, not 3 [type=too_short, input_value=[1, 2, 3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"union\"],\"msg\":\"Value should have at least 5 items after validation, not 3\",\"input\":[1,2,3],\"ctx\":{\"field_type\":\"Value\",\"min_length\":5,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json union='abcdef'",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"union\": \"abcdef\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "union"],
+       "msg": "Value should have at most 2 items after validation, not 6",
+       "input": "abcdef",
+       "ctx": {
+        "field_type": "Value",
+        "max_length": 2,
+        "actual_length": 6
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nunion\n  Value should have at most 2 items after validation, not 6 [type=too_long, input_value='abcdef', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"union\"],\"msg\":\"Value should have at most 2 items after validation, not 6\",\"input\":\"abcdef\",\"ctx\":{\"field_type\":\"Value\",\"max_length\":2,\"actual_length\":6},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json nullable=5",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"nullable\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "nullable"],
+       "msg": "Input should be less than or equal to 3",
+       "input": 5,
+       "ctx": {
+        "le": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnullable\n  Input should be less than or equal to 3 [type=less_than_equal, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"nullable\"],\"msg\":\"Input should be less than or equal to 3\",\"input\":5,\"ctx\":{\"le\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json nullable=2",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"nullable\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "nullable"],
+       "msg": "Input should be greater than or equal to 10",
+       "input": 2,
+       "ctx": {
+        "ge": 10
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnullable\n  Input should be greater than or equal to 10 [type=greater_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"nullable\"],\"msg\":\"Input should be greater than or equal to 10\",\"input\":2,\"ctx\":{\"ge\":10},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json nullable=None",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"nullable\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MetadataOrder(union='', nullable=None, nested=None)"
+     },
+     "fields_set": ["nullable"],
+     "value": [
+      "model",
+      "MetadataOrder",
+      {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      },
+      ["nullable"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"union\":\"\",\"nullable\":null,\"nested\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json nested=5",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"nested\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "nested"],
+       "msg": "Input should be a multiple of 7",
+       "input": 5,
+       "ctx": {
+        "multiple_of": 7
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnested\n  Input should be a multiple of 7 [type=multiple_of, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"nested\"],\"msg\":\"Input should be a multiple of 7\",\"input\":5,\"ctx\":{\"multiple_of\":7},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json nested=14",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"nested\": 14}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "MetadataOrder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "nested"],
+       "msg": "Input should be less than or equal to 3",
+       "input": 14,
+       "ctx": {
+        "le": 3
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for MetadataOrder\nnested\n  Input should be less than or equal to 3 [type=less_than_equal, input_value=14, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"nested\"],\"msg\":\"Input should be less than or equal to 3\",\"input\":14,\"ctx\":{\"le\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MetadataOrder json nested=None",
+   "args": {
+    "model": "MetadataOrder",
+    "data": "{\"nested\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MetadataOrder(union='', nullable=None, nested=None)"
+     },
+     "fields_set": ["nested"],
+     "value": [
+      "model",
+      "MetadataOrder",
+      {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      },
+      ["nested"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "union": "",
+       "nullable": null,
+       "nested": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"union\":\"\",\"nullable\":null,\"nested\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_bounds=0",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_bounds": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "field_bounds"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": 0,
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_bounds\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"field_bounds\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_bounds=0",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_bounds": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "field_bounds"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": 0,
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_bounds\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"field_bounds\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_bounds=3",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_bounds": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=3, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=None)"
+     },
+     "fields_set": ["field_bounds"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      },
+      ["field_bounds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":3,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_bounds=3",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_bounds": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=3, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=None)"
+     },
+     "fields_set": ["field_bounds"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      },
+      ["field_bounds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":3,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python bare_bounds=6",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "bare_bounds": 6
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "bare_bounds"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 6,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nbare_bounds\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"bare_bounds\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict bare_bounds=6",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "bare_bounds": 6
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "bare_bounds"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 6,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nbare_bounds\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"bare_bounds\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_text=''",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_text": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "field_text"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_text\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"field_text\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_text=''",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_text": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "field_text"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_text\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"field_text\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_text='y'",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_text": "y"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "field_text"],
+       "msg": "String should match pattern 'x'",
+       "input": "y",
+       "ctx": {
+        "pattern": "x"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_text\n  String should match pattern 'x' [type=string_pattern_mismatch, input_value='y', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"field_text\"],\"msg\":\"String should match pattern 'x'\",\"input\":\"y\",\"ctx\":{\"pattern\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_text='y'",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_text": "y"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "field_text"],
+       "msg": "String should match pattern 'x'",
+       "input": "y",
+       "ctx": {
+        "pattern": "x"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_text\n  String should match pattern 'x' [type=string_pattern_mismatch, input_value='y', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"field_text\"],\"msg\":\"String should match pattern 'x'\",\"input\":\"y\",\"ctx\":{\"pattern\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_finite=1",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_finite": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=1.0, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=None)"
+     },
+     "fields_set": ["field_finite"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      },
+      ["field_finite"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":1.0,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_finite=1",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_finite": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=1.0, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=None)"
+     },
+     "fields_set": ["field_finite"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      },
+      ["field_finite"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":1.0,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_finite=inf",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_finite": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "field_finite"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_finite\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"field_finite\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_finite=inf",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_finite": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "field_finite"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_finite\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"field_finite\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python mixed=0",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "mixed": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "mixed"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": 0,
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nmixed\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"mixed\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict mixed=0",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "mixed": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "mixed"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": 0,
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nmixed\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"mixed\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python mixed=6",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "mixed": 6
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "mixed"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 6,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nmixed\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"mixed\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict mixed=6",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "mixed": 6
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "mixed"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 6,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nmixed\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"mixed\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python grouped=''",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "grouped"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"grouped\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict grouped=''",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "grouped"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"grouped\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python grouped=1",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "grouped"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"grouped\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict grouped=1",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "grouped"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"grouped\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python grouped_pattern=' ab '",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped_pattern": " ab "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern='ab', tagged=None)"
+     },
+     "fields_set": ["grouped_pattern"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      },
+      ["grouped_pattern"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":\"ab\",\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict grouped_pattern=' ab '",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped_pattern": " ab "
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern='ab', tagged=None)"
+     },
+     "fields_set": ["grouped_pattern"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      },
+      ["grouped_pattern"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":\"ab\",\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python grouped_pattern='abcdef'",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped_pattern": "abcdef"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "grouped_pattern"],
+       "msg": "String should have at most 4 characters",
+       "input": "abcdef",
+       "ctx": {
+        "max_length": 4
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped_pattern\n  String should have at most 4 characters [type=string_too_long, input_value='abcdef', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": {
+      "ok": "[{\"type\":\"string_too_long\",\"loc\":[\"grouped_pattern\"],\"msg\":\"String should have at most 4 characters\",\"input\":\"abcdef\",\"ctx\":{\"max_length\":4},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict grouped_pattern='abcdef'",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "grouped_pattern": "abcdef"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "grouped_pattern"],
+       "msg": "String should have at most 4 characters",
+       "input": "abcdef",
+       "ctx": {
+        "max_length": 4
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped_pattern\n  String should have at most 4 characters [type=string_too_long, input_value='abcdef', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": {
+      "ok": "[{\"type\":\"string_too_long\",\"loc\":[\"grouped_pattern\"],\"msg\":\"String should have at most 4 characters\",\"input\":\"abcdef\",\"ctx\":{\"max_length\":4},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python tagged=dog",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "tagged": {
+      "kind": "dog"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=Dog(kind='dog', name='rex'))"
+     },
+     "fields_set": ["tagged"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ]
+      },
+      ["tagged"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":{\"kind\":\"dog\",\"name\":\"rex\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict tagged=dog",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "tagged": {
+      "kind": "dog"
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=Dog(kind='dog', name='rex'))"
+     },
+     "fields_set": ["tagged"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ]
+      },
+      ["tagged"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":{\"kind\":\"dog\",\"name\":\"rex\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python tagged=bird",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "tagged": {
+      "kind": "bird"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "tagged"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ntagged\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"tagged\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict tagged=bird",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "tagged": {
+      "kind": "bird"
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "tagged"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ntagged\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"tagged\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_numbers=3",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_numbers": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "field_numbers"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": 2
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_numbers\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"field_numbers\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_numbers=3",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_numbers": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "field_numbers"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": 2
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_numbers\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"field_numbers\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs python field_length=[1, 2, 3, 4]",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_length": ["list", 1, 2, 3, 4]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "field_length"],
+       "msg": "List should have at most 3 items after validation, not 4",
+       "input": ["list", 1, 2, 3, 4],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 3,
+        "actual_length": 4
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_length\n  List should have at most 3 items after validation, not 4 [type=too_long, input_value=[1, 2, 3, 4], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"field_length\"],\"msg\":\"List should have at most 3 items after validation, not 4\",\"input\":[1,2,3,4],\"ctx\":{\"field_type\":\"List\",\"max_length\":3,\"actual_length\":4},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs strict field_length=[1, 2, 3, 4]",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": {
+     "field_length": ["list", 1, 2, 3, 4]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "field_length"],
+       "msg": "List should have at most 3 items after validation, not 4",
+       "input": ["list", 1, 2, 3, 4],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 3,
+        "actual_length": 4
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_length\n  List should have at most 3 items after validation, not 4 [type=too_long, input_value=[1, 2, 3, 4], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"field_length\"],\"msg\":\"List should have at most 3 items after validation, not 4\",\"input\":[1,2,3,4],\"ctx\":{\"field_type\":\"List\",\"max_length\":3,\"actual_length\":4},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_bounds=0",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_bounds\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "field_bounds"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": 0,
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_bounds\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"field_bounds\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_bounds=3",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_bounds\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=3, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=None)"
+     },
+     "fields_set": ["field_bounds"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      },
+      ["field_bounds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": 3,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":3,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json bare_bounds=6",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"bare_bounds\": 6}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "bare_bounds"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 6,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nbare_bounds\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"bare_bounds\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_text=''",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_text\": \"\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "field_text"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_text\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"field_text\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_text='y'",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_text\": \"y\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "field_text"],
+       "msg": "String should match pattern 'x'",
+       "input": "y",
+       "ctx": {
+        "pattern": "x"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_text\n  String should match pattern 'x' [type=string_pattern_mismatch, input_value='y', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"field_text\"],\"msg\":\"String should match pattern 'x'\",\"input\":\"y\",\"ctx\":{\"pattern\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_finite=1",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_finite\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=1.0, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=None)"
+     },
+     "fields_set": ["field_finite"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      },
+      ["field_finite"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":1.0,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_finite=inf",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_finite\": Infinity}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "field_finite"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_finite\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"field_finite\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json mixed=0",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"mixed\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "mixed"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": 0,
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nmixed\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"mixed\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json mixed=6",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"mixed\": 6}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "mixed"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 6,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nmixed\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"mixed\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json grouped=''",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"grouped\": \"\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "grouped"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"grouped\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json grouped=1",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"grouped\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "grouped"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"grouped\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json grouped_pattern=' ab '",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"grouped_pattern\": \" ab \"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern='ab', tagged=None)"
+     },
+     "fields_set": ["grouped_pattern"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      },
+      ["grouped_pattern"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": "ab",
+       "tagged": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":\"ab\",\"tagged\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json grouped_pattern='abcdef'",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"grouped_pattern\": \"abcdef\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "grouped_pattern"],
+       "msg": "String should have at most 4 characters",
+       "input": "abcdef",
+       "ctx": {
+        "max_length": 4
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ngrouped_pattern\n  String should have at most 4 characters [type=string_too_long, input_value='abcdef', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": {
+      "ok": "[{\"type\":\"string_too_long\",\"loc\":[\"grouped_pattern\"],\"msg\":\"String should have at most 4 characters\",\"input\":\"abcdef\",\"ctx\":{\"max_length\":4},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json tagged=dog",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"tagged\": {\"kind\": \"dog\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnnotatedReprs(field_bounds=None, bare_bounds=None, field_text=None, field_finite=None, strict=None, field_strict=None, field_numbers=None, field_length=None, bare_length=None, mixed=None, grouped=None, grouped_pattern=None, tagged=Dog(kind='dog', name='rex'))"
+     },
+     "fields_set": ["tagged"],
+     "value": [
+      "model",
+      "AnnotatedReprs",
+      {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ]
+      },
+      ["tagged"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "field_bounds": null,
+       "bare_bounds": null,
+       "field_text": null,
+       "field_finite": null,
+       "strict": null,
+       "field_strict": null,
+       "field_numbers": null,
+       "field_length": null,
+       "bare_length": null,
+       "mixed": null,
+       "grouped": null,
+       "grouped_pattern": null,
+       "tagged": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"field_bounds\":null,\"bare_bounds\":null,\"field_text\":null,\"field_finite\":null,\"strict\":null,\"field_strict\":null,\"field_numbers\":null,\"field_length\":null,\"bare_length\":null,\"mixed\":null,\"grouped\":null,\"grouped_pattern\":null,\"tagged\":{\"kind\":\"dog\",\"name\":\"rex\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json tagged=bird",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"tagged\": {\"kind\": \"bird\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "tagged"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\ntagged\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"tagged\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_numbers=3",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_numbers\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "field_numbers"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": 2
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_numbers\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"field_numbers\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnnotatedReprs json field_length=[1, 2, 3, 4]",
+   "args": {
+    "model": "AnnotatedReprs",
+    "data": "{\"field_length\": [1, 2, 3, 4]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AnnotatedReprs",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "field_length"],
+       "msg": "List should have at most 3 items after validation, not 4",
+       "input": ["list", 1, 2, 3, 4],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 3,
+        "actual_length": 4
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for AnnotatedReprs\nfield_length\n  List should have at most 3 items after validation, not 4 [type=too_long, input_value=[1, 2, 3, 4], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"field_length\"],\"msg\":\"List should have at most 3 items after validation, not 4\",\"input\":[1,2,3,4],\"ctx\":{\"field_type\":\"List\",\"max_length\":3,\"actual_length\":4},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  }
+ ]
+}

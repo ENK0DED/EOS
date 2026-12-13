@@ -4558,6 +4558,21 @@ that was made to the port, and the first call that then failed.
   error pydantic raises, for every constraint on every type of the case. Cases
   `pydantic/features/constraints/validate` (`le` reported as `lt` fails call 124 and two
   cases of models) and `constrained`.
+- **The order of `Field(...)` and `Annotated` metadata** (`field_schema`): pydantic puts
+  the constraints of the field's `Field(...)` into `FieldInfo.metadata` first, then the
+  items of the outer `Annotated` (a nested `Annotated` flattened, its inner items first),
+  and applies them in that order; where constraints become after validators (on a union,
+  on `Optional`) the first applied fails first. `Meta::FieldInfo` (built by
+  `Meta::field_info(&Field)`, with the `discriminator`) is a `Field(...)` inside
+  `Annotated` and `Meta::StringConstraints` a `StringConstraints(...)`: both keep their
+  place and expand into their items where they stand, as pydantic's `__iter__` does.
+  `Meta::text` is the repr Python writes for an item below the top level
+  (`FieldInfo(annotation=NoneType, required=True, discriminator='kind', metadata=[...])`,
+  the dataclass repr of `StringConstraints`, `AllowInfNan(...)` and
+  `_PydanticGeneralMetadata(...)`), except for validators, whose repr holds an address;
+  `Meta::item_texts` gives the expanded texts as `FieldInfo.metadata` shows them. Cases
+  `pydantic/features/metadata/validate` (a `Field(...)` constraint applied after the
+  outer item fails call 0) and `annotated_reprs`.
 - **Numeric bounds at declaration and in `_validators.py`**: an int schema takes a bound
   by lax int validation (`gt="1"`, `ge=" 2_0 "` and `gt=1.0` are ints; `gt=1.5`, a float
   beyond `i64` such as `1e30` and `"x"` raise the `SchemaError` "must be coercible to an
