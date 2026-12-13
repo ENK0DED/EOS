@@ -11410,6 +11410,95 @@ error).
 | A model body from a non-dict: `model_attributes_type` (FastAPI validates `from_attributes=True`). | `model array`, `model null`, `model text plain` |
 | The text of the log line (`str(exc)`): `N validation error(s):`, the `repr` of each error, then `Endpoint: <METHOD> <path>` (FastAPI's form when it has no source file and line, which a Rust handler does not have; the reference names the file, line and function of the Python handler). | `tests/requests.rs` compares the error lines |
 
+### Rules of responses and of `error.py`
+
+Proved by `parity/targets/httpresponses.py` (a FastAPI application with the EOS handlers;
+the answers with the class of an exception raised out of the application and every
+loguru line), replayed by `tests/responses.rs`: all 18 + 10 + 7 + 18 requests of
+`http/responses/answer_json`, `answer_model`, `answer_classes`, `answer_raise` and the 6
+pages of `create_error_page` match. `server/rest/error.py` is ported in full
+(`eos_http::problem`).
+
+| Rule | Proof |
+|---|---|
+| No response model (`response_model=None`, or a handler that returns a `Response`): `jsonable_encoder` (models by alias in JSON mode, enums by value, tuples, sets and frozensets as lists, bytes as UTF-8 text, keys starting with `_sa` dropped, keys encoded too), then `json.dumps(ensure_ascii=False, allow_nan=False, separators=(",", ":"))`: floats as `repr`, `1e+16`, `-0.0`, big ints, keys `1`, `null`, `1.5` as text, non-ASCII unescaped, controls as `\u00XX`. `NaN`, infinities and bytes that are no UTF-8 raise (`ValueError`, `UnicodeDecodeError`): 500. | `answer_json` |
+| A response model (explicit or from the return annotation, routes listed below): `validate_python(content, from_attributes=True)` with errors `loc` `('response', ...)`, invalid content raises `ResponseValidationError` (500, logged with the errors); then pydantic's JSON by alias: floats as pydantic writes them (`1e-7`, `0.000025`, `1e+16`), `NaN` and infinities as `null`, an instance of a subclass dumped with the fields of the declared model, a dict validated by alias only. `application/json` without charset. | `answer_model` |
+| Headers in the order of Starlette's `init_headers`: the given ones in lower case, then `content-length` (not below 200, 204, 304), then `content-type` (`; charset=utf-8` added to `text/`); a redirect has `content-length: 0`, then `location` quoted with `safe=":/%#?=@[]!$&'()*+,;"`. | `answer_classes` |
+| `EOSProblem`: the problem document of its fields; a cause is logged with `logger.exception(cause)`: message `str(cause)`, the exception the one being handled (`EOSProblem`). `fastapi.HTTPException`: title `HTTP Error`, detail `str(detail)` (`{'a': 1}`, the phrase when none), the headers of the exception dropped, logged as `<status>: <detail>`. Starlette's `HTTPException` (the router's, the 400 of the body): FastAPI's handler, `{"detail": ...}` with the headers. Any other exception: 500 `/problems/internal-server-error`, logged, raised again (the connection closes). The same for `async def` and `def` handlers. `instance` is the decoded path. | `answer_raise` |
+| `create_error_page`: the link (escaped) first, then `STATUS_CODE`, `ERROR_TITLE` (not escaped), `ERROR_MESSAGE` and `ERROR_DETAILS` (escaped with quotes), each replacing in the page as it stands, so placeholder names inside inserted text are replaced by later steps; an empty `link_url` gives no link. | `create_error_page` |
+
+Routes of the reference with a response model (`route.response_model`):
+
+| Route | Response model |
+|---|---|
+| `PUT /__parity/clock` | `dict[str, str]` |
+| `POST /__parity/step` | `dict[str, list[str]]` |
+| `POST /v1/measurement/battery-capacity/{battery_id}` | `BatteryCapacityEstimate` |
+| `PUT /v1/measurement/samples` | `dict[str, int]` |
+| `GET /v1/measurement/samples` | `list[measurement.quality.MeasurementSample]` |
+| `GET /v1/measurement/energy` | `list[measurement.energy.EnergyInterval]` |
+| `GET /v1/measurement/household` | `dict[str, list[measurement.energy.EnergyInterval]]` |
+| `GET /v1/thermal/absences` | `dict[str, typing.Any]` |
+| `POST /v1/thermal/absences` | `dict[str, typing.Any]` |
+| `POST /v1/thermal/absences/back` | `dict[str, typing.Any]` |
+| `PUT /v1/thermal/absences/{ident}` | `dict[str, typing.Any]` |
+| `DELETE /v1/thermal/absences/{ident}` | `dict[str, typing.Any]` |
+| `GET /v1/profile` | `list[str]` |
+| `GET /v1/profile/{kind}` | `list[devices.profile.profilestore.ProfileEntry]` |
+| `GET /v1/profile/{kind}/schema` | `dict[str, typing.Any]` |
+| `GET /v1/profile/{kind}/{name}` | `dict[str, typing.Any]` |
+| `PUT /v1/profile/{kind}/{name}` | `dict[str, typing.Any]` |
+| `DELETE /v1/profile/{kind}/{name}` | `devices.profile.profilestore.ProfileEntry | None` |
+| `GET /v1/prediction/pv-adaptive/status` | `dict[str, typing.Any]` |
+| `PUT /v1/prediction/pv-adaptive/samples` | `dict[str, int]` |
+| `GET /v1/prediction/pv-adaptive/comparisons` | `list[dict[str, typing.Any]]` |
+| `GET /v1/prediction/pv-adaptive/latest` | `list[dict[str, typing.Any]]` |
+| `POST /v1/admin/cache/clear` | `dict` |
+| `POST /v1/admin/cache/clear-expired` | `dict` |
+| `POST /v1/admin/cache/save` | `dict` |
+| `POST /v1/admin/cache/load` | `dict` |
+| `GET /v1/admin/cache` | `dict` |
+| `GET /v1/admin/database/stats` | `dict` |
+| `POST /v1/admin/database/save` | `dict` |
+| `POST /v1/admin/database/vacuum` | `dict` |
+| `POST /v1/admin/server/restart` | `dict` |
+| `POST /v1/admin/server/shutdown` | `dict` |
+| `POST /v1/config/reset` | `ConfigEOS` |
+| `GET /v1/config/backup` | `dict[str, dict[str, typing.Any]]` |
+| `PUT /v1/config/revert` | `ConfigEOS` |
+| `PUT /v1/config/file` | `ConfigEOS` |
+| `GET /v1/config` | `ConfigEOS` |
+| `PUT /v1/config` | `ConfigEOS` |
+| `PUT /v1/config/{path:path}` | `ConfigEOS` |
+| `GET /v1/resource/status` | `typing.Annotated[typing.Union[core.emplan.PowerMeasurement, core.emplan.EnergyMeasurement, core.emplan.PPBCPowerProfileStatus, core.emplan.OMBCStatus, core.emplan.FRBCActuatorStatus, core.emplan.FRBCEnergyStatus, core.emplan.FRBCStorageStatus, core.emplan.FRBCTimerStatus, core.emplan.DDBCActuatorStatus], FieldInfo(annotation=NoneType, required=True, discriminator='type')]` |
+| `PUT /v1/resource/status` | `typing.Annotated[typing.Union[core.emplan.PowerMeasurement, core.emplan.EnergyMeasurement, core.emplan.PPBCPowerProfileStatus, core.emplan.OMBCStatus, core.emplan.FRBCActuatorStatus, core.emplan.FRBCEnergyStatus, core.emplan.FRBCStorageStatus, core.emplan.FRBCTimerStatus, core.emplan.DDBCActuatorStatus], FieldInfo(annotation=NoneType, required=True, discriminator='type')]` |
+| `GET /v1/measurement/keys` | `list[str]` |
+| `GET /v1/measurement/series` | `PydanticDateTimeSeries` |
+| `PUT /v1/measurement/value` | `PydanticDateTimeSeries` |
+| `PUT /v1/measurement/series` | `PydanticDateTimeSeries` |
+| `DELETE /v1/measurement/range` | `PydanticDateTimeSeries` |
+| `GET /v1/prediction/providers` | `list[str]` |
+| `GET /v1/prediction/keys` | `list[str]` |
+| `GET /v1/prediction/series` | `PydanticDateTimeSeries` |
+| `GET /v1/prediction/dataframe` | `PydanticDateTimeDataFrame` |
+| `GET /v1/prediction/list` | `typing.List[typing.Any]` |
+| `DELETE /v1/prediction/range` | `PydanticDateTimeSeries` |
+| `GET /v1/prediction/pvforecast/pvlib/modules` | `list[str]` |
+| `GET /v1/prediction/pvforecast/pvlib/inverters` | `list[str]` |
+| `GET /v1/energy-management/optimization/solution` | `OptimizationSolution` |
+| `GET /v1/energy-management/optimization/solution/OHMRAKEL42` | `Ohmrakel42Solution` |
+| `GET /v1/energy-management/optimization/solution/GENETIC` | `ConfigOptimizationResponse` |
+| `GET /v1/energy-management/optimization/solution/GENETIC0` | `Genetic0Solution` |
+| `GET /v1/energy-management/plan` | `EnergyManagementPlan` |
+| `GET /v1/energy-management/thermal-plan` | `list[thermal.thermalmodels.ThermalPlan]` |
+| `POST /v1/energy-management/run` | `EnergyManagementPlan` |
+| `GET /strompreis` | `list[float]` |
+| `POST /gesamtlast` | `list[float]` |
+| `GET /gesamtlast_simple` | `list[float]` |
+| `GET /pvforecast` | `ForecastResponse` |
+| `POST /v1/optimize` | `ConfigOptimizationResponse` |
+| `POST /optimize` | `HourlyOptimizationResponse` |
+
 ### Deliberate changes and the case that catches them
 
 Each change was made in the source, `cargo test -p eos-http` run, and the file restored.
@@ -11429,6 +11518,14 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | Query errors before path errors | `requests::path_parameters` (`order errors of path and query`) |
 | `input` of a missing error `{}` instead of `None` | `requests::query_parameters`, `requests::body_parameters` |
 | Defaults validated | `requests::query_parameters` (`unvalidated default`) |
+| `json.dumps` with `ensure_ascii=True` | `responses::content_without_response_model` (`text`) |
+| `json.dumps` with `allow_nan=True` | `responses::content_without_response_model` (`nan`) |
+| Only `_sa_` keys dropped | `responses::content_without_response_model` (`sa keys`) |
+| The cause of an `EOSProblem` logged with its own class | `responses::raised_exceptions` (`problem with cause`) |
+| `HTTPException` detail by `repr` | `responses::raised_exceptions` (`http`) |
+| `ERROR_TITLE` replaced before `STATUS_CODE` | `responses::error_page` (`status name in the title`) |
+| An instance of a subclass dumped with its own fields | `responses::content_with_response_model` (`subclass`) |
+| `location` before `content-length` | `responses::response_classes`, `wire::wire_probes_answer_as_the_reference` |
 
 ### Left out
 
@@ -11446,3 +11543,12 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
   with `surrogatepass`) cannot be held by a Rust `String`: answered as an unexpected
   exception (500).
 - `from_attributes`: see `params::from_attributes_error`, WAITING for eos-pydantic.
+- `by_alias` of `TypeAdapter.dump_json`: a top-level model is dumped with
+  `model_dump_json(by_alias=True)`; models inside another annotation are dumped by the
+  adapter without aliases (WAITING for eos-pydantic, `encode::render_reply`). No response
+  model of EOS has a field with a serialization alias inside a list or dict.
+- Date and time values in `jsonable_encoder` (`isoformat`): `// DATE FIELDS WAITING`
+  for eos-pydantic-time; no case records one.
+- The endpoint context of `str(RequestValidationError)` and `str(ResponseValidationError)`:
+  `Endpoint: <METHOD> <path>` where the reference names the file, line and function of
+  the Python handler (the cases cut it off).

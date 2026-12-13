@@ -50,6 +50,18 @@ impl LogRecord {
         }
     }
 
+    /// `logger.exception(cause)` while the exception `class` with `str()` `text` is
+    /// handled: the message is `str(cause)`, the exception is the handled one (loguru
+    /// reads `sys.exc_info()`).
+    pub fn exception_while(message: &str, class: &str, text: &str) -> Self {
+        Self {
+            logger: "loguru",
+            level: Level::Error,
+            message: message.to_owned(),
+            exception: Some((class.to_owned(), text.to_owned())),
+        }
+    }
+
     /// `logger.<level>(message)` of loguru.
     pub fn loguru(level: Level, message: &str) -> Self {
         Self {

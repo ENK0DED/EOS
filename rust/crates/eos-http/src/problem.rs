@@ -298,10 +298,9 @@ pub fn handle(raised: &Raised, request: &Request, log: &dyn LogSink) -> Response
             &problem.title,
             &problem.detail,
             &problem.type_,
-            problem
-                .cause
-                .as_ref()
-                .map(|cause| LogRecord::exception(&cause.class, &cause.message)),
+            problem.cause.as_ref().map(|cause| {
+                LogRecord::exception_while(&cause.message, "EOSProblem", &problem.detail)
+            }),
             log,
         ),
         Raised::Validation(error) => problem_response(

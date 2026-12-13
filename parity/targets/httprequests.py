@@ -166,7 +166,9 @@ def _build_app() -> FastAPI:
 APP = _build_app()
 
 
-async def _call(scope: MutableMapping[str, Any], body: bytes) -> tuple[int, list[list[str]], bytes]:
+async def _call(
+    app: Any, scope: MutableMapping[str, Any], body: bytes
+) -> tuple[int, list[list[str]], bytes, Optional[str]]:
     messages = [{"type": "http.request", "body": body, "more_body": False}]
     status = 0
     headers: list[list[str]] = []
@@ -188,22 +190,30 @@ async def _call(scope: MutableMapping[str, Any], body: bytes) -> tuple[int, list
         elif message["type"] == "http.response.body":
             chunks.append(message.get("body", b""))
 
-    await APP(scope, receive, send)
-    return status, headers, b"".join(chunks)
+    raised: Optional[str] = None
+    try:
+        await app(scope, receive, send)
+    except Exception as error:  # noqa: BLE001 - ServerErrorMiddleware raises again
+        raised = type(error).__name__
+    return status, headers, b"".join(chunks), raised
 
 
-def answer(method: str, target: bytes, headers: list[list[bytes]], body: bytes) -> dict[str, Any]:
-    """Send one request to ``APP`` as uvicorn would and return the answer.
+def asgi_answer(
+    app: Any, method: str, target: bytes, headers: list[list[bytes]], body: bytes
+) -> tuple[int, list[list[str]], bytes, Optional[str]]:
+    """Call an ASGI application with the scope uvicorn builds for one request.
 
     Args:
+        app: The ASGI application.
         method: The method.
         target: The request target as sent (origin form).
         headers: The header fields as sent, names in any case.
         body: The body bytes.
 
     Returns:
-        ``status``, ``headers`` (names and values as text), ``body`` and ``errors`` (the
-        ``repr`` of each error of a ``RequestValidationError``, or ``None``).
+        The status, the headers (names and values as text), the body, and the class name of
+        the exception the application raised after answering (``ServerErrorMiddleware``
+        raises an unexpected exception again), or ``None``.
     """
     parsed = httptools.parse_url(target)
     raw_path = parsed.path
@@ -225,8 +235,24 @@ def answer(method: str, target: bytes, headers: list[list[bytes]], body: bytes) 
         "headers": [(name.lower(), value) for name, value in headers],
         "state": {},
     }
+    return asyncio.run(_call(app, scope, body))
+
+
+def answer(method: str, target: bytes, headers: list[list[bytes]], body: bytes) -> dict[str, Any]:
+    """Send one request to ``APP`` as uvicorn would and return the answer.
+
+    Args:
+        method: The method.
+        target: The request target as sent (origin form).
+        headers: The header fields as sent, names in any case.
+        body: The body bytes.
+
+    Returns:
+        ``status``, ``headers`` (names and values as text), ``body`` and ``errors`` (the
+        ``repr`` of each error of a ``RequestValidationError``, or ``None``).
+    """
     _ERRORS.clear()
-    status, answer_headers, answer_body = asyncio.run(_call(scope, body))
+    status, answer_headers, answer_body, _raised = asgi_answer(APP, method, target, headers, body)
     return {
         "status": status,
         "headers": answer_headers,

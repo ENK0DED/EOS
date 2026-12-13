@@ -1,0 +1,218 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/responses/answer_model",
+ "function": "parity.targets.httpresponses:answer",
+ "description": "Content with a response model: validated (from a dict by alias only, an instance of a subclass, invalid content as ResponseValidationError) and dumped as pydantic writes JSON (floats, NaN and infinity as null, bytes, enums, big ints).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "filter dict",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL2ZpbHRlciUyMGRpY3Q="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "15"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJhIjoxLCJCIjoieCJ9"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "filter by name",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL2ZpbHRlciUyMGJ5JTIwbmFtZQ=="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "163"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvbW9kZWwvZmlsdGVyIGJ5IG5hbWUifQ=="},
+    "raised": "ResponseValidationError",
+    "log": [
+     ["ERROR", "1 validation error:\n  {'type': 'missing', 'loc': ('response', 'B'), 'msg': 'Field required', 'input': {'a': 1, 'b': 'x'}}", "ResponseValidationError"]
+    ]
+   }
+  },
+  {
+   "label": "subclass",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL3N1YmNsYXNz"}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "15"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJhIjoxLCJCIjoieCJ9"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "invalid",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL2ludmFsaWQ="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "156"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvbW9kZWwvaW52YWxpZCJ9"},
+    "raised": "ResponseValidationError",
+    "log": [
+     ["ERROR", "1 validation error:\n  {'type': 'int_parsing', 'loc': ('response', 'a'), 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': 'x'}", "ResponseValidationError"]
+    ]
+   }
+  },
+  {
+   "label": "floats",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL2Zsb2F0cw=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "39"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "WzEuMCxudWxsLG51bGwsMC4xLDFlKzE2LDFlLTcsMC4wMDAwMjVd"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "dict bare",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL2RpY3QlMjBiYXJl"}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "38"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4IjowLjEsInkiOjFlKzE2LCJ6IjoiYWIiLCJlIjoicmVkIn0="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "optional none",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL29wdGlvbmFsJTIwbm9uZQ=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "bnVsbA=="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "list of str",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL2xpc3QlMjBvZiUyMHN0cg=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "9"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "WyJhIiwiYiJd"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "model instance",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL21vZGVsJTIwaW5zdGFuY2U="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "23"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJWYWx1ZSI6Mywibm90ZSI6bnVsbH0="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "big int",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L21vZGVsL2JpZyUyMGludA=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "28"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJhIjoxMTgwNTkxNjIwNzE3NDExMzAzNDI0fQ=="},
+    "raised": null,
+    "log": []
+   }
+  }
+ ]
+}

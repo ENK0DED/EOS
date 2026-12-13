@@ -1,0 +1,116 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/responses/create_error_page",
+ "function": "parity.targets.httpresponses:create_error_page",
+ "description": "The error page: placeholders replaced in order (the link first, then the status, the title unescaped, the message and details escaped), markup in the text, placeholder names in the values, an empty and a missing link.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "plain",
+   "args": {
+    "status_code": "404",
+    "error_title": "Page Not Found",
+    "error_message": "URL is unknown.",
+    "error_details": "Unknown URL",
+    "link_url": null,
+    "link_label": ""
+   },
+   "result": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown.</p>\n        <div class=\"error-details\">Unknown URL</div>\n        \n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+  },
+  {
+   "label": "with link",
+   "args": {
+    "status_code": "404",
+    "error_title": "Page Not Found",
+    "error_message": "URL is unknown: 'http://x/a?b=<c>&d=\"e\"'.",
+    "error_details": "Unknown URL",
+    "link_url": "http://127.0.0.1:8504/",
+    "link_label": "Open EOSdash"
+   },
+   "result": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://x/a?b=&lt;c&gt;&amp;d=&quot;e&quot;&#x27;.</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://127.0.0.1:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+  },
+  {
+   "label": "empty link",
+   "args": {
+    "status_code": "500",
+    "error_title": "T",
+    "error_message": "m",
+    "error_details": "d",
+    "link_url": "",
+    "link_label": "label"
+   },
+   "result": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">500</h1>\n        <h2 class=\"error-title\">T</h2>\n        <p class=\"error-message\">m</p>\n        <div class=\"error-details\">d</div>\n        \n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+  },
+  {
+   "label": "markup and quotes",
+   "args": {
+    "status_code": "500",
+    "error_title": "<b>Title</b>",
+    "error_message": "<script>alert('x')</script>",
+    "error_details": "a & b \"c\" 'd'",
+    "link_url": "/x?a=1&b='2'\"",
+    "link_label": "<i>label</i>"
+   },
+   "result": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">500</h1>\n        <h2 class=\"error-title\"><b>Title</b></h2>\n        <p class=\"error-message\">&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;</p>\n        <div class=\"error-details\">a &amp; b &quot;c&quot; &#x27;d&#x27;</div>\n        <a href=\"/x?a=1&amp;b=&#x27;2&#x27;&quot;\" class=\"back-button\">&lt;i&gt;label&lt;/i&gt;</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+  },
+  {
+   "label": "placeholder names in values",
+   "args": {
+    "status_code": "STATUS_CODE",
+    "error_title": "ERROR_MESSAGE ERROR_DETAILS",
+    "error_message": "ERROR_DETAILS",
+    "error_details": "STATUS_CODE",
+    "link_url": "/ERROR_TITLE",
+    "link_label": "ERROR_TITLE ERROR_MESSAGE"
+   },
+   "result": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">STATUS_CODE</h1>\n        <h2 class=\"error-title\">STATUS_CODE STATUS_CODE</h2>\n        <p class=\"error-message\">STATUS_CODE</p>\n        <div class=\"error-details\">STATUS_CODE</div>\n        <a href=\"/STATUS_CODE STATUS_CODE\" class=\"back-button\">STATUS_CODE STATUS_CODE STATUS_CODE</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+  },
+  {
+   "label": "status name in the title",
+   "args": {
+    "status_code": "418",
+    "error_title": "Title STATUS_CODE",
+    "error_message": "m",
+    "error_details": "d",
+    "link_url": null,
+    "link_label": ""
+   },
+   "result": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">418</h1>\n        <h2 class=\"error-title\">Title STATUS_CODE</h2>\n        <p class=\"error-message\">m</p>\n        <div class=\"error-details\">d</div>\n        \n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+  }
+ ]
+}

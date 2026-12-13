@@ -15,7 +15,8 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use eos_pydantic::adapter::TypeAdapter;
-use eos_pydantic::value::Value;
+use eos_pydantic::schema::Type;
+use eos_pydantic::value::{PyErrorValue, Value};
 
 use crate::encode;
 use crate::log::{LogSink, StderrLog};
@@ -87,15 +88,15 @@ pub enum ResponseModel {
     None,
     /// A response model: `TypeAdapter.validate_python(content)`, then
     /// `TypeAdapter.dump_json(by_alias=True)` (pydantic's JSON, floats as pydantic writes
-    /// them), sent as `application/json`.
-    Model(Arc<TypeAdapter>),
+    /// them), sent as `application/json`. The annotation is kept with its adapter.
+    Model(Arc<TypeAdapter>, Arc<Type>),
 }
 
 impl std::fmt::Debug for ResponseModel {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::None => "ResponseModel::None",
-            Self::Model(_) => "ResponseModel::Model",
+            Self::Model(..) => "ResponseModel::Model",
         })
     }
 }
@@ -135,10 +136,16 @@ impl Route {
         self
     }
 
-    /// The route serializes its content with a response model.
-    pub fn with_model(mut self, adapter: Arc<TypeAdapter>) -> Self {
-        self.response_model = ResponseModel::Model(adapter);
-        self
+    /// The route serializes its content with the response model `annotation`
+    /// (`response_model=` or the return annotation of the Python handler).
+    ///
+    /// # Errors
+    ///
+    /// The exception pydantic raises for an annotation it refuses.
+    pub fn with_model(mut self, annotation: &Type) -> Result<Self, PyErrorValue> {
+        let adapter = TypeAdapter::try_new(annotation)?;
+        self.response_model = ResponseModel::Model(Arc::new(adapter), Arc::new(annotation.clone()));
+        Ok(self)
     }
 
     /// `include_in_schema=False`.
@@ -300,7 +307,11 @@ impl App {
                 }
                 let outcome = run_handler(&route.handler, request.clone()).await;
                 let rendered = match outcome {
-                    Ok(reply) => encode::render_reply(reply, &route.response_model, &route.handler),
+                    Ok(reply) => encode::render_reply(
+                        reply,
+                        &route.response_model,
+                        &format!("{} {}", request.method, route.shape.path),
+                    ),
                     Err(raised) => Err(raised),
                 };
                 match rendered {

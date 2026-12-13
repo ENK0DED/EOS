@@ -1,0 +1,378 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/responses/answer_raise",
+ "function": "parity.targets.httpresponses:answer",
+ "description": "Exceptions of async and sync handlers: EOSProblem (with and without cause), fastapi.HTTPException (text, dict and no detail, headers), Starlette's HTTPException, other exceptions; the problem documents and the log lines.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "problem",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL3Byb2JsZW0="}
+   },
+   "result": {
+    "status": 409,
+    "headers": [
+     ["content-length", "101"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2J1c3kiLCJ0aXRsZSI6IkNvbmZsaWN0Iiwic3RhdHVzIjo0MDksImRldGFpbCI6ImJ1c3kiLCJpbnN0YW5jZSI6Ii9yYWlzZS9wcm9ibGVtIn0="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "problem (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvcHJvYmxlbQ=="}
+   },
+   "result": {
+    "status": 409,
+    "headers": [
+     ["content-length", "106"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2J1c3kiLCJ0aXRsZSI6IkNvbmZsaWN0Iiwic3RhdHVzIjo0MDksImRldGFpbCI6ImJ1c3kiLCJpbnN0YW5jZSI6Ii9yYWlzZS1zeW5jL3Byb2JsZW0ifQ=="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "problem with cause",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL3Byb2JsZW0lMjB3aXRoJTIwY2F1c2U="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "104"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkZhaWxlZCIsInN0YXR1cyI6NTAwLCJkZXRhaWwiOiJ4IiwiaW5zdGFuY2UiOiIvcmFpc2UvcHJvYmxlbSB3aXRoIGNhdXNlIn0="},
+    "raised": null,
+    "log": [
+     ["ERROR", "inner", "EOSProblem"]
+    ]
+   }
+  },
+  {
+   "label": "problem with cause (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvcHJvYmxlbSUyMHdpdGglMjBjYXVzZQ=="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "109"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkZhaWxlZCIsInN0YXR1cyI6NTAwLCJkZXRhaWwiOiJ4IiwiaW5zdGFuY2UiOiIvcmFpc2Utc3luYy9wcm9ibGVtIHdpdGggY2F1c2UifQ=="},
+    "raised": null,
+    "log": [
+     ["ERROR", "inner", "EOSProblem"]
+    ]
+   }
+  },
+  {
+   "label": "http",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL2h0dHA="}
+   },
+   "result": {
+    "status": 404,
+    "headers": [
+     ["content-length", "118"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwNCwiZGV0YWlsIjoiS2V5ICd4JyBpcyBub3QgYXZhaWxhYmxlLiIsImluc3RhbmNlIjoiL3JhaXNlL2h0dHAifQ=="},
+    "raised": null,
+    "log": [
+     ["ERROR", "404: Key 'x' is not available.", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "http (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvaHR0cA=="}
+   },
+   "result": {
+    "status": 404,
+    "headers": [
+     ["content-length", "123"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwNCwiZGV0YWlsIjoiS2V5ICd4JyBpcyBub3QgYXZhaWxhYmxlLiIsImluc3RhbmNlIjoiL3JhaXNlLXN5bmMvaHR0cCJ9"},
+    "raised": null,
+    "log": [
+     ["ERROR", "404: Key 'x' is not available.", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "http dict detail",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL2h0dHAlMjBkaWN0JTIwZGV0YWls"}
+   },
+   "result": {
+    "status": 400,
+    "headers": [
+     ["content-length", "113"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMCwiZGV0YWlsIjoieydhJzogMX0iLCJpbnN0YW5jZSI6Ii9yYWlzZS9odHRwIGRpY3QgZGV0YWlsIn0="},
+    "raised": null,
+    "log": [
+     ["ERROR", "400: {'a': 1}", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "http dict detail (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvaHR0cCUyMGRpY3QlMjBkZXRhaWw="}
+   },
+   "result": {
+    "status": 400,
+    "headers": [
+     ["content-length", "118"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMCwiZGV0YWlsIjoieydhJzogMX0iLCJpbnN0YW5jZSI6Ii9yYWlzZS1zeW5jL2h0dHAgZGljdCBkZXRhaWwifQ=="},
+    "raised": null,
+    "log": [
+     ["ERROR", "400: {'a': 1}", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "http headers",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL2h0dHAlMjBoZWFkZXJz"}
+   },
+   "result": {
+    "status": 401,
+    "headers": [
+     ["content-length", "103"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMSwiZGV0YWlsIjoibm8iLCJpbnN0YW5jZSI6Ii9yYWlzZS9odHRwIGhlYWRlcnMifQ=="},
+    "raised": null,
+    "log": [
+     ["ERROR", "401: no", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "http headers (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvaHR0cCUyMGhlYWRlcnM="}
+   },
+   "result": {
+    "status": 401,
+    "headers": [
+     ["content-length", "108"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMSwiZGV0YWlsIjoibm8iLCJpbnN0YW5jZSI6Ii9yYWlzZS1zeW5jL2h0dHAgaGVhZGVycyJ9"},
+    "raised": null,
+    "log": [
+     ["ERROR", "401: no", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "http no detail",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL2h0dHAlMjBubyUyMGRldGFpbA=="}
+   },
+   "result": {
+    "status": 503,
+    "headers": [
+     ["content-length", "122"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjUwMywiZGV0YWlsIjoiU2VydmljZSBVbmF2YWlsYWJsZSIsImluc3RhbmNlIjoiL3JhaXNlL2h0dHAgbm8gZGV0YWlsIn0="},
+    "raised": null,
+    "log": [
+     ["ERROR", "503: Service Unavailable", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "http no detail (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvaHR0cCUyMG5vJTIwZGV0YWls"}
+   },
+   "result": {
+    "status": 503,
+    "headers": [
+     ["content-length", "127"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjUwMywiZGV0YWlsIjoiU2VydmljZSBVbmF2YWlsYWJsZSIsImluc3RhbmNlIjoiL3JhaXNlLXN5bmMvaHR0cCBubyBkZXRhaWwifQ=="},
+    "raised": null,
+    "log": [
+     ["ERROR", "503: Service Unavailable", "HTTPException"]
+    ]
+   }
+  },
+  {
+   "label": "starlette",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL3N0YXJsZXR0ZQ=="}
+   },
+   "result": {
+    "status": 418,
+    "headers": [
+     ["content-length", "25"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJkZXRhaWwiOiJJJ20gYSBUZWFwb3QifQ=="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "starlette (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvc3RhcmxldHRl"}
+   },
+   "result": {
+    "status": 418,
+    "headers": [
+     ["content-length", "25"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJkZXRhaWwiOiJJJ20gYSBUZWFwb3QifQ=="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "value error",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL3ZhbHVlJTIwZXJyb3I="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvcmFpc2UvdmFsdWUgZXJyb3IifQ=="},
+    "raised": "ValueError",
+    "log": [
+     ["ERROR", "boom", "ValueError"]
+    ]
+   }
+  },
+  {
+   "label": "value error (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvdmFsdWUlMjBlcnJvcg=="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "165"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvcmFpc2Utc3luYy92YWx1ZSBlcnJvciJ9"},
+    "raised": "ValueError",
+    "log": [
+     ["ERROR", "boom", "ValueError"]
+    ]
+   }
+  },
+  {
+   "label": "key error",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL2tleSUyMGVycm9y"}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "158"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvcmFpc2Uva2V5IGVycm9yIn0="},
+    "raised": "KeyError",
+    "log": [
+     ["ERROR", "'k'", "KeyError"]
+    ]
+   }
+  },
+  {
+   "label": "key error (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMva2V5JTIwZXJyb3I="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "163"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvcmFpc2Utc3luYy9rZXkgZXJyb3IifQ=="},
+    "raised": "KeyError",
+    "log": [
+     ["ERROR", "'k'", "KeyError"]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,357 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/responses/answer_json",
+ "function": "parity.targets.httpresponses:answer",
+ "description": "Content without a response model: jsonable_encoder and JSONResponse (floats as repr, big ints, non-ASCII text unescaped, tuples and sets as lists, keys that are no strings, keys starting with _sa dropped, enums, models by alias, bytes), and NaN, infinity and bytes that are no UTF-8 as unexpected exceptions.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "floats",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vZmxvYXRz"}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "126"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ2YWx1ZXMiOlswLjEsMWUrMTYsMWUtMDcsLTAuMCwxZSsyMiwxLjAsMi41ZS0wNSwxMjM0NTY3ODkuMTIzNDU2NzksNWUtMzI0LDEuNzk3NjkzMTM0ODYyMzE1N2UrMzA4LDEwMC4wLDEwMDAwMDAwMDAwMDAwMDAuMF19"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "ints",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vaW50cw=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "68"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJiaWciOjExODA1OTE2MjA3MTc0MTEzMDM0MjQsIm5lZ2F0aXZlIjotMSwiZmxhZyI6dHJ1ZSwibm9uZSI6bnVsbH0="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "text",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vdGV4dA=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "51"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ0ZXh0Ijoiw6TimIDigKhcdTAwMDBcdTAwMWZcIlxcLyIsImVtb2ppIjoi8J+YgCJ9"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "containers",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vY29udGFpbmVycw=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "55"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ0dXBsZSI6WzEsMl0sInNldCI6WzNdLCJmcm96ZW4iOls0XSwibmVzdGVkIjpbW10se31dfQ=="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "keys",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24va2V5cw=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "39"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyIxIjoiaW50IiwibnVsbCI6Im5vbmUiLCIxLjUiOiJmbG9hdCJ9"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "sa keys",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vc2ElMjBrZXlz"}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "8"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJvayI6M30="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "enum",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vZW51bQ=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "15"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJjb2xvciI6InJlZCJ9"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "model",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vbW9kZWw="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "23"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJWYWx1ZSI6MSwibm90ZSI6bnVsbH0="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "models nested",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vbW9kZWxzJTIwbmVzdGVk"}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "54"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "W3siVmFsdWUiOjEsIm5vdGUiOm51bGx9LHsieCI6eyJWYWx1ZSI6Miwibm90ZSI6Im4ifX1d"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "bytes",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vYnl0ZXM="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "14"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJkYXRhIjoiYWJjIn0="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "plain list",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vcGxhaW4lMjBsaXN0"}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "12"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "WzEsImEiLG51bGxd"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "string",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vc3RyaW5n"}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "11"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "Imp1c3QgdGV4dCI="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "none",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vbm9uZQ=="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "bnVsbA=="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "nan",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vbmFu"}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvanNvbi9uYW4ifQ=="},
+    "raised": "ValueError",
+    "log": [
+     ["ERROR", "Out of range float values are not JSON compliant: nan", "ValueError"]
+    ]
+   }
+  },
+  {
+   "label": "infinity",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vaW5maW5pdHk="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "156"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvanNvbi9pbmZpbml0eSJ9"},
+    "raised": "ValueError",
+    "log": [
+     ["ERROR", "Out of range float values are not JSON compliant: -inf", "ValueError"]
+    ]
+   }
+  },
+  {
+   "label": "bytes not utf-8",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vYnl0ZXMlMjBub3QlMjB1dGYtOA=="}
+   },
+   "result": {
+    "status": 500,
+    "headers": [
+     ["content-length", "163"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvanNvbi9ieXRlcyBub3QgdXRmLTgifQ=="},
+    "raised": "UnicodeDecodeError",
+    "log": [
+     ["ERROR", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte", "UnicodeDecodeError"]
+    ]
+   }
+  },
+  {
+   "label": "json response",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vanNvbiUyMHJlc3BvbnNl"}
+   },
+   "result": {
+    "status": 201,
+    "headers": [
+     ["x-test", "1"],
+     ["content-length", "7"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJhIjoxfQ=="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "problem json",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2pzb24vcHJvYmxlbSUyMGpzb24="}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "22"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsifQ=="},
+    "raised": null,
+    "log": []
+   }
+  }
+ ]
+}

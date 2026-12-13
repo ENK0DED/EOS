@@ -39,14 +39,12 @@ fn route(
     } else {
         Handler::asynchronous(move |request| async move { handler(&request) })
     };
-    let model = Arc::new(TypeAdapter::new(&Type::Dict(
-        Box::new(Type::Str),
-        Box::new(Type::Any),
-    )));
+    let model = Type::Dict(Box::new(Type::Str), Box::new(Type::Any));
     let route = App::api_route(method, path, path, handler)
         .unwrap_or_else(|error| panic!("{error}"))
         .with_signature(signature)
-        .with_model(model);
+        .with_model(&model)
+        .unwrap_or_else(|error| panic!("{}", error.message));
     app.push(route);
 }
 
@@ -119,12 +117,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/required",
-        Signature::new("GET", "/query/required").param(param(
-            query,
-            "key",
-            &Type::Str,
-            Default::Required,
-        )),
+        Signature::new("/query/required").param(param(query, "key", &Type::Str, Default::Required)),
         false,
         |r| echo(r, &[("key", "key")]),
     );
@@ -132,7 +125,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/optional",
-        Signature::new("GET", "/query/optional").param(param(
+        Signature::new("/query/optional").param(param(
             query,
             "value",
             &optional(Type::Str),
@@ -145,7 +138,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/flag",
-        Signature::new("GET", "/query/flag").param(param(
+        Signature::new("/query/flag").param(param(
             query,
             "tail",
             &Type::Bool,
@@ -158,7 +151,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/bounded",
-        Signature::new("GET", "/query/bounded").param(param(
+        Signature::new("/query/bounded").param(param(
             query,
             "limit",
             &annotated(
@@ -177,7 +170,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/hour",
-        Signature::new("GET", "/query/hour").param(param(
+        Signature::new("/query/hour").param(param(
             query,
             "hour",
             &annotated(
@@ -193,7 +186,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/keys",
-        Signature::new("GET", "/query/keys").param(param(
+        Signature::new("/query/keys").param(param(
             query,
             "keys",
             &Type::List(Box::new(Type::Str)),
@@ -206,7 +199,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/number",
-        Signature::new("GET", "/query/number").param(param(
+        Signature::new("/query/number").param(param(
             query,
             "value",
             &Type::Float,
@@ -219,7 +212,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/positive",
-        Signature::new("GET", "/query/positive").param(param(
+        Signature::new("/query/positive").param(param(
             query,
             "interval_seconds",
             &annotated(Type::Int, vec![Meta::Gt(Value::from(0_i64))]),
@@ -232,7 +225,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/query/unvalidated",
-        Signature::new("GET", "/query/unvalidated").param(param(
+        Signature::new("/query/unvalidated").param(param(
             query,
             "count",
             &Type::Int,
@@ -245,7 +238,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/order/{number}",
-        Signature::new("GET", "/order/{number}")
+        Signature::new("/order/{number}")
             .param(param(
                 query,
                 "flag",
@@ -260,7 +253,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/path/config/{path:path}",
-        Signature::new("GET", "/path/config/{path:path}").param(param(
+        Signature::new("/path/config/{path:path}").param(param(
             path,
             "path",
             &Type::Str,
@@ -273,7 +266,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "GET",
         "/path/{kind}/{name}",
-        Signature::new("GET", "/path/{kind}/{name}")
+        Signature::new("/path/{kind}/{name}")
             .param(param(path, "kind", &Type::Str, Default::Required))
             .param(param(path, "name", &Type::Str, Default::Required)),
         false,
@@ -286,7 +279,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "PUT",
         "/body/model",
-        Signature::new("PUT", "/body/model").body(body(
+        Signature::new("/body/model").body(body(
             "body",
             &Type::Model(entry.clone()),
             Default::Required,
@@ -298,11 +291,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "PUT",
         "/body/strict",
-        Signature::new("PUT", "/body/strict").body(body(
-            "body",
-            &Type::Model(strict),
-            Default::Required,
-        )),
+        Signature::new("/body/strict").body(body("body", &Type::Model(strict), Default::Required)),
         false,
         |r| echo(r, &[("body", "body")]),
     );
@@ -310,11 +299,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "PUT",
         "/body/any",
-        Signature::new("PUT", "/body/any").body(body(
-            "value",
-            &Type::Any,
-            Default::Value(Value::None),
-        )),
+        Signature::new("/body/any").body(body("value", &Type::Any, Default::Value(Value::None))),
         true,
         |r| echo(r, &[("value", "value")]),
     );
@@ -322,7 +307,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "PUT",
         "/body/list",
-        Signature::new("PUT", "/body/list").body(body(
+        Signature::new("/body/list").body(body(
             "values",
             &annotated(
                 Type::List(Box::new(Type::Model(sample))),
@@ -337,7 +322,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "POST",
         "/body/default",
-        Signature::new("POST", "/body/default").body(body(
+        Signature::new("/body/default").body(body(
             "params",
             &Type::Model(defaulted),
             Default::Factory(factory),
@@ -349,7 +334,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "PUT",
         "/body/dict",
-        Signature::new("PUT", "/body/dict").body(body(
+        Signature::new("/body/dict").body(body(
             "document",
             &Type::Dict(Box::new(Type::Str), Box::new(Type::Any)),
             Default::Required,
@@ -361,7 +346,7 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         &mut app,
         "PUT",
         "/mixed/{ident}",
-        Signature::new("PUT", "/mixed/{ident}")
+        Signature::new("/mixed/{ident}")
             .param(param(path, "ident", &Type::Str, Default::Required))
             .param(param(
                 query,

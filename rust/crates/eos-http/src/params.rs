@@ -134,25 +134,32 @@ impl Param {
                 value
             }
         };
-        match self
-            .adapter
-            .validate_python(&value, ValidateOptions::default())
-        {
-            Ok(value) => Ok(value),
-            Err(ModelError::Validation(error)) => {
-                let errors = error.errors_with(ErrorsOptions {
-                    include_url: false,
-                    ..ErrorsOptions::default()
-                });
-                Err(Failure::Errors(with_loc_prefix(errors, loc)))
-            }
-            Err(ModelError::Raised(raised)) => Err(Failure::Raised(raised)),
+        validate_field(&self.adapter, &value, loc)
+    }
+}
+
+/// `ModelField.validate(value, loc=loc)` of FastAPI: `validate_python(value,
+/// from_attributes=True)`, the errors with `include_url=False` and `loc` before theirs.
+pub(crate) fn validate_field(
+    adapter: &TypeAdapter,
+    value: &Value,
+    loc: &[Value],
+) -> Result<Value, Failure> {
+    match adapter.validate_python(value, ValidateOptions::default()) {
+        Ok(value) => Ok(value),
+        Err(ModelError::Validation(error)) => {
+            let errors = error.errors_with(ErrorsOptions {
+                include_url: false,
+                ..ErrorsOptions::default()
+            });
+            Err(Failure::Errors(with_loc_prefix(errors, loc)))
         }
+        Err(ModelError::Raised(raised)) => Err(Failure::Raised(raised)),
     }
 }
 
 /// Why a parameter has no value.
-enum Failure {
+pub(crate) enum Failure {
     /// The errors of its validation.
     Errors(Vec<Value>),
     /// The exception a validator raised: it ends the request at once.
@@ -238,8 +245,9 @@ fn from_attributes_error(dict: Dict) -> Value {
 /// The parameters of a handler and the text of its endpoint.
 #[derive(Clone, Debug, Default)]
 pub struct Signature {
-    /// `"<METHOD> <path>"` of the route: the endpoint of `str(RequestValidationError)`.
-    pub endpoint: String,
+    /// The path of the route as declared: `"<METHOD> <path>"` with the method of the
+    /// request is the endpoint of `str(RequestValidationError)`.
+    pub path: String,
     /// The path, query and header parameters in the order of the Python signature.
     pub params: Vec<Param>,
     /// The one body parameter, not embedded.
@@ -282,11 +290,11 @@ impl Arguments {
 }
 
 impl Signature {
-    /// The signature of the operation `method path` with no parameters.
+    /// The signature of the operation of the route `path` with no parameters.
     #[must_use]
-    pub fn new(method: &str, path: &str) -> Self {
+    pub fn new(path: &str) -> Self {
         Self {
-            endpoint: format!("{method} {path}"),
+            path: path.to_owned(),
             params: Vec::new(),
             body: None,
         }
@@ -344,8 +352,9 @@ impl Signature {
     /// `RequestValidationError` with the errors of every parameter; the 422 or 400 of a
     /// body that does not read (see [`read_body`]); an exception a validator raised.
     pub fn solve(&self, request: &Request) -> Result<Arguments, Raised> {
+        let endpoint = format!("{} {}", request.method, self.path);
         let body = match &self.body {
-            Some(_) => read_body(request, &self.endpoint)?,
+            Some(_) => read_body(request, &endpoint)?,
             None => Body::Undefined,
         };
         let mut values = Vec::new();
@@ -382,12 +391,12 @@ impl Signature {
         if errors.is_empty() {
             Ok(Arguments { values })
         } else {
-            Err(RequestValidationError::new(errors, &self.endpoint).into())
+            Err(RequestValidationError::new(errors, &endpoint).into())
         }
     }
 }
 
 /// The exception of a validator function, raised as it is.
-fn raised_error(raised: &PyErrorValue) -> Raised {
+pub(crate) fn raised_error(raised: &PyErrorValue) -> Raised {
     Raised::other(&raised.class, &raised.message)
 }

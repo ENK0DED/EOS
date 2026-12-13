@@ -727,5 +727,11 @@ TARGETS = {
             "parity.targets.httprequests",
             "FastAPI's reading of query, path and body parameters with the EOS error handlers",
         ),
+        Target(
+            "http_responses",
+            "http/responses",
+            "parity.targets.httpresponses",
+            "FastAPI's serialization, the response classes and the handlers of server/rest/error.py",
+        ),
     )
 }
