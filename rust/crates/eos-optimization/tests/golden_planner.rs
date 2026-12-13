@@ -100,7 +100,11 @@ fn ids(prefix: &str, count: usize) -> Vec<String> {
 }
 
 /// The planning task of a call (`make_task`).
-fn task(search: &mut Search, call: &Call) -> Result<PlanningTask<'static>, Error> {
+fn task(
+    search: &mut Search,
+    call: &Call,
+    schedules: &Value,
+) -> Result<PlanningTask<'static>, Error> {
     let setup = call.arg("setup")?;
     let name = setup.get("problem")?.as_str()?;
     let problem: PlanningProblem = search.problem(name)?.clone();
@@ -112,7 +116,7 @@ fn task(search: &mut Search, call: &Call) -> Result<PlanningTask<'static>, Error
         Value::Null => SearchSettings::default(),
         label => search.settings(label.as_str()?)?,
     };
-    let space = match support::space(call.arg("schedules")?)? {
+    let space = match support::space(schedules)? {
         Some(space) => space,
         None => SearchSpace::anywhere(&problem).map_err(|e| Error::Value(e.to_string()))?,
     };
@@ -382,7 +386,7 @@ fn outcome_value(outcome: &PlanningOutcome<'_>) -> Result<OptResult<Value>, Erro
 fn replay_run(search: &mut Search, call: &Call) -> Result<OptResult<Value>, Error> {
     let _ = call.aliases();
     let (ctx, _files) = context(call)?;
-    let task = task(search, call)?;
+    let task = task(search, call, call.arg("schedules")?)?;
     let changed = strings(call.arg("changed_devices")?)?;
     let previous = match call.arg("previous")? {
         Value::Null => None,
@@ -485,3 +489,4 @@ fn vehicle_level_cases() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+mod request;

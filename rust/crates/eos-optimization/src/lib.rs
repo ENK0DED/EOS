@@ -16,6 +16,8 @@ pub mod forecast;
 pub mod grid;
 pub mod planner;
 pub mod pyops;
+pub mod request;
+pub mod requestdevices;
 pub mod solution;
 pub mod solutionmodel;
 pub mod task;

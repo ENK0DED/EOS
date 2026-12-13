@@ -421,6 +421,7 @@ dependencies = [
  "eos-search",
  "eos-thermal",
  "eos-time",
+ "eos-timewindow",
  "num-bigint",
  "num-traits",
 ]
