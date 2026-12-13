@@ -44,6 +44,12 @@ impl Error {
         Self::index("tuple index out of range")
     }
 
+    /// Returns the `IndexError` of a Python int from 2^63 on as an index of a tuple or a
+    /// list: it does not fit `Py_ssize_t`, which is checked before the range.
+    pub(crate) fn index_size() -> Self {
+        Self::index("cannot fit 'int' into an index-sized integer")
+    }
+
     /// Returns the `OverflowError` of a Python int from 2^63 on as an index of a numpy
     /// array: "Python int too large to convert to C long", checked before the rank and the
     /// range (measured on numpy 2.4.6).
@@ -117,7 +123,11 @@ impl From<CreateError> for Error {
     }
 }
 
-/// Returns an element of a Python tuple, or its `IndexError`.
+/// Returns an element of a Python tuple, or its `IndexError` (also for an index from
+/// 2^63 on, [`Error::index_size`]).
 pub(crate) fn tuple_item<T>(items: &[T], index: usize) -> Result<&T, Error> {
+    if i64::try_from(index).is_err() {
+        return Err(Error::index_size());
+    }
     items.get(index).ok_or_else(Error::tuple_index)
 }

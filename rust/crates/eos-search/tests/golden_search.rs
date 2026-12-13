@@ -306,6 +306,32 @@ fn replay_searches(case: &str) -> Result<(), Error> {
     })
 }
 
+/// Replays searches with an event device of an index from 2^63 on (`2**63 + excess`).
+#[test]
+fn searches_of_event_indices_beyond_63_bits_match_python() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    replay("search/search/solve_large_event", |call, report| {
+        let problem = search.problem_of(call)?;
+        let objective = search.objective(
+            call.arg("problem")?.as_str()?,
+            call.arg("objective")?.as_str()?,
+        )?;
+        let settings = search.settings("default")?;
+        let index = (1_usize << 63) + call.arg("excess")?.as_usize()?;
+        let affected = [DeviceRef::new(call.arg("kind")?.as_str()?, index)];
+        let reading = common::floats(call.arg("clock")?)?;
+        let mut clock = StepClock::new(reading[0], reading[1]);
+        let built = DeviceSearch::new(problem, objective, None, Some(&settings));
+        let ran = built.is_ok();
+        let actual = built
+            .and_then(|device_search| device_search.solve_with_clock(None, &affected, &mut clock))
+            .map(|result| result_value(&result, Some(&clock)));
+        report.add(compare_outcome(call, actual));
+        report.add(call.compare_after("clock", clock_after(&clock, ran)));
+        Ok(())
+    })
+}
+
 /// Replays searches of problems, objective settings and settings given whole.
 #[test]
 fn searches_the_reviews_found_match_python() -> Result<(), Error> {

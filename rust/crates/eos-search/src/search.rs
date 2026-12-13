@@ -830,7 +830,7 @@ struct Run<'r, 'a> {
     deadline: Option<f64>,
     batteries_first: bool,
     version: u64,
-    tried: HashMap<(String, i64, i64), u64>,
+    tried: HashMap<(String, usize, Option<usize>), u64>,
     trace: Vec<f64>,
     stats: SearchStats,
     plan: Plan,
@@ -838,10 +838,10 @@ struct Run<'r, 'a> {
     breakdown: ObjectiveBreakdown,
 }
 
-/// A device or pair key of `_tried`: `(kind, index, -1)` or `(kind, storage, storage)`.
-fn key(kind: &str, a: usize, b: Option<usize>) -> (String, i64, i64) {
-    let signed = |value: usize| i64::try_from(value).expect("an index");
-    (kind.to_owned(), signed(a), b.map_or(-1, signed))
+/// A device or pair key of `_tried`: `(kind, index, -1)` or `(kind, storage, storage)`,
+/// `None` for the `-1` of a device.
+fn key(kind: &str, a: usize, b: Option<usize>) -> (String, usize, Option<usize>) {
+    (kind.to_owned(), a, b)
 }
 
 impl Run<'_, '_> {
@@ -1004,7 +1004,9 @@ impl Run<'_, '_> {
         if device.kind == "battery" {
             device.index
         } else {
-            self.problem.batteries.len() + device.index
+            // A Python int; beyond the usize range every lookup with it fails the same
+            // way ("cannot fit 'int' into an index-sized integer").
+            self.problem.batteries.len().saturating_add(device.index)
         }
     }
 
@@ -1083,8 +1085,8 @@ impl Run<'_, '_> {
         let width = merged.vehicle_charge.shape()[1];
         let row = device.index * width..(device.index + 1) * width;
         if row.end > merged.vehicle_charge.len() {
-            return Err(Error::numpy_index(
-                i64::try_from(device.index).expect("an index"),
+            return Err(Error::numpy_position(
+                device.index,
                 0,
                 merged.vehicle_charge.shape()[0],
             ));

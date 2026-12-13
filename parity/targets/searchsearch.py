@@ -350,6 +350,16 @@ def solve(
     return _result(result, calls, clock is not None)
 
 
+def solve_large_event(
+    problem: str, objective: str, kind: str, excess: int, clock: list[float]
+) -> dict[str, Any]:
+    """Call ``solve`` with the default settings and the event device ``kind`` ``2**63 + excess``.
+
+    The index is given as its excess over 2**63: an int of the golden files has 64 bits.
+    """
+    return solve(problem, objective, "default", {}, None, [[kind, 2**63 + excess]], clock)
+
+
 def solve_given(
     problem: PlanningProblem,
     objective: ObjectiveSettings,
@@ -759,7 +769,22 @@ def _event_cases() -> list[Case]:
         [["vehicle", 2]],
         [0.0, 1.0],
     )
-    return [case]
+    large = Case(
+        "search/search/solve_large_event",
+        solve_large_event,
+        "DeviceSearch.solve with an event device of an index from 2**63 on (2**63 + excess).",
+    )
+    for kind in ("vehicle", "battery", "appliance", "thermal"):
+        for excess in (0, 2**63 - 1):
+            large.call(
+                f"small: fixed, event {kind} 2**63 + {excess}",
+                "small",
+                "fixed",
+                kind,
+                excess,
+                [0.0, 1.0],
+            )
+    return [case, large]
 
 
 def _budget_cases() -> list[Case]:
