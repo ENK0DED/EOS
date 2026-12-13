@@ -791,7 +791,7 @@ fn build(call: &Call, in_world: bool) -> Result<Result<(), eos_parity::Mismatch>
             .map(|(name, state)| {
                 Golden::List(vec![
                     Golden::Str(name.clone()),
-                    encode(&Value::Dict(deep::clone_dict(state))),
+                    encode(&Value::Dict(Dict::clone(state))),
                 ])
             })
             .collect();
@@ -804,10 +804,7 @@ fn build(call: &Call, in_world: bool) -> Result<Result<(), eos_parity::Mismatch>
         };
         Ok(Golden::map([
             ("states", Golden::List(states)),
-            (
-                "values",
-                encode(&Value::Dict(deep::clone_dict(&built.values))),
-            ),
+            ("values", encode(&Value::Dict(Dict::clone(&built.values)))),
             ("outcome", validated),
         ]))
     })();
@@ -841,14 +838,10 @@ fn construct() -> Result<(), Error> {
             cwd: Path::new(&root),
         };
         let outcome = match settings::construct(class, &args, inputs) {
-            Ok(instance) => Golden::map([(
-                "ok",
-                common::instance_outcome(&instance, registry),
-            )]),
-            Err(SettingsError::Validation(error)) => Golden::map([(
-                "error",
-                common::error_outcome(&error),
-            )]),
+            Ok(instance) => Golden::map([("ok", common::instance_outcome(&instance, registry))]),
+            Err(SettingsError::Validation(error)) => {
+                Golden::map([("error", common::error_outcome(&error))])
+            }
             Err(error) => {
                 report.add(call.compare_raised(&error));
                 continue;
@@ -1017,7 +1010,7 @@ fn build_deep(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
             Ok(Value::Model(instance)) => {
                 let mut fields = Dict::new();
                 for field in &class.model.fields {
-                    let value = instance.get(&field.name).map_or(Value::None, deep::clone);
+                    let value = instance.get(&field.name).cloned().unwrap_or(Value::None);
                     fields.insert(Value::Str(field.name.clone()), value);
                 }
                 Golden::map([("ok", shapes(&fields))])
@@ -1226,7 +1219,7 @@ fn deep_walks() {
         let held = settings::validate(class, &given)?;
         deep::drop_dict(given);
         let init = Dict::from_str_pairs(vec![("given".into(), held.into_inner())]);
-        let copy = Value::Dict(deep::clone_dict(&init));
+        let copy = Value::Dict(init.clone());
         // The dict, the model and the lists.
         let levels = deep::depth(&copy);
         deep::drop_value(copy);

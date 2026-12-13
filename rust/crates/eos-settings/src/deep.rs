@@ -1,30 +1,31 @@
 //! Walks over values whose depth the input sets (a JSON document, a variable name with many
-//! nested delimiters, a model given as init value): copy, comparison, drop, the deep update
-//! and the descent along a path of keys, each with a stack of its own on the heap instead of
+//! nested delimiters, a model given as init value): the drop, the deep update and the
+//! descent along a path of keys, each with a stack of its own on the heap instead of
 //! recursion, so that a deep value needs no more of the thread's stack than a flat one.
 //! Lists, tuples, sets, dicts and model instances (their fields, extra and private values)
-//! are walked level by level.
+//! are dropped level by level.
 //!
-//! `Clone`, `Drop` and [`py_eq`] of [`Value`] recurse once per level, and so do Python's
-//! `deep_update`, `_merge_settings` and `_keep_out_of_config_file`. Python raises
-//! `RecursionError` past its recursion limit; these return the result at any depth (see
-//! `rust/PORTING.md`).
+//! `Clone` and [`py_eq`](eos_pydantic::value::py_eq) of a [`Value`] do not recurse on the Rust stack (eos-pydantic), so
+//! the copies and comparisons here are theirs. `Drop` of a `Value` recurses once per level,
+//! and so do Python's `deep_update`, `_merge_settings` and `_keep_out_of_config_file`.
+//! Python raises `RecursionError` past its recursion limit; these return the result at any
+//! depth (see `rust/PORTING.md`).
 //!
 //! A value the crate hands out whose depth the input sets comes in a [`Deep`], which drops
 //! it with [`drop_value`]; the recursive `Drop` of a `Value` ends the process with a stack
 //! overflow at about 30,000 levels of dicts on a thread of 2 MiB.
+//!
+//! Stopgap, kept: validation and serialization in eos-pydantic still drop copies of the input
+//! with that recursive `Drop` (`validate_model` replaces `state.data`, the validated fields
+//! so far, by a new copy before each field and drops the old one), so [`on_stack_for`] runs
+//! them on a thread with a stack sized for the depth of the value.
 
-use std::sync::Arc;
+use eos_pydantic::value::{Dict, Value};
 
-use eos_pydantic::value::{Dict, ModelInstance, Value, py_eq};
-
-/// A value that [`Deep`] can hold: dropped level by level, copied level by level.
+/// A value that [`Deep`] can hold: dropped level by level.
 pub trait Dispose: Sized {
     /// Drops the value container by container ([`drop_value`]).
     fn dispose(self);
-    /// A copy made level by level ([`clone`]).
-    #[must_use]
-    fn copy(&self) -> Self;
     /// The empty value that takes the place of one handed out.
     #[must_use]
     fn empty() -> Self;
@@ -33,9 +34,6 @@ pub trait Dispose: Sized {
 impl Dispose for Value {
     fn dispose(self) {
         drop_value(self);
-    }
-    fn copy(&self) -> Self {
-        clone(self)
     }
     fn empty() -> Self {
         Value::None
@@ -46,16 +44,13 @@ impl Dispose for Dict {
     fn dispose(self) {
         drop_dict(self);
     }
-    fn copy(&self) -> Self {
-        clone_dict(self)
-    }
     fn empty() -> Self {
         Dict::new()
     }
 }
 
 /// A value whose depth the input sets, dropped with [`drop_value`] instead of the recursive
-/// `Drop` of [`Value`], and copied with [`clone`]. It derefs to the value; [`Deep::into_inner`]
+/// `Drop` of [`Value`]. It derefs to the value; [`Deep::into_inner`]
 /// hands the value out, which the caller then drops with [`drop_value`] where it may be deep.
 pub struct Deep<T: Dispose>(T);
 
@@ -92,9 +87,9 @@ impl<T: Dispose> std::ops::DerefMut for Deep<T> {
     }
 }
 
-impl<T: Dispose> Clone for Deep<T> {
+impl<T: Dispose + Clone> Clone for Deep<T> {
     fn clone(&self) -> Self {
-        Self(self.0.copy())
+        Self(self.0.clone())
     }
 }
 
@@ -147,13 +142,6 @@ enum Frame<'a> {
         pairs: Vec<(&'a Value, &'a Value)>,
         built: Vec<(Value, Value)>,
     },
-    /// A model instance: the values of its fields, extra and private attributes in that
-    /// order.
-    Model {
-        instance: &'a ModelInstance,
-        values: Vec<&'a Value>,
-        built: Vec<Value>,
-    },
 }
 
 impl<'a> Frame<'a> {
@@ -180,14 +168,6 @@ impl<'a> Frame<'a> {
                 pairs: dict.iter().collect(),
                 built: Vec::with_capacity(dict.len()),
             },
-            Value::Model(instance) => {
-                let values: Vec<&Value> = attributes(instance).map(|(_, v)| v).collect();
-                Frame::Model {
-                    instance,
-                    built: Vec::with_capacity(values.len()),
-                    values,
-                }
-            }
             _ => return None,
         })
     }
@@ -195,7 +175,7 @@ impl<'a> Frame<'a> {
     /// Takes the rebuilt value of the child last handed out.
     fn accept(&mut self, value: Value) {
         match self {
-            Frame::Items { built, .. } | Frame::Model { built, .. } => built.push(value),
+            Frame::Items { built, .. } => built.push(value),
             Frame::Pairs { built, .. } => {
                 if let Some(entry) = built.last_mut() {
                     entry.1 = value;
@@ -213,7 +193,6 @@ impl<'a> Frame<'a> {
     ) -> Result<Option<&'a Value>, E> {
         match self {
             Frame::Items { items, built, .. } => Ok(items.get(built.len())),
-            Frame::Model { values, built, .. } => Ok(values.get(built.len()).copied()),
             Frame::Pairs { pairs, built } => match pairs.get(built.len()) {
                 Some(&(key, value)) => {
                     built.push((leaf(key, level)?, Value::None));
@@ -228,67 +207,22 @@ impl<'a> Frame<'a> {
         match self {
             Frame::Items { kind, built, .. } => kind.wrap(built),
             Frame::Pairs { built, .. } => Value::Dict(dict_of(built)),
-            Frame::Model {
-                instance, built, ..
-            } => {
-                let mut built = built.into_iter();
-                let mut names = |pairs: &[(String, Value)]| -> Vec<(String, Value)> {
-                    pairs
-                        .iter()
-                        .map(|(name, _)| (name.clone(), built.next().unwrap_or(Value::None)))
-                        .collect()
-                };
-                let dict = names(&instance.dict);
-                let extra = instance.extra.as_deref().map(&mut names);
-                let private = instance.private.as_deref().map(&mut names);
-                Value::Model(Box::new(ModelInstance {
-                    class: Arc::clone(&instance.class),
-                    dict,
-                    fields_set: instance.fields_set.clone(),
-                    extra,
-                    private,
-                }))
-            }
         }
     }
 
     /// Drops what the frame has rebuilt, level by level.
     fn abandon(self) {
         match self {
-            Frame::Items { built, .. } | Frame::Model { built, .. } => {
-                drop_value(Value::List(built));
-            }
+            Frame::Items { built, .. } => drop_value(Value::List(built)),
             Frame::Pairs { built, .. } => drop_dict(dict_of(built)),
         }
     }
 }
 
-/// The attributes of a model instance: its fields (`__dict__`), extra and private values.
-fn attributes(instance: &ModelInstance) -> impl Iterator<Item = &(String, Value)> {
-    let extra = instance.extra.iter().flatten();
-    let private = instance.private.iter().flatten();
-    instance.dict.iter().chain(extra).chain(private)
-}
-
-/// Rebuilds `value`: the containers that `enter` admits (given the value and its level, the
-/// root at 0) with their items rebuilt in order, every other value and every key mapped by
-/// `leaf`. The first error of `leaf` in that order ends the walk.
-///
-/// # Errors
-///
-/// The first error of `leaf`.
-pub(crate) fn rebuild<E>(
-    value: &Value,
-    mut enter: impl FnMut(&Value, usize) -> bool,
-    mut leaf: impl FnMut(&Value, usize) -> Result<Value, E>,
-) -> Result<Value, E> {
-    match Frame::open(value, 0, &mut enter) {
-        Some(root) => run(root, enter, leaf),
-        None => leaf(value, 0),
-    }
-}
-
-/// [`rebuild`] of a dict, always entered.
+/// Rebuilds `dict`: the containers below it that `enter` admits (given the value and its
+/// level, the dict at 0) with their items rebuilt in order, every other value and every key
+/// mapped by `leaf`. The first error of `leaf` in that order ends the walk, and what was
+/// rebuilt so far is dropped level by level.
 ///
 /// # Errors
 ///
@@ -358,50 +292,16 @@ pub(crate) fn dict_of(pairs: Vec<(Value, Value)>) -> Dict {
     dict
 }
 
-/// A copy of `value`: lists, tuples, sets, dicts and model instances copied level by level,
-/// any other value by its `Clone`. Where Python shares a value between two places, the port
-/// holds a copy.
-#[must_use]
-pub fn clone(value: &Value) -> Value {
-    match rebuild(
-        value,
-        |_, _| true,
-        |leaf, _| Ok::<_, std::convert::Infallible>(leaf.clone()),
-    ) {
-        Ok(copy) => copy,
-        Err(never) => match never {},
-    }
-}
-
-/// [`clone`] of a dict.
-#[must_use]
-pub fn clone_dict(dict: &Dict) -> Dict {
-    match rebuild_dict(
-        dict,
-        |_, _| true,
-        |leaf, _| Ok::<_, std::convert::Infallible>(leaf.clone()),
-    ) {
-        Ok(copy) => copy,
-        Err(never) => match never {},
-    }
-}
-
 /// `dict[key] = value`: an equal key keeps its place and its key object; the value it
 /// replaces and the key given are dropped level by level.
 pub fn insert(dict: &mut Dict, key: Value, value: Value) {
-    if dict.get(&key).is_none() {
-        dict.insert(key, value);
-        return;
-    }
-    let mut pairs = std::mem::take(dict).into_pairs();
-    match pairs.iter_mut().find(|(existing, _)| py_eq(existing, &key)) {
-        Some(entry) => {
-            drop_value(std::mem::replace(&mut entry.1, value));
+    match dict.get_mut(&key) {
+        Some(slot) => {
+            drop_value(std::mem::replace(slot, value));
             drop_value(key);
         }
-        None => pairs.push((key, value)),
+        None => dict.insert(key, value),
     }
-    *dict = dict_of(pairs);
 }
 
 /// Drops `value` container by container: lists, tuples, sets, dicts and model instances.
@@ -437,40 +337,6 @@ pub fn drop_dict(dict: Dict) {
     drop_value(Value::Dict(dict));
 }
 
-/// `a == b` of Python, as [`py_eq`] has it: lists, tuples and dicts compared level by level,
-/// every other pair by [`py_eq`].
-#[must_use]
-pub fn eq(a: &Value, b: &Value) -> bool {
-    let mut pending = vec![(a, b)];
-    while let Some((a, b)) = pending.pop() {
-        match (a, b) {
-            (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
-                if x.len() != y.len() {
-                    return false;
-                }
-                pending.extend(x.iter().zip(y));
-            }
-            (Value::Dict(x), Value::Dict(y)) => {
-                if x.len() != y.len() {
-                    return false;
-                }
-                for (key, value) in x.iter() {
-                    match y.get(key) {
-                        Some(other) => pending.push((value, other)),
-                        None => return false,
-                    }
-                }
-            }
-            _ => {
-                if !py_eq(a, b) {
-                    return false;
-                }
-            }
-        }
-    }
-    true
-}
-
 /// What [`update`] does with a key that both dicts hold.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Update {
@@ -485,16 +351,26 @@ pub(crate) enum Update {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct DictOverModel;
 
-/// A dict being updated: its entries, the rest of its update and its place in the parent.
+/// A dict being updated: the dict, the rest of its update and its key in the parent.
 struct UpdateFrame {
-    entries: Vec<(Value, Value)>,
+    dict: Dict,
     update: std::vec::IntoIter<(Value, Value)>,
-    slot: usize,
+    key: Option<Value>,
+}
+
+/// What [`update`] does with an entry of the update whose key the dict holds.
+enum Step {
+    /// Both are dicts: merge the update into the dict taken out under the key.
+    Merge(Dict, Dict),
+    /// The value was replaced.
+    Replaced,
+    /// A dict over a model with [`Update::Settings`].
+    Stop,
 }
 
 /// `mapping` updated by `update` in the order of the update: a key `mapping` holds keeps
 /// its place and its key object, a new key goes to the end, and where both values are
-/// dicts they merge the same way.
+/// dicts they merge the same way. Keys are looked up as a dict does (`Dict::get_mut`).
 ///
 /// # Errors
 ///
@@ -502,9 +378,9 @@ struct UpdateFrame {
 /// first in that order.
 pub(crate) fn update(mapping: Dict, update: Dict, mode: Update) -> Result<Dict, DictOverModel> {
     let mut stack = vec![UpdateFrame {
-        entries: mapping.into_pairs(),
+        dict: mapping,
         update: update.into_pairs().into_iter(),
-        slot: 0,
+        key: None,
     }];
     loop {
         let Some(top) = stack.last_mut() else {
@@ -514,43 +390,55 @@ pub(crate) fn update(mapping: Dict, update: Dict, mode: Update) -> Result<Dict, 
             let Some(done) = stack.pop() else {
                 return Ok(Dict::new());
             };
-            let dict = dict_of(done.entries);
-            match stack.last_mut() {
-                Some(parent) => {
-                    if let Some(entry) = parent.entries.get_mut(done.slot) {
-                        entry.1 = Value::Dict(dict);
+            match (stack.last_mut(), done.key) {
+                (Some(parent), Some(key)) => {
+                    if let Some(slot) = parent.dict.get_mut(&key) {
+                        *slot = Value::Dict(done.dict);
                     }
                 }
-                None => return Ok(dict),
+                _ => return Ok(done.dict),
             }
             continue;
         };
-        let Some(index) = top.entries.iter().position(|(k, _)| py_eq(k, &key)) else {
-            top.entries.push((key, value));
-            continue;
+        let step = match top.dict.get_mut(&key) {
+            None => {
+                top.dict.insert(key, value);
+                continue;
+            }
+            Some(Value::Dict(old)) if matches!(value, Value::Dict(_)) => {
+                let Value::Dict(new) = value else {
+                    continue;
+                };
+                Step::Merge(std::mem::take(old), new)
+            }
+            Some(Value::Model(_))
+                if mode == Update::Settings && matches!(value, Value::Dict(_)) =>
+            {
+                drop_value(value);
+                Step::Stop
+            }
+            Some(slot) => {
+                drop_value(std::mem::replace(slot, value));
+                Step::Replaced
+            }
         };
-        let old = std::mem::replace(&mut top.entries[index].1, Value::None);
-        match (old, value) {
-            (Value::Dict(old), Value::Dict(new)) => stack.push(UpdateFrame {
-                entries: old.into_pairs(),
+        match step {
+            Step::Merge(old, new) => stack.push(UpdateFrame {
+                dict: old,
                 update: new.into_pairs().into_iter(),
-                slot: index,
+                key: Some(key),
             }),
-            (old @ Value::Model(_), new @ Value::Dict(_)) if mode == Update::Settings => {
-                top.entries[index].1 = old;
-                drop_value(new);
+            Step::Replaced => drop_value(key),
+            Step::Stop => {
+                drop_value(key);
                 for frame in stack {
-                    drop_dict(dict_of(frame.entries));
+                    drop_dict(frame.dict);
                     frame.update.for_each(|(k, v)| {
                         drop_value(k);
                         drop_value(v);
                     });
                 }
                 return Err(DictOverModel);
-            }
-            (old, new) => {
-                top.entries[index].1 = new;
-                drop_value(old);
             }
         }
     }
@@ -565,36 +453,31 @@ pub(crate) fn at_path<R>(
     keys: &[String],
     f: impl FnOnce(Option<&mut Dict>) -> R,
 ) -> R {
-    // The entries of each dict on the way, and the index of the entry entered.
-    let mut above: Vec<(Vec<(Value, Value)>, usize)> = Vec::new();
-    let mut entries = std::mem::take(root).into_pairs();
+    // Each dict on the way, with the key of the dict taken out of it.
+    let mut above: Vec<(Dict, Value)> = Vec::new();
+    let mut node = std::mem::take(root);
     let mut reached = true;
     for key in keys {
-        let index = match entries
-            .iter()
-            .position(|(k, _)| matches!(k, Value::Str(s) if s == key))
-        {
-            Some(index) => index,
-            None => {
-                entries.push((Value::Str(key.clone()), Value::Dict(Dict::new())));
-                entries.len() - 1
-            }
-        };
-        let child = match &mut entries[index].1 {
-            Value::Dict(child) => std::mem::take(child).into_pairs(),
+        let key = Value::Str(key.clone());
+        if node.get(&key).is_none() {
+            node.insert(key.clone(), Value::Dict(Dict::new()));
+        }
+        let child = match node.get_mut(&key) {
+            Some(Value::Dict(child)) => std::mem::take(child),
             _ => {
                 reached = false;
                 break;
             }
         };
-        above.push((entries, index));
-        entries = child;
+        above.push((node, key));
+        node = child;
     }
-    let mut node = dict_of(entries);
     let result = f(reached.then_some(&mut node));
-    while let Some((mut entries, index)) = above.pop() {
-        entries[index].1 = Value::Dict(node);
-        node = dict_of(entries);
+    while let Some((mut parent, key)) = above.pop() {
+        if let Some(slot) = parent.get_mut(&key) {
+            *slot = Value::Dict(node);
+        }
+        node = parent;
     }
     *root = node;
     result
@@ -636,13 +519,11 @@ pub fn depth(value: &Value) -> usize {
     deepest
 }
 
-/// Levels up to which a call into the recursive walks of `eos-pydantic` runs on the stack of
-/// the caller.
+/// Levels up to which a call into `eos-pydantic` runs on the stack of the caller.
 const INLINE_DEPTH: usize = 64;
 
-/// The stack a level of a value takes in the recursive walks of `eos-pydantic`, about ten
-/// times what its validation of nested lists and dicts needs without optimization (16 MiB
-/// for 10,000 levels).
+/// The stack a level of a value takes in validation and serialization of `eos-pydantic`
+/// (16 MiB for 1,000 levels): the recursive drop of the copies they make, the serializer.
 const STACK_PER_LEVEL: usize = 16 << 10;
 
 /// The stack besides the levels.
@@ -651,6 +532,9 @@ const STACK_BASE: usize = 8 << 20;
 /// Runs `f`, a call into `eos-pydantic` with a value of `depth` levels, on a stack it
 /// cannot run out of: the caller's for a flat value, else that of a thread with
 /// [`STACK_PER_LEVEL`] bytes a level.
+///
+/// Stopgap, kept: validation of `eos-pydantic` drops copies of its input recursively (see
+/// the module documentation).
 ///
 /// # Errors
 ///
@@ -705,7 +589,7 @@ mod tests {
                 |_, level| level == 0,
                 |value, _| match value {
                     Value::Int(_) => Err(()),
-                    other => Ok(clone(other)),
+                    other => Ok(other.clone()),
                 },
             );
             drop_dict(dict);

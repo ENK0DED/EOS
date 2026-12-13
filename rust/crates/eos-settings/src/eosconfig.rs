@@ -562,7 +562,7 @@ fn planning_values(
                     }
                 }
             }
-            value => deep::clone(value),
+            value => value.clone(),
         };
         pairs.push((key, value));
     }
@@ -582,32 +582,24 @@ fn planning_values(
 /// As [`former_planning_values`].
 pub fn loaded_source(settings: &Dict, section: &str) -> Result<Deep<Dict>, Error> {
     let Some(Value::Dict(optimization)) = settings.get_str("optimization") else {
-        return Ok(Deep::new(deep::clone_dict(settings)));
+        return Ok(Deep::new(settings.clone()));
     };
     let Some(Value::Dict(former)) = optimization.get_str(section) else {
-        return Ok(Deep::new(deep::clone_dict(settings)));
+        return Ok(Deep::new(settings.clone()));
     };
     let replaced = optimization
         .get(&Value::Str("penalties".to_owned()))
         .is_some();
     let mut moved = planning_values(section, former, replaced)?;
     for (key, value) in optimization.iter() {
-        deep::insert(&mut moved, deep::clone(key), deep::clone(value));
+        deep::insert(&mut moved, key.clone(), value.clone());
     }
-    let mut moved = Some(Value::Dict(moved.into_inner()));
+    let mut loaded = Deep::new(settings.clone());
     let name = Value::Str("optimization".to_owned());
-    let pairs = settings
-        .iter()
-        .map(|(key, value)| {
-            let new = if py_eq(key, &name) {
-                moved.take()
-            } else {
-                None
-            };
-            (deep::clone(key), new.unwrap_or_else(|| deep::clone(value)))
-        })
-        .collect();
-    Ok(Deep::new(deep::dict_of(pairs)))
+    if let Some(slot) = loaded.get_mut(&name) {
+        deep::drop_value(std::mem::replace(slot, Value::Dict(moved.into_inner())));
+    }
+    Ok(loaded)
 }
 
 /// `SettingsEOS.settings_customise_sources`: the init values only.
@@ -668,14 +660,12 @@ pub fn merge_settings(settings: &Value, update: &Value) -> Result<Deep<Value>, E
     const MODEL: &str = "merging into a SettingsBaseModel (core/pydantic.py:merge_models)";
     match (settings, update) {
         (Value::Model(_), Value::Dict(_)) => Err(Error::NotPorted(MODEL)),
-        (Value::Dict(settings), Value::Dict(update)) => deep::update(
-            deep::clone_dict(settings),
-            deep::clone_dict(update),
-            deep::Update::Settings,
-        )
-        .map(|merged| Deep::new(Value::Dict(merged)))
-        .map_err(|deep::DictOverModel| Error::NotPorted(MODEL)),
-        _ => Ok(Deep::new(deep::clone(update))),
+        (Value::Dict(settings), Value::Dict(update)) => {
+            deep::update(settings.clone(), update.clone(), deep::Update::Settings)
+                .map(|merged| Deep::new(Value::Dict(merged)))
+                .map_err(|deep::DictOverModel| Error::NotPorted(MODEL))
+        }
+        _ => Ok(Deep::new(update.clone())),
     }
 }
 
@@ -686,20 +676,20 @@ fn child<'a>(node: Option<&'a Value>, key: &Value) -> Option<&'a Value> {
     }
 }
 
-/// A level of [`keep_out_of_config_file`]: the entries of the configuration to save there,
+/// A level of [`keep_out_of_config_file`]: the dict of the configuration to save there,
 /// the rest of the unsaved settings, the other sources at the same level, and where the
 /// node goes in the level above.
 struct KeepOut<'a> {
-    entries: Vec<(Value, Value)>,
+    dict: Dict,
     unsaved: Vec<(&'a Value, &'a Value)>,
     at: usize,
     built: Option<&'a Value>,
     file: Option<&'a Value>,
     init: Option<&'a Value>,
     runtime: Option<&'a Value>,
-    /// The index of the dict of the configuration this level changes in place, or the key
-    /// a new dict goes under if it is not empty.
-    place: Result<usize, Value>,
+    /// The key of the dict of the configuration this level changes in place, or the key a
+    /// new dict goes under if it is not empty.
+    place: Result<Value, Value>,
 }
 
 /// `config.py:_keep_out_of_config_file(config, unsaved, built, file, init, runtime)`: the
@@ -715,14 +705,14 @@ pub fn keep_out_of_config_file(
     runtime: Option<&Value>,
 ) {
     let mut stack = vec![KeepOut {
-        entries: std::mem::take(config).into_pairs(),
+        dict: std::mem::take(config),
         unsaved: unsaved.iter().collect(),
         at: 0,
         built,
         file,
         init,
         runtime,
-        place: Ok(0),
+        place: Ok(Value::None),
     }];
     loop {
         let Some(level) = stack.last_mut() else {
@@ -732,22 +722,22 @@ pub fn keep_out_of_config_file(
             let Some(done) = stack.pop() else {
                 return;
             };
-            let node = deep::dict_of(done.entries);
+            let node = done.dict;
             match (stack.last_mut(), done.place) {
                 (None, _) => {
                     *config = node;
                     return;
                 }
                 // The dict of `config` itself, changed in place, also when emptied.
-                (Some(parent), Ok(index)) => {
-                    if let Some(entry) = parent.entries.get_mut(index) {
-                        entry.1 = Value::Dict(node);
+                (Some(parent), Ok(key)) => {
+                    if let Some(slot) = parent.dict.get_mut(&key) {
+                        *slot = Value::Dict(node);
                     }
                 }
                 // `if node: config[key] = node`
                 (Some(parent), Err(key)) => {
                     if !node.is_empty() {
-                        parent.entries.push((key, Value::Dict(node)));
+                        parent.dict.insert(key, Value::Dict(node));
                     }
                 }
             }
@@ -760,15 +750,15 @@ pub fn keep_out_of_config_file(
         {
             continue;
         }
-        let index = level.entries.iter().position(|(k, _)| py_eq(k, key));
-        let config_value = index.and_then(|i| level.entries.get(i)).map(|(_, v)| v);
+        let config_value = level.dict.get(key);
+        let in_config = config_value.is_some();
         let config_is_dict = matches!(config_value, Some(Value::Dict(_)));
         let built_value = child(level.built, key);
         let file_value = child(level.file, key);
         let init_value = child(level.init, key);
         let unchanged = match (config_value, built_value) {
             (None, None) => true,
-            (Some(c), Some(b)) => deep::eq(c, b),
+            (Some(c), Some(b)) => py_eq(c, b),
             _ => false,
         };
         let held = file_value.is_some() || init_value.is_some() || runtime_value.is_some();
@@ -776,22 +766,22 @@ pub fn keep_out_of_config_file(
             && !inner.is_empty()
             && (held || !unchanged)
         {
-            if index.is_none() && built_value.is_some() {
+            if !in_config && built_value.is_some() {
                 continue;
             }
-            let entries = match index {
-                None => Some((Vec::new(), Err(key.clone()))),
-                Some(i) if config_is_dict => match level.entries.get_mut(i) {
-                    Some((_, Value::Dict(dict))) => {
-                        Some((std::mem::take(dict).into_pairs(), Ok(i)))
-                    }
+            let entered = if !in_config {
+                Some((Dict::new(), Err(key.clone())))
+            } else if config_is_dict {
+                match level.dict.get_mut(key) {
+                    Some(Value::Dict(dict)) => Some((std::mem::take(dict), Ok(key.clone()))),
                     _ => None,
-                },
-                Some(_) => None,
+                }
+            } else {
+                None
             };
-            if let Some((entries, place)) = entries {
+            if let Some((dict, place)) = entered {
                 stack.push(KeepOut {
-                    entries,
+                    dict,
                     unsaved: inner.iter().collect(),
                     at: 0,
                     built: built_value,
@@ -806,18 +796,16 @@ pub fn keep_out_of_config_file(
         if !unchanged {
             continue;
         }
-        match (file_value, index) {
-            (None, Some(i)) => {
-                let (_, old) = level.entries.remove(i);
-                deep::drop_value(old);
-            }
-            (None, None) => {}
-            (Some(file_value), Some(i)) => {
-                if let Some(entry) = level.entries.get_mut(i) {
-                    deep::drop_value(std::mem::replace(&mut entry.1, deep::clone(file_value)));
+        match file_value {
+            None => {
+                if let Some(old) = level.dict.remove(key) {
+                    deep::drop_value(old);
                 }
             }
-            (Some(file_value), None) => level.entries.push((key.clone(), deep::clone(file_value))),
+            Some(file_value) => match level.dict.get_mut(key) {
+                Some(slot) => deep::drop_value(std::mem::replace(slot, file_value.clone())),
+                None => level.dict.insert(key.clone(), file_value.clone()),
+            },
         }
     }
 }

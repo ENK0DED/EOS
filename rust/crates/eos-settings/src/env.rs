@@ -8,8 +8,9 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use eos_pydantic::model;
-use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
+use eos_pydantic::adapter::TypeAdapter;
+use eos_pydantic::model::{self, ValidateOptions};
+use eos_pydantic::schema::{Config, ModelClass, Type};
 use eos_pydantic::value::{Dict, ExtObject, ExtValue, Value};
 
 use crate::base::deep_update_owned;
@@ -690,25 +691,14 @@ impl EnvSettingsSource {
 
 /// `TypeAdapter(annotation).validate_python(value)`, `None` for a `ValidationError`.
 fn type_adapter_validate(annotation: &Type, value: &Value) -> Result<Option<Value>, Error> {
-    let wrapper = ModelBuilder::new("TypeAdapter")
-        .config(Config::default())
-        .field("x", annotation.clone(), Field::required())
-        .build();
-    let data = Value::Dict(Dict::from_str_pairs(vec![(
-        "x".to_owned(),
-        deep::clone(value),
-    )]));
-    // The validation and what it returns, the error with the input too, on a stack for the
-    // depth of the value.
-    let validated = deep::on_stack_for(deep::depth(&data), || {
-        match model::model_validate(&wrapper, &data, None) {
-            Ok(Value::Model(instance)) => Ok(instance.get("x").map(deep::clone)),
-            Ok(_) | Err(model::Error::Validation(_)) => Ok(None),
+    // Stopgap, kept: the `ValidationError` holds copies of the input, dropped recursively.
+    deep::on_stack_for(deep::depth(value), || {
+        match TypeAdapter::new(annotation).validate_python(value, ValidateOptions::default()) {
+            Ok(validated) => Ok(Some(validated)),
+            Err(model::Error::Validation(_)) => Ok(None),
             Err(model::Error::Raised(raised)) => Err(Error::Raised(raised)),
         }
-    });
-    deep::drop_value(data);
-    validated?
+    })?
 }
 
 /// `_replace_env_none_type_values(field_value)`: `None` for each `EnvNoneType` in the dict
@@ -721,7 +711,7 @@ fn replace_env_none_type_values(values: &Dict) -> Dict {
             Ok::<_, std::convert::Infallible>(if as_env_none(value).is_some() {
                 Value::None
             } else {
-                deep::clone(value)
+                value.clone()
             })
         },
     );

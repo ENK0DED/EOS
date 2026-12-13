@@ -15,7 +15,7 @@ use common::Registry;
 use eos_numeric::PyException;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::ext::PathObject;
-use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value, py_eq};
 use eos_settings::deep::{self, Deep};
 use eos_settings::eosconfig::{self, PathArg};
 use eos_settings::settings::{self, InitArgs, Inputs};
@@ -593,7 +593,7 @@ fn settings_eos_build() -> Result<(), Error> {
                             .map(|(name, state)| {
                                 Golden::List(vec![
                                     Golden::Str(name.clone()),
-                                    common::encode(&Value::Dict(deep::clone_dict(state))),
+                                    common::encode(&Value::Dict(Dict::clone(state))),
                                 ])
                             })
                             .collect(),
@@ -601,7 +601,7 @@ fn settings_eos_build() -> Result<(), Error> {
                 ),
                 (
                     "values",
-                    common::encode(&Value::Dict(deep::clone_dict(&built.values))),
+                    common::encode(&Value::Dict(Dict::clone(&built.values))),
                 ),
             ])),
             Err(error) => call.compare_raised(&error),
@@ -652,7 +652,7 @@ fn config_eos_source_values() -> Result<(), Error> {
             };
             result.push(Golden::List(vec![
                 Golden::Str(name),
-                common::encode(&Value::Dict(deep::clone_dict(&values))),
+                common::encode(&Value::Dict(Dict::clone(&values))),
             ]));
             state = eos_settings::base::deep_update_owned(values.into_inner(), state).into_inner();
         }
@@ -694,7 +694,7 @@ fn deep_merges() {
         )
         .map_err(|e| format!("{}: {e}", e.class_name()))?;
         let expected = nested("a", LEVELS, pairs(&[("x", 1), ("y", 2), ("z", 2)]));
-        if !deep::eq(&merged, &expected) {
+        if !py_eq(&merged, &expected) {
             return Err("merge_settings".into());
         }
         drop(merged);
@@ -716,7 +716,7 @@ fn deep_merges() {
         );
         let config = Value::Dict(config);
         let expected = nested("a", LEVELS, pairs(&[("x", 2), ("w", 0)]));
-        if !deep::eq(&config, &expected) {
+        if !py_eq(&config, &expected) {
             return Err("keep_out_of_config_file".into());
         }
         for value in [config, Value::Dict(unsaved), built, file, expected] {

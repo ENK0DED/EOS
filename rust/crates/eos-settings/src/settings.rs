@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use eos_pydantic::model;
 use eos_pydantic::schema::ModelClass;
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::value::{Dict, Value, py_eq};
 
 use crate::base::{DefaultSettingsSource, InitSettingsSource, deep_update_owned};
 use crate::config::{PrefixTarget, SettingsConfig};
@@ -191,7 +191,7 @@ pub fn settings_init_sources(
         None => vec![builtin.init, builtin.env, builtin.dotenv, builtin.secrets],
     };
     sources.push(Source::Default(default));
-    Ok((sources, Deep::new(deep::clone_dict(&args.values))))
+    Ok((sources, Deep::new(args.values.clone())))
 }
 
 /// What `_settings_build_values` computes: the values to validate and, as the debug log
@@ -241,7 +241,7 @@ pub fn settings_build_values(
     for (key, value) in state.into_inner().into_pairs() {
         let keep = defaults
             .get(&key)
-            .is_none_or(|default| !deep::eq(default, &value));
+            .is_none_or(|default| !py_eq(default, &value));
         if keep {
             deep::insert(&mut stripped, key, value);
         } else {
@@ -329,12 +329,12 @@ pub fn validate(class: &SettingsClass, values: &Dict) -> Result<Deep<Value>, Err
     if values.iter().any(|(k, _)| !matches!(k, Value::Str(_))) {
         return Err(PyError::new("TypeError", "keywords must be strings").into());
     }
-    let values = Value::Dict(deep::clone_dict(values));
+    let values = Deep::new(Value::Dict(values.clone()));
+    // Stopgap, kept: validation drops copies of the validated fields recursively.
     let validated = deep::on_stack_for(deep::depth(&values), || {
         model::model_validate(&class.model, &values, None)
-    });
-    deep::drop_value(values);
-    Ok(Deep::new(validated??))
+    })?;
+    Ok(Deep::new(validated?))
 }
 
 /// `cls(**args)`: the settings instance. The sources and the values merged for it are
