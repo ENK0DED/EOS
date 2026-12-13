@@ -11348,7 +11348,8 @@ reply and answers what is raised.
 
 - **Wire probes** (`parity/rest/wire.py`): 105 raw byte sequences, each on its own
   connection, answers compared byte for byte with the `date` and `server` lines
-  blanked. The answers of the reference are recorded in `parity/rest/wireanswers.json`
+  blanked and the port of the server (`:{port}/`, with the `content-length` of a body
+  that holds it, so an answer does not depend on the width of the port). The answers of the reference are recorded in `parity/rest/wireanswers.json`
   (`--record`); `cargo test -p eos-http --test wire` replays them against the server in
   process, `python -m parity.rest.wire --check --against '<command>'` against a
   binary. All 105 match.

@@ -357,14 +357,30 @@ def exchange(host: str, port: int, data: bytes) -> bytes:
     return answer
 
 
+_LENGTH = re.compile(rb"(?im)^content-length: (\d+)\r\n(?:[^\r\n]+\r\n)*\r\n")
+
+
 def normalized(answer: bytes, port: int) -> bytes:
     """The answer with the ``date`` and ``server`` lines and the port blanked.
 
     A request without a valid ``host`` makes Starlette name the address the server
-    listens on, which holds the port of each server.
+    listens on, which holds the port of each server: ``:<port>/`` is written
+    ``:{port}/``, and the ``content-length`` of a body that holds it is the length with
+    ``{port}`` in place of the port.
     """
     answer = _VOLATILE.sub(lambda match: match.group(1).lower() + b": *\r\n", answer)
-    return answer.replace(b":%d/" % port, b":{port}/")
+    marker = b":%d/" % port
+
+    def length(match: re.Match[bytes]) -> bytes:
+        size = int(match.group(1))
+        count = answer[match.end() : match.end() + size].count(marker)
+        written = size + count * (len(b":{port}/") - len(marker))
+        start = match.start(1) - match.start()
+        whole = match.group(0)
+        return whole[:start] + str(written).encode("ascii") + whole[start + len(match.group(1)) :]
+
+    answer = _LENGTH.sub(length, answer)
+    return answer.replace(marker, b":{port}/")
 
 
 def _start(command: str, root: Path) -> tuple[subprocess.Popen[bytes], int]:
@@ -410,7 +426,8 @@ def write_answers(path: Path, recorded: dict[str, bytes]) -> None:
         "format": _FORMAT,
         "description": (
             "Answers of the reference server (uvicorn 0.54, httptools 0.8) to the raw "
-            "probes of parity/rest/wire.py, date and server lines blanked; the bytes "
+            "probes of parity/rest/wire.py, date and server lines blanked, the port and "
+            "the length of a body holding it normalized; the bytes "
             "sent and the answer zlib-compressed, in base64."
         ),
         "probes": [

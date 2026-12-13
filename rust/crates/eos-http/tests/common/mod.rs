@@ -162,8 +162,61 @@ pub fn exchange(addr: SocketAddr, data: &[u8], quiet: Duration) -> Vec<u8> {
     answer
 }
 
+/// `_LENGTH` of `parity/rest/wire.py`: every `content-length: <n>` line (at the start of
+/// a line, any case) that the end of its head follows, with `n` the length the body has
+/// with `:{port}/` in place of each `marker` in its `n` bytes.
+fn port_lengths(answer: &[u8], marker: &[u8]) -> Vec<u8> {
+    const NAME: &[u8] = b"content-length: ";
+    let mut out = Vec::with_capacity(answer.len());
+    let mut at = 0;
+    while at < answer.len() {
+        let line_start = at == 0 || answer[at - 1] == b'\n';
+        let rest = &answer[at..];
+        if line_start && rest.len() > NAME.len() && rest[..NAME.len()].eq_ignore_ascii_case(NAME) {
+            let digits = rest[NAME.len()..]
+                .iter()
+                .take_while(|byte| byte.is_ascii_digit())
+                .count();
+            let after = NAME.len() + digits;
+            let size: Option<usize> = std::str::from_utf8(&rest[NAME.len()..after])
+                .ok()
+                .and_then(|text| text.parse().ok());
+            // The rest of the head: header lines up to the empty line.
+            let head_end = rest[after..].starts_with(b"\r\n").then(|| {
+                let mut end = after + 2;
+                loop {
+                    if rest[end..].starts_with(b"\r\n") {
+                        return Some(end + 2);
+                    }
+                    let line = rest[end..].windows(2).position(|pair| pair == b"\r\n")?;
+                    if line == 0 || rest[end..end + line].contains(&b'\n') {
+                        return None;
+                    }
+                    end += line + 2;
+                }
+            });
+            if let (Some(size), Some(Some(head_end)), true) = (size, head_end, digits > 0) {
+                let body = &rest[head_end..rest.len().min(head_end + size)];
+                let count = body
+                    .windows(marker.len())
+                    .filter(|window| *window == marker)
+                    .count();
+                let written = size + count * b":{port}/".len() - count * marker.len();
+                out.extend_from_slice(&rest[..NAME.len()]);
+                out.extend_from_slice(written.to_string().as_bytes());
+                at += after;
+                continue;
+            }
+        }
+        out.push(answer[at]);
+        at += 1;
+    }
+    out
+}
+
 /// `normalized` of `parity/rest/wire.py`: `date` and `server` lines blanked (at the start
-/// of any line, names in any case), `:<port>/` written `:{port}/`.
+/// of any line, names in any case), `:<port>/` written `:{port}/` and the
+/// `content-length` of a body that holds it the length with `{port}` in its place.
 pub fn normalized(answer: &[u8], port: u16) -> Vec<u8> {
     let mut out = Vec::with_capacity(answer.len());
     let mut at = 0;
@@ -193,6 +246,7 @@ pub fn normalized(answer: &[u8], port: u16) -> Vec<u8> {
         at += 1;
     }
     let from = format!(":{port}/").into_bytes();
+    let out = port_lengths(&out, &from);
     let mut replaced = Vec::with_capacity(out.len());
     let mut index = 0;
     while index < out.len() {
