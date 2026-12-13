@@ -37,7 +37,7 @@ pub fn to_input(value: &Value) -> Option<Input> {
         // An enum member with `int` or `str` mixed in is an instance of `int` or `str`, and
         // `to_time` reads it as its value; a plain enum is neither.
         Value::Enum(member) => match member.class.kind {
-            EnumKind::IntMixin | EnumKind::StrEnum | EnumKind::StrMixin => {
+            EnumKind::IntMixin | EnumKind::IntEnum | EnumKind::StrEnum | EnumKind::StrMixin => {
                 to_input(member.value())?
             }
             EnumKind::Plain => return None,

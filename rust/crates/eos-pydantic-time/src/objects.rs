@@ -6,14 +6,15 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use eos_pydantic::value::{ExtObject, ExtValue, Value};
+use eos_pydantic::value::{ExtObject, ExtValue, PyErrorValue, Value};
 use eos_time::datetime::{Date, DateClass, DateTime, DtClass, Naive, Time, TimeClass};
 use eos_time::datetimeutil::{self, Input};
 use eos_time::duration::{DurClass, Duration};
 use eos_time::error::PyResult;
 use eos_time::tz::{Tz, ZoneClass};
 
-use crate::speedate;
+use crate::speedate::{self, DisplayPanic};
+use crate::value::exception;
 
 /// The offset of `tzinfo.utcoffset(dt)` in whole seconds, as pydantic-core reads it
 /// (`tz_offset_from_tzinfo`: `round(total_seconds())`, halves away from zero).
@@ -29,13 +30,16 @@ pub fn offset_seconds(offset: Option<eos_time::timedelta::TimeDelta>) -> Option<
 /// `FixedTimezone.utcoffset` returns `timedelta(seconds=offset)` as it is, so
 /// `FixedTimezone(86400)` serializes as `+24:00`, and an offset beyond `i32` saturates
 /// (`round() as i32`): `FixedTimezone(2**31)` has `i32::MAX` seconds.
-fn tzinfo_offset(tz: Option<&Tz>, dt: Option<(&Naive, u8)>) -> Option<Option<i32>> {
+///
+/// # Errors
+///
+/// What `utcoffset()` raises (a `ZoneInfo` offset of 24 hours or more).
+fn tzinfo_offset(tz: Option<&Tz>, dt: Option<(&Naive, u8)>) -> PyResult<Option<i32>> {
     match tz {
-        None => Some(None),
+        None => Ok(None),
         Some(Tz::Fixed(fixed)) => eos_time::timedelta::TimeDelta::from_whole_seconds(fixed.offset)
-            .ok()
             .map(|delta| offset_seconds(Some(delta))),
-        Some(tz) => tz.utcoffset(dt).ok().map(offset_seconds),
+        Some(tz) => tz.utcoffset(dt).map(offset_seconds),
     }
 }
 
@@ -43,10 +47,19 @@ fn tzinfo_offset(tz: Option<&Tz>, dt: Option<(&Naive, u8)>) -> Option<Option<i32
 /// `tzinfo.utcoffset()` raises.
 #[must_use]
 pub fn as_speedate(dt: &DateTime) -> Option<speedate::DateTime> {
+    try_as_speedate(dt).ok()
+}
+
+/// `pydatetime_as_datetime`: the speedate value of a date-time.
+///
+/// # Errors
+///
+/// What `tzinfo.utcoffset()` raises.
+fn try_as_speedate(dt: &DateTime) -> PyResult<speedate::DateTime> {
     let offset = tzinfo_offset(dt.tz.as_ref(), Some((&dt.n, dt.fold)))?;
     let n = dt.n;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    Some(speedate::DateTime {
+    Ok(speedate::DateTime {
         date: speedate::Date {
             year: n.year as u16,
             month: n.month as u8,
@@ -79,13 +92,6 @@ pub struct TimeObject(pub Time);
 pub struct DurationObject {
     /// The duration.
     pub duration: Duration,
-    /// Whether the value came out of the validator of `pendulum_dt.Duration`, whose
-    /// serializer (`to_iso8601_string`, `when_used='json-unless-none'`) then gives
-    /// its JSON text. A stand-in for the serializer of the annotation, which
-    /// `eos-pydantic` cannot attach to a type: the value gives that text also where it
-    /// is written by inference (the input of an error, a field of type `Any`), where
-    /// Python writes speedate's text (`PT0.5S` instead of `PT0.500S`).
-    pub iso8601: bool,
 }
 
 /// A `tzinfo`.
@@ -117,26 +123,58 @@ pub fn from_time(time: Time) -> Value {
 /// Returns a duration as a value.
 #[must_use]
 pub fn from_duration(duration: Duration) -> Value {
-    ext(DurationObject {
-        duration,
-        iso8601: false,
-    })
-}
-
-/// Returns a duration as the value of a `pendulum_dt.Duration` field: its JSON text is
-/// `to_iso8601_string()`.
-#[must_use]
-pub fn from_field_duration(duration: Duration) -> Value {
-    ext(DurationObject {
-        duration,
-        iso8601: true,
-    })
+    ext(DurationObject { duration })
 }
 
 /// Returns a zone as a value.
 #[must_use]
 pub fn from_zone(tz: Tz) -> Value {
     ext(ZoneObject(tz))
+}
+
+/// The `pyo3_runtime.PanicException` pydantic-core raises for speedate's panic.
+fn panic_exception(panic: DisplayPanic) -> PyErrorValue {
+    PyErrorValue {
+        class: "PanicException".into(),
+        message: panic.message,
+    }
+}
+
+/// `str(object)` of an object whose `__str__` raised: what `Value::str` writes then.
+fn unprintable(object: &dyn ExtObject) -> String {
+    format!("<unprintable {} object>", object.type_name())
+}
+
+/// The `tp_name` of the class of an object, as an `AttributeError` names it: the module
+/// and name for the classes of the standard library and pydantic-core
+/// (`datetime.datetime`, `zoneinfo.ZoneInfo`), the name for the others.
+#[must_use]
+pub fn tp_name(object: &dyn ExtObject) -> String {
+    let any = object.as_any();
+    let stdlib = if let Some(dt) = any.downcast_ref::<DateTimeObject>() {
+        dt.0.class == DtClass::Stdlib
+    } else if let Some(date) = any.downcast_ref::<DateObject>() {
+        date.0.class == DateClass::Stdlib
+    } else if let Some(t) = any.downcast_ref::<TimeObject>() {
+        t.0.class == TimeClass::Stdlib
+    } else if let Some(d) = any.downcast_ref::<DurationObject>() {
+        d.duration.class == DurClass::Timedelta
+    } else if let Some(zone) = any.downcast_ref::<ZoneObject>() {
+        return match &zone.0 {
+            Tz::Zone(z) if z.class == ZoneClass::Pendulum => "Timezone".into(),
+            Tz::Zone(_) => "zoneinfo.ZoneInfo".into(),
+            Tz::Fixed(_) => "FixedTimezone".into(),
+            Tz::Std(_) => "datetime.timezone".into(),
+            Tz::Core(_) => "pydantic_core._pydantic_core.TzInfo".into(),
+        };
+    } else {
+        false
+    };
+    if stdlib {
+        format!("datetime.{}", object.type_name())
+    } else {
+        object.type_name().to_owned()
+    }
 }
 
 fn downcast<T: 'static>(value: &Value) -> Option<&T> {
@@ -191,12 +229,24 @@ impl ExtObject for DateTimeObject {
     }
 
     fn str(&self) -> String {
-        self.0.str().unwrap_or_default()
+        self.try_str().unwrap_or_else(|_| unprintable(self))
     }
 
-    /// `TemporalMode::Iso8601`: speedate's text of `pydatetime_as_datetime`.
+    /// `isoformat(" ")`, which raises where `utcoffset()` does (a zone of 24 hours or
+    /// more).
+    fn try_str(&self) -> Result<String, PyErrorValue> {
+        self.0.str().map_err(|e| exception(&e))
+    }
+
     fn json_str(&self) -> Option<String> {
-        as_speedate(&self.0).and_then(|dt| dt.text().ok())
+        self.try_json_str().ok().flatten()
+    }
+
+    /// `TemporalMode::Iso8601`: speedate's text of `pydatetime_as_datetime`, the error of
+    /// `tzinfo.utcoffset()` or speedate's panic.
+    fn try_json_str(&self) -> Result<Option<String>, PyErrorValue> {
+        let dt = try_as_speedate(&self.0).map_err(|e| exception(&e))?;
+        dt.text().map(Some).map_err(panic_exception)
     }
 
     fn class_repr(&self) -> String {
@@ -207,12 +257,18 @@ impl ExtObject for DateTimeObject {
         }
     }
 
-    /// `==`; a comparison that raises is `false` here, see [`try_py_eq`].
+    /// `==`; a comparison that raises is `false` here, see [`ExtObject::try_equals`].
     fn equals(&self, other: &dyn ExtObject) -> bool {
-        other
-            .as_any()
-            .downcast_ref::<Self>()
-            .is_some_and(|other| self.0.eq(&other.0).unwrap_or(false))
+        self.try_equals(other).unwrap_or(false)
+    }
+
+    /// `datetime.__eq__`, which calls `utcoffset()` (it raises for a zone of 24 hours or
+    /// more) unless both share the zone object.
+    fn try_equals(&self, other: &dyn ExtObject) -> Result<bool, PyErrorValue> {
+        match other.as_any().downcast_ref::<Self>() {
+            Some(other) => self.0.eq(&other.0).map_err(|e| exception(&e)),
+            None => Ok(false),
+        }
     }
 
     fn is_instance_of(&self, class: &str) -> bool {
@@ -312,7 +368,7 @@ fn time_eq_plain(a: &Time, b: &Time) -> PyResult<bool> {
 /// # Errors
 ///
 /// The errors of `Time.__eq__` (`eos_time::datetimeutil::eos_eq`) and of `utcoffset()`.
-pub fn time_eq(a: &Time, b: &Time) -> PyResult<bool> {
+fn time_eq(a: &Time, b: &Time) -> PyResult<bool> {
     if a.class == TimeClass::Eos {
         return datetimeutil::eos_eq(a, &Input::Time(b.clone()));
     }
@@ -322,109 +378,15 @@ pub fn time_eq(a: &Time, b: &Time) -> PyResult<bool> {
     time_eq_plain(a, b)
 }
 
-/// `x == y` where a comparison of date objects may raise (`datetime.__eq__` calls
-/// `utcoffset()`, which raises for a zone of 24 hours or more): models compare as
-/// `BaseModel.__eq__` does (class, private attributes, extra, then the fields in order),
-/// lists and tuples item by item, dicts entry by entry in the order of `x`, date objects
-/// of this crate with their own `__eq__`;
-/// everything else is `eos_pydantic::value::py_eq`.
+/// `pytime_as_time`: the speedate value of a time.
 ///
 /// # Errors
 ///
-/// The first error of a comparison, as Python raises it.
-pub fn try_py_eq(x: &Value, y: &Value) -> PyResult<bool> {
-    match (x, y) {
-        (Value::Ext(a), Value::Ext(b)) => {
-            ext_eq(a.0.as_any(), b.0.as_any()).unwrap_or_else(|| Ok(a.0.equals(b.0.as_ref())))
-        }
-        (Value::Model(a), Value::Model(b)) => {
-            let same = Arc::ptr_eq(&a.class, &b.class)
-                && pairs_eq(a.private.as_deref(), b.private.as_deref())?
-                && pairs_eq(
-                    Some(a.extra.as_deref().unwrap_or_default()),
-                    Some(b.extra.as_deref().unwrap_or_default()),
-                )?;
-            if !same {
-                return Ok(false);
-            }
-            pairs_eq(Some(&a.dict), Some(&b.dict))
-        }
-        (Value::List(a), Value::List(b)) | (Value::Tuple(a), Value::Tuple(b)) => {
-            if a.len() != b.len() {
-                return Ok(false);
-            }
-            for (p, q) in a.iter().zip(b) {
-                if !try_py_eq(p, q)? {
-                    return Ok(false);
-                }
-            }
-            Ok(true)
-        }
-        // `dict_equal`: the same length, then each entry of `x` in its order: a key `y`
-        // lacks is `False`, else the values compare (and may raise).
-        (Value::Dict(a), Value::Dict(b)) => {
-            if a.len() != b.len() {
-                return Ok(false);
-            }
-            for (key, p) in a.iter() {
-                let Some(q) = b.get(key) else {
-                    return Ok(false);
-                };
-                if !try_py_eq(p, q)? {
-                    return Ok(false);
-                }
-            }
-            Ok(true)
-        }
-        _ => Ok(eos_pydantic::value::py_eq(x, y)),
-    }
-}
-
-/// `dict == dict` of attribute pairs: the same keys, values compared in the order of `p`.
-fn pairs_eq(p: Option<&[(String, Value)]>, q: Option<&[(String, Value)]>) -> PyResult<bool> {
-    let (p, q) = match (p, q) {
-        (None, None) => return Ok(true),
-        (Some(p), Some(q)) => (p, q),
-        _ => return Ok(false),
-    };
-    if p.len() != q.len() {
-        return Ok(false);
-    }
-    for (key, value) in p {
-        let Some((_, other)) = q.iter().find(|(k, _)| k == key) else {
-            return Ok(false);
-        };
-        if !try_py_eq(value, other)? {
-            return Ok(false);
-        }
-    }
-    Ok(true)
-}
-
-/// `==` of two date objects of this crate whose comparison may raise; `None` for the
-/// others.
-fn ext_eq(a: &dyn Any, b: &dyn Any) -> Option<PyResult<bool>> {
-    if let (Some(x), Some(y)) = (
-        a.downcast_ref::<DateTimeObject>(),
-        b.downcast_ref::<DateTimeObject>(),
-    ) {
-        return Some(x.0.eq(&y.0));
-    }
-    if let (Some(x), Some(y)) = (
-        a.downcast_ref::<TimeObject>(),
-        b.downcast_ref::<TimeObject>(),
-    ) {
-        return Some(time_eq(&x.0, &y.0));
-    }
-    None
-}
-
-/// `pytime_as_time`: the speedate value of a time, `None` where `tzinfo.utcoffset()`
-/// raises.
-fn time_as_speedate(t: &Time) -> Option<speedate::Time> {
+/// What `tzinfo.utcoffset(None)` raises.
+fn time_as_speedate(t: &Time) -> PyResult<speedate::Time> {
     let offset = tzinfo_offset(t.tz.as_ref(), None)?;
     #[allow(clippy::cast_possible_truncation)]
-    Some(speedate::Time {
+    Ok(speedate::Time {
         hour: t.hour as u8,
         minute: t.minute as u8,
         second: t.second as u8,
@@ -446,13 +408,26 @@ impl ExtObject for TimeObject {
     }
 
     fn str(&self) -> String {
-        Input::Time(self.0.clone()).str().unwrap_or_default()
+        self.try_str().unwrap_or_else(|_| unprintable(self))
     }
 
-    /// `TemporalMode::Iso8601` of pydantic-core's inference, also for EOS's `Time`,
-    /// whose fields have their own serializer ([`crate::time_field_serializer`]).
+    /// `isoformat()`, `Time._serialize` for EOS's `Time`; both raise where `utcoffset()`
+    /// does.
+    fn try_str(&self) -> Result<String, PyErrorValue> {
+        Input::Time(self.0.clone()).str().map_err(|e| exception(&e))
+    }
+
     fn json_str(&self) -> Option<String> {
-        time_as_speedate(&self.0)?.text().ok()
+        self.try_json_str().ok().flatten()
+    }
+
+    /// `TemporalMode::Iso8601` of pydantic-core's inference, also for EOS's `Time` where
+    /// it is written by inference (a field of type `Any`, the input of an error): the
+    /// error of `tzinfo.utcoffset()` or speedate's panic. A field of type `Time` has its
+    /// own serializer ([`crate::time`]).
+    fn try_json_str(&self) -> Result<Option<String>, PyErrorValue> {
+        let t = time_as_speedate(&self.0).map_err(|e| exception(&e))?;
+        t.text().map(Some).map_err(panic_exception)
     }
 
     fn class_repr(&self) -> String {
@@ -464,10 +439,15 @@ impl ExtObject for TimeObject {
     }
 
     fn equals(&self, other: &dyn ExtObject) -> bool {
-        other
-            .as_any()
-            .downcast_ref::<Self>()
-            .is_some_and(|other| time_eq(&self.0, &other.0).unwrap_or(false))
+        self.try_equals(other).unwrap_or(false)
+    }
+
+    /// [`time_eq`].
+    fn try_equals(&self, other: &dyn ExtObject) -> Result<bool, PyErrorValue> {
+        match other.as_any().downcast_ref::<Self>() {
+            Some(other) => time_eq(&self.0, &other.0).map_err(|e| exception(&e)),
+            None => Ok(false),
+        }
     }
 
     fn is_instance_of(&self, class: &str) -> bool {
@@ -598,19 +578,26 @@ impl ExtObject for DurationObject {
         }
     }
 
-    /// The serializer of a `pendulum_dt.Duration` field, otherwise the
-    /// `TimedeltaMode::Iso8601` of pydantic-core's inference: speedate's text of
-    /// `pytimedelta_exact_as_duration` for a `timedelta`, of
-    /// `pytimedelta_subclass_as_duration` for its subclasses.
     fn json_str(&self) -> Option<String> {
-        if self.iso8601 {
-            return Some(to_iso8601_string(&self.duration));
-        }
+        self.try_json_str().ok().flatten()
+    }
+
+    /// The `TimedeltaMode::Iso8601` of pydantic-core's inference: speedate's text of
+    /// `pytimedelta_exact_as_duration` for a `timedelta`, of
+    /// `pytimedelta_subclass_as_duration` for its subclasses, which raises `ValueError`
+    /// where `total_seconds()` is NaN or reaches 10**9 days. A field of
+    /// `pendulum_dt.Duration` has its own serializer ([`crate::pendulum_duration`]).
+    fn try_json_str(&self) -> Result<Option<String>, PyErrorValue> {
         let duration = match self.duration.class {
             DurClass::Timedelta => exact_as_duration(&self.duration.td),
-            _ => subclass_as_duration(self.duration.total_seconds()).ok()?,
+            _ => subclass_as_duration(self.duration.total_seconds()).map_err(|message| {
+                PyErrorValue {
+                    class: "ValueError".into(),
+                    message: message.into(),
+                }
+            })?,
         };
-        Some(duration.to_string())
+        Ok(Some(duration.to_string()))
     }
 
     fn class_repr(&self) -> String {
@@ -748,40 +735,6 @@ fn subclass_as_duration(total_seconds: f64) -> Result<speedate::Duration, &'stat
     speedate::Duration::new(positive, day, second, microsecond).map_err(|e| e.message())
 }
 
-/// Why pydantic-core's inference serializer fails to write a value of this crate as
-/// JSON.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum JsonFailure {
-    /// A `ValueError` with this message: a duration subclass whose `total_seconds()` is
-    /// NaN or beyond 999999999 days.
-    Value(String),
-    /// The `pyo3_runtime.PanicException` of speedate with this message: a time or
-    /// date-time whose offset has a field of two digits that wraps past ASCII.
-    Panic(String),
-}
-
-/// The failure of pydantic-core's inference serializer (`TemporalMode::Iso8601`,
-/// `TimedeltaMode::Iso8601`) for an object of this crate, `None` where it writes text
-/// (or where the object is not of this crate).
-#[must_use]
-pub fn json_failure(object: &dyn ExtObject) -> Option<JsonFailure> {
-    let any = object.as_any();
-    if let Some(d) = any.downcast_ref::<DurationObject>() {
-        if d.iso8601 || d.duration.class == DurClass::Timedelta {
-            return None;
-        }
-        return subclass_as_duration(d.duration.total_seconds())
-            .err()
-            .map(|message| JsonFailure::Value(message.into()));
-    }
-    let text = if let Some(dt) = any.downcast_ref::<DateTimeObject>() {
-        as_speedate(&dt.0)?.text()
-    } else {
-        time_as_speedate(&any.downcast_ref::<TimeObject>()?.0)?.text()
-    };
-    text.err().map(|panic| JsonFailure::Panic(panic.message))
-}
-
 /// A naive date-time of the standard library at midnight (`date_as_datetime`).
 #[must_use]
 pub fn midnight(date: &Date) -> DateTime {
@@ -796,7 +749,7 @@ pub fn midnight(date: &Date) -> DateTime {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use eos_time::error::Kind;
+    use eos_pydantic::value::try_py_eq;
     use eos_time::timedelta::TimeDelta;
     use eos_time::tz;
 
@@ -839,25 +792,49 @@ mod tests {
             );
             let error = outcome.expect_err("utcoffset() raises");
             assert_eq!(
-                (error.kind, error.message.as_str()),
-                (Kind::ValueError, message)
+                (error.class.as_str(), error.message.as_str()),
+                ("ValueError", message)
             );
         }
     }
 
     /// speedate's panic for an offset of 833 hours: its first byte wraps past ASCII.
     #[test]
-    fn json_failure_gives_the_panic_of_speedate() {
+    fn the_json_text_raises_the_panic_of_speedate() {
         let Value::Ext(object) = fixed_datetime(3_000_000) else {
             panic!("a date-time is an object of this crate");
         };
         assert_eq!(
-            json_failure(object.0.as_ref()),
-            Some(JsonFailure::Panic(
-                "called `Result::unwrap()` on an `Err` value: Utf8Error { valid_up_to: 1, \
-                 error_len: Some(1) }"
+            object.0.try_json_str(),
+            Err(PyErrorValue {
+                class: "PanicException".into(),
+                message: "called `Result::unwrap()` on an `Err` value: Utf8Error { valid_up_to: \
+                          1, error_len: Some(1) }"
                     .into()
-            ))
+            })
+        );
+    }
+
+    /// `str()` of a date-time is `isoformat(" ")`, which calls `datetime.utcoffset()`: it
+    /// raises for a zone of 48 hours, where the JSON text takes the offset from the tzinfo
+    /// without the range check.
+    #[test]
+    fn the_str_of_a_date_time_raises_where_its_offset_is_out_of_range() {
+        let Value::Ext(object) = fixed_datetime(172_800) else {
+            panic!("a date-time is an object of this crate");
+        };
+        let error = object.0.try_str().expect_err("utcoffset() raises");
+        assert_eq!(
+            (error.class.as_str(), error.message.as_str()),
+            (
+                "ValueError",
+                "offset must be a timedelta strictly between -timedelta(hours=24) and \
+                 timedelta(hours=24)."
+            )
+        );
+        assert_eq!(
+            object.0.try_json_str(),
+            Ok(Some("2024-01-01T00:00:00+48:00".into()))
         );
     }
 

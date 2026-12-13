@@ -14,13 +14,13 @@ use eos_pydantic::errors::ValidationError;
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, ModelInstance, Value, py_set};
+use eos_pydantic::value::{
+    Dict, EnumClass, EnumKind, Int, ModelInstance, Value, py_set, try_py_eq,
+};
 use eos_pydantic_time::objects::{
     DateObject, DateTimeObject, DurationObject, TimeObject, ZoneObject, from_date, from_datetime,
-    from_duration, from_time, from_zone, try_py_eq,
+    from_duration, from_time, from_zone,
 };
-use eos_pydantic_time::serialize as pt_serialize;
-use eos_pydantic_time::value::exception;
 use eos_time::context::{Clock, Context, Environ, with_context};
 use eos_time::datetime::{Date, DateClass, DateTime, DtClass, Naive, Time, TimeClass};
 use eos_time::duration::{DurClass, Duration};
@@ -35,9 +35,6 @@ const START: i64 = 1_718_446_830_123_456;
 /// Why the replay skips a recorded call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkipReason {
-    /// A difference of the stopgap `eos_pydantic_time::serialize`, which the rebase round
-    /// closes once `eos-pydantic` serializes the objects of this crate in its own dump.
-    RebaseRound(&'static str),
     /// An input the decoder has no Rust value for ([`NoRustForm`] with this text).
     NoRustForm(&'static str),
 }
@@ -52,36 +49,9 @@ pub struct Skip {
     pub reason: SkipReason,
 }
 
-const SERIALIZER_TWICE: &str = "rebase round: pt::serialize dumps the model once to scan for \
-    the failures of date objects and once more to write it, so a field serializer runs twice";
-const FIRST_FAILURE: &str = "rebase round: pt::serialize scans for the failures of date \
-    objects before the dump, so one of them wins over an earlier failure of another value";
-const RAW_ATTRIBUTES: &str = "rebase round: pt::serialize::error_json scans the attributes of \
-    a model input, not what its field serializers write";
-
 /// Every call the replays skip, with the reason. A replay fails if it skips a call this
 /// list does not name, or does not skip one it names.
 pub const SKIPS: &[Skip] = &[
-    Skip {
-        case: "pydantic/time/field_serializer/dumps",
-        label: "CountField UTC date",
-        reason: SkipReason::RebaseRound(SERIALIZER_TWICE),
-    },
-    Skip {
-        case: "pydantic/time/any_field/dumps",
-        label: "AnyField object list bytes and pendulum days limit",
-        reason: SkipReason::RebaseRound(FIRST_FAILURE),
-    },
-    Skip {
-        case: "pydantic/time/nested_field/validate",
-        label: "DatetimeField UTC python instance with a field serializer",
-        reason: SkipReason::RebaseRound(RAW_ATTRIBUTES),
-    },
-    Skip {
-        case: "pydantic/time/nested_field/validate",
-        label: "DatetimeField UTC strict instance with a field serializer",
-        reason: SkipReason::RebaseRound(RAW_ATTRIBUTES),
-    },
     Skip {
         case: "pydantic/time/any_field/dumps",
         label: "AnyField object pendulum years beyond the days",
@@ -118,23 +88,6 @@ impl Replay {
         SKIPS
             .iter()
             .find(|skip| skip.case == self.name && skip.label == call.label)
-    }
-
-    /// Skips `call` if [`SKIPS`] lists it for the rebase round.
-    fn rebase_round(&mut self, call: &Call) -> bool {
-        match self.entry(call) {
-            Some(
-                skip @ Skip {
-                    reason: SkipReason::RebaseRound(reason),
-                    ..
-                },
-            ) => {
-                call.skip(reason);
-                self.skipped.push(skip.label);
-                true
-            }
-            _ => false,
-        }
     }
 
     /// Skips `call`, whose input has no Rust form; [`SKIPS`] must name it with that reason.
@@ -752,7 +705,10 @@ pub fn encode(value: &Value) -> Golden {
 ///
 /// The `ValueError` of `json()`.
 pub fn error_outcome(error: &ValidationError) -> Result<Golden, SerializationError> {
-    let json = pt_serialize::error_json(error)?;
+    let json = error.json().map_err(|e| SerializationError {
+        class: "ValueError",
+        message: e.message,
+    })?;
     Ok(Golden::map([
         ("title", Golden::Str(error.title.clone())),
         (
@@ -776,8 +732,8 @@ pub fn instance_outcome(instance: &Value) -> Result<Golden, SerializationError> 
     };
     let options = DumpOptions::default();
     let dump = serialize::model_dump(instance, &options)?;
-    let dump_python_json = pt_serialize::model_dump_json_mode(instance, &options)?;
-    let dump_json = pt_serialize::model_dump_json(instance, &options, None)?;
+    let dump_python_json = serialize::model_dump_json_mode(instance, &options)?;
+    let dump_json = serialize::model_dump_json(instance, &options, None)?;
     Ok(Golden::map([
         ("repr", Golden::Str(instance.repr())),
         (
@@ -844,9 +800,6 @@ fn validate(
 pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
     let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
-        if replay.rebase_round(call) {
-            continue;
-        }
         let outcome = with_context(context(call)?, || {
             validate(call, registry).map(|result| result.map(validation_outcome))
         })?;
@@ -868,9 +821,6 @@ pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
 pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
     let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
-        if replay.rebase_round(call) {
-            continue;
-        }
         let class = registry.model(str_arg(call, "model")?);
         let data = match decode(call.arg("data")?, registry) {
             Ok(data) => data,
@@ -883,7 +833,7 @@ pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
             let first = model::model_validate(class, &data, None).expect("valid data");
             let options = DumpOptions::default();
             let python = serialize::model_dump(&first, &options).expect("a dump");
-            let json = pt_serialize::model_dump_json(&first, &options, None).expect("a dump");
+            let json = serialize::model_dump_json(&first, &options, None).expect("a dump");
             let mut out = Map::new();
             for (key, again) in [
                 ("python", model::model_validate(class, &python, None)),
@@ -897,9 +847,7 @@ pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
                         ),
                         (
                             "equal",
-                            Golden::Bool(
-                                try_py_eq(&instance, &first).map_err(|e| raised(&exception(&e)))?,
-                            ),
+                            Golden::Bool(try_py_eq(&instance, &first).map_err(|e| raised(&e))?),
                         ),
                     ]),
                     Err(ModelError::Validation(error)) => Golden::map([(
@@ -935,9 +883,6 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
     };
     let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
-        if replay.rebase_round(call) {
-            continue;
-        }
         let class = registry.model(str_arg(call, "model")?);
         let data = match decode(call.arg("data")?, registry) {
             Ok(data) => data,
@@ -959,9 +904,9 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
                 }
             };
             let options = DumpOptions::default();
-            let python_json = pt_serialize::model_dump_json_mode(&instance, &options)
+            let python_json = serialize::model_dump_json_mode(&instance, &options)
                 .map_or_else(|e| raises(&e), |dump| encode(&dump));
-            let json = pt_serialize::model_dump_json(&instance, &options, None)
+            let json = serialize::model_dump_json(&instance, &options, None)
                 .map_or_else(|e| raises(&e), Golden::Str);
             Ok(Golden::map([("python_json", python_json), ("json", json)]))
         });
@@ -980,9 +925,6 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
 pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
     let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
-        if replay.rebase_round(call) {
-            continue;
-        }
         let class = registry.model(str_arg(call, "model")?);
         let (first, second) = (call.arg("first")?, call.arg("second")?);
         let decoded =
@@ -1004,7 +946,7 @@ pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
                 }),
             };
             let (a, b) = (validated(&first)?, validated(&second)?);
-            try_py_eq(&a, &b).map_err(|e| raised(&exception(&e)))
+            try_py_eq(&a, &b).map_err(|e| raised(&e))
         });
         replay.add(call.compare_outcome(outcome));
     }
@@ -1021,9 +963,6 @@ pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
 pub fn replay_values_equal(name: &str, registry: &Registry) -> Result<(), Error> {
     let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
-        if replay.rebase_round(call) {
-            continue;
-        }
         let (first, second) = (call.arg("first")?, call.arg("second")?);
         let decoded =
             decode(first, registry).and_then(|first| Ok((first, decode(second, registry)?)));
@@ -1035,7 +974,7 @@ pub fn replay_values_equal(name: &str, registry: &Registry) -> Result<(), Error>
             }
         };
         let outcome = with_context(context(call)?, || {
-            try_py_eq(&first, &second).map_err(|e| raised(&exception(&e)))
+            try_py_eq(&first, &second).map_err(|e| raised(&e))
         });
         replay.add(call.compare_outcome(outcome));
     }

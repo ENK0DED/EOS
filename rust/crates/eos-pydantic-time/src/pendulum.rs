@@ -14,9 +14,7 @@ use eos_time::timedelta::Num;
 use eos_time::tz::{self, TzArg};
 
 use crate::core::DateTimeValidator;
-use crate::objects::{
-    as_date, as_datetime, as_duration, from_date, from_datetime, from_field_duration,
-};
+use crate::objects::{as_date, as_datetime, as_duration, from_date, from_datetime, from_duration};
 use crate::value::fn_error;
 
 fn custom(message: &str) -> FnError {
@@ -202,7 +200,7 @@ fn validate_duration(value: &Value) -> Result<Value, FnError> {
         } else {
             rebuild(d)
         };
-        return rebuilt.map(from_field_duration).map_err(|e| fn_error(&e));
+        return rebuilt.map(from_duration).map_err(|e| fn_error(&e));
     }
     // `assert isinstance(value, str)`.
     let Some(text) = value.as_str_like() else {
@@ -225,9 +223,7 @@ fn validate_duration(value: &Value) -> Result<Value, FnError> {
     } else {
         parsed
     };
-    rebuild(&parsed)
-        .map(from_field_duration)
-        .map_err(|_| invalid())
+    rebuild(&parsed).map(from_duration).map_err(|_| invalid())
 }
 
 /// The core schema of `pendulum_dt.DateTime`.

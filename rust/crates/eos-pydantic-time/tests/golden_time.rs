@@ -55,9 +55,7 @@ fn registry() -> &'static Registry {
             pendulum_datetime,
             model("DurationField", pt::pendulum_duration).build(),
             model("DateField", pt::pendulum_date).build(),
-            model("TimeField", pt::time)
-                .field_serializer(&["x", "y"], "_serialize", pt::time_field_serializer())
-                .build(),
+            model("TimeField", pt::time).build(),
             datetime,
             model("AwareField", pt::aware_datetime).build(),
             model("UTCField", pt::utc_datetime).build(),

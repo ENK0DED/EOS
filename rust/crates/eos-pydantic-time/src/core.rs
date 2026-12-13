@@ -9,52 +9,33 @@
 use eos_pydantic::errors::{ErrorKind, ValError, ValResult};
 use eos_pydantic::json::JsonValue;
 use eos_pydantic::validate::{CustomValidator, Exactness, Input, State};
-use eos_pydantic::value::{EnumKind, Int, Value};
+use eos_pydantic::value::{Int, Value};
 use eos_time::datetime::{DateTime, DtClass, Naive};
 use eos_time::tz;
 
 use crate::objects::{self, as_date, as_datetime, as_speedate, from_datetime};
 use crate::speedate;
 
-/// An error of a known type of pydantic-core whose template `eos-pydantic` does not list
-/// (`errors/types.rs`): the template is given here.
-pub(crate) fn known(type_name: &str, template: &str, ctx: Vec<(&str, Value)>) -> ErrorKind {
-    let mut kind = ErrorKind::custom(type_name, template);
-    kind.custom = false;
-    kind.ctx = ctx.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
-    kind
-}
-
 fn datetime_type() -> ErrorKind {
-    known(
-        "datetime_type",
-        "Input should be a valid datetime",
-        Vec::new(),
-    )
+    ErrorKind::new("datetime_type", Vec::new())
 }
 
 fn datetime_parsing(error: &str) -> ErrorKind {
-    known(
+    ErrorKind::new(
         "datetime_parsing",
-        "Input should be a valid datetime, {error}",
         vec![("error", Value::Str(error.to_owned()))],
     )
 }
 
 fn date_parsing(error: &str) -> ErrorKind {
-    known(
+    ErrorKind::new(
         "date_parsing",
-        "Input should be a valid date in the format YYYY-MM-DD, {error}",
         vec![("error", Value::Str(error.to_owned()))],
     )
 }
 
 fn datetime_from_date_parsing(error: Value) -> ErrorKind {
-    known(
-        "datetime_from_date_parsing",
-        "Input should be a valid datetime or date, {error}",
-        vec![("error", error)],
-    )
+    ErrorKind::new("datetime_from_date_parsing", vec![("error", error)])
 }
 
 /// `EitherDateTime`: a parsed value or a date-time object of the input.
@@ -125,9 +106,7 @@ fn validate_datetime(input: &Input<'_>, strict: bool) -> ValResult<Match> {
                 // `extract_i64` and `extract::<f64>` read an `int` subclass, so the member
                 // of an enum with `int` mixed in counts as its value (a plain enum does not).
                 let number = match value {
-                    Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
-                        member.value()
-                    }
+                    Value::Enum(member) if member.class.kind.is_int() => member.value(),
                     other => other,
                 };
                 match number {
@@ -303,9 +282,8 @@ impl CustomValidator for DateTimeValidator {
                     None => {
                         let error = dt.utcoffset().err().map_or(String::new(), |e| e.message);
                         return Err(ValError::new(
-                            known(
+                            ErrorKind::new(
                                 "datetime_object_invalid",
-                                "Invalid datetime object, got {error}",
                                 vec![("error", Value::Str(error))],
                             ),
                             input.to_value(),
@@ -315,11 +293,7 @@ impl CustomValidator for DateTimeValidator {
             };
             if offset.is_none() {
                 return Err(ValError::new(
-                    known(
-                        "timezone_aware",
-                        "Input should have timezone info",
-                        Vec::new(),
-                    ),
+                    ErrorKind::new("timezone_aware", Vec::new()),
                     input.to_value(),
                 ));
             }

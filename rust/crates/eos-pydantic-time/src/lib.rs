@@ -18,27 +18,36 @@
 pub mod core;
 pub mod objects;
 pub mod pendulum;
-pub mod serialize;
 pub mod speedate;
 pub mod value;
 pub mod zones;
 
 use std::sync::Arc;
 
-use eos_pydantic::schema::{ExtType, Meta, Type};
+use eos_pydantic::schema::{ExtSerializer, ExtType, Meta, SerMode, Type};
 use eos_pydantic::validate::{CoreSchema, FnError, Info};
-use eos_pydantic::value::{ModelInstance, Value};
-use eos_time::datetime::TimeClass;
+use eos_pydantic::value::{PyErrorValue, Value};
+use eos_time::datetime::{DateTime, DtClass};
 use eos_time::datetimeutil::{time_serialize, time_validate};
-use eos_time::error::PyError;
+use eos_time::duration::DurClass;
+use eos_time::error::{PyError, PyResult};
+use eos_time::formatter::{self, Target};
+use eos_time::pyre;
 use eos_time::tz;
 
-use crate::objects::{as_datetime, as_time, from_datetime, from_time};
+use crate::objects::{
+    as_datetime, as_duration, as_time, from_datetime, from_time, to_iso8601_string,
+};
+use crate::value::exception;
 
-/// An annotation of this crate: its name and core schema.
+/// The serializer of an annotation: its `__name__` and function.
+type SerializerFn = fn(&Value, SerMode) -> Result<Value, PyErrorValue>;
+
+/// An annotation of this crate: its name, core schema and serializer.
 struct Annotation {
     name: &'static str,
     schema: fn() -> CoreSchema,
+    serializer: Option<(&'static str, SerializerFn)>,
 }
 
 impl ExtType for Annotation {
@@ -49,10 +58,33 @@ impl ExtType for Annotation {
     fn core_schema(&self) -> CoreSchema {
         (self.schema)()
     }
+
+    fn serializer(&self) -> Option<ExtSerializer> {
+        self.serializer
+            .map(|(name, func)| ExtSerializer::new(name, func))
+    }
 }
 
 fn annotation(name: &'static str, schema: fn() -> CoreSchema) -> Type {
-    Type::Ext(Arc::new(Annotation { name, schema }))
+    Type::Ext(Arc::new(Annotation {
+        name,
+        schema,
+        serializer: None,
+    }))
+}
+
+/// `AttributeError: '<type>' object has no attribute '<name>'` of a value of the wrong
+/// type in a slot of an annotation (`model_construct`): `<type>` is the `tp_name` of its
+/// class.
+fn no_attribute(value: &Value, name: &str) -> PyErrorValue {
+    let owner = match value {
+        Value::Ext(ext) => objects::tp_name(ext.0.as_ref()),
+        other => other.type_name(),
+    };
+    PyErrorValue {
+        class: "AttributeError".into(),
+        message: format!("'{owner}' object has no attribute '{name}'"),
+    }
 }
 
 /// `DateTime` of `utils/datetimeutil.py` (`pendulum_dt.DateTime`).
@@ -61,10 +93,29 @@ pub fn pendulum_datetime() -> Type {
     annotation("DateTime", pendulum::datetime_schema)
 }
 
-/// `Duration` of `utils/datetimeutil.py` (`pendulum_dt.Duration`).
+/// `Duration` of `utils/datetimeutil.py` (`pendulum_dt.Duration`), with its serializer
+/// `plain_serializer_function_ser_schema(lambda instance: instance.to_iso8601_string(),
+/// when_used='json-unless-none')`.
 #[must_use]
 pub fn pendulum_duration() -> Type {
-    annotation("Duration", pendulum::duration_schema)
+    Type::Ext(Arc::new(Annotation {
+        name: "Duration",
+        schema: pendulum::duration_schema,
+        serializer: Some(("<lambda>", serialize_duration)),
+    }))
+}
+
+/// The serializer of `pendulum_dt.Duration`: in mode json and for a value other than
+/// `None`, `instance.to_iso8601_string()`, a method of `pendulum_dt.Duration` alone;
+/// otherwise the value is dumped by inference.
+fn serialize_duration(value: &Value, mode: SerMode) -> Result<Value, PyErrorValue> {
+    if mode == SerMode::Python || matches!(value, Value::None) {
+        return Ok(value.clone());
+    }
+    match as_duration(value) {
+        Some(d) if d.class == DurClass::Pydantic => Ok(Value::Str(to_iso8601_string(d))),
+        _ => Err(no_attribute(value, "to_iso8601_string")),
+    }
 }
 
 /// `Date` of `utils/datetimeutil.py` (`pendulum_dt.Date`).
@@ -123,22 +174,36 @@ fn validate_time(value: &Value, _: &Info) -> Result<Value, FnError> {
         }
         other => value::to_input(other),
     };
-    let message = || format!("{INVALID}{}", value.str());
+    // The f-string calls `str(value)`, whose error leaves the validator instead.
+    let message = || value.try_str().map(|text| format!("{INVALID}{text}"));
     let converted = matches!(value, Value::Tuple(_)) || holds_member(value);
     let result = match input {
-        Some(input) => time_validate(&input).map_err(|error| {
-            if converted && error.message.starts_with(INVALID) {
-                PyError {
-                    message: message(),
-                    ..error
-                }
-            } else {
-                error
-            }
-        }),
-        None => Err(PyError::value(message())),
+        Some(input) => match time_validate(&input) {
+            Err(error) if converted && error.message.starts_with(INVALID) => match message() {
+                Ok(message) => Err(PyError { message, ..error }),
+                Err(raised) => return Err(raised_in_validator(raised)),
+            },
+            other => other,
+        },
+        None => match message() {
+            Ok(message) => Err(PyError::value(message)),
+            Err(raised) => return Err(raised_in_validator(raised)),
+        },
     };
     result.map(from_time).map_err(|e| value::fn_error(&e))
+}
+
+/// An exception that leaves a validator function: a `ValueError` is a `value_error`, an
+/// `AssertionError` an `assertion_error`, any other goes out of the validation.
+fn raised_in_validator(error: PyErrorValue) -> FnError {
+    match error.class.as_str() {
+        "ValueError" => FnError::Known(Box::new(eos_pydantic::errors::ErrorKind::new(
+            "value_error",
+            vec![("error", Value::Exception(error))],
+        ))),
+        "AssertionError" => FnError::Assertion(error.message),
+        _ => FnError::Other(error),
+    }
 }
 
 /// Whether `value` is or holds an enum member, which [`value::to_input`] converts to its
@@ -155,29 +220,60 @@ fn holds_member(value: &Value) -> bool {
 }
 
 /// `Time` of `utils/datetimeutil.py`:
-/// `no_info_after_validator_function(Time._validate, any_schema())`.
-///
-/// Its serializer (`plain_serializer_function_ser_schema(Time._serialize)`, a `str` in
-/// both modes) has no place in an annotation of `eos-pydantic`: a model with a field of
-/// this type adds [`time_field_serializer`] for its fields.
+/// `no_info_after_validator_function(Time._validate, any_schema(),
+/// serialization=plain_serializer_function_ser_schema(Time._serialize,
+/// return_schema=str_schema()))`, whose serializer gives text in both modes.
 #[must_use]
 pub fn time() -> Type {
-    annotation("Time", || CoreSchema::After {
-        func: Arc::new(validate_time),
-        name: "_validate".into(),
-        inner: Box::new(CoreSchema::Any),
-    })
+    Type::Ext(Arc::new(Annotation {
+        name: "Time",
+        schema: || CoreSchema::After {
+            func: Arc::new(validate_time),
+            name: "_validate".into(),
+            inner: Box::new(CoreSchema::Any),
+        },
+        serializer: Some(("_serialize", serialize_time)),
+    }))
 }
 
-/// The serializer `Time._serialize` of EOS's `Time` as a `@field_serializer` in mode
-/// plain, for the fields of type [`time`] or `Optional` of it (`None` and other values pass
-/// unchanged). A list of times passes unchanged too, so its items are dumped by inference
-/// (speedate's text in JSON), where Python serializes each item with `Time._serialize`.
-pub fn time_field_serializer() -> impl Fn(&ModelInstance, &Value) -> Value + Send + Sync + 'static {
-    |_: &ModelInstance, value: &Value| match as_time(value) {
-        Some(t) if t.class == TimeClass::Eos => {
-            time_serialize(Some(t)).map_or_else(|_| value.clone(), Value::Str)
-        }
-        _ => value.clone(),
+/// `Time._serialize(value)`: `""` for `None`, else the text of `value.format(...)` and
+/// its zone. It reads `value.tzinfo` first and then calls `value.format`, so a value
+/// without `tzinfo` raises on that, one of the standard library on `format`; a pendulum
+/// `DateTime` has both and writes its time of day.
+fn serialize_time(value: &Value, _: SerMode) -> Result<Value, PyErrorValue> {
+    if matches!(value, Value::None) {
+        return Ok(Value::Str(String::new()));
     }
+    let text = if let Some(t) = as_time(value) {
+        time_serialize(Some(t))
+    } else if let Some(dt) = as_datetime(value) {
+        datetime_as_time_text(dt)
+    } else {
+        return Err(no_attribute(value, "tzinfo"));
+    };
+    text.map(Value::Str).map_err(|e| exception(&e))
+}
+
+/// `Time._serialize` of a date-time (`eos_time::datetimeutil::time_serialize` for a
+/// time). Only `model_construct` puts a date-time in a slot of `Time`, so the pattern is
+/// compiled for each call.
+fn datetime_as_time_text(dt: &DateTime) -> PyResult<String> {
+    if dt.class == DtClass::Stdlib {
+        return Err(PyError::new(
+            eos_time::error::Kind::AttributeError,
+            "'datetime.datetime' object has no attribute 'format'",
+        ));
+    }
+    let format = |fmt: &str| formatter::format(Target::DateTime(dt), fmt);
+    let Some(tz) = &dt.tz else {
+        return format("HH:mm:ss.SSSSSS");
+    };
+    let tz_str = tz.str()?;
+    if tz_str == "UTC" || tz_str == "Etc/UTC" {
+        return Ok(format!("{} UTC", format("HH:mm:ss.SSSSSS")?));
+    }
+    if pyre::match_start(r"[+-]\d{2}:?\d{2}", false, false)?.is_match(&tz_str) {
+        return format("HH:mm:ss.SSSSSSZZ");
+    }
+    Ok(format!("{} {tz_str}", format("HH:mm:ss.SSSSSS")?))
 }
