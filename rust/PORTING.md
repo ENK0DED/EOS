@@ -7733,8 +7733,14 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   comparisons). `str()` of an exception is its message, so `{ValueError("token"):
   "test"}` raises `AttributeError("'ValueError' object has no attribute 'lower'")`
   (`exception key, secret`; reading the exception as its `repr` fails 4 comparisons).
-  `str()` of an int of more than 4300 digits, the sign not counted, raises
-  `ValueError("Exceeds the limit (4300 digits) for integer string conversion; use
+  The port holds the message as `str()` gives it; for a `KeyError` that is the `repr` of
+  its argument, quotes included, so `{KeyError("token"): "test"}` is no secret and is
+  returned (`KeyError key`, `... of a secret name`, `... with a quote`, `... with a
+  backslash`, `tuple key of a KeyError`). The inputs name the argument and the replay
+  writes the message from it as Python does (`str_repr` in the tests; taking the
+  argument as the message makes 8 comparisons differ, single quotes always 2). `str()`
+  of an int of more than 4300 digits, the sign not counted, raises `ValueError("Exceeds
+  the limit (4300 digits) for integer string conversion; use
   sys.set_int_max_str_digits() to increase the limit")`, as a key and inside a tuple
   key, where `repr` writes it (`int key of 4300 digits` is read, `... 4301 digits`,
   `negative ... 4301 digits`, `tuple key of a 4301-digit int` raise; no limit fails 8

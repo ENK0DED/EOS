@@ -2,7 +2,9 @@ r"""Golden cases of ``akkudoktoreos/server/rest/secrets.py``.
 
 Values cross in the form of ``parity/pydantictimecodec.py``; an enum member
 ``["enum", "<class>", "<member>"]`` is one of the classes ``ENUMS`` below, an exception
-``["exception", "<class>", "<message>"]`` and ``["pow10", k, add, sign]`` is the int
+``["exception", "<class>", "<argument>"]`` the class (``ValueError`` or ``KeyError``) called
+with that one argument in an input and ``["exception", "<class>", "<str()>"]`` in a result
+(``str(KeyError("x"))`` is ``"'x'"``), and ``["pow10", k, add, sign]`` is the int
 ``sign * (10**k + add)`` (built without its decimal text, which Python refuses beyond 4300
 digits). A deep value is ``{"depth": n, "kinds": "dltf", "key": key, "leaf": value}``:
 ``n`` containers around the leaf, level ``i`` from the outside a dict ``{key: ...}``, a
@@ -624,6 +626,12 @@ def _keys() -> list[tuple[str, Any]]:
         ("tuple key of a 4301-digit int", ["dict", [["tuple", "a", ["pow10", 4300, 0, 1]], 1]]),
         ("tuple key of a 4300-digit int", ["dict", [["tuple", limit], 1]]),
         ("tuple key of an exception", ["dict", [["tuple", ["exception", "ValueError", "token"]], 1]]),
+        # str() of a KeyError is the repr of its argument, quotes included: never a secret.
+        ("KeyError key", ["dict", [["exception", "KeyError", "x"], "test"]]),
+        ("KeyError key of a secret name", ["dict", [["exception", "KeyError", "token"], "test"]]),
+        ("KeyError key with a quote", ["dict", [["exception", "KeyError", "it's"], "test"]]),
+        ("KeyError key with a backslash", ["dict", [["exception", "KeyError", "a\\b\n"], "test"]]),
+        ("tuple key of a KeyError", ["dict", [["tuple", ["exception", "KeyError", "token"]], 1]]),
     ] + [
         # str() of a named zone is its name: the AttributeError names the class as CPython does.
         (f"named zone key {name!r}, {value!r}", _encode({datetime.timezone(ZERO, name): value}))

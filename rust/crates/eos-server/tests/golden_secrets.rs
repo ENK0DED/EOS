@@ -113,6 +113,33 @@ fn dismantle(value: Value) {
     }
 }
 
+/// `repr(text)` of a `str` of printable ASCII, tabs and line ends: in single quotes unless
+/// the text holds a single quote and no double quote, `\\` and the quote escaped.
+fn str_repr(text: &str) -> String {
+    let quote = if text.contains('\'') && !text.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::from(quote);
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c == quote => {
+                out.push('\\');
+                out.push(c);
+            }
+            ' '..='~' => out.push(c),
+            other => panic!("no repr of {other:?} here"),
+        }
+    }
+    out.push(quote);
+    out
+}
+
 /// `_decode`: the value of an argument.
 fn value_of(golden: &Golden, enums: &Enums) -> Result<Value, Error> {
     match golden {
@@ -148,10 +175,21 @@ fn value_of(golden: &Golden, enums: &Enums) -> Result<Value, Error> {
         Golden::List(items) => match items.split_first() {
             Some((Golden::Str(tag), rest)) => match tag.as_str() {
                 "enum" => enums.member(rest[0].as_str()?, rest[1].as_str()?),
-                "exception" => Ok(Value::Exception(PyErrorValue {
-                    class: rest[0].as_str()?.to_owned(),
-                    message: rest[1].as_str()?.to_owned(),
-                })),
+                "exception" => {
+                    let class = rest[0].as_str()?;
+                    let argument = rest[1].as_str()?;
+                    // `str(exception)` of one argument: the argument, of a `KeyError` its
+                    // `repr`.
+                    let message = match class {
+                        "KeyError" => str_repr(argument),
+                        "ValueError" => argument.to_owned(),
+                        other => return Err(setup(format!("exception class {other}"))),
+                    };
+                    Ok(Value::Exception(PyErrorValue {
+                        class: class.to_owned(),
+                        message,
+                    }))
+                }
                 "pow10" => {
                     let exponent = u32::try_from(rest[0].as_i64()?).map_err(setup)?;
                     let big = BigInt::from(10).pow(exponent) + rest[1].as_i64()?;
