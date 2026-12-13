@@ -115,7 +115,7 @@ def update_data(
         for key, value in (
             ("get_config", cfg),
             ("get_ems", ems),
-            ("get_database", _ClosedDatabase()),
+            ("get_database", _ClosedDatabase(0)),
         ):
             stack.enter_context(patch.object(coreabc, key, return_value=value))
         stack.enter_context(patch.dict(coreabc.SingletonMixin._instances, clear=True))

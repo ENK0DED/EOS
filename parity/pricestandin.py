@@ -175,7 +175,7 @@ def stand_ins(setup: dict[str, Any], fees: Optional[FeeSequence], now_us: int) -
     saved_now = pd.Timestamp.__dict__["now"]
     config = _config(setup)
     ems = SimpleNamespace(start_datetime=_dt(setup.get("ems_start")))
-    database = _ClosedDatabase()
+    database = _ClosedDatabase(0)
     container: Any = SimpleNamespace(enabled_providers=[] if fees is None else [fees])
     container.key_to_series = functools.partial(DataContainer.key_to_series, container)
     prediction = SimpleNamespace(

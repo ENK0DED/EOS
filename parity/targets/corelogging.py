@@ -373,8 +373,8 @@ def logging_track_config_state(
     try:
         eoslog.logger = recorder  # type: ignore[assignment]
         eoslog.pylogging = std  # type: ignore[assignment]
-        eoslog.console_handler_id = console_handler_id
-        eoslog.file_handler_id = file_handler_id
+        # The reference initializes both module attributes to bare None.
+        vars(eoslog).update(console_handler_id=console_handler_id, file_handler_id=file_handler_id)
         with _env_level(env_level):
             try:
                 eoslog.logging_track_config(config, path, None, None)
