@@ -27,10 +27,12 @@ from parity.emplanmodels import (
     encode,
     error_outcome,
     outcome,
+    proven_declarations,
     validate_case,
 )
 from parity.targets.datetimeutil import _bundled_zone_data, _frozen_clock
 from parity.targets.emplancontrol import INPUTS as CONTROL
+from parity.targets.emplanleaf import INPUTS as LEAF
 from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX
 
 FOLDER = "emplan/plan"
@@ -431,7 +433,14 @@ def record() -> list[Case]:
     """Record the cases of the plan and of ResourceStatus."""
     with _bundled_zone_data(), _frozen_clock(), counted_uuids():
         cases = [
-            validate_case(FOLDER, "EnergyManagementPlan", MINIMAL, DAY, _plan_inputs()),
+            validate_case(
+                FOLDER,
+                "EnergyManagementPlan",
+                MINIMAL,
+                DAY,
+                _plan_inputs(),
+                proven_declarations([*LEAF, *CONTROL]),
+            ),
             dump_case(
                 FOLDER, [(name, "EnergyManagementPlan", plan) for name, plan in PLANS.items()]
             ),

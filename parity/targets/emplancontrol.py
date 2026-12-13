@@ -34,6 +34,7 @@ from parity.emplanmodels import (
     error_outcome,
     outcome,
     validate,
+    proven_declarations,
     validate_case,
     validate_input_after,
 )
@@ -888,8 +889,9 @@ def _resource_id_case() -> Case:
 def record() -> list[Case]:
     """Record the cases of BaseInstruction and the five control types."""
     with _bundled_zone_data(), _frozen_clock(), counted_uuids():
+        proven = proven_declarations([*LEAF, *INPUTS])
         cases = [
-            validate_case(FOLDER, model, minimal, full, more)
+            validate_case(FOLDER, model, minimal, full, more, proven)
             for model, (minimal, full, more) in INPUTS.items()
         ]
         cases.append(

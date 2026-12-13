@@ -17,6 +17,7 @@ from parity.emplanmodels import (
     counted_uuids,
     describe_case,
     dump_case,
+    proven_declarations,
     validate_case,
 )
 from parity.targets.datetimeutil import _bundled_zone_data, _frozen_clock
@@ -174,8 +175,9 @@ INPUTS: dict[str, tuple[dict[str, Any], dict[str, Any], list[tuple[str, Any]]]] 
 def record() -> list[Case]:
     """Record the cases of the enums and the leaf models."""
     with _bundled_zone_data(), _frozen_clock(), counted_uuids():
+        proven = proven_declarations(list(INPUTS))
         cases = [
-            validate_case(FOLDER, model, minimal, full, more)
+            validate_case(FOLDER, model, minimal, full, more, proven)
             for model, (minimal, full, more) in INPUTS.items()
         ]
         cases.append(

@@ -118,66 +118,6 @@ const SKIPS: &[Skip] = &[
     },
     Skip {
         case: "emplan/plan/energy_management_plan/validate",
-        label: "id None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "id int UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "id bool UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "generated_at None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "generated_at timestamp UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "valid_from None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "valid_from timestamp UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "valid_until None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "valid_until timestamp UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "comment None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "comment int UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "comment bool UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
         label: "id missing UTC python",
         reason: common::INPUT_CHANGED,
     },

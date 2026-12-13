@@ -129,57 +129,12 @@ const SKIPS: &[Skip] = &[
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
-        label: "id None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "id int UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "id bool UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "execution_time None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "execution_time timestamp UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "abnormal_condition None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
         label: "type None UTC json_strict",
         reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "type int UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "power_constraints_id None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "power_constraints_id int UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "power_constraints_id bool UTC json_strict",
         reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {

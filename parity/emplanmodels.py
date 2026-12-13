@@ -390,12 +390,69 @@ def json_text(data: Any) -> Optional[str]:
         return None
 
 
+def _holds_model(annotation: Any) -> bool:
+    """Whether a model class is in ``annotation`` (also inside ``list``, ``Union``, ...)."""
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return True
+    return any(_holds_model(arg) for arg in typing.get_args(annotation))
+
+
+def _is_container(cls: type[BaseModel]) -> bool:
+    """Whether a field of ``cls`` holds another model."""
+    return any(_holds_model(info.annotation) for info in cls.model_fields.values())
+
+
+def _declaration(cls: type[BaseModel], name: str) -> tuple[Any, ...]:
+    """What decides the validation of the field ``name`` of ``cls`` on its own.
+
+    Its annotation, metadata and discriminator, the field validators that apply to it, the
+    model validators and the config of the class (without ``json_schema_extra``).
+    """
+    info = cls.model_fields[name]
+    decorators = cls.__pydantic_decorators__
+    field_validators = sorted(
+        f"{decorator.info.mode}:{decorator.cls_var_name}"
+        for decorator in decorators.field_validators.values()
+        if name in decorator.info.fields or "*" in decorator.info.fields
+    )
+    model_validators = sorted(
+        f"{decorator.info.mode}:{decorator.cls_var_name}"
+        for decorator in decorators.model_validators.values()
+    )
+    config = sorted(
+        (key, repr(value)) for key, value in cls.model_config.items() if key != "json_schema_extra"
+    )
+    return (
+        repr(info.annotation),
+        repr(info.metadata),
+        repr(info.discriminator),
+        tuple(field_validators),
+        tuple(model_validators),
+        repr(config),
+    )
+
+
+def proven_declarations(models: list[str]) -> frozenset[tuple[Any, ...]]:
+    """The field declarations of the models among ``models`` that hold no other model.
+
+    ``validate_case`` records every field of such a model in every kind, so a model that
+    holds others can leave out its strict and JSON calls of a field declared the same way.
+    """
+    return frozenset(
+        _declaration(MODELS[model], name)
+        for model in models
+        if not _is_container(MODELS[model])
+        for name in MODELS[model].model_fields
+    )
+
+
 def validate_case(
     folder: str,
     model: str,
     minimal: dict[str, Any],
     full: dict[str, Any],
     extra_inputs: list[tuple[str, Any]],
+    proven: frozenset[tuple[Any, ...]] = frozenset(),
 ) -> Case:
     """The ``validate`` case of one model.
 
@@ -403,6 +460,11 @@ def validate_case(
     kind and in both processes; each field of ``full`` is replaced by the inputs of
     ``field_inputs`` (lax, in UTC; date fields in Berlin too); ``extra_inputs`` are more
     labelled inputs (lax, in UTC).
+
+    Some inputs of a field are validated also in strict mode and from JSON (``strict``,
+    ``json``, ``json_strict``). A model that holds other models (whose inputs are large)
+    leaves these out for a field whose declaration is in ``proven``: the calls of another
+    model prove it (``proven_declarations``). The minimal and full inputs keep every kind.
     """
     cls = MODELS[model]
     case = Case(
@@ -426,9 +488,11 @@ def validate_case(
         for ctx, zone in ((UTC_CTX, "UTC"), (BERLIN_CTX, "Berlin")):
             for kind in ("python", "strict", "json", "json_strict", "init"):
                 call(f"{name} {zone} {kind}", ctx, data, kind)
+    container = _is_container(cls)
     for field, info in cls.model_fields.items():
         base, _ = _base_and_optional(info.annotation)
         dated = base in (pendulum_dt.DateTime, pendulum_dt.Duration)
+        other_kinds = not (container and _declaration(cls, field) in proven)
         for label, value in field_inputs(info, full.get(field)):
             data = {k: v for k, v in full.items() if k != field}
             if value is not MISSING:
@@ -436,7 +500,7 @@ def validate_case(
             call(f"{field} {label} UTC python", UTC_CTX, data, "python")
             if dated:
                 call(f"{field} {label} Berlin python", BERLIN_CTX, data, "python")
-            if label in ("None", "str number", "int", "bool", "timestamp", "value"):
+            if other_kinds and label in ("None", "str number", "int", "bool", "timestamp", "value"):
                 call(f"{field} {label} UTC strict", UTC_CTX, data, "strict")
                 call(f"{field} {label} UTC json", UTC_CTX, data, "json")
                 call(f"{field} {label} UTC json_strict", UTC_CTX, data, "json_strict")
