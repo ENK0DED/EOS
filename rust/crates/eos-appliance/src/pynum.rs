@@ -294,29 +294,37 @@ impl Int {
         // sets its lowest bit, so rounding the int rounds the exact quotient.
         let n = self.abs().to_big();
         let d = divisor.unsigned_abs();
+        // `x // d` and whether `x % d` is not 0, for `d` up to 2**63 (in two steps).
+        let divide = |x: &BigInt| -> (BigInt, bool) {
+            match i64::try_from(d) {
+                Ok(d) => {
+                    let (q, r) = x.divmod_i64(d);
+                    (q, r != 0)
+                }
+                Err(_) => {
+                    let (half, low) = x.divmod_i64(1_i64 << 62);
+                    let (q, r) = half.divmod_i64(2);
+                    (q, low != 0 || r != 0)
+                }
+            }
+        };
         let enough = BigInt::from_i128(1_i128 << 55);
-        let sticky = |(q, r): (BigInt, i64)| {
+        let sticky = |(q, inexact): (BigInt, bool)| {
             let odd = q.divmod_i64(2).1 == 1;
-            if r != 0 && !odd {
+            if inexact && !odd {
                 q.add(&BigInt::from(1))
             } else {
                 q
             }
         };
         let too_large = || PyError::overflow("integer division result too large for a float");
-        let magnitude = match i64::try_from(d) {
-            Ok(d) => {
-                let (q, r) = n.divmod_i64(d);
-                if q >= enough {
-                    sticky((q, r)).to_f64().map_err(|_| too_large())?
-                } else {
-                    // d > 2**8: scale by 2**64, which a float divides exactly.
-                    let scaled = sticky(n.mul(&two_pow_64()).divmod_i64(d));
-                    scaled.to_f64().map_err(|_| too_large())? / 18_446_744_073_709_551_616.0
-                }
-            }
-            // d == 2**63: the quotient is n / 2**63, exact as a scaling of the rounded n.
-            Err(_) => self.abs().to_f64().map_err(|_| too_large())? / 9_223_372_036_854_775_808.0,
+        let (q, inexact) = divide(&n);
+        let magnitude = if q >= enough {
+            sticky((q, inexact)).to_f64().map_err(|_| too_large())?
+        } else {
+            // d > 2**8: scale by 2**64, which a float divides exactly.
+            let scaled = sticky(divide(&n.mul(&two_pow_64())));
+            scaled.to_f64().map_err(|_| too_large())? / 18_446_744_073_709_551_616.0
         };
         Ok(if self.is_negative() != (divisor < 0) {
             -magnitude
@@ -814,6 +822,24 @@ mod tests {
         assert_eq!(
             kind(big("1267650600228229401496703205376")),
             Err((Kind::OverflowError, "too many digits in integer".to_owned()))
+        );
+    }
+
+    /// `2**1024 / -2**63` is `-2**961` in Python (measured: `-1.94906280228e+289`), though
+    /// `2**1024` is no float; `((2**53 + 1) * 2**63 + 1) / -2**63` is `-9007199254740994.0`,
+    /// the remainder taking the midpoint `2**53 + 1` up (without it, `-9007199254740992.0`).
+    #[test]
+    fn division_by_minus_two_to_the_63_divides_the_ints() {
+        let two_1024 = big(
+            "179769313486231590772930519078902473361797697894230657273430081157732675805500963\
+             132708477322407536021120113879871393357658789768814416622492847430639474124377767\
+             893424865485276302219601246094119453082952085005768838150682342462881473913110540\
+             827237163350510684586298239947245938479716304835356329624224137216",
+        );
+        assert_eq!(two_1024.true_div(i64::MIN), Ok(-1.94906280228e289));
+        assert_eq!(
+            big("83076749736557251279859978122297345").true_div(i64::MIN),
+            Ok(-9007199254740994.0)
         );
     }
 
