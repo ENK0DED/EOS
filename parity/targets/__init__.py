@@ -186,6 +186,12 @@ TARGETS = {
             "the search of akkudoktoreos.optimization.search.search",
         ),
         Target(
+            "search_review",
+            "search/review",
+            "parity.targets.searchreview",
+            "end-to-end searches of akkudoktoreos.optimization.search the reviews found",
+        ),
+        Target(
             "scipy",
             "scipy",
             "parity.targets.scipypieces",

@@ -44,7 +44,11 @@ from typing import Any, Callable, Iterator, Optional
 import numpy as np
 
 from akkudoktoreos.optimization import search as package
-from akkudoktoreos.optimization.kernel import Plan
+from akkudoktoreos.optimization.kernel import Plan, PlanningProblem
+from akkudoktoreos.optimization.objective import (
+    Objective,
+    ObjectiveSettings,
+)
 from akkudoktoreos.optimization.search import search as search_module
 from akkudoktoreos.optimization.search.moves import MoveContext
 from akkudoktoreos.optimization.search.search import (
@@ -269,14 +273,35 @@ def _run(
     affected: list[list[Any]],
     clock: Optional[list[float]],
 ) -> tuple[Any, Optional[int], list[Optional[float]]]:
-    stepper = None if clock is None else _StepClock(clock[0], clock[1])
-    limits: list[Optional[float]] = []
     search = DeviceSearch(
         ss.problem(problem), ss.objective(problem, objective), None, _settings(settings, changes)
     )
+    return _solve_on(search, start, affected, clock)
+
+
+def _solve_on(
+    search: DeviceSearch,
+    start: Optional[Plan],
+    affected: list[list[Any]],
+    clock: Optional[list[float]],
+) -> tuple[Any, Optional[int], list[Optional[float]]]:
+    stepper = None if clock is None else _StepClock(clock[0], clock[1])
+    limits: list[Optional[float]] = []
     with _scripted(stepper, limits):
         result = search.solve(start, affected=[DeviceRef(kind, index) for kind, index in affected])
     return result, None if stepper is None else stepper.calls, limits
+
+
+def _result(result: Any, calls: Optional[int], seconds: bool) -> dict[str, Any]:
+    return {
+        "plan": result.plan,
+        "objective": result.objective,
+        "start_objective": result.start_objective,
+        "stats": _stats(result.stats, seconds),
+        "trace": result.trace,
+        "violations": result.violations,
+        "clock_calls": calls,
+    }
 
 
 def solve(
@@ -290,15 +315,21 @@ def solve(
 ) -> dict[str, Any]:
     """Call ``DeviceSearch.solve``; see the module for ``clock``."""
     result, calls, _ = _run(problem, objective, settings, changes, start, affected, clock)
-    return {
-        "plan": result.plan,
-        "objective": result.objective,
-        "start_objective": result.start_objective,
-        "stats": _stats(result.stats, clock is not None),
-        "trace": result.trace,
-        "violations": result.violations,
-        "clock_calls": calls,
-    }
+    return _result(result, calls, clock is not None)
+
+
+def solve_given(
+    problem: PlanningProblem,
+    objective: ObjectiveSettings,
+    settings: SearchSettings,
+    start: Optional[Plan],
+    affected: list[list[Any]],
+    clock: Optional[list[float]],
+) -> dict[str, Any]:
+    """Call ``DeviceSearch.solve`` on a problem, objective settings and settings given whole."""
+    search = DeviceSearch(problem, Objective(problem, objective), None, settings)
+    result, calls, _ = _solve_on(search, start, affected, clock)
+    return _result(result, calls, clock is not None)
 
 
 def _structure_cases() -> list[Case]:

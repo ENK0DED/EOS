@@ -2,7 +2,8 @@
 
 mod support;
 
-use eos_kernel::Plan;
+use eos_kernel::{Plan, PlanningProblem};
+use eos_objective::objective::Objective;
 use eos_parity::{Call, Error, Value};
 use eos_search::search::{
     STOP_CONVERGED, STOP_MAX_PASSES, STOP_TIME, StepClock, Tally, cheapest, device_order,
@@ -287,6 +288,35 @@ fn replay_searches(case: &str) -> Result<(), Error> {
             None => device_search.solve(start.as_ref(), &affected),
         });
         let actual = actual.map(|result| result_value(&result, clock.as_ref()));
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+/// Replays searches of problems, objective settings and settings given whole.
+#[test]
+fn searches_the_reviews_found_match_python() -> Result<(), Error> {
+    replay("search/review/solve_given", |call, report| {
+        let problem = PlanningProblem::new(support::kernel::problem_args(call.arg("problem")?)?)
+            .expect("a recorded problem");
+        let objective = Objective::new(
+            &problem,
+            support::objective::objective_settings(call.arg("objective")?)?,
+        )
+        .expect("recorded objective settings");
+        let settings = support::search_settings(call.arg("settings")?)?
+            .checked()
+            .expect("recorded settings");
+        let start: Option<Plan> = match call.arg("start")? {
+            Value::Null => None,
+            value => Some(plan(value)?),
+        };
+        let affected = devices(call.arg("affected")?)?;
+        let reading = common::floats(call.arg("clock")?)?;
+        let mut clock = StepClock::new(reading[0], reading[1]);
+        let actual = DeviceSearch::new(&problem, &objective, None, Some(&settings))
+            .and_then(|search| search.solve_with_clock(start.as_ref(), &affected, &mut clock))
+            .map(|result| result_value(&result, Some(&clock)));
         report.add(compare_outcome(call, actual));
         Ok(())
     })

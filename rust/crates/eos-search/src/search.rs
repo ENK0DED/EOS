@@ -646,7 +646,16 @@ impl<'a> DeviceSearch<'a> {
             let refined = self.search_all(jobs, deadline, &mut clocks)?;
             let first_refined = outcomes.len();
             outcomes.extend(refined);
-            let pool: Vec<usize> = cold_range.chain(first_refined..outcomes.len()).collect();
+            let refined = first_refined..outcomes.len();
+            // `cold_outcomes + refined`. Without a warm plan `cold_outcomes` is `outcomes`
+            // itself, which `outcomes += refined` has extended: the pool holds the refined
+            // outcomes twice, which decides the order of a sort with NaN totals.
+            let cold_end = if has_warm {
+                first_refined
+            } else {
+                outcomes.len()
+            };
+            let pool: Vec<usize> = (cold_range.start..cold_end).chain(refined).collect();
             (best, best_valid) = self.cheapest_valid(&outcomes, &pool)?;
         }
         let mut winner = "cold";

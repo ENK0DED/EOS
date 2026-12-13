@@ -8880,13 +8880,39 @@ Gone with eos-pydantic part 2, the adapted `eos-coremodel` and `eos-pydantic-tim
 
 ### Aliasing and mutation
 
-The reference shares arrays between plans where it builds candidates (`_try_rows` passes
-the arrays of the current plan to every candidate but the appliance starts), changes a
-plan in place only after `Plan.copy`, and returns the plan it was given where nothing
-changes. The port copies every candidate (`Plan` owns its arrays) and returns `None` for
-the plan it was given. No result depends on the sharing: no candidate is written after it
-is built, and a window of `runnable` is only read. `MoveContext.plan_thermal` writes
-`clipped_slots` of its context, as the reference does; the context belongs to one start.
+**The pool of the winner after refinement** (`search.py:280-303`). Without a warm plan
+`cold_outcomes = outcomes` binds the one list to both names, and `outcomes += refined`
+extends it in place: the pool `cold_outcomes + refined` is the cold outcomes, the refined
+ones, and the refined ones again. With a warm plan `cold_outcomes` is the copy
+`outcomes[1:]` and the pool holds every refined outcome once. The port builds the pool of
+indices the same way (`DeviceSearch::solve_on`); the statistics read `outcomes`, which holds
+each refined outcome once on both paths (`starts` counts them once). The duplicates change
+the winner where NaN totals decide the order of the sort (CPython's `list.sort` with `<`,
+below): case `search/review/solve_given` "refined twice, rounded data" (Python 0.1503 EUR,
+a pool without the duplicates 0.3111 EUR) and "refined twice, full mantissas". The other
+reads of `cold_outcomes` come before the extension (`if cold_outcomes and ...`, the first
+`_cheapest_valid`) or have a warm plan (`if not cold_outcomes`).
+
+Every other place where the package binds two names to one mutable object, and what the
+port does:
+
+| Python | Shared object | Written later? | Port |
+|---|---|---|---|
+| `cold = [(plan, order, ...) for order in orders]`, the same for `rule` (`search.py:246-255`) | one `Plan` for every order | no: a search adopts its start plan and changes plans only after `Plan.copy` | a clone per start |
+| `_try_rows` candidates (`search.py:608-620`) | every array of the current plan but `appliance_starts` | no (adopted candidates are copied before any change) | a full copy per candidate |
+| `_appliance_move`'s `current = self._plan.appliance_starts[index, :cycles]` | a view of the current plan | no: `_try_rows` writes the copies | a copy of the row |
+| `starts += cold` | the tuples of `cold` | no (`cold` is not read again) | one list |
+| `refiners` searching from `best.plan` | one `Plan` for every order | no | a clone per order |
+| `warm`, `secure_full_charge`, `drop_cut_charge`, `normalize_discharge`, `release_reserve` returning the plan they were given; `final is not best.plan` | the given plan | no | `None` for "the given plan" |
+| `ApplianceSchedule.runnable` returning the schedule's own window | the window of the schedule | no (only read) | a copy |
+| `MoveContext._plan_arrays` (`np.ascontiguousarray`, no copy) | the arrays of the plan | no: the compiled planners write only their one-slot arrays and outputs | borrowed slices |
+| `MoveContext._add_end_value(curve, final_soc)` | the curve of `plan_thermal` | yes, in place, as the port does (`&mut`) | the same |
+| `thermal_rule_heat`'s `top = unit.heat_limit_w` | none: the property builds a new array at every read | (yes, `top[slot] = ...`) | a vector of its own |
+| `_trim_heat_window(..., top[window].copy(), added_temperature)` | `added_temperature` | no: the function binds the name to new arrays | a copy |
+| `MoveContext.plan_thermal` writing `self.clipped_slots` | the context of one start | yes, as in the port | the same |
+
+The compiled planners of `dpkernel.py` write into their output arrays; a direct caller
+could pass one buffer twice (see the section on them).
 
 ### Proving the port
 
