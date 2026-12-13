@@ -173,6 +173,175 @@
    }
   },
   {
+   "label": "NodeREDAdapterCommonSettings host=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+   },
+   "result": {
+    "error": {
+     "title": "NodeREDAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: OutOfRangeBehavior.CLAMP_TO_NEAREST",
+       "input": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: OutOfRangeBehavior.CLAMP_TO_NEAREST"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for NodeREDAdapterCommonSettings\nhost\n  Value error, Not a valid hostname: OutOfRangeBehavior.CLAMP_TO_NEAREST [type=value_error, input_value=<OutOfRangeBehavior.CLAMP...EST: 'clamp_to_nearest'>, input_type=OutOfRangeBehavior]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: OutOfRangeBehavior.CLAMP_TO_NEAREST\",\"input\":\"clamp_to_nearest\",\"ctx\":{\"error\":\"Not a valid hostname: OutOfRangeBehavior.CLAMP_TO_NEAREST\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "NodeREDAdapterCommonSettings(host='127.0.0.1', port=1880)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "NodeREDAdapterCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 1880
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 1880
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":1880}"
+     }
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings host=<NodeREDHost.BAD: 'bad host'>",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": ["enum", "NodeREDHost", "BAD"]
+   },
+   "result": {
+    "error": {
+     "title": "NodeREDAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: NodeREDHost.BAD",
+       "input": ["enum", "NodeREDHost", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: NodeREDHost.BAD"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for NodeREDAdapterCommonSettings\nhost\n  Value error, Not a valid hostname: NodeREDHost.BAD [type=value_error, input_value=<NodeREDHost.BAD: 'bad host'>, input_type=NodeREDHost]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: NodeREDHost.BAD\",\"input\":\"bad host\",\"ctx\":{\"error\":\"Not a valid hostname: NodeREDHost.BAD\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "NodeREDAdapterCommonSettings(host='127.0.0.1', port=1880)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "NodeREDAdapterCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 1880
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 1880
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":1880}"
+     }
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings host=<NodeREDHost.LOCAL: 'localhost'>",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": ["enum", "NodeREDHost", "LOCAL"]
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "NodeREDAdapterCommonSettings(host='localhost', port=1880)"
+     },
+     "fields_set": ["host"],
+     "value": [
+      "model",
+      "NodeREDAdapterCommonSettings",
+      {
+       "host": "localhost",
+       "port": 1880
+      },
+      ["host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "localhost",
+       "port": 1880
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "localhost",
+       "port": 1880
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"localhost\",\"port\":1880}"
+     }
+    }
+   }
+  },
+  {
    "label": "NodeREDAdapterCommonSettings port=80",
    "args": {
     "model": "NodeREDAdapterCommonSettings",

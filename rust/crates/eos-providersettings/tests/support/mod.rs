@@ -21,7 +21,7 @@ use eos_pydantic::json::{self as pyjson, JsonValue};
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{ModelClass, Type};
 use eos_pydantic::serialize;
-use eos_pydantic::value::{Dict, PyErrorValue, Value};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, PyErrorValue, Value};
 
 use crate::common::{self, Registry, attempt, decode, encode, error_outcome, instance_outcome};
 
@@ -258,6 +258,29 @@ pub fn registry() -> &'static Registry {
         registry.add(&classes.models.iter().collect::<Vec<_>>());
         let zones = &classes.energy_charts_bidding_zones;
         registry.enums.insert(zones.name.clone(), Arc::clone(zones));
+        // `(str, Enum)` classes of the Node-RED hosts: `profilecurve.py:OutOfRangeBehavior`
+        // and `NodeREDHost` of the recorder.
+        for (name, members) in [
+            (
+                "OutOfRangeBehavior",
+                vec![
+                    ("CLAMP_TO_NEAREST", Value::from("clamp_to_nearest")),
+                    ("REJECT", Value::from("reject")),
+                ],
+            ),
+            (
+                "NodeREDHost",
+                vec![
+                    ("BAD", Value::from("bad host")),
+                    ("LOCAL", Value::from("localhost")),
+                ],
+            ),
+        ] {
+            registry.enums.insert(
+                name.to_owned(),
+                EnumClass::new(name, EnumKind::StrMixin, members),
+            );
+        }
         registry
     })
 }

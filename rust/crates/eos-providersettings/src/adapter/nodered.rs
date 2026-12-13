@@ -45,14 +45,16 @@ pub fn node_red_adapter_common_settings(resolver: &Arc<dyn HostResolver>) -> Arc
         )),
     )
     // `if isinstance(value, str): value = validate_ip_or_hostname(value)`: every str, a
-    // member of a str enum too; the function returns its argument, so the input itself
-    // goes on to the validation of `Optional[str]`.
+    // member of a str enum too, checked by its str and shown by `f"{value}"`; the function
+    // returns its argument, so the input itself goes on to the validation of
+    // `Optional[str]`.
     .field_validator(
         &["host"],
         "validate_server_host",
         FieldValidatorFn::Before(Arc::new(move |value, _| {
             if let Some(host) = value.as_str_like() {
-                validate_ip_or_hostname(host, resolver.as_ref())?;
+                let shown = value.try_str().map_err(FnError::Other)?;
+                validate_host(host, &shown, resolver.as_ref())?;
             }
             Ok(value.clone())
         })),
@@ -98,15 +100,22 @@ pub fn node_red_adapter_common_settings(resolver: &Arc<dyn HostResolver>) -> Arc
 /// resolver answers with `None`; `FnError::Other` for the exception of the resolver
 /// (`socket.gaierror` of an unknown name).
 pub fn validate_ip_or_hostname(value: &str, resolver: &dyn HostResolver) -> Result<(), FnError> {
-    if is_ipv4_address(value) || is_ipv6_address(value) {
+    validate_host(value, value, resolver)
+}
+
+/// [`validate_ip_or_hostname`] of a str `text` whose `f"{value}"` is `shown`: the checks
+/// and the resolver take the str, the messages format the value as it was given (a member
+/// of a `(str, Enum)` class is `Class.NAME`, of a `StrEnum` its value).
+fn validate_host(text: &str, shown: &str, resolver: &dyn HostResolver) -> Result<(), FnError> {
+    if is_ipv4_address(text) || is_ipv6_address(text) {
         return Ok(());
     }
-    if value.chars().count() > 253 || !is_hostname(value) {
-        return Err(FnError::Value(format!("Not a valid hostname: {value}")));
+    if text.chars().count() > 253 || !is_hostname(text) {
+        return Err(FnError::Value(format!("Not a valid hostname: {shown}")));
     }
-    match resolver.gethostbyname(value) {
+    match resolver.gethostbyname(text) {
         Ok(Some(_)) => Ok(()),
-        Ok(None) => Err(FnError::Value(format!("Unknown host: {value}"))),
+        Ok(None) => Err(FnError::Value(format!("Unknown host: {shown}"))),
         Err(error) => Err(FnError::Other(error)),
     }
 }

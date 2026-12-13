@@ -41,6 +41,7 @@ from pydantic import BaseModel, ValidationError
 from akkudoktoreos.adapter.adapter import AdapterCommonSettings, adapter_providers
 from akkudoktoreos.adapter.homeassistant import HomeAssistantAdapterCommonSettings
 from akkudoktoreos.adapter.nodered import NodeREDAdapterCommonSettings
+from akkudoktoreos.devices.profile.profilecurve import OutOfRangeBehavior
 from akkudoktoreos.core.dataabc import DataRecord
 from akkudoktoreos.measurement.batterycapacity import BatteryCapacityEstimationSettings
 from akkudoktoreos.measurement.household import HouseholdInput, HouseholdSettings
@@ -191,8 +192,27 @@ MODELS: dict[str, type[BaseModel]] = {
     + MEASUREMENT_MODELS
     + ADAPTER_MODELS
 }
+
+
+class NodeREDHost(str, enum.Enum):
+    """Hosts as members of a ``(str, Enum)``: ``f"{member}"`` is ``NodeREDHost.BAD``."""
+
+    BAD = "bad host"
+    LOCAL = "localhost"
+
+
+# Members of ``(str, Enum)`` classes: the checks take the str, the messages its format.
+_ENUM_HOSTS: list[Any] = [
+    OutOfRangeBehavior.CLAMP_TO_NEAREST,
+    NodeREDHost.BAD,
+    NodeREDHost.LOCAL,
+]
+
+
 ENUMS: dict[str, type[enum.Enum]] = {
     "EnergyChartsBiddingZones": EnergyChartsBiddingZones,
+    "OutOfRangeBehavior": OutOfRangeBehavior,
+    "NodeREDHost": NodeREDHost,
 }
 
 # The fields typed with dates, times and time windows that the Rust port does not declare
@@ -1563,6 +1583,7 @@ ADAPTER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
         ("host int", {"host": 5}),
         ("host bytes", {"host": b"localhost"}),
         ("host str enum", {"host": EnergyChartsBiddingZones.AT}),
+        *[(f"host {host!r}", {"host": host}) for host in _ENUM_HOSTS],
         ("port", {"port": 1024}),
         ("port top", {"port": 49151}),
         ("port low", {"port": 1023}),
@@ -1610,6 +1631,7 @@ ADAPTER_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
     (NodeREDAdapterCommonSettings, {}, "host", "bad host"),
     (NodeREDAdapterCommonSettings, {}, "host", "example"),
     (NodeREDAdapterCommonSettings, {}, "host", EnergyChartsBiddingZones.AT),
+    *[(NodeREDAdapterCommonSettings, {}, "host", host) for host in _ENUM_HOSTS],
     (NodeREDAdapterCommonSettings, {}, "port", 80),
     (AdapterCommonSettings, {}, "provider", ["NodeRED"]),
     (AdapterCommonSettings, {}, "provider", ["x"]),
