@@ -646,7 +646,7 @@ def full_charge_failure(document: dict[str, Any], call: str) -> dict[str, Any]:
 
 
 class StubMeasurement:
-    """``key_to_value`` of fixed values; ``["raise", class, message]`` raises."""
+    """``key_to_value`` of fixed values; a sentinel raises (``codec.raised_measurement``)."""
 
     def __init__(self, values: dict[str, Any]) -> None:
         """Keep the values."""
@@ -655,8 +655,9 @@ class StubMeasurement:
     async def key_to_value(self, key: str, target_datetime: Any, time_window: Any) -> Any:
         """Return the value of the key, None if there is none."""
         value = self.values.get(key)
-        if isinstance(value, list) and value[:1] == ["raise"]:
-            raise codec.exception(value[1:])
+        error = codec.raised_measurement(value)
+        if error is not None:
+            raise error
         return value
 
 
@@ -1563,6 +1564,19 @@ def _measurement_cases() -> list[Case]:
                 "battery1-charge-power-w": "1500.5",
                 "battery1-discharge-power-w": ["raise", "ValueError", "bad key"],
             },
+        ),
+        (
+            "malformed sentinels",
+            {
+                "battery1-soc-factor": ["raise"],
+                "battery1-temperature-degc": ["raise", "BadClass", "msg"],
+                "battery1-charge-power-w": ["raise", "ValueError"],
+                "battery1-discharge-power-w": ["raise", "ValueError", "msg", "extra"],
+            },
+        ),
+        (
+            "malformed sentinel message",
+            {"battery1-temperature-degc": ["raise", "ValueError", 5]},
         ),
         (
             "raw values",

@@ -438,7 +438,7 @@ def to_inverter_params(
 
 
 class StubMeasurement:
-    """``key_to_value`` of fixed values; ``["raise", class, message]`` raises."""
+    """``key_to_value`` of fixed values; a sentinel raises (``codec.raised_measurement``)."""
 
     def __init__(self, values: dict[str, Any]) -> None:
         """Keep the values."""
@@ -447,8 +447,9 @@ class StubMeasurement:
     async def key_to_value(self, key: str, target_datetime: Any, time_window: Any) -> Any:
         """Return the value of the key, None if there is none."""
         value = self.values.get(key)
-        if isinstance(value, list) and value[:1] == ["raise"]:
-            raise codec.exception(value[1:])
+        error = codec.raised_measurement(value)
+        if error is not None:
+            raise error
         return value
 
 
@@ -988,6 +989,11 @@ def _measurement_cases() -> list[Case]:
         ("other key", {"inverter2-temperature-degc": 10.0}),
         ("raises", {"inverter1-temperature-degc": ["raise", "ValueError", "no data"]}),
         ("raises os", {"inverter1-temperature-degc": ["raise", "OSError", "disk"]}),
+        ("sentinel short", {"inverter1-temperature-degc": ["raise"]}),
+        ("sentinel bad class", {"inverter1-temperature-degc": ["raise", "BadClass", "msg"]}),
+        ("sentinel no message", {"inverter1-temperature-degc": ["raise", "ValueError"]}),
+        ("sentinel long", {"inverter1-temperature-degc": ["raise", "ValueError", "msg", "x"]}),
+        ("sentinel int message", {"inverter1-temperature-degc": ["raise", "ValueError", 5]}),
         ("true", {"inverter1-temperature-degc": True}),
         ("false", {"inverter1-temperature-degc": False}),
         ("empty list", {"inverter1-temperature-degc": []}),

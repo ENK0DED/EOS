@@ -153,6 +153,56 @@
    }
   },
   {
+   "label": "malformed sentinels",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "values": {
+     "battery1-soc-factor": ["raise"],
+     "battery1-temperature-degc": ["raise", "BadClass", "msg"],
+     "battery1-charge-power-w": ["raise", "ValueError"],
+     "battery1-discharge-power-w": ["raise", "ValueError", "msg", "extra"]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": null,
+     "discharge_power_w": null
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'battery1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"],
+     ["WARNING", "Device measurement 'battery1-soc-factor' not available: float() argument must be a string or a real number, not 'list'"],
+     ["WARNING", "Device measurement 'battery1-charge-power-w' not available: float() argument must be a string or a real number, not 'list'"],
+     ["WARNING", "Device measurement 'battery1-discharge-power-w' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
+   "label": "malformed sentinel message",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "values": {
+     "battery1-temperature-degc": ["raise", "ValueError", 5]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": null,
+     "discharge_power_w": null
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'battery1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
    "label": "raw values",
    "args": {
     "document": {

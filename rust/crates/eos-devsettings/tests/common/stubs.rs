@@ -310,9 +310,25 @@ pub fn bool_arg(call: &Call, key: &str) -> bool {
     call.arg(key).and_then(Golden::as_bool).expect("a bool")
 }
 
+/// The classes a measurement sentinel may name: `EXCEPTIONS` of `parity/devsettingscodec.py`.
+const SENTINEL_CLASSES: [&str; 10] = [
+    "FileNotFoundError",
+    "ValueError",
+    "OSError",
+    "RuntimeError",
+    "TimeoutError",
+    "BlockingIOError",
+    "InterruptedError",
+    "ConnectionResetError",
+    "ProcessLookupError",
+    "UnicodeError",
+];
+
 /// The stub of `get_measurement().key_to_value` followed by `float(value)`
-/// (`devicemeasurement.py`): only `["raise", class, message]` raises, every other value is
-/// converted as `float()` converts it, and a value `float()` refuses gives its error.
+/// (`devicemeasurement.py`): only the exact triple `["raise", class, message]`, with a class
+/// of [`SENTINEL_CLASSES`] and a text message, raises (`codec.raised_measurement` of the
+/// targets); every other value is converted as `float()` converts it, and a value `float()`
+/// refuses gives its error.
 pub struct StubMeasurement<'a>(pub &'a eos_parity::Map);
 
 impl MeasurementSource for StubMeasurement<'_> {
@@ -326,7 +342,9 @@ impl MeasurementSource for StubMeasurement<'_> {
                 .map(Some)
                 .map_err(|error| error.to_string()),
             Some(Golden::List(items)) => match items.as_slice() {
-                [Golden::Str(tag), _, Golden::Str(message)] if tag == "raise" => {
+                [Golden::Str(tag), Golden::Str(class), Golden::Str(message)]
+                    if tag == "raise" && SENTINEL_CLASSES.contains(&class.as_str()) =>
+                {
                     Err(message.clone())
                 }
                 _ => Err(not_a_number("list")),

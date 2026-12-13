@@ -300,3 +300,20 @@ EXCEPTIONS: dict[str, type[Exception]] = {
 def exception(spec: list[str]) -> Exception:
     """Return the exception ``[class, message]``."""
     return EXCEPTIONS[spec[0]](spec[1])
+
+
+def raised_measurement(value: Any) -> Optional[Exception]:
+    """Return the exception of a measurement sentinel, None for a value.
+
+    Only the exact triple ``["raise", class, message]`` with a class of ``EXCEPTIONS`` and a
+    text message is a sentinel; every other value, a list among them, is a measured value.
+    """
+    if (
+        isinstance(value, list)
+        and len(value) == 3
+        and value[0] == "raise"
+        and value[1] in EXCEPTIONS
+        and isinstance(value[2], str)
+    ):
+        return exception(value[1:])
+    return None

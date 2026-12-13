@@ -213,6 +213,101 @@
    }
   },
   {
+   "label": "sentinel short",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise"]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
+   "label": "sentinel bad class",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "BadClass", "msg"]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
+   "label": "sentinel no message",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError"]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
+   "label": "sentinel long",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "msg", "x"]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
+   "label": "sentinel int message",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", 5]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
    "label": "true",
    "args": {
     "document": {
