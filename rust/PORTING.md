@@ -10017,3 +10017,75 @@ returns on a hit (`postprocess_copy_mutables`) has nothing to protect in the por
 values are not shared mutable objects. `make_key`'s fast path (a single `int` or `str`
 without keywords is the key itself) is ported but not recorded: through
 `cache_energy_management` the function is always the first argument.
+
+### The file store (`CacheFileStore`, `cache_clear`, `cache_load`, `cache_save`)
+
+`filestore::CacheFileStore` is a singleton of the registry whose `_store` is its own (a
+new instance after `reset_instance` starts empty) behind a mutex for `_store_lock`; the
+reentrant calls of the reference (`set` calls `delete`, `save_store` calls
+`current_store`) are internal functions on the locked records. Its folder comes
+**through the registry**: the crate of the configuration registers
+`config.cache.path()` with `filestore::register_cache_path(registry, hook)`; the store
+calls `get_config()` and the hook. `tempfile.tempdir` is `filestore::set_tempdir`.
+The file objects are `pyfile::PyFile` (`NamedTemporaryFile`, `open`, `BytesIO`,
+`StringIO`), shared as `Arc<PyFile>` like the objects of the reference. Errors are
+`eos_coremodel::error::PyError` (any class name, `Unported` for what is not ported).
+
+What a file written by one is to the other: the key of a file is the same
+(`sha256(key + validity)`, the validity being `Duration.in_words()` for a ttl and
+`to_datetime(until, as_string="UTC")` otherwise), and `cachefilestore.json` is the same
+JSON (`json.dumps(..., indent=4)`, paths as `str`, `until_datetime` in the local zone,
+`ttl_duration` in seconds). The port finds a Python-written store and its files, and the
+reverse, as long as the `until_datetime` texts are of the form the store writes (see
+below) and the file contents are readable by the other side (pickles: see
+`cache_in_file`).
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `_until_datetime_by_options` | `CacheFileStore::until_by_options` | `until_datetime` before `with_ttl` before `until_date`, each only if truthy (`0`, `""` fall through); without them the end of today. A ttl reads the clock (`to_datetime() + ttl`), a string ttl (`"2 hours"`) twice (pendulum's `Interval` from now). | `core/cache/files/run_file_script` "validity options and their precedence; ..." |
+| `_generate_cache_file_key` | `file_key` | Two ttls of the same words are one key whatever their start: `create` returns an expired entry of that key. | "ttl: create keeps an expired entry, set replaces it" |
+| `_search` | `search` | Records in insertion order; the first that passes the filter (`until ==`, `at <=`, `before >`, `at` = end of today without filters) and whose regenerated key matches wins. With `ttl_duration` given, its value only shows in the log: every record valid now is a candidate, ttl or not, and `until`/`at`/`before` that are truthy raise `NotImplementedError(...)`. Every candidate is logged at DEBUG with `(seek(0), read()[:10])`: the file returned by `get` is at its end, a write-only file (`w`, `wb`) or a closed one raises from the search (`UnsupportedOperation: not readable` / `read`, `ValueError: I/O operation on closed file.`), also for another key. | "create and get: ...", "validity options ...", "text and binary modes, the search log reads the file" |
+| `create` | `create` | The file of the key if there is one (at position 0), else `NamedTemporaryFile(mode, delete, suffix, dir=<store folder>)`: `tmp` + 8 of `[a-z0-9_]` + suffix, `0o600`, `O_EXCL`; the mode is checked before a file exists (`invalid mode: 'q'`, `can't have text and binary mode at once`, `must have exactly one of create/read/write/append mode`, `Must have exactly one ... and at most one plus`). `file.mode` is the mode as given for text, `FileIO`'s for binary (`wb+` shows `rb+`). | "create and get: ...", "text and binary modes, ..." |
+| `set` | `set` | `Key already in store: `<key>`.` unless the existing entry has a ttl and is expired; then `delete(key=<hashed key>)`, which never finds it: the old file stays on disk, open, and the record is replaced. | "ttl: create keeps an expired entry, set replaces it" |
+| `delete` | `delete` | Valid before tomorrow by default. With `until_date` or `until_datetime` it always raises `ValueError: Unsupported date input type: <class 'tuple'>` (the reference passes the tuple of `_until_datetime_by_options` on), after reading the clock. A deleted file is closed, then removed if `os.path.exists`; an in-memory file only leaves the store (WARNING). | "delete: by key, by before_datetime, until (raises), in-memory and gone files" |
+| `clear` | `clear` | Before the start of today by default, `compare_datetimes(...).lt`; `clear_all` also empties the `key_context_hold` states and reads no clock. Files that are gone: DEBUG `... was already deleted.`; `delete=True` files are gone after their close. | "clear: before the start of today, before a date, everything" |
+| `current_store` | `current_store` | An in-memory file raises `AttributeError: '_io.BytesIO' object has no attribute 'mode'`, and so does `save_store`. | "ttl: ...", "text and binary modes, ..." |
+| `save_store`, `load_store` | `save_store`, `load_store` | Without a folder: ERROR `Path for cache files missing. Please configure!` and `{}`. `load_store` keeps entries whose key is in the store, reads the file as UTF-8 with universal newlines (positions of `JSONDecodeError` count `\r\n` as one), and on any error of reading or parsing logs ERROR `Error loading cache file store: <e>\nDeleting the store file <path>.` and removes it. A record of `None` is skipped; one it cannot open logs WARNING `Can not open cache file '<str(cache_file)>': <e>` (`None`, a missing `mode`, a `mode` of `None`, a missing file, a folder); records of other shapes raise (`'list' object has no attribute 'items'`, `'int' object is not subscriptable`, `string indices must be integers, not 'str'`, `KeyError: 'cache_file'` from the `except` clause, `KeyError: 'ttl_duration'`, `could not convert string to float: 'abc'`). Duplicate keys: the last one. A folder as the store file: `IsADirectoryError` from both. | "save and load: ...", "load errors: ..." |
+| folders | `pyfile::mkdir_parents`, `path_exists` | `mkdir(parents=True, exist_ok=True)` without recursion; an existing file in the way: `NotADirectoryError` with the folder below it; a folder without write permission: `PermissionError` with the temporary name. `Path.exists` raises for errors other than `ENOENT`, `ENOTDIR`, `EBADF`, `ELOOP`; `os.path.exists` never. | "no store path: the temporary folder of the system; errors of the folder" |
+| no configuration | `get_config()` raises | Logged as for a missing path; files go to `tempfile.gettempdir()`. | "no configuration: get_config() raises" |
+| write buffers | `pyfile::DiskFile` | A text file collects 8192 bytes before they go to the `BufferedRandom`, which holds up to `st_blksize` (4096 on the recording's file system) and writes a bigger write at once; `seek`, `read`, `truncate`, `close` write both. Another reader of the path (the disk, a `load_store` of a new store) sees only what was written. | "write buffers: what reaches the disk before a flush", "save and load: ..." |
+
+Deliberate changes and the case that failed (`core/cache/files/run_file_script`): the ttl
+key built from the end date; `until_datetime` taking no precedence; the default `at` now
+instead of the end of today; `at <` instead of `<=`; `delete` with `until_datetime`
+that does not raise; `clear` before now instead of the start of today; `set` that
+raises for an expired ttl; `load_store` that replaces entries in the store; no
+universal newlines in `load_store`; `wb+` shown as `wb+`; text read without universal
+newlines; `create` without `seek(0)`; unbuffered binary writes; text pending bytes
+flushed at 32 KiB; no log of the missing path; `mkdir` without the `is_dir` check;
+`os.path.exists` skipped in `clear`; `read()[:11]` in the log.
+
+Threads: `_store_lock` is the mutex of the records; the lookup and the creation of a
+file are one critical section, as in Python (`threads_create_one_file`). The clock and
+the files are read under it as in the reference.
+
+Not ported or not proven:
+- `until_datetime` of `cachefilestore.json` in another form than
+  `YYYY-MM-DDTHH:MM:SS[.ffffff]` with `Z` or `±HH:MM`, and a falsy `ttl_duration` other
+  than `null` (pydantic validates them; `0` raises its `Assertion failed`):
+  `Unported`, marked `DATE FIELDS WAITING`. `CacheFileRecord` is a struct (its base
+  `PydanticBaseModel` is `// WAITING (configabc)`); the record is never validated from a
+  dict nor dumped.
+- A number as `cache_file` in `cachefilestore.json`: Python opens that file descriptor;
+  the port logs the warning with `Unported` as the reason.
+- A ttl of zero length (`with_ttl="0 seconds"`): `current_store` returns the `Duration`
+  object in Python, which `save_store` cannot write; the port raises `Unported`.
+- A cache file name that is not UTF-8 in `current_store`: `Unported` (Python writes the
+  surrogate escapes); in texts such bytes are shown as `\udcXX`.
+- `seek` of a text file to a position other than 0, other file objects than those
+  four kinds, Windows.
+- `io.UnsupportedOperation` is a class name of `eos_coremodel::error::PyError`;
+  `eos_time::error::Kind` has no such kind (`// WAITING (eos-time)` is not needed while
+  the store uses the error of eos-coremodel).
+- Log lines of `datetimeutil` (TRACE of `to_datetime`) are not recorded: the recorder
+  keeps the records of `akkudoktoreos.core.cache`, as eos-time does not log.

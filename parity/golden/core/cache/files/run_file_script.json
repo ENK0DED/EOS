@@ -1,0 +1,2842 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/cache/files/run_file_script",
+ "function": "parity.targets.corecache:run_file_script",
+ "description": "CacheFileStore: keys and validity (until_date, until_datetime, with_ttl), create, set, get, delete, clear, current_store, save_store and load_store with cachefilestore.json, temporary files, modes, missing or failing configuration, errors of files and folders, clock reads and log records.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "create and get: valid until the end of today, one file per key",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "k1",
+      {}
+     ],
+     [
+      "write",
+      0,
+      {
+       "hex": "616263"
+      }
+     ],
+     [
+      "get",
+      "k1",
+      {}
+     ],
+     ["read", 0],
+     ["seek", 0, 0],
+     ["read", 0],
+     [
+      "create",
+      "k1",
+      {}
+     ],
+     ["read", 0],
+     [
+      "create",
+      "k2",
+      {
+       "suffix": ".bin"
+      }
+     ],
+     [
+      "get",
+      "k3",
+      {}
+     ],
+     ["current_store"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'abc')..."]
+     ]
+    },
+    {
+     "result": {
+      "hex": ""
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "hex": "616263"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "hex": "616263"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}.bin",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'abc')..."],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "fd0b8cb15a255b8369459d818d6203613b3330bf998209867cfdb013103c05b6": {
+       "cache_file": "{dir}/cache/{tmp0}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "d9971a82ee7a26d24f90b70ace7fbbe70c1c44af850e3cb3965acea7cd621b8d": {
+       "cache_file": "{dir}/cache/{tmp1}.bin",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "abc"],
+      ["cache/{tmp1}.bin", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "validity options and their precedence; get by until, at, before and ttl",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "a",
+      {
+       "until_datetime": "2024-06-15T12:00:00+00:00"
+      }
+     ],
+     [
+      "create",
+      "a",
+      {
+       "until_date": "2024-06-16"
+      }
+     ],
+     [
+      "create",
+      "a",
+      {
+       "with_ttl": "2 hours"
+      }
+     ],
+     [
+      "create",
+      "a",
+      {
+       "with_ttl": 3600
+      }
+     ],
+     [
+      "create",
+      "a",
+      {
+       "until_datetime": "2024-06-15T12:00:00+00:00",
+       "with_ttl": "2 hours",
+       "until_date": "2024-06-20"
+      }
+     ],
+     [
+      "create",
+      "a",
+      {
+       "with_ttl": "2 hours",
+       "until_date": "2024-06-20"
+      }
+     ],
+     [
+      "create",
+      "a",
+      {
+       "until_datetime": 0,
+       "with_ttl": "",
+       "until_date": "2024-06-20"
+      }
+     ],
+     ["current_store"],
+     [
+      "get",
+      "a",
+      {
+       "until_datetime": "2024-06-15T12:00:00+00:00"
+      }
+     ],
+     [
+      "get",
+      "a",
+      {
+       "until_date": "2024-06-16"
+      }
+     ],
+     [
+      "get",
+      "a",
+      {
+       "ttl_duration": "5 hours"
+      }
+     ],
+     [
+      "get",
+      "a",
+      {}
+     ],
+     [
+      "get",
+      "a",
+      {
+       "at_datetime": "2024-06-15T11:00:00+00:00"
+      }
+     ],
+     [
+      "get",
+      "a",
+      {
+       "at_datetime": "2024-06-21T00:00:00+00:00"
+      }
+     ],
+     [
+      "get",
+      "a",
+      {
+       "before_datetime": "2024-06-16T00:00:00+00:00"
+      }
+     ],
+     [
+      "get",
+      "a",
+      {
+       "ttl_duration": "1 hour",
+       "at_datetime": "2024-06-15T12:00:00+00:00"
+      }
+     ],
+     [
+      "get",
+      "b",
+      {
+       "ttl_duration": "1 hour"
+      }
+     ],
+     ["at", 1718457630123456],
+     [
+      "get",
+      "a",
+      {
+       "ttl_duration": "1 hour"
+      }
+     ],
+     [
+      "get",
+      "a",
+      {
+       "until_datetime": "2024-06-15T12:00:00+00:00"
+      }
+     ]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
+     "reads": 2,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
+     "reads": 2,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 4,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "1486fb31d78249f7b45075db274b745beb2bd5a50e5e5fbffb58c694dce50687": {
+       "cache_file": "{dir}/cache/{tmp0}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": null
+      },
+      "6684f097e86f50fb274f1008b7b7a013cde2b72a0286a9d5ea6d28940b502daf": {
+       "cache_file": "{dir}/cache/{tmp1}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-16T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "f57a16d9ce569d36eb390c8d4cb82ae7b66a56e6e51abc2a0baa81157b9fd0af": {
+       "cache_file": "{dir}/cache/{tmp2}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:20:30.123456Z",
+       "ttl_duration": {"$f64": "40bc200000000000", "repr": "7200.0"}
+      },
+      "553385b2079bc62fc66902c8f6b36f14f556c9fab7877e62529a1609de62a97c": {
+       "cache_file": "{dir}/cache/{tmp3}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T11:20:30.123456Z",
+       "ttl_duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+      },
+      "1227c44ce66ff31c5a07191f4e13815ba95dbade2b3785487247e9a59d8c2e58": {
+       "cache_file": "{dir}/cache/{tmp4}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-20T23:59:59.999999Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:2024-06-16 23:59:59.999999+00:00, at:None, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:5 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 11:00:00+00:00, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "raises": ["NotImplementedError", "Search with ttl_duration and datetime filter until:None, at:2024-06-15T12:00:00+00:00, before:None is not implemented"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 3,
+     "logs": [
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 13:20:30.123456+00:00, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "ttl: create keeps an expired entry, set replaces it",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "t",
+      {
+       "with_ttl": "1 hour"
+      }
+     ],
+     [
+      "write",
+      0,
+      {
+       "hex": "01"
+      }
+     ],
+     ["at", 1718454030123456],
+     [
+      "get",
+      "t",
+      {
+       "ttl_duration": "1 hour"
+      }
+     ],
+     [
+      "create",
+      "t",
+      {
+       "with_ttl": "1 hour"
+      }
+     ],
+     [
+      "set",
+      "t",
+      {
+       "bytes_io": "02"
+      },
+      {
+       "with_ttl": "1 hour"
+      }
+     ],
+     [
+      "set",
+      "t",
+      {
+       "bytes_io": "03"
+      },
+      {
+       "with_ttl": "1 hour"
+      }
+     ],
+     [
+      "get",
+      "t",
+      {
+       "ttl_duration": "1 hour"
+      }
+     ],
+     [
+      "set",
+      "u",
+      {
+       "bytes_io": "04"
+      },
+      {}
+     ],
+     [
+      "set",
+      "u",
+      {
+       "bytes_io": "05"
+      },
+      {}
+     ],
+     [
+      "set",
+      "v",
+      {
+       "file": 0
+      },
+      {
+       "until_date": "2024-06-20"
+      }
+     ],
+     ["current_store"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 2,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 2,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 5,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False, item: (0, b'\\x01')..."]
+     ]
+    },
+    {
+     "raises": ["ValueError", "Key already in store: `t`."],
+     "reads": 3,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": null,
+      "mode": null
+     },
+     "reads": 2,
+     "logs": [
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x02')..."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Key already in store: `u`."],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["AttributeError", "'_io.BytesIO' object has no attribute 'mode'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "\u0001"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "delete: by key, by before_datetime, until (raises), in-memory and gone files",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "d1",
+      {}
+     ],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     [
+      "delete",
+      "d1",
+      {}
+     ],
+     ["closed", 0],
+     [
+      "get",
+      "d1",
+      {}
+     ],
+     [
+      "create",
+      "d2",
+      {
+       "until_datetime": "2024-06-15T12:00:00+00:00"
+      }
+     ],
+     [
+      "delete",
+      "d2",
+      {
+       "until_datetime": "2024-06-15T12:00:00+00:00"
+      }
+     ],
+     [
+      "delete",
+      "d2",
+      {
+       "until_date": "2024-06-15"
+      }
+     ],
+     [
+      "delete",
+      "d2",
+      {
+       "before_datetime": "2024-06-15T11:00:00+00:00"
+      }
+     ],
+     [
+      "delete",
+      "d2",
+      {
+       "before_datetime": "2024-06-15T13:00:00+00:00"
+      }
+     ],
+     [
+      "set",
+      "m",
+      {
+       "bytes_io": "41"
+      },
+      {}
+     ],
+     [
+      "delete",
+      "m",
+      {}
+     ],
+     [
+      "create",
+      "d3",
+      {
+       "delete": true
+      }
+     ],
+     [
+      "delete",
+      "d3",
+      {}
+     ],
+     [
+      "create",
+      "d4",
+      {}
+     ],
+     ["unlink_file", 4],
+     [
+      "delete",
+      "d4",
+      {}
+     ],
+     [
+      "create",
+      "d5",
+      {
+       "until_date": "2024-06-20"
+      }
+     ],
+     [
+      "delete",
+      "d5",
+      {}
+     ],
+     [
+      "delete",
+      "nothing",
+      {}
+     ],
+     ["current_store"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'a')..."],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp0}"]
+     ]
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Unsupported date input type: <class 'tuple'>"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Unsupported date input type: <class 'tuple'>"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-15 13:00:00+00:00 -> hit: True, item: (0, b'')..."],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp1}"]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'A')..."],
+      ["WARNING", "The cache file with key 'c898dec63800aba5c897f478dbf73deea8c5dd77e6dcbf15f8c9795871c67b4d' is an in memory file object. Will only delete store entry but not file."]
+     ]
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 4,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 5,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "3f298af0fb343f0bad20de0df683c91ef86a78a3004a552694f9780c4d1b7234": {
+       "cache_file": "{dir}/cache/{tmp4}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-20T23:59:59.999999Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp4}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "clear: before the start of today, before a date, everything",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "c0",
+      {
+       "until_datetime": "2024-06-15T09:00:00+00:00"
+      }
+     ],
+     [
+      "create",
+      "c1",
+      {
+       "until_datetime": "2024-06-14T12:00:00+00:00"
+      }
+     ],
+     [
+      "create",
+      "c2",
+      {}
+     ],
+     [
+      "create",
+      "c3",
+      {
+       "until_date": "2024-06-20"
+      }
+     ],
+     [
+      "set",
+      "c4",
+      {
+       "string_io": "x"
+      },
+      {
+       "until_datetime": "2024-06-14T00:00:00+00:00"
+      }
+     ],
+     [
+      "create",
+      "c5",
+      {
+       "until_datetime": "2024-06-14T13:00:00+00:00",
+       "delete": true
+      }
+     ],
+     [
+      "create",
+      "c6",
+      {
+       "until_datetime": "2024-06-14T14:00:00+00:00"
+      }
+     ],
+     ["unlink_file", 6],
+     [
+      "clear",
+      {}
+     ],
+     ["closed", 1],
+     ["closed", 4],
+     ["disk"],
+     [
+      "clear",
+      {
+       "before_datetime": "2024-06-20T00:00:00+00:00"
+      }
+     ],
+     [
+      "clear",
+      {
+       "before_datetime": "2024-06-21"
+      }
+     ],
+     [
+      "create",
+      "c7",
+      {}
+     ],
+     [
+      "set",
+      "c8",
+      {
+       "bytes_io": "00"
+      },
+      {}
+     ],
+     [
+      "clear",
+      {
+       "clear_all": true
+      }
+     ],
+     [
+      "create",
+      "c9",
+      {}
+     ],
+     ["cache_clear", null],
+     ["cache_clear", true],
+     ["current_store"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 5,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 6,
+      "name": "{dir}/cache/{tmp5}",
+      "mode": "rb+"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp1}"],
+      ["WARNING", "The cache file with key '6d198d3e279529b0c79dbda9945dec42898eb529caa3854d2dc15bb2aa03ee9d' is an in memory file object. Will only delete store entry but not file."],
+      ["DEBUG", "The cache file '{dir}/cache/{tmp4}' was already deleted."],
+      ["DEBUG", "The cache file '{dir}/cache/{tmp5}' was already deleted."]
+     ]
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", ""],
+      ["cache/{tmp2}", "text", ""],
+      ["cache/{tmp3}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp0}"],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp2}"]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp3}"]
+     ]
+    },
+    {
+     "result": {
+      "file": 7,
+      "name": "{dir}/cache/{tmp6}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp6}"],
+      ["WARNING", "The cache file with key 'ebe534c05ebdedd80dc926f49958c262188fd45336b0c5d3390890ed77ad3bff' is an in memory file object. Will only delete store entry but not file."]
+     ]
+    },
+    {
+     "result": {
+      "file": 9,
+      "name": "{dir}/cache/{tmp7}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp7}"]
+     ]
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "save and load: cachefilestore.json, entries kept, files that are gone",
+   "args": {
+    "config": "path",
+    "ops": [
+     ["save_store"],
+     ["disk"],
+     [
+      "create",
+      "s1",
+      {
+       "mode": "w+",
+       "suffix": ".json"
+      }
+     ],
+     ["write", 0, "{\"a\": 1}"],
+     [
+      "create",
+      "s2",
+      {
+       "with_ttl": "1 hour"
+      }
+     ],
+     [
+      "write",
+      1,
+      {
+       "hex": "8004"
+      }
+     ],
+     [
+      "create",
+      "s3",
+      {
+       "until_date": "2024-06-20"
+      }
+     ],
+     ["save_store"],
+     ["disk"],
+     ["load_store"],
+     ["reset"],
+     ["load_store"],
+     [
+      "get",
+      "s1",
+      {}
+     ],
+     ["seek", 3, 0],
+     ["read", 3],
+     ["current_store"],
+     ["unlink_file", 2],
+     ["reset"],
+     ["cache_load"],
+     ["cache_save"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/cachefilestore.json", "text", "{}"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}.json",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 8,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 2,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "112c15250f004391dd397d7718a7757ef7d9b3094461b13ae1e7d4293119879a": {
+       "cache_file": "{dir}/cache/{tmp0}.json",
+       "mode": "w+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "6ee53dbf7730112b7a450c306f24159419d6a721a3efe321586031dbb8897fd0": {
+       "cache_file": "{dir}/cache/{tmp1}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T11:20:30.123456Z",
+       "ttl_duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+      },
+      "a2cb1774c50c37f788bfd6ebf73d37e34c9e22ec071d7ea3b4b6cabf4c0f1276": {
+       "cache_file": "{dir}/cache/{tmp2}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-20T23:59:59.999999Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/cachefilestore.json", "text", "{\n    \"112c15250f004391dd397d7718a7757ef7d9b3094461b13ae1e7d4293119879a\": {\n        \"cache_file\": \"{dir}/cache/{tmp0}.json\",\n        \"mode\": \"w+\",\n        \"until_datetime\": \"2024-06-15T23:59:59.999999Z\",\n        \"ttl_duration\": null\n    },\n    \"6ee53dbf7730112b7a450c306f24159419d6a721a3efe321586031dbb8897fd0\": {\n        \"cache_file\": \"{dir}/cache/{tmp1}\",\n        \"mode\": \"rb+\",\n        \"until_datetime\": \"2024-06-15T11:20:30.123456Z\",\n        \"ttl_duration\": 3600.0\n    },\n    \"a2cb1774c50c37f788bfd6ebf73d37e34c9e22ec071d7ea3b4b6cabf4c0f1276\": {\n        \"cache_file\": \"{dir}/cache/{tmp2}\",\n        \"mode\": \"rb+\",\n        \"until_datetime\": \"2024-06-20T23:59:59.999999Z\",\n        \"ttl_duration\": null\n    }\n}"],
+      ["cache/{tmp0}.json", "text", ""],
+      ["cache/{tmp1}", "text", ""],
+      ["cache/{tmp2}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "112c15250f004391dd397d7718a7757ef7d9b3094461b13ae1e7d4293119879a": {
+       "cache_file": "{dir}/cache/{tmp0}.json",
+       "mode": "w+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "6ee53dbf7730112b7a450c306f24159419d6a721a3efe321586031dbb8897fd0": {
+       "cache_file": "{dir}/cache/{tmp1}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T11:20:30.123456Z",
+       "ttl_duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+      },
+      "a2cb1774c50c37f788bfd6ebf73d37e34c9e22ec071d7ea3b4b6cabf4c0f1276": {
+       "cache_file": "{dir}/cache/{tmp2}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-20T23:59:59.999999Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp0}.json",
+      "mode": "r+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, '')..."]
+     ]
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": "",
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "112c15250f004391dd397d7718a7757ef7d9b3094461b13ae1e7d4293119879a": {
+       "cache_file": "{dir}/cache/{tmp0}.json",
+       "mode": "r+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "6ee53dbf7730112b7a450c306f24159419d6a721a3efe321586031dbb8897fd0": {
+       "cache_file": "{dir}/cache/{tmp1}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T11:20:30.123456Z",
+       "ttl_duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+      },
+      "a2cb1774c50c37f788bfd6ebf73d37e34c9e22ec071d7ea3b4b6cabf4c0f1276": {
+       "cache_file": "{dir}/cache/{tmp2}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-20T23:59:59.999999Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "112c15250f004391dd397d7718a7757ef7d9b3094461b13ae1e7d4293119879a": {
+       "cache_file": "{dir}/cache/{tmp0}.json",
+       "mode": "w+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "6ee53dbf7730112b7a450c306f24159419d6a721a3efe321586031dbb8897fd0": {
+       "cache_file": "{dir}/cache/{tmp1}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T11:20:30.123456Z",
+       "ttl_duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+      }
+     },
+     "reads": 0,
+     "logs": [
+      ["WARNING", "Can not open cache file '{dir}/cache/{tmp2}': [Errno 2] No such file or directory: '{dir}/cache/{tmp2}'"]
+     ]
+    },
+    {
+     "result": {
+      "112c15250f004391dd397d7718a7757ef7d9b3094461b13ae1e7d4293119879a": {
+       "cache_file": "{dir}/cache/{tmp0}.json",
+       "mode": "r+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "6ee53dbf7730112b7a450c306f24159419d6a721a3efe321586031dbb8897fd0": {
+       "cache_file": "{dir}/cache/{tmp1}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T11:20:30.123456Z",
+       "ttl_duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/cachefilestore.json", "text", "{\n    \"112c15250f004391dd397d7718a7757ef7d9b3094461b13ae1e7d4293119879a\": {\n        \"cache_file\": \"{dir}/cache/{tmp0}.json\",\n        \"mode\": \"r+\",\n        \"until_datetime\": \"2024-06-15T23:59:59.999999Z\",\n        \"ttl_duration\": null\n    },\n    \"6ee53dbf7730112b7a450c306f24159419d6a721a3efe321586031dbb8897fd0\": {\n        \"cache_file\": \"{dir}/cache/{tmp1}\",\n        \"mode\": \"rb+\",\n        \"until_datetime\": \"2024-06-15T11:20:30.123456Z\",\n        \"ttl_duration\": 3600.0\n    }\n}"],
+      ["cache/{tmp0}.json", "text", ""],
+      ["cache/{tmp1}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "load errors: no file, not JSON, not UTF-8, records of other shapes",
+   "args": {
+    "config": "path",
+    "ops": [
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "not json"],
+     ["load_store"],
+     ["disk"],
+     [
+      "write_disk",
+      "cache/cachefilestore.json",
+      {
+       "hex": "fffe7b7d"
+      }
+     ],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "\ufeff{}"],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\r\n\"a\" 1}"],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "[1]"],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"x\": 5}"],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"x\": \"abc\"}"],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"x\": {}}"],
+     ["load_store"],
+     [
+      "write_disk",
+      "cache/data.bin",
+      {
+       "hex": "0102"
+      }
+     ],
+     ["write_disk", "cache/cachefilestore.json", "{\"a\": null, \"b\": {\"cache_file\": null, \"mode\": \"rb+\"}, \"c\": {\"cache_file\": \"{dir}/cache/data.bin\"}, \"d\": {\"cache_file\": \"{dir}/cache/data.bin\", \"mode\": null}, \"e\": {\"cache_file\": \"{dir}/cache/missing.bin\", \"mode\": \"wb+\"}, \"f\": {\"cache_file\": \"{dir}/cache\", \"mode\": \"w+\"}}"],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"g\": {\"cache_file\": \"{dir}/cache/data.bin\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T23:59:59.999999+00:00\", \"ttl_duration\": 3600}, \"h\": {\"cache_file\": \"{dir}/cache/data.bin\", \"mode\": \"w+\", \"until_datetime\": \"2024-06-16T01:00:00+02:00\", \"ttl_duration\": \"1.5\"}, \"g\": {\"cache_file\": \"{dir}/cache/data.bin\", \"mode\": \"rb\", \"until_datetime\": \"2024-06-15T23:00:00+00:00\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["load_store"],
+     ["reset"],
+     ["write_disk", "cache/cachefilestore.json", "{\"j\": {\"cache_file\": \"{dir}/cache/data.bin\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T23:00:00+00:00\", \"ttl_duration\": \"abc\"}}"],
+     ["load_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k\": {\"cache_file\": \"{dir}/cache/data.bin\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T23:00:00+00:00\"}}"],
+     ["load_store"],
+     ["mkdir_disk", "cache/cachefilestore.json"],
+     ["remove_disk", "cache/cachefilestore.json"],
+     ["mkdir_disk", "cache/cachefilestore.json"],
+     ["load_store"],
+     ["save_store"]
+    ]
+   },
+   "result": [
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Error loading cache file store: Expecting value: line 1 column 1 (char 0)\nDeleting the store file {dir}/cache/cachefilestore.json."]
+     ]
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Error loading cache file store: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\nDeleting the store file {dir}/cache/cachefilestore.json."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Error loading cache file store: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)\nDeleting the store file {dir}/cache/cachefilestore.json."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Error loading cache file store: Expecting ':' delimiter: line 2 column 5 (char 6)\nDeleting the store file {dir}/cache/cachefilestore.json."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["AttributeError", "'list' object has no attribute 'items'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["TypeError", "'int' object is not subscriptable"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["TypeError", "string indices must be integers, not 'str'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["KeyError", "'cache_file'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["WARNING", "Can not open cache file 'None': expected str, bytes or os.PathLike object, not NoneType"],
+      ["WARNING", "Can not open cache file '{dir}/cache/data.bin': 'mode'"],
+      ["WARNING", "Can not open cache file '{dir}/cache/data.bin': argument of type 'NoneType' is not iterable"],
+      ["WARNING", "Can not open cache file '{dir}/cache/missing.bin': [Errno 2] No such file or directory: '{dir}/cache/missing.bin'"],
+      ["WARNING", "Can not open cache file '{dir}/cache': [Errno 21] Is a directory: '{dir}/cache'"]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "g": {
+       "cache_file": "{dir}/cache/data.bin",
+       "mode": "rb",
+       "until_datetime": "2024-06-15T23:00:00+00:00",
+       "ttl_duration": null
+      },
+      "h": {
+       "cache_file": "{dir}/cache/data.bin",
+       "mode": "w+",
+       "until_datetime": "2024-06-16T01:00:00+02:00",
+       "ttl_duration": "1.5"
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "g": {
+       "cache_file": "{dir}/cache/data.bin",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T23:00:00Z",
+       "ttl_duration": null
+      },
+      "h": {
+       "cache_file": "{dir}/cache/data.bin",
+       "mode": "r+",
+       "until_datetime": "2024-06-15T23:00:00Z",
+       "ttl_duration": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "could not convert string to float: 'abc'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["KeyError", "'ttl_duration'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["FileExistsError", "[Errno 17] File exists: '{dir}/cache/cachefilestore.json'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["IsADirectoryError", "[Errno 21] Is a directory: '{dir}/cache/cachefilestore.json'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["IsADirectoryError", "[Errno 21] Is a directory: '{dir}/cache/cachefilestore.json'"],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "write buffers: what reaches the disk before a flush",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "b",
+      {}
+     ],
+     ["blksize", 0],
+     [
+      "write",
+      0,
+      {
+       "hex": "616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+      }
+     ],
+     ["sizes"],
+     [
+      "write",
+      0,
+      {
+       "hex": "62626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+      }
+     ],
+     ["sizes"],
+     [
+      "write",
+      0,
+      {
+       "hex": "6363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363"
+      }
+     ],
+     ["sizes"],
+     [
+      "write",
+      0,
+      {
+       "hex": "6464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464646464"
+      }
+     ],
+     ["sizes"],
+     ["seek", 0, 0],
+     ["sizes"],
+     [
+      "create",
+      "t",
+      {
+       "mode": "w+"
+      }
+     ],
+     ["write", 1, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+     ["sizes"],
+     ["write", 1, "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"],
+     ["sizes"],
+     ["write", 1, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"],
+     ["sizes"],
+     ["write", 1, "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"],
+     ["sizes"],
+     ["close", 1],
+     ["sizes"],
+     [
+      "create",
+      "u",
+      {
+       "mode": "w+"
+      }
+     ],
+     ["write", 2, "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"],
+     ["sizes"],
+     ["reset"],
+     ["sizes"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 4096,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3000,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 0]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 1000,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 0]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 200,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 4000]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 5000,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 5000,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200],
+      ["cache/{tmp1}", 0]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 4000,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200],
+      ["cache/{tmp1}", 9000]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 4500,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200],
+      ["cache/{tmp1}", 9000]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 100,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200],
+      ["cache/{tmp1}", 9000]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200],
+      ["cache/{tmp1}", 13700]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 9000,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200],
+      ["cache/{tmp1}", 13700],
+      ["cache/{tmp2}", 9000]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 9200],
+      ["cache/{tmp1}", 13700],
+      ["cache/{tmp2}", 9000]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "no store path: the temporary folder of the system; errors of the folder",
+   "args": {
+    "config": "none",
+    "ops": [
+     [
+      "create",
+      "n1",
+      {}
+     ],
+     ["save_store"],
+     ["load_store"],
+     ["config", "raises"],
+     [
+      "create",
+      "n2",
+      {
+       "mode": "w+"
+      }
+     ],
+     ["save_store"],
+     ["config", "under_file"],
+     ["write_disk", "blocker", ""],
+     [
+      "create",
+      "n3",
+      {}
+     ],
+     ["save_store"],
+     ["load_store"],
+     ["config", "path"],
+     [
+      "create",
+      "n4",
+      {}
+     ],
+     ["chmod_disk", "cache", 320],
+     [
+      "create",
+      "n5",
+      {}
+     ],
+     ["save_store"],
+     ["chmod_disk", "cache", 448],
+     ["current_store"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/tmp/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/tmp/{tmp1}",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["NotADirectoryError", "[Errno 20] Not a directory: '{dir}/blocker/cache'"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["NotADirectoryError", "[Errno 20] Not a directory: '{dir}/blocker/cache'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["PermissionError", "[Errno 13] Permission denied: '{dir}/cache/{tmp3}'"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["PermissionError", "[Errno 13] Permission denied: '{dir}/cache/cachefilestore.json'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "a492f7e75450377861fac74dc0b7b371a5652af00b6f8d606fd3eecd904eb377": {
+       "cache_file": "{dir}/tmp/{tmp0}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "8521184f9db332e32c26c67907426724a076ac9b43ffbe25e4409120510942b0": {
+       "cache_file": "{dir}/tmp/{tmp1}",
+       "mode": "w+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      },
+      "899d4ff59d6f41b53b076a6f829d185c0cbf281b1e8ffa0323fb24e1fb8fa968": {
+       "cache_file": "{dir}/cache/{tmp2}",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T23:59:59.999999Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["blocker", "text", ""],
+      ["cache", "dir"],
+      ["cache/{tmp2}", "text", ""],
+      ["tmp", "dir"],
+      ["tmp/{tmp0}", "text", ""],
+      ["tmp/{tmp1}", "text", ""]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "no configuration: get_config() raises",
+   "args": {
+    "config": "absent",
+    "ops": [
+     [
+      "create",
+      "n1",
+      {
+       "suffix": ".txt",
+       "mode": "w+"
+      }
+     ],
+     ["save_store"],
+     ["cache_load"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/tmp/{tmp0}.txt",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": [
+      ["ERROR", "Path for cache files missing. Please configure!"]
+     ]
+    },
+    {
+     "result": [
+      ["tmp", "dir"],
+      ["tmp/{tmp0}.txt", "text", ""]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "text and binary modes, the search log reads the file",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "x",
+      {
+       "mode": "w+",
+       "suffix": ".txt"
+      }
+     ],
+     ["write", 0, "a\r\nb\u00e9 and more text"],
+     [
+      "get",
+      "x",
+      {}
+     ],
+     ["seek", 0, 0],
+     ["read", 0],
+     [
+      "create",
+      "y",
+      {
+       "mode": "w"
+      }
+     ],
+     [
+      "get",
+      "y",
+      {}
+     ],
+     [
+      "delete",
+      "x",
+      {}
+     ],
+     [
+      "clear",
+      {
+       "clear_all": true
+      }
+     ],
+     [
+      "create",
+      "z",
+      {
+       "mode": "wb"
+      }
+     ],
+     [
+      "write",
+      2,
+      {
+       "hex": "00"
+      }
+     ],
+     [
+      "get",
+      "z",
+      {}
+     ],
+     [
+      "clear",
+      {
+       "clear_all": true
+      }
+     ],
+     [
+      "create",
+      "r",
+      {
+       "mode": "rb"
+      }
+     ],
+     [
+      "write",
+      3,
+      {
+       "hex": "00"
+      }
+     ],
+     [
+      "get",
+      "r",
+      {}
+     ],
+     [
+      "create",
+      "r2",
+      {
+       "mode": "r+"
+      }
+     ],
+     ["write", 4, "text"],
+     [
+      "get",
+      "r2",
+      {}
+     ],
+     [
+      "clear",
+      {
+       "clear_all": true
+      }
+     ],
+     [
+      "create",
+      "x",
+      {
+       "mode": "w+",
+       "suffix": ".txt"
+      }
+     ],
+     ["write", 5, "0123456789abc"],
+     [
+      "create",
+      "q",
+      {
+       "mode": "q"
+      }
+     ],
+     [
+      "create",
+      "q2",
+      {
+       "mode": "rw"
+      }
+     ],
+     [
+      "create",
+      "q3",
+      {
+       "mode": "wbt"
+      }
+     ],
+     [
+      "create",
+      "q4",
+      {
+       "mode": "b+"
+      }
+     ],
+     [
+      "create",
+      "q5",
+      {
+       "mode": "ww"
+      }
+     ],
+     [
+      "create",
+      "q6",
+      {
+       "mode": "xb"
+      }
+     ],
+     [
+      "create",
+      "q7",
+      {
+       "mode": "a+"
+      }
+     ],
+     [
+      "create",
+      "q8",
+      {
+       "mode": "abt"
+      }
+     ],
+     [
+      "set",
+      "s",
+      {
+       "string_io": "0123456789abc"
+      },
+      {}
+     ],
+     [
+      "get",
+      "s",
+      {}
+     ],
+     ["current_store"],
+     [
+      "clear",
+      {
+       "clear_all": true
+      }
+     ],
+     [
+      "create",
+      "x",
+      {
+       "mode": "w+",
+       "suffix": ".txt"
+      }
+     ],
+     ["close", 7],
+     [
+      "get",
+      "x",
+      {}
+     ],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}.txt",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 19,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}.txt",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, 'a\\nb\u00e9 and m')..."]
+     ]
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": "a\nb\u00e9 and more text",
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "w"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "not readable"],
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'a\\nb\u00e9 and m')..."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, 'a\\nb\u00e9 and m')..."],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp0}.txt"]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp1}"]
+     ]
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "wb"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "read"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp2}"]
+     ]
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "rb"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "write"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "rb"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'')..."]
+     ]
+    },
+    {
+     "result": {
+      "file": 4,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "r+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 4,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 4,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "r+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'')..."],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, 'text')..."]
+     ]
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp3}"],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp4}"]
+     ]
+    },
+    {
+     "result": {
+      "file": 5,
+      "name": "{dir}/cache/{tmp5}.txt",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 13,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "invalid mode: 'q'"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "must have exactly one of create/read/write/append mode"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "can't have text and binary mode at once"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Must have exactly one of create/read/write/append mode and at most one plus"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "invalid mode: 'ww'"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 6,
+      "name": "{dir}/cache/{tmp6}",
+      "mode": "xb"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 7,
+      "name": "{dir}/cache/{tmp7}",
+      "mode": "a+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "can't have text and binary mode at once"],
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "read"],
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, '0123456789')..."]
+     ]
+    },
+    {
+     "raises": ["AttributeError", "'_io.StringIO' object has no attribute 'mode'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp5}.txt"],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp6}"],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp7}"],
+      ["WARNING", "The cache file with key '5e46b89bb4fb0589b92d891d5fc7ca826a62d1a80307e588c7d439ed033451a9' is an in memory file object. Will only delete store entry but not file."]
+     ]
+    },
+    {
+     "result": {
+      "file": 9,
+      "name": "{dir}/cache/{tmp8}.txt",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 9,
+      "name": "{dir}/cache/{tmp8}.txt",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, '')..."]
+     ]
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp8}.txt", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  }
+ ]
+}

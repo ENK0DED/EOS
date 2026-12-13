@@ -99,10 +99,12 @@ dependencies = [
 name = "eos-cache"
 version = "0.0.0"
 dependencies = [
+ "eos-coremodel",
  "eos-parity",
  "eos-pydantic",
  "eos-time",
  "num-bigint",
+ "sha2",
 ]
 
 [[package]]
