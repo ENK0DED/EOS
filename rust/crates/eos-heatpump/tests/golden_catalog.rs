@@ -118,27 +118,86 @@ fn case_files() {
 }
 
 fn replay_case_files() -> Result<(), Error> {
+    replay_files("heatpump/catalog/read_catalog", |_, _| None)
+}
+
+/// The catalog files at the limits of `pyjson::loads` (`rust/PORTING.md`, section
+/// `eos-heatpump`, the JSON limits of `eos-coremodel`). A call of the files beyond them
+/// whose outcome is the documented refusal of `eos-coremodel` is skipped with its reason;
+/// every other call, and these too once `eos-coremodel` reads them, is compared.
+#[test]
+fn limit_files() {
+    std::thread::Builder::new()
+        .stack_size(2 << 20)
+        .spawn(|| {
+            replay_files("heatpump/catalog/read_catalog_limits", |label, error| {
+                // WAITING (eos-coremodel): `pyjson::loads` reads at most 500 nested
+                // containers and cannot hold a lone surrogate in a `String`.
+                let deep = ["500", "501", "1000", "1501"]
+                    .iter()
+                    .any(|depth| label.starts_with(&format!("meta nested {depth}:")));
+                match eos_numeric::PyException::class_name(error) {
+                    "RecursionError" if deep => Some("pyjson reads at most 500 nested containers"),
+                    "LoneSurrogate" if label.contains("lone surrogate") => {
+                        Some("a lone surrogate cannot be held in a String")
+                    }
+                    _ => None,
+                }
+            })
+        })
+        .expect("a thread")
+        .join()
+        .expect("no panic")
+        .expect("the case loads");
+}
+
+/// Replays the case of catalog files `name`. `waiting` gives the reason to skip a call (by
+/// its label) whose Rust error is a refusal of a dependency that the case documents.
+fn replay_files(
+    name: &str,
+    waiting: impl Fn(&str, &eos_heatpump::error::Error) -> Option<&'static str>,
+) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("heatpump/catalog/read_catalog")?.calls {
+    for call in &Case::load(name)?.calls {
         let files = CaseFolder::new(call.arg("contents")?.as_list()?)?;
         let preset_id = call.arg("preset_id")?.as_str()?;
+        let skip = |error: &eos_heatpump::error::Error| {
+            waiting(&call.label, error).inspect(|reason| call.skip(reason))
+        };
         let outcome = match call.arg("call")?.as_str()? {
             "list" => {
-                common::compare_outcome(call, list_heat_pump_presets(&files), |ids| names(&ids))
+                let result = list_heat_pump_presets(&files);
+                if result.as_ref().err().and_then(skip).is_some() {
+                    continue;
+                }
+                common::compare_outcome(call, result, |ids| names(&ids))
             }
-            "get" => common::compare_outcome(call, get_heat_pump_preset(&files, preset_id), |p| {
-                encode(p.instance())
-            }),
-            _ => common::compare_outcome(call, read_catalog(&files), |catalog| {
-                Golden::List(
-                    catalog
-                        .iter()
-                        .map(|(key, profile)| {
-                            Golden::List(vec![Golden::Str(key.clone()), encode(profile.instance())])
-                        })
-                        .collect(),
-                )
-            }),
+            "get" => {
+                let result = get_heat_pump_preset(&files, preset_id);
+                if result.as_ref().err().and_then(skip).is_some() {
+                    continue;
+                }
+                common::compare_outcome(call, result, |p| encode(p.instance()))
+            }
+            _ => {
+                let result = read_catalog(&files);
+                if result.as_ref().err().and_then(skip).is_some() {
+                    continue;
+                }
+                common::compare_outcome(call, result, |catalog| {
+                    Golden::List(
+                        catalog
+                            .iter()
+                            .map(|(key, profile)| {
+                                Golden::List(vec![
+                                    Golden::Str(key.clone()),
+                                    encode(profile.instance()),
+                                ])
+                            })
+                            .collect(),
+                    )
+                })
+            }
         };
         report.add(outcome);
     }

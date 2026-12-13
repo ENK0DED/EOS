@@ -99,6 +99,10 @@ pub fn read_catalog(
 ) -> Result<Vec<(String, Validated<HeatPumpProfile>)>> {
     let mut result: Vec<(String, Validated<HeatPumpProfile>)> = Vec::new();
     for name in CATALOG_FILES {
+        // WAITING (eos-coremodel): `pyjson::loads` reads at most 500 nested containers
+        // (Python's limit is its recursion limit: 500 arrays in an unused key decode
+        // there) and refuses a lone surrogate escape (`"\udc00"`, which a `String` cannot
+        // hold) with `LoneSurrogate`; see `rust/PORTING.md`, section `eos-heatpump`.
         let data = pyjson::loads(&files.read_text(name)?)?;
         let items = match profiles(&data)? {
             Value::Dict(items) => items,

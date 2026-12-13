@@ -151,6 +151,32 @@ def _files_case() -> Case:
     return case
 
 
+def _limits_case() -> Case:
+    """Return the catalog files at the limits of the JSON decoder of ``eos-coremodel``."""
+    case = Case(
+        "heatpump/catalog/read_catalog_limits",
+        read_catalog,
+        "Catalog files at the limits of json.loads that eos-coremodel's pyjson does not reach "
+        "yet: arrays nested 498 to 1501 deep in an unused key beside empty profiles, and lone "
+        "surrogate escapes in an unused key, as the whole file and as a profile_id.",
+        causes=True,
+    )
+    empty = '{"profiles": {}}'
+    contents: list[tuple[str, list[Any]]] = [
+        *[
+            (f"meta nested {depth}", ['{"profiles": {}, "meta": ' + "[" * depth + "]" * depth + "}", empty])
+            for depth in (498, 499, 500, 501, 1000, 1501)
+        ],
+        ("meta lone surrogate", ['{"profiles": {}, "meta": "\\udc00"}', _catalog("a")]),
+        ("file lone surrogate", ['"\\ud800"', empty]),
+        ("profile_id lone surrogate", [empty, '{"profiles": {"a": %s}}' % (PROFILE % "\\ud800")]),
+    ]  # fmt: skip
+    for label, files in contents:
+        for call, preset_id in [("list", ""), ("get", "a"), ("read", "")]:
+            case.call(f"{label}: {call} {preset_id}".rstrip(), files, call, preset_id)
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the catalog."""
-    return [*_real_cases(), _files_case()]
+    return [*_real_cases(), _files_case(), _limits_case()]

@@ -9276,3 +9276,21 @@ identifiers (`read_catalog`, `list_heat_pump_presets`).
 - The exact slice of `get_heat_pump_operating_points` returns the profile's points as
   typed structs, without their `model_fields_set` and private UUID.
 - `hash()` values (random, from the private UUID) are not reproduced, only their behaviour.
+- Two limits of `eos-coremodel`'s `pyjson::loads`, which `read_catalog` calls
+  (`// WAITING (eos-coremodel)` in `catalog.rs`; the case `heatpump/catalog/read_catalog_limits`
+  records them, and `limit_files` skips these calls with the reason while the dependency
+  refuses them and compares the rest):
+  - It reads at most 500 nested containers; Python's limit is its recursion limit. 500,
+    501, 1000 or 1501 nested arrays in an unused key `meta` beside `"profiles": {}`, with
+    `{"profiles": {}}` as the second file: Python lists `()`, reads `{}` and raises
+    `ValueError("Unknown heat-pump preset: a")` for `a`; the port raises
+    `RecursionError("maximum recursion depth exceeded while decoding a JSON array from a
+    unicode string")` for all three. 498 and 499 arrays (499 and 500 containers with the
+    object) are compared and agree, and both raise for the 30,000 open arrays of the case
+    `read_catalog` "deep nesting".
+  - A lone surrogate escape cannot be held in a `String`. With the first file
+    `{"profiles": {}, "meta": "\udc00"}` and a valid second file with `a`, Python ignores
+    `meta` and lists `('a',)`; the file `"\ud800"` gives Python's `TypeError("string
+    indices must be integers, not 'str'")`, and a profile whose `profile_id` is `"\ud800"`
+    its `ValidationError`. The port raises the typed error `LoneSurrogate` for each
+    (list, get and read).
