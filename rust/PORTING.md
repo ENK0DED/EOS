@@ -7366,25 +7366,28 @@ The argument types follow the callers (`measurement/measurement.py`,
 
 ### Rules, each with the case that proves it
 
-In parentheses: a deliberate change of the port and the first calls that then failed.
+In parentheses: a deliberate change of the port, the calls it fails or examples of
+them, and the number of comparisons with the reference that then differ, summed over the
+golden tests of the crate (the report of eos-parity names at most eight calls per test).
 
 - `valid_reading` takes a finite float, an int (also an `IntEnum` member) as its nearest
   float, and nothing else: a bool, `None`, text and containers are `None`. An int beyond
   the floats raises `OverflowError("int too large to convert to float")` before the
   quality is looked at: `math.isfinite` converts it. `2**1024 - 2**970` rounds up and
   raises, one less is the largest float (`valid_reading` `10**400, invalid`, `2**1024 -
-  2**970, no quality`; counting bools fails `False, no quality`; giving the quality first
-  fails `-2**1023 * 3, invalid`).
+  2**970, no quality`; counting bools fails `False, no quality` among 8 comparisons,
+  giving the quality first fails `-2**1023 * 3, invalid` among 16).
 - `hourly_energy_to_meter_readings` keys the hours by `timestamp()` (local time for a
   naive value, the recorder's process is UTC), so an hour given twice, also in another
-  zone, keeps the place of its first occurrence and the last date and energy (`hour given
-  twice, last value and date`; keeping the first value fails it). `time + 1 hour` is
-  pendulum's elapsed hour for a pendulum or pydantic `DateTime` and the standard
-  library's wall clock (fold 0) for a `datetime.datetime`: on the day the clock falls back
-  in Berlin, 02:30 CEST plus one hour is 02:30 CET for a pendulum value and 03:30 CET of
-  the wall clock, two elapsed hours later, for a stdlib one (`stdlib Berlin, fall back (wall clock)`;
-  elapsed time for stdlib values fails it and `spring forward`). 9999-12-31 23:00 raises
-  `OverflowError("date value out of range")` (`end of year 9999`).
+  zone, keeps the place of its first occurrence and the last date and energy (`hour
+  given twice, last value and date`; keeping the first value fails it, 1 comparison).
+  `time + 1 hour` is pendulum's elapsed hour for a pendulum or pydantic `DateTime` and
+  the standard library's wall clock (fold 0) for a `datetime.datetime`: on the day the
+  clock falls back in Berlin, 02:30 CEST plus one hour is 02:30 CET for a pendulum value
+  and 03:30 CET of the wall clock, two elapsed hours later, for a stdlib one (`stdlib
+  Berlin, fall back (wall clock)`; elapsed time for stdlib values fails it and `spring
+  forward`, 5 comparisons). 9999-12-31 23:00 raises `OverflowError("date value out of
+  range")` (`end of year 9999`).
 - `energy_intervals` checks in this order: the quantity, `start` and `end` aware
   (`_timestamp`), `end > start` and the interval, every sample aware (the generator is
   consumed by `sorted`), duplicate instants (also in two zones), the interval duration,
@@ -7399,34 +7402,38 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 - `b - a > max_gap_seconds` compares a float and an int exactly: a pair exactly
   `max_gap_seconds` apart is no gap, one microsecond more is (`gap at the bound`, `gap one
   microsecond over`; comparing with `floor` instead of `ceil` failed `gap one microsecond
-  over` while porting, `>=` fails `power hold` and seven more).
+  over` while porting, `>=` fails `power hold` among 29 comparisons).
 - The arithmetic of the slots is the source's: `pa + (pb - pa) * (lo - a) / (b - a)`
-  (`pa + (pb - pa) * ((lo - a) / (b - a))` fails `power linear, 7 s` and four more),
-  `(p_lo + p_hi) / 2 * (hi - lo) / 3600` (`/ 2 * ((hi - lo) / 3600)` fails `interval
-  2**70` and seven more), `abs(coverage - (stop - slot)) < 1e-6` on float seconds, so what
-  a microsecond short weighs depends on the timestamp: at 1.7e9 s one microsecond short
-  is 9.5e-7 s and complete, two are 1.9e-6 s and partial (`coverage 1 us short`,
-  `coverage 2 us short`; a bound of `1e-5` fails `coverage 2 us short`); at the epoch an
-  empty slot of one microsecond misses exactly `1e-6` and is missing (`one empty
-  microsecond at the epoch`; `<=` makes it complete with 0 Wh).
+  (`pa + (pb - pa) * ((lo - a) / (b - a))` fails `power linear, 7 s` among 5
+  comparisons), `(p_lo + p_hi) / 2 * (hi - lo) / 3600` (`/ 2 * ((hi - lo) / 3600)` fails
+  `interval 2**70` among 38 comparisons), `abs(coverage - (stop - slot)) < 1e-6` on
+  float seconds, so what a microsecond short weighs depends on the timestamp: at 1.7e9 s
+  one microsecond short is 9.5e-7 s and complete, two are 1.9e-6 s and partial
+  (`coverage 1 us short`, `coverage 2 us short`; a bound of `1e-5` fails `coverage 2 us
+  short`, 3 comparisons); at the epoch an empty slot of one microsecond misses exactly
+  `1e-6` and is missing (`one empty microsecond at the epoch`; `<=` makes it complete
+  with 0 Wh).
 - Coverage ranges are merged when the end of the last one and the start of the next are
-  the same **date** (`_date` rounds to microseconds, halves to even), not the same float:
-  near the epoch `time - d + d` and the next `time - d` differ below a microsecond and
-  merge (`sub-microsecond gap at 394889710 us, 300 s`; comparing the float fails it).
+  the same **date** (`_date` rounds to microseconds, halves to even), not the same
+  float: near the epoch `time - d + d` and the next `time - d` differ below a
+  microsecond and merge (`sub-microsecond gap at 394889710 us, 300 s`; comparing the
+  float fails it, 2 comparisons).
 - Near the epoch the same rounding makes a regular grid `d` apart overlap:
   `(time - d) + d > next_time - d` by an ulp, so `interval_energy` with the end reference
   refuses samples exactly 300 s apart around 1970-01-01 00:05 with "Overlapping source
   energy intervals." (`interval grid near the epoch, end reference`, also `start
   reference`). A microsecond of overlap is refused anywhere (`source intervals one
-  microsecond overlapping`; a tolerance of one second fails it).
+  microsecond overlapping`; a tolerance of one second fails it among 3 comparisons).
 - The quality flags follow the endpoints the rule uses: the start of a segment, its end
   for `interval_energy` with the end reference, and both for a meter and linear power
   (`qualities, meter`, `qualities, interval`; dropping the end fails `qualities, meter`
-  and four more, taking the start for the end reference fails `qualities, interval`). A
-  meter resets where a value falls, at a `reset` mark and where the generation changes
-  (`qualities, meter`, `meter history, fall back`; ignoring the generation fails both).
+  among 5 comparisons, taking the start for the end reference fails `qualities,
+  interval`, 1 comparison). A meter resets where a value falls, at a `reset` mark and
+  where the generation changes (`qualities, meter`, `meter history, fall back`; ignoring
+  the generation fails both, 2 comparisons).
 - `allocated_energy` marks a meter or interval segment that a slot cuts (`meter kWh, 7 s`
-  and seven more fail without it); `kW` and `kWh` scale by 1000 (`power kW`).
+  fails without it, among 23 comparisons); `kW` and `kWh` scale by 1000 (`power kW`;
+  scaling `kW` by 1 makes 4 comparisons differ).
 - Powers beyond the floats give infinities and NaN totals as in Python (`powers beyond
   the floats`); readings of every kind count as `valid_reading` says (`readings of every
   kind, power`, `reading 10**400`).
@@ -7499,7 +7506,9 @@ archive and the policy from JSON, passes `raw.tolist()`, `list(fc.point.index)`,
 
 ### Rules, each with the case that proves it
 
-In parentheses: a deliberate change of the port and the first calls that then failed.
+In parentheses: a deliberate change of the port, the calls it fails or examples of
+them, and the number of comparisons with the reference that then differ, summed over the
+golden tests of the crate (the report of eos-parity names at most eight calls per test).
 
 - `_check_archive` compares with Python's `==`: `schema_version` `1`, `1.0` and `True`
   pass, `2`, `"1"` and a missing one do not; the archive must be a dict with a dict of
@@ -7531,31 +7540,34 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 - The hours must equal `_hours(day)` element by element as instants: the UTC hours from
   Berlin midnight of D+2 to that of D+6, 95 on the day the clock springs forward and 97
   when it falls back; one microsecond off, an hour more or less, shifted or empty is
-  refused (`spring forward, Berlin text`, `fall back, basic date`, `one hour short`, `one
-  microsecond late`, `hours with Z`). Lead days count Berlin dates (`2026-03-25, ...`,
-  `2026-10-21, ...` of `apply_parameters`; counting UTC dates fails 24 calls).
+  refused (`spring forward, Berlin text`, `fall back, basic date`, `one hour short`,
+  `one microsecond late`, `hours with Z`). Lead days count Berlin dates (`2026-03-25,
+  ...`, `2026-10-21, ...` of `apply_parameters`; counting UTC dates makes 57 comparisons
+  differ).
 - `observed_entries` builds the price lookup before the entries (`bad price key`; a key
   that is no instant raises even when no entry needs it) and after the archive check
-  (`bad price key, other basis`; reading the prices first fails it). Equal instants in
-  two forms are one key, the last value wins (`a price given twice, the last NaN`,
-  `a missing price given as text`; keeping the first fails the former).
-- For each entry, in the archive's order: the key is parsed (`bad key`), the model day is
-  parsed again (raising only when there is an entry: `model day bad, no entries`; parsing
-  it once before the loop fails it), the entry is skipped when its day is after `model_day
-  - 6` or before `model_day - window_days`, both bounds inclusive (`model day one day
-  earlier`, `window of 3 days`; `>=` and `<=` fail 16 and 10 calls, the first `apply`
-  `additive, 60 days, outward False`). A fractional window is pendulum's date arithmetic:
-  2026-11-05 minus 7.5 days is 2026-10-28, which counts (`window of 7.5 days`),
-  then `model_day` must equal the key (`entry day differs`, `entry day an int`), the hours
-  are read (`no hours`, `hours an int`, `hours a text`, `hours a dict`, `hours a list of
-  ints`; a string iterates its characters, making it not iterable fails `hours a
-  text`), and the entry is skipped when any hour lacks a finite real price; a bool,
-  `None` or text is no price, an int beyond the floats raises `OverflowError` unless an
-  earlier hour already lacks a price (`price True`, `price 10**400`, `missing price
-  before an overflow`, `overflow before a missing price`; skipping the overflow fails
-  `price 10**400` and the latter). Only then are the quantiles read, so a broken entry
-  without a price is never noticed (`bad entry without a price is not read`, `no
-  quantiles without a price is not read`; reading them first fails the latter).
+  (`bad price key, other basis`; reading the prices first fails it, 1 comparison). Equal
+  instants in two forms are one key, the last value wins (`a price given twice, the last
+  NaN`, `a missing price given as text`; keeping the first fails the former, 1
+  comparison).
+- For each entry, in the archive's order: the key is parsed (`bad key`), the model day
+  is parsed again (raising only when there is an entry: `model day bad, no entries`;
+  parsing it once before the loop fails it, 2 comparisons), the entry is skipped when
+  its day is after `model_day - 6` or before `model_day - window_days`, both bounds
+  inclusive (`model day one day earlier`, `window of 3 days`; `>=` and `<=` make 45 and
+  14 comparisons differ, the first `apply` `additive, 60 days, outward False` among
+  them). A fractional window is pendulum's date arithmetic: 2026-11-05 minus 7.5 days is
+  2026-10-28, which counts (`window of 7.5 days`), then `model_day` must equal the key
+  (`entry day differs`, `entry day an int`), the hours are read (`no hours`, `hours an
+  int`, `hours a text`, `hours a dict`, `hours a list of ints`; a string iterates its
+  characters, making it not iterable fails `hours a text`, 1 comparison), and the entry
+  is skipped when any hour lacks a finite real price; a bool, `None` or text is no
+  price, an int beyond the floats raises `OverflowError` unless an earlier hour already
+  lacks a price (`price True`, `price 10**400`, `missing price before an overflow`,
+  `overflow before a missing price`; skipping the overflow fails `price 10**400` and the
+  latter, 2 comparisons). Only then are the quantiles read, so a broken entry without a
+  price is never noticed (`bad entry without a price is not read`, `no quantiles without
+  a price is not read`; reading them first fails the latter, 1 comparison).
 - The quantiles are read with Python's subscripts, `len` and `_number`: a missing level
   is `KeyError`, a list or text is subscripted by a str (`TypeError` with its message), an
   int has no `len()`, a dict of the right length is subscripted by an int key, text of
@@ -7564,51 +7576,55 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   length`, `q10 a dict of int keys`, `q10 a text of the right length`, `no median is
   fine`). Each hour's four levels must be finite and not decreasing (`quantiles equal`,
   `quantiles not ordered`, `q75 value 2**80`; refusing equal levels fails `quantiles
-  equal`).
+  equal`, 1 comparison).
 - An issue day given twice (`2026-10-30` and `20261030` are one `Date`) keeps the place
   of the first and only the rows of the last (`a day given twice, basic and extended
-  text`; appending to the first rows fails it).
-- `fit_parameters` checks the policy before the model day (`policy before the day`;
-  the other order fails it): `window_days` must equal 60 or 120 (`60.0` passes and is
-  reported as `60.0`; `True`, `59`, `60.5` and NaN do not: `window 60.0`, `window True`;
-  reporting `60` as a float fails 16 calls) and the mode must be `additive` or
-  `normalized`. Eligible days lie in `[day - window, day - 6]`, both inclusive
-  (`additive, 60 days, ...`; an exclusive lower bound fails 16 calls); 40 days are enough
-  (`39 days`, `40 days`; `>` fails `40 days`). The bounds are computed only when there are
-  records (`model day near year 1`, `model day near year 1, no records`). A scale of 0
-  raises `ZeroDivisionError` in the normalized mode only (`scale 0, normalized`, `scale 0,
-  additive`), no rows `ValueError("empty calibration sample")` (`no rows of day 4`).
+  text`; appending to the first rows fails it, 1 comparison).
+- `fit_parameters` checks the policy before the model day (`policy before the day`; the
+  other order fails it, 1 comparison): `window_days` must equal 60 or 120 (`60.0` passes
+  and is reported as `60.0`; `True`, `59`, `60.5` and NaN do not: `window 60.0`, `window
+  True`; reporting `60` as a float makes 33 comparisons differ) and the mode must be
+  `additive` or `normalized`. Eligible days lie in `[day - window, day - 6]`, both
+  inclusive (`additive, 60 days, ...`; an exclusive lower bound makes 28 differ); 40
+  days are enough (`39 days`, `40 days`; `>` fails `40 days`, 2 comparisons). The bounds
+  are computed only when there are records (`model day near year 1`, `model day near
+  year 1, no records`). A scale of 0 raises `ZeroDivisionError` in the normalized mode
+  only (`scale 0, normalized`, `scale 0, additive`), no rows `ValueError("empty
+  calibration sample")` (`no rows of day 4`).
 - `_quantile` takes the element of rank `floor((n + 1) p)` (lower) or `ceil((n + 1) p)`
-  (upper), clamped to the sample (`quantile` calls; swapping fails 24 calls). The rank is
-  Python's int of any size: a NaN product raises `ValueError("cannot convert float NaN
-  to integer")`, an infinite one, also one that overflows as `3 * 1e308` does,
-  `OverflowError("cannot convert float infinity to integer")`, and a finite rank far
-  outside the sample is clamped before it is narrowed (`[1, 2], p=nan, ...`, `p=inf`,
-  `p=1e+308`, `p=-1e+30`, `p=-9.223372036854776e+18`; without the NaN check 2
-  comparisons differ, without the infinity check 10, narrowing to 64 bits first
-  overflows on `rank - 1`). A product one ulp off a whole number is taken as it is
-  (`[1, 2, 3], p=0.24999999999999997, ...` to `p=0.5000000000000001, ...`: the rank 1
-  and 2 and one ulp on each side; subtracting `1e-12` from the product before
-  `ceil` makes 2 comparisons differ, adding it before `floor` 1, neither of which the
-  other calls notice). The element is that of
-  `sorted(values)` as CPython sorts it: with NaN the result is the arrangement CPython's
-  comparisons leave (`quantile` `1000 with NaN, lower`, `fit_parameters` `infinite rows,
-  normalized, ...`; a total order fails 10 calls). `sort` proves the port of the sort
-  with NaN, signed zeros (stability) and runs of many lengths: the minimum run length
-  (dropping its low bits fails 13 calls), the reversal of equal elements inside a
-  descending run (8 calls), binary insertion right of equals (17 calls), `gallop_right`
-  in `merge_lo` (8 calls), `MIN_GALLOP` 7 (6 fails `600 ties and NaN`) and the choice of
-  the final collapse (always merging the top two fails `runs of seeded lengths 6`).
+  (upper), clamped to the sample (`quantile` calls; swapping makes 64 comparisons
+  differ). The rank is Python's int of any size: a NaN product raises
+  `ValueError("cannot convert float NaN to integer")`, an infinite one, also one that
+  overflows as `3 * 1e308` does, `OverflowError("cannot convert float infinity to
+  integer")`, and a finite rank far outside the sample is clamped before it is narrowed
+  (`[1, 2], p=nan, ...`, `p=inf`, `p=1e+308`, `p=-1e+30`, `p=-9.223372036854776e+18`;
+  without the NaN check 2 comparisons differ, without the infinity check 10, narrowing
+  to 64 bits first overflows on `rank - 1`). A product one ulp off a whole number is
+  taken as it is (`[1, 2, 3], p=0.24999999999999997, ...` to `p=0.5000000000000001,
+  ...`: the rank 1 and 2 and one ulp on each side; subtracting `1e-12` from the product
+  before `ceil` makes 2 comparisons differ, adding it before `floor` 1, neither of which
+  the other calls notice). The element is that of `sorted(values)` as CPython sorts it:
+  with NaN the result is the arrangement CPython's comparisons leave (`quantile` `1000
+  with NaN, lower`, `fit_parameters` `infinite rows, normalized, ...`; a total order
+  makes 10 comparisons differ). `sort` proves the port of the sort with NaN, signed
+  zeros (stability) and runs of many lengths: the minimum run length (dropping its low
+  bits makes 31 comparisons differ over the crate's golden tests), the reversal of equal
+  elements inside a descending run (43), binary insertion right of equals (73),
+  `gallop_right` in `merge_lo` (25), `MIN_GALLOP` 7 (6 fails `600 ties and NaN` among 4)
+  and the choice of the final collapse (always merging the top two fails `runs of seeded
+  lengths 6`, 1 comparison).
 - `outward_only` clamps with Python's `min(low, 0.0)` and `max(high, 0.0)`: `-0.0` stays
-  `-0.0` and NaN stays NaN (`negative zeros, outward`; `f64::min` fails it).
+  `-0.0` and NaN stays NaN (`negative zeros, outward`; `f64::min` fails it, 1
+  comparison).
 - `adjust_bounds` scales by `max(upper - lower, 2.0)` in the normalized mode and by 1
   otherwise (any other text counts as additive: `2026-06-10, other`), checks each new
   bound with `_number` (NaN and infinities raise "non-finite calibration value") and
   never moves a bound inside the inner quantiles, keeping the inner value on a tie
-  (`width below the floor`, `NaN lower`, `NaN parameter`, `overflow`, `zeros normalized`,
-  `NaN inner`; dropping the floor fails 2 calls, the check 8, swapping the arguments of
-  `min` fails `zeros normalized` and `NaN inner`). `apply_parameters` returns a copy and
-  corrects lead days 4 and 5 only (`2026-03-25, additive`: 23 hours of day 4).
+  (`width below the floor`, `NaN lower`, `NaN parameter`, `overflow`, `zeros
+  normalized`, `NaN inner`; dropping the floor makes 2 comparisons differ, the check 8,
+  swapping the arguments of `min` fails `zeros normalized` and `NaN inner`, 2
+  comparisons). `apply_parameters` returns a copy and corrects lead days 4 and 5 only
+  (`2026-03-25, additive`: 23 hours of day 4).
 - `apply` raises the errors of `observed_entries`, `fit_parameters` and
   `apply_parameters` in that order (`bad archive entry`, `window 90`, `bad raw with
   history`, `bad hours, insufficient`); insufficient history returns the validated raw
@@ -7688,66 +7704,73 @@ the encoded input before and after).
 
 ### Rules, each with the case that proves it
 
-In parentheses: a deliberate change of the port and the first calls that then failed.
+In parentheses: a deliberate change of the port, the calls it fails or examples of
+them, and the number of comparisons with the reference that then differ, summed over the
+golden tests of the crate (the report of eos-parity names at most eight calls per test).
 
 - A key is secret when `str(key).lower()` is one of the names or ends in one of the
-  suffixes (`is_secret_key` `'x_token'`; dropping the suffixes fails 15 calls). Lower
-  case is Unicode's: the Kelvin sign lowers to `k`, so `TOKEN` is secret (ASCII
-  lowering fails `'TOKEN'` with the Kelvin sign and `'my_toKen'`). Of dict keys, `str()`
-  of a `StrEnum` member is its value, of an `IntEnum` member its int, of a `str` mix-in
-  or plain member `Class.NAME`, so `Mixed.T = "token"` is no secret key (`redact` `enum
-  keys`; taking the value of a mix-in fails it). `str()` of an exception is its message,
-  so `{ValueError("token"): "test"}` raises `AttributeError("'ValueError' object has no
-  attribute 'lower'")` (`exception key, secret`; reading the exception as its `repr`
-  fails 4 comparisons). `str()` of an int of more than 4300 digits, the sign not counted,
-  raises `ValueError("Exceeds the limit (4300 digits) for integer string conversion; use
-  sys.set_int_max_str_digits() to increase the limit")`, as a key and inside a tuple key,
-  where `repr` writes it (`int key of 4300 digits` is read, `... 4301 digits`, `negative
-  ... 4301 digits`, `tuple key of a 4301-digit int` raise; no limit fails 8 comparisons,
-  counting the sign 2). The ints of the inputs are built as `10**k + add`, as Python
-  refuses to read their decimal text too.
+  suffixes (`is_secret_key` `'x_token'`; dropping the suffixes makes 30 comparisons
+  differ). Lower case is Unicode's: the Kelvin sign lowers to `k`, so `TOKEN` is secret
+  (ASCII lowering fails `'TOKEN'` with the Kelvin sign and `'my_toKen'`, 2 comparisons).
+  Of dict keys, `str()` of a `StrEnum` member is its value, of an `IntEnum` member its
+  int, of a `str` mix-in or plain member `Class.NAME`, so `Mixed.T = "token"` is no
+  secret key (`redact` `enum keys`; taking the value of a mix-in fails it, 4
+  comparisons). `str()` of an exception is its message, so `{ValueError("token"):
+  "test"}` raises `AttributeError("'ValueError' object has no attribute 'lower'")`
+  (`exception key, secret`; reading the exception as its `repr` fails 4 comparisons).
+  `str()` of an int of more than 4300 digits, the sign not counted, raises
+  `ValueError("Exceeds the limit (4300 digits) for integer string conversion; use
+  sys.set_int_max_str_digits() to increase the limit")`, as a key and inside a tuple
+  key, where `repr` writes it (`int key of 4300 digits` is read, `... 4301 digits`,
+  `negative ... 4301 digits`, `tuple key of a 4301-digit int` raise; no limit fails 8
+  comparisons, counting the sign 2). The ints of the inputs are built as `10**k + add`,
+  as Python refuses to read their decimal text too.
 - `mask_value` keeps `None` and everything equal to `""` (`token, empty`, `plain enum
-  secret key, empty`; masking `""` fails 4 calls), masks only the passwords of a `str`
-  (also a str enum member) under a key whose `lower()` is `dsn` (`DSN, text`, `dsn, str
-  enum`; comparing the key without lowering fails 8 calls) and returns `"***"` for every
-  other value, containers included (`token, list`). A secret dict key without `lower()`
-  raises `AttributeError("'Kind' object has no attribute 'lower'")`, but only for a
-  value that is neither `None` nor `""`, and in `is_masked` only when the value is not
-  the mask (`redact` `plain enum secret key`, `... empty`, `strip_masked` `... mask`;
-  lowering every key fails 4 calls, lowering before the checks of the value fails `...
-  empty` and `... mask`).
-- The three patterns are applied in turn, each to the result of the one before
-  (`seeded` calls of `mask_value`; applying them to the original fails 9 calls), each
-  replacing all its matches left to right (`?password=&pwd=x#y`, `password=first
-  pwd=second`; one match per pattern fails 8 calls):
+  secret key, empty`; masking `""` makes 5 comparisons differ), masks only the passwords
+  of a `str` (also a str enum member) under a key whose `lower()` is `dsn` (`DSN, text`,
+  `dsn, str enum`; comparing the key without lowering makes 47 differ) and returns
+  `"***"` for every other value, containers included (`token, list`). A secret dict key
+  without `lower()` raises `AttributeError("'Kind' object has no attribute 'lower'")`,
+  but only for a value that is neither `None` nor `""`, and in `is_masked` only when the
+  value is not the mask (`redact` `plain enum secret key`, `... empty`, `strip_masked`
+  `... mask`; lowering every key makes 10 comparisons differ, lowering before the checks
+  of the value fails `... empty` (`mask_value`) and `... mask` (`is_masked`), 2 each).
+- The three patterns are applied in turn, each to the result of the one before (`seeded`
+  calls of `mask_value`; applying them to the original makes 15 comparisons differ),
+  each replacing all its matches left to right (`?password=&pwd=x#y`, `password=first
+  pwd=second`; one match per pattern makes 30 differ):
   - `^scheme://user:password(?=@)` only at the start (no `MULTILINE`); the scheme is an
     ASCII letter, then letters, digits, `+`, `.`, `-`; the user has no `:`, `/` or `@`;
-    the password runs to the first `@` and needs one (`postgresql://user:se:cr@et@host/db`
-    masks `se:cr`, `postgresql://user:secret` stays; without the lookahead 8 calls fail,
-    matching anywhere fails `post_gres://user:secret@host` and 5 more).
+    the password runs to the first `@` and needs one
+    (`postgresql://user:se:cr@et@host/db` masks `se:cr`, `postgresql://user:secret`
+    stays; without the lookahead 33 comparisons differ, matching anywhere fails
+    `post_gres://user:secret@host` among 6).
   - `[?&](password|pwd)=` case-insensitively, the value up to `&` or `#` (`jdbc:mysql://
-    host/db?user=x&password=s#t`; running through `#` fails 16 calls).
+    host/db?user=x&password=s#t`; running through `#` makes 35 comparisons differ).
   - `(?<!\S)(password|pwd)\s*=\s*` and `'...'` with backslash escapes, else the run of
     non-whitespace: the keyword starts the text or follows whitespace (`xpassword=
     notakeyword` stays, `a​password=x` too: U+200B is no whitespace; without the
-    lookbehind 10 calls fail). A quoted value without its closing quote, or broken by a
-    backslash before a newline, falls back to the run of non-whitespace from the quote
-    (`host=db password='open user=x`, `host=db password='a\\\nb' user=x` leaves `\nb'
-    user=x`; without the quoted form or without its escapes `seeded 555` fails).
+    lookbehind 296 comparisons differ). A quoted value without its closing quote, or
+    broken by a backslash before a newline, falls back to the run of non-whitespace from
+    the quote (`host=db password='open user=x`, `host=db password='a\\\nb' user=x`
+    leaves `\nb' user=x`; without the quoted form `seeded 555` fails among 4
+    comparisons, without its escapes among 2).
 - `\s` is `str.isspace` (also U+001C to U+001F, U+0085, U+3000; not U+200B), the letters
-  of `password` and `pwd` match their upper case and `s` also `ſ` (U+017F), and `.` of the
-  escape is every character but `\n`: `mask_value_each` checks this for every code point
-  but the surrogates, which a Rust `char` cannot hold (without U+001C..U+001F 13 calls
-  fail, without `ſ` 7, letting `.` match `\n` fails `all code points`).
-- `is_masked` is true for a value equal to `"***"` and for a `dsn` text where any match of
-  any pattern has exactly `***` as its password (`postgresql://user:***x@host` is not;
-  `password=x pwd=***` is; a prefix test fails 5 calls, looking at the first match only
-  fails `password=x pwd=***` and `?password=x&pwd=***`).
+  of `password` and `pwd` match their upper case and `s` also `ſ` (U+017F), and `.` of
+  the escape is every character but `\n`: `mask_value_each` checks this for every code
+  point but the surrogates, which a Rust `char` cannot hold (without U+001C..U+001F 21
+  comparisons differ, without `ſ` 7, letting `.` match `\n` fails `all code points`
+  among 3).
+- `is_masked` is true for a value equal to `"***"` and for a `dsn` text where any match
+  of any pattern has exactly `***` as its password (`postgresql://user:***x@host` is
+  not; `password=x pwd=***` is; a prefix test makes 5 comparisons differ, looking at the
+  first match only fails `password=x pwd=***` and `?password=x&pwd=***`, 2 comparisons).
 - `redact` masks a secret value unless it is a dict or a list, which it redacts in turn;
   it copies tuples, numbers, date-times and the rest as they are (`config`, `tuple
-  values`, `dates`; masking containers fails `config` and 3 more). `strip_masked` leaves
-  out a secret entry whose value is masked and keeps a masked value under another key
-  (`masked config`; leaving out every masked value fails it and 2 more).
+  values`, `dates`; masking containers fails `config` among 4 comparisons).
+  `strip_masked` leaves out a secret entry whose value is masked and keeps a masked
+  value under another key (`masked config`; leaving out every masked value fails it
+  among 9 comparisons).
 - Depth: the reference recurses once per dict or list and raises
   `RecursionError("maximum recursion depth exceeded")` where its 1000 Python frames run
   out, which depends on the frames below the call. This port walks with a stack of its

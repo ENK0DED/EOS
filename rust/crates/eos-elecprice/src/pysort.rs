@@ -6,7 +6,7 @@
 //! order CPython calls it. For values that `<` orders totally the result is that of every
 //! stable sort; for floats with NaN, where `<` is no order, it is the arrangement
 //! CPython's sequence of comparisons leaves (`sorted([nan, 2.0, 1.0])` is
-//! `[nan, 1.0, 2.0]`, `sorted([2.0, nan, 1.0])` is `[2.0, nan, 1.0]`).
+//! `[1.0, nan, 2.0]`, `sorted([2.0, nan, 1.0])` is `[2.0, nan, 1.0]`).
 
 /// `MAX_MINRUN`.
 const MAX_MINRUN: usize = 64;
