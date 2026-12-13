@@ -281,7 +281,7 @@
    }
   },
   {
-   "label": "1048576 orders, no memory",
+   "label": "1048576 orders, a list beyond Py_ssize_t",
    "args": {
     "num_orders": 1048576,
     "known": [],
@@ -294,7 +294,7 @@
    }
   },
   {
-   "label": "9223372036854775807 orders, no memory",
+   "label": "9223372036854775807 orders, no memory for the shift",
    "args": {
     "num_orders": 9223372036854775807,
     "known": [],
