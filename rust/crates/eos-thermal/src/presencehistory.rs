@@ -6,18 +6,17 @@
 //! solves its Newton steps with Gaussian elimination. Numbers agree with the reference
 //! within the parity bar (1e-9 relative), not bit for bit.
 
-use crate::fields::{float_of, items_of};
-use crate::presence::{presence_correction, pydantic_base_config};
-use eos_providersettings::base::settings_base_model;
-use eos_providersettings::prediction::presence::presence_common_settings;
-use eos_pydantic::schema::{Config, Extra, Field, FieldValidatorFn, ModelClass, Type};
-use eos_pydantic::validate::FnError;
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use std::sync::{Arc, OnceLock};
 
+use eos_core::pathlib::{Fs, PyPath};
 use eos_numeric::{np, py};
+use eos_providersettings::base::settings_base_model;
+use eos_providersettings::prediction::presence::presence_common_settings;
 use eos_pydantic::model::model_validate;
+use eos_pydantic::schema::{Config, Extra, Field, FieldValidatorFn, ModelClass, Type};
+use eos_pydantic::validate::FnError;
 use eos_pydantic::value::Value;
 use eos_pydantic_time::objects::{as_datetime, from_datetime};
 use eos_time::datetime::{DateTime, DtClass, Units, convert, utc_from_timestamp};
@@ -27,9 +26,13 @@ use eos_time::timedelta::Num;
 use eos_time::tz::{self, Tz};
 
 use crate::error::{Error, Result};
-use crate::fields::{get, str_dict};
-use crate::presence::{pendulum_timezone, presence_absence, presence_estimate, resolve};
+use crate::fields::{float_of, get, items_of, str_dict};
+use crate::presence::{
+    pendulum_timezone, presence_absence, presence_correction, presence_estimate,
+    pydantic_base_config, resolve,
+};
 use crate::quality::{MeasurementSample, SampleStatus};
+use crate::thermalabsences::{AbsenceStore, StoreIo, clock_now, instant};
 
 /// `_SLOT_SECONDS`: a quarter hour.
 const SLOT_SECONDS: i64 = 900;
@@ -169,16 +172,20 @@ impl PresenceForecastSettings {
     /// The validation error of the settings or an invalid field in a constructed instance.
     pub fn from_value(value: &Value) -> Result<Self> {
         let model = model_validate(presence_settings(), value, None).map_err(Error::from_model)?;
-        let int = |name| match get(&model, name) {
+        Self::from_validated(&model)
+    }
+
+    fn from_validated(model: &Value) -> Result<Self> {
+        let int = |name| match get(model, name) {
             Some(Value::Int(n)) => Ok(crate::saturating_i64(n)),
             _ => Err(Error::Type(format!("Expected integer {name}"))),
         };
-        let float = |name| float_of(&model, "PresenceCommonSettings", name);
+        let float = |name| float_of(model, "PresenceCommonSettings", name);
         Ok(Self {
             history_days: int("history_days")?,
             minimum_support_days: int("minimum_support_days")?,
             allow_provisional_setback: matches!(
-                get(&model, "allow_provisional_setback"),
+                get(model, "allow_provisional_setback"),
                 Some(Value::Bool(true))
             ),
             sample_max_age_seconds: int("sample_max_age_seconds")?,
@@ -188,7 +195,7 @@ impl PresenceForecastSettings {
             recency_half_life_days: float("recency_half_life_days")?,
             minimum_bucket_coverage: float("minimum_bucket_coverage")?,
             absence_probability_threshold: float("absence_probability_threshold")?,
-            absences: items_of(&model, "PresenceCommonSettings", "absences")?.to_vec(),
+            absences: items_of(model, "PresenceCommonSettings", "absences")?.to_vec(),
             absence_return_hold_minutes: int("absence_return_hold_minutes")?,
         })
     }
@@ -253,7 +260,7 @@ type Clock = (u32, u32, u32, u32);
 /// # Errors
 ///
 /// `ValueError("Invalid isoformat string: ...")`, and the range errors of `time()`.
-pub fn time_fromisoformat(text: &str) -> Result<(Clock, bool)> {
+fn time_fromisoformat(text: &str) -> Result<(Clock, bool)> {
     // eos-time exposes the same ISO clock parser through datetime.fromisoformat.
     let body = text.strip_prefix('T').unwrap_or(text);
     let time = eos_time::isoformat::datetime_fromisoformat(&format!("2000-01-01T{body}")).map_err(
@@ -432,6 +439,10 @@ fn markov_paths(
     if rows.len() < 96 {
         return Ok(None);
     }
+    // Sparse starts can span centuries even when there are only two of them.
+    if count > 366 * 96 {
+        return Err(Error::value("Presence forecast spans more than a year"));
+    }
     let previous: Vec<f64> = rows.iter().map(|&i| occupied[i - 1]).collect();
     let current: Vec<f64> = rows.iter().map(|&i| occupied[i]).collect();
     let mut weight: Vec<f64> = rows
@@ -443,7 +454,8 @@ fn markov_paths(
         *value /= mean;
     }
     let base = (now / SLOT).floor() * SLOT;
-    let ahead: Vec<f64> = (-PROFILE_LEAD..i64::try_from(count).unwrap_or(i64::MAX))
+    let count = i64::try_from(count).map_err(|_| Error::value("Too many forecast steps"))?;
+    let ahead: Vec<f64> = (-PROFILE_LEAD..count)
         .map(|k| base + SLOT * k as f64)
         .collect();
     let (clock, weekend) = local_clock(&ahead, zone)?;
@@ -767,8 +779,7 @@ pub fn forecast_presence(
             by_time.insert(ordered(stamp), (stamp, sample));
         }
     }
-    let timestamps: Vec<f64> = by_time.values().map(|(stamp, _)| *stamp).collect();
-    let history: Vec<&MeasurementSample> = by_time.values().map(|(_, sample)| *sample).collect();
+    let (timestamps, history): (Vec<_>, Vec<_>) = by_time.into_values().unzip();
     // Quarter hours with their covered and held time.
     let max_age = settings.sample_max_age_seconds as f64;
     let hold_seconds = settings.occupancy_hold_seconds as f64;
@@ -836,10 +847,6 @@ pub fn forecast_presence(
             (((last.timestamp()? - quarter as f64) / SLOT).floor() as i64 + 1).max(0) as usize
         }
     };
-    // Sparse starts can span centuries even when there are only two of them.
-    if count > 366 * 96 {
-        return Err(Error::value("Presence forecast spans more than a year"));
-    }
     let mut paths = None;
     if days >= 1.0 && count > 0 {
         let start = match sensor {
@@ -1035,7 +1042,7 @@ impl PresenceSettings {
         Ok(Self {
             selected: matches!(get(&model,"provider"),Some(Value::Str(id)) if id==PROVIDER_ID),
             bindings,
-            forecast: PresenceForecastSettings::from_value(&model)?,
+            forecast: PresenceForecastSettings::from_validated(&model)?,
         })
     }
 
@@ -1054,9 +1061,6 @@ impl PresenceSettings {
             .collect()
     }
 }
-
-use crate::thermalabsences::{AbsenceStore, StoreIo, clock_now, instant};
-use eos_core::pathlib::{Fs, PyPath};
 
 /// Measurement.get_samples(key, start, end), over the caller's measurement vectors.
 pub type HistoryReader<'a> =
@@ -1105,17 +1109,10 @@ pub struct ZoneRequest<'a> {
     pub absences: &'a [Value],
 }
 
-/// One update_value(date, values) call, including null probabilities.
-pub struct PresenceRecord {
-    /// UTC slot start.
-    pub date_time: DateTime,
-    /// The five dynamic columns in publication order.
-    pub values: [(String, Option<f64>); 5],
-}
-
-// WAITING (eos-data): eos-data depends on eos-thermal for the measurement and
-// presence models. Forward each write in order until DataSequence can be used here.
-type WriteRecord<'a> = dyn FnMut(PresenceRecord) -> Result<()> + 'a;
+/// The arguments of DataSequence.update_value, including null probabilities.
+// WAITING (eos-data): eos-data depends directly on eos-thermal and also through
+// eos-measurement. Forward each write in order until the cycle is removed.
+pub type WriteRecord<'a> = dyn FnMut(&DateTime, Vec<(String, Value)>) -> Result<()> + 'a;
 
 /// State retained across updates, including the first store's location and retention.
 #[derive(Default)]
@@ -1247,16 +1244,18 @@ impl PresenceHistory {
                     column("require_comfort")?,
                     column("support_days")?,
                 ];
-                write(PresenceRecord {
-                    date_time: crate::fields::datetime_of(
-                        estimate,
-                        "PresenceEstimate",
-                        "date_time",
-                    )?,
-                    values: std::array::from_fn(|i| {
-                        (format!("presence_{}_{zone}", CHANNELS[i]), values[i])
-                    }),
-                })?;
+                let at = crate::fields::datetime_of(estimate, "PresenceEstimate", "date_time")?;
+                let fields = CHANNELS
+                    .into_iter()
+                    .zip(values)
+                    .map(|(channel, value)| {
+                        (
+                            format!("presence_{channel}_{zone}"),
+                            value.map_or(Value::None, Value::Float),
+                        )
+                    })
+                    .collect();
+                write(&at, fields)?;
             }
             self.update_datetime = Some(instant(now)?);
         }
