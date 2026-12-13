@@ -10432,6 +10432,88 @@
      "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3,\"n\":4}]}"
     }
    }
+  },
+  {
+   "label": "FactoryRaises {}",
+   "args": {
+    "model": "FactoryRaises",
+    "data": {
+     "x": 1
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": 1
+     }
+    },
+    "json": {
+     "ok": "{\"x\":1}"
+    }
+   }
+  },
+  {
+   "label": "FactoryRaises {'exclude_defaults': True}",
+   "args": {
+    "model": "FactoryRaises",
+    "data": {
+     "x": 1
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["OSError", "no random source"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: OSError: no random source"]
+    }
+   }
+  },
+  {
+   "label": "FactoryRaises {'exclude_defaults': True, 'mode': 'json'}",
+   "args": {
+    "model": "FactoryRaises",
+    "data": {
+     "x": 1
+    },
+    "options": {
+     "exclude_defaults": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["OSError", "no random source"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: OSError: no random source"]
+    }
+   }
+  },
+  {
+   "label": "FactoryRaises {'exclude_defaults': True, 'exclude': ['set', 'x']}",
+   "args": {
+    "model": "FactoryRaises",
+    "data": {
+     "x": 1
+    },
+    "options": {
+     "exclude_defaults": true,
+     "exclude": ["set", "x"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
   }
  ]
 }

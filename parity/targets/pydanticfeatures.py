@@ -830,6 +830,24 @@ class Privates(BaseModel):
     _cache: int = PrivateAttr(default=0)
 
 
+def _no_random_source() -> int:
+    """Raise the ``OSError`` of ``os.urandom`` without a random source."""
+    raise OSError("no random source")
+
+
+class FactoryRaises(BaseModel):
+    """A default factory that raises: on validation, construction and ``exclude_defaults``."""
+
+    x: int = Field(default_factory=_no_random_source)
+
+
+class PrivateRaises(BaseModel):
+    """A private attribute whose factory raises (``init_private_attributes``)."""
+
+    n: int = 0
+    _token: int = PrivateAttr(default_factory=_no_random_source)
+
+
 class PrivatesFrozen(BaseModel):
     """The same, frozen and with extra forbidden: underscore names pass both checks."""
 
@@ -1235,7 +1253,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        BeforeModelEnum, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        BeforeModelEnum, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -2635,6 +2653,16 @@ def record() -> list[Case]:
     ):  # fmt: skip
         reprs.call(f"{repr_model} {repr_label}", repr_model, encode(repr_input))
     cases.append(reprs)
+    factories = Case(
+        "pydantic/features/factories/validate",
+        validate,
+        "A default factory and a private attribute factory that raise OSError: the exception "
+        "leaves validation as it is.",
+    )
+    _calls(factories, "FactoryRaises", [("{}", {}), ("x=1", {"x": 1})])
+    _calls(factories, "PrivateRaises", [("{}", {})])
+    _calls(factories, "FactoryRaises", [("{}", "{}")], ("json",))
+    cases.append(factories)
     huge_errors = Case(
         "pydantic/features/huge_int/validate",
         validate,
@@ -3049,6 +3077,9 @@ def record() -> list[Case]:
                  {"include": {"x": [-1, 1]}}, {"exclude": {"x": (-1,)}}):  # fmt: skip
         option = {key: encode(value) for key, value in rule.items()}
         dumps.call(f"AnyField pairs {rule!r} unresolved", "AnyField", encode(pairs), option)
+    for option in ({}, {"exclude_defaults": True}, {"exclude_defaults": True, "mode": "json"},
+                   {"exclude_defaults": True, "exclude": encode({"x"})}):  # fmt: skip
+        dumps.call(f"FactoryRaises {option!r}", "FactoryRaises", {"x": 1}, option)
     cases.append(dumps)
 
     entries = Case(
@@ -3315,6 +3346,11 @@ def record() -> list[Case]:
                           ("ExtraForbid", {"a": 1, "q": 2}), ("Outer", {"inner": {"a": 1}}),
                           ("NeedsField", {"required": 2**62}), ("NeedsField", {"required": -(2**63)})):  # fmt: skip
         constructed.call(f"{model} {values!r}", model, encode(values))
+    for raising_model, raising_values in (("FactoryRaises", {}), ("FactoryRaises", {"x": 1}),
+                                          ("PrivateRaises", {})):  # fmt: skip
+        constructed.call(
+            f"{raising_model} {raising_values!r}", raising_model, encode(raising_values)
+        )
     cases.append(constructed)
 
     copies = Case(

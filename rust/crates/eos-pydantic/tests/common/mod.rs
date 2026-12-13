@@ -70,6 +70,7 @@ fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
         "TypeError" => "TypeError",
         "AttributeError" => "AttributeError",
         "AssertionError" => "AssertionError",
+        "OSError" => "OSError",
         _ => "Exception",
     };
     Raised {
@@ -642,8 +643,10 @@ pub fn replay_construct(name: &str, registry: &Registry) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
-        let instance = model::model_construct(class, decode_pairs(call.arg("values")?, registry));
-        report.add(call.compare_result(instance_outcome(&instance, registry)));
+        match model::model_construct(class, decode_pairs(call.arg("values")?, registry)) {
+            Ok(instance) => report.add(call.compare_result(instance_outcome(&instance, registry))),
+            Err(error) => report.add(call.compare_raised(&raised(&error))),
+        }
     }
     report.finish();
     Ok(())

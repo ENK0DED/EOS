@@ -604,7 +604,7 @@ fn registry() -> &'static Registry {
             .field(
                 "inner",
                 Type::Model(extra_forbid.clone()),
-                Field::factory("ExtraForbid", move || {
+                Field::try_factory("ExtraForbid", move || {
                     model::model_construct(&forbid_inner, Vec::new())
                 }),
             )
@@ -886,6 +886,23 @@ fn registry() -> &'static Registry {
             Some(Value::Int(n)) => Value::Int(Int::from_big(n.to_big() * 2)),
             _ => Value::None,
         };
+        let no_random_source = || {
+            Err(PyErrorValue {
+                class: "OSError".into(),
+                message: "no random source".into(),
+            })
+        };
+        let factory_raises = ModelBuilder::new("FactoryRaises")
+            .field(
+                "x",
+                Type::Int,
+                Field::try_factory("_no_random_source", no_random_source),
+            )
+            .build();
+        let private_raises = ModelBuilder::new("PrivateRaises")
+            .field("n", Type::Int, Field::default(0))
+            .try_private_attr("_token", no_random_source)
+            .build();
         let assign_computed = ModelBuilder::new("AssignComputed")
             .config(Config {
                 validate_assignment: true,
@@ -1395,14 +1412,14 @@ fn registry() -> &'static Registry {
             .field(
                 "i",
                 Type::Model(Arc::clone(&depth_inner)),
-                Field::factory("DepthInner", new_inner.clone()),
+                Field::try_factory("DepthInner", new_inner.clone()),
             )
             .build();
         let depth_twice = ModelBuilder::new("DepthTwice")
             .field(
                 "i",
                 Type::Model(Arc::clone(&depth_inner)),
-                Field::factory("DepthInner", new_inner),
+                Field::try_factory("DepthInner", new_inner),
             )
             .field(
                 "j",
@@ -1644,6 +1661,8 @@ fn registry() -> &'static Registry {
             &before_model_enum,
             &assign_computed,
             &frozen_computed,
+            &factory_raises,
+            &private_raises,
             &inf_nan_leaf_constants,
             &inf_nan_leaf_strings,
             &inf_nan_null,
@@ -1922,6 +1941,11 @@ fn date_error_templates() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn factories_that_raise() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/factories/validate", registry())
 }
 
 #[test]

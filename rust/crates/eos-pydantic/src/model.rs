@@ -153,18 +153,20 @@ pub(crate) fn parse_json(text: &str, title: &str) -> Result<JsonValue, Error> {
 }
 
 /// The private attributes of a new instance: `None` if the class has none.
-fn new_private(class: &ModelClass) -> Option<Vec<(String, Value)>> {
+///
+/// # Errors
+///
+/// What a factory raises (`init_private_attributes`).
+fn new_private(class: &ModelClass) -> Result<Option<Vec<(String, Value)>>, PyErrorValue> {
     if class.private.is_empty() {
-        None
-    } else {
-        Some(
-            class
-                .private
-                .iter()
-                .map(|(name, factory)| (name.clone(), factory()))
-                .collect(),
-        )
+        return Ok(None);
     }
+    class
+        .private
+        .iter()
+        .map(|(name, factory)| Ok((name.clone(), factory()?)))
+        .collect::<Result<Vec<_>, PyErrorValue>>()
+        .map(Some)
 }
 
 /// Validates an input as the model: the after and wrap model validators around the model
@@ -287,7 +289,7 @@ fn construct(
         dict,
         fields_set: existing_fields_set.unwrap_or(fields_set),
         extra,
-        private: new_private(class),
+        private: new_private(class).map_err(ValError::Raised)?,
     })))
 }
 
@@ -477,7 +479,7 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
         let default = match &field.field.default {
             Default::Required => None,
             Default::Value(value) => Some(value.clone()),
-            Default::Factory(factory, _) => Some(factory()),
+            Default::Factory(factory, _) => Some(factory().map_err(ValError::Raised)?),
         };
         match default {
             None => {
@@ -932,8 +934,14 @@ fn no_such_attribute(name: &str, value: &Value) -> ValError {
 // --------------------------------------------------------------------------------------
 
 /// `Model.model_construct(**values)`.
-#[must_use]
-pub fn model_construct(class: &Arc<ModelClass>, values: Vec<(String, Value)>) -> Value {
+///
+/// # Errors
+///
+/// What a default factory or a private attribute's factory raises.
+pub fn model_construct(
+    class: &Arc<ModelClass>,
+    values: Vec<(String, Value)>,
+) -> Result<Value, PyErrorValue> {
     let mut values = values;
     let mut take = |key: &str| {
         values
@@ -972,18 +980,18 @@ pub fn model_construct(class: &Arc<ModelClass>, values: Vec<(String, Value)>) ->
             None => match &field.field.default {
                 Default::Required => {}
                 Default::Value(value) => dict.push((field.name.clone(), value.clone())),
-                Default::Factory(factory, _) => dict.push((field.name.clone(), factory())),
+                Default::Factory(factory, _) => dict.push((field.name.clone(), factory()?)),
             },
         }
     }
     let extra = (class.config.extra == Extra::Allow && !class.root).then_some(values);
-    Value::Model(Box::new(ModelInstance {
+    Ok(Value::Model(Box::new(ModelInstance {
         class: Arc::clone(class),
         dict,
         fields_set,
         extra,
-        private: new_private(class),
-    }))
+        private: new_private(class)?,
+    })))
 }
 
 /// `instance.model_copy(update=update, deep=deep)`: values are copied as they are (this

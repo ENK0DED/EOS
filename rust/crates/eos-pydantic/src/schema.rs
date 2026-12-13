@@ -381,8 +381,12 @@ pub enum Default {
     /// `default=value`.
     Value(Value),
     /// `default_factory=func`, by its name.
-    Factory(Arc<dyn Fn() -> Value + Send + Sync>, String),
+    Factory(FactoryFn, String),
 }
+
+/// A default factory: the value, or the exception the function raises (the `OSError` of a
+/// random source without entropy).
+pub type FactoryFn = Arc<dyn Fn() -> Result<Value, PyErrorValue> + Send + Sync>;
 
 impl fmt::Debug for Default {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -470,6 +474,16 @@ impl Field {
     /// `Field(default_factory=func)`.
     #[must_use]
     pub fn factory(name: &str, func: impl Fn() -> Value + Send + Sync + 'static) -> Self {
+        Self::try_factory(name, move || Ok(func()))
+    }
+
+    /// `Field(default_factory=func)` for a function that can raise: validation, construction
+    /// and `exclude_defaults` raise its exception.
+    #[must_use]
+    pub fn try_factory(
+        name: &str,
+        func: impl Fn() -> Result<Value, PyErrorValue> + Send + Sync + 'static,
+    ) -> Self {
         Self {
             default: Default::Factory(Arc::new(func), name.to_owned()),
             ..Self::required()
@@ -916,7 +930,7 @@ pub struct ModelClass {
     /// The `@field_serializer`s.
     pub field_serializers: Vec<FieldSerializer>,
     /// The private attributes and their default factories.
-    pub private: Vec<(String, Arc<dyn Fn() -> Value + Send + Sync>)>,
+    pub private: Vec<(String, FactoryFn)>,
 }
 
 impl fmt::Debug for ModelClass {
@@ -959,7 +973,7 @@ pub struct ModelBuilder {
     model_validators: Vec<ModelValidator>,
     computed: Vec<ComputedField>,
     field_serializers: Vec<FieldSerializer>,
-    private: Vec<(String, Arc<dyn Fn() -> Value + Send + Sync>)>,
+    private: Vec<(String, FactoryFn)>,
 }
 
 impl ModelBuilder {
@@ -1130,9 +1144,20 @@ impl ModelBuilder {
     /// A private attribute `_<name>: ... = PrivateAttr(default_factory=...)`.
     #[must_use]
     pub fn private_attr(
-        mut self,
+        self,
         name: &str,
         factory: impl Fn() -> Value + Send + Sync + 'static,
+    ) -> Self {
+        self.try_private_attr(name, move || Ok(factory()))
+    }
+
+    /// A private attribute whose default factory can raise: validation and
+    /// `model_construct` raise its exception (`init_private_attributes`).
+    #[must_use]
+    pub fn try_private_attr(
+        mut self,
+        name: &str,
+        factory: impl Fn() -> Result<Value, PyErrorValue> + Send + Sync + 'static,
     ) -> Self {
         self.private.push((name.to_owned(), Arc::new(factory)));
         self

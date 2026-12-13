@@ -989,7 +989,14 @@ fn model_entries(
             let default = match &field.field.default {
                 Default::Required => None,
                 Default::Value(default) => Some(default.clone()),
-                Default::Factory(factory, _) => Some(factory()),
+                Default::Factory(factory, _) => match factory() {
+                    Ok(default) => Some(default),
+                    // `exclude_default` calls the factory: its exception ends the dump.
+                    Err(error) => {
+                        entries.push(Err(error));
+                        return entries;
+                    }
+                },
             };
             if default.is_some_and(|d| py_eq(value, &d)) {
                 continue;

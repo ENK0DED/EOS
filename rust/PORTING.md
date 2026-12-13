@@ -4663,6 +4663,13 @@ that was made to the port, and the first call that then failed.
   target as it was). The input of a validator's error is the target in its state then,
   after a handler changed it as well. Cases `assign` and `validate_assignment`
   (`Chained`, `OtherThenMark`, `WrapCopy`, `FailWrap`, `ReturnsOther`).
+- **Default factories that raise** (`Field::try_factory`, `ModelBuilder::try_private_attr`,
+  the `OSError` of a random source): the exception leaves validation, `model_construct`
+  (now `Result<Value, PyErrorValue>`) and `init_private_attributes` as it is, and ends a
+  dump with `exclude_defaults`, which calls the factory of each field it keeps
+  (`PydanticSerializationError` "Error serializing to JSON: OSError: ..." in
+  `model_dump_json`). Cases `pydantic/features/factories/validate`, `construct` and `dump`
+  (`FactoryRaises`, `PrivateRaises`).
 - **`setattr` of a computed field**: a computed field is a property without a setter, so
   `setattr` raises `AttributeError` "property 'doubled' of 'AssignComputed' object has no
   setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares

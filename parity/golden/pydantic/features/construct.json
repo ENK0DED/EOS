@@ -539,6 +539,66 @@
     },
     "private": null
    }
+  },
+  {
+   "label": "FactoryRaises {}",
+   "args": {
+    "model": "FactoryRaises",
+    "values": {}
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "no random source"
+   }
+  },
+  {
+   "label": "FactoryRaises {'x': 1}",
+   "args": {
+    "model": "FactoryRaises",
+    "values": {
+     "x": 1
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "FactoryRaises(x=1)"
+    },
+    "fields_set": ["x"],
+    "value": [
+     "model",
+     "FactoryRaises",
+     {
+      "x": 1
+     },
+     ["x"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "x": 1
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "x": 1
+     }
+    },
+    "dump_json": {
+     "ok": "{\"x\":1}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "PrivateRaises {}",
+   "args": {
+    "model": "PrivateRaises",
+    "values": {}
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "no random source"
+   }
   }
  ]
 }

@@ -913,7 +913,7 @@ fn description(class: &ModelClass) -> Golden {
                 Default::Factory(func, name) => (
                     false,
                     Golden::Null,
-                    encode(&func()),
+                    encode(&func().expect("the factories of EOS do not raise here")),
                     Golden::Str(name.clone()),
                 ),
             };
