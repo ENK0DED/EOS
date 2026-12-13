@@ -430,9 +430,8 @@ fn build() -> Classes {
         .field("pet_type", literal(&["dog", "hound"]), Field::required())
         .field("bark", Type::Str, Field::default("woof"))
         .build();
-    // `Field(...)` inside the `Annotated` of a field: its metadata and discriminator merge
-    // into the field (WAITING: `Meta::field_info` keeps only those, not a default, alias or
-    // description).
+    // `Field(...)` inside the `Annotated` of a field: its attributes and discriminator merge
+    // into the field, its metadata follow the field's.
     let annotated_field = declare("AnnotatedField")
         .field(
             "pets",
