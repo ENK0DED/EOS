@@ -18,6 +18,7 @@ from akkudoktoreos.core import emplan
 from akkudoktoreos.core.pydantic import PydanticBaseModel
 from parity.case import Case
 from parity.emplanmodels import (
+    construct,
     _call,
     _decode,
     _instance,
@@ -278,7 +279,7 @@ def _constructed_method_case() -> Case:
     )
     # model_copy(update=...) puts a name that is no field into __dict__; iteration skips
     # the names starting with "_".
-    hidden = emplan.PowerValue.model_construct().model_copy(update={"_hidden": 5})
+    hidden = construct(emplan.PowerValue).model_copy(update={"_hidden": 5})
     now = _at("2024-06-15T12:30:00Z")
     for label, instructions in (
         ("empty tuple", ()),

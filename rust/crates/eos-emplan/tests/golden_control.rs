@@ -12,7 +12,7 @@ use eos_emplan::emplan::{ddbc, frbc, instruction, ombc, pebc, ppbc, values};
 use eos_parity::{Call, Case, Error, Report, Value as Golden, compare_identical};
 use eos_pydantic::model;
 use eos_pydantic::schema::ModelClass;
-use eos_pydantic::value::{Int, Value};
+use eos_pydantic::value::{EnumClass, EnumKind, Int, Value};
 use eos_pydantic_time::objects;
 use eos_time::context::with_context;
 use eos_time::timedelta::Num;
@@ -488,9 +488,20 @@ fn resource_id_step(index: usize, step: &Golden) -> Result<Vec<(String, Golden)>
     if let (Some(big), Value::Dict(dict)) = (big, &mut data) {
         let big = big.as_list()?;
         let exponent = u32::try_from(big[1].as_i64()?).expect("an exponent");
-        let int = Value::Int(Int::from_big(
+        let mut int = Value::Int(Int::from_big(
             BigInt::from(big[0].as_i64()?) * BigInt::from(10).pow(exponent),
         ));
+        // `_built_resource_id` of the recorder: the int, or a model or enum member holding it.
+        match big.get(3).map(Golden::as_str).transpose()? {
+            None => {}
+            Some("model") => {
+                int = model::model_construct(values::power_value(), vec![("value".into(), int)]);
+            }
+            Some("member") => {
+                int = EnumClass::new("BigPayload", EnumKind::Plain, vec![("A", int)]).member("A");
+            }
+            Some(other) => panic!("no holder {other}"),
+        }
         let resource_id = if big[2].is_null() {
             int
         } else {

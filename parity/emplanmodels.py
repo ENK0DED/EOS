@@ -118,6 +118,11 @@ def _decode(data: Any) -> Any:
     return decode(data, MODELS, ENUMS)
 
 
+def construct(cls: type[BaseModel], **values: Any) -> Any:
+    """``cls.model_construct(**values)``: values the types of the fields do not allow."""
+    return cls.model_construct(**values)
+
+
 def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str, Any]:
     """Validate ``data`` with the model named ``model`` in the process of ``ctx``.
 

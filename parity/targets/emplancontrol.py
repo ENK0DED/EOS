@@ -13,6 +13,7 @@ caller that the validator changes.
 
 import copy
 import datetime
+import enum
 import random
 import re
 import uuid
@@ -24,6 +25,7 @@ from pydantic import ValidationError
 from akkudoktoreos.core import emplan
 from parity.case import Case
 from parity.emplanmodels import (
+    construct,
     MODELS,
     _call,
     _decode,
@@ -726,7 +728,7 @@ def _constructed_duration_case() -> Case:
     letters = emplan.PEBCPowerEnvelope.model_construct(
         **{**fields, "power_envelope_elements": "ab"}
     )
-    hidden = emplan.PowerValue.model_construct().model_copy(update={"_hidden": 5})
+    hidden = construct(emplan.PowerValue).model_copy(update={"_hidden": 5})
     for label, envelopes in (
         ("empty str", ""),
         ("str", "oops"),
@@ -806,14 +808,29 @@ def _without_inputs(error: dict[str, Any]) -> list[Any]:
     ]
 
 
+def _built_resource_id(sign: int, exponent: int, before: Any, holder: Any = None) -> Any:
+    """``sign * 10**exponent``, held by ``holder``, at the start of the list ``before``.
+
+    ``holder`` is ``None`` (the int itself), ``"model"`` (the value of
+    ``PowerValue.model_construct``) or ``"member"`` (the value of the member ``A`` of a
+    plain enum ``BigPayload``); ``before`` is ``None`` or the encoded list that follows.
+    """
+    value: Any = sign * 10**exponent
+    if holder == "model":
+        value = construct(emplan.PowerValue, value=value)
+    elif holder == "member":
+        BigPayload: Any = enum.Enum("BigPayload", {"A": value})  # noqa: N806
+        value = BigPayload.A
+    return value if before is None else [value, *_decode(before)]
+
+
 def resource_id_steps(ctx: dict[str, Any], steps: list[list[Any]]) -> dict[str, Any]:
     """Steps on instructions in one process, so the UUID counter runs on from step to step.
 
     A step is ``["validate", model, data]`` (``model_validate``), ``["validate", model,
-    data, [sign, exponent, before]]`` (with ``resource_id`` set to ``sign * 10**exponent``,
-    or to ``[that int, *before]`` where ``before`` is a list: the codec writes no int of
-    more than 4300 digits) or ``["setattr", model, data, name, value]`` (``setattr`` on
-    the instance validated from ``data``). Step ``i`` gives the entry ``"i ok"`` (the
+    data, built]`` (with ``resource_id`` set to ``_built_resource_id(*built)``: the codec
+    writes no int of more than 4300 digits) or ``["setattr", model, data, name, value]``
+    (``setattr`` on the instance validated from ``data``). Step ``i`` gives the entry ``"i ok"`` (the
     outcome), ``"i raised"`` (``[class, message]``) or ``"i error"`` (the ``error_outcome``)
     with ``"i lines"``, its line errors without their input: Python's error holds the input
     after ``accept_resource_id`` popped ``resource_id`` from it.
@@ -823,9 +840,7 @@ def resource_id_steps(ctx: dict[str, Any], steps: list[list[Any]]) -> dict[str, 
         for index, step in enumerate(steps):
             data = _decode(step[2])
             if step[0] == "validate" and len(step) > 3:
-                sign, exponent, before = step[3]
-                big = sign * 10**exponent
-                data["resource_id"] = big if before is None else [big, *_decode(before)]
+                data["resource_id"] = _built_resource_id(*step[3])
             try:
                 instance = MODELS[step[1]].model_validate(data)
                 if step[0] == "setattr":
@@ -873,7 +888,13 @@ def _resource_id_case() -> Case:
         ("non-finite floats", [float("nan"), float("inf"), -float("inf")]),
         ("objects in a tuple", (emplan.CommodityQuantity.ELECTRIC_POWER_L1, day_after, power)),
         ("model", power),
+        ("constructed model in a list", [construct(emplan.PowerValue, value=5)]),
+        (
+            "model with a hidden attribute",
+            construct(emplan.PowerValue, value=5).model_copy(update={"_hidden": 5}),
+        ),
         ("enum", emplan.CommodityQuantity.ELECTRIC_POWER_L1),
+        ("enum in a list", [emplan.CommodityQuantity.ELECTRIC_POWER_L1]),
         ("50 dicts", deep),
     ):
         case.call(
@@ -891,6 +912,14 @@ def _resource_id_case() -> Case:
         ("negative int of 4301 digits", [-1, 4300, None]),
         ("int of 4301 digits in a list", [1, 4300, encode([1])]),
         ("int of 4301 digits before a date-time +24:00", [1, 4300, encode([day_after])]),
+        # The repr of a model writes its fields, the repr of an enum member its value; the
+        # str of a plain member at the top writes only its name.
+        ("int of 4300 digits in a model", [1, 4299, None, "model"]),
+        ("int of 4301 digits in a model", [1, 4300, None, "model"]),
+        ("int of 4301 digits in a model in a list", [1, 4300, encode([]), "model"]),
+        ("int of 4301 digits as the value of a member", [1, 4300, None, "member"]),
+        ("int of 4300 digits as the value of a member in a list", [1, 4299, encode([]), "member"]),
+        ("int of 4301 digits as the value of a member in a list", [1, 4300, encode([]), "member"]),
     ):
         case.call(
             label,

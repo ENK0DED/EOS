@@ -1309,6 +1309,292 @@
    }
   },
   {
+   "label": "constructed model in a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": [
+        "list",
+        [
+         "model",
+         "PowerValue",
+         {
+          "value": 5
+         },
+         ["value"],
+         null
+        ]
+       ]
+      }
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id='[PowerValue(value=5)]@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='[PowerValue(value=5)]')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "[PowerValue(value=5)]@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "[PowerValue(value=5)]@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[PowerValue(value=5)]"
+     },
+     "dump_python_json": {
+      "id": "[PowerValue(value=5)]@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[PowerValue(value=5)]"
+     },
+     "dump_json": "{\"id\":\"[PowerValue(value=5)]@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"[PowerValue(value=5)]\"}",
+     "eos_dump_json": "{\"id\": \"[PowerValue(value=5)]@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"[PowerValue(value=5)]\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": [
+        "model",
+        "PowerValue",
+        {
+         "value": 5,
+         "_hidden": 5
+        },
+        ["_hidden", "value"],
+        null
+       ]
+      }
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id='value=5@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='value=5')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "value=5@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "value=5@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "value=5"
+     },
+     "dump_python_json": {
+      "id": "value=5@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "value=5"
+     },
+     "dump_json": "{\"id\":\"value=5@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"value=5\"}",
+     "eos_dump_json": "{\"id\": \"value=5@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"value=5\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
    "label": "enum",
    "args": {
     "ctx": {
@@ -1388,6 +1674,142 @@
      },
      "dump_json": "{\"id\":\"ELECTRIC.POWER.L1@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"ELECTRIC.POWER.L1\"}",
      "eos_dump_json": "{\"id\": \"ELECTRIC.POWER.L1@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"ELECTRIC.POWER.L1\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "enum in a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": [
+        "list",
+        ["enum", "CommodityQuantity", "ELECTRIC_POWER_L1"]
+       ]
+      }
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id=\"[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]@00000000-0000-4000-8000-000000000001\", execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id=\"[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]\")",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]"
+     },
+     "dump_python_json": {
+      "id": "[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]"
+     },
+     "dump_json": "{\"id\":\"[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]\"}",
+     "eos_dump_json": "{\"id\": \"[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"[<CommodityQuantity.ELECTRIC_POWER_L1: 'ELECTRIC.POWER.L1'>]\"}"
     },
     "1 ok": {
      "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
@@ -2327,6 +2749,774 @@
          ["FixedTimezone", 86400, "+24:00"]
         ]
        ]
+      ]
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 error": {
+     "title": "OMBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+       "input": {
+        "execution_time": "2024-10-27T00:00:00+02:00",
+        "operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OMBCInstruction\n  Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit [type=value_error, input_value={'execution_time': '2024-...ation_mode_factor': 0.5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\",\"input\":{\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5},\"ctx\":{\"error\":\"Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "0 lines": [
+     "list",
+     {
+      "type": "value_error",
+      "loc": ["tuple"],
+      "msg": "Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+      "ctx": {
+       "error": ["exception", "ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+      },
+      "url": "https://errors.pydantic.dev/2.14/v/value_error"
+     }
+    ],
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "int of 4300 digits in a model",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      [1, 4299, null, "model"]
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id='value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "dump_python_json": {
+      "id": "value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "dump_json": "{\"id\":\"value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"}",
+     "eos_dump_json": "{\"id\": \"value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"value=1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "int of 4301 digits in a model",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      [1, 4300, null, "model"]
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 error": {
+     "title": "OMBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+       "input": {
+        "execution_time": "2024-10-27T00:00:00+02:00",
+        "operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OMBCInstruction\n  Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit [type=value_error, input_value={'execution_time': '2024-...ation_mode_factor': 0.5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\",\"input\":{\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5},\"ctx\":{\"error\":\"Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "0 lines": [
+     "list",
+     {
+      "type": "value_error",
+      "loc": ["tuple"],
+      "msg": "Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+      "ctx": {
+       "error": ["exception", "ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+      },
+      "url": "https://errors.pydantic.dev/2.14/v/value_error"
+     }
+    ],
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "int of 4301 digits in a model in a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      [
+       1,
+       4300,
+       ["list"],
+       "model"
+      ]
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 error": {
+     "title": "OMBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+       "input": {
+        "execution_time": "2024-10-27T00:00:00+02:00",
+        "operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OMBCInstruction\n  Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit [type=value_error, input_value={'execution_time': '2024-...ation_mode_factor': 0.5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\",\"input\":{\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5},\"ctx\":{\"error\":\"Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "0 lines": [
+     "list",
+     {
+      "type": "value_error",
+      "loc": ["tuple"],
+      "msg": "Value error, Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+      "ctx": {
+       "error": ["exception", "ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+      },
+      "url": "https://errors.pydantic.dev/2.14/v/value_error"
+     }
+    ],
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "int of 4301 digits as the value of a member",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      [1, 4300, null, "member"]
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id='BigPayload.A@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='BigPayload.A')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "BigPayload.A@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "BigPayload.A@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "BigPayload.A"
+     },
+     "dump_python_json": {
+      "id": "BigPayload.A@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "BigPayload.A"
+     },
+     "dump_json": "{\"id\":\"BigPayload.A@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"BigPayload.A\"}",
+     "eos_dump_json": "{\"id\": \"BigPayload.A@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"BigPayload.A\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "int of 4300 digits as the value of a member in a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      [
+       1,
+       4299,
+       ["list"],
+       "member"
+      ]
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id='[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]"
+     },
+     "dump_python_json": {
+      "id": "[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]"
+     },
+     "dump_json": "{\"id\":\"[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]\"}",
+     "eos_dump_json": "{\"id\": \"[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"[<BigPayload.A: 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>]\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "int of 4301 digits as the value of a member in a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      [
+       1,
+       4300,
+       ["list"],
+       "member"
       ]
      ],
      [

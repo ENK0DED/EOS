@@ -4,20 +4,22 @@
 //! A `resource_id` can be any value (the validator runs before the fields are validated):
 //! Python's `str()` raises `ValueError` for an int beyond `sys.get_int_max_str_digits()`
 //! and for a date-time whose offset `timedelta` refuses (+24:00), and `RecursionError` for
-//! containers nested deeper than its C recursion limit. The containers are written from an
-//! explicit stack, so the depth of a value does not use the stack of the thread.
+//! containers nested deeper than its C recursion limit. Containers, model instances (the
+//! fields `__repr_args__` shows) and enum members (their value) are written from an
+//! explicit stack, so the depth of a value does not use the stack of the thread, and an
+//! int anywhere in them is checked.
 //!
 //! What is not written here is written by `eos-pydantic` (`Value::repr`, `Value::str`): the
-//! scalars, enum members, model instances, exceptions and the objects of
-//! `eos-pydantic-time`. Of those only a model instance holds other values, and its `repr`
-//! recurses.
+//! other scalars, exceptions and the objects of `eos-pydantic-time`.
 //
 // WAITING: eos-pydantic, eos-pydantic-time: a fallible `str()` (`Value::str` writes an int
 // of any length, `objects.rs` writes "" for a date-time whose `str()` fails) and a
 // stack-safe `Value`; this module writes the `resource_id` until then.
 
+use std::borrow::Cow;
+
 use eos_coremodel::error::{PyError, PyResult};
-use eos_pydantic::value::{Int, Value};
+use eos_pydantic::value::{Int, ModelInstance, Value};
 use eos_pydantic_time::objects;
 
 /// `sys.get_int_max_str_digits()` of Python 3.13: the most digits `str(int)` writes.
@@ -60,18 +62,27 @@ impl Default for Limits {
 /// whose `str()` raises it; `RecursionError` for containers nested deeper than
 /// `limits.depth`.
 pub fn python_str(value: &Value, limits: Limits) -> PyResult<String> {
-    match value {
-        Value::Str(text) => Ok(text.clone()),
-        Value::Int(int) => int_text(int, limits),
+    let steps = match value {
+        Value::Str(text) => return Ok(text.clone()),
+        Value::Int(int) => return int_text(int, limits),
         Value::List(_) | Value::Tuple(_) | Value::Dict(_) | Value::Set(_) | Value::FrozenSet(_) => {
-            container_repr(value, limits)
+            vec![Step::Value(value, 0)]
         }
-        Value::Ext(_) => match objects::as_datetime(value) {
-            Some(datetime) => Ok(datetime.str()?),
-            None => Ok(value.str()),
-        },
-        other => Ok(other.str()),
-    }
+        // `BaseModel.__str__`: `__repr_str__(" ")`, the fields without the class name.
+        Value::Model(instance) => model_args(instance, 1, " ")?,
+        Value::Ext(_) => {
+            return match objects::as_datetime(value) {
+                Some(datetime) => Ok(datetime.str()?),
+                None => Ok(value.str()),
+            };
+        }
+        // A member of a plain enum or a mixin writes `Class.NAME`, of a `StrEnum` its value
+        // (a str).
+        other => return Ok(other.str()),
+    };
+    let mut text = String::new();
+    write_repr(&mut text, steps, limits)?;
+    Ok(text)
 }
 
 /// `str(int)`: `ValueError` beyond `limits.max_str_digits` digits (the sign not counted).
@@ -99,54 +110,145 @@ fn too_many_digits(limits: Limits) -> PyError {
     ))
 }
 
-/// One step of [`container_repr`]: a value to write at a depth, or text.
+/// One step of [`write_repr`]: a value to write at a depth, a value computed on the way
+/// (a computed field), or text.
 enum Step<'a> {
     Value(&'a Value, usize),
-    Text(&'static str),
+    Owned(Value, usize),
+    Text(Cow<'a, str>),
 }
 
-/// `repr(value)` of the containers in `value`, from an explicit stack, in Python's order:
-/// the first error in the order of the text is the one raised.
-fn container_repr(value: &Value, limits: Limits) -> PyResult<String> {
-    let mut text = String::new();
-    let mut stack = vec![Step::Value(value, 0)];
+/// The steps of `items` at `depth`, between `open` and `close`, separated by ", ".
+fn sequence<'a>(
+    open: &'static str,
+    items: impl Iterator<Item = &'a Value>,
+    close: &'static str,
+    depth: usize,
+) -> Vec<Step<'a>> {
+    let mut steps = vec![Step::Text(Cow::Borrowed(open))];
+    for (index, item) in items.enumerate() {
+        if index > 0 {
+            steps.push(Step::Text(Cow::Borrowed(", ")));
+        }
+        steps.push(Step::Value(item, depth));
+    }
+    steps.push(Step::Text(Cow::Borrowed(close)));
+    steps
+}
+
+/// `__repr_str__(separator)` of a model instance: `name=repr(value)` of what
+/// `__repr_args__` gives, its values at `depth`. `__repr_args__` evaluates the computed
+/// fields first, then gives the entries of `__dict__` that are fields with `repr`, the
+/// extra and the computed fields.
+///
+/// # Errors
+///
+/// The error of a computed field.
+fn model_args<'a>(
+    instance: &'a ModelInstance,
+    depth: usize,
+    separator: &'static str,
+) -> PyResult<Vec<Step<'a>>> {
+    let computed = instance
+        .class
+        .computed
+        .iter()
+        .filter(|computed| computed.repr)
+        .map(|computed| (computed.name.as_str(), (computed.func)(instance)))
+        .collect::<Vec<_>>();
+    let mut args: Vec<(&str, Step<'a>)> = instance
+        .dict
+        .iter()
+        .filter(|(name, _)| instance.class.field(name).is_some_and(|f| f.field.repr))
+        .chain(instance.extra.iter().flatten())
+        .map(|(name, value)| (name.as_str(), Step::Value(value, depth)))
+        .collect();
+    args.extend(
+        computed
+            .into_iter()
+            .map(|(name, value)| (name, Step::Owned(value, depth))),
+    );
+    let mut steps = Vec::with_capacity(3 * args.len());
+    for (index, (name, value)) in args.into_iter().enumerate() {
+        if index > 0 {
+            steps.push(Step::Text(Cow::Borrowed(separator)));
+        }
+        steps.push(Step::Text(Cow::Owned(format!("{name}="))));
+        steps.push(value);
+    }
+    Ok(steps)
+}
+
+/// Writes the `repr` of the values of `steps` (in the order of the text) to `text`, from an
+/// explicit stack, in Python's order: the first error in the order of the text is the one
+/// raised.
+///
+/// A value at a depth holds its items, fields or enum value one deeper: a non-empty set
+/// or frozenset two deeper (CPython writes it through a list). A value without items is
+/// written where it stands, and `RecursionError` is raised there if its depth is beyond
+/// `limits.depth`.
+fn write_repr(text: &mut String, steps: Vec<Step<'_>>, limits: Limits) -> PyResult<()> {
+    let mut stack: Vec<Step<'_>> = steps.into_iter().rev().collect();
     while let Some(step) = stack.pop() {
         let (value, depth) = match step {
             Step::Text(part) => {
-                text.push_str(part);
+                text.push_str(&part);
+                continue;
+            }
+            // Only a computed field gives one: its value is written by itself (the
+            // `resource_id` of an instruction is a str).
+            Step::Owned(value, depth) => {
+                write_repr(text, vec![Step::Value(&value, depth)], limits)?;
                 continue;
             }
             Step::Value(value, depth) => (value, depth),
         };
-        let (open, items, close, inner): (&str, Vec<&Value>, &'static str, usize) = match value {
-            Value::List(items) if !items.is_empty() => ("[", items.iter().collect(), "]", 1),
-            Value::Tuple(items) if items.len() == 1 => ("(", vec![&items[0]], ",)", 1),
-            Value::Tuple(items) if !items.is_empty() => ("(", items.iter().collect(), ")", 1),
-            Value::Set(items) if !items.is_empty() => ("{", items.iter().collect(), "}", 2),
+        let inner = depth + 1;
+        let steps = match value {
+            Value::List(items) if !items.is_empty() => sequence("[", items.iter(), "]", inner),
+            Value::Tuple(items) if items.len() == 1 => sequence("(", items.iter(), ",)", inner),
+            Value::Tuple(items) if !items.is_empty() => sequence("(", items.iter(), ")", inner),
+            Value::Set(items) if !items.is_empty() => sequence("{", items.iter(), "}", depth + 2),
             Value::FrozenSet(items) if !items.is_empty() => {
-                ("frozenset({", items.iter().collect(), "})", 2)
+                sequence("frozenset({", items.iter(), "})", depth + 2)
             }
             Value::Dict(dict) if !dict.is_empty() => {
-                text.push('{');
-                stack.push(Step::Text("}"));
-                let child = depth + 1;
-                let entries: Vec<_> = dict.iter().collect();
-                for (index, (key, item)) in entries.into_iter().enumerate().rev() {
-                    stack.push(Step::Value(item, child));
-                    stack.push(Step::Text(": "));
-                    stack.push(Step::Value(key, child));
+                let mut steps = vec![Step::Text(Cow::Borrowed("{"))];
+                for (index, (key, item)) in dict.iter().enumerate() {
                     if index > 0 {
-                        stack.push(Step::Text(", "));
+                        steps.push(Step::Text(Cow::Borrowed(", ")));
                     }
+                    steps.push(Step::Value(key, inner));
+                    steps.push(Step::Text(Cow::Borrowed(": ")));
+                    steps.push(Step::Value(item, inner));
                 }
-                continue;
+                steps.push(Step::Text(Cow::Borrowed("}")));
+                steps
+            }
+            // `Enum.__repr__`: `<Class.NAME: repr(value)>`.
+            Value::Enum(member) => vec![
+                Step::Text(Cow::Owned(format!(
+                    "<{}.{}: ",
+                    member.class.name,
+                    member.name()
+                ))),
+                Step::Value(member.value(), inner),
+                Step::Text(Cow::Borrowed(">")),
+            ],
+            // `BaseModel.__repr__`: `Class(` `__repr_str__(", ")` `)`.
+            Value::Model(instance) => {
+                let args = model_args(instance, inner, ", ")?;
+                if args.is_empty() && depth > limits.depth {
+                    return Err(too_deep());
+                }
+                let mut steps = vec![Step::Text(Cow::Owned(format!("{}(", instance.class.name)))];
+                steps.extend(args);
+                steps.push(Step::Text(Cow::Borrowed(")")));
+                steps
             }
             leaf => {
                 if depth > limits.depth {
-                    return Err(PyError::new(
-                        "RecursionError",
-                        "maximum recursion depth exceeded while getting the repr of an object",
-                    ));
+                    return Err(too_deep());
                 }
                 match leaf {
                     Value::Int(int) => text.push_str(&int_text(int, limits)?),
@@ -155,16 +257,16 @@ fn container_repr(value: &Value, limits: Limits) -> PyResult<String> {
                 continue;
             }
         };
-        text.push_str(open);
-        stack.push(Step::Text(close));
-        for (index, item) in items.into_iter().enumerate().rev() {
-            stack.push(Step::Value(item, depth + inner));
-            if index > 0 {
-                stack.push(Step::Text(", "));
-            }
-        }
+        stack.extend(steps.into_iter().rev());
     }
-    Ok(text)
+    Ok(())
+}
+
+fn too_deep() -> PyError {
+    PyError::new(
+        "RecursionError",
+        "maximum recursion depth exceeded while getting the repr of an object",
+    )
 }
 
 #[cfg(test)]
@@ -224,6 +326,72 @@ mod tests {
                  sys.set_int_max_str_digits() to increase the limit"
                     .to_owned()
             )
+        );
+    }
+
+    #[test]
+    fn ints_in_models_and_enum_values_are_checked() {
+        let model = |value: Value| {
+            eos_pydantic::model::model_construct(
+                crate::emplan::values::power_value(),
+                vec![("value".to_owned(), value)],
+            )
+        };
+        let member = |value: Value| {
+            eos_pydantic::value::EnumClass::new(
+                "BigPayload",
+                eos_pydantic::value::EnumKind::Plain,
+                vec![("A", value)],
+            )
+            .member("A")
+        };
+        // `str(model)` writes the fields without the class, `repr` in a list with it.
+        assert_eq!(
+            class(python_str(&model(Value::from(99_999)), SMALL)),
+            Ok("value=99999".to_owned())
+        );
+        assert_eq!(
+            class(python_str(&list(model(Value::from(99_999))), SMALL)),
+            Ok("[PowerValue(value=99999)]".to_owned())
+        );
+        assert_eq!(
+            class(python_str(&model(Value::from(100_000)), SMALL)),
+            Err("ValueError")
+        );
+        assert_eq!(
+            class(python_str(&list(model(Value::from(100_000))), SMALL)),
+            Err("ValueError")
+        );
+        // `str()` of a plain member writes its name only, `repr` its value too.
+        assert_eq!(
+            class(python_str(&member(Value::from(100_000)), SMALL)),
+            Ok("BigPayload.A".to_owned())
+        );
+        assert_eq!(
+            class(python_str(&list(member(Value::from(99_999))), SMALL)),
+            Ok("[<BigPayload.A: 99999>]".to_owned())
+        );
+        assert_eq!(
+            class(python_str(&list(member(Value::from(100_000))), SMALL)),
+            Err("ValueError")
+        );
+        // A model's fields and an enum's value are one deeper than the model or member.
+        let x = || Value::from("x");
+        assert_eq!(
+            class(python_str(&model(list(model(x()))), SMALL)),
+            Ok("value=[PowerValue(value='x')]".to_owned())
+        );
+        assert_eq!(
+            class(python_str(&list(model(list(model(x())))), SMALL)),
+            Err("RecursionError")
+        );
+        assert_eq!(
+            class(python_str(&list(list(member(Value::from(1)))), SMALL)),
+            Ok("[[<BigPayload.A: 1>]]".to_owned())
+        );
+        assert_eq!(
+            class(python_str(&list(list(list(member(Value::from(1))))), SMALL)),
+            Err("RecursionError")
         );
     }
 
