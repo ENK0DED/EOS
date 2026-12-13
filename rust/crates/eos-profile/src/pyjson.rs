@@ -305,7 +305,8 @@ mod tests {
     use super::*;
 
     /// A list of lists `depth` deep, built and dumped on a stack of 2 MiB (that of a test
-    /// thread); the value is leaked, because dropping it recurses in `eos-pydantic`.
+    /// thread); the value is leaked, because dropping a `Value` still recurses (eos-pydantic
+    /// part 2 made clone, eq and repr stack-safe, not drop).
     fn dumped_at_depth(depth: usize) -> Result<String, Error> {
         std::thread::Builder::new()
             .stack_size(2 << 20)

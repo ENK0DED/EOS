@@ -5003,17 +5003,39 @@ that was made to the port, and the first call that then failed.
 `src/akkudoktoreos/devices/profile/`: `profilecurve.py`, `batteryprofileruntime.py`,
 `batteryprofile.py`, `inverterprofile.py` and `profilestore.py`, one Rust module each. The
 golden cases are `profile/runtime/*` (31 cases), `profile/models/*` (validation,
-assignment, dumps and field descriptions of the ten models) and `profile/store/*` (the
+assignment, dumps and field descriptions of the ten models, the generic `ProfileDocument`)
+and `profile/store/*` (the
 registry functions and the scenarios of the store on disk). Targets:
 `parity/targets/profileruntime.py`, `profilemodels.py`, `profilestore.py`.
 
 ### Documents and models
 
-- The ten models are declared on `eos-pydantic` line by line; `ProfileBaseModel` is the
-  configuration of `PydanticBaseModel` (`arbitrary_types_allowed`, `use_enum_values`,
+- The ten models are declared on `eos-pydantic` line by line, each with the `__module__`
+  of its file, so `repr(cls)` is Python's; `ProfileBaseModel` is the configuration of
+  `PydanticBaseModel` (`arbitrary_types_allowed`, `use_enum_values`,
   `validate_assignment`, the private `_uuid`) with `extra="forbid"`. `SettingsBaseModel`
-  and `ProfileDocument[X]` add no field and no configuration. `ProfileEntry` is a plain
-  `BaseModel`. Proved by `profile/models/describe`.
+  adds no field and no configuration. `ProfileEntry` is a plain `BaseModel`. Proved by
+  `profile/models/describe` (the target and the replay use `describe_class` of
+  `parity/targets/pydanticmodels.py` and its Rust counterpart, no copies of their own).
+- `ProfileDocument(BaseModel, Generic[CompiledT])` is a class
+  (`profilestore::profile_document`: no field, `BaseModel`'s configuration), and its
+  parametrized classes are classes of their own, declared with `generic_of`:
+  `ProfileDocument[BatteryProfile]` (`batteryprofile::profile_document_of_battery_profile`)
+  and `ProfileDocument[InverterProfile]` in the modules where Python first writes them,
+  `ProfileDocument[Any]` (`profilestore::profile_document_of_any`, the bound of
+  `DocumentT`) in `profilestore`. `BatteryProfileSettings` and `InverterProfileSettings`
+  derive from theirs. `profile/models/generic_class` records names, module, repr, origin,
+  `issubclass` among them, a subclass `OwnDocument(ProfileDocument[BatteryProfile])` and
+  the ten models; `generic_validate` that `model_validate` keeps an instance of a subclass
+  (a settings document by `ProfileDocument[BatteryProfile]` and by `ProfileDocument`) and
+  validates an instance of the origin or of another parametrization again, keeping its
+  fields set (a battery document by `ProfileDocument[InverterProfile]` gives
+  `ProfileDocument[InverterProfile]()` with the battery's fields set); `generic_equal`
+  that `==` compares the generic origin (`ProfileDocument() == ProfileDocument[Any]()`)
+  but not a subclass (`OwnDocument()`, a settings document). `ProfileBaseModel`,
+  `SettingsBaseModel` and `PydanticBaseModel` are no classes here, only configuration:
+  `issubclass` against them is not declared (`PydanticBaseModel` belongs to
+  `eos-coremodel`).
 - `_uuid` (`PydanticBaseModel`, `PrivateAttr(default_factory=lambda: str(uuid.uuid4()))`)
   is random per instance in the reference; every instance here holds
   `00000000-0000-4000-8000-000000000000` (`declare::UUID_PLACEHOLDER`). The identity per
@@ -5272,10 +5294,21 @@ registry functions and the scenarios of the store on disk). Targets:
   `model_dump` and `pyjson::dumps` (the mixin belongs to `eos-coremodel`, which this
   crate does not have).
 
-### Found in `eos-pydantic`
+### On `eos-pydantic` part 2
 
-- `model_dump(mode="json")` turns infinite and NaN floats into `None`
-  (`serialize.rs`, `JsonOut::Float`); pydantic 2.14.4 keeps them as floats. The
-  `json_mode` entry of the two dumps of the document with an infinite voltage and a NaN
-  cutoff (`profile/models/dump` "BatteryProfileSettings infinite") is skipped with this
-  reason. The store does not use the JSON mode.
+- Gone: the `json_mode` dumps of the document with an infinite voltage and a NaN cutoff
+  (`profile/models/dump` "BatteryProfileSettings infinite", indent `None` and 2) were
+  skipped because `model_dump(mode="json")` turned NaN and ±inf into `None`; part 2 keeps
+  them as pydantic does, and both are compared in full. The test helpers are again
+  `eos-pydantic/tests/common` as it is (`model_construct` returns a `Result`, each
+  observation of an outcome on its own, as `parity/pydanticcodec.py` records it), and
+  `describe` is the shared one on both sides. `ProfileDocument` is declared as the generic
+  class it is (above).
+- Kept: the unit test `nesting_takes_no_stack` leaks the list of 9999 levels it builds
+  (`std::mem::forget`), because dropping a `Value` still recurses on the Rust stack
+  (clone, eq and repr no longer do). With a drop in its place the test passed on the
+  2 MiB stack of its thread in a debug build; the leak keeps it independent of how much
+  stack a drop takes.
+- The UUID per instance (`declare::UUID_PLACEHOLDER`) waits for `eos-coremodel`, not
+  for `eos-pydantic`.
+
