@@ -833,7 +833,18 @@ fn fields_eq(x: &ModelInstance, y: &ModelInstance) -> Result<bool, PyErrorValue>
 }
 
 impl Value {
-    /// Returns the class name of the value, as `input_type=` shows it (`type(v).__qualname__`).
+    /// Returns `type(v).__qualname__`, as `input_type=` of an error shows it
+    /// (`Holder.Nested` for a model declared inside a class).
+    #[must_use]
+    pub fn type_qualname(&self) -> String {
+        match self {
+            Self::Model(model) => model.class.qualified_name().to_owned(),
+            _ => self.type_name(),
+        }
+    }
+
+    /// Returns `type(v).__name__`, as Python's messages name the type of a value
+    /// (`must be real number, not Nested`).
     #[must_use]
     pub fn type_name(&self) -> String {
         match self {

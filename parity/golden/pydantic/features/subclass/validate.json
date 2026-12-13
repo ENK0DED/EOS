@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pydantic/features/subclass/validate",
  "function": "parity.targets.pydanticfeatures:validate",
- "description": "An instance of a subclass where its base is expected, with each revalidate_instances, at the top and in fields, lax and strict.",
+ "description": "An instance of a subclass where its base is expected, with each revalidate_instances, at the top and in fields, lax and strict; a model nested in a class as the input of an int field (input_type is its __qualname__).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -1428,6 +1428,98 @@
       "ok": "{\"a\":\"4\"}"
      },
      "private": null
+    }
+   }
+  },
+  {
+   "label": "IntField python {'x': Nested(x=2)}",
+   "args": {
+    "model": "IntField",
+    "data": {
+     "x": [
+      "model",
+      "Nested",
+      {
+       "x": 2
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid integer",
+       "input": [
+        "model",
+        "Nested",
+        {
+         "x": 2
+        },
+        ["x"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for IntField\nx\n  Input should be a valid integer [type=int_type, input_value=Nested(x=2), input_type=Holder.Nested]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid integer\",\"input\":{\"x\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "IntField strict {'x': Nested(x=2)}",
+   "args": {
+    "model": "IntField",
+    "data": {
+     "x": [
+      "model",
+      "Nested",
+      {
+       "x": 2
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid integer",
+       "input": [
+        "model",
+        "Nested",
+        {
+         "x": 2
+        },
+        ["x"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for IntField\nx\n  Input should be a valid integer [type=int_type, input_value=Nested(x=2), input_type=Holder.Nested]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid integer\",\"input\":{\"x\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   }

@@ -1529,7 +1529,12 @@ fn registry() -> &'static Registry {
                 Field::default(Value::None),
             )
             .build();
+        let nested = ModelBuilder::new("Nested")
+            .qualname("Holder.Nested")
+            .field("x", Type::Int, Field::required())
+            .build();
         registry.add(&[
+            &nested,
             &parent,
             &child,
             &parent_always,

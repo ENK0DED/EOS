@@ -454,7 +454,7 @@ impl LineError {
             self.kind.type_name
         ));
         output.push_str(&truncate(&self.input.repr(), 50));
-        output.push_str(&format!(", input_type={}]", self.input.type_name()));
+        output.push_str(&format!(", input_type={}]", self.input.type_qualname()));
         if !self.kind.custom {
             output.push_str(&format!(
                 "\n    For further information visit {}",

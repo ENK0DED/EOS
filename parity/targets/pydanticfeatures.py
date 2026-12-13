@@ -1389,6 +1389,7 @@ UNDOCUMENTED = create_model("Undocumented", x=(int, ...))
 CLASSES: dict[str, type[BaseModel]] = {
     "IntField": IntField, "Nested": Holder.Nested, "Undocumented": UNDOCUMENTED,
 }  # fmt: skip
+MODELS["Nested"] = Holder.Nested
 
 
 def ext_equal(model: str, left: Any, right: Any) -> dict[str, Any]:
@@ -2663,7 +2664,8 @@ def record() -> list[Case]:
         "pydantic/features/subclass/validate",
         validate,
         "An instance of a subclass where its base is expected, with each "
-        "revalidate_instances, at the top and in fields, lax and strict.",
+        "revalidate_instances, at the top and in fields, lax and strict; a model nested in "
+        "a class as the input of an int field (input_type is its __qualname__).",
     )
     child = Child(a=1, b="t")
     for target, instance in (
@@ -2676,6 +2678,7 @@ def record() -> list[Case]:
         ("ParentSubclass", ParentSubclass.model_construct(a="4")),
         ("ParentAlways", ParentAlways.model_construct(a="4")),
         ("Parent", Parent.model_construct(a="4")),
+        ("IntField", {"x": Holder.Nested(x=2)}),
     ):  # fmt: skip
         for kind in ("python", "strict"):
             subclasses.call(f"{target} {kind} {instance!r}", target, encode(instance), kind)
