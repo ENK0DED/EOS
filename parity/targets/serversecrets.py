@@ -25,6 +25,7 @@ computes bits of ``mask_value("dsn", ...)`` (see the wrapper) that show whether 
 each letter of ``password`` under ``re.IGNORECASE`` and the ``.`` of ``\\.`` match ``c``.
 """
 
+import datetime
 import enum
 import functools
 from typing import Any, Callable
@@ -576,7 +577,15 @@ def _keys() -> list[tuple[str, Any]]:
         ("tuple key of a 4301-digit int", ["dict", [["tuple", "a", ["pow10", 4300, 0, 1]], 1]]),
         ("tuple key of a 4300-digit int", ["dict", [["tuple", limit], 1]]),
         ("tuple key of an exception", ["dict", [["tuple", ["exception", "ValueError", "token"]], 1]]),
+    ] + [
+        # str() of a named zone is its name: the AttributeError names the class as CPython does.
+        (f"named zone key {name!r}, {value!r}", _encode({datetime.timezone(ZERO, name): value}))
+        for name in ("token", "dsn", "x")
+        for value in ("test", "***", "", None)
     ]  # fmt: skip
+
+
+ZERO = datetime.timedelta(0)
 
 
 def _redact_case() -> Case:

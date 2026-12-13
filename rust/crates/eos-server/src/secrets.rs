@@ -296,9 +296,25 @@ fn key_lower(key: &Value) -> Result<String> {
     key.as_str_like().map(lower).ok_or_else(|| {
         Error::attribute(format!(
             "'{}' object has no attribute 'lower'",
-            key.type_name()
+            class_name(key)
         ))
     })
+}
+
+/// The name of a value's class as CPython's `AttributeError` writes it (`tp_name`): the
+/// types written in C carry their module, which `type_name` (pydantic's `input_type`)
+/// leaves out.
+fn class_name(value: &Value) -> String {
+    let name = value.type_name();
+    if !matches!(value, Value::Ext(_)) {
+        return name;
+    }
+    match name.as_str() {
+        "datetime" | "date" | "time" | "timedelta" | "timezone" => format!("datetime.{name}"),
+        "ZoneInfo" => "zoneinfo.ZoneInfo".to_owned(),
+        "TzInfo" => "pydantic_core._pydantic_core.TzInfo".to_owned(),
+        _ => name,
+    }
 }
 
 // ------------------------------------------------------------------ the DSN patterns

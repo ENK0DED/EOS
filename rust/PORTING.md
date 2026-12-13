@@ -7750,6 +7750,14 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   value is not the mask (`redact` `plain enum secret key`, `... empty`, `strip_masked`
   `... mask`; lowering every key makes 10 comparisons differ, lowering before the checks
   of the value fails `... empty` (`mask_value`) and `... mask` (`is_masked`), 2 each).
+  The class is named as CPython's `tp_name` writes it, which for types written in C
+  carries the module: `datetime.datetime`, `datetime.date`, `datetime.time`,
+  `datetime.timedelta`, `datetime.timezone`, `zoneinfo.ZoneInfo`,
+  `pydantic_core._pydantic_core.TzInfo`; pendulum's, pydantic's and EOS's classes, the
+  paths and `UUID` by their name, as measured with Python for each class the extension
+  values hold (`named zone key 'token', 'test'` and the others: `str()` of a named
+  `timezone` is its name; without the module 10 comparisons differ). Of these only a
+  named zone and a path can have a secret `str()`.
 - The three patterns are applied in turn, each to the result of the one before (`seeded`
   calls of `mask_value`; applying them to the original makes 15 comparisons differ),
   each replacing all its matches left to right (`?password=&pwd=x#y`, `password=first
