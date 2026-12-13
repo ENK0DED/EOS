@@ -1,0 +1,411 @@
+//! The shared owner of the EOS endpoints and periodic operations.
+use crate::lifecycle::{Exit, Settings};
+use crate::{
+    admin, configrest,
+    installation::{Installation, integer, text},
+    services::{Connections, Notifications, Run},
+    worker::{Probe, Service},
+};
+use eos_adapter::{Adapter, HomeAssistant};
+use eos_commonsettings::runtime::{FixedEnvironment, HostLookup, Runtime};
+use eos_config::{
+    classes::Sections,
+    config::{ConfigEos, Inputs, SystemHost},
+};
+use eos_data::{DataError, measurement::Measurement};
+use eos_ems::{EnergyManagement, Mode, RunOptions};
+use eos_http::{
+    app::{HandlerResult, Reply},
+    eosroutes::RouteRow,
+    parity::Pins,
+    problem::Raised,
+    request::Request,
+};
+use eos_legacy::Legacy;
+use eos_logging::Logger;
+use eos_optimization::devices::ResourceRegistry;
+use eos_prediction::Prediction;
+use eos_presencerest::Profiles;
+use eos_pydantic::value::{Dict, PyErrorValue, Value};
+use eos_requests::{Fixtures, Network, Transport};
+use eos_time::datetime::DateTime;
+use std::{io, sync::Arc};
+use tokio::sync::watch;
+
+struct Localhost;
+impl HostLookup for Localhost {
+    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
+        if name.eq_ignore_ascii_case("localhost") || name.parse::<std::net::Ipv4Addr>().is_ok() {
+            Ok(if name.eq_ignore_ascii_case("localhost") {
+                "127.0.0.1".into()
+            } else {
+                name.into()
+            })
+        } else {
+            Err(PyErrorValue {
+                class: "gaierror".into(),
+                message: "[Errno -2] Name or service not known".into(),
+            })
+        }
+    }
+}
+
+pub(crate) struct Application {
+    pub(crate) config: ConfigEos,
+    pub(crate) data: Installation,
+    pub(crate) pins: Option<Pins>,
+    pub(crate) log: Arc<Logger>,
+    settings: watch::Sender<Settings>,
+    stop: watch::Sender<Option<Exit>>,
+    started: String,
+    profiles: Arc<Profiles>,
+    archive: eos_livepv::Archive,
+    ems: EnergyManagement,
+    connections: Connections,
+    legacy: Legacy,
+    resources: ResourceRegistry,
+}
+
+fn io_error(error: impl std::fmt::Display) -> io::Error {
+    io::Error::other(error.to_string())
+}
+
+fn internal(_: impl std::fmt::Debug) -> Raised {
+    Raised::other("RuntimeError", "EOS service operation failed")
+}
+
+fn server_defaults(c: &mut ConfigEos) -> io::Result<()> {
+    let host = text(c, "server/host").unwrap_or_else(|| "127.0.0.1".into());
+    let port = integer(c, "server/port").unwrap_or(8503);
+    for (key, value) in [
+        ("server/host", Value::from(host.clone())),
+        ("server/port", Value::from(port)),
+        ("server/eosdash_host", Value::from(host)),
+        ("server/eosdash_port", Value::from(port + 1)),
+    ] {
+        if matches!(c.get_nested_value(key).map_err(io_error)?, Value::None) {
+            c.set_nested_value(key, &value).map_err(io_error)?;
+        }
+    }
+    Ok(())
+}
+
+impl Application {
+    pub(crate) fn open(
+        inputs: Inputs,
+        pins: Option<Pins>,
+        log: Arc<Logger>,
+        settings: watch::Sender<Settings>,
+        stop: watch::Sender<Option<Exit>>,
+    ) -> io::Result<Self> {
+        let offline = pins.is_some();
+        let started = admin::timestamp(None).map_err(io_error)?;
+        let cwd = inputs.cwd.clone();
+        let root = inputs.package_root.clone();
+        let token = inputs
+            .environ
+            .iter()
+            .find(|(k, _)| k == "SUPERVISOR_TOKEN")
+            .map(|(_, v)| v.clone());
+        let transport: Arc<dyn Transport + Send + Sync> = if offline {
+            Arc::new(Fixtures::from_env().map_err(io_error)?)
+        } else {
+            Arc::new(Network::new())
+        };
+        let adapter = Adapter::new(token.clone());
+        let mut sections = Sections::live(&inputs);
+        let profiles = Profiles::install(&inputs, &mut sections);
+        sections.providers.homeassistant = adapter.runtime(transport.clone());
+        sections.providers.adapter_provider_ids = Arc::new(eos_adapter::ProviderIds);
+        sections.providers.prediction_provider_ids = Arc::new(eos_prediction::ProviderIds);
+        let mut runtime = Runtime::system();
+        runtime.ems = Some(adapter.ems_runtime());
+        runtime.environment = Arc::new(FixedEnvironment(
+            inputs
+                .environ
+                .iter()
+                .map(|(k, v)| (k.clone(), v.into()))
+                .collect(),
+        ));
+        if offline {
+            runtime.hosts = Arc::new(Localhost);
+        }
+        let mut config = ConfigEos::new(
+            inputs,
+            sections,
+            Arc::new(SystemHost),
+            runtime,
+            &Dict::new(),
+        )
+        .map_err(io_error)?;
+        log.update(&mut config).map_err(io_error)?;
+        server_defaults(&mut config)?;
+        let mut data = Installation::open(&config, &cwd).map_err(io_error)?;
+        let mut ems = EnergyManagement::default();
+        ems.package_root = root.into();
+        ems.frozen_search = offline;
+        ems.cache = data.cache.clone();
+        ems.ensure_start_datetime(&config).map_err(io_error)?;
+        let p = &mut data.prediction;
+        eos_liveprices::register(p, (!offline).then(|| transport.clone())).map_err(io_error)?;
+        eos_solar::register(p).map_err(io_error)?;
+        eos_solar::register_akkudoktor(p, eos_livepv::remote_akkudoktor).map_err(io_error)?;
+        let archive = eos_livepv::register(
+            p,
+            |lat, lon| Ok(eos_solar::sky(lat, lon)?.turbidity),
+            move |transport, base, token_override, id| {
+                HomeAssistant::new(transport, token.as_deref())
+                    .pv_entity(base, token_override, id)
+                    .map_err(|e| DataError::runtime(e.to_string()))
+            },
+        )
+        .map_err(io_error)?;
+        eos_presencerest::register(p, ems.presence.clone()).map_err(io_error)?;
+        if offline {
+            eos_presencerest::open_fixture_store(&config, &ems.presence).map_err(io_error)?;
+        }
+        let connections = Connections {
+            adapter,
+            cache: data.cache.clone(),
+            transport,
+            log: log.clone(),
+            notifications: if offline {
+                Notifications::with_sender(log.clone(), |_| false)?
+            } else {
+                Notifications::start(log.clone())?
+            },
+            wait: if offline {
+                |_| {}
+            } else {
+                |s| std::thread::sleep(std::time::Duration::from_secs(s))
+            },
+        };
+        settings.send_replace(Settings::read(&config, offline));
+        Ok(Self {
+            started,
+            config,
+            data,
+            ems,
+            connections,
+            settings,
+            stop,
+            pins,
+            log,
+            archive,
+            profiles,
+            legacy: Legacy::default(),
+            resources: ResourceRegistry::default(),
+        })
+    }
+
+    fn control(&mut self, restart: bool) -> HandlerResult {
+        let action = if restart {
+            self.data.stores().save().map_err(internal)?;
+            Exit::Restart {
+                data: text(&self.config, "general/data_folder_path"),
+                config: text(&self.config, "general/config_folder_path"),
+            }
+        } else {
+            Exit::Stop
+        };
+        self.stop.send_replace(Some(action));
+        Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![
+            (
+                "message".into(),
+                Value::from(if restart {
+                    "Restarting EOS..."
+                } else {
+                    "Stopping EOS..."
+                }),
+            ),
+            ("pid".into(), Value::from(i64::from(std::process::id()))),
+        ]))))
+    }
+
+    fn dispatch(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
+        let path = row.1;
+        if path.starts_with("/v1/admin/") {
+            return match row.2 {
+                "fastapi_admin_server_restart_post" => self.control(true),
+                "fastapi_admin_server_shutdown_post" => self.control(false),
+                name => self.data.stores().handle(name),
+            };
+        }
+        let config = &mut self.config;
+        if path.starts_with("/v1/config") {
+            return configrest::handle_with_logger(row, request, config, Some(&self.log));
+        }
+        if path.starts_with("/v1/logging/") {
+            return eos_logging::handle(row, request, config);
+        }
+        if path.starts_with("/v1/prediction/pv-adaptive/") {
+            return eos_livepv::handle(
+                row,
+                request,
+                &mut eos_livepv::State {
+                    config,
+                    archive: &self.archive,
+                },
+            );
+        }
+        if path.starts_with("/v1/thermal/") || path.starts_with("/v1/profile") {
+            return eos_presencerest::handle(
+                row,
+                request,
+                &mut eos_presencerest::State {
+                    config,
+                    profiles: &self.profiles,
+                    presence: Some(&self.ems.presence),
+                },
+            );
+        }
+        let measurement = &mut self.data.measurement;
+        let prediction = &mut self.data.prediction;
+        let ems = &mut self.ems;
+        if path.starts_with("/v1/measurement/") {
+            return eos_measurementrest::handle(
+                row,
+                request,
+                &mut eos_measurementrest::State {
+                    config,
+                    measurement,
+                    ems,
+                },
+            );
+        }
+        if path.starts_with("/v1/prediction/")
+            || matches!(
+                path,
+                "/strompreis" | "/gesamtlast" | "/gesamtlast_simple" | "/pvforecast"
+            )
+        {
+            let mut runtime = Forecast {
+                ems,
+                connections: &mut self.connections,
+                database: &self.data.database,
+            };
+            return eos_predictionrest::handle(
+                row,
+                request,
+                &mut eos_predictionrest::State {
+                    config,
+                    measurement,
+                    prediction,
+                    runtime: &mut runtime,
+                    modules: eos_solar::modules,
+                    inverters: eos_solar::inverters,
+                },
+            );
+        }
+        let mut run = Run {
+            prediction,
+            connections: &mut self.connections,
+        };
+        eos_emsrest::handle(
+            row,
+            request,
+            &mut eos_emsrest::State {
+                config,
+                measurement,
+                ems,
+                services: &mut run,
+                legacy: &mut self.legacy,
+                resources: &mut self.resources,
+            },
+        )
+    }
+
+    pub(crate) fn scheduled_run(&mut self) -> eos_ems::Result<()> {
+        let mut run = Run {
+            prediction: &mut self.data.prediction,
+            connections: &mut self.connections,
+        };
+        let mut services = eos_emsrest::with_legacy(&mut run, &mut self.legacy);
+        self.ems
+            .run_mut(
+                &mut self.config,
+                &mut self.data.measurement,
+                &mut services,
+                &RunOptions::default(),
+            )
+            .map(drop)
+    }
+
+    pub(crate) fn finish(&mut self, generation: u64) -> io::Result<()> {
+        if !self.ems.log.is_empty() {
+            self.log.ems_diagnostics(&self.ems.log);
+            self.ems.log.clear();
+        }
+        if self.config.settings_generation() != generation {
+            self.log.refresh(&self.config).map_err(io_error)?;
+            self.settings
+                .send_replace(Settings::read(&self.config, self.pins.is_some()));
+        }
+        self.data.refresh(&self.config).map_err(io_error)?;
+        Ok(())
+    }
+}
+
+impl Service for Application {
+    fn health(&self) -> Probe {
+        admin::probe(
+            self.ems.run_times(),
+            self.started.clone(),
+            crate::startup::EOS_VERSION.into(),
+            self.pins.clone(),
+        )
+    }
+    fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
+        let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
+        eos_time::context::with_context(context, || {
+            let generation = self.config.settings_generation();
+            let reply = self.dispatch(row, request);
+            self.finish(generation).map_err(internal)?;
+            reply
+        })
+    }
+}
+
+struct Forecast<'a> {
+    ems: &'a mut EnergyManagement,
+    connections: &'a mut Connections,
+    database: &'a eos_data::store::DatabaseStore,
+}
+
+impl eos_predictionrest::Runtime for Forecast<'_> {
+    fn start(&mut self, c: &ConfigEos) -> eos_data::Result<DateTime> {
+        self.ems
+            .ensure_start_datetime(c)
+            .map_err(|_| DataError::runtime("Cannot initialize the EMS slot"))
+    }
+    fn update(
+        &mut self,
+        c: &mut ConfigEos,
+        m: &mut Measurement,
+        p: &mut Prediction,
+        force_enable: bool,
+        force_update: bool,
+    ) -> eos_data::Result<()> {
+        let options = RunOptions {
+            mode: Some(Mode::Prediction),
+            force_enable,
+            force_update,
+            ..Default::default()
+        };
+        let mut run = Run {
+            prediction: p,
+            connections: self.connections,
+        };
+        self.ems
+            .run_mut(c, m, &mut run, &options)
+            .map(drop)
+            .map_err(|_| DataError::runtime("Prediction update failed"))
+    }
+    fn refresh_measurement(&mut self, c: &ConfigEos, m: &mut Measurement) -> eos_data::Result<()> {
+        eos_measurementrest::refresh(
+            c,
+            m,
+            self.database.sequence_settings(text(c, "general/timezone")),
+        )
+    }
+}

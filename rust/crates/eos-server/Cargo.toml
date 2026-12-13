@@ -14,6 +14,11 @@ workspace = true
 [dependencies]
 eos-adapter.workspace = true
 eos-ems.workspace = true
+eos-emsrest.workspace = true
+eos-logging.workspace = true
+eos-livepv.workspace = true
+eos-presencerest.workspace = true
+eos-predictionrest.workspace = true
 eos-optimization.workspace = true
 eos-requests.workspace = true
 eos-solar.workspace = true

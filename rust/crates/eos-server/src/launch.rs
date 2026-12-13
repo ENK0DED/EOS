@@ -1,0 +1,182 @@
+//! Production command line and the separate local-only fixture process.
+use crate::{
+    lifecycle::{self, Exit, Settings},
+    runtime::Application,
+    startup,
+    worker::Worker,
+};
+use eos_http::{
+    cli::{self, CliArgs, Terminal},
+    eosredirect::SettingsSource,
+    healthcheck, lifespan,
+    parity::{self, Pins, SetUp},
+    wire::{self, ServerConfig},
+};
+use eos_logging::Logger;
+use std::{env, io, os::unix::process::CommandExt, process::Command, sync::Arc, time::Instant};
+use tokio::{net::TcpListener, sync::watch};
+
+fn fail(error: impl std::fmt::Display) -> io::Error {
+    io::Error::other(error.to_string())
+}
+
+/// Run an EOS server process. Only the dedicated parity executable enables
+/// frozen time, loopback-only traffic and optional fixture control routes.
+pub fn main(offline: bool) -> i32 {
+    let mut args = env::args();
+    let name = args.next().unwrap_or_default();
+    let args = args.collect::<Vec<_>>();
+    if !offline && args == ["--healthcheck"] {
+        let outcome = healthcheck::main(env::var(healthcheck::PORT_FILE_ENV).ok().as_deref());
+        eprint!("{}", outcome.stderr);
+        return outcome.status;
+    }
+    let parsed = match cli::cli_parse_args(&name, &args, &Terminal::of_process()) {
+        Err(exit) => {
+            print!("{}", exit.stdout);
+            eprint!("{}", exit.stderr);
+            return exit.status;
+        }
+        Ok((parsed, _)) => parsed,
+    };
+    let result = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .max_blocking_threads(40)
+        .build()
+        .and_then(|runtime| runtime.block_on(serve(parsed, offline)));
+    match result {
+        Ok(Exit::Stop) => 0,
+        Ok(Exit::Restart { data, config }) if !offline => {
+            // Replace the process after the listener and stores are closed. This
+            // also works when the server is PID 1 in an application container.
+            let error = env::current_exe().and_then(|exe| {
+                let mut command = Command::new(exe);
+                command.args(args);
+                if let Some(path) = data {
+                    command.env("EOS_DIR", path);
+                }
+                if let Some(path) = config {
+                    command.env("EOS_CONFIG_DIR", path);
+                }
+                Err::<(), _>(command.exec())
+            });
+            if let Err(e) = error {
+                eprintln!("Wattwerk restart failed: {e}");
+            }
+            1
+        }
+        Ok(Exit::Restart { .. }) => 0,
+        Err(e) => {
+            eprintln!("Wattwerk: {e}");
+            1
+        }
+    }
+}
+
+async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
+    let setup = if offline {
+        Some(
+            SetUp::from_vars(|key| env::var(key).ok())
+                .map_err(fail)?
+                .ok_or_else(|| fail("The fixture server requires EOS_PARITY_NOW"))?,
+        )
+    } else {
+        None
+    };
+    let pins = setup.as_ref().map(|s| Pins::new(s.now_us));
+    let port_override = if offline {
+        Some(
+            args.port
+                .as_ref()
+                .and_then(|v| u16::try_from(v).ok())
+                .ok_or_else(|| fail("Expected --port"))?,
+        )
+    } else {
+        None
+    };
+    let inputs = if offline {
+        let (empty, _) = cli::cli_parse_args("wattwerk", &[], &Terminal::of_process())
+            .map_err(|e| fail(e.stderr))?;
+        startup::inputs(empty)?
+    } else {
+        startup::inputs(args)?
+    };
+    let (publish, settings) = watch::channel(Settings::initial());
+    let (stop, mut stopping) = watch::channel(None);
+    let log = Arc::new(Logger::new(env::var("EOS_LOGGING__LEVEL").ok()));
+    let init_log = log.clone();
+    let frozen = pins.clone();
+    let owner = Worker::start(move || {
+        let context = frozen.as_ref().map(Pins::context).unwrap_or_default();
+        eos_time::context::with_context(context, || {
+            Application::open(inputs, frozen, init_log, publish, stop)
+        })
+    })
+    .await?;
+    let initial = settings.borrow().clone();
+    let host = if offline {
+        "127.0.0.1".into()
+    } else {
+        initial
+            .server
+            .host
+            .ok_or_else(|| fail("Expected server.host"))?
+    };
+    let port = port_override
+        .or_else(|| initial.port.and_then(|v| u16::try_from(v).ok()))
+        .ok_or_else(|| fail("Invalid server.port"))?;
+    if !offline && let Some(user) = initial.user {
+        check_account(&user)?;
+    }
+    let life = lifecycle::lifespan(&owner, settings.clone());
+    let redirects: SettingsSource = Arc::new(move || settings.borrow().server.clone());
+    let web = if offline { None } else { startup::web_root() };
+    let mut app = owner.app(log.clone(), &redirects, web.as_deref())?;
+    if let Some(pins) = &pins
+        && setup.is_some_and(|s| s.control)
+    {
+        app.insert_front(parity::control_routes(pins).map_err(|e| fail(e.0))?);
+    }
+    let origin = Instant::now();
+    // The manager's initial last_run is zero on Python's system monotonic clock.
+    let clock = Arc::new(move || 1e12 + origin.elapsed().as_secs_f64());
+    let started = lifespan::startup(&life, clock, log, pins.as_ref())
+        .await
+        .map_err(|e| fail(e.str()))?;
+    let result = async {
+        let listener = TcpListener::bind((host.as_str(), port)).await?;
+        if !offline {
+            healthcheck::publish_port(
+                &listener.local_addr()?.port().into(),
+                env::var(healthcheck::PORT_FILE_ENV).ok().as_deref(),
+            )?;
+        }
+        let config = ServerConfig {
+            access_log: !offline,
+            ..Default::default()
+        };
+        wire::serve(Arc::new(app), listener, config, async {
+            tokio::select! {
+                ()=wire::shutdown_signal()=>(),
+                _=stopping.changed()=>(),
+            }
+        })
+        .await
+    }
+    .await;
+    lifespan::shutdown(started, &life)
+        .await
+        .map_err(|e| fail(e.str()))?;
+    result?;
+    Ok(stopping.borrow().clone().unwrap_or(Exit::Stop))
+}
+
+fn check_account(user: &str) -> io::Result<()> {
+    let current = Command::new("/usr/bin/id").arg("-un").output()?;
+    if current.status.success() && String::from_utf8_lossy(&current.stdout).trim() == user {
+        return Ok(());
+    }
+    Err(fail(
+        "Start Wattwerk under the configured server.run_as_user account",
+    ))
+}

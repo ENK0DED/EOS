@@ -204,6 +204,15 @@ fn arguments(row: &RouteRow, request: &Request, config: &ConfigEos) -> Result<Ar
 /// Returns request validation errors, EOS problem details or an internal error
 /// for an unexpected filesystem or configuration failure.
 pub fn handle(row: &RouteRow, request: Request, config: &mut ConfigEos) -> HandlerResult {
+    handle_with_logger(row, request, config, None)
+}
+
+pub(crate) fn handle_with_logger(
+    row: &RouteRow,
+    request: Request,
+    config: &mut ConfigEos,
+    logger: Option<&eos_logging::Logger>,
+) -> HandlerResult {
     let args = arguments(row, &request, config)?;
     let argument = |name| {
         args.get(name)
@@ -237,6 +246,13 @@ pub fn handle(row: &RouteRow, request: Request, config: &mut ConfigEos) -> Handl
         "fastapi_config_put_key" => {
             let path = text("path")?;
             write_key(config, path, argument("value")?).map_err(|e| update_error(e, path))?;
+            if let Some(logger) = logger
+                && path.trim_matches('/').split('/').next() == Some("logging")
+            {
+                logger
+                    .update(config)
+                    .map_err(|_| Raised::other("RuntimeError", "Logging configuration failed"))?;
+            }
         }
         _ => return Err(Raised::other("KeyError", row.2)),
     }

@@ -80,7 +80,7 @@ pub struct Installation {
     pub prediction: Prediction,
     /// Provider request cache and planning state.
     pub cache: Arc<Registry>,
-    database: DatabaseStore,
+    pub(crate) database: DatabaseStore,
     paths: Paths,
     folder: PyPath,
     fs: Fs,
