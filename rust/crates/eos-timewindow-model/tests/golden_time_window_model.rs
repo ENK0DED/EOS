@@ -491,6 +491,17 @@ fn tagged(tag: &str, items: Vec<Golden>) -> Golden {
     Golden::map([(tag, Golden::List(items))])
 }
 
+/// The items of `windows` of a sequence instance.
+fn windows_of(instance: &Value) -> Vec<Value> {
+    match instance {
+        Value::Model(model) => match model.get("windows") {
+            Some(Value::List(items)) => items.clone(),
+            _ => Vec::new(),
+        },
+        _ => Vec::new(),
+    }
+}
+
 /// What a sequence method gives the target: its result, or the parts of `to_series`.
 enum SequenceResult {
     Value(Golden),
@@ -640,18 +651,25 @@ fn sequence_method() -> Result<(), Error> {
                     }
                 })?
             };
-            let count = match &instance {
-                Value::Model(model) => match model.get("windows") {
-                    Some(Value::List(items)) => items.len(),
-                    _ => 0,
-                },
-                _ => 0,
-            };
-            let mut places: Vec<usize> = (0..count).collect();
+            let mut objects = windows_of(&instance);
+            let mut places: Vec<usize> = (0..objects.len()).collect();
+            if name == "add_window" {
+                objects.extend(args.first().cloned());
+            }
             let result = call_sequence_method(&mut instance, &mut places, name, &args)
                 .map_err(|e| raised(&e))?;
-            let windows = Golden::List(places.iter().map(|&p| window_ref(p)).collect());
-            Ok((result, windows))
+            // The windows after the call, read from the instance: the place of each among
+            // the objects before it (each instance has its own `_uuid`).
+            let mut used = vec![false; objects.len()];
+            let mut after = Vec::new();
+            for item in windows_of(&instance) {
+                let found = (0..objects.len())
+                    .find(|&i| !used[i] && try_py_eq(&objects[i], &item).unwrap_or(false))
+                    .ok_or_else(|| PyError::new("LookupError", "a window of no place"))?;
+                used[found] = true;
+                after.push(window_ref(found));
+            }
+            Ok((result, Golden::List(after)))
         });
         Ok(match outcome {
             Ok((SequenceResult::Value(result), windows)) => {
