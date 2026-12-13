@@ -100,8 +100,9 @@
   "s56": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAfI051g0GAA=="}},
   "s57": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgAAQLCr/RQGAA=="}},
   "s58": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AHyNOdYNBgAA+Ij++xQGAA=="}},
-  "s59": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAIAFAAAAAAAAAA=="}},
-  "s60": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AA6PIukUBgAAbmZA/RQGAAAAAAAAAACA"}}
+  "s59": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAIDA+d8U6xoGAA=="}},
+  "s60": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAIAFAAAAAAAAAA=="}},
+  "s61": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AA6PIukUBgAAbmZA/RQGAAAAAAAAAACA"}}
  },
  "calls": [
   {
@@ -18972,6 +18973,478 @@
    }
   },
   {
+   "label": "construct DatetimeIndex int nat sentinel no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [-9223372036854775808],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex int nat sentinel tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [-9223372036854775808],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex int nat sentinel tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [-9223372036854775808],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex int nat sentinel tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [-9223372036854775808],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "ns",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[ns, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex int nat sentinel tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [-9223372036854775808],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "ns",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[ns, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex int nat sentinel tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [-9223372036854775808],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "ns",
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[ns, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "construct Index int nat sentinel",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": [-9223372036854775808],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "int64",
+    "values": [-9223372036854775808]
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and bad no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "bad"],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: bad"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and bad tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "bad"],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: bad"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and bad tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "bad"],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: bad"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and bad tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "bad"],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and bad tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "bad"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and bad tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "bad"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "construct Index near min string and bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": ["1677-09-21 00:12:43.145224193", "bad"],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "str",
+    "values": ["1677-09-21 00:12:43.145224193", "bad"]
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and now no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "now"],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and now tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "now"],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and now tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "now"],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAIAAlueKSSbZFw=="}},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and now tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "now"],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and now tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "now"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex near min string and now tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": ["1677-09-21 00:12:43.145224193", "now"],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 1677-09-21 00:12:43 underflows past 1677-09-21 00:12:43.145224193"
+   }
+  },
+  {
+   "label": "construct Index near min string and now",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "Index",
+    "data": ["1677-09-21 00:12:43.145224193", "now"],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Index",
+    "dtype": "str",
+    "values": ["1677-09-21 00:12:43.145224193", "now"]
+   }
+  },
+  {
    "label": "construct DatetimeIndex beyond int64 big int no tz",
    "args": {
     "ctx": {
@@ -19969,7 +20442,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s59"},
+    "values": {"$shared": "s60"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -19997,7 +20470,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s59"},
+    "values": {"$shared": "s60"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -20025,7 +20498,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s59"},
+    "values": {"$shared": "s60"},
     "unit": "ns",
     "tz": {
      "type": "timezone",
@@ -20058,7 +20531,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s59"},
+    "values": {"$shared": "s60"},
     "unit": "ns",
     "tz": {
      "type": "ZoneInfo",
@@ -20095,7 +20568,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s59"},
+    "values": {"$shared": "s60"},
     "unit": "ns",
     "tz": {
      "type": "ZoneInfo",
@@ -20132,7 +20605,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s59"},
+    "values": {"$shared": "s60"},
     "unit": "ns",
     "tz": {
      "type": "Timezone",
@@ -20151,7 +20624,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s60"},
+     "values": {"$shared": "s61"},
      "unit": "us",
      "tz": null
     },
@@ -20187,7 +20660,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s60"},
+     "values": {"$shared": "s61"},
      "unit": "us",
      "tz": {
       "type": "ZoneInfo",
@@ -20226,7 +20699,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s60"},
+     "values": {"$shared": "s61"},
      "unit": "us",
      "tz": {
       "type": "ZoneInfo",
@@ -20265,7 +20738,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s60"},
+     "values": {"$shared": "s61"},
      "unit": "us",
      "tz": {
       "type": "Timezone",
@@ -20304,7 +20777,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s60"},
+     "values": {"$shared": "s61"},
      "unit": "us",
      "tz": {
       "type": "timezone",

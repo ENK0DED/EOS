@@ -54999,6 +54999,130 @@
    }
   },
   {
+   "label": "span opposite to the step 1 0 2ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "2ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "span opposite to the step 3 0 2ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 3,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "2ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "span opposite to the step 0 -3 2ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": -3,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "2ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "span opposite to the step 0 3 -2ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 3,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "-2ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
    "label": "zones differ",
    "args": {
     "ctx": {

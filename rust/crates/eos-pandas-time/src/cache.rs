@@ -103,10 +103,17 @@ pub(crate) fn convert_cached(
         Container::Index => lookup_objects_of(&index, elements)?,
         Container::Series => lookup_series(&index, elements)?,
     };
+    // `kept[k]` is the position of the index's `k`-th value among the converted unique
+    // values; a position the lookup gives outside them is an error, not a panic.
+    let converted = |k: usize| {
+        kept.get(k)
+            .and_then(|&j| cache_dates.values().get(j).copied())
+            .ok_or_else(|| PdError::new("IndexError", "the cache index is longer than its values"))
+    };
     let values = positions
         .iter()
-        .map(|p| p.map_or(NAT, |k| cache_dates.values()[kept[k]]))
-        .collect();
+        .map(|p| p.map_or(Ok(NAT), converted))
+        .collect::<PdResult<_>>()?;
     Ok(Some(DatetimeIndex::new(
         values,
         cache_dates.reso(),

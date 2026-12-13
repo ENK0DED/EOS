@@ -1469,6 +1469,14 @@ def _date_range_case() -> Case:
             },
         ),
     ]
+    # A span opposite to the step: `(end - start) // stride` floors it (no value).
+    for start, end, freq in [(1, 0, "2ns"), (3, 0, "2ns"), (0, -3, "2ns"), (0, 3, "-2ns")]:
+        calls.append(
+            (
+                f"span opposite to the step {start} {end} {freq}",
+                {"start": _raw_ts(start, "ns"), "end": _raw_ts(end, "ns"), "freq": freq},
+            )
+        )
     for label, kwargs in calls + errors:
         case.call(label, CTX, kwargs)
     return case
@@ -1592,6 +1600,41 @@ STRING_SETS: dict[str, list[Any]] = {
     "zulu minutes": ["2024-01-01T10:15Z", "2024-01-01T11:30Z"],
     "offset minutes": ["2024-01-01T10:15+01:00", "2024-01-02T10:15+01:00"],
     "day month name": ["14 March 2024", "15 March 2024", None],
+    # Each month by its full and its abbreviated name (`%B`, `%b`).
+    "full month names": [
+        f"14 {m} 2024"
+        for m in [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ]
+    ],
+    "abbreviated month names": [
+        f"14 {m} 2024"
+        for m in [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec",
+        ]
+    ],
     "upper month name": ["14 MARCH 2024", "15 march 2024"],
     "day first slashes": ["13/01/2024", "14/01/2024"],
     "month first slashes time": ["01/13/2024 10:00", "01/14/2024 11:30"],
@@ -1777,6 +1820,10 @@ def _cache_patterns() -> dict[str, list[Any]]:
         "strings with and without nul": ["2024-01-01", "2024-01-01\x00\x00"],
         "string with inner nul": ["2024-01-01\x00x", "2024-01-02"],
         "nul and string": ["\x00", "2024-01-01"],
+        # Three values, two of them null: the index of unique values holds `None` and
+        # `NaT`, which `drop_duplicated` takes for one.
+        "none nat timestamp": [None, NAT, _raw_ts(1, "ns")],
+        "string and nan": ["2024-01-01", float("nan")],
     }
 
 
@@ -2362,6 +2409,10 @@ def _construct_elements() -> dict[str, list[Any]]:
             _endpoint("2024-01-01", "ns", "UTC"),
         ],
         "quarter strings": ["2024Q1", "2024Q2"],
+        "int nat sentinel": [NPY_NAT],
+        # The value beyond the margin of the wall times raises before the next element.
+        "near min string and bad": ["1677-09-21 00:12:43.145224193", "bad"],
+        "near min string and now": ["1677-09-21 00:12:43.145224193", "now"],
     }
 
 

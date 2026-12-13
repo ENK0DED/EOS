@@ -4127,9 +4127,11 @@ and where the values come from) and the case of that form:
   `unit=` and an ISO format leave the cache out [`cache format now 51 list
   format=%Y-%m-%d %H:%M`]. An `OutOfBoundsDatetime` of the cache of a list or an array
   with `errors="coerce"` leaves the cache out. Sensitivity: of 23 breaks of `cache.rs`
-  and its call, 17 fail a case; 6 are not observable: keeping the repeated values of a
-  `DatetimeIndex` (the lookup finds the first), a default for a string not found (every
-  value's string is in the index), the nanoseconds of a `Timestamp` compared with a
+  and its call, 19 fail a case: keeping the repeated values of a `DatetimeIndex` fails
+  [`cache none nat timestamp 51 list `] (`None` and `NaT` are one value of that index;
+  a lookup outside the converted values is an `IndexError`, not a panic), a default for
+  a string not found fails [`cache string ending in nul 51 list `, `cache string and
+  nan 51 list `]. 4 are not observable: the nanoseconds of a `Timestamp` compared with a
   `datetime` (their hashes never meet), the `OutOfBoundsDatetime` catch (no input of a
   probe of 7 forms raises it with `errors="coerce"`), a `Series` of datetimes looked up
   as objects and in the coarser unit (equal instants convert exactly).
@@ -4167,7 +4169,8 @@ and where the values come from) and the case of that form:
   last check (`strftime` of the guess against the filled tokens) rejected none of 416
   generated strings whose earlier checks passed, and the `%` that `_get_format_regex`
   shows for a bad directive `\` cannot occur, since CPython 3.13's `pattern()` escapes
-  every backslash of the format.
+  every backslash of the format. A full month name read as a lower month (`%B`) fails
+  [`strings full month names list `].
 
 ### Index constructors
 
@@ -4238,12 +4241,14 @@ without `utc=True` [to_datetime `objects … `].
   EOS builds its indexes from civil dates (test
   `construct_zoned_index_of_a_timestamp_beyond_python_years_is_not_ported`, with a
   `"now"` after it that is not read).
-- Sensitivity: of 22 breaks of `construct.rs`, `todatetime.rs` and `index.rs`, 17 fail
-  `construct`; five are not observable: the int fast path (`array_to_datetime` gives the
-  same nanoseconds), the guard for wall times at the int64 bounds (see above), `pd.Index`
-  of an empty list with numbers converted (no element, the same object index), the `date`
-  not ending the loop (an object already decides every later branch), and `round_ok` of
-  `ensure_reso` (the unit only gets finer).
+- Sensitivity: of 22 breaks of `construct.rs`, `todatetime.rs` and `index.rs`, 19 fail
+  `construct`: the int fast path fails [`construct DatetimeIndex int nat sentinel no tz`]
+  (`array_to_datetime` gives `NaT` in seconds, the fast path in nanoseconds), the guard
+  for wall times at the int64 bounds fails [`construct DatetimeIndex near min string and
+  bad tz berlin`] (without it the next element raises first). Three are not observable:
+  `pd.Index` of an empty list with numbers converted (no element, the same object index),
+  the `date` not ending the loop (an object already decides every later branch), and
+  `round_ok` of `ensure_reso` (the unit only gets finer).
 
 ### Zones that come back
 
