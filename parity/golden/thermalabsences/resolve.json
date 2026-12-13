@@ -1,0 +1,445 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermalabsences/resolve",
+ "function": "parity.targets.thermalabsences:resolve",
+ "description": "PresenceAbsence.resolve(timezone_name): naive bounds read in the zone with their fold, aware ones as they are, model_construct instances.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "validated naive in Berlin",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 12, 24, 8, 0, 0, 0],
+      0,
+      null
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 12, 28, 18, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": false,
+    "timezone_name": "Europe/Berlin"
+   },
+   "result": {
+    "value": [
+     {"$f64": "41dacb30bc000000", "repr": "1798095600.0"},
+     {"$f64": "41dacca564000000", "repr": "1798477200.0"}
+    ]
+   }
+  },
+  {
+   "label": "validated naive in UTC",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 12, 24, 8, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": false,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "value": [
+     {"$f64": "41dacb3440000000", "repr": "1798099200.0"},
+     null
+    ]
+   }
+  },
+  {
+   "label": "validated aware",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 12, 24, 8, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 12, 24, 9, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "construct": false,
+    "timezone_name": "America/New_York"
+   },
+   "result": {
+    "value": [
+     {"$f64": "41dacb30bc000000", "repr": "1798095600.0"},
+     {"$f64": "41dacb37c4000000", "repr": "1798102800.0"}
+    ]
+   }
+  },
+  {
+   "label": "validated gap",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 3, 29, 2, 30, 0, 0],
+      0,
+      null
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 3, 29, 3, 15, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": false,
+    "timezone_name": "Europe/Berlin"
+   },
+   "result": {
+    "error": ["ValueError", "Absence end must be after its start in the configured time zone"]
+   }
+  },
+  {
+   "label": "validated fold 0 to fold 1",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 10, 25, 2, 30, 0, 0],
+      0,
+      null
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 10, 25, 2, 30, 0, 0],
+      1,
+      null
+     ]
+    },
+    "construct": false,
+    "timezone_name": "Europe/Berlin"
+   },
+   "result": {
+    "error": ["ValidationError", "1 validation error for PresenceAbsence\n  Value error, Absence end must be after its start [type=value_error, input_value={'start': datetime.dateti... 10, 25, 2, 30, fold=1)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"]
+   }
+  },
+  {
+   "label": "validated fold 1 to 10 minutes later at fold 0",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 10, 25, 2, 30, 0, 0],
+      1,
+      null
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 10, 25, 2, 40, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": false,
+    "timezone_name": "Europe/Berlin"
+   },
+   "result": {
+    "error": ["ValueError", "Absence end must be after its start in the configured time zone"]
+   }
+  },
+  {
+   "label": "validated unknown zone",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": false,
+    "timezone_name": "Mars/Olympus"
+   },
+   "result": {
+    "error": ["InvalidTimezone", "Mars/Olympus"]
+   }
+  },
+  {
+   "label": "validated empty zone",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": false,
+    "timezone_name": ""
+   },
+   "result": {
+    "error": ["ValueError", "ZoneInfo keys must be normalized relative paths, got: "]
+   }
+  },
+  {
+   "label": "validated mixed awareness",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 2, 0, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "construct": false,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "error": ["ValidationError", "1 validation error for PresenceAbsence\n  Value error, Absence start and end must both carry an offset or both not [type=value_error, input_value={'start': datetime.dateti...=datetime.timezone.utc)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"]
+   }
+  },
+  {
+   "label": "validated end before start",
+   "args": {
+    "fields": {
+     "start": "2026-01-02T00:00:00",
+     "end": "2026-01-01T00:00:00"
+    },
+    "construct": false,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "error": ["ValidationError", "1 validation error for PresenceAbsence\n  Value error, Absence end must be after its start [type=value_error, input_value={'start': '2026-01-02T00:...: '2026-01-01T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"]
+   }
+  },
+  {
+   "label": "validated text bounds",
+   "args": {
+    "fields": {
+     "start": "2026-01-01T00:00:00+01:00",
+     "end": null
+    },
+    "construct": false,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "value": [
+     {"$f64": "41da556abc000000", "repr": "1767222000.0"},
+     null
+    ]
+   }
+  },
+  {
+   "label": "validated zone ids and label",
+   "args": {
+    "fields": {
+     "start": "2026-01-01T00:00:00",
+     "zone_ids": ["list", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a"]
+    },
+    "construct": false,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "error": ["ValidationError", "1 validation error for PresenceAbsence\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['a', 'a', 'a', 'a', 'a',...'a', 'a', 'a', 'a', 'a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long"]
+   }
+  },
+  {
+   "label": "constructed fold 1 to fold 0 ten minutes earlier",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 10, 25, 2, 30, 0, 0],
+      1,
+      null
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 10, 25, 1, 40, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": true,
+    "timezone_name": "Europe/Berlin"
+   },
+   "result": {
+    "error": ["ValueError", "Absence end must be after its start in the configured time zone"]
+   }
+  },
+  {
+   "label": "constructed pendulum naive in the gap",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "pendulum",
+      [2026, 3, 29, 2, 30, 0, 0],
+      1,
+      null
+     ],
+     "end": [
+      "datetime",
+      "pendulum",
+      [2026, 3, 29, 3, 10, 0, 0],
+      1,
+      null
+     ]
+    },
+    "construct": true,
+    "timezone_name": "Europe/Berlin"
+   },
+   "result": {
+    "error": ["ValueError", "Absence end must be after its start in the configured time zone"]
+   }
+  },
+  {
+   "label": "constructed end equal to start in the zone",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 1, 1, 0, 0, 0],
+      0,
+      null
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "construct": true,
+    "timezone_name": "Europe/Berlin"
+   },
+   "result": {
+    "error": ["ValueError", "Absence end must be after its start in the configured time zone"]
+   }
+  },
+  {
+   "label": "constructed start is text",
+   "args": {
+    "fields": {
+     "start": "2026-01-01T00:00:00",
+     "end": null
+    },
+    "construct": true,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "error": ["AttributeError", "'str' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "constructed end is an int",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ],
+     "end": 5
+    },
+    "construct": true,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "error": ["AttributeError", "'int' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "constructed no end field",
+   "args": {
+    "fields": {
+     "start": [
+      "datetime",
+      "stdlib",
+      [2026, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": true,
+    "timezone_name": "UTC"
+   },
+   "result": {
+    "value": [
+     {"$f64": "41da556e40000000", "repr": "1767225600.0"},
+     null
+    ]
+   }
+  }
+ ]
+}

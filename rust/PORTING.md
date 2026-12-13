@@ -8009,7 +8009,9 @@ stand-ins are removed:
 `thermal/thermaldistribution.py`, `thermal/thermallearning.py`,
 `thermal/thermaldistributionlearning.py`, `thermal/thermaldiagnostics.py` and
 `measurement/quality.py` (module `quality`; it moves to a measurement crate when one
-exists). `thermaldiagnostics` also holds `calculate_dew_point` and `_finite` of
+exists), and of part 2 `thermal/thermalabsences.py` with the presence models
+`PresenceAbsence`, `PresenceCorrection` and `PresenceEstimate` of `prediction/presence.py`
+(module `presence`). `thermaldiagnostics` also holds `calculate_dew_point` and `_finite` of
 `devices/heatpump.py` until a heat-pump crate exists. The models are declared on
 `eos-pydantic` and `eos-pydantic-time`; `ThermalObservation` and `ThermalState` are now
 declared here, not only in the tests of `eos-pydantic-time`.
@@ -8017,7 +8019,9 @@ declared here, not only in the tests of `eos-pydantic-time`.
 Golden cases, one target per Python module: `parity/targets/thermalmodels.py`
 (`thermalmodels/...`: validation of twenty models in the UTC and Berlin processes, and
 their descriptions by `describe_class` of `parity/targets/pydanticmodels.py`), `thermaldistribution.py`, `thermallearning.py`,
-`thermaldistributionlearning.py` and `thermaldiagnostics.py`. Every replayed call matches
+`thermaldistributionlearning.py`, `thermaldiagnostics.py` and `thermalabsences.py`
+(`thermalabsences/store`, `thermalabsences/resolve`; the five models of part 2 are in
+`thermalmodels/...`). Every replayed call matches
 bit for bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and
 could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Eight recorded
 calls are skipped with a reason, all listed under "Left out": they pass a value that no
@@ -8246,11 +8250,84 @@ Diagnostics (`thermaldiagnostics/...`):
   finite (`planning_components` `bool humidity`); a str is the `TypeError` "'<' not
   supported between instances of 'int' and 'str'" (`str humidity`).
 
+Absences and presence models (`thermalabsences/store`, `thermalabsences/resolve`,
+`thermalmodels/...`; the numbered deliberate changes were each caught by the named case):
+
+- The store's implicit inputs are inputs: the file operations (`eos_core::pathlib::Fs`),
+  the clock of the `eos-time` context (`to_datetime(in_timezone="UTC")`, read where Python
+  reads it: once for a missing `now`, once more for the stamp of a damaged file), the id
+  source and the log (`StoreIo`). An id is the first 12 hex digits of the 16 bytes of
+  `uuid4()`, drawn after the file is read and before the record is built (`naive bounds
+  read in the zone`; 10 digits fail it).
+- `PresenceAbsence` and `AbsenceRecord`: the end must lie after the start as instants, a
+  naive value read as UTC by `UTC.convert` (`same instant`; `<` for `<=` fails it);
+  `PresenceAbsence` refuses mixed awareness, `AbsenceRecord` any naive bound (`revoke with
+  a naive now damages the file`: dropping the end check fails it). A lease of exactly seven
+  days is valid (`seven days`); `PresenceEstimate` refuses NaN (`nan`).
+- `PresenceAbsence.resolve`: a naive bound gets the zone attached; a standard-library
+  value keeps its wall time and fold (`validated fold 1 to 10 minutes later at fold 0`;
+  fold 0 fails it), a pendulum value from `model_construct` goes through pendulum's
+  `replace`, which moves a wall time in a gap forward (`constructed pendulum naive in the
+  gap`; attaching as the standard library does fails it). `end <= start` is refused
+  (`constructed end equal to start in the zone`). A bound that is no date-time is the
+  `AttributeError` of `.tzinfo`. The zone is pendulum's `Timezone(name)`: `InvalidTimezone`
+  for `Mars/Olympus` and `utc`, zoneinfo's `ValueError` for `../UTC` (`unknown zone`,
+  `lowercase utc`, `zone key not normalized`).
+- `_aware` of a body bound: the same attachment; a `time` from `model_construct` gets the
+  zone (Python's `time.replace`) and the record refuses it (`bodies from model_construct`;
+  an `AttributeError` instead fails it).
+- `revoke`: an entry that starts after `now - 60 s` is deleted (`revoke one second before
+  the edge`; 59 s fails it); a running one gets `end = now` as given, not as the UTC instant
+  (`revoke at the 60-second edge` with a Berlin `now`; the instant fails it), unvalidated
+  (`model_copy`): a naive `now` is written and the next read moves the file aside. Every
+  row with the id gets the new record (`revoke duplicate running ids`). A missing id writes
+  nothing (`revoke without a file`).
+- Expiry at each write: an entry is kept if it has no end or its end lies after `now` in
+  the store's zone minus `history_days + 2` calendar days (`expiry across the spring
+  change`; `+ 1` fails it). More than 64 entries after expiry raise `ValueError` and
+  nothing is written (`64 entries refuse one more`; 65 fails it).
+- `entries` sorts stably by the instant of the start (`entries sorted by start, ties in file
+  order`; the reverse order fails it). `summary` writes `now` and every bound in the
+  store's zone (`naive bounds read in the zone`; UTC fails it for `now` and for the bounds).
+- The file is `json.dumps(payload, indent=1)` with `ensure_ascii` (`limits of the body`;
+  raw non-ASCII fails it, so does `indent=2`), written to `<name>.tmp` and moved with
+  `os.replace`; its `OSError` names both paths (`the backup name is a folder that is not
+  empty`; dropping `-> target` fails it).
+- Reading: `Path.exists` raises every `OSError` but the four `pathlib` ignores (`unreadable
+  folder`: `PermissionError`; ignoring it fails it). Everything after `exists` that raises
+  moves the file (or folder) to `<name>.damaged-<int_timestamp>` and logs `Absence store
+  unreadable (<str(exc)>); moved to <name>, starting empty`: `json.loads` of CPython 3.13
+  (module `pyjson`: its messages and positions, `Illegal trailing comma before end of
+  array` failing as `Expecting value`; the last of duplicate keys wins, first-wins fails
+  `damaged: duplicate key, last wins`), `UnicodeDecodeError`, a folder's
+  `IsADirectoryError`, `raw["absences"]`'s `TypeError` and `KeyError` (`'absences'` with
+  its quotes; unquoted fails `damaged: no absences key`), iteration and validation errors.
+  A stamp from a second clock read fails `damaged twice in one second, the clock
+  advancing`.
+- `json.loads` nests at most `pyjson::MAX_DEPTH` (9998) containers, the limit at the top
+  of a script; `nested 5000 deep reads` and `damaged: nested 9999 deep` record both sides
+  (4000 fails the first). The parser keeps its own stack (unit test on a 2 MiB thread).
+
 ### Left out
 
-- `thermaltracking.py`, `thermalcomfort.py`, `thermalabsences.py`, `planninginput.py` and
-  `thermalsettings.py` (not in this crate's scope). They call the ported functions with
-  validated models and settings, which the typed arguments here accept.
+- `thermaltracking.py`, `thermalcomfort.py`, `planninginput.py` and `thermalsettings.py`
+  (not yet ported). They call the ported functions with validated models and settings,
+  which the typed arguments here accept.
+- `PresenceAbsence` is also declared in `eos-providersettings`, without the date fields.
+  This crate's declaration is the complete one; the two are to be joined once both crates
+  are merged. `PydanticBaseModel` and `SettingsBaseModel` are stand-ins here (`// WAITING
+  (eos-commonsettings)`); `_uuid` counts up instead of being random, which no result shows.
+- A JSON string with a lone surrogate (`"\ud800"`): Python reads it, Rust text cannot hold
+  it. `pyjson::loads` returns the typed error `LoneSurrogateError` once the text is read
+  (a later syntax error comes first, as in Python), and the store does not catch it, so no
+  file is moved. The call `lone surrogate in a label` (where Python's validation then
+  refuses the label and moves the file) is skipped with this reason, and the replay checks
+  that the port returns the typed error.
+- The nesting limit of `json.loads` depends on the C calls on the way to the scanner: 9998
+  levels at the top of a script, fewer below the recorder. Between the reference's limit
+  and 9998 levels the port reads what Python refuses; no case lies there.
+- A file name that is no UTF-8 shows in the log line as `\udcXX` text
+  (`eos_core::pytext::fs_text`), where Python's line holds a lone surrogate.
 - Arguments a typed caller cannot pass: a distribution that is no settings class
   ("A typed thermal distribution setting is required"), a bool or str where an `f64`,
   `i64` or `Number` is taken, and a float where an `i64` is taken (`maximum_steps=20000.0`,

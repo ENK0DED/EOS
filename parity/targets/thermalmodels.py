@@ -10,7 +10,10 @@
   as the field of a model of this module (``DistributionField``);
 - ``thermal/thermallearning.py``: ``ThermalFitResult``;
 - ``thermal/thermaldistributionlearning.py``: ``ThermalEmitterEstimate``;
-- ``measurement/quality.py``: ``SampleQuality`` and ``MeasurementSample``.
+- ``measurement/quality.py``: ``SampleQuality`` and ``MeasurementSample``;
+- ``thermal/thermalabsences.py``: ``AbsenceInput`` and ``AbsenceRecord``;
+- ``prediction/presence.py``: ``PresenceAbsence``, ``PresenceCorrection`` and
+  ``PresenceEstimate``.
 
 Each input is validated with ``model_validate`` (lax and strict, in UTC and in Berlin) and
 ``model_validate_json`` (lax and strict), with the errors, dumps and ``repr``. ``describe``
@@ -27,6 +30,12 @@ import pendulum
 from pydantic import BaseModel
 
 from akkudoktoreos.measurement.quality import MeasurementSample, SampleQuality
+from akkudoktoreos.prediction.presence import (
+    PresenceAbsence,
+    PresenceCorrection,
+    PresenceEstimate,
+)
+from akkudoktoreos.thermal.thermalabsences import AbsenceInput, AbsenceRecord
 from akkudoktoreos.thermal.thermaldistribution import (
     AirDistributionSettings,
     AirFanLevel,
@@ -85,6 +94,11 @@ MODELS: dict[str, type[BaseModel]] = {
         DistributionStepResult,
         ThermalFitResult,
         ThermalEmitterEstimate,
+        AbsenceInput,
+        AbsenceRecord,
+        PresenceAbsence,
+        PresenceCorrection,
+        PresenceEstimate,
     )
 }
 
@@ -459,6 +473,75 @@ def _emitter_estimate() -> list[tuple[str, Any]]:
     ]  # fmt: skip
 
 
+def _absence_bounds() -> list[tuple[str, Any]]:
+    """Bounds and limits shared by ``AbsenceInput``, ``AbsenceRecord`` and ``PresenceAbsence``."""
+    fold = datetime.datetime(2026, 10, 25, 2, 30)
+    return [
+        ("naive", {"start": "2026-12-24T08:00:00", "end": "2026-12-28T18:00:00"}),
+        ("aware", {"start": "2026-12-24T08:00:00+01:00", "end": "2026-12-28T18:00:00Z"}),
+        ("open end", {"start": "2026-12-24T08:00:00+01:00", "end": None}),
+        ("mixed", {"start": "2026-12-24T08:00:00", "end": "2026-12-28T18:00:00Z"}),
+        ("same instant", {"start": "2026-12-24T08:00:00+01:00", "end": "2026-12-24T07:00:00Z"}),
+        ("end before start", {"start": "2026-12-24T08:00:00", "end": "2026-12-24T07:59:59"}),
+        ("folds of one wall time", {"start": fold, "end": fold.replace(fold=1)}),
+        ("aware folds", {"start": fold.replace(tzinfo=zoneinfo.ZoneInfo("Europe/Berlin")),
+                         "end": fold.replace(tzinfo=zoneinfo.ZoneInfo("Europe/Berlin"), fold=1)}),
+        ("limits", {"start": _AT, "zone_ids": [str(n) for n in range(16)], "label": "é" * 80}),
+        ("17 zones", {"start": _AT, "zone_ids": [str(n) for n in range(17)]}),
+        ("long label", {"start": _AT, "label": "x" * 81}),
+        ("zone ids tuple", {"start": _AT, "zone_ids": ("a", "b")}),
+        ("extra", {"start": _AT, "other": 1}),
+        ("no start", {"end": _AT}),
+        ("date start", {"start": "2026-12-24"}),
+    ]  # fmt: skip
+
+
+def _absence_record() -> list[tuple[str, Any]]:
+    return [(label, {"id": "abc", **data}) for label, data in _absence_bounds()] + [
+        ("no id", {"start": _AT}),
+        ("int id", {"id": 5, "start": _AT}),
+    ]
+
+
+def _presence_correction() -> list[tuple[str, Any]]:
+    base = {"zone_id": "living", "kind": "comfort", "issued_at": "2026-12-13T09:00:00Z",
+            "valid_until": "2026-12-13T12:00:00+01:00"}  # fmt: skip
+    return [
+        ("valid", base),
+        ("seven days", {**base, "kind": "away", "valid_until": "2026-12-20T10:00:00+01:00"}),
+        ("seven days and a microsecond", {**base, "valid_until": "2026-12-20T09:00:00.000001Z"}),
+        ("zero lease", {**base, "valid_until": "2026-12-13T10:00:00+01:00"}),
+        ("negative lease", {**base, "valid_until": "2026-12-13T08:00:00Z"}),
+        ("naive", {**base, "issued_at": "2026-12-13T09:00:00"}),
+        ("other kind", {**base, "kind": "eco"}),
+        ("empty zone", {**base, "zone_id": ""}),
+        ("missing", {"zone_id": "a"}),
+    ]  # fmt: skip
+
+
+def _presence_estimate() -> list[tuple[str, Any]]:
+    base = {"date_time": _AT, "source": "history"}
+    return [
+        ("minimal", base),
+        ("full", {**base, "probability": 0.25, "historical_probability": 0,
+                  "probability_upper": 1, "support_days": 14, "history_is_provisional": True,
+                  "require_comfort": False, "source": "reported_return"}),  # fmt: skip
+        ("probability above one", {**base, "probability": 1.0000000000000002}),
+        ("negative zero", {**base, "probability": -0.0}),
+        ("negative", {**base, "historical_probability": -1e-300}),
+        ("nan", {**base, "probability": float("nan")}),
+        ("inf", {**base, "probability_upper": float("inf")}),
+        ("text probability", {**base, "probability": "0.5"}),
+        ("negative support", {**base, "support_days": -1}),
+        ("float support", {**base, "support_days": 1.5}),
+        ("whole float support", {**base, "support_days": 2.0}),
+        ("bool texts", {**base, "history_is_provisional": "yes", "require_comfort": "off"}),
+        ("other source", {**base, "source": "guess"}),
+        ("no source", {"date_time": _AT}),
+        ("naive", {**base, "date_time": "2024-01-01T00:00:00"}),
+    ]  # fmt: skip
+
+
 def _observation() -> list[tuple[str, Any]]:
     return [
         ("room", {"observed_at": _AT, "room_temperature_c": 20.5}),
@@ -503,6 +586,11 @@ def _inputs() -> dict[str, list[tuple[str, Any]]]:
         "DistributionStepResult": _step_result(),
         "ThermalFitResult": _fit_result(),
         "ThermalEmitterEstimate": _emitter_estimate(),
+        "AbsenceInput": [*_absence_bounds(), ("empty", {})],
+        "AbsenceRecord": _absence_record(),
+        "PresenceAbsence": _absence_bounds(),
+        "PresenceCorrection": _presence_correction(),
+        "PresenceEstimate": _presence_estimate(),
     }
 
 

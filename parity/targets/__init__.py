@@ -258,6 +258,12 @@ TARGETS = {
             "akkudoktoreos.core.coreabc: singletons, accessors and mixins",
         ),
         Target(
+            "thermalabsences",
+            "thermalabsences",
+            "parity.targets.thermalabsences",
+            "akkudoktoreos.thermal.thermalabsences: the absence store and PresenceAbsence.resolve",
+        ),
+        Target(
             "datetimeutil",
             "datetimeutil",
             "parity.targets.datetimeutil",

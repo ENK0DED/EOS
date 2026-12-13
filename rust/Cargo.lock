@@ -426,6 +426,7 @@ dependencies = [
 name = "eos-thermal"
 version = "0.0.0"
 dependencies = [
+ "eos-core",
  "eos-numeric",
  "eos-parity",
  "eos-pydantic",
