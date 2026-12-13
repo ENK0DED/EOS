@@ -14,7 +14,8 @@
 //! [`dumps`] deeper than [`DUMPS_DEPTH_LIMIT`] with a `RecursionError`. A string with a lone
 //! surrogate (`"\ud800"`), which Python's `str` holds and a Rust `String` cannot, makes
 //! [`loads`] return the typed error `LoneSurrogate` once the whole text has been read
-//! without another error.
+//! without another error, if the surrogate is in the result: a value that a later duplicate
+//! key replaces does not count, a key always does (Python keeps the first of equal keys).
 
 use eos_pydantic::value::{Dict, EnumKind, Int, Value};
 use num_bigint::BigInt;
@@ -310,10 +311,42 @@ fn is_whitespace(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\r')
 }
 
-/// An open array or object of the scanner.
+/// An open array or object of the scanner, with what of it holds a lone surrogate.
 enum Frame {
-    Array(Vec<Value>),
-    Object(Dict, String),
+    /// The items, and whether one of them holds a lone surrogate.
+    Array(Vec<Value>, bool),
+    /// The members, the key of the value being read, and the lone surrogates.
+    Object(Dict, String, ObjectSurrogates),
+}
+
+/// Where an open object holds a lone surrogate. A key with one stays in the result (a later
+/// equal key keeps the first key object), a value only while no later duplicate key
+/// replaces it.
+#[derive(Default)]
+struct ObjectSurrogates {
+    /// A key of the object holds one.
+    in_key: bool,
+    /// Whether the key being read holds one.
+    in_current_key: bool,
+    /// The keys whose present value holds one.
+    in_values: std::collections::HashSet<String>,
+}
+
+impl ObjectSurrogates {
+    /// Sets the value of `key`, which holds a lone surrogate if `lone`.
+    fn set(&mut self, key: &str, lone: bool) {
+        self.in_key |= self.in_current_key;
+        if lone {
+            self.in_values.insert(key.to_owned());
+        } else {
+            self.in_values.remove(key);
+        }
+    }
+
+    /// Whether the finished object holds one.
+    fn any(&self) -> bool {
+        self.in_key || !self.in_values.is_empty()
+    }
 }
 
 /// What went wrong while scanning: a `JSONDecodeError` of the scanner, the `StopIteration`
@@ -331,6 +364,7 @@ impl From<PyError> for ScanError {
 
 struct Scanner<'a> {
     chars: &'a [char],
+    /// Whether the string [`Scanner::scan_string`] read last holds a lone surrogate.
     lone_surrogate: bool,
 }
 
@@ -355,7 +389,7 @@ pub fn loads(text: &str) -> PyResult<Value> {
         lone_surrogate: false,
     };
     let start = scanner.skip_whitespace(0);
-    let (value, end) = match scanner.scan(start) {
+    let (value, end, lone) = match scanner.scan(start) {
         Ok(found) => found,
         Err(ScanError::Stop(pos)) => return Err(decode_error("Expecting value", &chars, pos)),
         Err(ScanError::Raised(error)) => return Err(error),
@@ -364,7 +398,7 @@ pub fn loads(text: &str) -> PyResult<Value> {
     if end != chars.len() {
         return Err(decode_error("Extra data", &chars, end));
     }
-    if scanner.lone_surrogate {
+    if lone {
         return Err(PyError::new(
             "LoneSurrogate",
             "the text decodes to a str with a lone surrogate, which a Rust String cannot hold",
@@ -395,16 +429,19 @@ impl Scanner<'_> {
             .all(|(i, c)| self.at(idx + i) == Some(c))
     }
 
-    /// `scan_once_unicode` without recursion: the open containers are on a stack.
-    fn scan(&mut self, start: usize) -> Result<(Value, usize), ScanError> {
+    /// `scan_once_unicode` without recursion: the open containers are on a stack. Returns
+    /// the value, the position after it, and whether the value holds a lone surrogate.
+    fn scan(&mut self, start: usize) -> Result<(Value, usize, bool), ScanError> {
         let mut stack: Vec<Frame> = Vec::new();
         let mut idx = start;
         loop {
             // A value at idx: a scalar, or the start of a container.
+            let mut lone = false;
             let (mut value, mut next) = match self.at(idx) {
                 None => return Err(ScanError::Stop(idx)),
                 Some('"') => {
                     let (text, next) = self.scan_string(idx + 1)?;
+                    lone = self.lone_surrogate;
                     (Value::Str(text), next)
                 }
                 Some('{') => {
@@ -414,7 +451,11 @@ impl Scanner<'_> {
                         (Value::Dict(Dict::new()), after + 1)
                     } else {
                         let (key, after) = self.scan_key(after)?;
-                        stack.push(Frame::Object(Dict::new(), key));
+                        let surrogates = ObjectSurrogates {
+                            in_current_key: self.lone_surrogate,
+                            ..ObjectSurrogates::default()
+                        };
+                        stack.push(Frame::Object(Dict::new(), key, surrogates));
                         idx = after;
                         continue;
                     }
@@ -425,7 +466,7 @@ impl Scanner<'_> {
                     if self.at(after) == Some(']') {
                         (Value::List(Vec::new()), after + 1)
                     } else {
-                        stack.push(Frame::Array(Vec::new()));
+                        stack.push(Frame::Array(Vec::new(), false));
                         idx = after;
                         continue;
                     }
@@ -454,15 +495,17 @@ impl Scanner<'_> {
             // Hand the value to the open containers, closing those that end.
             loop {
                 match stack.last_mut() {
-                    None => return Ok((value, next)),
-                    Some(Frame::Array(items)) => {
+                    None => return Ok((value, next, lone)),
+                    Some(Frame::Array(items, any)) => {
                         items.push(value);
+                        *any |= lone;
                         let after = self.skip_whitespace(next);
                         if self.at(after) == Some(']') {
-                            let Some(Frame::Array(items)) = stack.pop() else {
+                            let Some(Frame::Array(items, any)) = stack.pop() else {
                                 unreachable!("the frame just matched")
                             };
                             value = Value::List(items);
+                            lone = any;
                             next = after + 1;
                             continue;
                         }
@@ -478,14 +521,16 @@ impl Scanner<'_> {
                         idx = following;
                         break;
                     }
-                    Some(Frame::Object(dict, key)) => {
+                    Some(Frame::Object(dict, key, surrogates)) => {
+                        surrogates.set(key, lone);
                         dict.insert(Value::Str(std::mem::take(key)), value);
                         let after = self.skip_whitespace(next);
                         if self.at(after) == Some('}') {
-                            let Some(Frame::Object(dict, _)) = stack.pop() else {
+                            let Some(Frame::Object(dict, _, surrogates)) = stack.pop() else {
                                 unreachable!("the frame just matched")
                             };
                             value = Value::Dict(dict);
+                            lone = surrogates.any();
                             next = after + 1;
                             continue;
                         }
@@ -500,6 +545,7 @@ impl Scanner<'_> {
                         }
                         let (new_key, after_key) = self.scan_key(following)?;
                         *key = new_key;
+                        surrogates.in_current_key = self.lone_surrogate;
                         idx = after_key;
                         break;
                     }
@@ -552,6 +598,7 @@ impl Scanner<'_> {
     /// `scanstring_unicode` (strict): the string after the opening quote at `end - 1`.
     fn scan_string(&mut self, mut end: usize) -> Result<(String, usize), ScanError> {
         let begin = end - 1;
+        self.lone_surrogate = false;
         let len = self.chars.len();
         let mut text = String::new();
         loop {

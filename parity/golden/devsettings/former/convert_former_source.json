@@ -526,6 +526,88 @@
    }
   },
   {
+   "label": "inverter curve replaced surrogate",
+   "args": {
+    "settings": {
+     "devices": {
+      "inverters": {
+       "i": {
+        "dc_to_ac_efficiency_curve": "{\"x\":\"\\ud800\",\"x\":1}"
+       }
+      }
+     }
+    }
+   },
+   "result": {
+    "devices": {
+     "inverters": {
+      "i": {
+       "profile_adjustment": {
+        "dc_to_ac_efficiency_curve": {
+         "x": 1
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "inverter curve replaced nested surrogate",
+   "args": {
+    "settings": {
+     "devices": {
+      "inverters": {
+       "i": {
+        "dc_to_ac_efficiency_curve": "{\"x\":[1,{\"y\":\"\\udc00\"}],\"z\":2,\"x\":[3]}"
+       }
+      }
+     }
+    }
+   },
+   "result": {
+    "devices": {
+     "inverters": {
+      "i": {
+       "profile_adjustment": {
+        "dc_to_ac_efficiency_curve": {
+         "x": ["list", 3],
+         "z": 2
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "inverter curve replaced surrogate pair kept",
+   "args": {
+    "settings": {
+     "devices": {
+      "inverters": {
+       "i": {
+        "dc_to_ac_efficiency_curve": "{\"x\":\"\\ud800\",\"x\":\"\\ud83d\\ude00\"}"
+       }
+      }
+     }
+    }
+   },
+   "result": {
+    "devices": {
+     "inverters": {
+      "i": {
+       "profile_adjustment": {
+        "dc_to_ac_efficiency_curve": {
+         "x": "\ud83d\ude00"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
    "label": "inverter curve without former",
    "args": {
     "settings": {

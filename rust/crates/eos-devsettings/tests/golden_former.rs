@@ -444,3 +444,31 @@ fn deep_curve_with_matching_adjustment() {
         .expect("a thread");
     assert_eq!(worker.join().expect("no panic"), DEEP_CURVE_LEVELS);
 }
+
+/// A lone surrogate that stays in the result of `json.loads` is the typed error
+/// `LoneSurrogate` (Python returns the str, a Rust `String` cannot hold it): in a value no
+/// duplicate key replaces, in an item, and in a key even when a later equal key replaces its
+/// value (Python keeps the first key). A replaced value is not in the result (the golden
+/// cases "inverter curve replaced ...").
+#[test]
+fn surviving_lone_surrogate() {
+    for text in [
+        r#""\ud800""#,
+        r#"{"x":"\ud800"}"#,
+        r#"{"x":1,"x":"\ud800"}"#,
+        r#"[1,["\udc00"]]"#,
+        r#"{"\ud800":1}"#,
+        r#"{"\ud800":1,"\ud800":2}"#,
+        r#"{"a":{"x":"\ud800","x":1},"b":["\ud800"]}"#,
+    ] {
+        let error = eos_devsettings::pyjson::loads(text).expect_err(text);
+        assert_eq!(error.class, "LoneSurrogate", "{text}");
+    }
+    for text in [
+        r#"{"x":"\ud800","x":1}"#,
+        r#"{"a":{"x":["\ud800"],"x":1},"a":{"y":2}}"#,
+        r#"[{"x":"\ud800","x":"😀"}]"#,
+    ] {
+        assert!(eos_devsettings::pyjson::loads(text).is_ok(), "{text}");
+    }
+}

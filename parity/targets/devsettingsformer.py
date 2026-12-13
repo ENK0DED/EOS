@@ -678,6 +678,19 @@ def _convert_former_source_case() -> Case:
         ("inverter curve extra", {"devices": {"inverters": {"i": {curve: "[1] [2]"}}}}),
         ("inverter curve single quotes", {"devices": {"inverters": {"i": {curve: "['a']"}}}}),
         ("inverter curve empty", {"devices": {"inverters": {"i": {curve: ""}}}}),
+        # A lone surrogate that a later duplicate key replaces does not reach the result.
+        (
+            "inverter curve replaced surrogate",
+            {"devices": {"inverters": {"i": {curve: '{"x":"\\ud800","x":1}'}}}},
+        ),
+        (
+            "inverter curve replaced nested surrogate",
+            {"devices": {"inverters": {"i": {curve: '{"x":[1,{"y":"\\udc00"}],"z":2,"x":[3]}'}}}},
+        ),
+        (
+            "inverter curve replaced surrogate pair kept",
+            {"devices": {"inverters": {"i": {curve: '{"x":"\\ud800","x":"\\ud83d\\ude00"}'}}}},
+        ),
         (
             "inverter curve without former",
             {"devices": {"inverters": {"i": {"device_id": "i", LIMIT: 1}}}},
