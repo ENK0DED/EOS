@@ -9623,6 +9623,14 @@ only the two validator lists that name a validator that waits
 price models, whose instances lack the fixed windows, among them): a provider list built
 from another kind fails it.
 
+**Limit: identity.** The values of the port have no identity (`eos_pydantic::value`, see
+its module docs): a value that Python shares as one object is two values here. One NaN
+object reused for two household keys (`a.key = b.key = nan`) is one member of `set(keys)` in
+Python, which tests identity before `==`, and raises the duplicate error; the port holds two
+`Value::Float(NaN)`, which are not `==`, and accepts the household. Two NaNs made apart
+(`float("nan")` twice) pass on both sides. The port follows Python for every other value of
+the household checks.
+
 **Waiting for eos-pydantic** (`// WAITING (eos-pydantic)` at each place; no other crate is
 changed here):
 
