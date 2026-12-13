@@ -221,6 +221,14 @@ pub enum JsonError {
     },
     /// The bytes do not decode (`UnicodeDecodeError`).
     Unicode,
+    /// Another exception of `json.loads` (the `ValueError` of an int of more than 4300
+    /// digits, a `RecursionError`): its class and `str()`.
+    Other {
+        /// The class.
+        class: String,
+        /// `str(e)`.
+        message: String,
+    },
     /// The text holds a lone surrogate: not representable in the port.
     LoneSurrogate,
 }
@@ -239,6 +247,10 @@ pub fn json_loads(data: &[u8]) -> Result<Value, JsonError> {
     match pyjson::loads(&text) {
         Ok(value) => Ok(value),
         Err(error) if error.class == "LoneSurrogate" => Err(JsonError::LoneSurrogate),
+        Err(error) if error.class != "JSONDecodeError" => Err(JsonError::Other {
+            class: error.class.to_owned(),
+            message: error.message,
+        }),
         Err(error) => {
             // `str(JSONDecodeError)` is `"<msg>: line <l> column <c> (char <pos>)"`.
             let (msg, place) = error
@@ -264,8 +276,9 @@ pub fn json_loads(data: &[u8]) -> Result<Value, JsonError> {
 ///
 /// # Errors
 ///
-/// The 422 of malformed JSON (`json_invalid`), the 400 of bytes that do not decode, and
-/// an unexpected exception for a lone surrogate (not ported).
+/// The 422 of malformed JSON (`json_invalid`), the 400 of bytes that do not decode and of
+/// every other failure of the parser, and an unexpected exception for a lone surrogate
+/// (not ported).
 pub fn read_body(request: &Request, endpoint: &str) -> Result<Body, Raised> {
     if request.body.is_empty() {
         return Ok(Body::Undefined);
@@ -301,9 +314,11 @@ pub fn read_body(request: &Request, endpoint: &str) -> Result<Body, Raised> {
             ]);
             Err(RequestValidationError::new(vec![Value::Dict(error)], endpoint).into())
         }
-        Err(JsonError::Unicode) => {
-            // `starlette.exceptions.HTTPException`, not FastAPI's: Starlette's handler
-            // answers it, not the EOS handler of `fastapi.HTTPException`.
+        Err(JsonError::Unicode | JsonError::Other { .. }) => {
+            // Every failure but `JSONDecodeError` (`fastapi/routing.py`, `except
+            // Exception`): `starlette.exceptions.HTTPException`, not FastAPI's:
+            // Starlette's handler answers it, not the EOS handler of
+            // `fastapi.HTTPException`.
             let mut error = StarletteHttpException::new(400);
             "There was an error parsing the body".clone_into(&mut error.detail);
             Err(error.into())

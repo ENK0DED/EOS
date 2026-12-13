@@ -430,6 +430,10 @@ def _body_case() -> Case:
         ("any nan", _put(b"/body/any", b"NaN")),
         ("any string", _put(b"/body/any", b'"\\u00e4\\ud83d\\ude00"')),
         ("any duplicate keys", _put(b"/body/any", b'{"a":1,"a":2}')),
+        # Failures of json.loads that are no JSONDecodeError: FastAPI's 400.
+        ("any int of too many digits", _put(b"/body/any", b"1" * 4301)),
+        ("any nested too deep", _put(b"/body/any", b"[" * 10001 + b"]" * 10001)),
+        ("model int of too many digits", _put(b"/body/model", b'{"hours":' + b"2" * 4301 + b"}")),
         ("any no body", _put(b"/body/any", b"")),
         ("any text plain", _put(b"/body/any", b"5", b"text/plain")),
         ("any no content type", _put(b"/body/any", b"6", None)),
