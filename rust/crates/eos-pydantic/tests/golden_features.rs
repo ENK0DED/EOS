@@ -2432,7 +2432,24 @@ fn class_attributes() -> Result<(), Error> {
             ("module", text(class.module.as_deref())),
             ("qualname", text(Some(class.qualified_name()))),
             ("doc", text(class.doc.as_deref())),
+            ("repr", Golden::Str(class.repr())),
         ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn class_reprs() -> Result<(), Error> {
+    let registry = registry();
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/class_repr")?.calls {
+        let repr = match call.arg("annotation")? {
+            Golden::Str(name) if name == "UUID" => UuidType.class_repr(),
+            Golden::Str(_) => PathType.class_repr(),
+            _ => common::decode(call.arg("value")?, registry).class_repr(),
+        };
+        report.add(call.compare_result(Golden::Str(repr)));
     }
     report.finish();
     Ok(())

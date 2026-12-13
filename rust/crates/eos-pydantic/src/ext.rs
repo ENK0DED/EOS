@@ -135,6 +135,10 @@ impl ExtType for PathType {
         "Path"
     }
 
+    fn class_repr(&self) -> String {
+        "<class 'pathlib._local.Path'>".into()
+    }
+
     fn core_schema(&self) -> CoreSchema {
         let strict_str = || CoreSchema::Str {
             strict: true,
@@ -192,6 +196,10 @@ impl UuidObject {
 impl ExtObject for UuidObject {
     fn type_name(&self) -> &str {
         "UUID"
+    }
+
+    fn class_repr(&self) -> String {
+        "<class 'uuid.UUID'>".into()
     }
 
     fn repr(&self) -> String {
@@ -331,6 +339,10 @@ impl UuidType {
 impl ExtType for UuidType {
     fn name(&self) -> &str {
         "UUID"
+    }
+
+    fn class_repr(&self) -> String {
+        "<class 'uuid.UUID'>".into()
     }
 
     fn core_schema(&self) -> CoreSchema {

@@ -1984,9 +1984,25 @@ def repr_str(model: str, data: Any) -> dict[str, Any]:
 
 
 def class_attributes(model: str) -> dict[str, Any]:
-    """Return ``__module__``, ``__qualname__`` and ``__doc__`` of the class ``model``."""
+    """Return ``__module__``, ``__qualname__``, ``__doc__`` and ``repr`` of the class ``model``."""
     cls = CLASSES[model]
-    return {"module": cls.__module__, "qualname": cls.__qualname__, "doc": cls.__doc__}
+    return {
+        "module": cls.__module__,
+        "qualname": cls.__qualname__,
+        "doc": cls.__doc__,
+        "repr": repr(cls),
+    }
+
+
+# The annotations of another package whose class ``class_repr`` writes.
+_EXT_CLASSES: dict[str, type] = {"UUID": UUID, "Path": Path}
+
+
+def class_repr(value: Any, annotation: Optional[str]) -> str:
+    """Return ``repr(type(value))``, or ``repr`` of the class ``annotation`` where it is given."""
+    if annotation is not None:
+        return repr(_EXT_CLASSES[annotation])
+    return repr(type(decode(value, ENUMS, MODELS)))
 
 
 def validate_assignment(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
@@ -3411,6 +3427,20 @@ def record() -> list[Case]:
     for name in CLASSES:
         attributes.call(name, name)
     cases.append(attributes)
+    class_reprs = Case(
+        "pydantic/features/class_repr",
+        class_repr,
+        "repr(type(value)) of every kind of value, and repr of UUID and Path.",
+    )
+    typed_values: list[Any] = [None, True, 1, 2**70, 1.5, "a", b"a", [1], (1,), {"a": 1},
+                               {1: 2}, {1}, frozenset({1}), Color.RED, Mode.AUTO, Level.LOW,
+                               Priority.LOW, Extreme.INF, UUID(int=1), Path("/a"),
+                               PurePosixPath("/a")]  # fmt: skip
+    for typed in typed_values:
+        class_reprs.call(f"type({typed!r})", encode(typed), None)
+    for name in _EXT_CLASSES:
+        class_reprs.call(name, None, name)
+    cases.append(class_reprs)
     ext_cases = Case(
         "pydantic/features/ext/validate",
         validate,

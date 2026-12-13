@@ -48,7 +48,8 @@
    "result": {
     "module": "parity.targets.pydanticfeatures",
     "qualname": "IntField",
-    "doc": "``int``."
+    "doc": "``int``.",
+    "repr": "<class 'parity.targets.pydanticfeatures.IntField'>"
    }
   },
   {
@@ -59,7 +60,8 @@
    "result": {
     "module": "parity.targets.pydanticfeatures",
     "qualname": "Holder.Nested",
-    "doc": "A model nested in a class.\n\nIts docstring has two paragraphs.\n"
+    "doc": "A model nested in a class.\n\nIts docstring has two paragraphs.\n",
+    "repr": "<class 'parity.targets.pydanticfeatures.Holder.Nested'>"
    }
   },
   {
@@ -70,7 +72,8 @@
    "result": {
     "module": "parity.targets.pydanticfeatures",
     "qualname": "Undocumented",
-    "doc": null
+    "doc": null,
+    "repr": "<class 'parity.targets.pydanticfeatures.Undocumented'>"
    }
   }
  ]

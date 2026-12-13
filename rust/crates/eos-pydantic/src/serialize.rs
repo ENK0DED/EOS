@@ -1583,11 +1583,9 @@ fn to_json(
             }
             JsonOut::Object(output)
         }
-        Value::Exception(error) => unknown_json(
-            error.message.clone(),
-            &format!("<class '{}'>", error.class),
-            options,
-        )?,
+        value @ Value::Exception(error) => {
+            unknown_json(error.message.clone(), &value.class_repr(), options)?
+        }
         Value::Ext(ext) => match ext
             .0
             .try_json_str()

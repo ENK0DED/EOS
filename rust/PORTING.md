@@ -4724,6 +4724,14 @@ that was made to the port, and the first call that then failed.
   by identity. `remove` costs time linear in the entries. Case
   `pydantic/features/dict_ops` (`1`, `1.0` and `True` one key holding the first key
   object, distinct NaN keys, str enum members and their str, positions after `pop`).
+- **Class reprs** (`Value::class_repr`, `ModelClass::repr`, `ExtType::class_repr`,
+  `ExtObject::class_repr`): `repr(type(value))` is `<class 'int'>` for the builtins,
+  `<enum 'Color'>` for every enum (also a `StrEnum` or an `IntEnum`), `<class
+  'module.Qualname'>` for a model (`__main__` where the declaration names no module),
+  `<class 'uuid.UUID'>`, `<class 'pathlib._local.PosixPath'>` and `<class
+  'pathlib._local.Path'>` (Python 3.13 keeps the classes of `pathlib` in
+  `pathlib._local`); exceptions of pydantic are in `pydantic_core._pydantic_core` and
+  `pydantic.errors`. Cases `pydantic/features/class_repr` and `class_attributes`.
 - **`RecursionError` of `repr`, `str` and `==`** (`Value::try_repr`, `try_str`,
   `try_py_eq`; `stack::C_RECURSION_REMAINING`): CPython counts `PyObject_Repr`,
   `PyObject_RichCompare` and the call of a builtin against its C recursion limit, and at

@@ -1209,6 +1209,30 @@ pub(crate) fn int_digit_limit(int: &Int) -> Result<(), PyErrorValue> {
 }
 
 impl Value {
+    /// Returns `repr(type(v))`: `<class 'int'>`, `<enum 'Color'>`, `<class 'module.Model'>`
+    /// ([`ModelClass::repr`](crate::schema::ModelClass::repr)), the class of an exception in
+    /// its module (the builtins, `pydantic_core._pydantic_core`, `pydantic.errors`), and of
+    /// an extension value its [`ExtObject::class_repr`].
+    #[must_use]
+    pub fn class_repr(&self) -> String {
+        match self {
+            Self::Enum(member) => format!("<enum '{}'>", member.class.name),
+            Self::Model(model) => model.class.repr(),
+            Self::Ext(ext) => ext.0.class_repr(),
+            Self::Exception(error) => {
+                let module = match error.class.as_str() {
+                    "ValidationError" | "PydanticSerializationError" | "SchemaError" => {
+                        "pydantic_core._pydantic_core."
+                    }
+                    "PydanticUserError" | "PydanticSchemaGenerationError" => "pydantic.errors.",
+                    _ => "",
+                };
+                format!("<class '{module}{}'>", error.class)
+            }
+            other => format!("<class '{}'>", other.type_name()),
+        }
+    }
+
     /// Returns `type(v).__qualname__`, as `input_type=` of an error shows it
     /// (`Holder.Nested` for a model declared inside a class).
     #[must_use]

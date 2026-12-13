@@ -270,6 +270,10 @@ impl Type {
 pub trait ExtType: Send + Sync {
     /// The annotation's name (`Path`).
     fn name(&self) -> &str;
+    /// `repr` of the class: `<class 'module.Name'>`; the default writes the name alone.
+    fn class_repr(&self) -> String {
+        format!("<class '{}'>", self.name())
+    }
     /// The core schema that validates the type.
     fn core_schema(&self) -> CoreSchema;
     /// The serializer of the type (`serialization` of its core schema): `None`, the default,
@@ -1258,6 +1262,17 @@ impl ModelClass {
     #[must_use]
     pub fn qualified_name(&self) -> &str {
         self.qualname.as_deref().unwrap_or(&self.name)
+    }
+
+    /// `repr(cls)`: `<class 'module.Qualname'>`; a class declared without a module is taken
+    /// as one of the script that runs (`__main__`).
+    #[must_use]
+    pub fn repr(&self) -> String {
+        format!(
+            "<class '{}.{}'>",
+            self.module.as_deref().unwrap_or("__main__"),
+            self.qualified_name()
+        )
     }
 
     /// Returns the field of the given name.

@@ -1,0 +1,233 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/class_repr",
+ "function": "parity.targets.pydanticfeatures:class_repr",
+ "description": "repr(type(value)) of every kind of value, and repr of UUID and Path.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "type(None)",
+   "args": {
+    "value": null,
+    "annotation": null
+   },
+   "result": "<class 'NoneType'>"
+  },
+  {
+   "label": "type(True)",
+   "args": {
+    "value": true,
+    "annotation": null
+   },
+   "result": "<class 'bool'>"
+  },
+  {
+   "label": "type(1)",
+   "args": {
+    "value": 1,
+    "annotation": null
+   },
+   "result": "<class 'int'>"
+  },
+  {
+   "label": "type(1180591620717411303424)",
+   "args": {
+    "value": ["int", "1180591620717411303424"],
+    "annotation": null
+   },
+   "result": "<class 'int'>"
+  },
+  {
+   "label": "type(1.5)",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "annotation": null
+   },
+   "result": "<class 'float'>"
+  },
+  {
+   "label": "type('a')",
+   "args": {
+    "value": "a",
+    "annotation": null
+   },
+   "result": "<class 'str'>"
+  },
+  {
+   "label": "type(b'a')",
+   "args": {
+    "value": {"$bytes": "YQ=="},
+    "annotation": null
+   },
+   "result": "<class 'bytes'>"
+  },
+  {
+   "label": "type([1])",
+   "args": {
+    "value": ["list", 1],
+    "annotation": null
+   },
+   "result": "<class 'list'>"
+  },
+  {
+   "label": "type((1,))",
+   "args": {
+    "value": ["tuple", 1],
+    "annotation": null
+   },
+   "result": "<class 'tuple'>"
+  },
+  {
+   "label": "type({'a': 1})",
+   "args": {
+    "value": {
+     "a": 1
+    },
+    "annotation": null
+   },
+   "result": "<class 'dict'>"
+  },
+  {
+   "label": "type({1: 2})",
+   "args": {
+    "value": [
+     "dict",
+     [1, 2]
+    ],
+    "annotation": null
+   },
+   "result": "<class 'dict'>"
+  },
+  {
+   "label": "type({1})",
+   "args": {
+    "value": ["set", 1],
+    "annotation": null
+   },
+   "result": "<class 'set'>"
+  },
+  {
+   "label": "type(frozenset({1}))",
+   "args": {
+    "value": ["frozenset", 1],
+    "annotation": null
+   },
+   "result": "<class 'frozenset'>"
+  },
+  {
+   "label": "type(<Color.RED: 'red'>)",
+   "args": {
+    "value": ["enum", "Color", "RED"],
+    "annotation": null
+   },
+   "result": "<enum 'Color'>"
+  },
+  {
+   "label": "type(<Mode.AUTO: 'auto'>)",
+   "args": {
+    "value": ["enum", "Mode", "AUTO"],
+    "annotation": null
+   },
+   "result": "<enum 'Mode'>"
+  },
+  {
+   "label": "type(<Level.LOW: 1>)",
+   "args": {
+    "value": ["enum", "Level", "LOW"],
+    "annotation": null
+   },
+   "result": "<enum 'Level'>"
+  },
+  {
+   "label": "type(<Priority.LOW: 1>)",
+   "args": {
+    "value": ["enum", "Priority", "LOW"],
+    "annotation": null
+   },
+   "result": "<enum 'Priority'>"
+  },
+  {
+   "label": "type(<Extreme.INF: inf>)",
+   "args": {
+    "value": ["enum", "Extreme", "INF"],
+    "annotation": null
+   },
+   "result": "<enum 'Extreme'>"
+  },
+  {
+   "label": "type(UUID('00000000-0000-0000-0000-000000000001'))",
+   "args": {
+    "value": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "annotation": null
+   },
+   "result": "<class 'uuid.UUID'>"
+  },
+  {
+   "label": "type(PosixPath('/a'))",
+   "args": {
+    "value": ["path", "PosixPath", "/a"],
+    "annotation": null
+   },
+   "result": "<class 'pathlib._local.PosixPath'>"
+  },
+  {
+   "label": "type(PurePosixPath('/a'))",
+   "args": {
+    "value": ["path", "PurePosixPath", "/a"],
+    "annotation": null
+   },
+   "result": "<class 'pathlib._local.PurePosixPath'>"
+  },
+  {
+   "label": "UUID",
+   "args": {
+    "value": null,
+    "annotation": "UUID"
+   },
+   "result": "<class 'uuid.UUID'>"
+  },
+  {
+   "label": "Path",
+   "args": {
+    "value": null,
+    "annotation": "Path"
+   },
+   "result": "<class 'pathlib._local.Path'>"
+  }
+ ]
+}
