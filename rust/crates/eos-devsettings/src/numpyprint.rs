@@ -6,7 +6,9 @@
 //! The digits are those of `dragon4_positional` and `dragon4_scientific` with
 //! `unique=True` and a precision of 8: the shortest text that reads back as the float,
 //! rounded half to even at the eighth digit after the point where it is longer (the
-//! rounding of `format!("{:.8}")` and `format!("{:.8e}")` of the exact value).
+//! rounding of `format!("{:.8}")` and `format!("{:.8e}")` of the exact value). Of two
+//! equally short texts equally near the float, dragon4 takes the even last digit and Rust's
+//! `{:e}` the larger one, so [`shortest_e`] writes the digits again correctly rounded.
 
 use std::any::Any;
 use std::sync::Arc;
@@ -253,13 +255,61 @@ impl FloatFormat {
     }
 }
 
+/// The shortest text of `x` in the form `d.ddde<exponent>` that reads back as `x`, of
+/// two equally near the even one (`unique=True`, as Python's `repr`).
+///
+/// Rust's `{:e}` gives the shortest digits but takes the larger of two equally near
+/// candidates (`67108864.001953125` is `6.710886400195313e7`, numpy writes
+/// `67108864.00195312`): its digit count is written again with `{:.*e}`, which rounds the
+/// exact value half to even, and kept where it reads back as `x`.
+fn shortest_e(x: f64) -> String {
+    let shortest = format!("{x:e}");
+    let count = shortest.split_once('e').map_or(0, |(mantissa, _)| {
+        mantissa.bytes().filter(u8::is_ascii_digit).count()
+    });
+    let rounded = format!("{:.*e}", count.saturating_sub(1), x);
+    if rounded.parse::<f64>() == Ok(x) {
+        rounded
+    } else {
+        shortest
+    }
+}
+
+/// `d.ddde<exponent>` as the integer digit with its sign, the digits after the point and
+/// the exponent.
+fn split_e(text: &str) -> (String, String, i32) {
+    let (mantissa, exponent) = text.split_once('e').unwrap_or((text, "0"));
+    let (int, frac) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    (
+        int.to_owned(),
+        frac.to_owned(),
+        exponent.parse().unwrap_or(0),
+    )
+}
+
 /// `dragon4_positional(x, precision=8, unique=True, fractional=True, trim='.')` as the
 /// integer part with its sign and the digits after the point (none for `1.`).
 fn positional(x: f64) -> (String, String) {
-    let shortest = format!("{x}");
-    let (int, frac) = shortest.split_once('.').unwrap_or((shortest.as_str(), ""));
+    let (int, frac, exponent) = split_e(&shortest_e(x));
+    let (sign, first) = match int.strip_prefix('-') {
+        Some(first) => ("-", first.to_owned()),
+        None => ("", int),
+    };
+    let digits = first + &frac;
+    // x = 0.digits × 10^point
+    let point = i64::from(exponent) + 1;
+    let zeros = |count: i64| "0".repeat(usize::try_from(count).unwrap_or(0));
+    let length = i64::try_from(digits.len()).unwrap_or(i64::MAX);
+    let (int, frac) = if point <= 0 {
+        ("0".to_owned(), zeros(-point) + &digits)
+    } else if point >= length {
+        (digits + &zeros(point - length), String::new())
+    } else {
+        let (int, frac) = digits.split_at(usize::try_from(point).unwrap_or(0));
+        (int.to_owned(), frac.to_owned())
+    };
     if frac.len() <= PRECISION {
-        return (int.to_owned(), frac.to_owned());
+        return (format!("{sign}{int}"), frac);
     }
     let rounded = format!("{x:.PRECISION$}");
     let (int, frac) = rounded.split_once('.').unwrap_or((rounded.as_str(), ""));
@@ -269,24 +319,54 @@ fn positional(x: f64) -> (String, String) {
 /// `dragon4_scientific(x, precision=8, unique=True, trim='.')` as the integer digit with
 /// its sign, the digits after the point and the exponent.
 fn scientific(x: f64) -> (String, String, i32) {
-    let split = |text: &str| -> (String, String, i32) {
-        let (mantissa, exponent) = text.split_once('e').unwrap_or((text, "0"));
-        let (int, frac) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-        (
-            int.to_owned(),
-            frac.to_owned(),
-            exponent.parse().unwrap_or(0),
-        )
-    };
-    let shortest = split(&format!("{x:e}"));
+    let shortest = split_e(&shortest_e(x));
     if shortest.1.len() <= PRECISION {
         return shortest;
     }
-    let (int, frac, exponent) = split(&format!("{x:.PRECISION$e}"));
+    let (int, frac, exponent) = split_e(&format!("{x:.PRECISION$e}"));
     (int, frac.trim_end_matches('0').to_owned(), exponent)
 }
 
 /// The digits of an exponent, at least two.
 fn exponent_digits(exponent: i32) -> String {
     format!("{:02}", exponent.unsigned_abs())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{positional, scientific};
+
+    /// The digits of `numpy.format_float_positional(x, precision=8, unique=True)` (numpy
+    /// 2.4), split at the point.
+    #[test]
+    fn positional_takes_the_even_digit_of_a_tie() {
+        let pair = |int: &str, frac: &str| (int.to_owned(), frac.to_owned());
+        assert_eq!(
+            positional(67_108_864.0 + 1.0 / 512.0),
+            pair("67108864", "00195312")
+        );
+        assert_eq!(
+            positional(99_999_999.0 + 5.0 / 512.0),
+            pair("99999999", "00976562")
+        );
+        assert_eq!(
+            positional(-(67_108_864.0 + 7.0 / 512.0)),
+            pair("-67108864", "01367188")
+        );
+        assert_eq!(positional(0.001_953_125), pair("0", "00195312"));
+        assert_eq!(positional(0.000_1), pair("0", "0001"));
+        assert_eq!(positional(1.0e20), pair("100000000000000000000", ""));
+        assert_eq!(positional(-0.0), pair("-0", ""));
+        assert_eq!(positional(1.5), pair("1", "5"));
+    }
+
+    /// The digits of `numpy.format_float_scientific(x, precision=8, unique=True)`.
+    #[test]
+    fn scientific_digits() {
+        let triple =
+            |int: &str, frac: &str, exponent: i32| (int.to_owned(), frac.to_owned(), exponent);
+        assert_eq!(scientific(1.5e-5), triple("1", "5", -5));
+        assert_eq!(scientific(0.001_953_125), triple("1", "953125", -3));
+        assert_eq!(scientific(1.0 / 3.0), triple("3", "33333333", -1));
+    }
 }
