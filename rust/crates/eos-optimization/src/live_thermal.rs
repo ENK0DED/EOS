@@ -26,7 +26,7 @@ use eos_time::timedelta::Num;
 use std::collections::BTreeMap;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 impl From<eos_thermal::Error> for Error {
     fn from(error: eos_thermal::Error) -> Self {
@@ -283,13 +283,15 @@ pub struct LiveThermal<'a, 'b> {
     pub measurements: &'a LiveMeasurements<'b>,
     /// Presence history shared with the provider and absence service.
     pub history: &'a Mutex<PresenceHistory>,
+    /// Registry for diagnostics from the persistent absence store.
+    pub cache: &'a Arc<eos_cache::coreabc::Registry>,
     /// Slot origin of the run.
     pub start: &'a DateTime,
     /// Additional absences of this request only.
     pub absences: &'a [Value],
 }
 
-fn store_io() -> StoreIo {
+fn store_io(cache: Arc<eos_cache::coreabc::Registry>) -> StoreIo {
     StoreIo {
         uuid4: Box::new(|| {
             let hex = uuid4().replace('-', "");
@@ -297,7 +299,7 @@ fn store_io() -> StoreIo {
                 .unwrap_or_default()
                 .to_be_bytes()
         }),
-        log_error: Box::new(|message| eprintln!("{message}")),
+        log_error: Box::new(move |message| cache.log(eos_cache::log::Level::Error, message)),
     }
 }
 
@@ -368,7 +370,7 @@ impl ThermalData for LiveThermal<'_, '_> {
             get_samples: &|_, _, _| Ok(&samples),
             fs: &Fs::new(self.config.cwd()),
             data_folder: &PyPath::new(field(general, "data_folder_path").str()),
-            store_io: &store_io,
+            store_io: &|| store_io(Arc::clone(self.cache)),
         };
         let request = ZoneRequest {
             zone: area,

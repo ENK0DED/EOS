@@ -11053,14 +11053,22 @@ columns and instructions. In `optimization/grid/slice_forecasts` an uncovered
 control slot fails the run. The same gap in the tail only shortens the tail.
 Only the problem's first PV and load slots are prorated.
 
-The caller supplies configuration, clocks, profile stores, prediction and
-measurement channels, and cache files. On this base, pass scheduling dates and
-time windows separately from device settings. Thermal state estimation runs here.
-The presence provider, absence band and thermal parameter builder are inputs
-until their packages land. The registry preserves Python's failure to serialize
-a nonempty map keyed by a resource model. Forecast grids, appliance cycles and registry histories
-have explicit size limits. HTTP, legacy hourly conversion, PDFs and the schema
-descriptions of the runtime models are outside this crate.
+`live` reads ConfigEos, measurements and device operating points. Appliance,
+reserve and vehicle scheduling read the validated window and date fields when
+present in the settings models. `live_thermal` merges presence freshness and
+delay settings, reads quality-tagged samples and calls the thermal builder.
+`optimization/comfort/device` checks each builder argument after target adjustment,
+mixed and fully reported absences and warm coasting. File caching preserves
+Python's failure to serialize nonempty maps keyed by resource models.
+
+### Outside the parity bar
+
+The port bounds forecast grids and registry histories. It refuses more than
+4096 cycles per appliance, more than a million cycle-slot combinations or
+profiles spanning more than a million quarter hours. Presence history accepts
+up to 256 areas, 1024 bytes per area ID and 1024 matching absences per area.
+Exceeding the presence limits can leave a source out with a warning.
+HTTP, legacy hourly conversion, PDFs and schema descriptions belong elsewhere.
 
 ## The electricity price providers (`eos-pricefeed`)
 
@@ -11820,3 +11828,21 @@ starts with the cache, then measurements, then predictions. Saving reverses
 this order. The database save endpoint explicitly stores measurements first.
 The cache load endpoint calls the save action in the Python reference too.
 The management and health tests replay `a/admin` and `a/health`.
+
+## Energy management (`eos-ems`)
+
+`EnergyManagement::run_mut` serializes acquisition, prediction, planning,
+publication and dispatch through exclusive access on the server worker.
+Set `package_root` to the package data root and share the cache registry and
+presence history with providers. `Services` supplies adapter and prediction
+updates and queues notifications. A failed plan or compatibility conversion
+leaves the previous outcome, warm start and completion time available.
+`Schedule::tick_mut` reads the interval on every tick and records failed
+attempts too. The server can instead register the run with its retention manager.
+
+The offline tests replay the EMS exchanges of `e/run`, `e/configured` and
+`e/sequence` with a frozen search clock. They check stored forecasts, runtime
+overrides, all solution views, plan history and failed requests. The published
+task retains appliance runs. The full borrowed settings are available to
+`before_publish`. Worker scheduling, actual transports and traceback formatting
+are outside this package.

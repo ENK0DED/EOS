@@ -1,0 +1,651 @@
+//! Offline EMS runs with validated configuration and the recorded Python REST exchanges.
+
+#[path = "../../eos-config/tests/support/mod.rs"]
+mod support;
+use base64::Engine;
+use eos_cache::cache::CacheEnergyManagementStore;
+use eos_config::config::ConfigEos;
+use eos_data::{
+    container::DataContainer,
+    measurement::{Measurement, measurement_record},
+    provider::Provider,
+    series::{Column, Series},
+};
+use eos_ems::{
+    EnergyManagement, Error, Mode, Published, Result, RunInputs, RunOptions, Schedule, Services,
+    Stage,
+};
+use eos_optimization::{
+    forecast::{RawSeries, raw_series},
+    requestmodel::energy_management_run_request,
+    solution::{PlanningOutcome, json_dump},
+};
+use eos_pydantic::{
+    model::model_validate_json,
+    value::{Dict, Value as Py},
+};
+use eos_time::{
+    context::{Clock, Context, Environ, with_context},
+    datetime::DateTime,
+    datetimeutil::{Formatted, Input, to_datetime},
+    tzdb::TzSource,
+};
+use serde_json::Value as Json;
+use sha2::{Digest, Sha256};
+use std::sync::Arc;
+use support::World;
+fn date(iso: &str) -> DateTime {
+    let Formatted::Value(observation) = to_datetime(
+        &Input::Str(iso.into()),
+        &Input::Bool(false),
+        &Input::Str("Europe/Berlin".into()),
+        false,
+        false,
+    )
+    .unwrap() else {
+        panic!()
+    };
+    observation
+}
+fn response(x: &Json) -> Json {
+    let b = &x["response"]["body"];
+    if let Some(text) = b["text"].as_str() {
+        return serde_json::from_str(text).unwrap();
+    }
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(b["zlib"].as_str().unwrap())
+        .unwrap();
+    serde_json::from_slice(&miniz_oxide::inflate::decompress_to_vec_zlib(&bytes).unwrap()).unwrap()
+}
+fn json(v: &Py) -> Json {
+    serde_json::from_str(&eos_coremodel::pyjson::dumps(v, &Default::default()).unwrap()).unwrap()
+}
+fn compare(path: &str, a: &Json, b: &Json) {
+    match (a, b) {
+        (Json::Object(l), Json::Object(r)) => {
+            assert_eq!(
+                l.keys().collect::<Vec<_>>(),
+                r.keys().collect::<Vec<_>>(),
+                "{path}"
+            );
+            for (key, value) in l {
+                compare(&format!("{path}/{key}"), value, &r[key]);
+            }
+        }
+        (Json::Array(l), Json::Array(r)) => {
+            assert_eq!(l.len(), r.len(), "{path}");
+            for (i, (v, w)) in l.iter().zip(r).enumerate() {
+                compare(&format!("{path}/{i}"), v, w);
+            }
+        }
+        _ => assert_eq!(a, b, "{path}"),
+    }
+}
+
+fn with_clock<T>(now: &DateTime, f: impl FnOnce() -> T) -> T {
+    with_context(
+        Context::new(
+            TzSource::Bundled,
+            Environ::tz("UTC"),
+            Clock::Frozen((now.timestamp().unwrap() * 1e6).round_ties_even() as i64),
+        ),
+        f,
+    )
+}
+
+fn setup(world: &World, config_text: &str) -> (EnergyManagement, ConfigEos, Measurement) {
+    let mut sections = support::sections(&world.root);
+    sections.thermal = Arc::clone(eos_thermal::thermalsettings::thermal_common_settings());
+    let mut config = ConfigEos::new(
+        world.inputs(
+            vec![
+                ("EOS_DIR".into(), world.text.clone()),
+                ("EOS_CONFIG_DIR".into(), world.text.clone()),
+            ],
+            Dict::new(),
+        ),
+        sections,
+        Arc::new(support::FixedClock {
+            temporary: world.text.clone(),
+        }),
+        eos_commonsettings::runtime::Runtime::system(),
+        &Dict::new(),
+    )
+    .unwrap();
+    let Py::Dict(update) = eos_coremodel::pyjson::loads(config_text).unwrap() else {
+        panic!()
+    };
+    config.merge_settings_from_dict(&update).unwrap();
+    let Py::List(keys) = config.get_nested_value("devices/measurement_keys").unwrap() else {
+        panic!()
+    };
+    let measurement = Measurement::new(
+        config.section("measurement").unwrap(),
+        &keys.iter().map(Py::str).collect::<Vec<_>>(),
+    )
+    .unwrap();
+    let mut ems = EnergyManagement::default();
+    ems.package_root = support::package_root().into();
+    ems.frozen_search = true;
+    (ems, config, measurement)
+}
+
+struct Forecasts(DataContainer<()>);
+impl Services for Forecasts {
+    fn raw_series(&mut self, key: &str) -> Result<Option<RawSeries>> {
+        raw_series(&mut self.0, &(), key)
+    }
+    fn update_prediction(
+        &mut self,
+        _: &DateTime,
+        _: &mut Measurement,
+        enable: bool,
+        update: bool,
+    ) -> Result<()> {
+        Ok(self.0.update_data(&mut (), enable, update)?)
+    }
+}
+
+fn options(text: &str) -> RunOptions {
+    let request = RunInputs::from_model(
+        &model_validate_json(energy_management_run_request(), text, None).unwrap(),
+    )
+    .unwrap();
+    RunOptions {
+        mode: Some(Mode::Optimization),
+        request,
+        ..Default::default()
+    }
+}
+
+fn run(trace: &Json) {
+    let world = World::new("ems");
+    let mut observation = date(trace["setup"]["now"].as_str().unwrap());
+    let exchanges = trace["exchanges"].as_array().unwrap();
+    let (mut ems, mut config, mut measurement) = with_clock(&observation, || {
+        setup(
+            &world,
+            exchanges[0]["request"]["body"]["text"].as_str().unwrap(),
+        )
+    });
+    let mut forecasts = Forecasts(DataContainer::new(vec![]));
+    for x in exchanges {
+        let r = &x["request"];
+        let target = r["target"].as_str().unwrap();
+        let text = r["body"]["text"].as_str().unwrap_or_default();
+        let label = x["label"].as_str().unwrap();
+        match target {
+            "/__parity/clock" => {
+                observation = date(
+                    serde_json::from_str::<Json>(text).unwrap()["now"]
+                        .as_str()
+                        .unwrap(),
+                )
+            }
+            t if t.starts_with("/v1/prediction/import/") => {
+                let records: Json = serde_json::from_str(text).unwrap();
+                for (key, values) in records.as_object().unwrap() {
+                    let name = t.rsplit('/').next().unwrap();
+                    let class = measurement_record(vec![key.clone()]);
+                    let provider = Provider::new(name, class, |_: &()| true, |_, _, _| Ok(()));
+                    forecasts.0.providers.push(Box::new(provider));
+                    let values: Vec<f64> = serde_json::from_value(values.clone()).unwrap();
+                    let origin = with_clock(&observation, || ems.ensure_start_datetime(&config))
+                        .unwrap()
+                        .int_timestamp()
+                        .unwrap();
+                    let index = (0..values.len())
+                        .map(|i| (origin + i as i64 * 3600) * 1_000_000)
+                        .collect();
+                    forecasts
+                        .0
+                        .provider_by_id(name)
+                        .unwrap()
+                        .sequence_mut()
+                        .key_from_series(key, &Series::new(None, index, Column::Float(values)))
+                        .unwrap();
+                }
+            }
+            t if t.starts_with("/v1/measurement/value?") => {
+                let mut query = t
+                    .split_once('?')
+                    .unwrap()
+                    .1
+                    .split('&')
+                    .map(|pair| pair.split_once('=').unwrap().1);
+                let at = date(query.next().unwrap());
+                let key = query.next().unwrap();
+                measurement
+                    .sequence
+                    .update_value(
+                        &at,
+                        vec![(
+                            key.into(),
+                            Py::Float(query.next().unwrap().parse().unwrap()),
+                        )],
+                    )
+                    .unwrap();
+            }
+            "/v1/energy-management/run" => {
+                let before = ems.last_run_datetime().cloned();
+                let result = with_clock(&observation, || {
+                    ems.run_mut(
+                        &mut config,
+                        &mut measurement,
+                        &mut forecasts,
+                        &options(text),
+                    )
+                });
+                if x["response"]["status"] == 422 {
+                    assert_eq!(
+                        result.err().unwrap().message,
+                        response(x)["detail"],
+                        "{label}"
+                    );
+                    assert_eq!(
+                        ems.last_run_datetime().map(|d| d.timestamp().unwrap()),
+                        before.as_ref().map(|d| d.timestamp().unwrap())
+                    );
+                } else {
+                    let published = result.unwrap().unwrap();
+                    compare(
+                        label,
+                        &json(&json_dump(&published.energy_management_plan).unwrap()),
+                        &response(x),
+                    );
+                }
+                assert_eq!(ems.stage(), Stage::Idle);
+            }
+            "/v1/energy-management/plan" => compare(
+                label,
+                &json(&json_dump(ems.plan().unwrap()).unwrap()),
+                &response(x),
+            ),
+            "/v1/energy-management/optimization/solution" => compare(
+                label,
+                &json(&ems.optimization_solution().unwrap().as_json().unwrap()),
+                &response(x),
+            ),
+            "/v1/energy-management/optimization/solution/OHMRAKEL42" => compare(
+                label,
+                &json(&json_dump(ems.ohmrakel42_solution().unwrap()).unwrap()),
+                &response(x),
+            ),
+            "/v1/energy-management/thermal-plan" => compare(
+                label,
+                &Json::Array(
+                    ems.thermal_plans()
+                        .iter()
+                        .map(|plan| json(&json_dump(plan).unwrap()))
+                        .collect(),
+                ),
+                &response(x),
+            ),
+            t if t.starts_with("/optimize?") => break,
+            _ => {}
+        }
+    }
+    assert!(ems.planning_outcome().is_some());
+}
+fn replay(text: &str) {
+    let mut n = 0;
+    eos_emplan::emplan::ids::with_uuid_source(
+        Box::new(move || {
+            n += 1;
+            let mut digest = Sha256::digest(format!("eos-parity/plan-instruction/{n}").as_bytes());
+            digest[6] = (digest[6] & 15) | 64;
+            digest[8] = (digest[8] & 63) | 128;
+            let hex = format!("{digest:x}");
+            format!(
+                "{}-{}-{}-{}-{}",
+                &hex[..8],
+                &hex[8..12],
+                &hex[12..16],
+                &hex[16..20],
+                &hex[20..32]
+            )
+        }),
+        || run(&serde_json::from_str(text).unwrap()),
+    );
+}
+#[test]
+fn hourly() {
+    replay(include_str!("../../../../parity/rest/golden/e/run.json"));
+}
+#[test]
+fn sequence() {
+    replay(include_str!(
+        "../../../../parity/rest/golden/e/sequence.json"
+    ));
+}
+#[test]
+fn configured() {
+    replay(include_str!(
+        "../../../../parity/rest/golden/e/configured.json"
+    ));
+}
+
+#[derive(Default)]
+struct Hooks {
+    events: Vec<&'static str>,
+    reject: bool,
+    fail_notify: bool,
+}
+impl Services for Hooks {
+    fn adapter_mut(
+        &mut self,
+        config: &mut ConfigEos,
+        stage: Stage,
+        start: &DateTime,
+        observation: &DateTime,
+        _: &mut Measurement,
+        force: bool,
+        published: Option<&Published>,
+    ) -> Result<()> {
+        assert!(force);
+        assert!(start.timestamp()? < observation.timestamp()?);
+        self.events.push(stage.as_str());
+        if stage == Stage::DataAcquisition {
+            config
+                .assign(
+                    "ems",
+                    "notify_url",
+                    Py::from("https://example.invalid/ready"),
+                )
+                .unwrap();
+        } else {
+            assert!(published.is_some())
+        }
+        Err(Error::value("adapter offline"))
+    }
+    fn update_prediction(
+        &mut self,
+        _: &DateTime,
+        _: &mut Measurement,
+        enable: bool,
+        update: bool,
+    ) -> Result<()> {
+        assert!(enable && update);
+        self.events.push("update");
+        Err(Error::value("provider offline"))
+    }
+    fn before_publish(&mut self, _: &PlanningOutcome<'_>) -> Result<()> {
+        self.events.push("prepare");
+        if self.reject {
+            Err(Error::value("translation failed"))
+        } else {
+            Ok(())
+        }
+    }
+    fn notify(&mut self, url: &str, event: &Json) -> Result<()> {
+        self.events.push("notify");
+        assert_eq!(url, "https://example.invalid/ready");
+        assert_eq!(event["algorithm"], "OHMRAKEL42");
+        assert_eq!(event["event"], "optimization_completed");
+        assert_eq!(event["duration_s"], 0.);
+        if self.fail_notify {
+            Err(Error::value("no receiver"))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+#[test]
+fn acquisition_publication_and_dispatch() {
+    let trace: Json =
+        serde_json::from_str(include_str!("../../../../parity/rest/golden/e/run.json")).unwrap();
+    let now = date(trace["setup"]["now"].as_str().unwrap());
+    with_clock(&now, || {
+        let world = World::new("hooks");
+        let exchanges = &trace["exchanges"];
+        let (mut ems, mut config, mut measurement) = setup(
+            &world,
+            exchanges[0]["request"]["body"]["text"].as_str().unwrap(),
+        );
+        let mut opts = options(exchanges[1]["request"]["body"]["text"].as_str().unwrap());
+        opts.force_enable = true;
+        opts.force_update = true;
+        let mut hooks = Hooks {
+            fail_notify: true,
+            ..Default::default()
+        };
+        CacheEnergyManagementStore::setitem(&ems.cache, Py::from("cached"), Py::from(1)).unwrap();
+        for first in [true, false] {
+            hooks.events.clear();
+            ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+                .unwrap();
+            assert_eq!(
+                hooks.events,
+                [
+                    "DATA_AQUISITION",
+                    "update",
+                    "prepare",
+                    "notify",
+                    "CONTROL_DISPATCH"
+                ]
+            );
+            assert_eq!(CacheEnergyManagementStore::len(&ems.cache), 0);
+            assert_eq!(ems.log.iter().any(|s| s.contains("no receiver")), first);
+        }
+        let old = json(&json_dump(ems.plan().unwrap()).unwrap());
+        hooks.events.clear();
+        hooks.reject = true;
+        assert_eq!(
+            ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+                .err()
+                .unwrap()
+                .message,
+            "translation failed"
+        );
+        assert_eq!(hooks.events, ["DATA_AQUISITION", "update", "prepare"]);
+        assert_eq!(ems.stage(), Stage::Idle);
+        assert_eq!(old, json(&json_dump(ems.plan().unwrap()).unwrap()));
+        hooks.reject = false;
+        hooks.fail_notify = false;
+        ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+            .unwrap();
+        assert!(ems.log.iter().any(|s| s.contains("works again")));
+        for mode in [Mode::Disabled, Mode::Prediction] {
+            hooks.events.clear();
+            opts.mode = Some(mode);
+            assert!(
+                ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+                    .unwrap()
+                    .is_none()
+            );
+            assert_eq!(
+                hooks.events.len(),
+                if mode == Mode::Disabled { 0 } else { 2 }
+            );
+        }
+    });
+}
+
+#[test]
+fn scheduled_attempts_and_repeated_hour() {
+    let world = World::new("scheduler");
+    let (mut ems, mut config, mut measurement) =
+        setup(&world, r#"{"ems":{"interval":60,"mode":"OPTIMIZATION"}}"#);
+    let mut schedule = Schedule::default();
+    assert!(
+        !schedule
+            .tick(|| 59., &mut ems, &config, &mut measurement, &mut ())
+            .unwrap()
+    );
+    assert!(
+        schedule
+            .tick(|| 60., &mut ems, &config, &mut measurement, &mut ())
+            .is_err()
+    );
+    config.assign("ems", "interval", Py::Float(90.)).unwrap();
+    config
+        .assign("ems", "mode", Py::from("PREDICTION"))
+        .unwrap();
+    assert!(
+        !schedule
+            .tick(|| 120., &mut ems, &config, &mut measurement, &mut ())
+            .unwrap()
+    );
+    assert!(
+        schedule
+            .tick(|| 150., &mut ems, &config, &mut measurement, &mut ())
+            .unwrap()
+    );
+    assert_eq!(schedule.run_count, 2);
+    assert!(ems.last_run_datetime().is_none());
+    for offset in ["+01:00", "+02:00"] {
+        let at = date(&format!("2026-10-25T02:36:47{offset}"));
+        let start = ems.set_start_datetime(at.clone(), 900).unwrap();
+        assert_eq!(
+            start.to_iso8601_string().unwrap(),
+            format!("2026-10-25T02:30:00{offset}")
+        );
+        assert!(ems.set_start_datetime(at, 30).is_err());
+    }
+}
+
+#[test]
+fn presence_observations_and_run_absences() {
+    use eos_optimization::{
+        grid::add_seconds, live::LiveMeasurements, live_thermal::LiveThermal, thermal::ThermalData,
+    };
+    use eos_thermal::quality::MeasurementSample;
+    let world = World::new("presence");
+    let (ems, config, mut measurement) = setup(
+        &world,
+        r#"{
+            "presence":{"provider":"PresenceHistory","zones":{"living":{"measurement_key":"away"}}},
+            "measurement":{"channels":{"away":{"quantity":"presence","unit":"1"}}}
+        }"#,
+    );
+    let now = date("2026-09-16T10:15:00+02:00");
+    measurement
+        .import_samples(&[MeasurementSample {
+            date_time: now.clone(),
+            key: "away".into(),
+            value: Some(1.0),
+            quality: Default::default(),
+        }])
+        .unwrap();
+    let readings = LiveMeasurements {
+        store: std::cell::RefCell::new(&mut measurement),
+        observation: &now,
+    };
+    let opts =
+        options(r#"{"absences":[{"zone_ids":["living"],"start":"2026-09-16T10:30:00+02:00"}]}"#);
+    let next = add_seconds(&now, 900).unwrap();
+    let starts = [now.clone(), next.clone(), add_seconds(&now, 3600).unwrap()];
+    let mut history = LiveThermal {
+        config: &config,
+        measurements: &readings,
+        history: &ems.presence,
+        cache: &ems.cache,
+        start: &now,
+        absences: &opts.request.absences,
+    };
+    let result = history.presence("living", &starts, &next).unwrap();
+    assert_eq!(result[0].source, "sensor_present");
+    assert_eq!(result[0].probability, Some(1.0));
+    assert_eq!(result[1].source, "sensor_present");
+    assert_eq!(result[2].source, "reported_absence");
+    history.absences = &[];
+    let result = history.presence("living", &starts, &next).unwrap();
+    assert_ne!(result[2].source, "reported_absence");
+}
+
+#[test]
+fn resource_registry_uses_shared_files() {
+    use eos_optimization::devices::{RegistryCache, ResourceRegistry};
+    let world = World::new("registry");
+    let ems = EnergyManagement::default();
+    let mut cache = ems.cache.as_ref();
+    eos_cache::filestore::set_tempdir(cache, Some(world.root.clone()));
+    let mut restored = ResourceRegistry::default();
+    ResourceRegistry::new(true, 8192).save(&mut cache).unwrap();
+    assert_eq!(restored.load(&cache).unwrap(), None);
+    assert!(restored.keep_history);
+    assert_eq!(restored.history_size, 8192);
+    ResourceRegistry::new(true, 3).save(&mut cache).unwrap();
+    assert_eq!(restored.load(&cache).unwrap(), None);
+    assert_eq!(restored.history_size, 3);
+    cache.replace("resource_registry", "{").unwrap();
+    assert!(restored.load(&cache).unwrap().is_some());
+    assert_eq!(restored.history_size, 3);
+}
+
+#[test]
+fn operating_point_and_planning_soc_use_distinct_freshness_limits() {
+    use eos_devsettings::batterymeasurement::{BatteryMeasurementKeys, measure_operating_point};
+    use eos_optimization::{grid::add_seconds, live::LiveMeasurements};
+    let trace: Json =
+        serde_json::from_str(include_str!("../../../../parity/rest/golden/e/run.json")).unwrap();
+    let now = date(trace["setup"]["now"].as_str().unwrap());
+    with_clock(&now, || {
+        let world = World::new("operating-point");
+        let exchanges = &trace["exchanges"];
+        let (mut ems, mut config, mut measurement) = setup(
+            &world,
+            exchanges[0]["request"]["body"]["text"].as_str().unwrap(),
+        );
+        config
+            .assign("optimization", "measurement_max_age_seconds", Py::from(300))
+            .unwrap();
+        let mut opts = options(exchanges[1]["request"]["body"]["text"].as_str().unwrap());
+        opts.binary_discharge = true;
+        let keys = BatteryMeasurementKeys::of_device("bat1");
+        measurement
+            .sequence
+            .update_value(
+                &add_seconds(&now, -301).unwrap(),
+                vec![
+                    (keys.soc_factor.clone(), Py::Float(0.61)),
+                    (keys.temperature_degc.clone(), Py::Float(8.5)),
+                    (keys.discharge_power_w.clone(), Py::Float(-910.0)),
+                ],
+            )
+            .unwrap();
+        let op = measure_operating_point(
+            &keys,
+            &LiveMeasurements {
+                store: std::cell::RefCell::new(&mut measurement),
+                observation: &now,
+            },
+            &mut vec![],
+        );
+        assert_eq!(op.temperature_degc, 8.5);
+        assert_eq!(op.soc_factor, 0.61);
+        assert_eq!(op.discharge_power_w, Some(910.0));
+        opts.request.observations.soc.clear();
+        let run = ems
+            .run(&config, &mut measurement, &mut (), &opts)
+            .unwrap()
+            .unwrap();
+        assert_eq!(run.task.problem.batteries[0].initial_soc_pct, 0.0);
+        assert_eq!(run.task.search.battery_discharge_levels, [vec![1.0]]);
+        assert!(
+            run.task
+                .warnings
+                .iter()
+                .any(|w| w.code == "battery_soc_missing")
+        );
+        measurement
+            .sequence
+            .update_value(&now, vec![(keys.soc_factor, Py::Float(0.625))])
+            .unwrap();
+        for expected in [62.5, 37.5] {
+            let run = ems
+                .run(&config, &mut measurement, &mut (), &opts)
+                .unwrap()
+                .unwrap();
+            assert_eq!(run.task.problem.batteries[0].initial_soc_pct, expected);
+            assert!(
+                !run.task
+                    .warnings
+                    .iter()
+                    .any(|w| w.code == "battery_soc_missing")
+            );
+            opts.request.observations.soc.insert("bat1".into(), 37.5);
+        }
+    });
+}

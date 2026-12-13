@@ -237,6 +237,19 @@ impl EnergyManagement {
     pub fn start_datetime(&self) -> Option<&DateTime> {
         self.start.as_ref()
     }
+    /// Resolve the lazy start property before the first run, as prediction imports do.
+    ///
+    /// # Errors
+    /// Invalid clock or configured slot duration.
+    pub fn ensure_start_datetime(&mut self, config: &ConfigEos) -> Result<DateTime> {
+        if let Some(start) = &self.start {
+            return Ok(start.clone());
+        }
+        self.set_start_datetime(
+            DateTime::now(&TzArg::Local)?,
+            integer(section(config, "optimization")?, "interval_sec")?,
+        )
+    }
     /// Unrounded observation timestamp.
     pub fn observation_datetime(&self) -> Option<&DateTime> {
         self.observation.as_ref()
@@ -282,10 +295,9 @@ impl EnergyManagement {
             .timezone()
             .cloned()
             .map_or(TzArg::Local, TzArg::Tz);
-        let start = from_timestamp(
-            Num::Int(midnight + elapsed.div_euclid(interval) * interval),
-            &zone,
-        )?;
+        let slot = eos_numeric::py::floor_div_int(elapsed, interval)
+            .map_err(|e| Error::value(e.to_string()))?;
+        let start = from_timestamp(Num::Int(midnight + slot * interval), &zone)?;
         self.start = Some(start.clone());
         self.observation = Some(observation);
         Ok(start)
@@ -410,6 +422,7 @@ impl EnergyManagement {
             }
         }
         let settings = Settings::from_config(config)?;
+        settings.validate_optimization_horizons(&mut self.log);
         let profiles = Arc::new(EosProfileStore::new(Arc::new(ProfileStore::new(
             field(section(config, "general")?, "data_folder_path").str(),
             &self.package_root,
@@ -442,6 +455,7 @@ impl EnergyManagement {
             config,
             measurements: &readings,
             history: &self.presence,
+            cache: &self.cache,
             start: &start,
             absences: &inputs.absences,
         };
@@ -479,10 +493,18 @@ impl EnergyManagement {
         services.before_publish(&outcome)?;
         self.previous = Some(warm_start_of(&outcome.task, &outcome.plan));
         self.published = Some(outcome.into_published());
-        if let Some(url) = field(section(config, "ems")?, "notify_url").as_str_like() {
+        if let Some(url) = field(section(config, "ems")?, "notify_url")
+            .as_str_like()
+            .filter(|s| !s.is_empty())
+        {
             let completed = DateTime::now(&TzArg::Local)?;
             let seconds = seconds_between(&completed, &began)?;
-            let event = serde_json::json!({"event":"optimization_completed","algorithm":"OHMRAKEL42","completed_at":completed.to_iso8601_string()?,"duration_s":eos_numeric::py::round_digits(seconds,1)});
+            let event = serde_json::json!({
+                "event": "optimization_completed",
+                "algorithm": "OHMRAKEL42",
+                "completed_at": completed.to_iso8601_string()?,
+                "duration_s": eos_numeric::py::round_digits(seconds, 1)
+            });
             let result = services.notify(url, &event);
             match &result {
                 Err(e) if !self.notify_failing => self
@@ -565,13 +587,40 @@ impl Schedule {
         measurement: &mut Measurement,
         services: &mut dyn Services,
     ) -> Result<bool> {
-        let Some(interval) = float_of(field(section(config, "ems")?, "interval")) else {
+        self.tick_with(clock, ems, Access::Read(config), measurement, services)
+    }
+
+    /// Run the scheduled job with adapters that update configuration.
+    ///
+    /// # Errors
+    /// The same errors as [Self::tick].
+    pub fn tick_mut(
+        &mut self,
+        clock: impl Fn() -> f64,
+        ems: &mut EnergyManagement,
+        config: &mut ConfigEos,
+        measurement: &mut Measurement,
+        services: &mut dyn Services,
+    ) -> Result<bool> {
+        self.tick_with(clock, ems, Access::Write(config), measurement, services)
+    }
+
+    fn tick_with(
+        &mut self,
+        clock: impl Fn() -> f64,
+        ems: &mut EnergyManagement,
+        access: Access<'_>,
+        measurement: &mut Measurement,
+        services: &mut dyn Services,
+    ) -> Result<bool> {
+        let Some(interval) = float_of(field(section(access.config(), "ems")?, "interval")) else {
             return Ok(false);
         };
+        let interval = if interval == 0.0 { 300.0 } else { interval };
         if clock() - self.last_run_at < interval {
             return Ok(false);
         }
-        let result = ems.run(config, measurement, services, &RunOptions::default());
+        let result = ems.run_with(access, measurement, services, &RunOptions::default());
         self.last_run_at = clock();
         self.run_count = self.run_count.saturating_add(1);
         result.map(|_| true)

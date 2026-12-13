@@ -438,3 +438,122 @@ fn configured_groups() {
     let (errors, _) = groups.check_device_profiles().unwrap();
     assert_eq!(errors.len(), 2);
 }
+
+#[test]
+fn live_scheduling_fields() {
+    use eos_optimization::appliances::ApplianceSchedule;
+    use eos_pydantic_time::objects::from_datetime;
+    use eos_time::datetimeutil::from_timestamp;
+    use eos_time::timedelta::Num;
+    use eos_time::tz::TzArg;
+    use eos_timewindow_model::configabc::models;
+    let store = profiles();
+    let settings = eos_optimization::devices::devices_common_settings(
+        store.clone(),
+        store.clone(),
+        Arc::new(|_| {}),
+    );
+    let Py::Model(mut devices) = model_validate_json(
+        &settings,
+        r#"{"batteries":{"b":{}},"electric_vehicles":{"ev":{}},"home_appliances":{"washer":{"schedule_mode":"DAILY","deadline_policy":"STRICT"}}}"#,
+        None,
+    ).unwrap() else { panic!() };
+    // These are independently validated models until the configuration package
+    // includes the date and window fields in its device declarations.
+    let set =
+        |devices: &mut eos_pydantic::value::ModelInstance, group: &str, key: &str, value: Py| {
+            let (_, Py::Dict(items)) = devices.dict.iter_mut().find(|(k, _)| k == group).unwrap()
+            else {
+                panic!()
+            };
+            let id = items.iter().next().unwrap().0.clone();
+            let Some(Py::Model(device)) = items.get_mut(&id) else {
+                panic!()
+            };
+            device.set_dict(key, value);
+        };
+    let windows = models();
+    set(
+        &mut devices,
+        "batteries",
+        "reserve_soc_time_windows",
+        model_validate_json(
+            &windows.value_time_window_sequence,
+            r#"{"windows":[{"start_time":"18:00","duration":"4 hours","value":35}]}"#,
+            None,
+        )
+        .unwrap(),
+    );
+    set(
+        &mut devices,
+        "home_appliances",
+        "time_windows",
+        model_validate_json(
+            &windows.time_window_sequence,
+            r#"{"windows":[{"start_time":"06:00","duration":"15 hours"}]}"#,
+            None,
+        )
+        .unwrap(),
+    );
+    set(&mut devices, "home_appliances", "cycle_time_windows", model_validate_json(
+        &windows.cycle_time_window_sequence,
+        r#"{"windows":[{"start_time":"07:00","duration":"5 hours","value":0},{"start_time":"16:00","duration":"5 hours","value":1}]}"#, None,
+    ).unwrap());
+    let start = from_timestamp(Num::Int(1_788_000_000), &TzArg::Name("UTC".into())).unwrap();
+    let end = add_seconds(&start, 86400).unwrap();
+    for (group, earliest, deadline) in [
+        (
+            "electric_vehicles",
+            "charge_start_datetime",
+            "min_soc_deadline_datetime",
+        ),
+        (
+            "home_appliances",
+            "earliest_start_datetime",
+            "deadline_datetime",
+        ),
+    ] {
+        set(&mut devices, group, earliest, from_datetime(start.clone()));
+        set(&mut devices, group, deadline, from_datetime(end.clone()));
+    }
+    let appliances = ApplianceSchedule::from_devices(&devices).unwrap();
+    let groups = Devices::from_settings(
+        &devices,
+        store.clone(),
+        store,
+        &ApplianceSchedule::as_settings(&appliances),
+    )
+    .unwrap();
+    assert_eq!(
+        groups.batteries[0].windows.as_ref().unwrap().windows[0].value,
+        Some(35.)
+    );
+    let vehicle = &groups.vehicles[0];
+    let load = groups.appliances[0].settings;
+    assert!(matches!(
+        load.schedule_mode(),
+        eos_appliance::appliancescheduling::ScheduleMode::Daily
+    ));
+    assert!(matches!(
+        load.deadline_policy(),
+        eos_appliance::appliancescheduling::DeadlinePolicy::Strict
+    ));
+    assert_eq!(load.effective_num_cycles().unwrap().to_i64(), Some(2));
+    assert_eq!(load.time_windows().unwrap().len(), 1);
+    assert_eq!(load.cycle_time_windows().unwrap().len(), 2);
+    for dt in [
+        vehicle.charge_start.as_ref(),
+        load.earliest_start_datetime(),
+    ] {
+        assert_eq!(
+            dt.unwrap().int_timestamp().unwrap(),
+            start.int_timestamp().unwrap()
+        );
+    }
+    for dt in [vehicle.deadline.as_ref(), load.deadline_datetime()] {
+        assert_eq!(
+            dt.unwrap().int_timestamp().unwrap(),
+            end.int_timestamp().unwrap()
+        );
+    }
+}

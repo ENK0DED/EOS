@@ -45,6 +45,28 @@ pub struct Settings {
 }
 
 impl Settings {
+    /// Report a short forecast budget as in config.py. Actual coverage decides the run.
+    pub fn validate_optimization_horizons(&self, log: &mut Vec<String>) {
+        let control = self.sizes.horizon_hours;
+        let tail = self.sizes.tail_horizon_hours;
+        match self.sizes.prediction_hours {
+            Some(hours) if hours >= control => {
+                if hours < control.saturating_add(tail) {
+                    log.push(format!(
+                        "Prediction horizon {hours} h covers the {control} h control horizon but not the requested {tail} h tail. The tail is shortened to {} h; raise prediction.hours to use it fully.",
+                        hours - control
+                    ));
+                }
+            }
+            hours => {
+                let prediction = hours.map_or_else(|| "None".into(), |h| h.to_string());
+                log.push(format!(
+                    "Prediction horizon {prediction} h is shorter than the {control} h control horizon. Optimization runs will fail until prediction.hours covers the control horizon."
+                ));
+            }
+        }
+    }
+
     /// Read settings after the adapter and prediction update.
     ///
     /// # Errors
