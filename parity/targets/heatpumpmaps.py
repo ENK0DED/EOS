@@ -399,6 +399,28 @@ def _evaluate_case() -> Case:
         hp.HeatPumpDefrostSettings, mode="frost_physics", frost_energy_per_defrost_kwh=-1e10
     )
     calls.append(("constructed negative energy", profile, 0.0, None, 90.0, 35.0, 4000.0, constructed_frost, None))  # fmt: skip
+    # COP 2 and 1000/2000 W at (0, 35); air and dew point 0 °C, 100 % humidity.
+    single = {
+        **MAP,
+        "cop_points": [cop(0.0, 35.0, 2.0)],
+        "thermal_min_points": [capacity(0.0, 35.0, 1000.0)],
+        "thermal_max_points": [capacity(0.0, 35.0, 2000.0)],
+    }
+    in_cop = _validated(hp.HeatPumpProfile, {**single, "cop_includes_defrost": True})
+    zero = _validated(
+        hp.HeatPumpProfile,
+        {
+            **single,
+            "thermal_min_points": [capacity(0.0, 35.0, 0.0)],
+            "thermal_max_points": [capacity(0.0, 35.0, 0.0)],
+        },
+    )
+    calls += [
+        # Defrost already in the COP is not counted again.
+        ("html defrost in cop", in_cop, 0.0, 0.0, 100.0, 35.0, 1500.0, html, None),
+        # A zero maximum gives frost physics no rate.
+        ("frost maximum zero", zero, 0.0, 0.0, 100.0, 35.0, 1500.0, frost, None),
+    ]
     for label, *args in calls:
         case.call(label, *args)
     return case
