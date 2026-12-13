@@ -771,7 +771,10 @@ impl Dict {
     pub fn insert(&mut self, key: Value, value: Value) {
         let hash = py_hash(&key);
         if let Some(position) = self.find(&key, hash) {
-            self.entries[position].1 = value;
+            // The dict keeps its key: the value replaced and the key given are released
+            // without recursion.
+            crate::stack::drop_deep(std::mem::replace(&mut self.entries[position].1, value));
+            crate::stack::drop_deep(key);
             return;
         }
         let position = self.entries.len();
@@ -792,14 +795,19 @@ impl Dict {
     ///
     /// `TypeError` of an unhashable key, and the exception of a comparison.
     pub fn try_insert(&mut self, key: Value, value: Value) -> Result<(), PyErrorValue> {
-        check_hashable(&key)?;
+        // Released without recursion where the dict does not take them.
+        let key = crate::stack::Releasing::new(key);
+        let value = crate::stack::Releasing::new(value);
+        check_hashable(key.get())?;
         let found = {
             let _forget = ForgetHashes::new();
-            self.try_find(&key)?
+            self.try_find(key.get())?
         };
         match found {
-            Some(position) => self.entries[position].1 = value,
-            None => self.insert(key, value),
+            Some(position) => {
+                crate::stack::replace_released(&mut self.entries[position].1, value.take());
+            }
+            None => self.insert(key.take(), value.take()),
         }
         Ok(())
     }
@@ -2254,8 +2262,13 @@ pub fn py_set(items: Vec<Value>) -> Vec<Value> {
 /// The `TypeError` of an unhashable item and the exception of a comparison.
 pub fn try_py_set(items: Vec<Value>) -> Result<Vec<Value>, PyErrorValue> {
     let mut set = TrySet::default();
-    for item in items {
-        set.add(item)?;
+    let mut items = items.into_iter();
+    while let Some(item) = items.next() {
+        if let Err(error) = set.add(item) {
+            // The items not added and the set built are released without recursion.
+            items.for_each(crate::stack::drop_deep);
+            return Err(error);
+        }
     }
     Ok(set.into_items())
 }
@@ -2270,19 +2283,21 @@ pub(crate) struct TrySet {
 impl TrySet {
     /// `set.add(item)`.
     pub(crate) fn add(&mut self, item: Value) -> Result<(), PyErrorValue> {
-        check_hashable(&item)?;
-        match py_hash(&item) {
+        // An item the set refuses or already holds is released without recursion.
+        let item = crate::stack::Releasing::new(item);
+        check_hashable(item.get())?;
+        match py_hash(item.get()) {
             Some(hash) => self
                 .table
                 .get_or_insert_with(SetTable::new)
                 .try_add(item, hash),
             None => {
                 for existing in &self.unhashed {
-                    if lookup_eq(existing, &item)? {
+                    if lookup_eq(existing, item.get())? {
                         return Ok(());
                     }
                 }
-                self.unhashed.push(item);
+                self.unhashed.push(item.take());
                 Ok(())
             }
         }
@@ -2294,10 +2309,30 @@ impl TrySet {
     }
 
     /// The items in the order of the set.
-    pub(crate) fn into_items(self) -> Vec<Value> {
-        let mut ordered = self.table.map(SetTable::into_items).unwrap_or_default();
-        ordered.extend(self.unhashed);
+    pub(crate) fn into_items(mut self) -> Vec<Value> {
+        let mut ordered = self
+            .table
+            .take()
+            .map(SetTable::into_items)
+            .unwrap_or_default();
+        ordered.append(&mut self.unhashed);
         ordered
+    }
+}
+
+/// A set dropped before it is handed on (a validation that fails) releases its items
+/// without recursion.
+impl Drop for TrySet {
+    fn drop(&mut self) {
+        if let Some(table) = self.table.take() {
+            table
+                .into_items()
+                .into_iter()
+                .for_each(crate::stack::drop_deep);
+        }
+        std::mem::take(&mut self.unhashed)
+            .into_iter()
+            .for_each(crate::stack::drop_deep);
     }
 }
 
@@ -2319,6 +2354,7 @@ impl SetTable {
 
     fn add(&mut self, item: Value, hash: i64) {
         // `py_eq` does not raise, so neither does the insertion.
+        let item = crate::stack::Releasing::new(item);
         if let Ok(true) = self.lookup_insert(item, hash, &|a, b| Ok(py_eq(a, b))) {
             self.grow();
         }
@@ -2326,7 +2362,7 @@ impl SetTable {
 
     /// [`Self::add`] with `set_add_entry`'s comparison, which may raise; the table is
     /// unchanged where it does.
-    fn try_add(&mut self, item: Value, hash: i64) -> Result<(), PyErrorValue> {
+    fn try_add(&mut self, item: crate::stack::Releasing, hash: i64) -> Result<(), PyErrorValue> {
         if self.lookup_insert(item, hash, &lookup_eq)? {
             self.grow();
         }
@@ -2351,7 +2387,7 @@ impl SetTable {
     /// exception of a comparison with an item of the same hash.
     fn lookup_insert(
         &mut self,
-        item: Value,
+        item: crate::stack::Releasing,
         hash: i64,
         eq: &dyn Fn(&Value, &Value) -> Result<bool, PyErrorValue>,
     ) -> Result<bool, PyErrorValue> {
@@ -2373,11 +2409,11 @@ impl SetTable {
             for j in 0..=probes {
                 match &self.slots[i + j] {
                     None => {
-                        self.slots[i + j] = Some((item, hash));
+                        self.slots[i + j] = Some((item.take(), hash));
                         return Ok(true);
                     }
                     Some((existing, existing_hash)) => {
-                        if *existing_hash == hash && eq(existing, &item)? {
+                        if *existing_hash == hash && eq(existing, item.get())? {
                             return Ok(false);
                         }
                     }

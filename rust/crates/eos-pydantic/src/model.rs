@@ -2,6 +2,7 @@
 //! `model_copy`, `repr` and `str` (pydantic 2.14.4 `main.py`; pydantic-core 2.50.5
 //! `validators/model.rs` and `validators/model_fields.rs`).
 
+use crate::stack::Releasing;
 use std::borrow::Cow;
 use std::sync::Arc;
 
@@ -237,10 +238,13 @@ fn validate_root(
         state.field_name = old_field_name;
         return output;
     };
-    let value = input.to_value();
-    let output =
-        last(&value, &crate::validate::Info::default()).map_err(|e| fn_error(e, &value))?;
-    validate_root(field, rest, Input::Py(&output), state)
+    // The copy of the input and what the function returns are released without recursion.
+    let value = Releasing::new(input.to_value());
+    let output = Releasing::new(
+        last(value.get(), &crate::validate::Info::default())
+            .map_err(|e| fn_error(e, value.get()))?,
+    );
+    validate_root(field, rest, Input::Py(output.get()), state)
 }
 
 /// Validates an input as the model: the after and wrap model validators around the model
@@ -349,22 +353,27 @@ fn construct(
     // field validates as a model without fields.
     let before = before_validators(class);
     if let (true, Some(field)) = (class.root, class.fields.first()) {
-        let root = validate_root(field, &before, input, state)?;
+        // The fields validated are released without recursion where a private factory
+        // fails.
+        let root = Releasing::new(validate_root(field, &before, input, state)?);
+        let private = validated_private(class, &input)?;
         return Ok(Value::Model(Box::new(ModelInstance {
             class: Arc::clone(class),
-            dict: vec![("root".to_owned(), root)],
+            dict: vec![("root".to_owned(), root.take())],
             fields_set: vec!["root".to_owned()],
             extra: None,
-            private: validated_private(class, &input)?,
+            private,
         })));
     }
     let (dict, extra, fields_set) = validate_inner(class, &before, input, state)?;
+    let (dict, extra) = (Releasing::new(dict), Releasing::new(extra));
+    let private = validated_private(class, &input)?;
     Ok(Value::Model(Box::new(ModelInstance {
         class: Arc::clone(class),
-        dict,
+        dict: dict.take(),
         fields_set: existing_fields_set.unwrap_or(fields_set),
-        extra,
-        private: validated_private(class, &input)?,
+        extra: extra.take(),
+        private,
     })))
 }
 
@@ -385,10 +394,12 @@ fn validate_inner(
     let Some((last, rest)) = before.split_last() else {
         return model_fields(class, input, state);
     };
-    let value = input.to_value();
-    let output =
-        last(&value, &crate::validate::Info::default()).map_err(|e| fn_error(e, &value))?;
-    validate_inner(class, rest, Input::Py(&output), state)
+    let value = Releasing::new(input.to_value());
+    let output = Releasing::new(
+        last(value.get(), &crate::validate::Info::default())
+            .map_err(|e| fn_error(e, value.get()))?,
+    );
+    validate_inner(class, rest, Input::Py(output.get()), state)
 }
 
 /// The key of an input mapping, Python or JSON.
@@ -1096,7 +1107,11 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
             value.get(),
             &mut state,
         )
-        .map(|_| ())
+        .map(|assigned| {
+            if let Assigned::Other(other) = assigned {
+                crate::stack::drop_deep(other);
+            }
+        })
         .map_err(|e| into_error(e, &class.name, InputType::Python));
     }
     if class.field(name).is_none() {
@@ -1152,6 +1167,7 @@ impl Assigned {
     /// the target's state (`return self`), else another value.
     fn returned(output: Value, target: &Value, was_target: bool) -> Self {
         if was_target && same_object(&output, target) {
+            crate::stack::drop_deep(output);
             Self::Target
         } else {
             Self::Other(output)
@@ -1246,8 +1262,8 @@ fn assign_outer(
         ModelValidatorFn::After(func) => {
             let inner = assign_outer(class, rest, instance, name, value, state)?;
             let was_target = matches!(inner, Assigned::Target);
-            let input = inner.into_value(instance);
-            let output = func(&input, &info).map_err(|e| fn_error(e, instance))?;
+            let input = Releasing::new(inner.into_value(instance));
+            let output = func(input.get(), &info).map_err(|e| fn_error(e, instance))?;
             Ok(Assigned::returned(output, instance, was_target))
         }
         // The function changes what it gets: the target, or another value it returns.
@@ -1257,9 +1273,10 @@ fn assign_outer(
                     func(instance, &info).map_err(|e| fn_error(e, instance))?;
                     Ok(Assigned::Target)
                 }
-                Assigned::Other(mut other) => {
-                    func(&mut other, &info).map_err(|e| fn_error(e, instance))?;
-                    Ok(Assigned::Other(other))
+                Assigned::Other(other) => {
+                    let mut other = Releasing::new(other);
+                    func(other.get_mut(), &info).map_err(|e| fn_error(e, instance))?;
+                    Ok(Assigned::Other(other.take()))
                 }
             }
         }
@@ -1267,26 +1284,29 @@ fn assign_outer(
         // handler assigns to the value it is given. Given the target (the same reference),
         // it changes the target; given another value (a copy), that value.
         ModelValidatorFn::Wrap(func) => {
-            let model = instance.clone();
-            let mut current = instance.clone();
+            // The copies are released without recursion.
+            let model = Releasing::new(instance.clone());
+            let mut current = Releasing::new(instance.clone());
             let mut changed = false;
             let result = {
                 let mut call = |inner: &Value| {
-                    if std::ptr::eq(inner, &model) {
+                    if std::ptr::eq(inner, model.get()) {
                         changed = true;
-                        let assigned = assign_outer(class, rest, &mut current, name, value, state)?;
-                        Ok(assigned.into_value(&current))
+                        let assigned =
+                            assign_outer(class, rest, current.get_mut(), name, value, state)?;
+                        Ok(assigned.into_value(current.get()))
                     } else {
-                        let mut other = inner.clone();
-                        let assigned = assign_outer(class, rest, &mut other, name, value, state)?;
-                        Ok(assigned.into_value(&other))
+                        let mut other = Releasing::new(inner.clone());
+                        let assigned =
+                            assign_outer(class, rest, other.get_mut(), name, value, state)?;
+                        Ok(assigned.into_value(other.get()))
                     }
                 };
                 let mut handler = Handler::new(&mut call);
-                func(&model, &mut handler, &info)
+                func(model.get(), &mut handler, &info)
             };
             if changed {
-                *instance = current;
+                crate::stack::replace_released(instance, current.take());
             }
             let output = result.map_err(|e| fn_error(e, instance))?;
             Ok(Assigned::returned(output, instance, true))
@@ -1315,35 +1335,48 @@ fn assign_core(
         model.set_dict("root", output);
         return Ok(());
     }
+    // The input, the outputs of the before validators and the entries are copies of the
+    // state: released without recursion on every exit.
     let mut input_dict = Dict::from_str_pairs(model.dict.clone());
     for (key, extra_value) in model.extra.iter().flatten() {
         input_dict.insert(Value::Str(key.clone()), extra_value.clone());
     }
     input_dict.insert(Value::Str(name.to_owned()), value.clone());
-    let mut input_value = Value::Dict(input_dict);
+    let mut input_value = Releasing::new(Value::Dict(input_dict));
     for validator in class.model_validators.iter().rev() {
         if let ModelValidatorFn::Before(func) = &validator.func {
-            input_value = func(&input_value, &crate::validate::Info::default())
-                .map_err(|e| fn_error(e, &input_value))?;
+            let output = func(input_value.get(), &crate::validate::Info::default())
+                .map_err(|e| fn_error(e, input_value.get()))?;
+            input_value.replace(output);
         }
     }
-    let Value::Dict(dict) = input_value else {
-        return Err(ValError::Raised(PyErrorValue {
-            class: "TypeError".into(),
-            message: "a before model validator returned no dict on assignment".into(),
-        }));
+    let dict = match input_value.take() {
+        Value::Dict(dict) => dict,
+        other => {
+            crate::stack::drop_deep(other);
+            return Err(ValError::Raised(PyErrorValue {
+                class: "TypeError".into(),
+                message: "a before model validator returned no dict on assignment".into(),
+            }));
+        }
     };
-    let mut pairs: Vec<(String, Value)> = dict
-        .into_pairs()
-        .into_iter()
-        .map(|(k, v)| (k.as_str_like().map_or_else(|| k.repr(), str::to_owned), v))
-        .collect();
-    let set = |pairs: &mut Vec<(String, Value)>, output: Value| match pairs
+    let mut pairs: Releasing<Vec<(String, Value)>> = Releasing::new(
+        dict.into_pairs()
+            .into_iter()
+            .map(|(k, v)| {
+                let name = k.as_str_like().map_or_else(|| k.repr(), str::to_owned);
+                crate::stack::drop_deep(k);
+                (name, v)
+            })
+            .collect(),
+    );
+    let set = |pairs: &mut Releasing<Vec<(String, Value)>>, output: Value| match pairs
+        .get_mut()
         .iter_mut()
         .find(|(k, _)| k == name)
     {
         Some(entry) => crate::stack::drop_deep(std::mem::replace(&mut entry.1, output)),
-        None => pairs.push((name.to_owned(), output)),
+        None => pairs.get_mut().push((name.to_owned(), output)),
     };
     if let Some(field) = class.field(name) {
         if field.field.frozen {
@@ -1353,14 +1386,14 @@ fn assign_core(
             ]));
         }
         // `ValidationInfo.data`: the other entries, lent without a copy.
-        let position = pairs.iter().position(|(k, _)| k == name);
-        let assigned = position.map(|position| pairs.remove(position));
+        let position = pairs.get().iter().position(|(k, _)| k == name);
+        let assigned = position.map(|position| pairs.get_mut().remove(position));
         state.field_name = Some(name.to_owned());
-        let validated = state.with_data(&mut pairs, |state| {
+        let validated = state.with_data(pairs.get_mut(), |state| {
             validate(&field.schema, Input::Py(value), state)
         });
         if let (Some(position), Some(entry)) = (position, assigned) {
-            pairs.insert(position, entry);
+            pairs.get_mut().insert(position, entry);
         }
         let output = validated.map_err(|e| e.with_outer(&LocItem::Str(name.to_owned())))?;
         set(&mut pairs, output);
@@ -1369,6 +1402,7 @@ fn assign_core(
     } else {
         return Err(no_such_attribute(name, value));
     }
+    let mut pairs = pairs.take();
     let extra = if class.config.extra == Extra::Allow {
         let mut fields = Vec::new();
         for field in &class.fields {
@@ -1381,8 +1415,9 @@ fn assign_core(
     } else {
         None
     };
-    model.dict = pairs;
-    model.extra = extra;
+    // The state replaced is released without recursion.
+    crate::stack::replace_released(&mut model.dict, pairs);
+    crate::stack::replace_released(&mut model.extra, extra);
     model.add_field_set(name);
     Ok(())
 }
@@ -1432,10 +1467,13 @@ pub fn model_construct_with_fields_set(
     values: Vec<(String, Value)>,
     fields_set: Option<Vec<String>>,
 ) -> Result<Value, PyErrorValue> {
+    // The values not taken and the fields built before an error are released without
+    // recursion.
+    let mut values = Releasing::new(values);
     // `RootModel.model_construct(cls, root, _fields_set=None)`: `root` is a required
     // argument, also where the root has a default, and the only keyword it takes.
     if class.root {
-        if let Some((name, _)) = values.iter().find(|(name, _)| name != "root") {
+        if let Some((name, _)) = values.get().iter().find(|(name, _)| name != "root") {
             return Err(PyErrorValue {
                 class: "TypeError".into(),
                 message: format!(
@@ -1443,7 +1481,7 @@ pub fn model_construct_with_fields_set(
                 ),
             });
         }
-        if values.is_empty() {
+        if values.get().is_empty() {
             return Err(PyErrorValue {
                 class: "TypeError".into(),
                 message: "RootModel.model_construct() missing 1 required positional argument: \
@@ -1452,14 +1490,14 @@ pub fn model_construct_with_fields_set(
             });
         }
     }
-    let mut values = values;
-    let take = |values: &mut Vec<(String, Value)>, key: &str| {
+    let take = |values: &mut Releasing<Vec<(String, Value)>>, key: &str| {
+        let values = values.get_mut();
         values
             .iter()
             .position(|(k, _)| k == key)
             .map(|p| values.remove(p).1)
     };
-    let mut dict: Vec<(String, Value)> = Vec::new();
+    let mut dict: Releasing<Vec<(String, Value)>> = Releasing::new(Vec::new());
     let mut fields_set_of_values: Vec<String> = Vec::new();
     for field in &class.fields {
         let mut found = None;
@@ -1475,6 +1513,7 @@ pub fn model_construct_with_fields_set(
                 found = match &choice {
                     AliasChoice::Name(name) => take(&mut values, name),
                     AliasChoice::Path(path) => values
+                        .get()
                         .iter()
                         .find(|(key, _)| *key == path.first)
                         .and_then(|(_, first)| walk(first, &path.rest))
@@ -1490,27 +1529,31 @@ pub fn model_construct_with_fields_set(
         }
         match found {
             Some(value) => {
-                dict.push((field.name.clone(), value));
+                dict.get_mut().push((field.name.clone(), value));
                 fields_set_of_values.push(field.name.clone());
             }
             None => match &field.field.default {
                 Default::Required => {}
-                Default::Value(value) => dict.push((field.name.clone(), value.clone())),
-                Default::Factory(factory, _) => dict.push((field.name.clone(), factory()?)),
+                Default::Value(value) => dict.get_mut().push((field.name.clone(), value.clone())),
+                Default::Factory(factory, _) => {
+                    let value = factory()?;
+                    dict.get_mut().push((field.name.clone(), value));
+                }
             },
         }
     }
     let mut private = new_private(class)?;
     if let Some(private) = private.as_mut() {
-        for (key, value) in &values {
+        for (key, value) in values.get() {
             if let Some(slot) = private.iter_mut().find(|(name, _)| name == key) {
-                slot.1 = value.clone();
+                crate::stack::replace_released(&mut slot.1, value.clone());
             }
         }
     }
     let given = fields_set;
     let fields_set = given.unwrap_or(fields_set_of_values);
-    let extra = (class.config.extra == Extra::Allow && !class.root).then_some(values);
+    let extra = (class.config.extra == Extra::Allow && !class.root).then(|| values.take());
+    let dict = dict.take();
     Ok(Value::Model(Box::new(ModelInstance {
         class: Arc::clone(class),
         dict,

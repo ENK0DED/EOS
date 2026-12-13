@@ -18,6 +18,8 @@
 //! "Maximum serialization depth exceeded", `model_dump` returns an inferred value as it is,
 //! and `ValidationError.json()` writes `"..."`.
 
+use crate::stack::Releasing;
+use std::borrow::Cow;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use num_bigint::BigInt;
@@ -217,9 +219,9 @@ pub(crate) fn adapter_dump_python(
     match mode {
         SerMode::Python => to_python(value, include, exclude, options, Some(annotation), guard),
         SerMode::Json => {
-            let value = typed_floats(value, annotation, FloatMode::PythonJson)?;
+            let value = Releasing::new(typed_floats(value, annotation, FloatMode::PythonJson)?);
             let json = to_json(
-                &value,
+                value.get(),
                 include,
                 exclude,
                 options,
@@ -241,9 +243,9 @@ pub(crate) fn adapter_dump_json(
 ) -> Result<String, SerializationError> {
     let (_, shared) = top(value);
     let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Null));
-    let value = typed_floats(value, annotation, FloatMode::Serde)?;
+    let value = Releasing::new(typed_floats(value, annotation, FloatMode::Serde)?);
     let json = to_json(
-        &value,
+        value.get(),
         options.include.as_ref(),
         options.exclude.as_ref(),
         options,
@@ -847,15 +849,26 @@ fn key_filter(
 
 /// One entry of a model's dump: key, value to dump, its filters, and the type it is dumped
 /// as.
-struct Entry {
+struct Entry<'a> {
     key: String,
-    value: Value,
+    /// The field or extra value, borrowed; what a function returned, owned.
+    value: Cow<'a, Value>,
     include: Option<Value>,
     exclude: Option<Value>,
     /// The type whose serializer pydantic-core uses: the field's annotation, the return type
     /// of a computed field or of a field serializer; `None` for an extra and after a field
     /// serializer without a return annotation.
     annotation: Option<Type>,
+}
+
+/// An owned value of an entry (a field serializer's or a computed field's result) is
+/// released without recursion.
+impl Drop for Entry<'_> {
+    fn drop(&mut self) {
+        if let Cow::Owned(value) = std::mem::replace(&mut self.value, Cow::Owned(Value::None)) {
+            crate::stack::drop_deep(value);
+        }
+    }
 }
 
 /// `retry_with_lax_check` of a union choice: true for a model, an int, a tuple and an
@@ -1113,7 +1126,7 @@ fn model_entries(
     exclude: Option<&Value>,
     options: &DumpOptions,
     raise: &dyn Fn(PyErrorValue) -> SerializationError,
-    each: &mut dyn FnMut(Entry) -> Result<(), SerializationError>,
+    each: &mut dyn FnMut(Entry<'_>) -> Result<(), SerializationError>,
 ) -> Result<(), SerializationError> {
     if class.root {
         // A root model dumps as its root.
@@ -1189,7 +1202,7 @@ fn model_entries(
         };
         let (value, annotation) = match field_serializer {
             Some(serializer) => match (serializer.func)(model, value) {
-                Ok(dumped) => (dumped, serializer.return_type.clone()),
+                Ok(dumped) => (Cow::Owned(dumped), serializer.return_type.clone()),
                 // `FunctionPlainSerializer` raises what the function raised inside a
                 // `PydanticSerializationError`.
                 Err(error) => {
@@ -1202,7 +1215,7 @@ fn model_entries(
                     }));
                 }
             },
-            None => (value.clone(), Some(field.annotation.clone())),
+            None => (Cow::Borrowed(value), Some(field.annotation.clone())),
         };
         each(Entry {
             key: serialized_key,
@@ -1233,7 +1246,7 @@ fn model_entries(
         }
         each(Entry {
             key: key.clone(),
-            value: value.clone(),
+            value: Cow::Borrowed(value),
             annotation: None,
             include: next_include,
             exclude: next_exclude,
@@ -1259,6 +1272,7 @@ fn model_entries(
             if options.exclude_none && matches!(value, Value::None) {
                 continue;
             }
+            let value = Cow::Owned(value);
             // `ComputedField::serialize`: the alias by alias, the property name otherwise.
             let key = match (&computed.alias, options.by_alias) {
                 (Some(alias), true) => alias.clone(),
@@ -1328,7 +1342,8 @@ fn to_python(
         } else {
             (None, None)
         };
-        let mut output = Vec::with_capacity(items.len());
+        // The items dumped are released without recursion where a later one fails.
+        let mut output = Releasing::new(Vec::with_capacity(items.len()));
         for (index, item) in items.iter().enumerate() {
             let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
             let filters = if indexed {
@@ -1338,17 +1353,18 @@ fn to_python(
                 Some((include.clone(), exclude.clone()))
             };
             if let Some((next_include, next_exclude)) = filters {
-                output.push(to_python(
+                let dumped = to_python(
                     item,
                     next_include.as_ref(),
                     next_exclude.as_ref(),
                     options,
                     item_slot(annotation, index),
                     inner,
-                )?);
+                )?;
+                output.get_mut().push(dumped);
             }
         }
-        Ok(output)
+        Ok(output.take())
     };
     Ok(match value {
         Value::Model(model) => {
@@ -1369,12 +1385,13 @@ fn to_python(
                 }
             };
             if class.root {
-                let root = model.dict.first().map_or(Value::None, |(_, v)| v.clone());
+                let root = model.dict.first().map_or(&Value::None, |(_, v)| v);
                 let root_slot = class.fields.first().map(|f| &f.annotation);
-                return to_python(&root, include, exclude, options, root_slot, inner);
+                return to_python(root, include, exclude, options, root_slot, inner);
             }
             let nested_options = nested(options);
-            let mut dict = Dict::new();
+            // The entries dumped are released without recursion where a later one fails.
+            let mut dict = Releasing::new(Dict::new());
             model_entries(
                 model,
                 class,
@@ -1382,7 +1399,7 @@ fn to_python(
                 exclude,
                 options,
                 &|error| raised(error, None),
-                &mut |entry| {
+                &mut |mut entry| {
                     let dumped = to_python(
                         &entry.value,
                         entry.include.as_ref(),
@@ -1391,18 +1408,19 @@ fn to_python(
                         entry.annotation.as_ref(),
                         inner,
                     )?;
-                    dict.insert(Value::Str(entry.key), dumped);
+                    dict.get_mut()
+                        .insert(Value::Str(std::mem::take(&mut entry.key)), dumped);
                     Ok(())
                 },
             )?;
-            Value::Dict(dict)
+            Value::Dict(dict.take())
         }
         Value::List(list) => Value::List(items(list, true)?),
         Value::Tuple(tuple) => Value::Tuple(items(tuple, true)?),
         Value::Set(set) => Value::Set(hashed_set(items(set, false)?)?),
         Value::FrozenSet(set) => Value::FrozenSet(hashed_set(items(set, false)?)?),
         Value::Dict(dict) => {
-            let mut output = Dict::new();
+            let mut output = Releasing::new(Dict::new());
             for (key, item) in dict.iter() {
                 let Some((next_include, next_exclude)) =
                     key_filter(key, include, exclude).map_err(|error| raised(error, None))?
@@ -1411,7 +1429,14 @@ fn to_python(
                 };
                 // `new_dict.set_item(key, value)` after both dumps: a dumped key without a
                 // hash (a frozen model dumps to a dict) raises `TypeError` there.
-                let dumped_key = to_python(key, None, None, options, key_slot(annotation), inner)?;
+                let dumped_key = Releasing::new(to_python(
+                    key,
+                    None,
+                    None,
+                    options,
+                    key_slot(annotation),
+                    inner,
+                )?);
                 let dumped_item = to_python(
                     item,
                     next_include.as_ref(),
@@ -1421,10 +1446,11 @@ fn to_python(
                     inner,
                 )?;
                 output
-                    .try_insert(dumped_key, dumped_item)
+                    .get_mut()
+                    .try_insert(dumped_key.take(), dumped_item)
                     .map_err(|error| raised(error, None))?;
             }
-            Value::Dict(output)
+            Value::Dict(output.take())
         }
         other => other.clone(),
     })
@@ -1963,13 +1989,22 @@ fn to_json(
                 }
             };
             if class.root {
-                let root = model.dict.first().map_or(Value::None, |(_, v)| v.clone());
+                let root = model.dict.first().map_or(&Value::None, |(_, v)| v);
                 let root_slot = class.fields.first().map(|f| &f.annotation);
-                let root = match root_slot {
-                    Some(root_type) => typed_floats(&root, root_type, mode)?,
-                    None => root,
-                };
-                return to_json(&root, include, exclude, options, mode, root_slot, inner);
+                // What `typed_floats` returns is released without recursion.
+                let root = Releasing::new(match root_slot {
+                    Some(root_type) => typed_floats(root, root_type, mode)?,
+                    None => root.clone(),
+                });
+                return to_json(
+                    root.get(),
+                    include,
+                    exclude,
+                    options,
+                    mode,
+                    root_slot,
+                    inner,
+                );
             }
             let nested_options = nested(options);
             let mut output = Vec::new();
@@ -1980,15 +2015,20 @@ fn to_json(
                 exclude,
                 options,
                 &|error| raised(error, Some(mode)),
-                &mut |entry| {
-                    let value = match &entry.annotation {
-                        Some(annotation) => typed_floats(&entry.value, annotation, mode)?,
-                        None => entry.value,
+                &mut |mut entry| {
+                    let typed = match &entry.annotation {
+                        Some(annotation) => Some(Releasing::new(typed_floats(
+                            &entry.value,
+                            annotation,
+                            mode,
+                        )?)),
+                        None => None,
                     };
+                    let value = typed.as_ref().map_or(&*entry.value, Releasing::get);
                     output.push((
-                        entry.key,
+                        std::mem::take(&mut entry.key),
                         to_json(
-                            &value,
+                            value,
                             entry.include.as_ref(),
                             entry.exclude.as_ref(),
                             &nested_options,

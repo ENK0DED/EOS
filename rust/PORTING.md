@@ -4621,17 +4621,20 @@ is a bug of the declaration.
   stops at 200 levels), nor can `json.loads`; a direct caller can build such a value or
   hand it in under `Any`, and releases it with `stack::drop_deep`, which empties the
   containers one by one (tested at 50,000 levels of each shape and of a model). The crate
-  releases through it what it drops itself: the value `setattr` replaces (a field, an
-  extra, a private attribute), the value `setattr` and `validate_assignment` refuse, a
+  holds what it creates or takes and lets go of in one guard (`stack::Releasing`), which
+  releases it through `drop_deep` on every exit, `?` included: the state an assignment
+  replaces and its copies, what validators around an assignment get and return, the
+  inputs and outputs of before validators (a root's too), fields built before a private
+  or default factory fails, values `model_construct` ignores, the entries and partial
+  outputs of a dump, an item a set refuses or holds already, a dict value replaced, a
   union choice it does not keep and the line errors of the choices before. A
   `ValidationError` it returns holds copies of the input (`LineError::input`), which the
   caller releases with `drop_deep`. A `Drop` impl on the containers of the variants is no
   cheap way to make every drop flat: the sequences are `Vec<Value>` of the standard
   library, and `ModelInstance`, `LineError` and `ValidationError` have public fields that
   the crates on this interface move out (`let ModelInstance { .. } = *model`,
-  `error.errors`), which a `Drop` impl forbids. Case: the test `deep_values` (a
-  `drop_deep` that drops its value whole, a recursive `set_dict`, line errors or a refused
-  value dropped whole overflow the stack).
+  `error.errors`), which a `Drop` impl forbids. Tests `deep_values` and `deep_release`
+  (each path at 30,000 levels on a 2 MiB stack, on a thread named after it).
 - Tests never allocate by the size they check: the depth cases build at most 300 levels,
   `deep_values` 30,000, `depth/deep_value` 12,000 (the depths of Python's own limit).
 
