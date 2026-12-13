@@ -1,0 +1,436 @@
+//! Energy management lifecycle of `core/ems.py`.
+//!
+//! The server owns one instance and runs it on its blocking worker. Exclusive access
+//! serializes scheduled and on-demand runs, including the publication callback.
+
+use eos_cache::{cache::CacheEnergyManagementStore, coreabc::Registry};
+use eos_config::config::ConfigEos;
+use eos_data::measurement::Measurement;
+use eos_devsettings::common::{field, float_of};
+use eos_devsettings::profileadapter::EosProfileStore;
+use eos_optimization::forecast::{PredictionSource, RawSeries};
+use eos_optimization::grid::seconds_between;
+use eos_optimization::live::{LiveMeasurements, Settings, integer, section};
+use eos_optimization::planner::{PlanningRun, WarmStart, warm_start_of};
+use eos_optimization::request::{PlanningRequest, plan_request};
+use eos_optimization::requestdevices::Devices;
+use eos_optimization::solution::{OptimizationSolution, PlanningOutcome};
+use eos_optimization::thermal::ThermalResolver;
+pub use eos_optimization::{Error, Result, requestmodel::RunInputs, solution::Published};
+use eos_profile::profilestore::ProfileStore;
+use eos_pydantic::value::Value;
+use eos_time::datetime::DateTime;
+use eos_time::datetimeutil::from_timestamp;
+use eos_time::timedelta::Num;
+use eos_time::tz::TzArg;
+use std::{cell::RefCell, path::PathBuf, sync::Arc};
+
+/// EnergyManagementMode from `core/emsettings.py`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    /// Do nothing.
+    Disabled,
+    /// Acquire measurements and update forecasts.
+    Prediction,
+    /// Update inputs, optimize and dispatch.
+    Optimization,
+}
+impl std::str::FromStr for Mode {
+    type Err = Error;
+    fn from_str(name: &str) -> Result<Self> {
+        match name {
+            "DISABLED" => Ok(Self::Disabled),
+            "PREDICTION" => Ok(Self::Prediction),
+            "OPTIMIZATION" => Ok(Self::Optimization),
+            _ => Err(Error::value(format!(
+                "Unknown energy management mode {name}."
+            ))),
+        }
+    }
+}
+
+/// EnergyManagementStage, including its legacy wire spelling.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Stage {
+    /// No active run.
+    #[default]
+    Idle,
+    /// Refresh adapter measurements.
+    DataAcquisition,
+    /// Update providers.
+    ForecastRetrieval,
+    /// Resolve, plan and publish.
+    Optimization,
+    /// Send the new plan to adapters.
+    ControlDispatch,
+}
+impl Stage {
+    /// Value visible to clients.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Idle => "IDLE",
+            Self::DataAcquisition => "DATA_AQUISITION",
+            Self::ForecastRetrieval => "FORECAST_RETRIEVAL",
+            Self::Optimization => "OPTIMIZATION",
+            Self::ControlDispatch => "CONTROL_DISPATCH",
+        }
+    }
+}
+
+/// Options local to a single run.
+#[derive(Default)]
+pub struct RunOptions {
+    /// Observation time. Defaults to now in the configured time zone.
+    pub start_datetime: Option<DateTime>,
+    /// Defaults to the configured mode.
+    pub mode: Option<Mode>,
+    /// Validated forecast, device and event overrides.
+    pub request: RunInputs,
+    /// Limit battery discharging to on/off in compatibility runs.
+    pub binary_discharge: bool,
+    /// Bypass provider activation checks.
+    pub force_enable: bool,
+    /// Bypass the prediction cache.
+    pub force_update: bool,
+}
+
+/// Integrations of a run. Hooks are synchronous on the EMS worker. All are optional
+/// for local planning with a complete runtime request.
+pub trait Services {
+    /// Update enabled providers. The unforced refresh on the first omitted series
+    /// is separate from the initial best-effort refresh.
+    fn update_prediction(
+        &mut self,
+        _start: &DateTime,
+        _measurement: &mut Measurement,
+        _force_enable: bool,
+        _force_update: bool,
+    ) -> Result<()> {
+        Ok(())
+    }
+    /// Read one raw prediction key including missing values.
+    fn raw_series(&mut self, _key: &str) -> Result<Option<RawSeries>> {
+        Ok(None)
+    }
+    /// Acquire or dispatch, with access to the last successfully published plan.
+    fn adapter(
+        &mut self,
+        _stage: Stage,
+        _start: &DateTime,
+        _measurement: &mut Measurement,
+        _force_enable: bool,
+        _published: Option<&Published>,
+    ) -> Result<()> {
+        Ok(())
+    }
+    /// Prepare a compatibility response. An error aborts publication and dispatch.
+    fn before_publish(&mut self, _outcome: &PlanningOutcome<'_>) -> Result<()> {
+        Ok(())
+    }
+    /// Queue the completion event for a background sender.
+    fn notify(&mut self, _url: &str, _event: &serde_json::Value) -> Result<()> {
+        Ok(())
+    }
+}
+impl Services for () {}
+
+struct Prediction<'a, 'b> {
+    start: &'a DateTime,
+    measurement: &'a LiveMeasurements<'b>,
+    services: &'a mut dyn Services,
+}
+impl PredictionSource for Prediction<'_, '_> {
+    fn update_data(&mut self) -> Result<()> {
+        self.services.update_prediction(
+            self.start,
+            &mut self.measurement.store.borrow_mut(),
+            false,
+            false,
+        )
+    }
+    fn key_to_raw_series(&mut self, key: &str) -> Result<Option<RawSeries>> {
+        self.services.raw_series(key)
+    }
+}
+
+/// EnergyManagement. Failed runs leave the previous result, timestamp and warm start intact.
+#[derive(Default)]
+pub struct EnergyManagement {
+    stage: Stage,
+    start: Option<DateTime>,
+    observation: Option<DateTime>,
+    last_run: Option<DateTime>,
+    published: Option<Published>,
+    previous: Option<WarmStart>,
+    notify_failing: bool,
+    /// Services and the EMS share a cache registry.
+    pub cache: Arc<Registry>,
+    /// Root containing the packaged data/profile directory.
+    pub package_root: PathBuf,
+    /// Diagnostics of the most recent attempt.
+    pub log: Vec<String>,
+}
+
+impl EnergyManagement {
+    /// Current management phase.
+    pub fn stage(&self) -> Stage {
+        self.stage
+    }
+    /// Latest slot start, if initialized.
+    pub fn start_datetime(&self) -> Option<&DateTime> {
+        self.start.as_ref()
+    }
+    /// Unrounded observation timestamp.
+    pub fn observation_datetime(&self) -> Option<&DateTime> {
+        self.observation.as_ref()
+    }
+    /// Completion time of the latest successful optimization.
+    pub fn last_run_datetime(&self) -> Option<&DateTime> {
+        self.last_run.as_ref()
+    }
+    /// Latest successful planning result.
+    pub fn planning_outcome(&self) -> Option<&Published> {
+        self.published.as_ref()
+    }
+    /// Latest plan instructions.
+    pub fn plan(&self) -> Option<&Value> {
+        self.published.as_ref().map(|p| &p.energy_management_plan)
+    }
+    /// Latest optimization data frames.
+    pub fn optimization_solution(&self) -> Option<&OptimizationSolution> {
+        self.published.as_ref().map(|p| &p.optimization_solution)
+    }
+    /// Latest native optimization solution.
+    pub fn ohmrakel42_solution(&self) -> Option<&Value> {
+        self.published.as_ref().map(|p| &p.solution)
+    }
+    /// Plans of the heat sources actually scheduled.
+    pub fn thermal_plans(&self) -> &[Value] {
+        self.published.as_ref().map_or(&[], |p| &p.thermal_plans)
+    }
+
+    /// Round down in elapsed seconds from local midnight, retaining the repeated DST hour.
+    ///
+    /// # Errors
+    /// An invalid interval or timestamp.
+    pub fn set_start_datetime(&mut self, observation: DateTime, interval: i64) -> Result<DateTime> {
+        if !matches!(interval, 900 | 3600) {
+            return Err(Error::value(
+                "Optimization slots must be 900 or 3600 seconds.",
+            ));
+        }
+        let midnight = observation.start_of("day")?.int_timestamp()?;
+        let elapsed = observation.int_timestamp()? - midnight;
+        let zone = observation
+            .timezone()
+            .cloned()
+            .map_or(TzArg::Local, TzArg::Tz);
+        let start = from_timestamp(
+            Num::Int(midnight + elapsed.div_euclid(interval) * interval),
+            &zone,
+        )?;
+        self.start = Some(start.clone());
+        self.observation = Some(observation);
+        Ok(start)
+    }
+
+    /// Run once, returning a result only when this invocation published a plan.
+    ///
+    /// # Errors
+    /// Invalid configuration, planning failure or a rejected pre-publication response.
+    pub fn run(
+        &mut self,
+        config: &ConfigEos,
+        measurement: &mut Measurement,
+        services: &mut dyn Services,
+        options: &RunOptions,
+    ) -> Result<Option<&Published>> {
+        self.log.clear();
+        let mode = match options.mode {
+            Some(mode) => mode,
+            None => field(section(config, "ems")?, "mode").str().parse()?,
+        };
+        if mode == Mode::Disabled {
+            return Ok(None);
+        }
+        self.stage = Stage::DataAcquisition;
+        let result = self.execute(config, measurement, services, options, mode);
+        self.stage = Stage::Idle;
+        Ok(if result? {
+            self.published.as_ref()
+        } else {
+            None
+        })
+    }
+
+    fn execute(
+        &mut self,
+        config: &ConfigEos,
+        measurement: &mut Measurement,
+        services: &mut dyn Services,
+        options: &RunOptions,
+        mode: Mode,
+    ) -> Result<bool> {
+        let observation = match &options.start_datetime {
+            Some(dt) => dt.clone(),
+            None => {
+                let zone = eos_config::general::timezone(section(config, "general")?)
+                    .map_err(|e| Error::value(e.message))?;
+                DateTime::now(
+                    &zone
+                        .as_str_like()
+                        .map_or(TzArg::Local, |s| TzArg::Name(s.into())),
+                )?
+            }
+        };
+        let start = self.set_start_datetime(
+            observation.clone(),
+            integer(section(config, "optimization")?, "interval_sec")?,
+        )?;
+        CacheEnergyManagementStore::clear(&self.cache);
+        self.adapter(services, &start, measurement, options.force_enable);
+        self.stage = Stage::ForecastRetrieval;
+        if let Err(e) = services.update_prediction(
+            &start,
+            measurement,
+            options.force_enable,
+            options.force_update,
+        ) {
+            self.log.push(format!(
+                "Prediction update failed - phase {}:\n{e}",
+                self.stage.as_str()
+            ));
+        }
+        if mode == Mode::Prediction {
+            return Ok(false);
+        }
+        self.stage = Stage::Optimization;
+        let began = DateTime::now(&TzArg::Local)?;
+        let settings = Settings::from_config(config)?;
+        let profiles = Arc::new(EosProfileStore::new(Arc::new(ProfileStore::new(
+            field(section(config, "general")?, "data_folder_path").str(),
+            &self.package_root,
+        ))));
+        let device_settings = section(config, "devices")?;
+        let mut devices = Devices::from_settings(device_settings, profiles.clone(), profiles, &[])?;
+        if options.binary_discharge {
+            for b in &mut devices.batteries {
+                b.search.adapter_supports_discharge_limit = false;
+            }
+        }
+        let inputs = &options.request;
+        let readings = LiveMeasurements {
+            store: RefCell::new(measurement),
+            observation: &observation,
+        };
+        let mut prediction = Prediction {
+            start: &start,
+            measurement: &readings,
+            services,
+        };
+        let request = PlanningRequest {
+            settings: &settings.request,
+            sizes: &settings.sizes,
+            start: &start,
+            observation: &observation,
+            supplied: &inputs.forecasts,
+            devices: &devices,
+            observations: &inputs.observations,
+            max_age_seconds: settings.max_age_seconds,
+            measurements: &readings,
+            thermal: ThermalResolver {
+                sources: &[],
+                zones: &Default::default(),
+                blocks: &inputs.blocks,
+                age: settings.max_age_seconds,
+                allow_provisional: false,
+                data: None,
+            },
+        };
+        let run = PlanningRun {
+            previous: self.previous.as_ref(),
+            changed_devices: &inputs.changed_devices,
+            plan_ttl_seconds: settings.plan_ttl_seconds,
+            clock: None,
+        };
+        let outcome = plan_request(&request, &mut prediction, run, &mut self.log)?;
+        services.before_publish(&outcome)?;
+        self.previous = Some(warm_start_of(&outcome.task, &outcome.plan));
+        self.published = Some(outcome.into_published());
+        if let Some(url) = field(section(config, "ems")?, "notify_url").as_str_like() {
+            let completed = DateTime::now(&TzArg::Local)?;
+            let seconds = seconds_between(&completed, &began)?;
+            let event = serde_json::json!({"event":"optimization_completed","algorithm":"OHMRAKEL42","completed_at":completed.to_iso8601_string()?,"duration_s":eos_numeric::py::round_digits(seconds,1)});
+            let result = services.notify(url, &event);
+            match &result {
+                Err(e) if !self.notify_failing => self
+                    .log
+                    .push(format!("Optimization notification to {url} failed: {e}")),
+                Ok(()) if self.notify_failing => self
+                    .log
+                    .push(format!("Optimization notification to {url} works again.")),
+                _ => {}
+            }
+            self.notify_failing = result.is_err();
+        }
+        self.stage = Stage::ControlDispatch;
+        self.adapter(services, &start, measurement, options.force_enable);
+        self.last_run = Some(DateTime::now(&TzArg::Local)?);
+        Ok(true)
+    }
+
+    fn adapter(
+        &mut self,
+        services: &mut dyn Services,
+        start: &DateTime,
+        measurement: &mut Measurement,
+        force: bool,
+    ) {
+        if let Err(e) = services.adapter(
+            self.stage,
+            start,
+            measurement,
+            force,
+            self.published.as_ref(),
+        ) {
+            self.log.push(format!(
+                "Adapter update failed - phase {}:\n{e}",
+                self.stage.as_str()
+            ));
+        }
+    }
+}
+
+/// The `manage_energy` job of `server/retentionmanager.py` for callers without a scheduler.
+#[derive(Default)]
+pub struct Schedule {
+    /// Monotonic time at completion, including failed attempts.
+    pub last_run_at: f64,
+    /// Number of completed attempts.
+    pub run_count: u64,
+}
+impl Schedule {
+    /// Run the job when due, rereading the interval on every tick.
+    ///
+    /// # Errors
+    /// A configuration or planning error, after recording the attempt.
+    pub fn tick(
+        &mut self,
+        clock: impl Fn() -> f64,
+        ems: &mut EnergyManagement,
+        config: &ConfigEos,
+        measurement: &mut Measurement,
+        services: &mut dyn Services,
+    ) -> Result<bool> {
+        let Some(interval) = float_of(field(section(config, "ems")?, "interval")) else {
+            return Ok(false);
+        };
+        if clock() - self.last_run_at < interval {
+            return Ok(false);
+        }
+        let result = ems.run(config, measurement, services, &RunOptions::default());
+        self.last_run_at = clock();
+        self.run_count = self.run_count.saturating_add(1);
+        result.map(|_| true)
+    }
+}

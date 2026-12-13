@@ -9,9 +9,6 @@
 //! the end of `resolve`: it builds the problem, the search and objective settings and the
 //! search space (`_problem`, `_search`, `_objective`).
 //
-// WAITING (eos-config): `RequestSettings` holds the fields of `config.optimization`,
-// `config.devices.grid_connection` and `config.feedintariff` that `resolve` reads; the
-// configuration crate will build it from the validated settings.
 
 use eos_appliance::appliancescheduling::estimate_daily_load;
 use eos_kernel::problem::{GridConnection, PlanningProblem, PlanningProblemArgs};

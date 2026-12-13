@@ -324,6 +324,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-ems"
+version = "0.0.0"
+dependencies = [
+ "eos-cache",
+ "eos-config",
+ "eos-data",
+ "eos-devsettings",
+ "eos-numeric",
+ "eos-optimization",
+ "eos-profile",
+ "eos-pydantic",
+ "eos-time",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-gbm"
 version = "0.0.0"
 dependencies = [
@@ -446,7 +462,10 @@ version = "0.0.0"
 dependencies = [
  "base64",
  "eos-appliance",
+ "eos-cache",
+ "eos-config",
  "eos-coremodel",
+ "eos-data",
  "eos-devsettings",
  "eos-emplan",
  "eos-heatpump",

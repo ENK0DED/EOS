@@ -1642,9 +1642,12 @@ pub fn terminal_value_of(
 }
 
 /// `solution.py:PlanningOutcome`: everything one planning produces, ready to publish.
-pub struct PlanningOutcome<'a> {
+pub type PlanningOutcome<'a> = Outcome<PlanningTask<'a>>;
+
+/// A complete outcome parameterized by the task retained by the caller.
+pub struct Outcome<T> {
     /// `task`.
-    pub task: PlanningTask<'a>,
+    pub task: T,
     /// `plan`: the best plan.
     pub plan: Plan,
     /// `result`: its simulation.
@@ -1961,5 +1964,67 @@ impl OptimizationSolution {
                 ("solution".into(), self.solution.as_json()?),
             ],
         )))
+    }
+}
+
+/// A published result keeps all outputs and schedules. The borrowed appliance models
+/// are needed only while building a compatibility response before publication.
+pub type Published =
+    Outcome<crate::task::Task<Vec<eos_appliance::appliancescheduling::ApplianceRun>>>;
+
+impl PlanningOutcome<'_> {
+    /// Release references to the run's appliance settings before storing a result.
+    pub fn into_published(self) -> Published {
+        let Self {
+            task,
+            plan,
+            result,
+            breakdown,
+            solution,
+            optimization_solution,
+            energy_management_plan,
+            thermal_plans,
+        } = self;
+        let crate::task::Task {
+            problem,
+            objective,
+            search,
+            space,
+            grid,
+            forecasts,
+            battery_ids,
+            vehicle_ids,
+            inverter_ids,
+            appliance_ids,
+            appliance_pinned_end_slots,
+            thermal,
+            appliance_inputs,
+            warnings,
+        } = task;
+        Outcome {
+            task: crate::task::Task {
+                problem,
+                objective,
+                search,
+                space,
+                grid,
+                forecasts,
+                battery_ids,
+                vehicle_ids,
+                inverter_ids,
+                appliance_ids,
+                appliance_pinned_end_slots,
+                thermal,
+                appliance_inputs: appliance_inputs.into_iter().map(|a| a.runs).collect(),
+                warnings,
+            },
+            plan,
+            result,
+            breakdown,
+            solution,
+            optimization_solution,
+            energy_management_plan,
+            thermal_plans,
+        }
     }
 }

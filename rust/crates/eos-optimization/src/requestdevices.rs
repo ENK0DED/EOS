@@ -142,8 +142,6 @@ mod appliances;
 /// One row of `measurement.key_to_lists(dropna=False)`. Missing records differ from NaN.
 pub type Reading = (DateTime, Option<f64>);
 
-// WAITING (eos-data): supply the observation-time operating point and the requested
-// history including missing rows. Unknown channels return KeyError.
 /// The measurement calls of `DeviceResolver`, bound to the run's observation.
 pub trait Measurements: MeasurementSource {
     /// Read a half-open range, keeping equal timestamps in report order.

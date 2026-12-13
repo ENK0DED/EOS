@@ -13,6 +13,9 @@ workspace = true
 
 [dependencies]
 eos-appliance.workspace = true
+eos-cache.workspace = true
+eos-config.workspace = true
+eos-data.workspace = true
 eos-coremodel.workspace = true
 eos-devsettings.workspace = true
 eos-emplan.workspace = true

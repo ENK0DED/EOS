@@ -74,7 +74,10 @@ pub type ApplianceInput<'a> = AppliancePlanInput<'a, dyn ApplianceSettings + 'a>
 
 /// `request/task.py:PlanningTask`: a planning task with its objective, search settings
 /// and the names of its devices.
-pub struct PlanningTask<'a> {
+pub type PlanningTask<'a> = Task<ApplianceInput<'a>>;
+
+/// The same task with either borrowed planning inputs or owned appliance runs.
+pub struct Task<A> {
     /// `problem`: grid, forecasts, devices, grid connection.
     pub problem: PlanningProblem,
     /// `objective`: weights and targets of the objective.
@@ -100,7 +103,7 @@ pub struct PlanningTask<'a> {
     /// `thermal`: the thermal devices with the comfort bands they were built from.
     pub thermal: Vec<ThermalDeviceInfo>,
     /// `appliance_inputs`: empty, or one per appliance.
-    pub appliance_inputs: Vec<ApplianceInput<'a>>,
+    pub appliance_inputs: Vec<A>,
     /// `warnings`: parts the request left out or adjusted, copied into the solution.
     pub warnings: Vec<PlanningWarning>,
 }

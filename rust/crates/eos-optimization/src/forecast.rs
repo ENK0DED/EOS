@@ -21,7 +21,7 @@ pub struct RawSeries {
 
 /// The source of forecast series: the prediction container of the reference.
 ///
-/// `// WAITING (eos-data)`: the prediction store; a caller hands the series it holds.
+/// See [`raw_series`] for the live data container.
 pub trait PredictionSource {
     /// `await prediction.update_data()`: update the providers (once per planning).
     ///
@@ -131,4 +131,42 @@ pub fn bounded_forecast_array(
         }
     }
     Ok(result)
+}
+
+/// Read raw interval averages from the first enabled provider for this key.
+///
+/// # Errors
+/// A data error other than a missing key or a timestamp outside the ns range.
+pub fn raw_series<C: ?Sized>(
+    container: &mut eos_data::container::DataContainer<C>,
+    inputs: &C,
+    key: &str,
+) -> Result<Option<RawSeries>> {
+    from_series(container.key_to_raw_series(inputs, key, None, None, false))
+}
+
+/// Convert a prediction provider response, treating a missing key as absent.
+///
+/// # Errors
+/// Provider failure or timestamp outside the ns range.
+pub fn from_series(
+    response: eos_data::Result<eos_data::series::Series>,
+) -> Result<Option<RawSeries>> {
+    let series = match response {
+        Ok(series) => series,
+        Err(e) if e.is_key_error() => return Ok(None),
+        Err(e) => return Err(e.into()),
+    };
+    let values = series.values.to_numeric().as_floats();
+    let records = series
+        .index
+        .into_iter()
+        .zip(values)
+        .map(|(us, value)| {
+            us.checked_mul(1000)
+                .map(|ns| (ns, value))
+                .ok_or_else(|| Error::value("Timestamp outside nanosecond range."))
+        })
+        .collect::<Result<_>>()?;
+    Ok(Some(RawSeries { records }))
 }

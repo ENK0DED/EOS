@@ -15,6 +15,7 @@ pub mod devicesabc;
 pub mod error;
 pub mod forecast;
 pub mod grid;
+pub mod live;
 pub mod planner;
 pub mod pyops;
 pub mod request;

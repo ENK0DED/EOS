@@ -117,3 +117,20 @@ impl From<eos_appliance::appliancescheduling::Error> for Error {
         Self::of(&error)
     }
 }
+
+impl From<eos_data::DataError> for Error {
+    fn from(error: eos_data::DataError) -> Self {
+        let class = match error.class.as_str() {
+            "KeyError" => "KeyError",
+            "TypeError" => "TypeError",
+            "ValueError" => "ValueError",
+            "ValidationError" => "ValidationError",
+            "OverflowError" => "OverflowError",
+            "MemoryError" => "MemoryError",
+            "SystemError" => "SystemError",
+            "RecursionError" => "RecursionError",
+            _ => "RuntimeError",
+        };
+        Self::new(class, error.py_str())
+    }
+}
