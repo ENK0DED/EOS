@@ -324,9 +324,10 @@ impl ModelInstance {
     }
 
     /// Sets an entry of `__dict__`, at the end if it is new (`dict[key] = value`).
+    /// The value it replaces is released without recursion ([`crate::stack::drop_deep`]).
     pub fn set_dict(&mut self, name: &str, value: Value) {
         match self.dict.iter_mut().find(|(key, _)| key == name) {
-            Some(entry) => entry.1 = value,
+            Some(entry) => crate::stack::drop_deep(std::mem::replace(&mut entry.1, value)),
             None => self.dict.push((name.to_owned(), value)),
         }
     }

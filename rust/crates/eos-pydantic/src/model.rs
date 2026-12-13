@@ -958,6 +958,9 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
 /// The `ValidationError` of an invalid value, a frozen field or an unknown attribute;
 /// `TypeError` for a value that is not a model.
 pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Result<Value, Error> {
+    // The value is validated from a borrow and released here without recursion.
+    let value = crate::stack::Releasing::new(value);
+    let value = value.get();
     let Value::Model(model) = instance else {
         return Err(Error::Raised(PyErrorValue {
             class: "TypeError".into(),
@@ -971,7 +974,7 @@ pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Re
         &outer_validators(&class),
         instance,
         name,
-        &value,
+        value,
         &mut state,
     )
     .map_err(|e| into_error(e, &class.name, InputType::Python))?;
@@ -986,6 +989,9 @@ pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Re
 /// `validate_assignment`), `AttributeError` for a computed field (a property without a
 /// setter), or `ValueError` for an unknown field.
 pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Error> {
+    // Released without recursion on the paths that do not store it, as is a value it
+    // replaces.
+    let value = crate::stack::Releasing::new(value);
     let Value::Model(model) = instance else {
         return Err(Error::Raised(PyErrorValue {
             class: "TypeError".into(),
@@ -998,7 +1004,7 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
             title: class.name.clone(),
             input_type: InputType::Python,
             errors: vec![
-                LineError::new(ErrorKind::simple(type_name), value.clone())
+                LineError::new(ErrorKind::simple(type_name), value.get().clone())
                     .with_outer(LocItem::Str(name.to_owned())),
             ],
         })
@@ -1010,11 +1016,13 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
         if class.private.iter().any(|(n, _)| n == name) {
             let private = model.private.get_or_insert_with(Vec::new);
             match private.iter_mut().find(|(k, _)| k == name) {
-                Some(entry) => entry.1 = value,
-                None => private.push((name.to_owned(), value)),
+                Some(entry) => {
+                    crate::stack::drop_deep(std::mem::replace(&mut entry.1, value.take()));
+                }
+                None => private.push((name.to_owned(), value.take())),
             }
         } else {
-            model.set_dict(name, value);
+            model.set_dict(name, value.take());
         }
         return Ok(());
     }
@@ -1040,7 +1048,7 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
             &outer_validators(&class),
             instance,
             name,
-            &value,
+            value.get(),
             &mut state,
         )
         .map(|_| ())
@@ -1055,13 +1063,15 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
         }
         let extra = model.extra.get_or_insert_with(Vec::new);
         match extra.iter_mut().find(|(k, _)| k == name) {
-            Some(entry) => entry.1 = value,
-            None => extra.push((name.to_owned(), value)),
+            Some(entry) => {
+                crate::stack::drop_deep(std::mem::replace(&mut entry.1, value.take()));
+            }
+            None => extra.push((name.to_owned(), value.take())),
         }
         model.add_field_set(name);
         return Ok(());
     }
-    model.set_dict(name, value);
+    model.set_dict(name, value.take());
     model.add_field_set(name);
     Ok(())
 }

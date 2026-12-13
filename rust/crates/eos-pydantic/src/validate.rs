@@ -1873,6 +1873,10 @@ fn validate_union(
                 (Some(Exactness::Exact), None) => {
                     state.exactness = old_exactness;
                     state.fields_set_count = old_fields_set_count;
+                    if let Some((replaced, ..)) = best {
+                        crate::stack::drop_deep(replaced);
+                    }
+                    crate::stack::drop_lines(errors);
                     return Ok(success);
                 }
                 (exactness, fields_set_count) => {
@@ -1884,8 +1888,15 @@ fn validate_union(
                                 _ => *best_exactness < exactness,
                             }
                         });
+                    // A choice that is not kept is released without recursion.
                     if is_best {
-                        best = Some((success, exactness, fields_set_count));
+                        if let Some((replaced, ..)) =
+                            best.replace((success, exactness, fields_set_count))
+                        {
+                            crate::stack::drop_deep(replaced);
+                        }
+                    } else {
+                        crate::stack::drop_deep(success);
                     }
                 }
             },
@@ -1893,11 +1904,17 @@ fn validate_union(
                 if best.is_none() {
                     let label = LocItem::Str(choice.name());
                     errors.extend(lines.into_iter().map(|line| line.with_outer(label.clone())));
+                } else {
+                    crate::stack::drop_lines(lines);
                 }
             }
             Err(raised) => {
                 state.exactness = old_exactness;
                 state.fields_set_count = old_fields_set_count;
+                if let Some((replaced, ..)) = best {
+                    crate::stack::drop_deep(replaced);
+                }
+                crate::stack::drop_lines(errors);
                 return Err(raised);
             }
         }
@@ -1905,6 +1922,7 @@ fn validate_union(
     state.exactness = old_exactness;
     state.fields_set_count = old_fields_set_count;
     if let Some((success, exactness, fields_set_count)) = best {
+        crate::stack::drop_lines(errors);
         state.floor_exactness(exactness);
         if let Some(count) = fields_set_count {
             // `add_fields_set`.
@@ -1913,10 +1931,13 @@ fn validate_union(
         return Ok(success);
     }
     match custom_error {
-        Some((type_name, message)) => Err(ValError::new(
-            ErrorKind::custom(type_name, message),
-            input.to_value(),
-        )),
+        Some((type_name, message)) => {
+            crate::stack::drop_lines(errors);
+            Err(ValError::new(
+                ErrorKind::custom(type_name, message),
+                input.to_value(),
+            ))
+        }
         None => Err(ValError::Lines(errors)),
     }
 }

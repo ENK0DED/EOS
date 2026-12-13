@@ -7,7 +7,13 @@
 //! thread with a fresh stack once the used part passes a budget: [`CALLER_BUDGET`] on the
 //! caller's thread, [`HELPER_BUDGET`] of [`HELPER_STACK`] on a helper.
 //!
-//! Dropping stays recursive: the drop glue of a `Value` fits 30,000 levels in a 2 MiB stack.
+//! Dropping a `Value` stays recursive (the type has no `Drop` impl): its drop glue releases
+//! on a 2 MiB stack a dict nested 21,785 levels deep (`{"a": ...}`; one more level overflows
+//! it) and a list, tuple, set or frozenset nested 43,573 levels deep (measured on the test
+//! profile). JSON input cannot reach these depths (jiter stops at 200 levels) and
+//! `json.loads` neither; a direct caller can build such a value, or hand it in under
+//! `Any`. [`drop_deep`] releases a value of any depth without recursion; the crate releases
+//! through it what it drops itself (a replaced field value, a validated value it discards).
 //! Validation and serialization need no helper: a schema has no cycles, JSON input stops at
 //! 200 levels and serialization at the recursion guard of pydantic-core (255 levels).
 //! `Debug` of a `Value` calls [`deep`] as `repr` does.
@@ -19,7 +25,7 @@
 
 use std::cell::Cell;
 
-use crate::value::PyErrorValue;
+use crate::value::{PyErrorValue, Value};
 
 /// The bytes of stack the recursion may use on the thread of the caller.
 pub const CALLER_BUDGET: usize = 256 << 10;
@@ -119,5 +125,74 @@ pub fn deep<R: Send>(f: impl FnOnce() -> R + Send) -> R {
             Some(f) => f(),
             None => std::process::abort(),
         },
+    }
+}
+
+/// Releases the inputs that line errors hold (copies of the input) through [`drop_deep`].
+pub(crate) fn drop_lines(lines: Vec<crate::errors::LineError>) {
+    for line in lines {
+        drop_deep(line.input);
+    }
+}
+
+/// Releases a value through [`drop_deep`] when it goes out of scope: a value the crate was
+/// handed and drops on every path of a function.
+pub(crate) struct Releasing(Option<Value>);
+
+impl Releasing {
+    /// Holds `value`.
+    pub(crate) fn new(value: Value) -> Self {
+        Self(Some(value))
+    }
+
+    /// The value held.
+    pub(crate) fn get(&self) -> &Value {
+        self.0.as_ref().unwrap_or(&Value::None)
+    }
+
+    /// The value, no longer released here.
+    pub(crate) fn take(mut self) -> Value {
+        self.0.take().unwrap_or(Value::None)
+    }
+}
+
+impl Drop for Releasing {
+    fn drop(&mut self) {
+        if let Some(value) = self.0.take() {
+            drop_deep(value);
+        }
+    }
+}
+
+/// Releases `value` without recursion, at any depth: the containers inside are emptied one
+/// by one before they are dropped (the items of lists, tuples, sets and frozensets, the keys
+/// and values of dicts, the field, extra and private values of models), so no drop nests in
+/// another. An extension object is released by its own drop.
+pub fn drop_deep(value: Value) {
+    let mut pending = vec![value];
+    while let Some(mut value) = pending.pop() {
+        match &mut value {
+            Value::List(items)
+            | Value::Tuple(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => {
+                pending.append(items);
+            }
+            Value::Dict(dict) => {
+                for (key, item) in std::mem::take(dict).into_pairs() {
+                    pending.push(key);
+                    pending.push(item);
+                }
+            }
+            Value::Model(model) => {
+                let lists = [
+                    std::mem::take(&mut model.dict),
+                    model.extra.take().unwrap_or_default(),
+                    model.private.take().unwrap_or_default(),
+                ];
+                pending.extend(lists.into_iter().flatten().map(|(_, item)| item));
+            }
+            _ => {}
+        }
     }
 }

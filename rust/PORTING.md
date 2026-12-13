@@ -4602,8 +4602,24 @@ is a bug of the declaration.
 - A `Value` is a tree. Cloning, `py_eq`, `repr`, `str`, hashing and `Debug` continue on a
   helper thread with a fresh stack once they used 256 KiB of the caller's stack
   (`stack::deep`), so a value nested 9,000 levels (which CPython 3.13 loads, compares and
-  prints) clones, compares and prints on a 2 MiB thread, and `Debug` writes 30,000 levels;
-  dropping recurses and fits 30,000 levels there. Case: the test `deep_values`.
+  prints) clones, compares and prints on a 2 MiB thread, and `Debug` writes 30,000 levels.
+  Dropping a `Value` recurses (it has no `Drop` impl): on a 2 MiB thread the drop glue
+  releases a dict nested 21,785 levels deep (`{"a": ...}`, one more level overflows) and
+  a list, tuple, set or frozenset 43,573 levels deep. JSON input cannot reach that (jiter
+  stops at 200 levels), nor can `json.loads`; a direct caller can build such a value or
+  hand it in under `Any`, and releases it with `stack::drop_deep`, which empties the
+  containers one by one (tested at 50,000 levels of each shape and of a model). The crate
+  releases through it what it drops itself: the value `setattr` replaces (a field, an
+  extra, a private attribute), the value `setattr` and `validate_assignment` refuse, a
+  union choice it does not keep and the line errors of the choices before. A
+  `ValidationError` it returns holds copies of the input (`LineError::input`), which the
+  caller releases with `drop_deep`. A `Drop` impl on the containers of the variants is no
+  cheap way to make every drop flat: the sequences are `Vec<Value>` of the standard
+  library, and `ModelInstance`, `LineError` and `ValidationError` have public fields that
+  the crates on this interface move out (`let ModelInstance { .. } = *model`,
+  `error.errors`), which a `Drop` impl forbids. Case: the test `deep_values` (a
+  `drop_deep` that drops its value whole, a recursive `set_dict`, line errors or a refused
+  value dropped whole overflow the stack).
 - Tests never allocate by the size they check: the depth cases build at most 300 levels,
   `deep_values` 30,000, `depth/deep_value` 12,000 (the depths of Python's own limit).
 

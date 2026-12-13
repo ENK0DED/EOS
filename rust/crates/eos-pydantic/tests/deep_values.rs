@@ -111,3 +111,94 @@ fn the_debug_text_names_each_variant() {
          Dict(Dict([(Str(\"k\"), Str(\"v\"))])), Set([Bool(true)]), FrozenSet([]), Bytes([1])])"
     );
 }
+
+/// Returns `1` inside `levels` containers of one shape, built without recursion.
+fn one_shape(levels: usize, shape: &str) -> Value {
+    let class = eos_pydantic::schema::ModelBuilder::new("Node")
+        .field(
+            "a",
+            eos_pydantic::schema::Type::Any,
+            eos_pydantic::schema::Field::required(),
+        )
+        .build();
+    let mut value = Value::from(1);
+    for _ in 0..levels {
+        value = match shape {
+            "list" => Value::List(vec![value]),
+            "tuple" => Value::Tuple(vec![value]),
+            "set" => Value::Set(vec![value]),
+            "frozenset" => Value::FrozenSet(vec![value]),
+            "dict" => Value::Dict(Dict::from_str_pairs(vec![("a".to_owned(), value)])),
+            _ => Value::Model(Box::new(eos_pydantic::value::ModelInstance {
+                class: std::sync::Arc::clone(&class),
+                dict: vec![("a".to_owned(), value)],
+                fields_set: vec!["a".to_owned()],
+                extra: None,
+                private: None,
+            })),
+        };
+    }
+    value
+}
+
+/// Past the depths the drop glue releases on a 2 MiB stack (a dict 21,785 levels, the
+/// sequences 43,573), `drop_deep` releases every shape.
+#[test]
+fn drop_deep_releases_50000_levels_of_each_shape() {
+    for shape in ["list", "tuple", "set", "frozenset", "dict", "model"] {
+        on_small_stack(move || eos_pydantic::stack::drop_deep(one_shape(50_000, shape)));
+    }
+}
+
+/// The values the crate drops itself are released without recursion: the field value an
+/// assignment replaces, the value a frozen model refuses, a union choice it does not keep and
+/// the errors of the choices before. The test releases what it holds with `drop_deep`.
+#[test]
+fn the_crate_releases_what_it_drops_at_50000_levels() {
+    use eos_pydantic::schema::{Config, Field, ModelBuilder, Type};
+    use eos_pydantic::stack::drop_deep;
+    on_small_stack(|| {
+        let open = ModelBuilder::new("Open")
+            .field("a", Type::Any, Field::default(Value::None))
+            .build();
+        let mut instance =
+            eos_pydantic::model::model_construct(&open, Vec::new()).expect("an instance");
+        for _ in 0..2 {
+            eos_pydantic::model::setattr(&mut instance, "a", one_shape(50_000, "dict"))
+                .expect("an assignment");
+        }
+        drop_deep(instance);
+        let frozen = ModelBuilder::new("Shut")
+            .config(Config {
+                frozen: true,
+                ..Config::default()
+            })
+            .field("a", Type::Any, Field::default(Value::None))
+            .build();
+        let mut instance =
+            eos_pydantic::model::model_construct(&frozen, Vec::new()).expect("an instance");
+        let Err(eos_pydantic::model::Error::Validation(error)) =
+            eos_pydantic::model::setattr(&mut instance, "a", one_shape(50_000, "dict"))
+        else {
+            panic!("a frozen instance took an assignment");
+        };
+        for line in error.errors {
+            drop_deep(line.input);
+        }
+        let union = ModelBuilder::new("Either")
+            .field(
+                "a",
+                Type::Union(vec![Type::Int, Type::list(Type::Any)]),
+                Field::required(),
+            )
+            .build();
+        let data = Value::Dict(Dict::from_str_pairs(vec![(
+            "a".to_owned(),
+            one_shape(50_000, "list"),
+        )]));
+        let validated =
+            eos_pydantic::model::model_validate(&union, &data, None).expect("a valid list");
+        drop_deep(validated);
+        drop_deep(data);
+    });
+}
