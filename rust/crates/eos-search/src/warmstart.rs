@@ -21,6 +21,7 @@ use eos_random::default_rng;
 use eos_scipy::openblas::{dgemm, matrix_dot_vector};
 
 use crate::actions::{ac_charge_possible, positive_levels};
+use crate::broadcast;
 use crate::checks::repair_plan;
 use crate::error::Error;
 use crate::settings::{SearchSettings, SearchSpace, sorted_floats};
@@ -59,35 +60,108 @@ pub fn empty_plan(
     repair_plan(problem, &Plan::idle(problem)?, space, settings)
 }
 
-/// Copies `source[:, shift : shift + keep]` into `target[:, :keep]` where both have the
-/// same number of rows, as numpy assigns: a source of one column is broadcast, another
-/// width than `keep` raises numpy's `ValueError`.
-fn shift_rows<T: Copy>(
+/// Copies `source[:, shift : shift + keep]` into `target[:, :keep]` (`target` of two
+/// dimensions) where both have the same number of rows, as numpy reads and assigns: the
+/// source has any number of dimensions, and is broadcast to the target.
+///
+/// # Errors
+///
+/// `IndexError` for a source of no dimensions ("tuple index out of range" of its shape) or
+/// of one ("too many indices"), numpy's `ValueError` for a source that does not broadcast.
+fn shift_rows<T: Copy + Default>(
     target: &mut NdArray<T>,
     source: &NdArray<T>,
     shift: usize,
     keep: usize,
 ) -> Result<(), Error> {
     let (rows, width) = (target.shape()[0], target.shape()[1]);
-    let (source_rows, source_width) = (source.shape()[0], source.shape()[1]);
+    let Some(&source_rows) = source.shape().first() else {
+        return Err(Error::tuple_index());
+    };
     if rows != source_rows {
         return Ok(());
     }
-    let (start, stop) = slice_bounds(shift as i128, (shift + keep) as i128, source_width);
-    let available = stop - start;
-    if available != keep && available != 1 {
-        return Err(Error::value(format!(
-            "could not broadcast input array from shape ({rows},{available}) into shape ({rows},{keep})"
-        )));
+    let rank = source.shape().len();
+    if rank < 2 {
+        return Err(broadcast::too_many_indices(rank, 2));
     }
+    let source_width = source.shape()[1];
+    let rest = &source.shape()[2..];
+    let part: usize = if rest.contains(&0) {
+        0
+    } else {
+        rest.iter().product()
+    };
+    let (start, stop) = slice_bounds(shift as i128, shift as i128 + keep as i128, source_width);
+    let mut shape = vec![rows, stop - start];
+    shape.extend_from_slice(rest);
+    let mut values = Vec::with_capacity(rows * (stop - start) * part);
     for row in 0..rows {
-        for column in 0..keep {
-            let from = start + if available == 1 { 0 } else { column };
-            target.as_mut_slice()[row * width + column] =
-                source.as_slice()[row * source_width + from];
-        }
+        let begin = (row * source_width + start) * part;
+        values.extend_from_slice(&source.as_slice()[begin..begin + (stop - start) * part]);
+    }
+    let mut window = vec![T::default(); rows * keep];
+    broadcast::assign((&[rows, keep], &mut window), (&shape, &values))?;
+    for row in 0..rows {
+        target.as_mut_slice()[row * width..row * width + keep]
+            .copy_from_slice(&window[row * keep..(row + 1) * keep]);
     }
     Ok(())
+}
+
+/// Returns the starts of an appliance of the previous plan that remain after `shift`:
+/// `[int(s) - shift for s in previous.appliance_starts[appliance] if s >= shift]`.
+///
+/// # Errors
+///
+/// What [`broadcast::item`] returns; for a row of no dimensions Python's `TypeError` of
+/// iterating a numpy int; for a row of more than one, the elements are arrays: numpy's
+/// `ValueError` for the truth value of one without exactly one element, and Python's
+/// `TypeError` of `int` for one that is kept.
+fn remaining_starts(
+    starts: &NdArray<i64>,
+    appliance: usize,
+    shift: usize,
+) -> Result<Vec<i64>, Error> {
+    let (shape, row) = broadcast::item(starts, appliance)?;
+    // A shift is below 2^63.
+    let shift = i64::try_from(shift).expect("a shift of 63 bits");
+    match shape.len() {
+        0 => Err(Error::Type(
+            "'numpy.int64' object is not iterable".to_owned(),
+        )),
+        1 => Ok(row
+            .iter()
+            .filter(|&&start| start >= shift)
+            .map(|&start| start - shift)
+            .collect()),
+        _ => {
+            let part = &shape[1..];
+            let size: usize = if part.contains(&0) {
+                0
+            } else {
+                part.iter().product()
+            };
+            if shape[0] == 0 {
+                return Ok(Vec::new());
+            }
+            match size {
+                0 => Err(Error::value(
+                    "The truth value of an empty array is ambiguous. Use `array.size > 0` to \
+                     check that an array is not empty.",
+                )),
+                // The first start that is kept is converted with `int`.
+                1 if row.iter().any(|&start| start >= shift) => Err(Error::Type(
+                    "only 0-dimensional arrays can be converted to Python scalars".to_owned(),
+                )),
+                1 => Ok(Vec::new()),
+                _ => Err(Error::value(
+                    "The truth value of an array with more than one element is ambiguous. Use \
+                     a.any() or a.all()",
+                )),
+            }
+        }
+    }
 }
 
 /// Moves a previous plan `shift` slots into the past and fills the end.
@@ -99,8 +173,9 @@ fn shift_rows<T: Copy>(
 ///
 /// # Errors
 ///
-/// `ValueError` for a negative shift and for arrays of the previous plan that numpy cannot
-/// assign, and those of [`Plan::idle`] and [`repair_plan`].
+/// `ValueError` for a negative shift; the errors of numpy and Python for arrays of the
+/// previous plan of other shapes, in the order of the reference (the arrays are read as
+/// numpy reads them, see `shift_rows`); those of [`Plan::idle`] and [`repair_plan`].
 pub fn shift_plan(
     problem: &PlanningProblem,
     previous: &Plan,
@@ -113,16 +188,18 @@ pub fn shift_plan(
     };
     let mut plan = Plan::idle(problem)?;
     let slots = problem.slots();
-    let previous_slots = [
+    let mut previous_slots = 0;
+    for array in [
         &previous.battery_grid_charge,
         &previous.vehicle_charge,
         &previous.thermal_heat_w,
-    ]
-    .iter()
-    .filter(|array| !array.is_empty())
-    .map(|array| array.shape()[1])
-    .max()
-    .unwrap_or(0);
+    ] {
+        if !array.is_empty() {
+            // `shape[1]` of a Python tuple
+            let width = *array.shape().get(1).ok_or_else(Error::tuple_index)?;
+            previous_slots = previous_slots.max(width);
+        }
+    }
     let keep = py::max(
         py::min(slots as i64, previous_slots as i64 - shift as i64),
         0,
@@ -169,15 +246,14 @@ pub fn shift_plan(
         plan.appliance_starts.shape()[0],
         plan.appliance_starts.shape()[1],
     );
-    let previous_cycles = previous.appliance_starts.shape()[1];
-    for appliance in 0..appliances.min(previous.appliance_starts.shape()[0]) {
-        let row = &previous.appliance_starts.as_slice()
-            [appliance * previous_cycles..(appliance + 1) * previous_cycles];
-        let remaining = row
-            .iter()
-            .filter(|&&start| start >= shift as i64)
-            .map(|&start| start - shift as i64);
-        for (cycle, start) in remaining.take(cycles).enumerate() {
+    let previous_appliances = *previous
+        .appliance_starts
+        .shape()
+        .first()
+        .ok_or_else(Error::tuple_index)?;
+    for appliance in 0..appliances.min(previous_appliances) {
+        let remaining = remaining_starts(&previous.appliance_starts, appliance, shift)?;
+        for (cycle, start) in remaining.into_iter().take(cycles).enumerate() {
             plan.appliance_starts.as_mut_slice()[appliance * cycles + cycle] = start;
         }
     }
@@ -373,13 +449,16 @@ fn times_dynamics(unit: &ThermalParams, slot: usize, vector: &[f64]) -> Vec<f64>
 /// heat early to late while retaining enough to meet the future comfort and protection
 /// minima as far as reachable, in overlapping windows of [`HEAT_SEED_WINDOW_SLOTS`].
 ///
+/// The room and the budget are read as numpy reads them: the room is compared with the
+/// targets (one value stands for every slot), then sliced per window; the budget of a slot
+/// is read where the heat pump may run in it.
+///
 /// # Errors
 ///
-/// Those of [`fit_electric_limit`].
-///
-/// # Panics
-///
-/// If the room or the budget has fewer elements than the device has slots.
+/// numpy's `ValueError` for a room whose length does not broadcast to the slots, its
+/// `IndexError` for a budget without the slot and those of [`fit_electric_limit`] and
+/// [`trim_heat_window`]. A device that never heats, or a room at its targets, returns no
+/// heat before the budget is read.
 pub fn thermal_rule_heat(
     unit: &ThermalParams,
     unheated_room_c: &[f64],
@@ -395,25 +474,27 @@ pub fn thermal_rule_heat(
         .collect();
     let mut heat = vec![0.0; slots];
     let mut top = unit.heat_limit_w();
-    if !top.iter().any(|&value| value != 0.0)
-        || !unheated_room_c[..slots]
-            .iter()
-            .zip(&target)
-            .any(|(room, target)| room < target)
-    {
+    if !top.iter().any(|&value| value != 0.0) {
         return Ok(heat);
     }
-    for slot in 0..slots {
-        if top[slot] > RUN_TOLERANCE_W
-            && (unit.max_electric_power_w().is_finite() || electric_budget_wh[slot].is_finite())
-        {
-            let previous = if slot == 0 && unit.initial_running() {
-                1.0
-            } else {
-                0.0
-            };
-            top[slot] =
-                fit_electric_limit(unit, slot, top[slot], previous, electric_budget_wh[slot])?;
+    let below = broadcast::map1(unheated_room_c, &target, |room, target| room < target)?;
+    if !below.iter().any(|&below| below) {
+        return Ok(heat);
+    }
+    for (slot, limit) in top.iter_mut().enumerate() {
+        if *limit > RUN_TOLERANCE_W {
+            // Read in the condition or as the argument of the call.
+            let budget = *electric_budget_wh
+                .get(slot)
+                .ok_or_else(|| Error::numpy_position(slot, 0, electric_budget_wh.len()))?;
+            if unit.max_electric_power_w().is_finite() || budget.is_finite() {
+                let previous = if slot == 0 && unit.initial_running() {
+                    1.0
+                } else {
+                    0.0
+                };
+                *limit = fit_electric_limit(unit, slot, *limit, previous, budget)?;
+            }
         }
     }
     let states = unit.states();
@@ -426,10 +507,12 @@ pub fn thermal_rule_heat(
         } else {
             (first + last) / 2
         };
+        let room =
+            &unheated_room_c[first.min(unheated_room_c.len())..last.min(unheated_room_c.len())];
         let window_heat = trim_heat_window(
             unit,
             first,
-            &unheated_room_c[first..last],
+            room,
             &target[first..last],
             top[first..last].to_vec(),
             &added_temperature,
@@ -454,10 +537,14 @@ pub fn thermal_rule_heat(
 /// Trims the maximum heat within a seed window, including the effect of earlier heat
 /// (`_trim_heat_window`); the window starts at slot `first` and has the length of `heat`.
 ///
+/// The room and the target are read and broadcast as numpy does.
+///
 /// # Errors
 ///
-/// [`eos_scipy::NotPorted`] as a `RuntimeError` for a product OpenBLAS computes in blocks,
-/// which a device of 2 or 3 states does not reach.
+/// numpy's `IndexError` for a room shorter than the window, its `ValueError`s and
+/// `IndexError` for lengths of the room and the target that do not broadcast, in the order
+/// of the reference; [`eos_scipy::NotPorted`] as a `RuntimeError` for a product OpenBLAS
+/// computes in blocks, which a device of 2 or 3 states does not reach.
 pub fn trim_heat_window(
     unit: &ThermalParams,
     first: usize,
@@ -472,12 +559,15 @@ pub fn trim_heat_window(
     let mut room_gain = vec![0.0; slots * slots];
     let mut gain = vec![0.0; states * slots];
     let mut room_c = unheated_room_c.to_vec();
+    let rooms = room_c.len();
     let mut added_temperature = added_temperature.to_vec();
     let dynamics_b = unit.dynamics_b().as_slice();
     for slot in 0..slots {
         let at = first + slot;
         added_temperature = times_dynamics(unit, at, &added_temperature);
-        room_c[slot] += added_temperature[0];
+        *room_c
+            .get_mut(slot)
+            .ok_or_else(|| Error::numpy_position(slot, 0, rooms))? += added_temperature[0];
         // gain[:, :slot] = dynamics_a @ gain[:, :slot]
         if slot == 1 {
             let column: Vec<f64> = (0..states).map(|state| gain[state * slots]).collect();
@@ -512,14 +602,15 @@ pub fn trim_heat_window(
         }
         room_gain[slot * slots..slot * slots + slot + 1].copy_from_slice(&gain[..=slot]);
     }
-    for (slot, room) in room_c.iter_mut().enumerate() {
-        *room += einsum_row(&room_gain[slot * slots..(slot + 1) * slots], &heat);
-    }
-    let minimum: Vec<f64> = target
-        .iter()
-        .zip(&room_c)
-        .map(|(&target, &room)| np::minimum(target, room))
+    // room_c += np.einsum("ij,j->i", room_gain, heat)
+    let added: Vec<f64> = (0..slots)
+        .map(|slot| einsum_row(&room_gain[slot * slots..(slot + 1) * slots], &heat))
         .collect();
+    broadcast::in_place(&[rooms], &[slots])?;
+    for (index, room) in room_c.iter_mut().enumerate() {
+        *room += broadcast::at1(&added, index);
+    }
+    let minimum = broadcast::map1(target, &room_c, np::minimum)?;
     for slot in 0..slots {
         if heat[slot] <= RUN_TOLERANCE_W {
             continue;
@@ -527,17 +618,30 @@ pub fn trim_heat_window(
         let response: Vec<f64> = (slot..slots)
             .map(|row| room_gain[row * slots + slot])
             .collect();
+        let tail = |values: &[f64]| values[slot.min(values.len())..].to_vec();
+        let slack = broadcast::map1(&tail(&room_c), &tail(&minimum), |room, minimum| {
+            np::maximum(room - minimum, 0.0)
+        })?;
+        if slack.len() != response.len() {
+            return Err(Error::index(format!(
+                "boolean index did not match indexed array along axis 0; size of axis is {} \
+                 but size of corresponding boolean axis is {}",
+                slack.len(),
+                response.len()
+            )));
+        }
         let removable = response
             .iter()
-            .enumerate()
-            .filter(|&(_, &response)| response > 0.0)
-            .map(|(offset, &response)| {
-                np::maximum(room_c[slot + offset] - minimum[slot + offset], 0.0) / response
-            })
+            .zip(&slack)
+            .filter(|&(&response, _)| response > 0.0)
+            .map(|(&response, &slack)| slack / response)
             .fold(heat[slot], np::minimum);
         heat[slot] -= removable;
-        for (offset, &response) in response.iter().enumerate() {
-            room_c[slot + offset] -= removable * response;
+        // room_c[slot:] -= removable * response
+        let remaining = rooms.saturating_sub(slot);
+        broadcast::in_place(&[remaining], &[response.len()])?;
+        for offset in 0..remaining {
+            room_c[slot + offset] -= removable * broadcast::at1(&response, offset);
         }
     }
     for value in &mut heat {

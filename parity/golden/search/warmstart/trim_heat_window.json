@@ -162,7 +162,13 @@
   "s119": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "D07FObHXQkB1o0qJ/TBEQD7u7ZQUA1JAAAAAAAAA8H8="}},
   "s120": {"$nd": {"dtype": "<f8", "shape": [36], "zlib": "eNoz8Av7/KfnsT0DGligHRd7b/1mB1cdjSiGuF4HdHmGV8KS1QpLHBzdpzPqzjCxL//3o3xp5ke4OU4qjh/WaFzE1EdrICJ1xHvxHodeURnWvAWR9mWS3Y53v+2zd8sNFPvpfp5k9wAAh4wk+g=="}},
   "s121": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAACAIFmJlWKwQBDrgfh4wW9AyeaAZtEUXD+KIbgeTHkuQAC49pAzL7FA8dyI/oIEOj9MU9PdYbhoP68KpSIOVac/AAAAAAAAAADVIttqDeiQPwATcxriKrNAJGjW+n3yAkCjWjGptJJjQGaM0/NkOZJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s122": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "J2z6Nmr43j8AAAAAAAAAABL95CmPT8Q/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/KemMoxBeP7NPTsJ+Htc/gMJaAqJdcUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxCKP26IMykDmxmovpTlkPwAAAAAAAAAA"}}
+  "s122": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "J2z6Nmr43j8AAAAAAAAAABL95CmPT8Q/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/KemMoxBeP7NPTsJ+Htc/gMJaAqJdcUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxCKP26IMykDmxmovpTlkPwAAAAAAAAAA"}},
+  "s123": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "5gXrRizuM0A9KRlicYcyQBR/aCLlojFAVDOdCtnuMEDKO6X4e3AwQEBezVMMFDBARpi7c9tpL0AUD91rJLguQCVa2B+iaC5AIT+iBxjwLUDEDFk5I2stQP5PaEulGC1A8PEtL6KeLECtfqPjNlgsQFvvIXC1zytA2Db4CzVPK0BS9rNzbrgqQAxQN6PNDSpAuYmIKspAKUD2IV0byncoQFU8wMEKxCdA3JkjsGHEJkAweE8UROUlQGaYve7Q+SRA"}},
+  "s124": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAABAn0AAAAAAAECfQAAAAAAAQJ9AAAAAAABAn0AAAAAAAECfQAAAAAAAQJ9AAAAAAABAn0AAAAAAAECfQAAAAAAAQJ9AAAAAAABAn0AAAAAAAECfQAAAAAAAQJ9AAAAAAABAn0AAAAAAAECfQAAAAAAAQJ9AAAAAAABAn0AAAAAAAECfQAAAAAAAQJ9AAAAAAABAn0AAAAAAAECfQAAAAAAAQJ9AAAAAAABAn0AAAAAAAECfQAAAAAAAQJ9A"}},
+  "s125": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s126": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "5gXrRizuMkA9KRlicYcxQBR/aCLlojBAqGY6FbLdL0CUd0rx9+AuQIG8mqcYKC5ARpi7c9tpLUAUD91rJLgsQCVa2B+iaCxAIT+iBxjwK0DEDFk5I2srQP5PaEulGCtA8PEtL6KeKkCtfqPjNlgqQFvvIXC1zylA2Db4CzVPKUBS9rNzbrgoQAxQN6PNDShAuYmIKspAJ0D2IV0byncmQFU8wMEKxCVA3JkjsGHEJEAweE8UROUjQGaYve7Q+SJA"}},
+  "s127": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "BIZo05ACiECqykyNAkiWQPBeXCr4NpdADPT0LE9umEDsFHow/AOYQM68/pxIMZdAxYYotudTl0A42yigxSaXQF5X0GOz3pRAdtiUCWnalEAQ3CDHv8KUQMSj2qTNaZNAAFfP7KWyk0DCagCyImGSQFjS2nDRUZNAE9NKms1Uk0DGBD+/dvqTQAYJBXI405RAFBUDWcI2lkA09FGaUgmXQOYX3v7CV5dAgJuFDmqlmUD2mgI7qTGaQC0qeL11VptA"}},
+  "s128": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "5gXrRizuMkA9KRlicYcxQBR/aCLlojBAqGY6FbLdL0A="}}
  },
  "calls": [
   {
@@ -4840,6 +4846,816 @@
       "paths": [
        ["args", "heat"],
        ["result"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "heated, device 0, a short room",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s40"},
+     "dynamics_a": {"$shared": "s41"},
+     "dynamics_b": {"$shared": "s42"},
+     "dynamics_e": {"$shared": "s43"},
+     "outdoor_c": {"$shared": "s44"},
+     "slot_hours": {"$shared": "s45"},
+     "comfort_min_c": {"$shared": "s46"},
+     "comfort_max_c": {"$shared": "s47"},
+     "operating_heat_w": {"$shared": "s48"},
+     "operating_electric_w": {"$shared": "s49"},
+     "operating_count": {"$shared": "s50"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s51"},
+     "protection_min_c": {"$shared": "s52"},
+     "blocked": {"$shared": "s53"},
+     "fixed_power_w": {"$shared": "s54"},
+     "initial_running": false,
+     "running_auxiliary_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "startup_energy_wh": {"$f64": "403e000000000000", "repr": "30.0"},
+     "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+     "under_weight": {"$shared": "s55"},
+     "name": "heat_pump",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s41"},
+      {"$shared": "s42"},
+      {"$shared": "s43"},
+      {"$shared": "s44"},
+      {"$shared": "s45"},
+      {"$shared": "s48"},
+      {"$shared": "s49"},
+      {"$shared": "s50"},
+      {"$shared": "s54"},
+      {"$shared": "s17"}
+     ]
+    },
+    "first": 0,
+    "last": 24,
+    "unheated_room_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "5gXrRizuMkA9KRlicYcxQBR/aCLlojBA"}},
+    "target": {"$shared": "s123"},
+    "heat": {"$shared": "s124"},
+    "added_temperature": {"$shared": "s125"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "heated, device 0, a long room",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s40"},
+     "dynamics_a": {"$shared": "s41"},
+     "dynamics_b": {"$shared": "s42"},
+     "dynamics_e": {"$shared": "s43"},
+     "outdoor_c": {"$shared": "s44"},
+     "slot_hours": {"$shared": "s45"},
+     "comfort_min_c": {"$shared": "s46"},
+     "comfort_max_c": {"$shared": "s47"},
+     "operating_heat_w": {"$shared": "s48"},
+     "operating_electric_w": {"$shared": "s49"},
+     "operating_count": {"$shared": "s50"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s51"},
+     "protection_min_c": {"$shared": "s52"},
+     "blocked": {"$shared": "s53"},
+     "fixed_power_w": {"$shared": "s54"},
+     "initial_running": false,
+     "running_auxiliary_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "startup_energy_wh": {"$f64": "403e000000000000", "repr": "30.0"},
+     "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+     "under_weight": {"$shared": "s55"},
+     "name": "heat_pump",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s41"},
+      {"$shared": "s42"},
+      {"$shared": "s43"},
+      {"$shared": "s44"},
+      {"$shared": "s45"},
+      {"$shared": "s48"},
+      {"$shared": "s49"},
+      {"$shared": "s50"},
+      {"$shared": "s54"},
+      {"$shared": "s17"}
+     ]
+    },
+    "first": 0,
+    "last": 24,
+    "unheated_room_c": {"$nd": {"dtype": "<f8", "shape": [26], "b64": "5gXrRizuMkA9KRlicYcxQBR/aCLlojBAqGY6FbLdL0CUd0rx9+AuQIG8mqcYKC5ARpi7c9tpLUAUD91rJLgsQCVa2B+iaCxAIT+iBxjwK0DEDFk5I2srQP5PaEulGCtA8PEtL6KeKkCtfqPjNlgqQFvvIXC1zylA2Db4CzVPKUBS9rNzbrgoQAxQN6PNDShAuYmIKspAJ0D2IV0byncmQFU8wMEKxCVA3JkjsGHEJEAweE8UROUjQGaYve7Q+SJA5gXrRizuMkA9KRlicYcxQA=="}},
+    "target": {"$shared": "s123"},
+    "heat": {"$shared": "s124"},
+    "added_temperature": {"$shared": "s125"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (26,) (24,) (26,) "
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "heated, device 0, a target of one value",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s40"},
+     "dynamics_a": {"$shared": "s41"},
+     "dynamics_b": {"$shared": "s42"},
+     "dynamics_e": {"$shared": "s43"},
+     "outdoor_c": {"$shared": "s44"},
+     "slot_hours": {"$shared": "s45"},
+     "comfort_min_c": {"$shared": "s46"},
+     "comfort_max_c": {"$shared": "s47"},
+     "operating_heat_w": {"$shared": "s48"},
+     "operating_electric_w": {"$shared": "s49"},
+     "operating_count": {"$shared": "s50"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s51"},
+     "protection_min_c": {"$shared": "s52"},
+     "blocked": {"$shared": "s53"},
+     "fixed_power_w": {"$shared": "s54"},
+     "initial_running": false,
+     "running_auxiliary_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "startup_energy_wh": {"$f64": "403e000000000000", "repr": "30.0"},
+     "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+     "under_weight": {"$shared": "s55"},
+     "name": "heat_pump",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s41"},
+      {"$shared": "s42"},
+      {"$shared": "s43"},
+      {"$shared": "s44"},
+      {"$shared": "s45"},
+      {"$shared": "s48"},
+      {"$shared": "s49"},
+      {"$shared": "s50"},
+      {"$shared": "s54"},
+      {"$shared": "s17"}
+     ]
+    },
+    "first": 0,
+    "last": 24,
+    "unheated_room_c": {"$shared": "s126"},
+    "target": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "5gXrRizuM0A="}},
+    "heat": {"$shared": "s124"},
+    "added_temperature": {"$shared": "s125"}
+   },
+   "result": {"$shared": "s127"},
+   "after": {
+    "heat": {"$shared": "s127"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "heat"],
+       ["result"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "heated, device 0, a short target",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s40"},
+     "dynamics_a": {"$shared": "s41"},
+     "dynamics_b": {"$shared": "s42"},
+     "dynamics_e": {"$shared": "s43"},
+     "outdoor_c": {"$shared": "s44"},
+     "slot_hours": {"$shared": "s45"},
+     "comfort_min_c": {"$shared": "s46"},
+     "comfort_max_c": {"$shared": "s47"},
+     "operating_heat_w": {"$shared": "s48"},
+     "operating_electric_w": {"$shared": "s49"},
+     "operating_count": {"$shared": "s50"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s51"},
+     "protection_min_c": {"$shared": "s52"},
+     "blocked": {"$shared": "s53"},
+     "fixed_power_w": {"$shared": "s54"},
+     "initial_running": false,
+     "running_auxiliary_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "startup_energy_wh": {"$f64": "403e000000000000", "repr": "30.0"},
+     "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+     "under_weight": {"$shared": "s55"},
+     "name": "heat_pump",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s41"},
+      {"$shared": "s42"},
+      {"$shared": "s43"},
+      {"$shared": "s44"},
+      {"$shared": "s45"},
+      {"$shared": "s48"},
+      {"$shared": "s49"},
+      {"$shared": "s50"},
+      {"$shared": "s54"},
+      {"$shared": "s17"}
+     ]
+    },
+    "first": 0,
+    "last": 24,
+    "unheated_room_c": {"$shared": "s126"},
+    "target": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "5gXrRizuM0A9KRlicYcyQBR/aCLlojFA"}},
+    "heat": {"$shared": "s124"},
+    "added_temperature": {"$shared": "s125"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (24,) "
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "heated, device 0, one slot, a long room",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s40"},
+     "dynamics_a": {"$shared": "s41"},
+     "dynamics_b": {"$shared": "s42"},
+     "dynamics_e": {"$shared": "s43"},
+     "outdoor_c": {"$shared": "s44"},
+     "slot_hours": {"$shared": "s45"},
+     "comfort_min_c": {"$shared": "s46"},
+     "comfort_max_c": {"$shared": "s47"},
+     "operating_heat_w": {"$shared": "s48"},
+     "operating_electric_w": {"$shared": "s49"},
+     "operating_count": {"$shared": "s50"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s51"},
+     "protection_min_c": {"$shared": "s52"},
+     "blocked": {"$shared": "s53"},
+     "fixed_power_w": {"$shared": "s54"},
+     "initial_running": false,
+     "running_auxiliary_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "startup_energy_wh": {"$f64": "403e000000000000", "repr": "30.0"},
+     "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+     "under_weight": {"$shared": "s55"},
+     "name": "heat_pump",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s41"},
+      {"$shared": "s42"},
+      {"$shared": "s43"},
+      {"$shared": "s44"},
+      {"$shared": "s45"},
+      {"$shared": "s48"},
+      {"$shared": "s49"},
+      {"$shared": "s50"},
+      {"$shared": "s54"},
+      {"$shared": "s17"}
+     ]
+    },
+    "first": 0,
+    "last": 1,
+    "unheated_room_c": {"$shared": "s128"},
+    "target": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "5gXrRizuM0A="}},
+    "heat": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAn0A="}},
+    "added_temperature": {"$shared": "s125"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "boolean index did not match indexed array along axis 0; size of axis is 4 but size of corresponding boolean axis is 1"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "heated, device 0, one slot, a long room and target",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s40"},
+     "dynamics_a": {"$shared": "s41"},
+     "dynamics_b": {"$shared": "s42"},
+     "dynamics_e": {"$shared": "s43"},
+     "outdoor_c": {"$shared": "s44"},
+     "slot_hours": {"$shared": "s45"},
+     "comfort_min_c": {"$shared": "s46"},
+     "comfort_max_c": {"$shared": "s47"},
+     "operating_heat_w": {"$shared": "s48"},
+     "operating_electric_w": {"$shared": "s49"},
+     "operating_count": {"$shared": "s50"},
+     "capacity_wh_per_k": {"$shared": "s11"},
+     "reference_temperature_c": {"$shared": "s51"},
+     "protection_min_c": {"$shared": "s52"},
+     "blocked": {"$shared": "s53"},
+     "fixed_power_w": {"$shared": "s54"},
+     "initial_running": false,
+     "running_auxiliary_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "startup_energy_wh": {"$f64": "403e000000000000", "repr": "30.0"},
+     "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+     "under_weight": {"$shared": "s55"},
+     "name": "heat_pump",
+     "defrost_rate_per_hour": null,
+     "defrost_electric_w": null,
+     "defrost_flags": [],
+     "_arrays": [
+      {"$shared": "s41"},
+      {"$shared": "s42"},
+      {"$shared": "s43"},
+      {"$shared": "s44"},
+      {"$shared": "s45"},
+      {"$shared": "s48"},
+      {"$shared": "s49"},
+      {"$shared": "s50"},
+      {"$shared": "s54"},
+      {"$shared": "s17"}
+     ]
+    },
+    "first": 0,
+    "last": 1,
+    "unheated_room_c": {"$shared": "s128"},
+    "target": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "5gXrRizuM0A9KRlicYcyQBR/aCLlojFAVDOdCtnuMEA="}},
+    "heat": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAn0A="}},
+    "added_temperature": {"$shared": "s125"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "boolean index did not match indexed array along axis 0; size of axis is 4 but size of corresponding boolean axis is 1"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
       ]
      }
     ]

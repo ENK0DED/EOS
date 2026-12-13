@@ -7,15 +7,15 @@ seed window holds, with its kernel arrays already cached so that the call does n
 
 - ``empty_plan``: every problem, with the default space and with schedules of its own.
 - ``shift_plan``: repaired random plans moved by 0, 1, 7 slots, to the end and beyond, a
-  plan of another problem, a negative shift.
+  plan of another problem, a negative shift; previous plans with arrays of other dimensions.
 - ``vehicle_rule_plan``: every setup with vehicles without noise and with noise 0.3 and
   seeds 0 to 3 (``rough``: a vehicle without target or value draws no noise;
   ``many~away``: a vehicle that is never plugged in draws and is skipped), NaN noise.
 - ``thermal_rule_heat``: every thermal device with the room and budget the search passes for
   a plan without heat, with an unlimited budget, a warm room, and a device of 500 slots (four
-  overlapping windows).
+  overlapping windows); rooms and budgets of other lengths.
 - ``trim_heat_window``: windows of the devices with heats of very different magnitude
-  (the sums of ``np.einsum``), earlier heat carried in.
+  (the sums of ``np.einsum``), earlier heat carried in; rooms and targets of other lengths.
 - ``secure_full_charge``: every setup with a full-charge target from the empty and from a
   repaired random plan, automatic and with effort limits (also a negative one); ``None``
   where the plan itself is returned.
@@ -248,7 +248,50 @@ def _plan_cases(rng: np.random.Generator) -> list[Case]:
     shifted.call("house, a plan of many", "house", many, 2, None, None)
     shifted.call("many, negative shift", "many", many, -1, None, None)
     rules.call("many, NaN noise", "many", "targets", None, None, NAN, 2)
+    _shapes_of_previous(shifted)
     return [empty, shifted, rules, secured]
+
+
+def _shapes_of_previous(shifted: Case) -> None:
+    """Record ``shift_plan`` of previous plans with arrays of other dimensions."""
+    small = Plan.idle(ss.problem("small"))
+    many = Plan.idle(ss.problem("many"))
+    starts = many.appliance_starts
+    previous = {
+        "small, heat of one dimension": ("small", replace(small, thermal_heat_w=np.zeros(0))),
+        "small, grid charge of one dimension": (
+            "small",
+            replace(small, battery_grid_charge=small.battery_grid_charge[0].copy()),
+        ),
+        "small, grid charge of no dimension": (
+            "small",
+            replace(small, battery_grid_charge=np.array(0.0)),
+        ),
+        "small, export of three dimensions": (
+            "small",
+            replace(small, battery_export=small.battery_export[:, :, None].copy()),
+        ),
+        "small, export of three dimensions, two in the last": (
+            "small",
+            replace(small, battery_export=np.repeat(small.battery_export[:, :, None], 2, axis=2)),
+        ),
+        "many, starts of one dimension": ("many", replace(many, appliance_starts=starts[0].copy())),
+        "many, starts of no dimension": ("many", replace(many, appliance_starts=np.array(3))),
+        "many, starts of three dimensions, earlier": (
+            "many",
+            replace(many, appliance_starts=np.zeros((*starts.shape, 1), dtype=np.int64)),
+        ),
+        "many, starts of three dimensions, later": (
+            "many",
+            replace(many, appliance_starts=np.full((*starts.shape, 1), 5, dtype=np.int64)),
+        ),
+        "many, starts of three dimensions, none in the last": (
+            "many",
+            replace(many, appliance_starts=np.zeros((*starts.shape, 0), dtype=np.int64)),
+        ),
+    }
+    for label, (problem, plan) in previous.items():
+        shifted.call(f"{label}, shift 1", problem, plan, 1, None, None)
 
 
 def _heat_cases(rng: np.random.Generator) -> list[Case]:
@@ -291,7 +334,47 @@ def _heat_cases(rng: np.random.Generator) -> list[Case]:
                     heat,
                     rng.normal(0.0, 3.0, unit.states),
                 )
+    _lengths_of_the_room(rule, trim)
     return [rule, trim]
+
+
+def _lengths_of_the_room(rule: Case, trim: Case) -> None:
+    """Record the seed of ``heated`` device 0 with rooms and budgets of other lengths."""
+    task = ss.problem("heated")
+    unit = _cached(task.thermal[0])
+    room, budget = _seed_inputs("heated", 0)
+    slots = task.slots
+    zero = np.zeros(slots)
+    for label, chosen_room, chosen_budget in (
+        ("a warm room of one value, no budget", np.full(1, 35.0), zero),
+        ("a warm room of 23 values, no budget", np.full(slots - 1, 35.0), zero),
+        ("a warm room of 25 values, no budget", np.full(slots + 1, 35.0), zero),
+        ("a cold room of one value", np.full(1, 0.0), budget),
+        ("a cold room, an empty budget", np.zeros(slots), np.zeros(0)),
+        ("a cold room, a short budget", np.zeros(slots), budget[:3]),
+    ):
+        rule.call(f"heated, device 0, {label}", unit, chosen_room, chosen_budget)
+    heat = np.full(slots, 2000.0)
+    added = np.zeros(unit.states)
+    target = room + 1.0
+    for label, chosen_room, chosen_target, chosen_heat in (
+        ("a short room", room[:3], target, heat),
+        ("a long room", np.concatenate((room, room[:2])), target, heat),
+        ("a target of one value", room, target[:1], heat),
+        ("a short target", room, target[:3], heat),
+        ("one slot, a long room", room[:4], target[:1], heat[:1]),
+        ("one slot, a long room and target", room[:4], target[:4], heat[:1]),
+    ):
+        trim.call(
+            f"heated, device 0, {label}",
+            unit,
+            0,
+            len(chosen_heat),
+            np.ascontiguousarray(chosen_room),
+            np.ascontiguousarray(chosen_target),
+            chosen_heat.copy(),
+            added,
+        )
 
 
 def record() -> list[Case]:

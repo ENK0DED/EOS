@@ -4628,6 +4628,231 @@
     "type": "ValueError",
     "message": "shift must not be negative."
    }
+  },
+  {
+   "label": "small, heat of one dimension, shift 1",
+   "args": {
+    "problem": "small",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s140"},
+     "battery_discharge_limit": {"$shared": "s139"},
+     "battery_pv_charge": {"$shared": "s139"},
+     "battery_export": {"$shared": "s140"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "too many indices for array: array is 1-dimensional, but 2 were indexed"
+   }
+  },
+  {
+   "label": "small, grid charge of one dimension, shift 1",
+   "args": {
+    "problem": "small",
+    "previous": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+     "battery_discharge_limit": {"$shared": "s139"},
+     "battery_pv_charge": {"$shared": "s139"},
+     "battery_export": {"$shared": "s140"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small, grid charge of no dimension, shift 1",
+   "args": {
+    "problem": "small",
+    "previous": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+     "battery_discharge_limit": {"$shared": "s139"},
+     "battery_pv_charge": {"$shared": "s139"},
+     "battery_export": {"$shared": "s140"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small, export of three dimensions, shift 1",
+   "args": {
+    "problem": "small",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s140"},
+     "battery_discharge_limit": {"$shared": "s139"},
+     "battery_pv_charge": {"$shared": "s139"},
+     "battery_export": {"$nd": {"dtype": "<f8", "shape": [1, 6, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (5,1) into shape (1,5)"
+   }
+  },
+  {
+   "label": "small, export of three dimensions, two in the last, shift 1",
+   "args": {
+    "problem": "small",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s140"},
+     "battery_discharge_limit": {"$shared": "s139"},
+     "battery_pv_charge": {"$shared": "s139"},
+     "battery_export": {"$nd": {"dtype": "<f8", "shape": [1, 6, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (5,2) into shape (1,5)"
+   }
+  },
+  {
+   "label": "many, starts of one dimension, shift 1",
+   "args": {
+    "problem": "many",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s40"},
+     "battery_discharge_limit": {"$shared": "s41"},
+     "battery_pv_charge": {"$shared": "s41"},
+     "battery_export": {"$shared": "s40"},
+     "vehicle_charge": {"$shared": "s42"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////////////////w=="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy.int64' object is not iterable"
+   }
+  },
+  {
+   "label": "many, starts of no dimension, shift 1",
+   "args": {
+    "problem": "many",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s40"},
+     "battery_discharge_limit": {"$shared": "s41"},
+     "battery_pv_charge": {"$shared": "s41"},
+     "battery_export": {"$shared": "s40"},
+     "vehicle_charge": {"$shared": "s42"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [], "b64": "AwAAAAAAAAA="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many, starts of three dimensions, earlier, shift 1",
+   "args": {
+    "problem": "many",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s40"},
+     "battery_discharge_limit": {"$shared": "s41"},
+     "battery_pv_charge": {"$shared": "s41"},
+     "battery_export": {"$shared": "s40"},
+     "vehicle_charge": {"$shared": "s42"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s40"},
+    "battery_discharge_limit": {"$shared": "s41"},
+    "battery_pv_charge": {"$shared": "s41"},
+    "battery_export": {"$shared": "s40"},
+    "vehicle_charge": {"$shared": "s42"},
+    "appliance_starts": {"$shared": "s39"},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+   }
+  },
+  {
+   "label": "many, starts of three dimensions, later, shift 1",
+   "args": {
+    "problem": "many",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s40"},
+     "battery_discharge_limit": {"$shared": "s41"},
+     "battery_pv_charge": {"$shared": "s41"},
+     "battery_export": {"$shared": "s40"},
+     "vehicle_charge": {"$shared": "s42"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2, 1], "b64": "BQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAA="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "only 0-dimensional arrays can be converted to Python scalars"
+   }
+  },
+  {
+   "label": "many, starts of three dimensions, none in the last, shift 1",
+   "args": {
+    "problem": "many",
+    "previous": {
+     "battery_grid_charge": {"$shared": "s40"},
+     "battery_discharge_limit": {"$shared": "s41"},
+     "battery_pv_charge": {"$shared": "s41"},
+     "battery_export": {"$shared": "s40"},
+     "vehicle_charge": {"$shared": "s42"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2, 0], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "shift": 1,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   }
   }
  ]
 }
