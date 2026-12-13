@@ -143,11 +143,20 @@ def construct(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
 
 
 def validate_day_of_week_with_locale(
-    ctx: dict[str, Any], model: str, data: Any, day_names: Optional[list[str]] = None
+    ctx: dict[str, Any],
+    model: str,
+    data: Any,
+    day_names: Optional[list[str]] = None,
+    fields_set: Optional[list[str]] = None,
 ) -> dict[str, Any]:
-    """The model validator called on ``model_construct(**data)``; the instance after it."""
+    """The model validator called on ``model_construct(**data)``; the instance after it.
+
+    ``fields_set`` is ``_fields_set`` of ``model_construct`` (``None``: the keys of
+    ``data``).
+    """
     with _context(ctx), _process_day_names(day_names):
-        instance = MODELS[model].model_construct(**decode(data, MODELS))
+        given = None if fields_set is None else set(fields_set)
+        instance = MODELS[model].model_construct(given, **decode(data, MODELS))
         returned = instance.validate_day_of_week_with_locale()  # type: ignore[attr-defined]
         return {"same": returned is instance, "instance": outcome(instance)}
 
@@ -429,6 +438,8 @@ def _day_validator_case() -> Case:
         ("list", {"start_time": t, "day_of_week": [1]}, None),
     ):  # fmt: skip
         case.call(label, UTC_CTX, "TimeWindow", encode(data), names)
+    case.call("name, day not in the fields set", UTC_CTX, "TimeWindow",
+              encode({"start_time": t, "day_of_week": "tuesday"}), None, ["start_time"])  # fmt: skip
     return case
 
 

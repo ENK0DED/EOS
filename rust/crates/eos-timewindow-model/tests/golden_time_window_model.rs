@@ -269,12 +269,26 @@ fn validate_day_of_week_with_locale() -> Result<(), Error> {
             let registry = registry(&models);
             let class = registry.model(str_arg(call, "model")?);
             let data = decoded(call.arg("data")?, &registry);
+            let fields_set = match call.args().get("fields_set") {
+                None | Some(Golden::Null) => None,
+                Some(names) => Some(
+                    names
+                        .as_list()?
+                        .iter()
+                        .map(|n| n.as_str().map(str::to_owned))
+                        .collect::<Result<Vec<_>, _>>()?,
+                ),
+            };
             let outcome = with_context(context(call)?, || -> Result<Golden, PyError> {
                 let Value::Dict(dict) = &data else {
                     return Ok(Golden::Str("no dict".into()));
                 };
                 let values = dict.iter().map(|(k, v)| (k.str(), v.clone())).collect();
                 let mut instance = model::model_construct(class, values).map_err(|e| raised(&e))?;
+                // `model_construct(_fields_set, ...)`.
+                if let (Some(names), Value::Model(model)) = (&fields_set, &mut instance) {
+                    model.fields_set.clone_from(names);
+                }
                 match configabc::validate_day_of_week_with_locale(
                     &mut instance,
                     &models.day_name_refs(),

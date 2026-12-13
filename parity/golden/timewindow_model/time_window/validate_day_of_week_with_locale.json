@@ -57,7 +57,8 @@
       null
      ]
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "result": {
     "same": true,
@@ -136,7 +137,8 @@
      ],
      "day_of_week": 3
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "result": {
     "same": true,
@@ -215,7 +217,8 @@
      ],
      "day_of_week": 7
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
@@ -240,7 +243,8 @@
      ],
      "day_of_week": true
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "result": {
     "same": true,
@@ -319,7 +323,8 @@
      ],
      "day_of_week": ["int", "1180591620717411303424"]
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
@@ -344,7 +349,8 @@
      ],
      "day_of_week": "tuesday"
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "result": {
     "same": true,
@@ -416,7 +422,8 @@
     "data": {
      "day_of_week": "tuesday"
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "result": {
     "same": true,
@@ -487,7 +494,8 @@
      "day_of_week": "Freitag",
      "locale": "de"
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "result": {
     "same": true,
@@ -566,7 +574,8 @@
      ],
      "day_of_week": "Freitag"
     },
-    "day_names": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+    "day_names": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+    "fields_set": null
    },
    "result": {
     "same": true,
@@ -645,7 +654,8 @@
      ],
      "day_of_week": "x"
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
@@ -671,7 +681,8 @@
      "day_of_week": "x",
      "locale": "xx"
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "UnknownLocaleError",
@@ -697,7 +708,8 @@
      "day_of_week": "x",
      "locale": 5
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "TypeError",
@@ -723,7 +735,8 @@
      "day_of_week": "x",
      "locale": 0
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
@@ -749,7 +762,8 @@
      "day_of_week": "x",
      "locale": ""
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
@@ -774,7 +788,8 @@
      ],
      "day_of_week": {"$f64": "3ff8000000000000", "repr": "1.5"}
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
@@ -799,7 +814,8 @@
      ],
      "day_of_week": {"$bytes": "bW9uZGF5"}
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
@@ -824,11 +840,92 @@
      ],
      "day_of_week": ["list", 1]
     },
-    "day_names": null
+    "day_names": null,
+    "fields_set": null
    },
    "raises": {
     "type": "ValueError",
     "message": "Invalid type for day_of_week: <class 'list'>"
+   }
+  },
+  {
+   "label": "name, day not in the fields set",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": [
+      "time",
+      "eos",
+      [8, 0, 0, 0],
+      0,
+      null
+     ],
+     "day_of_week": "tuesday"
+    },
+    "day_names": null,
+    "fields_set": ["start_time"]
+   },
+   "result": {
+    "same": true,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=1, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["day_of_week", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": 1,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["day_of_week", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "PT0S",
+       "end_time": null,
+       "day_of_week": 1,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "PT0S",
+       "end_time": null,
+       "day_of_week": 1,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":1,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": 1, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
    }
   }
  ]
