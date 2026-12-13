@@ -17,7 +17,7 @@ from akkudoktoreos.prediction.weatherabc import WeatherDataRecord
 from parity.case import Case
 from parity.pydanticcodec import encode
 from parity.targets.heatpumpfunctions import _fields, _model, _outcome, _validated
-from parity.targets.heatpumpmaps import MAP, _grid, operating
+from parity.targets.heatpumpmaps import MAP, _grid, capacity, cop, operating
 from parity.targets.heatpumpmodels import nan
 
 SEED = 20261216
@@ -198,6 +198,30 @@ def _inverse_case() -> Case:
     )
     # Empty in every order of the set {NaN, 45}.
     calls.append(("constructed nan sink", nan_sink, 5.0, 40.0, 300.0, settings["defaults"], None))
+    # COP 2 and 1000/2000 W at (0, 35): the heat may pass each bound by 1e-5 W.
+    fixed = _validated(
+        hp.HeatPumpProfile,
+        {
+            **MAP,
+            "cop_points": [cop(0.0, 35.0, 2.0)],
+            "thermal_min_points": [capacity(0.0, 35.0, 1000.0)],
+            "thermal_max_points": [capacity(0.0, 35.0, 2000.0)],
+        },
+    )
+    for bound in (1000.0 - 1e-5, 2000.0 + 1e-5):
+        electric = bound / 2
+        for value in (
+            float(np.nextafter(electric, 0.0)),
+            electric,
+            float(np.nextafter(electric, INF)),
+        ):
+            calls.append(
+                (f"fixed cop at {value!r}", fixed, 0.0, 35.0, value, settings["defaults"], None)
+            )
+    for value in (499.9999975, 1000.0000025):
+        calls.append(
+            (f"fixed cop at {value!r}", fixed, 0.0, 35.0, value, settings["defaults"], None)
+        )
     nan_standby = encode(hp.HeatPumpElectricalSettings.model_construct(standby_power_w=nan(), extras_are_outside_cop=True))  # fmt: skip
     calls.append(("constructed nan standby", cop_profile, 2.0, 35.0, 500.0, nan_standby, None))
     for label, *args in calls:

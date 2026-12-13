@@ -11305,6 +11305,786 @@
    }
   },
   {
+   "label": "fixed cop at 499.99999499999996",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "407f3ffffac1d29d", "repr": "499.99999499999996"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Electrical snapshot is outside the supported modulation range"
+   }
+  },
+  {
+   "label": "fixed cop at 499.999995",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "407f3ffffac1d29e", "repr": "499.999995"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "408f3ffffac1d29e", "repr": "999.99999"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "electric_power_basis:compressor_only", "fixed_cop_inverse_estimate_at_declared_rating", "no_transient_or_stored_device_heat_identified", "provenance:measured", "thermal_power_inferred_from_electricity_not_measured", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:startup_energy_wh"]
+   ]
+  },
+  {
+   "label": "fixed cop at 499.99999500000007",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "407f3ffffac1d29f", "repr": "499.99999500000007"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "408f3ffffac1d29f", "repr": "999.9999900000001"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "electric_power_basis:compressor_only", "fixed_cop_inverse_estimate_at_declared_rating", "no_transient_or_stored_device_heat_identified", "provenance:measured", "thermal_power_inferred_from_electricity_not_measured", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:startup_energy_wh"]
+   ]
+  },
+  {
+   "label": "fixed cop at 1000.0000049999999",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "408f4000029f16b0", "repr": "1000.0000049999999"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "409f4000029f16b0", "repr": "2000.0000099999997"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "electric_power_basis:compressor_only", "fixed_cop_inverse_estimate_at_declared_rating", "no_transient_or_stored_device_heat_identified", "provenance:measured", "thermal_power_inferred_from_electricity_not_measured", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:startup_energy_wh"]
+   ]
+  },
+  {
+   "label": "fixed cop at 1000.000005",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "408f4000029f16b1", "repr": "1000.000005"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "409f4000029f16b1", "repr": "2000.00001"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "electric_power_basis:compressor_only", "fixed_cop_inverse_estimate_at_declared_rating", "no_transient_or_stored_device_heat_identified", "provenance:measured", "thermal_power_inferred_from_electricity_not_measured", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:startup_energy_wh"]
+   ]
+  },
+  {
+   "label": "fixed cop at 1000.0000050000001",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "408f4000029f16b2", "repr": "1000.0000050000001"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Electrical snapshot is outside the supported modulation range"
+   }
+  },
+  {
+   "label": "fixed cop at 499.9999975",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "407f3ffffd60e94f", "repr": "499.9999975"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "408f3ffffd60e94f", "repr": "999.999995"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "electric_power_basis:compressor_only", "fixed_cop_inverse_estimate_at_declared_rating", "no_transient_or_stored_device_heat_identified", "provenance:measured", "thermal_power_inferred_from_electricity_not_measured", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:startup_energy_wh"]
+   ]
+  },
+  {
+   "label": "fixed cop at 1000.0000025",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "electric_power_w": {"$f64": "408f4000014f8b59", "repr": "1000.0000025"},
+    "electrical": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "409f4000014f8b59", "repr": "2000.000005"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "electric_power_basis:compressor_only", "fixed_cop_inverse_estimate_at_declared_rating", "no_transient_or_stored_device_heat_identified", "provenance:measured", "thermal_power_inferred_from_electricity_not_measured", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:startup_energy_wh"]
+   ]
+  },
+  {
    "label": "constructed nan standby",
    "args": {
     "profile": [

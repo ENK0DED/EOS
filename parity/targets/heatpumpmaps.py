@@ -407,6 +407,7 @@ def _evaluate_case() -> Case:
         "thermal_max_points": [capacity(0.0, 35.0, 2000.0)],
     }
     in_cop = _validated(hp.HeatPumpProfile, {**single, "cop_includes_defrost": True})
+    excluded = _validated(hp.HeatPumpProfile, single)
     zero = _validated(
         hp.HeatPumpProfile,
         {
@@ -420,6 +421,11 @@ def _evaluate_case() -> Case:
         ("html defrost in cop", in_cop, 0.0, 0.0, 100.0, 35.0, 1500.0, html, None),
         # A zero maximum gives frost physics no rate.
         ("frost maximum zero", zero, 0.0, 0.0, 100.0, 35.0, 1500.0, frost, None),
+        # The penalty needs a load above 1.2 times the minimum (1200 W).
+        *[
+            (f"html load {load!r}", excluded, 0.0, 0.0, 100.0, 35.0, load, html, None)
+            for load in (float(np.nextafter(1200.0, 0.0)), 1200.0, float(np.nextafter(1200.0, INF)))
+        ],
     ]
     for label, *args in calls:
         case.call(label, *args)

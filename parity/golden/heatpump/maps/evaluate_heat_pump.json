@@ -15616,6 +15616,339 @@
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     null
    ]
+  },
+  {
+   "label": "html load 1199.9999999999998",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dew_point": {"$f64": "0000000000000000", "repr": "0.0"},
+    "humidity": {"$f64": "4059000000000000", "repr": "100.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "thermal_load_w": {"$f64": "4092bfffffffffff", "repr": "1199.9999999999998"},
+    "defrost": [
+     "model",
+     "HeatPumpDefrostSettings",
+     {
+      "mode": "html_heuristic",
+      "allow_unknown_cop_basis": false,
+      "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+      "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "frost_energy_per_defrost_kwh": null
+     },
+     ["mode"],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "4000000000000000", "repr": "2.0"},
+    {"$f64": "407f400000000000", "repr": "500.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "409f400000000000", "repr": "2000.0"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "provenance:measured", "electric_power_basis:compressor_only", "defrost_static_html_heuristic_not_event_prediction"],
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "c002666666666666", "repr": "-2.3"},
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    null
+   ]
+  },
+  {
+   "label": "html load 1200.0",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dew_point": {"$f64": "0000000000000000", "repr": "0.0"},
+    "humidity": {"$f64": "4059000000000000", "repr": "100.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "thermal_load_w": {"$f64": "4092c00000000000", "repr": "1200.0"},
+    "defrost": [
+     "model",
+     "HeatPumpDefrostSettings",
+     {
+      "mode": "html_heuristic",
+      "allow_unknown_cop_basis": false,
+      "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+      "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "frost_energy_per_defrost_kwh": null
+     },
+     ["mode"],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "4000000000000000", "repr": "2.0"},
+    {"$f64": "407f400000000000", "repr": "500.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "409f400000000000", "repr": "2000.0"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "provenance:measured", "electric_power_basis:compressor_only", "defrost_static_html_heuristic_not_event_prediction"],
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "c002666666666666", "repr": "-2.3"},
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    null
+   ]
+  },
+  {
+   "label": "html load 1200.0000000000002",
+   "args": {
+    "profile": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "map",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4000000000000000", "repr": "2.0"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "cop_includes_defrost": false,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "compressor_only",
+        "assumptions": ["tuple"]
+       },
+       ["electric_power_basis", "quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+     null
+    ],
+    "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
+    "dew_point": {"$f64": "0000000000000000", "repr": "0.0"},
+    "humidity": {"$f64": "4059000000000000", "repr": "100.0"},
+    "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+    "thermal_load_w": {"$f64": "4092c00000000001", "repr": "1200.0000000000002"},
+    "defrost": [
+     "model",
+     "HeatPumpDefrostSettings",
+     {
+      "mode": "html_heuristic",
+      "allow_unknown_cop_basis": false,
+      "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+      "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "frost_energy_per_defrost_kwh": null
+     },
+     ["mode"],
+     null
+    ],
+    "source_temperature_c": null
+   },
+   "result": [
+    "list",
+    {"$f64": "3ffd1eb851eb851f", "repr": "1.82"},
+    {"$f64": "40812b9ab9ab9aba", "repr": "549.4505494505495"},
+    {"$f64": "40912b9ab9ab9aba", "repr": "1098.901098901099"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "409f400000000000", "repr": "2000.0"},
+    true,
+    ["tuple", "constant_cop_across_modulation", "provenance:measured", "electric_power_basis:compressor_only", "defrost_static_html_heuristic_not_event_prediction", "defrost_heuristic_cop_penalty_applied"],
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "c002666666666667", "repr": "-2.3000000000000003"},
+    {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    null
+   ]
   }
  ]
 }
