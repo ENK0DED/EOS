@@ -1,0 +1,454 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/dpkernel/thermal_cost_curve_shapes",
+ "function": "parity.targets.searchdp:thermal_cost_curve",
+ "description": "dpkernel.thermal_cost_curve for heated: thermal, fewer, device 0 (the first call of the moves) with arrays of other shapes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAABZBy9wvJmBQMSAanovr5VAyuVxnE1dkEAtL+C1VCGjQG5NkkR++7BAegh2TMhcpkDmTks6mWaWQFuNU8IwkLFAQb2zrVc0oECCyjMJEIuDQPpp2skuPH9Asj0gmma6qDsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "sy1PRrIYlkCXV+JBNPqZQJ0pOM/HF6NAuC0bn+DOp0AtUhhpPP6fQA+PKHgnjZdA3aj1n/8qj0C8Nx8UivihQFnSWcuOaaFAqV4dgBYEo0DISgnRsvCEQG6vNQT1LKRAXsRbVb7spEAYZn0MNf+jQNAbFrab7JhAPE7Z46SjoUA5y9akLyGTQAQWD+qpPaZAEyUca5zpnUCDCUpcQQCHQCgGlJrNqYpAHPQl4VfVlUB32pSOi46kQMWbDO63lnVA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "Ro1KOqzhJD8I5YblnQ0oP+yi6bhXQCI/ECTDrf7sJT/i1k6y3/EnP4oec20UiS4/FQUBPfWpLD88uPeoCyIrP2rBrvp+2TE/bpS36QagMj9sj5RDT3k3PxWLZMPkFjQ/VVwQUudcMj/vw9/Gn701Pxg2/a0hizk/99KXco5uNz9DhydM72AxP0H0+4ZuJTE/5BfhmzosMD9Pw+4Y8xwxP2PmAipssC8/OnFTYOlpKj+xCvNUoLYrP9Y69vWgjSY/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "rJ+ScZmfEz8ikQfyyTwKPx5P4FAWUwA/QrncnooE1T5Q2I0Xqcrvvqt90BpxYPm+1lQ39qQiCb9R/OrsMW/6vuAWXBBHkfK+vbvRnNDm0z7r1F0n9nEAPx+sifl2KBI/iaCofurBCz8w3e5i+30SP9YlHjuE3xM/yXME9TjtCj86hgEM9v4KP0hcQhaIEhI/8DW9N8ZLCz9Q7ubBTfEMP2SnJCdhfgw/IHv7EE5aDj9fVGpzlS0SP2Q5QtNaoBY/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAABWs0D2HUezvY6qQPV7NkS3ZLdADClU6hzWuUAXUqjUOYSgQFJ9ljfMFKNAit7M3KkTtEAsKusS+f29QILN5+1M/8BAAAAAAACUwUAAAAAAAJTBQAAAAAAAlMFAAAAAAACUwUAAAAAAAJSxQAEAAAAAIIxAAAAAAAAgjEAAAAAAAA2hQAAAAAAAIIxAAAAAAAAgjEAAAAAAACCMQAAAAAAAN7RA5EWsInKPsEBxyugJjyalQAAAAAAAIIxA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAzMzMzMzPjP5qZmZmZmbk/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzMzMzMz0z8AAAAAAADwPwAAAAAAAAAAMzMzMzMz0z9mZmZmZmbmP5qZmZmZmbk/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzMzMzMz0z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA/"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [24, 5], "zlib": "eNpjYEACB5ocIPQkB+nUdZclSldA6KObHRhwqPM5NXXdYt8VEHoubnWzEzpS5e1XQOh+3Oo29nlOfyOyAkKn4FZXoi2l4pq8AkJvxq3u4nTu+TqXV0Bo5S041VlwiIt3vV4Boa1xqwuaa7iqVXIlhM7ErW5jcO3re99WQmi3rTjVaYnb57ryr4LQ8bjV6fu/T/mstQpCV+FW172Lf8Ofdasg9D/c6mZdKWtJW7oKQn/Fre6emIfoRKXVELpoG051i2Y7PLa/uwpC6+JW1y6fdWn501UQ2hS3uhZeNvXObasgNBtudf+eJGU5l66C0Edx+8PV8fb+wyyrIHQIbnUl7X6+hw6vhNDCuNUdeHLvo/C6lRD6H+50YMsg/yT+7QoIbYtb3YyFZ+99OLgCQgviVhddvH2FETDdg2lgugcABgQBYQ=="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "BQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "EkQawgu7eECTMcDzot+UQKu0FmP74GVAJvRaw0runkAAAAAAAAAUQAAAAAAAABRAgVMRG2DYZEDe9rxColCdQAAAAAAAABRA88L6eTRynUAclgZT8KVMQJ7GtEcnsHtAIbDKVWdreUDZsyYMpP2bQLBxbWz453lAAAAAAAAAFEB1fFG+aI52QO2L4n4vmZxA9NJ3zDCzlEAAAAAAAAAUQAAAAAAAABRAorUzO8mHf0CXUUgv2+WdQAAAAAAAABRA"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1], "zlib": "eNpjYBgFo2AUjIJRMApGAb0BAAeAAAE="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2], "zlib": "eNql1FlQU1cYB3BWKRhMIUFCMCCrJShoC1RhIIcaUiNljSyyqYjIGA0pg1QpsiqbZWmxIh0owkADSIkBQRDBYhmHpWzCyNqUEtlFQSlIDFCnU8/35Et7X8785v/d/z3nPNyIARFnJHEHkvvnWYzT+PrLI4cm3m9ywby0uZKG7cu0WGqYoqGjR4m7/nq7uiST2ggrujgvytEy5lDhfZP9F/JLWOBSk2H2UidYM8d32taThpr9aGqFfjSEHMh+yeM6OJcZMQu/UKBi1/lxxOva4Ob5YKd7j8ERRt/z4w/ooir/hrk5hi5KPbZsGrpKwXlxndp0yWtwk7qBQLIGtp3MiCteB9+9L/U5Ia+Dvqt221nwdo1qshRwCLA/csgLQQv3/XYX8coL6LA/MVnMNF+movhwM1d1GfV/92VsLFRcnKWidyt/sqvZcBP2n5t33eKpBrzfFiVsIlwBC+ikSFVL6KOEn3QqzKCi6sv9GbwsKpLIChNzpNtx/ntnUoDpVm3s7CWeyMkQbFjUTnQUgwPpmd3iIxR035hr5R9IQQerDBqSy6Dvv/rdWtoRw2R1a+H8SZGj20+DYNXezAcRM+Aac580twPQV8I7nToQDn3WZZlmsmaY/0glfX5EGeZT6aE2t13ABk0sa20HOO9CwBsLZysK2ms3Zi48SEHnX+qvzGyScc4/oz9n5AD9Q8drnuvFgOuLP25u8YL+aGKud6OlNqo5WXvNwF4bjdYgrxKxJs7lQ6NXU2bBppQ7edxlcJZvCusqlYS9esPvVQUiodGLsQORh0hoQslN+dYvMK/+h9pXdd3g/Q2PZlrGwPF6k3ftiNDXlqSYUutIQgEzjWW/MklIT5vumf4Y5tsl07R0A5iPvF06m8YH73GhXzuVCvczNVvl4HhTCzHrvs2zFWmhwcHEUM7ahzgPq/QdKXbUwF6Lt3B9mQYOTEw4lZUO33+YNBCz+yoJ0UT2zxp/ICGemWdagKUKzhOU14MjmGCyM0ur9jL49Wb2JFNBFXvszmjtQJwa4lGlZnK5auh41/YLOpcUcX4j1iRsxxy419LKV99HCXvEJVl+vFcZW8Idqrh5WAWVi7Mf5Z9QQdItgqe8S+sM/P+pd26P8djAjjyz+HO6ySa2qwXX6vCaHO4L3iXW6DmmgOp+s+mpOa+AVsKfu4cZv8Hz1ft6rs99IMPmvhKOnV0Ah/6ZcVZuGvqF09YbbL48spG5deemyCN3gvXyXt0+nH++vKdSrDiAjcZMQ7559gR7W1kR35w9jk2MFbR8snWS0ZqyspvNmWR0kNj0VlErzqOE57Lmhzuws03Y0aoJvdj2G+eMO5kjcB9c9mmW0gSjP4hh7OcxwShl7JO0FpU/wOed0x/iS37E/rTyXr9wyxVsOWLY6C3UBPf57/k0g+wIhLo+xlTmZ87evCqcB0lf7FyqbMAu9dbP9Nd4iN036lUfsg3ux4OQX65LHmYsTqh38XKGGX8DtPGA7Q=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1], "zlib": "eNpjYAAChR4HBmRALh+dHjVv1LxR80bNGzVv1LxR87CaBwB3AYTB"}}
+ },
+ "calls": [
+  {
+   "label": "as the move calls it",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "result": {"$shared": "s14"},
+   "after": {
+    "final_soc": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "final_soc with an axis of one",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1, 1], "zlib": "eNpjYBgFo2AUjIJRMApGAb0BAAeAAAE="}}
+   },
+   "result": {"$shared": "s14"},
+   "after": {
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1, 1], "zlib": "eNpjYAAChR4HBmRALh+dHjVv1LxR80bNGzVv1LxR87CaBwB3AYTB"}}
+   }
+  },
+  {
+   "label": "final_soc with two axes of one",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1, 1, 1], "zlib": "eNpjYBgFo2AUjIJRMApGAb0BAAeAAAE="}}
+   },
+   "result": {"$shared": "s14"},
+   "after": {
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1, 1, 1], "zlib": "eNpjYAAChR4HBmRALh+dHjVv1LxR80bNGzVv1LxR87CaBwB3AYTB"}}
+   }
+  },
+  {
+   "label": "final_soc with an axis of two",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1, 2], "zlib": "eNrtwQENAAAAwqD3T20PBxQAAAD8Gw8AAAE="}}
+   },
+   "result": {"$shared": "s14"},
+   "after": {
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1, 2], "zlib": "eNrtzqERACAQA8GUQikU+EWDZDDMG9TGnIjZZG/UzNl7v/9X+fj4+Pj4+Pj4+Pj4+PiavgUEQAmQ"}}
+   }
+  },
+  {
+   "label": "final_soc of one more storage",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 2], "zlib": "eNrtxTENAAAIA7D5N4UlJCzYIO3T5OzEtm3btu3HF6taKE4="}}
+   },
+   "result": {"$shared": "s14"},
+   "after": {
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 2], "zlib": "eNpjYAAChR4HBjD4sB8rTW95QvxR9426b9R9o+4bdd+o+0bdN+q+UfeNum/UfaPuG3XfqPtIdB8Amk+6jw=="}}
+   }
+  },
+  {
+   "label": "levels of two more columns",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [24, 7], "zlib": "eNpjYEACB5ocIPQkB+nUdZclSldA6KObHRjwASR9PqemrlvsuwJCzyVe3+yEjlR5+xUQup94fRv7PKe/EVkBoVOI11eiLaXimrwCQm8mXt/F6dzzdS6vgNDKW4jWZ8EhLt71egWEtiZeX9Bcw1WtkishdCbx+jYG176+920lhHbbSrQ+LXH7XFf+VRA6nnh9+v7vUz5rrYLQVcTr697Fv+HPulUQ+h/x+mZdKWtJW7oKQn8lXt89MQ/RiUqrIXTRNqL1LZrt8Nj+7ioIrUu8vnb5rEvLn66C0KbE62vhZVPv3LYKQrMRr+/fk6Qs59JVEPoo8eHi6nh7/2GWVRA6hHh9Je1+vocOr4TQwsTrO/Dk3kfhdSsh9D/i07Utg/yT+LcrILQt8fpmLDx778PBFRBakHh90cXbVxgBywkwjaWcAACzYAFh"}},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24, 7, 2], "zlib": "eNq11XlMk2ccB3DKIQOLHbTYUizI6SgKugFTCPRlls7KOCuH5VARkVgtHUGmDAFBuRzHhhNZYAiBFZBRC1JBpA5HDMe4pJFzHaOWo4iCMpBaYMmyPU+yhLxmyfrPk8+b7/P79v31j8ZKhKzR1B2I2l+fhWT9Lz8/cmhycxNK5pTiWgpwMN1usXmKghw9itv1xxR8vtnplY7vwC4bg1xZgaEliwznW+2/UFzBgK60GmEudkMbFARPO/tTEDGbolvKRu9D3Ajs9AkjkFNZ0Es/UycDi9gs6RoRWjwX4XH/CXSsxbe8lAPGSF1Is0JBM0btyzy2ZB21QgK5cpHudMUb6FY9M75sFdpZnpNcvgZ974Ey6ATGCPmm3mdnCcYItS++1Z7PwsIcIfIlv42zuX2F3OoSKnw/KUFKt10iIykxNt56KvL/3pezPl9zcZaM/HOi9fHkPWLzDbifwqIbds/04fyOeEEr9io0n4qP07GHc0kxJz1Kc8hI/ZXBHG4eep9MVZpaoNwOcr92p4VabyUC5y9yhR7m0OZlnTh3KXQYNbdXeoSEPLDkOISEkVD7DtaZNadXwb7/6n8/3+ys7EqkM3oNQe5pmbvPD0PQOv25D2NnoBtsg7J8DsC5FdzTmZKYd+9zrMq1UYnhvA+0s+dGteC9TGqU0x0vaLNWhiPRDe5zPvStnacDCdnrMm4rOIi+z/OvTJdnNgggxztjqrBwg/3DxxtemCRCN5V/KG4LgP0JuMLAFnsi0nCy8bqZKxG1b6wBCaiQGoAcJiphJWMW2pp0t4izBJ0XnMG4RsYDr9xkv65B8MjYxSRJ3CE8at+kpo/W7Z/gPL3fdL8Q9ULvb3480zYOnWIiv+eCg3M70jQyGt3xSOhMS9XPdPQ+EyLVP/sJnNcpm6Zkm8F7cXcqZ7N40Hu8qNdPZcL9T83WubnfMkTooq+LnIWGqH1DQ6lRrNX3QS66Nni03F0feDXFzvtVFnRY6uVTednw+z1KkyTuvoZHKELX5y3fob8f18Y/K9ReG+Qua61FxNKhCZ4Mw8Yr0G828uV0dR3g8btjjZJkXYRLVtqoFeqi9h3v2X7B6JIGyN1MsoreoYDut3cINg3SBB71SsdM9GsByzjDNbcOayPV0vzHxSe0UfuUW/jPuJfWaOD/pcmzM9FvHTjuzMKP2VYbwN52HIfDq2pgbsQuqX7fMXVE9ItTX8N5ddS+5ZgXvtGWb8G8+n19NxTvqYA5rwXjZ+eho37POas2DfsF047rTB4GcVL59BZmYFD7fLGOS3uNB8D9T5f21Eo1JMDIuHXkV8+fAm+rKuPZMieAcUn8to+2ymntGcu7mSw5Da2vC8+ktgvbQS5ecC5vbqQLON+KmaBzuR/Ydf2cZTd9FO6bwzzN0JykDYbTLNl+k6h9lbR9svay6odgnwrTYZ7se+CPa+8PCrZcBVbDRY/dRlrh7/n3fgzCXbBY0QBq31TuJ56B3DqQC1e+3LlY2wxcGWiaG6L/CHhgLKApchuc64ctrjYmjNAWJvV6uAUjqH1/Ap4QCpw="}},
+   "after": {
+    "final_soc": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "a count above the width in slot 0",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "BgAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAA"}},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2], "zlib": "eNql1FlQU1cYB3BWKRikkGBCMCBrS1DQFqjCQA41pEbKLsuERUVExmhIGaRKkVXZLEuLFelAEQbKIgUDEkEEi2UclrJJRtamFAxLEAVlQGKAdjp6vidf2vty5jf/7/7vOefhRokEPmPJu5DCv89SgvY3Xx09PPV+k4oWZG01NOwAptVy8wzYLZXYSVjVR1Fve0vydE19qPC+2YELhWUscLnZKHu5B6yTFzBr701DbRyaRjGHhpATiZM6qYdzuQmz+EslKraQ4yPeIIPbFkJd7j0GR5n8wE88qI9qA5ulUoY+Sj+2Yh6+RsF5qVBjtuw1uFXTqGJ6HWwvyUoo3QDfvS/zP6Goh76v99hd9M8a02pd4UOA/ZHCXlS0c99vTwGvqogO+xOTxEzLFSpKjLRw15RT/3df1uZi9cV5Knq38iW9bcZbsP/8gutWT7Xh/c6YulbCFXAFnRitbg19lMiTLsVZVFR/eSiLl0NF0/Li5DzZTpz/0ZMSZL6djJ27zBO4GIONS7q0nMXgYHp2n/goBd035doEBlPQoVqj5tRK6PuvfreWd8cxWX26OH9S4uzx8zBYfSD7QdQcuMHSP8PjIPSV8U6niyKhz7Yy20LeBvMfq2UujKnCfDo93O62G9iolWVLdoLzLga9sXK1oaB9DhOWdYco6PxLw9W5LRLO+WcMpSZO0D9yvOG5QRy4qfSTtnZf6I/VyvdrsSajhpON14wcyWi8AfmWiXVwrhgeu5Y2Dzan3CngroBzAtJYV6lE7LUbnFfViIjGL8aLog8T0ZSKh+qtX2Fe80+Nr4V94APNj+baJ8CJBpK7DlrQ15minNboTERBcy2VvzGJyIBM9858DPNd07O0TCOYj75dPp/BB+91o187lQ73MzNf6+R8Uxcxhd8V2At00fBwcrjP+oc4j6gJGCt11sZeT7Ryf5kBDk5OOpWTCd9/mCKK23OViGgCx2ctPxIRz8I7I8haDedJqhuhUUwwyZWl23gZ/HorV8JUUseeuDPeKErQQDyqzEIhXwMd7915Qe+SMs5vxJtF7JKCB6xtAgz9VbDH3FIVJwdUsae5I9U3j6ihKnHuo8ITaki2reIp79IGA/9/mly74rw2saPPLP2SabaF7W7FtTmyroD7Qj8Sa/cfU0LC3+36G84rodXI554Rpm/wfP3+/uvSD+TY3Fd1E2cXweF/ZZ1VmIX+ulnbTTZfEdnJPfry0xSRJ8F2ZZ/+IM6/WNlbI1YWYaMJ87Bvnz3B3lFZwrdkT2JrxVe0f7pdwuhIW93D9pEwuolseoegA+cxdedyFka7sXPN2LHqSQPYjpvnTHuYY3AfXPZplsoUYyiEYcrxmmKUM/ZPd5RUPcDnlRqO8Kd/wv6s5t5Q3bYr2ApaEeO3UCvc59vz6YQ4EAjCQcZM9ueufrxanIfIXuxermnGLvczzA7Ufog9OO7bFLYD7seLUFilTxplLE1p9vLyRhl/A+uugc8="}},
+   "after": {
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1], "zlib": "eNpjYAAChR4HBmRALT46TW/9o+aNmjdq3qh5o+aNmjdIzQMAaEGEwQ=="}}
+   }
+  },
+  {
+   "label": "a negative count in slot 0",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "/f////////8FAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAA"}},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2], "zlib": "eNqt1FlQU1cYB/CwScEghQQTgoCsLUFBW6AKA/egIW2k7GWZsKiIyBgNGQapMggIymZZWqxIB4sw0ABSIiARRLBYxmEpmzCyNqXECARRUAYEA7SdKed76kvb+3LmN//v/u855+GSSH89C0mk/2n1SKN0kJcN0JZL8vXM/Ri7sC0OnC8qY4PLLUY5i91g3fygaUdfQ9TKNdQs5hoi5ELlpk3q41xhxir+XJmBLeb6SdZp4Na5cLf7T8AxZt8Kkg8aoJrgJrmcMEAZR5csI1foOC8Va06XvQW3aJkIpatgR1l2Uuk6+N6DtcDjSvromzqv3Tf/XONabIV+ZNgfNeKVsI33z/au5VfeZML+JFQJy3qJgZKjrTy1FIz/3Je9MV91YZaBtlaBrKfVdBP2X1B43eaZDrzfESdqIV8BC5mUWA1b6KNHn3ArzmagusuD2fxcBpIqilPy13bi/Nfu1BDL7TTsvEV+rZsp2LSkU9tVAg5l5vRKvqCjB+Y8u+BQOjpcY9KUVgF9/9Zba3lXAovdq4fzpyWuXj8MgzX6cx7GzIDrrQMzvQ5CXxn/VMZQNPTZV+RYKVph/kP1rLkxNZjPYEY63PEAm7Sw7WkucN75kHc27nZ0tM9pwlp0mI7OvTZentmk4lxw2lhu5gL9I8fqXxolgBtLP2pt84f+eO2CgGZbGqo/0XDNxJmGxuuRf5lEF+dKkfEr6bNgS/rdQt4SODconX2VQcFeucF9U4UoaPxC4lDsZxQ0peqldvsnmNf6TfNLcS/4QNPjmbYJcLKR7J6TNvR1pKqkN7hSUMhMc8XPLAoyojF9s57AfKd02jDLBOZj75TPZgrAez2Y105mwP08n61xcb2lh1jirwsda/XQ8HBKpN/q+ziPqg4aK3XVwV5NtvF8nQkOTbl0MjcLvv8odShhz1UKMqx1ftH8HQXxrXwzQ2zVcX5JbT08hgWmurP1Gi6D327myVjKGtgTd8cbhpI0EZ+xZkUq0ETHenae17+ogvMbiRZRu+Tgflu7IONAVewxjzSlyX41bClvpOrWEXVUKcl7XHRcHa1tEz7jX1wn8P+n0b0zwWcDO/b0wo9ZFpvYnjY8uyOrJNwX/oFEp++oMhL/4tBXf04ZLUe/9I4yf4fn6/b3XZe/p8DmvRFNnJkHR/6efYY0Df2iafsNjkAJOSi8egvSlZA32X5pn8EAzj9d2lstURnCRhOWEV+9eIq9o6JEYM2ZxNZOFLZ9vF1GtKcv7+H4yYguCofZXtuO8zjR2dy50S7sPAtOvMalfmznjbPm3awxuA8e5xRbdYoYDCPMuT5TRDmxX9peUvkQn1duPCKQfo/9SfX9QdG2K9gk7ajx26gF7vPv8+mGOZHJ4gHiec4h9wB+Dc7D1l7tXqxuwi4PMM4J1nmEPTDu3xixA+7Hh1xUaUAdJRamtHr4+aPEH3EudKM="}},
+   "after": {
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2, 1], "zlib": "eNpjYKABUOhxoAofnR41b9S8UfNGzRs1b9S8YWIeAPBqfzk="}}
+   }
+  },
+  {
+   "label": "house arrays of two more columns",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$nd": {"dtype": "<f8", "shape": [1, 26], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAABKk0AAAAAAAEqTQA=="}},
+    "soc_path": {"$nd": {"dtype": "<f8", "shape": [1, 26], "b64": "AAAAAABWs0D2HUezvY6qQPV7NkS3ZLdADClU6hzWuUAXUqjUOYSgQFJ9ljfMFKNAit7M3KkTtEAsKusS+f29QILN5+1M/8BAAAAAAACUwUAAAAAAAJTBQAAAAAAAlMFAAAAAAACUwUAAAAAAAJSxQAEAAAAAIIxAAAAAAAAgjEAAAAAAAA2hQAAAAAAAIIxAAAAAAAAgjEAAAAAAACCMQAAAAAAAN7RA5EWsInKPsEBxyugJjyalQAAAAAAAIIxAAAAAAABKk0AAAAAAAEqTQA=="}},
+    "plan_grid": {"$nd": {"dtype": "<f8", "shape": [1, 26], "b64": "AAAAAAAAAAAzMzMzMzPjP5qZmZmZmbk/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzMzMzMz0z8AAAAAAADwPwAAAAAAAAAAMzMzMzMz0z9mZmZmZmbmP5qZmZmZmbk/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzMzMzMz0z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKk0AAAAAAAEqTQA=="}},
+    "plan_discharge": {"$nd": {"dtype": "<f8", "shape": [1, 26], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAABKk0AAAAAAAEqTQA=="}},
+    "plan_pv": {"$nd": {"dtype": "<f8", "shape": [1, 26], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAABKk0AAAAAAAEqTQA=="}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [1, 26], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA/AAAAAABKk0AAAAAAAEqTQA=="}},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 26], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "result": {"$shared": "s14"},
+   "after": {
+    "final_soc": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "more batteries than storages",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 2,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative dimensions not allowed"
+   }
+  },
+  {
+   "label": "levels of one dimension",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [120], "zlib": "eNpjYEACB5ocIPQkB+nUdZclSldA6KObHRhwqPM5NXXdYt8VEHoubnWzEzpS5e1XQOh+3Oo29nlOfyOyAkKn4FZXoi2l4pq8AkJvxq3u4nTu+TqXV0Bo5S041VlwiIt3vV4Boa1xqwuaa7iqVXIlhM7ErW5jcO3re99WQmi3rTjVaYnb57ryr4LQ8bjV6fu/T/mstQpCV+FW172Lf8Ofdasg9D/c6mZdKWtJW7oKQn/Fre6emIfoRKXVELpoG051i2Y7PLa/uwpC6+JW1y6fdWn501UQ2hS3uhZeNvXObasgNBtudf+eJGU5l66C0Edx+8PV8fb+wyyrIHQIbnUl7X6+hw6vhNDCuNUdeHLvo/C6lRD6H+50YMsg/yT+7QoIbYtb3YyFZ+99OLgCQgviVhddvH2FETDdg2lgugcABgQBYQ=="}},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "final_soc of three dimensions",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2], "zlib": "eNpjYBgFo2AUjIJRMApGAb0BAAeAAAE="}}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "soc_path of one dimension",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAABWs0D2HUezvY6qQPV7NkS3ZLdADClU6hzWuUAXUqjUOYSgQFJ9ljfMFKNAit7M3KkTtEAsKusS+f29QILN5+1M/8BAAAAAAACUwUAAAAAAAJTBQAAAAAAAlMFAAAAAAACUwUAAAAAAAJSxQAEAAAAAIIxAAAAAAAAgjEAAAAAAAA2hQAAAAAAAIIxAAAAAAAAgjEAAAAAAACCMQAAAAAAAN7RA5EWsInKPsEBxyugJjyalQAAAAAAAIIxA"}},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "plan_vehicle of three dimensions",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "batteries": 1,
+    "pv": {"$shared": "s0"},
+    "load": {"$shared": "s1"},
+    "price": {"$shared": "s2"},
+    "tariff": {"$shared": "s3"},
+    "available": {"$shared": "s4"},
+    "soc_path": {"$shared": "s5"},
+    "plan_grid": {"$shared": "s6"},
+    "plan_discharge": {"$shared": "s7"},
+    "plan_pv": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [0, 24, 1], "b64": ""}},
+    "levels": {"$shared": "s10"},
+    "counts": {"$shared": "s11"},
+    "import_penalty_per_wh": {"$f64": "3f7921227ebe8cea", "repr": "0.0061351153816844115"},
+    "current_wh": {"$shared": "s12"},
+    "final_soc": {"$shared": "s13"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  }
+ ]
+}

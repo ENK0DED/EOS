@@ -13,11 +13,21 @@ as the move passes it.
   cells and corridor and with few cells; the label arrays are changed.
 - ``thermal_cost_curve``: every thermal device of the setups with one; ``final_soc`` is
   changed.
+- ``solve_single_shapes``, ``solve_pair_shapes``, ``thermal_cost_curve_shapes``: the first
+  call of a move with arrays of other shapes, as a direct caller can pass them: outputs
+  with further axes (compiled code writes each value along them) and more columns,
+  validities with a further axis (the truth value of a part), house arrays with more
+  columns, zero slots, label arrays for a smaller corridor, a count of heat levels above
+  the width, more batteries than storages, and arrays of other dimensions (numba refuses
+  them, ``TypingError``). Only calls whose every access stays inside the memory of its
+  array: of the others compiled code reads or writes what the memory holds.
 - ``usable``, ``make_one_slot_arrays``: the helpers on their own.
 """
 
+import copy
+import inspect
 from itertools import combinations
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
@@ -290,6 +300,217 @@ def _move_cases() -> list[Case]:
     return [single, pair, curve]
 
 
+class _First:
+    """Keeps the arguments of the first call of a planner and runs the planner."""
+
+    def __init__(self, function: Callable[..., Any]) -> None:
+        self.function = function
+        self.args: dict[str, Any] = {}
+
+    def call(self, label: str, *args: Any) -> Any:
+        """Run the planner; keep a copy of the arguments of the first call by name."""
+        if not self.args:
+            bound = inspect.signature(self.function).bind(*args)
+            self.args = copy.deepcopy(dict(bound.arguments))
+        return self.function(*args)
+
+
+def _first_call(function: Callable[..., Any], problem: str, objective: str) -> dict[str, Any]:
+    """Return the arguments of the first call of a planner by the moves of a setup."""
+    spies = {planner: _First(planner) for planner in (solve_single, solve_pair, thermal_cost_curve)}
+    _record_moves(
+        spies[solve_single],  # type: ignore[arg-type]
+        spies[solve_pair],  # type: ignore[arg-type]
+        spies[thermal_cost_curve],  # type: ignore[arg-type]
+        problem,
+        objective,
+        "fewer",
+    )
+    return spies[function].args
+
+
+def _varied(base: dict[str, Any], **changes: Any) -> dict[str, Any]:
+    """Return a copy of the arguments of a call with some of them replaced."""
+    args = copy.deepcopy(base)
+    args.update(changes)
+    return args
+
+
+def _wider(array: np.ndarray, columns: int, value: float) -> np.ndarray:
+    """Return an array of two dimensions with ``columns`` more columns of ``value``."""
+    extra = np.full((array.shape[0], columns), value, dtype=array.dtype)
+    return np.ascontiguousarray(np.concatenate([array, extra], axis=1))
+
+
+def _axis(array: np.ndarray, length: int) -> np.ndarray:
+    """Return an array with a further axis of ``length``, each element repeated along it."""
+    return np.ascontiguousarray(np.repeat(array[..., None], length, axis=-1))
+
+
+_HOUSE = ("available", "soc_path", "plan_grid", "plan_discharge", "plan_pv", "plan_export")
+
+
+def _single_shape_cases(rng: np.random.Generator) -> Case:
+    case = Case(
+        "search/dpkernel/solve_single_shapes",
+        solve_single,
+        "dpkernel.solve_single for small: fixed, fewer, storage 0 (the first call of the "
+        "moves) with arrays of other shapes.",
+    )
+    base = _first_call(solve_single, "small", "fixed")
+    slots = base["pv"].shape[0]
+    actions = base["values"].shape[1]
+    valid = base["valid"]
+    calls: dict[str, dict[str, Any]] = {
+        "as the move calls it": _varied(base),
+        "chosen of five columns": _varied(base, chosen=np.full((slots, 5), -1.0)),
+        "chosen with an axis of one": _varied(base, chosen=np.full((slots, 4, 1), -1.0)),
+        "chosen with an axis of two": _varied(base, chosen=np.full((slots, 4, 2), -1.0)),
+        "valid with an axis of one": _varied(base, valid=_axis(valid, 1)),
+        "valid with an axis of two": _varied(base, valid=_axis(valid, 2)),
+        "valid with an axis of none": _varied(
+            base, valid=np.zeros((*valid.shape, 0), dtype=valid.dtype)
+        ),
+        "values of five columns": _varied(
+            base,
+            values=np.ascontiguousarray(
+                np.concatenate([base["values"], rng.normal(size=(slots, actions, 1))], axis=2)
+            ),
+        ),
+        "house arrays of two more columns": _varied(
+            base, **{name: _wider(base[name], 2, 1234.5) for name in (*_HOUSE, "plan_vehicle")}
+        ),
+        "load, price and tariff of two more entries": _varied(
+            base,
+            **{
+                name: np.concatenate([base[name], [7.0, -7.0]])
+                for name in ("load", "price", "tariff")
+            },
+        ),
+        "zero slots": _varied(
+            base,
+            pv=np.zeros(0),
+            load=np.zeros(0),
+            price=np.zeros(0),
+            tariff=np.zeros(0),
+            **{name: base[name][:, :0].copy() for name in (*_HOUSE, "plan_vehicle")},
+            values=base["values"][:0].copy(),
+            valid=valid[:0].copy(),
+            extra=base["extra"][:0].copy(),
+            chosen=np.zeros((0, 4)),
+        ),
+        "more batteries than storages": _varied(base, batteries=base["soc_path"].shape[0] + 1),
+        "soc_path of one dimension": _varied(base, soc_path=base["soc_path"].ravel()),
+        "soc_path of none": _varied(base, soc_path=np.zeros(())),
+        "available of three dimensions": _varied(base, available=base["available"][..., None]),
+        "plan_grid of three dimensions": _varied(base, plan_grid=base["plan_grid"][..., None]),
+        "values of two dimensions": _varied(base, values=base["values"].reshape(slots, -1)),
+        "extra of three dimensions": _varied(base, extra=base["extra"][..., None]),
+        "vehicle_value of one dimension": _varied(
+            base, vehicle_value=base["vehicle_value"].ravel()
+        ),
+        "chosen of one dimension": _varied(base, chosen=np.zeros(4 * slots)),
+    }
+    for label, args in calls.items():
+        case.call(label, **args)
+    return case
+
+
+def _pair_shape_cases() -> Case:
+    case = Case(
+        "search/dpkernel/solve_pair_shapes",
+        solve_pair,
+        "dpkernel.solve_pair for many: targets, fewer, storages 0 and 1 (the first call of the "
+        "moves) with arrays of other shapes.",
+    )
+    base = _first_call(solve_pair, "many", "targets")
+    labels = ("label_cost", "label_a", "label_b", "back_label", "back_action_a", "back_action_b")
+    geometry = base["geometry"]
+    zero_width = geometry.copy()
+    zero_width[0, 1] = 0.0
+    calls: dict[str, dict[str, Any]] = {
+        "as the move calls it": _varied(base),
+        "geometry of seven columns": _varied(base, geometry=_wider(geometry, 1, 1.0)),
+        "back_label with an axis of one": _varied(base, back_label=_axis(base["back_label"], 1)),
+        "back actions with an axis of two": _varied(
+            base,
+            back_action_a=_axis(base["back_action_a"], 2),
+            back_action_b=_axis(base["back_action_b"], 2),
+        ),
+        "label arrays of three more columns": _varied(
+            base, **{name: _wider(base[name], 3, 5.0) for name in labels}
+        ),
+        "corridor 1 in the label arrays of the move": _varied(base, corridor=1),
+        "valid_a with an axis of one": _varied(base, valid_a=_axis(base["valid_a"], 1)),
+        "valid_b with an axis of two": _varied(base, valid_b=_axis(base["valid_b"], 2)),
+        "valid_a with an axis of none": _varied(
+            base, valid_a=np.zeros((*base["valid_a"].shape, 0), dtype=base["valid_a"].dtype)
+        ),
+        "house arrays of two more columns": _varied(
+            base, **{name: _wider(base[name], 2, 1234.5) for name in (*_HOUSE, "plan_vehicle")}
+        ),
+        "a cell width of 0": _varied(base, geometry=zero_width),
+        "more batteries than storages": _varied(base, batteries=base["soc_path"].shape[0] + 1),
+        "geometry of one dimension": _varied(base, geometry=geometry.ravel()),
+        "label_cost of three dimensions": _varied(base, label_cost=base["label_cost"][..., None]),
+        "label_a of one dimension": _varied(base, label_a=base["label_a"].ravel()),
+        "vehicle_values of two dimensions": _varied(
+            base, vehicle_values=base["vehicle_values"].reshape(2, -1)
+        ),
+        "reserve_wh of one dimension": _varied(base, reserve_wh=base["reserve_wh"].ravel()),
+        "values_b of two dimensions": _varied(
+            base, values_b=base["values_b"].reshape(base["values_b"].shape[0], -1)
+        ),
+    }
+    for label, args in calls.items():
+        case.call(label, **args)
+    return case
+
+
+def _curve_shape_cases() -> Case:
+    case = Case(
+        "search/dpkernel/thermal_cost_curve_shapes",
+        thermal_cost_curve,
+        "dpkernel.thermal_cost_curve for heated: thermal, fewer, device 0 (the first call of "
+        "the moves) with arrays of other shapes.",
+    )
+    base = _first_call(thermal_cost_curve, "heated", "thermal")
+    levels = base["levels"]
+    final_soc = base["final_soc"]
+    above = base["counts"].copy()
+    above[0] = levels.shape[1] + 1
+    negative = base["counts"].copy()
+    negative[0] = -3
+    calls: dict[str, dict[str, Any]] = {
+        "as the move calls it": _varied(base),
+        "final_soc with an axis of one": _varied(base, final_soc=final_soc[..., None].copy()),
+        "final_soc with two axes of one": _varied(
+            base, final_soc=final_soc[..., None, None].copy()
+        ),
+        "final_soc with an axis of two": _varied(base, final_soc=_axis(final_soc, 2)),
+        "final_soc of one more storage": _varied(
+            base,
+            final_soc=np.full((*final_soc.shape[:3], final_soc.shape[3] + 1), -1.0),
+        ),
+        "levels of two more columns": _varied(base, levels=_wider(levels, 2, 0.0)),
+        "a count above the width in slot 0": _varied(base, counts=above),
+        "a negative count in slot 0": _varied(base, counts=negative),
+        "house arrays of two more columns": _varied(
+            base, **{name: _wider(base[name], 2, 1234.5) for name in (*_HOUSE, "plan_vehicle")}
+        ),
+        "more batteries than storages": _varied(base, batteries=base["soc_path"].shape[0] + 1),
+        "levels of one dimension": _varied(base, levels=levels.ravel()),
+        "final_soc of three dimensions": _varied(base, final_soc=final_soc[..., 0].copy()),
+        "soc_path of one dimension": _varied(base, soc_path=base["soc_path"].ravel()),
+        "plan_vehicle of three dimensions": _varied(
+            base, plan_vehicle=base["plan_vehicle"][..., None]
+        ),
+    }
+    for label, args in calls.items():
+        case.call(label, **args)
+    return case
+
+
 def _helper_cases(rng: np.random.Generator) -> list[Case]:
     usable_case = Case(
         "search/dpkernel/usable",
@@ -340,4 +561,10 @@ def _helper_cases(rng: np.random.Generator) -> list[Case]:
 def record() -> list[Case]:
     """Record the cases of the compiled planners."""
     rng = np.random.default_rng(SEED)
-    return [*_move_cases(), *_helper_cases(rng)]
+    return [
+        *_move_cases(),
+        _single_shape_cases(rng),
+        _pair_shape_cases(),
+        _curve_shape_cases(),
+        *_helper_cases(rng),
+    ]

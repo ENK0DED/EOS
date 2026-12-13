@@ -12,7 +12,7 @@
 //! 3. The address is the start of the array plus the offset times the element size, again
 //!    wrapping. So for 8 byte elements only the low 61 bits of the offset count. The views
 //!    here take the element types of the reference ([`Element`]: 8 byte floats and ints, 1
-//!    byte bools), whose sizes are powers of two; for another size the offsets that reach
+//!    byte bools and uint8), whose sizes are powers of two; for another size the offsets that reach
 //!    an element are not a mask of the low bits, and the views do not compile.
 //! 4. `a[i]` of an array of more dimensions is the same array from another start: a later
 //!    access adds its offset to that start, and nothing checks either.
@@ -240,9 +240,11 @@ mod sealed {
     impl Sealed for f64 {}
     impl Sealed for i64 {}
     impl Sealed for bool {}
+    impl Sealed for u8 {}
 }
 
-/// An element type of the arrays of the reference: `float64`, `int64` and `bool`.
+/// An element type of the arrays of the reference: `float64`, `int64`, `bool` and
+/// `uint8`.
 ///
 /// The trait is sealed. The address rule of the views (step 3 of the module description)
 /// holds for elements of 2^k bytes: the address wraps at 2^64 bytes, so the element number
@@ -266,11 +268,16 @@ impl Element for bool {
     const SIZE_BITS: u32 = 0;
 }
 
+impl Element for u8 {
+    const SIZE_BITS: u32 = 0;
+}
+
 // The sizes the constants above state.
 const _: () = assert!(
     std::mem::size_of::<f64>() == 8
         && std::mem::size_of::<i64>() == 8
         && std::mem::size_of::<bool>() == 1
+        && std::mem::size_of::<u8>() == 1
 );
 
 /// Returns the element an offset from a start reaches, `None` outside the `elements` of

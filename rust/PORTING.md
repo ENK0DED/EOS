@@ -8861,7 +8861,7 @@ Gone with eos-pydantic part 2, the adapted `eos-coremodel` and `eos-pydantic-tim
 | `appliances.joint_size`, a product of Python ints | `u128`, saturating | Saturates far above any `appliance_joint_limit` (an `i64`); only the comparison with it counts. | `search/basics/joint_size` |
 | `next(inverter for inverter in ... if inverter.battery_index == battery)` (`battery_actions`) | panics | `StopIteration` in the reference: a valid problem gives every battery an inverter. | none (unreachable for a valid problem) |
 | `check_plan`'s `RuntimeError` for a simulation without thermal results | `Error::Runtime` | `simulate` returns the thermal results whenever the problem has thermal devices, so the error cannot be reached through the search. | none |
-| the compiled planners of `dpkernel.py` (`@njit`, no index checks) | the shapes of the arguments checked against each other first | Arrays that do not fit are `Undefined` (compiled code reads outside them); the moves always pass arrays that fit. | `search/dpkernel/solve_single`, `solve_pair`, `thermal_cost_curve`, `usable`, `make_one_slot_arrays` |
+| the compiled planners of `dpkernel.py` (`@njit`, no index checks) | `eos_numeric::unchecked` views of every array; their dimensions checked before the planner runs | numba compiles a planner for the dimensions of its arguments (measured on numba 0.68.1 for one dimension fewer, one more and none, every array): each needs those of the reference, else `TypingError` before anything runs, with the port's own text (the convention of "numba refuses the types of a call" above: the recorder writes `TYPING_MESSAGE`, the replay compares the class). The validities and the outputs `chosen`, `back_label`, `back_action_a`, `back_action_b` and `final_soc` may have more (`Leading`, `LeadingMut`): a write takes its value along the further axes, and a validity part is compared by its truth value (one element: the element; none or several: numpy's `ValueError`). Then every read and write is that of compiled code: a position outside its axis reaches the element at that flat offset (columns beyond the reference's are kept, a count of heat levels above the width reads and writes on into the next slot, label arrays of a larger corridor take the smaller one), and only an access outside the memory of an array is `Undefined` (zero slots read `soc_path[s, 0]` of an empty array in `solve_pair` and `thermal_cost_curve`; a kernel of fewer slots than the house reads beyond its floors; actions of fewer than four controls read on into the next one and past the end of the table). More batteries than storages raise numba's `ValueError("negative dimensions not allowed")` of `make_one_slot_arrays` before any loop. | `search/dpkernel/solve_single`, `solve_pair`, `thermal_cost_curve`, `solve_single_shapes`, `solve_pair_shapes`, `thermal_cost_curve_shapes`, `usable`, `make_one_slot_arrays`; outside the memory: the tests `zero_slots_of_a_pair_and_a_curve_read_outside_the_states`, `a_kernel_of_fewer_slots_than_the_house_reads_outside_its_floors`, `short_actions_read_on_into_the_next_and_end_outside_the_table` of `golden_dpkernel.rs` |
 | `MoveContext.target_penalty` of a storage without capacity | `capacity.is_nan() \|\| capacity > 0.0` keeps the target | `capacity <= 0` is false for NaN, so a NaN capacity keeps its target (and NaN penalties). | `search/moves/target_penalty` |
 | `plan_pair(first, first)` | the rows of the second storage written after those of the first, its state from the second | The dict of the reference keeps the later value of a key. | `search/moves/plan_pair` "small: fixed, default, idle, storages 0 and 0" |
 | `np.unique` of the nodes after a target is inserted (`plan_single`) | sort with NaN last, equal values once | Removing it changed no recorded plan (`many: deadline` inserts its target among 221 nodes): unproven, kept as the reference has it. | `search/moves/plan_single` "many: deadline, default, storage 3" |
@@ -8911,8 +8911,18 @@ port does:
 | `_trim_heat_window(..., top[window].copy(), added_temperature)` | `added_temperature` | no: the function binds the name to new arrays | a copy |
 | `MoveContext.plan_thermal` writing `self.clipped_slots` | the context of one start | yes, as in the port | the same |
 
-The compiled planners of `dpkernel.py` write into their output arrays; a direct caller
-could pass one buffer twice (see the section on them).
+**One buffer for several outputs of `solve_pair`: an interface difference.** The reference
+takes its six label arrays as separate arguments, so a direct caller can pass one array
+twice or views that overlap, and every write lands in the one memory: the later write
+wins (`dpkernel.py:509-510`, then every label). The port takes them as the six fields of
+`dpkernel::Labels`, each an array of its own, and Rust's borrows do not let two of them
+share memory; the moves allocate six separate arrays (`moves.py:393-398`), as the port
+does. Two inputs of the review show the difference, and the port cannot express either:
+on `many: targets, fewer`, storages 0 and 1 (the first call of the moves), one zero array
+`(49, 9)` passed as `label_a` and `label_b` changes 250 costs of Python's result, among
+them `label_cost[1, 0]` from 1272.9866472937467 to infinity; the overlapping views
+`q[:, :-1]` and `q[:, 1:]` of one zero array `(49, 10)` change 290. With separate arrays
+the port gives Python's result of separate arrays (`search/dpkernel/solve_pair`).
 
 ### Proving the port
 

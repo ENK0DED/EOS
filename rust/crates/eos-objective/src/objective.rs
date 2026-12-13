@@ -407,8 +407,16 @@ pub fn stored_energy_value(segments: &NdArray<f64>, energy_wh: f64) -> Result<f6
     stored_energy_value_in(Unchecked::of("segments", segments)?, energy_wh)
 }
 
-/// [`stored_energy_value`] of a view.
-fn stored_energy_value_in(segments: Unchecked<'_, f64, 2>, energy_wh: f64) -> Result<f64, Error> {
+/// [`stored_energy_value`] of a view: `stored_energy_value(a[i], energy_wh)` of compiled
+/// code, where `a[i]` is a part of an array of three dimensions read without a check.
+///
+/// # Errors
+///
+/// [`eos_models::Error::Undefined`] for a segment outside the memory of the array.
+pub fn stored_energy_value_in(
+    segments: Unchecked<'_, f64, 2>,
+    energy_wh: f64,
+) -> Result<f64, Error> {
     let mut value = 0.0;
     for segment in 0..segments.shape()[0] {
         let upper = py::min(energy_wh, segments.get((segment, VS_UPPER_WH))?);

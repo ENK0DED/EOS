@@ -134,7 +134,7 @@ impl From<CreateError> for Error {
 ///
 /// The `ValueError` of numpy for the truth value of an array without elements or with
 /// several.
-pub fn truth_element(part: &[f64]) -> Result<f64, Error> {
+pub fn truth_element<T: Copy>(part: &[T]) -> Result<T, Error> {
     match part {
         [value] => Ok(*value),
         [] => Err(Error::Value(
