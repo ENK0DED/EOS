@@ -20,8 +20,9 @@ use regex::{Captures, Regex, RegexBuilder};
 
 use crate::dts::Dts;
 use crate::error::{PdError, PdResult};
-use crate::todatetime::{py_int, timezone_directive};
+use crate::todatetime::timezone_directive;
 use crate::unit::Reso;
+use crate::zone::py_int;
 
 /// The entries of `_strptime.TimeRE()` in the C locale (CPython 3.13.13), with pandas'
 /// `f` and `N`; `Z` is built from the zone keys.
@@ -241,14 +242,24 @@ fn python_pattern(fmt: &str) -> PdResult<String> {
 /// The `regex` crate's form of a Python pattern compiled with `re.IGNORECASE`: group
 /// openers `(?P<name>` and the case-sensitive `(?-i:Z)` of `%z` stay, the rest goes through
 /// [`pyre::translate`].
-fn rust_pattern(py: &str) -> String {
+///
+/// The classes `translate` reads are those of the directive patterns and the `['ʼ]` of a
+/// quote, all closed and in the BMP: [`python_pattern`] escapes a `[` or `]` of the
+/// format's literal text, and a literal beyond the BMP outside a class is matched by its
+/// lowered form, as `sre` does.
+///
+/// # Errors
+///
+/// The `NotImplementedError` of [`pyre::translate`] for a chunk it refuses.
+fn rust_pattern(py: &str) -> PdResult<String> {
     let mut out = String::with_capacity(py.len() * 2);
     let mut chunk = String::new();
-    let flush = |out: &mut String, chunk: &mut String| {
+    let flush = |out: &mut String, chunk: &mut String| -> PdResult<()> {
         if !chunk.is_empty() {
-            out.push_str(&pyre::translate(chunk, false, true));
+            out.push_str(&pyre::translate(chunk, false, true)?);
             chunk.clear();
         }
+        Ok(())
     };
     let mut rest = py;
     'scan: while let Some(c) = rest.chars().next() {
@@ -256,7 +267,7 @@ fn rust_pattern(py: &str) -> String {
             if let Some(after) = rest.strip_prefix(opener)
                 && let Some(end) = after.find(close)
             {
-                flush(&mut out, &mut chunk);
+                flush(&mut out, &mut chunk)?;
                 out.push_str(opener);
                 out.push_str(&after[..=end]);
                 rest = &after[end + 1..];
@@ -272,8 +283,8 @@ fn rust_pattern(py: &str) -> String {
         chunk.push_str(&rest[..len]);
         rest = &rest[len..];
     }
-    flush(&mut out, &mut chunk);
-    out
+    flush(&mut out, &mut chunk)?;
+    Ok(out)
 }
 
 thread_local! {
@@ -332,14 +343,14 @@ pub(crate) fn validate_fmt(fmt: &str) -> PdResult<()> {
 /// # Errors
 ///
 /// `ValueError` for a bad directive; `NotImplementedError` for a format that names one
-/// group twice (`re.error` in Python).
+/// group twice (`re.error` in Python) or a pattern [`rust_pattern`] refuses.
 pub(crate) fn format_regex(fmt: &str, exact: bool) -> PdResult<Regex> {
     let key = (fmt.to_owned(), exact);
     if let Some(found) = REGEXES.with(|r| r.borrow().get(&key).cloned()) {
         return Ok(found);
     }
     let py = python_pattern(fmt)?;
-    let translated = rust_pattern(&py);
+    let translated = rust_pattern(&py)?;
     let source = if exact {
         format!(r"\A(?:{translated})")
     } else {

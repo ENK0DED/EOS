@@ -3897,7 +3897,7 @@ The calls in `src/akkudoktoreos` and the case that holds their form:
 `parse_iso_8601_datetime` of `np_datetime_strings.c` and the regex fallback
 `_parse_with_format` with `TimeRE`; `conversion.cast_from_unit_vectorized`). An input is
 `Input::Scalar`, `List`, `Array`, `Index` or `Series` of `Values` (`Objects` of
-`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 6,975 calls [to_datetime] of
+`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 7,007 calls [to_datetime] of
 77 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
 `errors="coerce"`) as a list and a `Series`, by 9 ISO formats with `exact` and
 `errors`, 83 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
@@ -3943,7 +3943,12 @@ and where the values come from) and the case of that form:
   CPython 3.13's `_strptime.TimeRE` in the C locale with pandas' `%f` to nine digits,
   `%N` and `%Z` of the keys of `zoneinfo.available_timezones()`, compiled
   case-insensitively as `sre` matches, `TimeRE.pattern`'s escapes, flags and widths
-  (`%-d`, `%04Y`), and `'` for `'` or `ʼ`) and `_parse_with_format` takes the fields:
+  (`%-d`, `%04Y`), and `'` for `'` or `ʼ`; the literal text of the format through
+  `eos_time::pyre::translate`, whose refusals no format reaches: `TimeRE.pattern`
+  escapes its `[` and `]`, so the only classes are the directives' and the quote's, and a
+  character beyond the BMP outside a class matches by its lowered form, as in `sre`
+  [`strings format '[%Y-%m-%d]' ...`, `strings format '%Y[𐐀]%m' ...`, `strings format
+  '%Y𐐀%m' ...`, `strings format '%Y😀%m' ...`]) and `_parse_with_format` takes the fields:
   names of months and days in the C locale, `%I` with `%p`, `%y` (69 to 99 in the
   1900s), `%j`, `%U`/`%W` with a weekday, `%G`/`%V`/`%u`, `%z` as `timezone_directive`,
   `%Z` as `ZoneInfo(text)` localized with `ambiguous="raise"` [`strings day month name

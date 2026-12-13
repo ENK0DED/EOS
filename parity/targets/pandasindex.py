@@ -1623,6 +1623,16 @@ NONISO_FORMAT_CALLS: list[tuple[str, list[Any]]] = [
     ("%Y %j %G-%V-%u", ["2024 060 2024-11-4"]),
     ("%Y-%m-%d", [1, 2.5, "2024-01-01"]),
     ("%d'%m'%Y", ["14'03'2024", "14\u02bc03\u02bc2024"]),
+    # Brackets of the literal text are escaped: they open no class.
+    ("[%Y-%m-%d]", ["[2024-03-14]", "2024-03-14"]),
+    ("%Y]%m[%d", ["2024]03[14"]),
+    ("[^%Y]", ["[^2024]"]),
+    ("%Y[\U00010400]%m", ["2024[\U00010428]03", "2024[\U00010400]03"]),
+    # Characters beyond the BMP in the literal text, cased (Deseret) and not.
+    ("%Y\U00010400%m", ["2024\U0001040003", "2024\U0001042803", "2024x03"]),
+    ("%Y\U0001f600%m", ["2024\U0001f60003"]),
+    ("%Y\u212a%m", ["2024k03", "2024K03"]),
+    ("%Y\\%m", ["2024\\03"]),
 ]
 
 STRING_KWARGS: list[dict[str, Any]] = [

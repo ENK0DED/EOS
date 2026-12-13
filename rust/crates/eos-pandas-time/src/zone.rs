@@ -210,35 +210,20 @@ fn trunc_seconds(td: &TimeDelta) -> i64 {
     i64::try_from(us / 1_000_000).unwrap_or(0)
 }
 
-/// `int(s)` of a Python string in base 10.
-fn py_int(s: &str) -> PdResult<i64> {
-    let invalid = || {
-        PdError::value(format!(
-            "invalid literal for int() with base 10: {}",
+/// `int(s)` of a Python string in base 10 ([`pystr::int`]), for the short texts of the
+/// port (a slice of an offset, the digits a directive matched).
+///
+/// # Errors
+///
+/// The `ValueError` of `int`, and `NotImplementedError` for a value beyond int64, which
+/// those texts do not reach.
+pub(crate) fn py_int(s: &str) -> PdResult<i64> {
+    pystr::int(s)?.to_i64().ok_or_else(|| {
+        PdError::not_implemented(format!(
+            "int({}) beyond int64 is not ported",
             pystr::repr(s)
         ))
-    };
-    let text = pystr::strip(s);
-    let (negative, digits) = match text.strip_prefix('-') {
-        Some(rest) => (true, rest),
-        None => (false, text.strip_prefix('+').unwrap_or(text)),
-    };
-    if digits.is_empty()
-        || digits.starts_with('_')
-        || digits.ends_with('_')
-        || digits.contains("__")
-    {
-        return Err(invalid());
-    }
-    let mut value: i64 = 0;
-    for c in digits.chars() {
-        if c == '_' {
-            continue;
-        }
-        let d = pystr::decimal_value(c).ok_or_else(invalid)?;
-        value = value.saturating_mul(10).saturating_add(i64::from(d));
-    }
-    Ok(if negative { -value } else { value })
+    })
 }
 
 /// `datetime.timezone(offset)`.

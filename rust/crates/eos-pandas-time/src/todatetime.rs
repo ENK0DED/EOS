@@ -33,7 +33,9 @@ use crate::timestamp::{
 };
 use crate::unit::{NAT, NpyUnit, Reso, convert_reso};
 use crate::warn;
-use crate::zone::{Ambiguous, Nonexistent, TzArg, Zone, tz_compare, tz_localize_to_utc_single};
+use crate::zone::{
+    Ambiguous, Nonexistent, TzArg, Zone, py_int, tz_compare, tz_localize_to_utc_single,
+};
 
 /// An element of an object array (what `to_datetime` reads one by one).
 #[derive(Clone, Debug)]
@@ -1842,25 +1844,6 @@ fn parse_iso_8601_format(s: &str, format: &str, exact: bool) -> Option<IsoParsed
 
 /// Python's `\s` for `str` patterns (`str.isspace`).
 pub(crate) const PY_SPACE: &str = r"[\t\n\x0b\x0c\r\x1c-\x1f \x85\xa0\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}]";
-
-/// Python's `int(text)` for the digits a pattern matched (`\d` takes any decimal digit;
-/// `int` drops surrounding whitespace).
-pub(crate) fn py_int(text: &str) -> PdResult<i64> {
-    let invalid = || PdError::value(format!("invalid literal for int() with base 10: '{text}'"));
-    let trimmed = text.trim_matches(pystr::is_space);
-    if trimmed.is_empty() {
-        return Err(invalid());
-    }
-    let mut v: i64 = 0;
-    for c in trimmed.chars() {
-        let d = pystr::decimal_value(c).ok_or_else(invalid)?;
-        v = v
-            .checked_mul(10)
-            .and_then(|v| v.checked_add(i64::from(d)))
-            .ok_or_else(invalid)?;
-    }
-    Ok(v)
-}
 
 /// `parse_timezone_directive(z)`: the offset in seconds.
 pub(crate) fn timezone_directive(z: &str) -> PdResult<i64> {
