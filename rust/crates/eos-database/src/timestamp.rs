@@ -18,7 +18,11 @@ use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 
 /// `DatabaseTimestampType`: a `DatabaseTimestamp` or one of the two sentinels.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+///
+/// `==` and the hash are those of the text, as for Python's `str`:
+/// `DatabaseTimestamp("UNBOUND_START") == UNBOUND_START`, and both are one member of a
+/// set. Where Python asks `is UNBOUND_START`, ask [`Timestamp::is_start`].
+#[derive(Debug, Clone)]
 pub enum Timestamp {
     /// A `DatabaseTimestamp`: any text (a key read back is any UTF-8 text).
     At(String),
@@ -26,6 +30,20 @@ pub enum Timestamp {
     Start,
     /// `UNBOUND_END`, text `"UNBOUND_END"`.
     End,
+}
+
+impl PartialEq for Timestamp {
+    fn eq(&self, other: &Self) -> bool {
+        self.text() == other.text()
+    }
+}
+
+impl Eq for Timestamp {}
+
+impl std::hash::Hash for Timestamp {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.text().hash(state);
+    }
 }
 
 /// `UNBOUND_START`.
@@ -69,6 +87,16 @@ impl Timestamp {
             Self::Start => "UNBOUND_START".to_owned(),
             Self::End => "UNBOUND_END".to_owned(),
         }
+    }
+
+    /// `self is UNBOUND_START`: the sentinel itself, not a timestamp of its text.
+    pub fn is_start(&self) -> bool {
+        matches!(self, Self::Start)
+    }
+
+    /// `self is UNBOUND_END`: the sentinel itself, not a timestamp of its text.
+    pub fn is_end(&self) -> bool {
+        matches!(self, Self::End)
     }
 
     /// Whether it is one of the two sentinels.

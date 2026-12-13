@@ -862,23 +862,19 @@ pub trait DatabaseRecordProtocol {
             state.sorted_timestamps.first(),
             state.sorted_timestamps.last(),
         ) {
-            if start != Timestamp::Start
-                && end != Timestamp::End
-                && mem_start.lt(&start)
-                && mem_end.ge(&end)
-            {
+            if !start.is_start() && !end.is_end() && mem_start.lt(&start) && mem_end.ge(&end) {
                 return Ok(());
             }
             if state.load_phase == LoadPhase::Full
-                && (start == Timestamp::Start || mem_start.lt(&start))
-                && (end == Timestamp::End || mem_end.ge(&end))
+                && (start.is_start() || mem_start.lt(&start))
+                && (end.is_end() || mem_end.ge(&end))
             {
                 return Ok(());
             }
         }
         match self.db_state().load_phase {
             LoadPhase::None => {
-                if start == Timestamp::Start && end == Timestamp::End {
+                if start.is_start() && end.is_end() {
                     self.db_load_initial_window(center_timestamp)?;
                 } else {
                     self.db_load_records(Some(&start), Some(&end))?;
@@ -896,7 +892,7 @@ pub trait DatabaseRecordProtocol {
                 if self.db_range_covered(&start, &end) {
                     return Ok(());
                 }
-                if start.text() == Timestamp::Start.text() && end.text() == Timestamp::End.text() {
+                if start == Timestamp::Start && end == Timestamp::End {
                     self.db_load_full()?;
                     return Ok(());
                 }
