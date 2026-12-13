@@ -704,5 +704,11 @@ TARGETS = {
             "parity.targets.tarifffeed",
             "Feed-in tariffs and electricity fees with fixture-backed requests",
         ),
+        Target(
+            "weather",
+            "weather",
+            "parity.targets.weather",
+            "weather provider requests, records and derived fields",
+        ),
     )
 }
