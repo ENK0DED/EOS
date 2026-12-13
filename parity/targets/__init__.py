@@ -356,5 +356,11 @@ TARGETS = {
             "parity.targets.pydanticschemaedges",
             "pydantic's and FastAPI's JSON Schema at the edges of the first review",
         ),
+        Target(
+            "pydantic_schema_declarations",
+            "pydanticschema/declarations",
+            "parity.targets.pydanticschemadeclarations",
+            "pydantic's JSON Schema of the declarations of eos-pydantic part 2",
+        ),
     )
 }

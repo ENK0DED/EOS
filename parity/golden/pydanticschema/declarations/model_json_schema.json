@@ -1,0 +1,1004 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/declarations/model_json_schema",
+ "function": "parity.targets.pydanticschemadeclarations:model_json_schema",
+ "description": "model_json_schema of each model in both modes; the alias models and the tagged unions also with by_alias True and False.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Rec validation",
+   "args": {
+    "model": "Rec",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Rec serialization",
+   "args": {
+    "model": "Rec",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Base validation",
+   "args": {
+    "model": "Base",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"description\": \"A generic base.\", \"properties\": {\"item\": {\"title\": \"Item\"}, \"items\": {\"default\": [], \"items\": {}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Base serialization",
+   "args": {
+    "model": "Base",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"description\": \"A generic base.\", \"properties\": {\"item\": {\"title\": \"Item\"}, \"items\": {\"default\": [], \"items\": {}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Base[Rec] validation",
+   "args": {
+    "model": "Base[Rec]",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Rec\": {\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"$ref\": \"#/$defs/Rec\"}, \"items\": {\"default\": [], \"items\": {\"$ref\": \"#/$defs/Rec\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[Rec]\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Base[Rec] serialization",
+   "args": {
+    "model": "Base[Rec]",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Rec\": {\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"$ref\": \"#/$defs/Rec\"}, \"items\": {\"default\": [], \"items\": {\"$ref\": \"#/$defs/Rec\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[Rec]\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Base[int] validation",
+   "args": {
+    "model": "Base[int]",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"item\": {\"title\": \"Item\", \"type\": \"integer\"}, \"items\": {\"default\": [], \"items\": {\"type\": \"integer\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[int]\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Base[int] serialization",
+   "args": {
+    "model": "Base[int]",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"item\": {\"title\": \"Item\", \"type\": \"integer\"}, \"items\": {\"default\": [], \"items\": {\"type\": \"integer\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[int]\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithBound validation",
+   "args": {
+    "model": "WithBound",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"b\"], \"title\": \"WithBound\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithBound serialization",
+   "args": {
+    "model": "WithBound",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"b\": {\"title\": \"B\", \"type\": \"integer\"}}, \"required\": [\"b\"], \"title\": \"WithBound\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithConstraints validation",
+   "args": {
+    "model": "WithConstraints",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"c\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}], \"title\": \"C\"}, \"maybe\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}}, \"required\": [\"c\"], \"title\": \"WithConstraints\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithConstraints serialization",
+   "args": {
+    "model": "WithConstraints",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"c\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}], \"title\": \"C\"}, \"maybe\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}}, \"required\": [\"c\"], \"title\": \"WithConstraints\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithModelBound validation",
+   "args": {
+    "model": "WithModelBound",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Rec\": {\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}}, \"properties\": {\"m\": {\"$ref\": \"#/$defs/Rec\"}}, \"required\": [\"m\"], \"title\": \"WithModelBound\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithModelBound serialization",
+   "args": {
+    "model": "WithModelBound",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Rec\": {\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}}, \"properties\": {\"m\": {\"$ref\": \"#/$defs/Rec\"}}, \"required\": [\"m\"], \"title\": \"WithModelBound\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "GenericHolder validation",
+   "args": {
+    "model": "GenericHolder",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Base_Rec_\": {\"properties\": {\"item\": {\"$ref\": \"#/$defs/Rec\"}, \"items\": {\"default\": [], \"items\": {\"$ref\": \"#/$defs/Rec\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[Rec]\", \"type\": \"object\"}, \"Base_int_\": {\"properties\": {\"item\": {\"title\": \"Item\", \"type\": \"integer\"}, \"items\": {\"default\": [], \"items\": {\"type\": \"integer\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[int]\", \"type\": \"object\"}, \"Rec\": {\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}}, \"properties\": {\"p\": {\"$ref\": \"#/$defs/Base_Rec_\"}, \"q\": {\"$ref\": \"#/$defs/Base_int_\"}, \"r\": {\"anyOf\": [{\"$ref\": \"#/$defs/Base_Rec_\"}, {\"type\": \"null\"}], \"default\": null}}, \"required\": [\"p\", \"q\"], \"title\": \"GenericHolder\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "GenericHolder serialization",
+   "args": {
+    "model": "GenericHolder",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Base_Rec_\": {\"properties\": {\"item\": {\"$ref\": \"#/$defs/Rec\"}, \"items\": {\"default\": [], \"items\": {\"$ref\": \"#/$defs/Rec\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[Rec]\", \"type\": \"object\"}, \"Base_int_\": {\"properties\": {\"item\": {\"title\": \"Item\", \"type\": \"integer\"}, \"items\": {\"default\": [], \"items\": {\"type\": \"integer\"}, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"item\"], \"title\": \"Base[int]\", \"type\": \"object\"}, \"Rec\": {\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}}, \"properties\": {\"p\": {\"$ref\": \"#/$defs/Base_Rec_\"}, \"q\": {\"$ref\": \"#/$defs/Base_int_\"}, \"r\": {\"anyOf\": [{\"$ref\": \"#/$defs/Base_Rec_\"}, {\"type\": \"null\"}], \"default\": null}}, \"required\": [\"p\", \"q\"], \"title\": \"GenericHolder\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "IntList validation",
+   "args": {
+    "model": "IntList",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"description\": \"A list of ints.\", \"items\": {\"type\": \"integer\"}, \"title\": \"IntList\", \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "IntList serialization",
+   "args": {
+    "model": "IntList",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"description\": \"A list of ints.\", \"items\": {\"type\": \"integer\"}, \"title\": \"IntList\", \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "FrozenRoot validation",
+   "args": {
+    "model": "FrozenRoot",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"items\": {\"type\": \"integer\"}, \"minItems\": 1, \"title\": \"FrozenRoot\", \"type\": \"array\", \"uniqueItems\": true}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "FrozenRoot serialization",
+   "args": {
+    "model": "FrozenRoot",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"items\": {\"type\": \"integer\"}, \"minItems\": 1, \"title\": \"FrozenRoot\", \"type\": \"array\", \"uniqueItems\": true}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Frozen validation",
+   "args": {
+    "model": "Frozen",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"numbers\": {\"default\": [1, 5, 36, 100], \"items\": {\"type\": \"integer\"}, \"title\": \"Numbers\", \"type\": \"array\", \"uniqueItems\": true}, \"names\": {\"default\": [\"a\", \"b\"], \"items\": {\"type\": \"string\"}, \"maxItems\": 3, \"title\": \"Names\", \"type\": \"array\", \"uniqueItems\": true}, \"records\": {\"items\": {\"type\": \"integer\"}, \"title\": \"Records\", \"type\": \"array\", \"uniqueItems\": true}}, \"title\": \"Frozen\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Frozen serialization",
+   "args": {
+    "model": "Frozen",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"numbers\": {\"default\": [1, 5, 36, 100], \"items\": {\"type\": \"integer\"}, \"title\": \"Numbers\", \"type\": \"array\", \"uniqueItems\": true}, \"names\": {\"default\": [\"a\", \"b\"], \"items\": {\"type\": \"string\"}, \"maxItems\": 3, \"title\": \"Names\", \"type\": \"array\", \"uniqueItems\": true}, \"records\": {\"items\": {\"type\": \"integer\"}, \"title\": \"Records\", \"type\": \"array\", \"uniqueItems\": true}}, \"title\": \"Frozen\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Bare validation",
+   "args": {
+    "model": "Bare",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"bare_list\": {\"items\": {}, \"title\": \"Bare List\", \"type\": \"array\"}, \"any_list\": {\"items\": {}, \"title\": \"Any List\", \"type\": \"array\"}, \"bare_dict\": {\"additionalProperties\": true, \"title\": \"Bare Dict\", \"type\": \"object\"}, \"any_dict\": {\"additionalProperties\": true, \"title\": \"Any Dict\", \"type\": \"object\"}, \"bare_set\": {\"items\": {}, \"title\": \"Bare Set\", \"type\": \"array\", \"uniqueItems\": true}, \"any_set\": {\"items\": {}, \"title\": \"Any Set\", \"type\": \"array\", \"uniqueItems\": true}, \"bare_frozenset\": {\"items\": {}, \"title\": \"Bare Frozenset\", \"type\": \"array\", \"uniqueItems\": true}, \"any_frozenset\": {\"items\": {}, \"title\": \"Any Frozenset\", \"type\": \"array\", \"uniqueItems\": true}, \"bare_tuple\": {\"items\": {}, \"title\": \"Bare Tuple\", \"type\": \"array\"}, \"any_tuple\": {\"items\": {}, \"title\": \"Any Tuple\", \"type\": \"array\"}}, \"required\": [\"bare_list\", \"any_list\", \"bare_dict\", \"any_dict\", \"bare_set\", \"any_set\", \"bare_frozenset\", \"any_frozenset\", \"bare_tuple\", \"any_tuple\"], \"title\": \"Bare\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Bare serialization",
+   "args": {
+    "model": "Bare",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"bare_list\": {\"items\": {}, \"title\": \"Bare List\", \"type\": \"array\"}, \"any_list\": {\"items\": {}, \"title\": \"Any List\", \"type\": \"array\"}, \"bare_dict\": {\"additionalProperties\": true, \"title\": \"Bare Dict\", \"type\": \"object\"}, \"any_dict\": {\"additionalProperties\": true, \"title\": \"Any Dict\", \"type\": \"object\"}, \"bare_set\": {\"items\": {}, \"title\": \"Bare Set\", \"type\": \"array\", \"uniqueItems\": true}, \"any_set\": {\"items\": {}, \"title\": \"Any Set\", \"type\": \"array\", \"uniqueItems\": true}, \"bare_frozenset\": {\"items\": {}, \"title\": \"Bare Frozenset\", \"type\": \"array\", \"uniqueItems\": true}, \"any_frozenset\": {\"items\": {}, \"title\": \"Any Frozenset\", \"type\": \"array\", \"uniqueItems\": true}, \"bare_tuple\": {\"items\": {}, \"title\": \"Bare Tuple\", \"type\": \"array\"}, \"any_tuple\": {\"items\": {}, \"title\": \"Any Tuple\", \"type\": \"array\"}}, \"required\": [\"bare_list\", \"any_list\", \"bare_dict\", \"any_dict\", \"bare_set\", \"any_set\", \"bare_frozenset\", \"any_frozenset\", \"bare_tuple\", \"any_tuple\"], \"title\": \"Bare\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Paths validation",
+   "args": {
+    "model": "Paths",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"c\": {\"title\": \"C\", \"type\": \"integer\"}, \"d\": {\"title\": \"D\", \"type\": \"integer\"}, \"n\": {\"title\": \"N\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"first\": {\"title\": \"First\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"c\", \"d\", \"n\", \"al\", \"first\"], \"title\": \"Paths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Paths serialization",
+   "args": {
+    "model": "Paths",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"s\": {\"title\": \"S\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"s\", \"al\", \"choices\"], \"title\": \"Paths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByName validation",
+   "args": {
+    "model": "PathsByName",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"name\": {\"title\": \"Name\", \"type\": \"integer\"}, \"alias\": {\"title\": \"Alias\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"name\", \"alias\", \"choices\"], \"title\": \"PathsByName\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByName serialization",
+   "args": {
+    "model": "PathsByName",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"s\": {\"title\": \"S\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"s\", \"al\", \"choices\"], \"title\": \"PathsByName\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByBoth validation",
+   "args": {
+    "model": "PathsByBoth",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"c\": {\"title\": \"C\", \"type\": \"integer\"}, \"d\": {\"title\": \"D\", \"type\": \"integer\"}, \"n\": {\"title\": \"N\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"first\": {\"title\": \"First\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"c\", \"d\", \"n\", \"al\", \"first\"], \"title\": \"PathsByBoth\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByBoth serialization",
+   "args": {
+    "model": "PathsByBoth",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"s\": {\"title\": \"S\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"s\", \"al\", \"choices\"], \"title\": \"PathsByBoth\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Returns validation",
+   "args": {
+    "model": "Returns",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}, \"y\": {\"default\": 2.0, \"title\": \"Y\", \"type\": \"number\"}, \"z\": {\"default\": 3, \"title\": \"Z\", \"type\": \"integer\"}}, \"title\": \"Returns\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Returns serialization",
+   "args": {
+    "model": "Returns",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Rec\": {\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}}, \"properties\": {\"x\": {\"title\": \"X\", \"type\": \"string\"}, \"y\": {\"anyOf\": [{\"$ref\": \"#/$defs/Rec\"}, {\"type\": \"null\"}], \"title\": \"Y\"}, \"z\": {\"default\": 3, \"title\": \"Z\", \"type\": \"integer\"}, \"total\": {\"items\": {\"type\": \"integer\"}, \"readOnly\": true, \"title\": \"Total\", \"type\": \"array\"}}, \"required\": [\"total\"], \"title\": \"Returns\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ComputedFacts validation",
+   "args": {
+    "model": "ComputedFacts",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ComputedFacts\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ComputedFacts serialization",
+   "args": {
+    "model": "ComputedFacts",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}, \"doubled_alias\": {\"deprecated\": true, \"description\": \"Twice x.\", \"examples\": [2, 4], \"readOnly\": true, \"title\": \"Doubled title\", \"type\": \"integer\"}, \"same\": {\"deprecated\": true, \"readOnly\": true, \"title\": \"Same\", \"type\": \"integer\"}}, \"required\": [\"doubled_alias\", \"same\"], \"title\": \"ComputedFacts\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Thermo validation",
+   "args": {
+    "model": "Thermo",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"t\": {\"examples\": [21.5], \"title\": \"T\", \"type\": \"number\"}, \"maybe\": {\"anyOf\": [{\"examples\": [21.5], \"type\": \"number\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}, \"temps\": {\"default\": [], \"items\": {\"examples\": [21.5], \"type\": \"number\"}, \"title\": \"Temps\", \"type\": \"array\"}}, \"required\": [\"t\"], \"title\": \"Thermo\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Thermo serialization",
+   "args": {
+    "model": "Thermo",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"t\": {\"pattern\": \"^-?[0-9.]+ \\u00b0C$\", \"title\": \"T\", \"type\": \"string\"}, \"maybe\": {\"anyOf\": [{\"pattern\": \"^-?[0-9.]+ \\u00b0C$\", \"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}, \"temps\": {\"default\": [], \"items\": {\"pattern\": \"^-?[0-9.]+ \\u00b0C$\", \"type\": \"string\"}, \"title\": \"Temps\", \"type\": \"array\"}}, \"required\": [\"t\"], \"title\": \"Thermo\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Leveled validation",
+   "args": {
+    "model": "Leveled",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Level\": {\"description\": \"A level.\", \"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}}, \"properties\": {\"level\": {\"$ref\": \"#/$defs/Level\", \"default\": 1}, \"levels\": {\"default\": [2], \"items\": {\"$ref\": \"#/$defs/Level\"}, \"title\": \"Levels\", \"type\": \"array\"}}, \"title\": \"Leveled\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Leveled serialization",
+   "args": {
+    "model": "Leveled",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Level\": {\"description\": \"A level.\", \"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}}, \"properties\": {\"level\": {\"$ref\": \"#/$defs/Level\", \"default\": 1}, \"levels\": {\"default\": [2], \"items\": {\"$ref\": \"#/$defs/Level\"}, \"title\": \"Levels\", \"type\": \"array\"}}, \"title\": \"Leveled\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "LeveledValues validation",
+   "args": {
+    "model": "LeveledValues",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Level\": {\"description\": \"A level.\", \"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}}, \"properties\": {\"level\": {\"$ref\": \"#/$defs/Level\", \"default\": 2}}, \"title\": \"LeveledValues\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "LeveledValues serialization",
+   "args": {
+    "model": "LeveledValues",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Level\": {\"description\": \"A level.\", \"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}}, \"properties\": {\"level\": {\"$ref\": \"#/$defs/Level\", \"default\": 2}}, \"title\": \"LeveledValues\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagA validation",
+   "args": {
+    "model": "TagA",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"k\": {\"const\": \"a\", \"title\": \"K\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagA\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagA serialization",
+   "args": {
+    "model": "TagA",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"kind\": {\"const\": \"a\", \"title\": \"Kind\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagA\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagB validation",
+   "args": {
+    "model": "TagB",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"k\": {\"const\": \"b\", \"title\": \"K\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagB\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagB serialization",
+   "args": {
+    "model": "TagB",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"kind\": {\"const\": \"b\", \"title\": \"Kind\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagB\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tagged validation",
+   "args": {
+    "model": "Tagged",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"k\": {\"const\": \"a\", \"title\": \"K\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"k\": {\"const\": \"b\", \"title\": \"K\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"k\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"Tagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tagged serialization",
+   "args": {
+    "model": "Tagged",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"kind\": {\"const\": \"a\", \"title\": \"Kind\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"kind\": {\"const\": \"b\", \"title\": \"Kind\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"Tagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagC validation",
+   "args": {
+    "model": "TagC",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"k\": {\"const\": \"c\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagC\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagC serialization",
+   "args": {
+    "model": "TagC",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"k\": {\"const\": \"c\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagC\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagD validation",
+   "args": {
+    "model": "TagD",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"k\": {\"const\": \"d\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagD\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TagD serialization",
+   "args": {
+    "model": "TagD",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"k\": {\"const\": \"d\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagD\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TaggedAlias validation",
+   "args": {
+    "model": "TaggedAlias",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagC\": {\"properties\": {\"k\": {\"const\": \"c\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagC\", \"type\": \"object\"}, \"TagD\": {\"properties\": {\"k\": {\"const\": \"d\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagD\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"c\": \"#/$defs/TagC\", \"d\": \"#/$defs/TagD\"}, \"propertyName\": \"k\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagC\"}, {\"$ref\": \"#/$defs/TagD\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"TaggedAlias\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TaggedAlias serialization",
+   "args": {
+    "model": "TaggedAlias",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagC\": {\"properties\": {\"k\": {\"const\": \"c\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagC\", \"type\": \"object\"}, \"TagD\": {\"properties\": {\"k\": {\"const\": \"d\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagD\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"c\": \"#/$defs/TagC\", \"d\": \"#/$defs/TagD\"}, \"propertyName\": \"k\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagC\"}, {\"$ref\": \"#/$defs/TagD\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"TaggedAlias\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Lengths validation",
+   "args": {
+    "model": "Lengths",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"blob\": {\"default\": \"ab\", \"format\": \"binary\", \"maxLength\": 4, \"title\": \"Blob\", \"type\": \"string\"}, \"either\": {\"anyOf\": [{\"type\": \"string\"}, {\"items\": {\"type\": \"integer\"}, \"type\": \"array\"}], \"default\": \"x\", \"minLength\": 1, \"title\": \"Either\"}, \"multiple\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"number\"}], \"default\": 4, \"multiple_of\": 2, \"title\": \"Multiple\"}, \"counted\": {\"default\": 3, \"maxLength\": 2, \"title\": \"Counted\", \"type\": \"integer\"}}, \"title\": \"Lengths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Lengths serialization",
+   "args": {
+    "model": "Lengths",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"blob\": {\"default\": \"ab\", \"format\": \"binary\", \"maxLength\": 4, \"title\": \"Blob\", \"type\": \"string\"}, \"either\": {\"anyOf\": [{\"type\": \"string\"}, {\"items\": {\"type\": \"integer\"}, \"type\": \"array\"}], \"default\": \"x\", \"minLength\": 1, \"title\": \"Either\"}, \"multiple\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"number\"}], \"default\": 4, \"multiple_of\": 2, \"title\": \"Multiple\"}, \"counted\": {\"default\": 3, \"maxLength\": 2, \"title\": \"Counted\", \"type\": \"integer\"}}, \"title\": \"Lengths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "AnnotatedField validation",
+   "args": {
+    "model": "AnnotatedField",
+    "mode": "validation",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Cat\": {\"description\": \"A cat.\", \"properties\": {\"pet_type\": {\"const\": \"cat\", \"title\": \"Pet Type\", \"type\": \"string\"}, \"meow\": {\"title\": \"Meow\", \"type\": \"integer\"}}, \"required\": [\"pet_type\", \"meow\"], \"title\": \"Cat\", \"type\": \"object\"}, \"Dog\": {\"properties\": {\"pet_type\": {\"enum\": [\"dog\", \"hound\"], \"title\": \"Pet Type\", \"type\": \"string\"}, \"bark\": {\"default\": \"woof\", \"title\": \"Bark\", \"type\": \"string\"}}, \"required\": [\"pet_type\"], \"title\": \"Dog\", \"type\": \"object\"}}, \"properties\": {\"pets\": {\"discriminator\": {\"mapping\": {\"cat\": \"#/$defs/Cat\", \"dog\": \"#/$defs/Dog\", \"hound\": \"#/$defs/Dog\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Cat\"}, {\"$ref\": \"#/$defs/Dog\"}], \"title\": \"Pets\"}, \"bounded\": {\"default\": 3, \"maximum\": 5, \"minimum\": 1, \"title\": \"Bounded\", \"type\": \"integer\"}, \"listed\": {\"default\": [], \"items\": {\"minimum\": 1, \"type\": \"integer\"}, \"title\": \"Listed\", \"type\": \"array\"}}, \"required\": [\"pets\"], \"title\": \"AnnotatedField\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "AnnotatedField serialization",
+   "args": {
+    "model": "AnnotatedField",
+    "mode": "serialization",
+    "by_alias": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Cat\": {\"description\": \"A cat.\", \"properties\": {\"pet_type\": {\"const\": \"cat\", \"title\": \"Pet Type\", \"type\": \"string\"}, \"meow\": {\"title\": \"Meow\", \"type\": \"integer\"}}, \"required\": [\"pet_type\", \"meow\"], \"title\": \"Cat\", \"type\": \"object\"}, \"Dog\": {\"properties\": {\"pet_type\": {\"enum\": [\"dog\", \"hound\"], \"title\": \"Pet Type\", \"type\": \"string\"}, \"bark\": {\"default\": \"woof\", \"title\": \"Bark\", \"type\": \"string\"}}, \"required\": [\"pet_type\"], \"title\": \"Dog\", \"type\": \"object\"}}, \"properties\": {\"pets\": {\"discriminator\": {\"mapping\": {\"cat\": \"#/$defs/Cat\", \"dog\": \"#/$defs/Dog\", \"hound\": \"#/$defs/Dog\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Cat\"}, {\"$ref\": \"#/$defs/Dog\"}], \"title\": \"Pets\"}, \"bounded\": {\"default\": 3, \"maximum\": 5, \"minimum\": 1, \"title\": \"Bounded\", \"type\": \"integer\"}, \"listed\": {\"default\": [], \"items\": {\"minimum\": 1, \"type\": \"integer\"}, \"title\": \"Listed\", \"type\": \"array\"}}, \"required\": [\"pets\"], \"title\": \"AnnotatedField\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Paths validation by_alias=True",
+   "args": {
+    "model": "Paths",
+    "mode": "validation",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"c\": {\"title\": \"C\", \"type\": \"integer\"}, \"d\": {\"title\": \"D\", \"type\": \"integer\"}, \"n\": {\"title\": \"N\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"first\": {\"title\": \"First\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"c\", \"d\", \"n\", \"al\", \"first\"], \"title\": \"Paths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Paths serialization by_alias=True",
+   "args": {
+    "model": "Paths",
+    "mode": "serialization",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"s\": {\"title\": \"S\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"s\", \"al\", \"choices\"], \"title\": \"Paths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Paths validation by_alias=False",
+   "args": {
+    "model": "Paths",
+    "mode": "validation",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"name\": {\"title\": \"Name\", \"type\": \"integer\"}, \"alias\": {\"title\": \"Alias\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"name\", \"alias\", \"choices\"], \"title\": \"Paths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Paths serialization by_alias=False",
+   "args": {
+    "model": "Paths",
+    "mode": "serialization",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"name\": {\"title\": \"Name\", \"type\": \"integer\"}, \"alias\": {\"title\": \"Alias\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"name\", \"alias\", \"choices\"], \"title\": \"Paths\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByName validation by_alias=True",
+   "args": {
+    "model": "PathsByName",
+    "mode": "validation",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"c\": {\"title\": \"C\", \"type\": \"integer\"}, \"d\": {\"title\": \"D\", \"type\": \"integer\"}, \"n\": {\"title\": \"N\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"first\": {\"title\": \"First\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"c\", \"d\", \"n\", \"al\", \"first\"], \"title\": \"PathsByName\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByName serialization by_alias=True",
+   "args": {
+    "model": "PathsByName",
+    "mode": "serialization",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"s\": {\"title\": \"S\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"s\", \"al\", \"choices\"], \"title\": \"PathsByName\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByName validation by_alias=False",
+   "args": {
+    "model": "PathsByName",
+    "mode": "validation",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"name\": {\"title\": \"Name\", \"type\": \"integer\"}, \"alias\": {\"title\": \"Alias\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"name\", \"alias\", \"choices\"], \"title\": \"PathsByName\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByName serialization by_alias=False",
+   "args": {
+    "model": "PathsByName",
+    "mode": "serialization",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"name\": {\"title\": \"Name\", \"type\": \"integer\"}, \"alias\": {\"title\": \"Alias\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"name\", \"alias\", \"choices\"], \"title\": \"PathsByName\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByBoth validation by_alias=True",
+   "args": {
+    "model": "PathsByBoth",
+    "mode": "validation",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"c\": {\"title\": \"C\", \"type\": \"integer\"}, \"d\": {\"title\": \"D\", \"type\": \"integer\"}, \"n\": {\"title\": \"N\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"first\": {\"title\": \"First\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"c\", \"d\", \"n\", \"al\", \"first\"], \"title\": \"PathsByBoth\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByBoth serialization by_alias=True",
+   "args": {
+    "model": "PathsByBoth",
+    "mode": "serialization",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"s\": {\"title\": \"S\", \"type\": \"integer\"}, \"al\": {\"title\": \"Al\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"s\", \"al\", \"choices\"], \"title\": \"PathsByBoth\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByBoth validation by_alias=False",
+   "args": {
+    "model": "PathsByBoth",
+    "mode": "validation",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"name\": {\"title\": \"Name\", \"type\": \"integer\"}, \"alias\": {\"title\": \"Alias\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"name\", \"alias\", \"choices\"], \"title\": \"PathsByBoth\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PathsByBoth serialization by_alias=False",
+   "args": {
+    "model": "PathsByBoth",
+    "mode": "serialization",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"path\": {\"title\": \"Path\", \"type\": \"integer\"}, \"one_key_path\": {\"title\": \"One Key Path\", \"type\": \"integer\"}, \"path_then_name\": {\"title\": \"Path Then Name\", \"type\": \"integer\"}, \"one_key_choice\": {\"title\": \"One Key Choice\", \"type\": \"integer\"}, \"name\": {\"title\": \"Name\", \"type\": \"integer\"}, \"alias\": {\"title\": \"Alias\", \"type\": \"integer\"}, \"choices\": {\"title\": \"Choices\", \"type\": \"integer\"}}, \"required\": [\"path\", \"one_key_path\", \"path_then_name\", \"one_key_choice\", \"name\", \"alias\", \"choices\"], \"title\": \"PathsByBoth\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ComputedFacts validation by_alias=True",
+   "args": {
+    "model": "ComputedFacts",
+    "mode": "validation",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ComputedFacts\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ComputedFacts serialization by_alias=True",
+   "args": {
+    "model": "ComputedFacts",
+    "mode": "serialization",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}, \"doubled_alias\": {\"deprecated\": true, \"description\": \"Twice x.\", \"examples\": [2, 4], \"readOnly\": true, \"title\": \"Doubled title\", \"type\": \"integer\"}, \"same\": {\"deprecated\": true, \"readOnly\": true, \"title\": \"Same\", \"type\": \"integer\"}}, \"required\": [\"doubled_alias\", \"same\"], \"title\": \"ComputedFacts\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ComputedFacts validation by_alias=False",
+   "args": {
+    "model": "ComputedFacts",
+    "mode": "validation",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ComputedFacts\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ComputedFacts serialization by_alias=False",
+   "args": {
+    "model": "ComputedFacts",
+    "mode": "serialization",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}, \"doubled\": {\"deprecated\": true, \"description\": \"Twice x.\", \"examples\": [2, 4], \"readOnly\": true, \"title\": \"Doubled title\", \"type\": \"integer\"}, \"same\": {\"deprecated\": true, \"readOnly\": true, \"title\": \"Same\", \"type\": \"integer\"}}, \"required\": [\"doubled\", \"same\"], \"title\": \"ComputedFacts\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tagged validation by_alias=True",
+   "args": {
+    "model": "Tagged",
+    "mode": "validation",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"k\": {\"const\": \"a\", \"title\": \"K\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"k\": {\"const\": \"b\", \"title\": \"K\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"k\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"Tagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tagged serialization by_alias=True",
+   "args": {
+    "model": "Tagged",
+    "mode": "serialization",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"kind\": {\"const\": \"a\", \"title\": \"Kind\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"kind\": {\"const\": \"b\", \"title\": \"Kind\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"Tagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tagged validation by_alias=False",
+   "args": {
+    "model": "Tagged",
+    "mode": "validation",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"kind\": {\"const\": \"a\", \"title\": \"Kind\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"kind\": {\"const\": \"b\", \"title\": \"Kind\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"Tagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tagged serialization by_alias=False",
+   "args": {
+    "model": "Tagged",
+    "mode": "serialization",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"kind\": {\"const\": \"a\", \"title\": \"Kind\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"kind\": {\"const\": \"b\", \"title\": \"Kind\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"Tagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TaggedAlias validation by_alias=True",
+   "args": {
+    "model": "TaggedAlias",
+    "mode": "validation",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagC\": {\"properties\": {\"k\": {\"const\": \"c\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagC\", \"type\": \"object\"}, \"TagD\": {\"properties\": {\"k\": {\"const\": \"d\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagD\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"c\": \"#/$defs/TagC\", \"d\": \"#/$defs/TagD\"}, \"propertyName\": \"k\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagC\"}, {\"$ref\": \"#/$defs/TagD\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"TaggedAlias\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TaggedAlias serialization by_alias=True",
+   "args": {
+    "model": "TaggedAlias",
+    "mode": "serialization",
+    "by_alias": true
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagC\": {\"properties\": {\"k\": {\"const\": \"c\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagC\", \"type\": \"object\"}, \"TagD\": {\"properties\": {\"k\": {\"const\": \"d\", \"title\": \"K\", \"type\": \"string\"}}, \"required\": [\"k\"], \"title\": \"TagD\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"c\": \"#/$defs/TagC\", \"d\": \"#/$defs/TagD\"}, \"propertyName\": \"k\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagC\"}, {\"$ref\": \"#/$defs/TagD\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"TaggedAlias\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TaggedAlias validation by_alias=False",
+   "args": {
+    "model": "TaggedAlias",
+    "mode": "validation",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagC\": {\"properties\": {\"kind\": {\"const\": \"c\", \"title\": \"Kind\", \"type\": \"string\"}}, \"required\": [\"kind\"], \"title\": \"TagC\", \"type\": \"object\"}, \"TagD\": {\"properties\": {\"kind\": {\"const\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"required\": [\"kind\"], \"title\": \"TagD\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"c\": \"#/$defs/TagC\", \"d\": \"#/$defs/TagD\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagC\"}, {\"$ref\": \"#/$defs/TagD\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"TaggedAlias\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "TaggedAlias serialization by_alias=False",
+   "args": {
+    "model": "TaggedAlias",
+    "mode": "serialization",
+    "by_alias": false
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagC\": {\"properties\": {\"kind\": {\"const\": \"c\", \"title\": \"Kind\", \"type\": \"string\"}}, \"required\": [\"kind\"], \"title\": \"TagC\", \"type\": \"object\"}, \"TagD\": {\"properties\": {\"kind\": {\"const\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"required\": [\"kind\"], \"title\": \"TagD\", \"type\": \"object\"}}, \"properties\": {\"item\": {\"discriminator\": {\"mapping\": {\"c\": \"#/$defs/TagC\", \"d\": \"#/$defs/TagD\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagC\"}, {\"$ref\": \"#/$defs/TagD\"}], \"title\": \"Item\"}}, \"required\": [\"item\"], \"title\": \"TaggedAlias\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  }
+ ]
+}

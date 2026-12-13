@@ -1,0 +1,468 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/declarations/type_adapter_json_schema",
+ "function": "parity.targets.pydanticschemadeclarations:type_adapter_json_schema",
+ "description": "TypeAdapter(...).json_schema of type variables, frozensets, bare containers, an IntEnum, a type with its own JSON Schema, metadata inside Annotated, a discriminator under another alias and declarations pydantic-core refuses.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "typevar validation",
+   "args": {
+    "annotation": "typevar",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "typevar serialization",
+   "args": {
+    "annotation": "typevar",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "typevar_bound validation",
+   "args": {
+    "annotation": "typevar_bound",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "typevar_bound serialization",
+   "args": {
+    "annotation": "typevar_bound",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "typevar_constrained validation",
+   "args": {
+    "annotation": "typevar_constrained",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "typevar_constrained serialization",
+   "args": {
+    "annotation": "typevar_constrained",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "typevar_model_bound validation",
+   "args": {
+    "annotation": "typevar_model_bound",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "typevar_model_bound serialization",
+   "args": {
+    "annotation": "typevar_model_bound",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"A record.\", \"properties\": {\"a\": {\"default\": 1, \"title\": \"A\", \"type\": \"integer\"}}, \"title\": \"Rec\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "frozenset validation",
+   "args": {
+    "annotation": "frozenset",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"items\": {\"type\": \"integer\"}, \"type\": \"array\", \"uniqueItems\": true}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "frozenset serialization",
+   "args": {
+    "annotation": "frozenset",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"items\": {\"type\": \"integer\"}, \"type\": \"array\", \"uniqueItems\": true}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "frozenset_bounded validation",
+   "args": {
+    "annotation": "frozenset_bounded",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"items\": {\"type\": \"string\"}, \"maxItems\": 2, \"minItems\": 1, \"type\": \"array\", \"uniqueItems\": true}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "frozenset_bounded serialization",
+   "args": {
+    "annotation": "frozenset_bounded",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"items\": {\"type\": \"string\"}, \"maxItems\": 2, \"minItems\": 1, \"type\": \"array\", \"uniqueItems\": true}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "bare_list validation",
+   "args": {
+    "annotation": "bare_list",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"items\": {}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "bare_list serialization",
+   "args": {
+    "annotation": "bare_list",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"items\": {}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "bare_tuple validation",
+   "args": {
+    "annotation": "bare_tuple",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"items\": {}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "bare_tuple serialization",
+   "args": {
+    "annotation": "bare_tuple",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"items\": {}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "int_enum validation",
+   "args": {
+    "annotation": "int_enum",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"description\": \"A level.\", \"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "int_enum serialization",
+   "args": {
+    "annotation": "int_enum",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"A level.\", \"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "celsius validation",
+   "args": {
+    "annotation": "celsius",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"examples\": [21.5], \"type\": \"number\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "celsius serialization",
+   "args": {
+    "annotation": "celsius",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"pattern\": \"^-?[0-9.]+ \\u00b0C$\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "celsius_titled validation",
+   "args": {
+    "annotation": "celsius_titled",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"examples\": [21.5], \"type\": \"number\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "celsius_titled serialization",
+   "args": {
+    "annotation": "celsius_titled",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"pattern\": \"^-?[0-9.]+ \\u00b0C$\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "merged_bounds validation",
+   "args": {
+    "annotation": "merged_bounds",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"minimum\": 1, \"type\": \"number\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "merged_bounds serialization",
+   "args": {
+    "annotation": "merged_bounds",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"minimum\": 1, \"type\": \"number\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "field_in_list validation",
+   "args": {
+    "annotation": "field_in_list",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"items\": {\"minimum\": 1, \"type\": \"integer\"}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "field_in_list serialization",
+   "args": {
+    "annotation": "field_in_list",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"items\": {\"minimum\": 1, \"type\": \"integer\"}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "string_constraints validation",
+   "args": {
+    "annotation": "string_constraints",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"minLength\": 1, \"pattern\": \"^a\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "string_constraints serialization",
+   "args": {
+    "annotation": "string_constraints",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"minLength\": 1, \"pattern\": \"^a\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "discriminator_in_list validation",
+   "args": {
+    "annotation": "discriminator_in_list",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Cat\": {\"description\": \"A cat.\", \"properties\": {\"pet_type\": {\"const\": \"cat\", \"title\": \"Pet Type\", \"type\": \"string\"}, \"meow\": {\"title\": \"Meow\", \"type\": \"integer\"}}, \"required\": [\"pet_type\", \"meow\"], \"title\": \"Cat\", \"type\": \"object\"}, \"Dog\": {\"properties\": {\"pet_type\": {\"enum\": [\"dog\", \"hound\"], \"title\": \"Pet Type\", \"type\": \"string\"}, \"bark\": {\"default\": \"woof\", \"title\": \"Bark\", \"type\": \"string\"}}, \"required\": [\"pet_type\"], \"title\": \"Dog\", \"type\": \"object\"}}, \"items\": {\"discriminator\": {\"mapping\": {\"cat\": \"#/$defs/Cat\", \"dog\": \"#/$defs/Dog\", \"hound\": \"#/$defs/Dog\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Cat\"}, {\"$ref\": \"#/$defs/Dog\"}]}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "discriminator_in_list serialization",
+   "args": {
+    "annotation": "discriminator_in_list",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Cat\": {\"description\": \"A cat.\", \"properties\": {\"pet_type\": {\"const\": \"cat\", \"title\": \"Pet Type\", \"type\": \"string\"}, \"meow\": {\"title\": \"Meow\", \"type\": \"integer\"}}, \"required\": [\"pet_type\", \"meow\"], \"title\": \"Cat\", \"type\": \"object\"}, \"Dog\": {\"properties\": {\"pet_type\": {\"enum\": [\"dog\", \"hound\"], \"title\": \"Pet Type\", \"type\": \"string\"}, \"bark\": {\"default\": \"woof\", \"title\": \"Bark\", \"type\": \"string\"}}, \"required\": [\"pet_type\"], \"title\": \"Dog\", \"type\": \"object\"}}, \"items\": {\"discriminator\": {\"mapping\": {\"cat\": \"#/$defs/Cat\", \"dog\": \"#/$defs/Dog\", \"hound\": \"#/$defs/Dog\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Cat\"}, {\"$ref\": \"#/$defs/Dog\"}]}, \"type\": \"array\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tagged_alias_union validation",
+   "args": {
+    "annotation": "tagged_alias_union",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"k\": {\"const\": \"a\", \"title\": \"K\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"k\": {\"const\": \"b\", \"title\": \"K\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"k\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"k\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tagged_alias_union serialization",
+   "args": {
+    "annotation": "tagged_alias_union",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"TagA\": {\"properties\": {\"kind\": {\"const\": \"a\", \"title\": \"Kind\", \"type\": \"string\"}, \"x\": {\"default\": 0, \"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagA\", \"type\": \"object\"}, \"TagB\": {\"properties\": {\"kind\": {\"const\": \"b\", \"title\": \"Kind\", \"type\": \"string\"}, \"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"kind\"], \"title\": \"TagB\", \"type\": \"object\"}}, \"discriminator\": {\"mapping\": {\"a\": \"#/$defs/TagA\", \"b\": \"#/$defs/TagB\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/TagA\"}, {\"$ref\": \"#/$defs/TagB\"}]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_bound validation",
+   "args": {
+    "annotation": "refused_bound",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "SchemaError",
+    "message": "Error building \"list\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_bound serialization",
+   "args": {
+    "annotation": "refused_bound",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "SchemaError",
+    "message": "Error building \"list\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_pattern validation",
+   "args": {
+    "annotation": "refused_pattern",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "SchemaError",
+    "message": "Error building \"dict\" validator:\n  SchemaError: Error building \"str\" validator:\n  SchemaError: regex parse error:\n    (\n    ^\nerror: unclosed group",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_pattern serialization",
+   "args": {
+    "annotation": "refused_pattern",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "SchemaError",
+    "message": "Error building \"dict\" validator:\n  SchemaError: Error building \"str\" validator:\n  SchemaError: regex parse error:\n    (\n    ^\nerror: unclosed group",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_inf_nan validation",
+   "args": {
+    "annotation": "refused_inf_nan",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "RuntimeError",
+    "message": "Unable to apply constraint 'allow_inf_nan' to schema of type 'int'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_inf_nan serialization",
+   "args": {
+    "annotation": "refused_inf_nan",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "RuntimeError",
+    "message": "Unable to apply constraint 'allow_inf_nan' to schema of type 'int'",
+    "warnings": []
+   }
+  }
+ ]
+}
