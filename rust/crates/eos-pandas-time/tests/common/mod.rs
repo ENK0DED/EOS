@@ -652,6 +652,9 @@ pub fn localize_bound(
         None => NonexistentArg::default(),
         Some(Arg::Str(t)) => NonexistentArg::Str(t.clone()),
         Some(Arg::Td(td)) => NonexistentArg::Timedelta(td.clone()),
+        Some(other @ (Arg::List(_) | Arg::Int(_) | Arg::Float(_) | Arg::Bool(_))) => {
+            NonexistentArg::Other(format!("{other:?}"))
+        }
         Some(other) => return Err(unsupported("nonexistent", other)),
     };
     Ok((ambiguous, nonexistent))

@@ -677,6 +677,9 @@ pub enum NonexistentArg {
     Str(String),
     /// A `pandas.Timedelta`: a shift of the nonexistent wall times.
     Timedelta(Timedelta),
+    /// Another Python object (a list, a number), by its `repr`: pandas refuses it where it
+    /// refuses an unknown string, since it equals no valid string.
+    Other(String),
 }
 
 impl Default for AmbiguousArg {
@@ -708,9 +711,10 @@ fn localize_args(
     };
     let text = match nonexistent {
         NonexistentArg::Timedelta(td) => return Ok((ambiguous, Nonexistent::Shift(td.clone()))),
-        NonexistentArg::Str(text) => text,
+        NonexistentArg::Str(text) => text.as_str(),
+        NonexistentArg::Other(_) => "",
     };
-    let nonexistent = match text.as_str() {
+    let nonexistent = match text {
         "raise" => Nonexistent::Raise,
         "NaT" => Nonexistent::NaT,
         "shift_forward" => Nonexistent::ShiftForward,

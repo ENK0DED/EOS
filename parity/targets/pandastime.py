@@ -934,6 +934,7 @@ def _method_case() -> Case:
         ("tz_localize", ["Europe/Berlin", {"nonexistent": "shift_backward"}]),
         ("tz_localize", ["Europe/Berlin", {"nonexistent": "NaT"}]),
         ("tz_localize", ["Europe/Berlin", {"nonexistent": "bad"}]),
+        ("tz_localize", ["Europe/Berlin", {"nonexistent": ["NaT"]}]),
         ("normalize", []),
         ("as_unit", ["s"]),
         ("as_unit", ["ms"]),

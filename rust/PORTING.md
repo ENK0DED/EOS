@@ -3570,7 +3570,12 @@ below.
 - `nonexistent` takes a `Timedelta` (`Nonexistent::Shift`): the wall time moves by it
   and is localized again, converted with `delta_to_nanoseconds(td, reso)` after the
   checks of `ambiguous` [timestamp_method `localize shift ...`: Berlin 2024-03-31 02:15
-  plus one hour is 03:15+02:00].
+  plus one hour is 03:15+02:00]. Any other object (a list such as `["NaT"]`, a number) is
+  `NonexistentArg::Other(repr)`: it equals no valid string, so `Timestamp.tz_localize`,
+  `DatetimeIndex.tz_localize` and `date_range` raise "The nonexistent argument must be
+  one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object" where
+  they raise it for an unknown string [timestamp_method `tz_localize ... ['NaT']`,
+  index_method `... nonexistent ['NaT']`, date_range `tick nonexistent [NaT]`].
 - `as_unit(unit)` parses numpy's datetime metadata (`[<n>]<unit>[/<den>]`, `strtol` with
   C whitespace and a sign, `μs`, `generic`, the divisor tables of
   `convert_datetime_divisor_to_multiple`) with numpy's texts for empty and bad metadata

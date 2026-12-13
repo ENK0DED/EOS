@@ -55426,6 +55426,92 @@
    }
   },
   {
+   "label": "tick nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-31 01:30",
+     "periods": 3,
+     "freq": "30min",
+     "tz": "Europe/Berlin",
+     "nonexistent": ["NaT"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "tick nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-31 01:30",
+     "periods": 3,
+     "freq": "30min",
+     "tz": "Europe/Berlin",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "tick nonexistent NaT",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-31 01:30",
+     "periods": 3,
+     "freq": "30min",
+     "tz": "Europe/Berlin",
+     "nonexistent": "NaT"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "ALIi+ekUBgAAhGxk6hQGAABWts/qFAYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "tick nonexistent 5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-31 01:30",
+     "periods": 3,
+     "freq": "30min",
+     "tz": "Europe/Berlin",
+     "nonexistent": 5
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "freq 0h periods",
    "args": {
     "ctx": {
@@ -55589,6 +55675,26 @@
    }
   },
   {
+   "label": "day arguments start D nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": ["NaT"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "day arguments start D ambiguous [True]",
    "args": {
     "ctx": {
@@ -55687,6 +55793,26 @@
      "freq": "2D",
      "tz": "Europe/Berlin",
      "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments start 2D nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "nonexistent": ["NaT"]
     }
    },
    "raises": {
@@ -55801,6 +55927,26 @@
    }
   },
   {
+   "label": "day arguments end D nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": ["NaT"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "day arguments end D ambiguous [True]",
    "args": {
     "ctx": {
@@ -55899,6 +56045,26 @@
      "freq": "2D",
      "tz": "Europe/Berlin",
      "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments end 2D nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "nonexistent": ["NaT"]
     }
    },
    "raises": {
@@ -56065,6 +56231,26 @@
      "freq": "D",
      "tz": "Europe/Berlin",
      "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments autumn nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-10-26 02:30",
+     "periods": 3,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": ["NaT"]
     }
    },
    "raises": {

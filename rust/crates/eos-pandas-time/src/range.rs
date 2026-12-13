@@ -447,6 +447,7 @@ fn nonexistent_for(arg: &NonexistentArg) -> Nonexistent {
             "shift_backward" => Nonexistent::ShiftBackward,
             _ => Nonexistent::Raise,
         },
+        NonexistentArg::Other(_) => Nonexistent::Raise,
     }
 }
 

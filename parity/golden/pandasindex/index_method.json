@@ -52804,6 +52804,58 @@
    }
   },
   {
+   "label": "dti0 tz_localize Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti0 tz_localize Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti0 tz_localize Europe/Berlin nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -53267,6 +53319,58 @@
    }
   },
   {
+   "label": "dti16 tz_localize Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti16 tz_localize Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti16 tz_localize Europe/Berlin nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -53721,6 +53825,58 @@
      "Europe/Berlin",
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -54247,6 +54403,58 @@
    }
   },
   {
+   "label": "dti1 tz_localize Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti1 tz_localize Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti1 tz_localize Europe/Berlin nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -54734,6 +54942,64 @@
      "Europe/Berlin",
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -55248,6 +55514,70 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti0 tz_localize ZoneInfo Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti0 tz_localize ZoneInfo Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -55816,6 +56146,70 @@
    }
   },
   {
+   "label": "dti16 tz_localize ZoneInfo Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti16 tz_localize ZoneInfo Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti16 tz_localize ZoneInfo Europe/Berlin nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -56366,6 +56760,70 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize ZoneInfo Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize ZoneInfo Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -56988,6 +57446,70 @@
    }
   },
   {
+   "label": "dti1 tz_localize ZoneInfo Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti1 tz_localize ZoneInfo Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti1 tz_localize ZoneInfo Europe/Berlin nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -57571,6 +58093,76 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize ZoneInfo Europe/Berlin nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize ZoneInfo Europe/Berlin nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -58175,6 +58767,70 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti0 tz_localize ZoneInfo America/New_York nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti0 tz_localize ZoneInfo America/New_York nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -58803,6 +59459,70 @@
    }
   },
   {
+   "label": "dti16 tz_localize ZoneInfo America/New_York nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti16 tz_localize ZoneInfo America/New_York nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti16 tz_localize ZoneInfo America/New_York nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -59413,6 +60133,70 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize ZoneInfo America/New_York nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize ZoneInfo America/New_York nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -60041,6 +60825,70 @@
    }
   },
   {
+   "label": "dti1 tz_localize ZoneInfo America/New_York nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti1 tz_localize ZoneInfo America/New_York nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti1 tz_localize ZoneInfo America/New_York nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -60624,6 +61472,76 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize ZoneInfo America/New_York nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize ZoneInfo America/New_York nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "America/New_York"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -61228,6 +62146,70 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti0 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti0 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -61856,6 +62838,70 @@
    }
   },
   {
+   "label": "dti16 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti16 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti16 tz_localize ZoneInfo Australia/Lord_Howe nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -62466,6 +63512,70 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti17 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },
@@ -63094,6 +64204,70 @@
    }
   },
   {
+   "label": "dti1 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti1 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": 5
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "dti1 tz_localize ZoneInfo Australia/Lord_Howe nonexistent={'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'h'}",
    "args": {
     "ctx": {
@@ -63677,6 +64851,76 @@
      },
      {
       "nonexistent": "wrong"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=['NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "dti3 tz_localize ZoneInfo Australia/Lord_Howe nonexistent=5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Australia/Lord_Howe"
+      }
+     },
+     {
+      "nonexistent": 5
      }
     ]
    },

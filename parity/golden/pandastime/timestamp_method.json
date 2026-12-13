@@ -664,6 +664,31 @@
    }
   },
   {
+   "label": "0 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "0 normalize []",
    "args": {
     "ctx": {
@@ -3936,6 +3961,31 @@
    }
   },
   {
+   "label": "1 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "1 normalize []",
    "args": {
     "ctx": {
@@ -7169,6 +7219,31 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "2 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -10440,6 +10515,32 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "3 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -13821,6 +13922,32 @@
    }
   },
   {
+   "label": "4 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.5",
+     "kwargs": {},
+     "as_unit": "ms"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "4 normalize []",
    "args": {
     "ctx": {
@@ -17110,6 +17237,33 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "5 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -21179,6 +21333,33 @@
    }
   },
   {
+   "label": "6 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "6 normalize []",
    "args": {
     "ctx": {
@@ -24517,6 +24698,33 @@
    }
   },
   {
+   "label": "7 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T01:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "7 normalize []",
    "args": {
     "ctx": {
@@ -27846,6 +28054,33 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "8 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -31820,6 +32055,33 @@
    }
   },
   {
+   "label": "9 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-04-07T01:45:00+11:00",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "9 normalize []",
    "args": {
     "ctx": {
@@ -35168,6 +35430,33 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "10 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-06T02:15:00+10:30",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -39123,6 +39412,31 @@
    }
   },
   {
+   "label": "11 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30+01:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "11 normalize []",
    "args": {
     "ctx": {
@@ -43033,6 +43347,31 @@
    }
   },
   {
+   "label": "12 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30Z",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "12 normalize []",
    "args": {
     "ctx": {
@@ -46855,6 +47194,31 @@
    }
   },
   {
+   "label": "13 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "13 normalize []",
    "args": {
     "ctx": {
@@ -49923,6 +50287,31 @@
    }
   },
   {
+   "label": "14 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "14 normalize []",
    "args": {
     "ctx": {
@@ -52789,6 +53178,31 @@
    }
   },
   {
+   "label": "15 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
    "label": "15 normalize []",
    "args": {
     "ctx": {
@@ -55292,6 +55706,35 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -58342,6 +58785,31 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "17 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -61600,6 +62068,31 @@
    }
   },
   {
+   "label": "18 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "9999-12-31T23:59:59.999999",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "18 normalize []",
    "args": {
     "ctx": {
@@ -64830,6 +65323,31 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "19 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1970-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -68091,6 +68609,31 @@
    }
   },
   {
+   "label": "20 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1969-12-31T23:59:59.999999999",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "20 normalize []",
    "args": {
     "ctx": {
@@ -71309,6 +71852,33 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "21 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-02-29T12:00:00",
+     "kwargs": {
+      "tz": "America/New_York"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -75259,6 +75829,35 @@
    }
   },
   {
+   "label": "22 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "10000-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "year 10000 is out of range: 10000-06-15T10:20:30",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 10000 is out of range"
+    }
+   }
+  },
+  {
    "label": "22 normalize []",
    "args": {
     "ctx": {
@@ -78251,6 +78850,33 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "23 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0100-06-15T10:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },
@@ -82396,6 +83022,33 @@
    }
   },
   {
+   "label": "24 tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Asia/Kolkata"
+     }
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "24 normalize []",
    "args": {
     "ctx": {
@@ -86196,6 +86849,28 @@
      "Europe/Berlin",
      {
       "nonexistent": "bad"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'nonexistent': ['NaT']}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": ["NaT"]
      }
     ]
    },

@@ -283,9 +283,10 @@ fn ambiguous_for_array(arg: &AmbiguousArg, n: usize) -> Ambiguous {
 fn nonexistent_for_array(arg: &NonexistentArg) -> PdResult<Nonexistent> {
     let text = match arg {
         NonexistentArg::Timedelta(td) => return Ok(Nonexistent::Shift(td.clone())),
-        NonexistentArg::Str(text) => text,
+        NonexistentArg::Str(text) => text.as_str(),
+        NonexistentArg::Other(_) => "",
     };
-    Ok(match text.as_str() {
+    Ok(match text {
         "raise" => Nonexistent::Raise,
         "NaT" => Nonexistent::NaT,
         "shift_forward" => Nonexistent::ShiftForward,

@@ -439,6 +439,8 @@ def _index_method_case() -> Case:
                 "shift_forward",
                 "shift_backward",
                 "wrong",
+                ["NaT"],
+                5,
                 _td(1, "h"),
                 _td(-1, "h"),
                 _td(90, "s"),
@@ -1132,6 +1134,20 @@ def _date_range_case() -> Case:
         ("unit D", {"start": berlin, "periods": 3, "freq": "h", "unit": "D"}),
         ("unit lossy", {"start": starts["naive ms"], "periods": 3, "freq": "h", "unit": "s"}),
         ("inclusive wrong", {"start": berlin, "periods": 3, "freq": "h", "inclusive": "wrong"}),
+        # A tick range localized as a whole (`tz_localize_to_utc`) across the spring gap.
+        *[
+            (
+                f"tick nonexistent {text}",
+                {
+                    "start": "2024-03-31 01:30",
+                    "periods": 3,
+                    "freq": "30min",
+                    "tz": "Europe/Berlin",
+                    "nonexistent": value,
+                },
+            )
+            for text, value in [("[NaT]", ["NaT"]), ("wrong", "wrong"), ("NaT", "NaT"), ("5", 5)]
+        ],
         ("freq 0h periods", {"start": berlin, "periods": 3, "freq": "0h"}),
         ("freq 0h end", {"start": berlin, "end": _shifted(berlin, 3600), "freq": "0h"}),
         ("freq -1h end", {"start": _shifted(berlin, 36000), "end": berlin, "freq": "-1h"}),
@@ -1148,6 +1164,7 @@ def _date_range_case() -> Case:
             for freq in ["D", "2D"]
             for text, kwargs in [
                 ("nonexistent wrong", {"nonexistent": "wrong"}),
+                ("nonexistent [NaT]", {"nonexistent": ["NaT"]}),
                 ("ambiguous [True]", {"ambiguous": [True]}),
                 ("ambiguous wrong", {"ambiguous": "wrong"}),
                 ("ambiguous infer", {"ambiguous": "infer"}),
@@ -1170,6 +1187,7 @@ def _date_range_case() -> Case:
                 ("ambiguous [True, False, True]", {"ambiguous": [True, False, True]}),
                 ("ambiguous wrong", {"ambiguous": "wrong"}),
                 ("nonexistent wrong", {"nonexistent": "wrong"}),
+                ("nonexistent [NaT]", {"nonexistent": ["NaT"]}),
             ]
         ],
         # A descending range whose end is off the grid: `(end - start) // stride` floors.
