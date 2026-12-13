@@ -1900,7 +1900,8 @@ def _direct_cases() -> list[Case]:
         choose_orders,
         "_choose_orders of runs a caller builds, by the strict and the exact rule: a run "
         "without starts raises when it is sorted, an exact option that is not allowed is "
-        "skipped before it is sorted, and a negative cycle raises at its shift.",
+        "skipped before it is sorted, a negative cycle raises at its shift, the first option "
+        "beyond the choices stops the enumeration.",
     )
     pair = [[0, _date((2024, 1, 1)), [0, 1], False], [1, _date((2024, 1, 1)), [2, 3], False]]
     for label, choose_runs, orders, separation, planned in (
@@ -1921,6 +1922,15 @@ def _direct_cases() -> list[Case]:
         ),
         ("exact, nothing left", [[0, None, [], False]], _exact(1, 0, [True, True]), 1, 0),
         ("exact, cycle -1", [[-1, None, [1], False]], _exact(1, 1, [True, True]), 1, 0),
+        # The first option of 20 of 40 runs has the choice 2**20 - 1, beyond a list of one
+        # choice: the enumeration stops there.
+        (
+            "exact, 20 of 40 runs, one choice",
+            [[cycle, None, [0], False] for cycle in range(40)],
+            _exact(40, 20, [True]),
+            1,
+            0,
+        ),
     ):
         choose.call(label, choose_runs, orders, separation, planned, 0)
     estimate = dtu_target._case(

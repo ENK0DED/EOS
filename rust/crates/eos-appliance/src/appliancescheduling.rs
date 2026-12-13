@@ -1636,22 +1636,41 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
     })
 }
 
-/// The index combinations of `itertools.combinations(range(n), size)`, in its order.
-fn combinations(n: usize, size: usize) -> Vec<Vec<usize>> {
-    let mut result = Vec::new();
-    if size > n {
-        return result;
+/// The index combinations of `itertools.combinations(range(n), size)`, one at a time in
+/// its order: the caller stops at the first error, as the reference does.
+struct Combinations {
+    n: usize,
+    indices: Vec<usize>,
+    done: bool,
+}
+
+fn combinations(n: usize, size: usize) -> Combinations {
+    Combinations {
+        n,
+        indices: (0..size).collect(),
+        done: size > n,
     }
-    let mut indices: Vec<usize> = (0..size).collect();
-    loop {
-        result.push(indices.clone());
-        let Some(i) = (0..size).rev().find(|&i| indices[i] != i + n - size) else {
-            return result;
-        };
-        indices[i] += 1;
-        for j in i + 1..size {
-            indices[j] = indices[j - 1] + 1;
+}
+
+impl Iterator for Combinations {
+    type Item = Vec<usize>;
+
+    fn next(&mut self) -> Option<Vec<usize>> {
+        if self.done {
+            return None;
         }
+        let current = self.indices.clone();
+        let (n, size) = (self.n, self.indices.len());
+        match (0..size).rev().find(|&i| self.indices[i] != i + n - size) {
+            Some(i) => {
+                self.indices[i] += 1;
+                for j in i + 1..size {
+                    self.indices[j] = self.indices[j - 1] + 1;
+                }
+            }
+            None => self.done = true,
+        }
+        Some(current)
     }
 }
 
