@@ -325,6 +325,7 @@ struct Cycle {
     keep_alive: bool,
     expect_continue: bool,
     more_body: bool,
+    too_large: bool,
     /// Resolved at the head so we know whether the body limit applies.
     routed: Routed,
 }
@@ -423,20 +424,21 @@ async fn connection(
     let mut chunk = ReadBuffer::new();
     let mut shutting_down = false;
     let mut peer_closed = false;
-    let mut was_reading = false;
+    let mut was_timing = false;
     loop {
         state.start(&mut writer).await;
         if state.closing {
             break;
         }
         let reading = state.reading();
-        if reading && !was_reading {
-            // The time the connection did not read is not the client's.
+        // An incomplete next request must not time out an earlier handler.
+        let timing = reading && state.running.is_none();
+        if timing && !was_timing {
             state.restart_request_timer(Instant::now());
         }
-        was_reading = reading;
+        was_timing = timing;
         let deadline = state.deadline;
-        let request_deadline = state.request_deadline.filter(|_| reading);
+        let request_deadline = state.request_deadline.filter(|_| timing);
         tokio::select! {
             read = chunk.read(&mut reader), if reading => {
                 match read {
@@ -455,13 +457,16 @@ async fn connection(
                             Fed::Continue => {
                                 state.request_timer(head_pending, heads, Instant::now());
                             }
-                            Fed::BadRequest | Fed::TooLarge => {
-                                let (status, message) = if matches!(fed, Fed::TooLarge) {
-                                    (413, "Content Too Large")
-                                } else {
-                                    (400, INVALID_REQUEST)
-                                };
-                                state.refuse(&mut writer, status, message).await;
+                            Fed::TooLarge => {
+                                // Both framing paths have queued the offending request.
+                                // Preserve the order of earlier replies on this connection.
+                                if let Some(last) = state.cycles.back_mut() {
+                                    last.too_large = true;
+                                    last.request.body = Vec::new();
+                                }
+                            }
+                            Fed::BadRequest => {
+                                state.refuse(&mut writer, 400, INVALID_REQUEST).await;
                                 state.closing = true;
                             }
                             Fed::WebSocket(head) => {
@@ -652,19 +657,20 @@ impl Connection {
             self.client.clone(),
         );
         let routed = self.app.resolve(&request);
-        if let (parse::Framing::Length(length), Some(limit)) = (head.framing, self.config.max_body)
-            && length > limit as u64
-            && self.app.reads_body(&routed)
-        {
-            return Some(Fed::TooLarge);
-        }
+        let too_large = matches!((head.framing, self.config.max_body),
+            (parse::Framing::Length(length), Some(limit)) if length > limit as u64)
+            && self.app.reads_body(&routed);
         self.cycles.push_back(Cycle {
             request,
             keep_alive: head.keep_alive(),
             expect_continue: head.expect_continue(),
             more_body: true,
+            too_large,
             routed,
         });
+        if too_large {
+            return Some(Fed::TooLarge);
+        }
         self.body_target = true;
         let body = BodyState::new(head.framing);
         let complete = body == BodyState::Done;
@@ -714,6 +720,16 @@ impl Connection {
         let Some(cycle) = self.cycles.front_mut() else {
             return;
         };
+        if cycle.too_large {
+            if self.config.access_log {
+                self.app
+                    .log
+                    .log(LogRecord::uvicorn_access(&access_line(&cycle.request, 413)));
+            }
+            self.refuse(writer, 413, "Content Too Large").await;
+            self.closing = true;
+            return;
+        }
         let reads_body = self.app.reads_body(&cycle.routed);
         if reads_body && std::mem::take(&mut cycle.expect_continue) && !self.closing {
             // `receive`: the first read of the body.

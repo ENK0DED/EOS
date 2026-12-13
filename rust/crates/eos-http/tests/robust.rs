@@ -465,3 +465,56 @@ async fn shutdown_drops_a_connection_blocked_on_a_write() {
         .unwrap();
     assert!(rest.len() < REPLY);
 }
+
+fn pipelined_response(next: &str) -> String {
+    use eos_http::app::{App, Handler, Reply};
+    use eos_http::wire::ServerConfig;
+    use std::{sync::Arc, time::Duration};
+
+    let log = Arc::new(eos_http::log::MemoryLog::default());
+    let mut app = App::new(log.clone());
+    let reply = Handler::asynchronous(|_| async {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        Ok(Reply::Response(eos_http::response::Response::new(
+            200,
+            b"first".to_vec(),
+            None,
+            &[],
+        )))
+    });
+    app.push(
+        App::api_route("POST", "/", "slow", reply)
+            .unwrap()
+            .with_body(),
+    );
+    let server = common::Server::serve_with(
+        app,
+        log,
+        ServerConfig {
+            head_timeout: Some(Duration::from_millis(120)),
+            max_body: Some(4),
+            ..ServerConfig::default()
+        },
+    );
+    let requests = format!("POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n{next}");
+    String::from_utf8(server.exchange(requests.as_bytes(), Duration::from_secs(2))).unwrap()
+}
+
+#[test]
+fn pipelined_refusal_follows_the_previous_answer() {
+    for body in [
+        "Content-Length: 5\r\n\r\n",
+        "Transfer-Encoding: chunked\r\n\r\n5\r\n",
+    ] {
+        let reply = pipelined_response(&format!("POST / HTTP/1.1\r\nHost: x\r\n{body}"));
+        assert!(reply.starts_with("HTTP/1.1 200 "), "{reply}");
+        assert!(reply.contains("\r\n\r\nfirstHTTP/1.1 413 "), "{reply}");
+        assert!(reply.ends_with("Content Too Large<closed>"), "{reply}");
+    }
+}
+
+#[test]
+fn pipelined_partial_head_expires_after_the_previous_answer() {
+    let reply = pipelined_response("POST / HTTP/1.");
+    assert!(reply.ends_with("\r\n\r\nfirst<closed>"), "{reply}");
+}

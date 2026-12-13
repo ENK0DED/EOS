@@ -11390,8 +11390,10 @@ Each field of `wire::ServerConfig` below takes `None` to disable that limit inde
 | `max_body` | 32 MiB | On routes that read a body, reject a larger declared length or cumulative chunk size with 413 and close before buffering the excess. |
 | `shutdown_timeout` | 30 s | Drop connections still open after this grace period, including blocked writes. |
 
-The read timers restart when reading resumes after a server pause. The body limit
-counts payload bytes, excluding chunk framing. Parsed values can take much more
+The read timers restart when reading resumes after a server pause or an earlier
+handler finishes. The body limit counts payload bytes, excluding chunk framing.
+Each declared chunk length is checked against the remaining allowance. A 413
+follows earlier replies in order (`robust.rs` tests starting with `pipelined_`). Parsed values can take much more
 memory. The HTTP layer moves the body and validated arguments into the handler and
 borrows UTF-8 input and validation text for stderr. The JSON scanner stores a vector
 of characters, and validation can still copy the input into a line error.
