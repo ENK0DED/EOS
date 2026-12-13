@@ -10,7 +10,12 @@ const LEVELS: usize = 9_000;
 
 /// Returns `[[...[1]...]]` with `levels` lists, a dict or a tuple every third level.
 fn nested(levels: usize) -> Value {
-    let mut value = Value::from(1);
+    nested_around(levels, Value::from(1))
+}
+
+/// Returns `leaf` inside `levels` lists, a dict or a tuple every third level.
+fn nested_around(levels: usize, leaf: Value) -> Value {
+    let mut value = leaf;
     for level in 0..levels {
         value = match level % 3 {
             0 => Value::List(vec![value]),
@@ -47,14 +52,23 @@ fn a_deep_value_clones() {
 
 #[test]
 fn deep_values_compare() {
-    let (same, different) = on_small_stack(|| {
+    let (same, different, different_leaf) = on_small_stack(|| {
         let value = nested(LEVELS);
         let other = nested(LEVELS);
         let shorter = nested(LEVELS - 1);
-        (py_eq(&value, &other), py_eq(&value, &shorter))
+        let other_leaf = nested_around(LEVELS, Value::from(2));
+        (
+            py_eq(&value, &other),
+            py_eq(&value, &shorter),
+            py_eq(&value, &other_leaf),
+        )
     });
     assert!(same);
     assert!(!different);
+    assert!(
+        !different_leaf,
+        "trees of the same depth that differ at the leaf"
+    );
 }
 
 #[test]
