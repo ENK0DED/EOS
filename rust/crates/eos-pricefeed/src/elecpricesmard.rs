@@ -218,7 +218,6 @@ fn fetch(
     })
 }
 
-// WAITING (eos-data provider)
 /// Update the price sequence using SMARD as the day-ahead service.
 pub fn update(
     sequence: &mut DataSequence,

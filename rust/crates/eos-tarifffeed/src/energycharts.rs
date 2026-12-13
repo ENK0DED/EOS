@@ -4,11 +4,11 @@ use eos_data::DataError;
 use eos_data::timestamp::{datetime_utc, instant_us, to_local};
 use eos_data::{sequence::DataSequence, series::Series};
 use eos_pricefeed::RequestCache;
-use eos_pricefeed::priceabc::{resolution_seconds, sorted_unique};
+pub use eos_pricefeed::elecpriceenergycharts::coverage_resolution_seconds;
+use eos_pricefeed::priceabc::resolution_seconds;
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
-use eos_time::datetime::{DateTime, Units};
+use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::Input;
-use eos_time::timedelta::Num;
 
 use crate::answers::{EnergyChartsElecPrice, UnixSeconds, validate_energy_charts};
 use crate::common::{
@@ -62,35 +62,6 @@ impl EnergyChartsInputs {
     }
 }
 
-/// Four matching spacings among the last five override the 24-hour median.
-#[must_use]
-pub fn coverage_resolution_seconds(index: &[i64]) -> i64 {
-    let sorted = sorted_unique(index);
-    let Some(last) = sorted.last() else {
-        return 3600;
-    };
-    let pos = sorted.partition_point(|t| *t < last.saturating_sub(86400 * US_PER_SECOND));
-    let recent = sorted.get(pos..).unwrap_or_default();
-    let deltas: Vec<_> = recent
-        .windows(2)
-        .rev()
-        .take(5)
-        .filter_map(|pair| match pair {
-            [a, b] => Some(b - a),
-            _ => None,
-        })
-        .collect();
-    for &step in &deltas {
-        if step >= US_PER_SECOND
-            && 3_600_000_000 % step == 0
-            && deltas.iter().filter(|d| **d == step).count() >= 4
-        {
-            return step / US_PER_SECOND;
-        }
-    }
-    resolution_seconds(recent)
-}
-
 /// Coverage ends one source slot past the last published start. From 14:00 local
 /// time the following calendar day must also be covered, including on DST days.
 pub fn has_complete_published_horizon(
@@ -101,14 +72,7 @@ pub fn has_complete_published_horizon(
     let Some(last) = highest else {
         return Ok(false);
     };
-    let required = now.start_of("day")?.add(&Units {
-        days: Num::Int(if now.n.hour < 14 { 1 } else { 2 }),
-        ..Units::default()
-    })?;
-    Ok(
-        instant_us(last)?.saturating_add(seconds.saturating_mul(US_PER_SECOND))
-            >= instant_us(&required)?,
-    )
+    eos_pricefeed::elecpriceenergycharts::complete(now, instant_us(last)?, seconds)
 }
 
 /// Fetch and validate prices from the selected start date through the horizon.

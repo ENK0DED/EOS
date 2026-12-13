@@ -266,7 +266,6 @@ fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>>
     Err(DataError::runtime("No Tibber GraphQL query was attempted"))
 }
 
-// WAITING (eos-data provider)
 /// Fetch and extend the total price before applying configured consumption fees.
 pub fn update(
     sequence: &mut DataSequence,

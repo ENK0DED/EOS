@@ -2,7 +2,7 @@
 use crate::{
     DataError, Result,
     elecpriceabc::*,
-    priceabc::{US_PER_SECOND, resolution_seconds, sorted_unique},
+    priceabc::{MAX_SLOTS, US_PER_SECOND, resolution_seconds, sorted_unique},
     service::*,
 };
 use eos_data::{
@@ -97,7 +97,10 @@ pub fn coverage_resolution_seconds(stamps: &[i64]) -> i64 {
         })
         .collect();
     for d in &deltas {
-        if 3600 * US_PER_SECOND % d == 0 && deltas.iter().filter(|v| *v == d).count() >= 4 {
+        if *d >= US_PER_SECOND
+            && 3600 * US_PER_SECOND % d == 0
+            && deltas.iter().filter(|v| *v == d).count() >= 4
+        {
             return d / US_PER_SECOND;
         }
     }
@@ -203,6 +206,11 @@ pub fn update_from(
                         "No Energy-Charts electricity price data available",
                     ));
                 };
+                // Even at hourly resolution this span cannot fit the history.
+                // Reject it before advancing the publication time or writing rows.
+                if last.saturating_sub(from) > MAX_SLOTS as i64 * 3600 * US_PER_SECOND {
+                    return Err(DataError::not_supported("sparse published price series"));
+                }
                 let latest = to_local(&datetime_utc(last)?)?;
                 store(sequence, &prices)?;
                 inputs.state.highest_orig_datetime = Some(latest);
@@ -233,7 +241,6 @@ pub fn update_from(
     )
 }
 
-// WAITING (eos-data provider)
 /// Refresh the published horizon if needed and extrapolate through the EMS window.
 pub fn update(
     sequence: &mut DataSequence,

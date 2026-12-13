@@ -65,7 +65,6 @@ pub fn parse_data(response: &eos_pydantic::value::Value, zone: &str) -> Result<(
     ))
 }
 
-// WAITING (eos-data provider)
 /// Fetch, store and extend the price series, then recompute fees.
 pub fn update(
     sequence: &mut DataSequence,
