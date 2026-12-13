@@ -129,6 +129,12 @@ impl LogRecord {
 pub trait LogSink: Send + Sync {
     /// Write one line.
     fn log(&self, record: LogRecord);
+
+    /// Log an exception whose message and exception text are identical.
+    /// A sink that writes immediately can borrow even a large validation log.
+    fn exception(&self, class: &str, message: &str) {
+        self.log(LogRecord::exception(class, message));
+    }
 }
 
 /// Writes every line to the standard error stream.
@@ -136,6 +142,10 @@ pub trait LogSink: Send + Sync {
 pub struct StderrLog;
 
 impl LogSink for StderrLog {
+    fn exception(&self, class: &str, message: &str) {
+        eprintln!("ERROR loguru: {message} [{class}: {message}]");
+    }
+
     fn log(&self, record: LogRecord) {
         let level = match record.level {
             Level::Debug => "DEBUG",

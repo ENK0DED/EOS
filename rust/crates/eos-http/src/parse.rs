@@ -747,45 +747,71 @@ impl BodyState {
 /// A chunk-size line and the trailers are taken byte by byte as they arrive, so that only
 /// the CR after the data of a chunk is ever left in `data`.
 pub fn read_body(state: &mut BodyState, data: &[u8], out: &mut Vec<u8>) -> Option<usize> {
+    read_body_limited(state, data, Some(out), None).ok()
+}
+
+pub(crate) enum BodyError {
+    Invalid,
+    TooLarge,
+}
+
+/// As `read_body`, discarding data after the answer. The connection checks
+/// Content-Length at the head. For chunked bodies, count only the data.
+pub(crate) fn read_body_limited(
+    state: &mut BodyState,
+    data: &[u8],
+    mut out: Option<&mut Vec<u8>>,
+    limit: Option<usize>,
+) -> Result<usize, BodyError> {
     let mut used = 0;
     loop {
         let rest = data.get(used..).unwrap_or_default();
         match state {
-            BodyState::Done => return Some(used),
+            BodyState::Done => return Ok(used),
             BodyState::Length(left) => {
                 let take = usize::try_from(*left).map_or(rest.len(), |left| left.min(rest.len()));
-                out.extend_from_slice(rest.get(..take).unwrap_or_default());
+                if let Some(out) = &mut out {
+                    out.extend_from_slice(rest.get(..take).unwrap_or_default());
+                }
                 used += take;
                 *left -= take as u64;
                 if *left == 0 {
                     *state = BodyState::Done;
                 }
-                return Some(used);
+                return Ok(used);
             }
             BodyState::ChunkData(left) => {
                 let take = usize::try_from(*left).map_or(rest.len(), |left| left.min(rest.len()));
-                out.extend_from_slice(rest.get(..take).unwrap_or_default());
+                if let Some(out) = &mut out {
+                    out.extend_from_slice(rest.get(..take).unwrap_or_default());
+                }
                 used += take;
                 *left -= take as u64;
                 if *left > 0 {
-                    return Some(used);
+                    return Ok(used);
                 }
                 *state = BodyState::ChunkEnd;
             }
             BodyState::ChunkEnd => match rest {
-                [] | [b'\r'] => return Some(used),
+                [] | [b'\r'] => return Ok(used),
                 [b'\r', b'\n', ..] => {
                     used += 2;
                     *state = BodyState::ChunkSize(ChunkLine::START);
                 }
-                _ => return None,
+                _ => return Err(BodyError::Invalid),
             },
             BodyState::ChunkSize(line) => {
                 let Some(&byte) = rest.first() else {
-                    return Some(used);
+                    return Ok(used);
                 };
                 used += 1;
-                if let Some(size) = chunk_line_step(line, byte)? {
+                if let Some(size) = chunk_line_step(line, byte).ok_or(BodyError::Invalid)? {
+                    // Check each declared chunk before retaining any of its data.
+                    if let (Some(limit), Some(out)) = (limit, &out)
+                        && size > limit.saturating_sub(out.len()) as u64
+                    {
+                        return Err(BodyError::TooLarge);
+                    }
                     *state = if size == 0 {
                         BodyState::Trailers(TrailerLines {
                             line: FieldLine::Start,
@@ -798,17 +824,17 @@ pub fn read_body(state: &mut BodyState, data: &[u8], out: &mut Vec<u8>) -> Optio
             }
             BodyState::Trailers(trailers) => {
                 let Some(&byte) = rest.first() else {
-                    return Some(used);
+                    return Ok(used);
                 };
                 used += 1;
                 trailers.length += 1;
                 if trailers.length > MAX_TRAILERS {
-                    return None;
+                    return Err(BodyError::Invalid);
                 }
                 match trailers.line.step(byte) {
                     FieldStep::Next(line) => trailers.line = line,
                     FieldStep::End => *state = BodyState::Done,
-                    FieldStep::Invalid => return None,
+                    FieldStep::Invalid => return Err(BodyError::Invalid),
                 }
             }
         }

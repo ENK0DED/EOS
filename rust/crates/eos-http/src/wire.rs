@@ -138,6 +138,9 @@ pub struct ServerConfig {
     /// The longest a body being read may go without a byte (120 s); past it the
     /// connection is closed without an answer. `None`: no limit, as the reference.
     pub body_idle_timeout: Option<Duration>,
+    /// Maximum decoded body bytes for a route that reads its body (32 MiB).
+    /// Larger requests get 413 and close. `None` disables the limit.
+    pub max_body: Option<usize>,
 }
 
 impl Default for ServerConfig {
@@ -150,6 +153,7 @@ impl Default for ServerConfig {
             max_connections: Some(1024),
             head_timeout: Some(Duration::from_secs(120)),
             body_idle_timeout: Some(Duration::from_secs(120)),
+            max_body: Some(32 << 20),
         }
     }
 }
@@ -310,8 +314,8 @@ struct Cycle {
     keep_alive: bool,
     expect_continue: bool,
     more_body: bool,
-    /// The route is resolved and the cycle waits for its body or runs.
-    started: Option<Routed>,
+    /// Resolved at the head so we know whether the body limit applies.
+    routed: Routed,
 }
 
 /// Where the parser is.
@@ -335,6 +339,8 @@ enum Fed {
     Continue,
     /// Answer with the 400 and close.
     BadRequest,
+    /// The route would read more than the configured body limit.
+    TooLarge,
     /// Answer a WebSocket upgrade request and close.
     WebSocket(Head),
 }
@@ -438,8 +444,13 @@ async fn connection(
                             Fed::Continue => {
                                 state.request_timer(head_pending, heads, Instant::now());
                             }
-                            Fed::BadRequest => {
-                                state.bad_request(&mut writer).await;
+                            Fed::BadRequest | Fed::TooLarge => {
+                                let (status, message) = if matches!(fed, Fed::TooLarge) {
+                                    (413, "Content Too Large")
+                                } else {
+                                    (400, INVALID_REQUEST)
+                                };
+                                state.refuse(&mut writer, status, message).await;
                                 state.closing = true;
                             }
                             Fed::WebSocket(head) => {
@@ -515,11 +526,7 @@ impl Connection {
         }
         match self.cycles.front() {
             Some(cycle) => {
-                let consuming = cycle
-                    .started
-                    .as_ref()
-                    .is_some_and(|routed| self.app.reads_body(routed));
-                consuming || cycle.request.body.len() <= HIGH_WATER_LIMIT
+                self.app.reads_body(&cycle.routed) || cycle.request.body.len() <= HIGH_WATER_LIMIT
             }
             None => true,
         }
@@ -592,17 +599,19 @@ impl Connection {
                     }
                 }
                 ParseState::Body(body) => {
-                    let mut bytes = Vec::new();
-                    let Some(used) = parse::read_body(body, &self.buffer, &mut bytes) else {
-                        return Fed::BadRequest;
+                    let cycle = self.cycles.back_mut().filter(|_| self.body_target);
+                    let limit = cycle
+                        .as_ref()
+                        .filter(|c| self.app.reads_body(&c.routed))
+                        .and(self.config.max_body);
+                    let out = cycle.map(|c| &mut c.request.body);
+                    let used = match parse::read_body_limited(body, &self.buffer, out, limit) {
+                        Ok(used) => used,
+                        Err(parse::BodyError::Invalid) => return Fed::BadRequest,
+                        Err(parse::BodyError::TooLarge) => return Fed::TooLarge,
                     };
                     let done = *body == BodyState::Done;
                     self.buffer.drain(..used);
-                    if self.body_target
-                        && let Some(cycle) = self.cycles.back_mut()
-                    {
-                        cycle.request.body.extend_from_slice(&bytes);
-                    }
                     if !done {
                         return Fed::Continue;
                     }
@@ -631,12 +640,19 @@ impl Connection {
             self.server.clone(),
             self.client.clone(),
         );
+        let routed = self.app.resolve(&request);
+        if let (parse::Framing::Length(length), Some(limit)) = (head.framing, self.config.max_body)
+            && length > limit as u64
+            && self.app.reads_body(&routed)
+        {
+            return Some(Fed::TooLarge);
+        }
         self.cycles.push_back(Cycle {
             request,
             keep_alive: head.keep_alive(),
             expect_continue: head.expect_continue(),
             more_body: true,
-            started: None,
+            routed,
         });
         self.body_target = true;
         let body = BodyState::new(head.framing);
@@ -687,27 +703,23 @@ impl Connection {
         let Some(cycle) = self.cycles.front_mut() else {
             return;
         };
-        if cycle.started.is_none() {
-            let routed = self.app.resolve(&cycle.request);
-            if self.app.reads_body(&routed) && cycle.expect_continue && !self.closing {
-                // `receive`: the first read of the body.
-                let _ = writer.write_all(b"HTTP/1.1 100 Continue\r\n\r\n").await;
-            }
-            cycle.started = Some(routed);
+        let reads_body = self.app.reads_body(&cycle.routed);
+        if reads_body && std::mem::take(&mut cycle.expect_continue) && !self.closing {
+            // `receive`: the first read of the body.
+            let _ = writer.write_all(b"HTTP/1.1 100 Continue\r\n\r\n").await;
         }
-        let reads_body = cycle
-            .started
-            .as_ref()
-            .is_some_and(|routed| self.app.reads_body(routed));
         if reads_body && cycle.more_body {
             return;
         }
-        let Some(routed) = cycle.started.clone() else {
-            return;
-        };
+        let routed = cycle.routed.clone();
+        // Keep only the scope for the access line. An unread body still controls
+        // flow until the response is sent.
+        let body = std::mem::take(&mut cycle.request.body);
         let mut request = cycle.request.clone();
-        if !reads_body {
-            request.body.clear();
+        if reads_body {
+            request.body = body;
+        } else {
+            cycle.request.body = body;
         }
         let app = Arc::clone(&self.app);
         self.running = Some(Box::pin(async move { app.answer(routed, request).await }));
@@ -809,12 +821,10 @@ impl Connection {
         }
     }
 
-    /// uvicorn's `send_400_response`, with its warning.
-    async fn bad_request(&mut self, writer: &mut OwnedWriteHalf) {
-        self.app
-            .log
-            .log(LogRecord::uvicorn_warning(INVALID_REQUEST));
-        let mut out = status::status_line(400);
+    /// uvicorn's `send_400_response` and the matching 413 for a body over the limit.
+    async fn refuse(&mut self, writer: &mut OwnedWriteHalf, status: u16, message: &str) {
+        self.app.log.log(LogRecord::uvicorn_warning(message));
+        let mut out = status::status_line(status);
         for (name, value) in default_headers(&self.config) {
             out.extend_from_slice(&name);
             out.extend_from_slice(b": ");
@@ -822,9 +832,9 @@ impl Connection {
             out.extend_from_slice(b"\r\n");
         }
         out.extend_from_slice(b"content-type: text/plain; charset=utf-8\r\n");
-        out.extend_from_slice(format!("content-length: {}\r\n", INVALID_REQUEST.len()).as_bytes());
+        out.extend_from_slice(format!("content-length: {}\r\n", message.len()).as_bytes());
         out.extend_from_slice(b"connection: close\r\n\r\n");
-        out.extend_from_slice(INVALID_REQUEST.as_bytes());
+        out.extend_from_slice(message.as_bytes());
         let _ = writer.write_all(&out).await;
     }
 }

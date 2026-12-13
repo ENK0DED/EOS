@@ -152,7 +152,7 @@ impl RequestValidationError {
             text.push_str("\n  Endpoint: ");
             text.push_str(endpoint);
         }
-        let text = text.trim_end_matches(char::is_whitespace).to_owned();
+        text.truncate(text.trim_end_matches(char::is_whitespace).len());
         Self { errors, text }
     }
 }
@@ -303,15 +303,18 @@ pub fn handle(raised: &Raised, request: &Request, log: &dyn LogSink) -> Response
             }),
             log,
         ),
-        Raised::Validation(error) => problem_response(
-            request,
-            422,
-            "Validation Error",
-            "Request validation failed.",
-            "/problems/validation",
-            Some(LogRecord::exception("RequestValidationError", &error.text)),
-            log,
-        ),
+        Raised::Validation(error) => {
+            log.exception("RequestValidationError", &error.text);
+            problem_response(
+                request,
+                422,
+                "Validation Error",
+                "Request validation failed.",
+                "/problems/validation",
+                None,
+                log,
+            )
+        }
         Raised::Other(error) => {
             let mut response = problem_response(
                 request,

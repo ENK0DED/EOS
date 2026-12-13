@@ -148,10 +148,24 @@ pub(crate) fn validate_field(
     match adapter.validate_python(value, ValidateOptions::default()) {
         Ok(value) => Ok(value),
         Err(ModelError::Validation(error)) => {
-            let errors = error.errors_with(ErrorsOptions {
+            // as_dict_with clones its input. Move it out first and replace
+            // the placeholder in place, keeping input before ctx in the log.
+            let options = ErrorsOptions {
                 include_url: false,
                 ..ErrorsOptions::default()
-            });
+            };
+            let errors = error
+                .errors
+                .into_iter()
+                .map(|mut line| {
+                    let input = std::mem::replace(&mut line.input, Value::None);
+                    let mut entry = line.as_dict_with(error.input_type, options);
+                    if let Value::Dict(dict) = &mut entry {
+                        dict.insert("input".into(), input);
+                    }
+                    entry
+                })
+                .collect();
             Err(Failure::Errors(with_loc_prefix(errors, loc)))
         }
         Err(ModelError::Raised(raised)) => Err(Failure::Raised(raised)),
@@ -189,10 +203,7 @@ fn missing_error(loc: &[Value]) -> Value {
 }
 
 /// `_regenerate_error_with_loc`: `{**err, "loc": loc_prefix + err["loc"]}`.
-fn with_loc_prefix(errors: Value, prefix: &[Value]) -> Vec<Value> {
-    let Value::List(errors) = errors else {
-        return Vec::new();
-    };
+fn with_loc_prefix(errors: Vec<Value>, prefix: &[Value]) -> Vec<Value> {
     errors
         .into_iter()
         .map(|error| match error {
@@ -219,13 +230,12 @@ fn with_loc_prefix(errors: Value, prefix: &[Value]) -> Vec<Value> {
 /// valid dictionary or instance of Entry`, `ctx` `class_name`); case
 /// `http/requests/answer_body`, `model array`. The inputs of the HTTP layer (JSON values,
 /// bytes, text) are never objects with attributes, so the error is rewritten here.
-fn from_attributes_error(dict: Dict) -> Value {
+fn from_attributes_error(mut dict: Dict) -> Value {
     if !matches!(dict.get_str("type"), Some(Value::Str(kind)) if kind == "model_type") {
         return Value::Dict(dict);
     }
-    let field = |dict: &Dict, key: &str| dict.get_str(key).cloned().unwrap_or(Value::None);
-    let loc = field(&dict, "loc");
-    let input = field(&dict, "input");
+    let loc = dict.remove(&"loc".into()).unwrap_or(Value::None);
+    let input = dict.remove(&"input".into()).unwrap_or(Value::None);
     Value::Dict(Dict::from_str_pairs(vec![
         (
             "type".to_owned(),

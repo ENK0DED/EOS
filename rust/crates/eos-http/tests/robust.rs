@@ -315,3 +315,61 @@ fn incomplete_requests_are_closed_after_their_time() {
     let mut silent = std::net::TcpStream::connect(server.addr).unwrap_or_else(|e| panic!("{e}"));
     assert!(!closed_within(&mut silent, Duration::from_millis(800)));
 }
+
+#[test]
+fn the_body_limit_applies_only_to_data_the_route_reads() {
+    use eos_http::app::{App, Handler, Reply};
+    use eos_http::wire::ServerConfig;
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    let start = |max_body| {
+        let log = Arc::new(eos_http::log::MemoryLog::default());
+        let mut app = App::new(log.clone());
+        let echo = Handler::asynchronous(|request| async move {
+            Ok(Reply::Response(eos_http::response::Response::new(
+                200,
+                request.body,
+                None,
+                &[],
+            )))
+        });
+        app.push(
+            App::api_route("POST", "/", "echo", echo)
+                .unwrap()
+                .with_body(),
+        );
+        common::Server::serve_with(
+            app,
+            log,
+            ServerConfig {
+                max_body,
+                ..ServerConfig::default()
+            },
+        )
+    };
+    let server = start(Some(4));
+    let send = |server: &common::Server, path: &str, data: &str| {
+        let request = format!("POST {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n{data}");
+        let reply = server.exchange(request.as_bytes(), Duration::from_secs(1));
+        assert!(reply.ends_with(b"<closed>"), "{reply:?}");
+        String::from_utf8(reply).unwrap()
+    };
+    let oversized = "Content-Length: 5\r\nExpect: 100-continue\r\n\r\n";
+    for data in [
+        oversized,
+        "Transfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n2\r\n",
+    ] {
+        let answer = send(&server, "/", data);
+        assert!(answer.starts_with("HTTP/1.1 413 "), "{answer}");
+        assert!(answer.contains("connection: close\r\n"));
+    }
+    for data in [
+        "Content-Length: 4\r\n\r\nabcd",
+        "Transfer-Encoding: chunked\r\n\r\n2;more\r\nab\r\n2\r\ncd\r\n0\r\n\r\n",
+    ] {
+        assert!(send(&server, "/", data).ends_with("\r\n\r\nabcd<closed>"));
+    }
+    assert!(send(&server, "/missing", oversized).starts_with("HTTP/1.1 404 "));
+    assert!(send(&start(None), "/", "Content-Length: 5\r\n\r\nabcde").ends_with("abcde<closed>"));
+}

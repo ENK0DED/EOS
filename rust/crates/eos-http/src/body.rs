@@ -102,9 +102,9 @@ fn from_code_points(points: impl IntoIterator<Item = u32>) -> Result<String, Dec
 }
 
 /// UTF-8 with `surrogatepass`: an encoded surrogate (`ED A0..BF xx`) decodes.
-fn decode_utf8(data: &[u8]) -> Result<String, DecodeError> {
+fn decode_utf8(data: &[u8]) -> Result<&str, DecodeError> {
     match std::str::from_utf8(data) {
-        Ok(text) => Ok(text.to_owned()),
+        Ok(text) => Ok(text),
         Err(error) => {
             let at = error.valid_up_to();
             match data.get(at..at + 3) {
@@ -185,6 +185,13 @@ fn decode_utf32(data: &[u8], big_endian: bool) -> Result<String, DecodeError> {
 ///
 /// See [`DecodeError`].
 pub fn decode_json_bytes(data: &[u8]) -> Result<String, DecodeError> {
+    decoded_text(data).map(std::borrow::Cow::into_owned)
+}
+
+// Most JSON is UTF-8. Borrow the request bytes until a decoding error needs
+// its own copy of the document or a different encoding needs transcoding.
+fn decoded_text(data: &[u8]) -> Result<std::borrow::Cow<'_, str>, DecodeError> {
+    use std::borrow::Cow;
     match detect_encoding(data) {
         "utf-32" => match data {
             [0x00, 0x00, 0xfe, 0xff, rest @ ..] => decode_utf32(rest, true),
@@ -196,13 +203,14 @@ pub fn decode_json_bytes(data: &[u8]) -> Result<String, DecodeError> {
             [_, _, rest @ ..] => decode_utf16(rest, false),
             _ => Err(DecodeError::Invalid),
         },
-        "utf-8-sig" => decode_utf8(data.get(3..).unwrap_or_default()),
+        "utf-8-sig" => return decode_utf8(data.get(3..).unwrap_or_default()).map(Cow::Borrowed),
         "utf-16-be" => decode_utf16(data, true),
         "utf-16-le" => decode_utf16(data, false),
         "utf-32-be" => decode_utf32(data, true),
         "utf-32-le" => decode_utf32(data, false),
-        _ => decode_utf8(data),
+        _ => return decode_utf8(data).map(Cow::Borrowed),
     }
+    .map(Cow::Owned)
 }
 
 /// The failure of `request.json()`.
@@ -239,7 +247,7 @@ pub enum JsonError {
 ///
 /// See [`JsonError`].
 pub fn json_loads(data: &[u8]) -> Result<Value, JsonError> {
-    let text = match decode_json_bytes(data) {
+    let text = match decoded_text(data) {
         Ok(text) => text,
         Err(DecodeError::Invalid) => return Err(JsonError::Unicode),
         Err(DecodeError::LoneSurrogate) => return Err(JsonError::LoneSurrogate),
@@ -265,7 +273,7 @@ pub fn json_loads(data: &[u8]) -> Result<Value, JsonError> {
                 msg: msg.to_owned(),
                 pos,
                 text: error.message.clone(),
-                doc: text,
+                doc: text.into_owned(),
             })
         }
     }

@@ -306,7 +306,16 @@ impl App {
                         Err(raised) => return self.raised(&raised, &request),
                     }
                 }
-                let outcome = run_handler(&route.handler, request.clone()).await;
+                // Keep the scope for a possible problem response. The handler owns
+                // the body and validated arguments, which can both be large.
+                let body = std::mem::take(&mut request.body);
+                let arguments = std::mem::take(&mut request.arguments);
+                let handler_request = Request {
+                    body,
+                    arguments,
+                    ..request.clone()
+                };
+                let outcome = run_handler(&route.handler, handler_request).await;
                 let rendered = match outcome {
                     Ok(reply) => encode::render_reply(
                         reply,
