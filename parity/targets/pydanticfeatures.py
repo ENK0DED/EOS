@@ -55,7 +55,7 @@ from pydantic import (
 from pydantic_core import core_schema, to_jsonable_python
 
 from parity.case import Case
-from parity.targets.pydanticmodels import _type_text
+from parity.targets.pydanticmodels import _type_text, describe_class
 from parity.pydanticcodec import (
     attempt,
     decode,
@@ -1051,6 +1051,64 @@ class Computed(BaseModel):
         return ",".join(tags)
 
 
+class SerializerReturns(BaseModel):
+    """Field serializers that return their value, with different return annotations.
+
+    The annotation decides the serializer of the returned value: ``float`` keeps NaN and
+    infinity in ``model_dump(mode="json")``, none and ``Any`` infer the type and write
+    ``None``; a type the value does not match falls back to inference.
+    """
+
+    typed: float = 1.0
+    untyped: float = 1.0
+    any_typed: float = 1.0
+    as_str: float = 1.0
+    as_int: float = 1.0
+    listed: float = 1.0
+    optional: Optional[float] = None
+
+    @field_serializer("typed")
+    def keep_typed(self, value: float) -> float:
+        """Return the value."""
+        return value
+
+    @field_serializer("untyped")
+    def keep_untyped(self, value):  # noqa: ANN001, ANN202
+        """Return the value, without a return annotation."""
+        return value
+
+    @field_serializer("any_typed")
+    def keep_any(self, value: float) -> Any:
+        """Return the value as ``Any``."""
+        return value
+
+    @field_serializer("as_str")
+    def keep_as_str(self, value: float) -> str:
+        """Return the value under a ``str`` annotation."""
+        return value  # type: ignore[return-value]
+
+    @field_serializer("as_int")
+    def keep_as_int(self, value: float) -> int:
+        """Return the value under an ``int`` annotation."""
+        return value  # type: ignore[return-value]
+
+    @field_serializer("listed")
+    def keep_listed(self, value: float) -> list[float]:
+        """Return the value in a list."""
+        return [value]
+
+    @field_serializer("optional")
+    def keep_optional(self, value: Optional[float]) -> Optional[float]:
+        """Return the value."""
+        return value
+
+
+class SerializerReturnsConstants(SerializerReturns):
+    """``SerializerReturns`` with ``ser_json_inf_nan="constants"``."""
+
+    model_config = ConfigDict(ser_json_inf_nan="constants")
+
+
 class Dumped(BaseModel):
     """Values whose dumps differ between the modes: floats, bytes, enums, tuples, sets, paths."""
 
@@ -1269,6 +1327,7 @@ MODELS: dict[str, type[BaseModel]] = {
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         BeforeModelEnum, Series, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
+        SerializerReturns, SerializerReturnsConstants,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
@@ -1760,6 +1819,11 @@ def declared(name: str) -> dict[str, Any]:
     except Exception as error:  # noqa: BLE001 - the exception of the declaration is the result
         return {"raised": [type(error).__name__, str(error)]}
     return {"ok": True}
+
+
+def describe(model: str) -> dict[str, Any]:
+    """Return the field descriptions of the model named ``model`` (``describe_class``)."""
+    return describe_class(MODELS[model])
 
 
 def repr_str(model: str, data: Any) -> dict[str, Any]:
@@ -2717,6 +2781,10 @@ def record() -> list[Case]:
                      {"mapping": {"f": 0.1, "t": (1, "x"), "s": {"a"}, "n": None, "b": b"x", "e": Color.RED}},
                      {"inner": {"a": 1}, "path": "rel/p"}, {"number": 123456789.0, "count": -5}, {"raw": b"\xff"}]  # fmt: skip
     _calls(serialization, "Dumped", [(repr(v), v) for v in dumped_inputs])
+    special = [math.nan, math.inf, -math.inf, 1.5, 2.0]
+    for model in ("SerializerReturns", "SerializerReturnsConstants"):
+        returns = [{key: value for key in SerializerReturns.model_fields} for value in special]
+        _calls(serialization, model, [(f"all={v['typed']!r}", v) for v in returns])
     raising_inputs = [{}, {"n": 0}, {"tag": "bad"}, {"n": 0, "tag": "bad"}]
     _calls(serialization, "Raising", [(repr(v), v) for v in raising_inputs])
     unprintable = {"x": NeedsField.model_construct()}  # type: ignore[call-arg]
@@ -2728,6 +2796,15 @@ def record() -> list[Case]:
     quotients.append(2**1074 * 20 // 51)
     _calls(serialization, "Raising", [(f"n={n}", {"n": n}) for n in quotients])
     cases.append(serialization)
+    descriptions = Case(
+        "pydantic/features/describe",
+        describe,
+        "model_fields, model_computed_fields and the decorators of the feature models, as "
+        "the Rust declarations state them.",
+    )
+    for model in ("Computed", "SerializerReturns", "SerializerReturnsConstants"):
+        descriptions.call(model, model)
+    cases.append(descriptions)
     reprs = Case(
         "pydantic/features/repr_str",
         repr_str,

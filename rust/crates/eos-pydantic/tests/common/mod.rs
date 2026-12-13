@@ -4,6 +4,7 @@
 #![allow(dead_code)] // each test file uses some of them
 
 pub mod celsius;
+pub mod describe;
 
 use std::collections::HashMap;
 use std::sync::Arc;

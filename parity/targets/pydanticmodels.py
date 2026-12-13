@@ -241,13 +241,23 @@ CONFIG_DEFAULTS: dict[str, Any] = {
 }
 
 
+def _serializer_return_type(func: Any) -> str | None:
+    """Return the return annotation of a field serializer as text, ``None`` without one."""
+    hints = typing.get_type_hints(func)
+    return _type_text(hints["return"]) if "return" in hints else None
+
+
 def describe(model: str) -> dict[str, Any]:
-    """Return the field descriptions of the model named ``model`` and its configuration.
+    """Return the field descriptions of the model named ``model`` and its configuration."""
+    return describe_class(MODELS[model])
+
+
+def describe_class(cls: type[BaseModel]) -> dict[str, Any]:
+    """Return the field descriptions of the model class ``cls`` and its configuration.
 
     The configuration holds the keys of ``CONFIG_DEFAULTS`` whose value differs from the
     default, in the order of ``CONFIG_DEFAULTS``.
     """
-    cls = MODELS[model]
     model_config: dict[str, Any] = dict(cls.model_config)
     config = {
         key: encode(model_config[key])
@@ -269,7 +279,12 @@ def describe(model: str) -> dict[str, Any]:
             for key, item in cls.__pydantic_decorators__.model_validators.items()
         ],
         "field_serializers": [
-            {"name": key, "fields": list(item.info.fields), "mode": item.info.mode}
+            {
+                "name": key,
+                "fields": list(item.info.fields),
+                "mode": item.info.mode,
+                "return_type": _serializer_return_type(item.func),
+            }
             for key, item in cls.__pydantic_decorators__.field_serializers.items()
         ],
     }

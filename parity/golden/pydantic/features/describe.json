@@ -1,0 +1,571 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/describe",
+ "function": "parity.targets.pydanticfeatures:describe",
+ "description": "model_fields, model_computed_fields and the decorators of the feature models, as the Rust declarations state them.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Computed",
+   "args": {
+    "model": "Computed"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "width",
+      "required": false,
+      "default": {"$f64": "4000000000000000", "repr": "2.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "height",
+      "required": false,
+      "default": {"$f64": "4008000000000000", "repr": "3.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "tags",
+      "required": false,
+      "default": null,
+      "factory": ["list"],
+      "factory_name": "list",
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "area",
+      "return_type": "float",
+      "description": "Width times height.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "tag_count",
+      "return_type": "int",
+      "description": "The number of tags.",
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {},
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": [
+     {
+      "name": "join_tags",
+      "fields": ["tags"],
+      "mode": "plain",
+      "return_type": "str"
+     }
+    ]
+   }
+  },
+  {
+   "label": "SerializerReturns",
+   "args": {
+    "model": "SerializerReturns"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "typed",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "untyped",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "any_typed",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "as_str",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "as_int",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "listed",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "optional",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {},
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": [
+     {
+      "name": "keep_typed",
+      "fields": ["typed"],
+      "mode": "plain",
+      "return_type": "float"
+     },
+     {
+      "name": "keep_untyped",
+      "fields": ["untyped"],
+      "mode": "plain",
+      "return_type": null
+     },
+     {
+      "name": "keep_any",
+      "fields": ["any_typed"],
+      "mode": "plain",
+      "return_type": "Any"
+     },
+     {
+      "name": "keep_as_str",
+      "fields": ["as_str"],
+      "mode": "plain",
+      "return_type": "str"
+     },
+     {
+      "name": "keep_as_int",
+      "fields": ["as_int"],
+      "mode": "plain",
+      "return_type": "int"
+     },
+     {
+      "name": "keep_listed",
+      "fields": ["listed"],
+      "mode": "plain",
+      "return_type": "list[float]"
+     },
+     {
+      "name": "keep_optional",
+      "fields": ["optional"],
+      "mode": "plain",
+      "return_type": "Optional[float]"
+     }
+    ]
+   }
+  },
+  {
+   "label": "SerializerReturnsConstants",
+   "args": {
+    "model": "SerializerReturnsConstants"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "typed",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "untyped",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "any_typed",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "as_str",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "as_int",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "listed",
+      "required": false,
+      "default": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "optional",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {},
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": [
+     {
+      "name": "keep_typed",
+      "fields": ["typed"],
+      "mode": "plain",
+      "return_type": "float"
+     },
+     {
+      "name": "keep_untyped",
+      "fields": ["untyped"],
+      "mode": "plain",
+      "return_type": null
+     },
+     {
+      "name": "keep_any",
+      "fields": ["any_typed"],
+      "mode": "plain",
+      "return_type": "Any"
+     },
+     {
+      "name": "keep_as_str",
+      "fields": ["as_str"],
+      "mode": "plain",
+      "return_type": "str"
+     },
+     {
+      "name": "keep_as_int",
+      "fields": ["as_int"],
+      "mode": "plain",
+      "return_type": "int"
+     },
+     {
+      "name": "keep_listed",
+      "fields": ["listed"],
+      "mode": "plain",
+      "return_type": "list[float]"
+     },
+     {
+      "name": "keep_optional",
+      "fields": ["optional"],
+      "mode": "plain",
+      "return_type": "Optional[float]"
+     }
+    ]
+   }
+  }
+ ]
+}

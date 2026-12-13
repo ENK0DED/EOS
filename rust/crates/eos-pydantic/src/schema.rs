@@ -930,6 +930,9 @@ pub struct FieldSerializer {
     pub func: TrySerializerFn,
     /// The function's name.
     pub name: String,
+    /// The return annotation, `None` without one: the returned value is dumped by the
+    /// serializer of this type (`return_schema`), else by inference (also for `Any`).
+    pub return_type: Option<Type>,
 }
 
 /// A field of a model class as declared, with the core schema pydantic builds for it.
@@ -1202,7 +1205,17 @@ impl ModelBuilder {
             fields: fields.iter().map(|f| (*f).to_owned()).collect(),
             func: Arc::new(func),
             name: name.to_owned(),
+            return_type: None,
         });
+        self
+    }
+
+    /// The return annotation of the field serializer declared last (`def f(...) -> float`).
+    #[must_use]
+    pub fn serializer_return_type(mut self, return_type: Type) -> Self {
+        if let Some(serializer) = self.field_serializers.last_mut() {
+            serializer.return_type = Some(return_type);
+        }
         self
     }
 

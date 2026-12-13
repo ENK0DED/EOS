@@ -779,15 +779,16 @@ fn key_filter(
 // Models
 // --------------------------------------------------------------------------------------
 
-/// One entry of a model's dump: key, value to dump, its filters, and whether it is the
-/// output of a field serializer (dumped by inference).
+/// One entry of a model's dump: key, value to dump, its filters, and the type it is dumped
+/// as.
 struct Entry {
     key: String,
     value: Value,
     include: Option<Value>,
     exclude: Option<Value>,
     /// The type whose serializer pydantic-core uses: the field's annotation, the return type
-    /// of a computed field; `None` after a field serializer and for an extra.
+    /// of a computed field or of a field serializer; `None` for an extra and after a field
+    /// serializer without a return annotation.
     annotation: Option<Type>,
 }
 
@@ -1019,7 +1020,7 @@ fn model_entries(
             .find(|s| s.fields.iter().any(|f| f == key || f == "*"))
         {
             Some(serializer) => match (serializer.func)(model, value) {
-                Ok(dumped) => (dumped, None),
+                Ok(dumped) => (dumped, serializer.return_type.clone()),
                 // `FunctionPlainSerializer` raises what the function raised inside a
                 // `PydanticSerializationError`.
                 Err(error) => {

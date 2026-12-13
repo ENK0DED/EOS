@@ -995,6 +995,716 @@
    }
   },
   {
+   "label": "SerializerReturns python all=nan",
+   "args": {
+    "model": "SerializerReturns",
+    "data": {
+     "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "untyped": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "any_typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "as_str": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "as_int": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "listed": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturns(typed=nan, untyped=nan, any_typed=nan, as_str=nan, as_int=nan, listed=nan, optional=nan)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturns",
+      {
+       "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "untyped": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "any_typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_str": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_int": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "listed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "untyped": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "any_typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_str": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_int": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "listed": [
+        "list",
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "untyped": null,
+       "any_typed": null,
+       "as_str": null,
+       "as_int": null,
+       "listed": [
+        "list",
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":null,\"untyped\":null,\"any_typed\":null,\"as_str\":null,\"as_int\":null,\"listed\":[null],\"optional\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturns python all=inf",
+   "args": {
+    "model": "SerializerReturns",
+    "data": {
+     "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "untyped": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "any_typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "as_str": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "as_int": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "listed": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturns(typed=inf, untyped=inf, any_typed=inf, as_str=inf, as_int=inf, listed=inf, optional=inf)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturns",
+      {
+       "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "untyped": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "any_typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_str": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_int": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "listed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "untyped": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "any_typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_str": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_int": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "listed": [
+        "list",
+        {"$f64": "7ff0000000000000", "repr": "inf"}
+       ],
+       "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "untyped": null,
+       "any_typed": null,
+       "as_str": null,
+       "as_int": null,
+       "listed": [
+        "list",
+        {"$f64": "7ff0000000000000", "repr": "inf"}
+       ],
+       "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":null,\"untyped\":null,\"any_typed\":null,\"as_str\":null,\"as_int\":null,\"listed\":[null],\"optional\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturns python all=-inf",
+   "args": {
+    "model": "SerializerReturns",
+    "data": {
+     "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "untyped": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "any_typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "as_str": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "as_int": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "listed": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturns(typed=-inf, untyped=-inf, any_typed=-inf, as_str=-inf, as_int=-inf, listed=-inf, optional=-inf)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturns",
+      {
+       "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "untyped": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "any_typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_str": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_int": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "listed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "untyped": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "any_typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_str": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_int": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "listed": [
+        "list",
+        {"$f64": "fff0000000000000", "repr": "-inf"}
+       ],
+       "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "untyped": null,
+       "any_typed": null,
+       "as_str": null,
+       "as_int": null,
+       "listed": [
+        "list",
+        {"$f64": "fff0000000000000", "repr": "-inf"}
+       ],
+       "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":null,\"untyped\":null,\"any_typed\":null,\"as_str\":null,\"as_int\":null,\"listed\":[null],\"optional\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturns python all=1.5",
+   "args": {
+    "model": "SerializerReturns",
+    "data": {
+     "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "listed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturns(typed=1.5, untyped=1.5, any_typed=1.5, as_str=1.5, as_int=1.5, listed=1.5, optional=1.5)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturns",
+      {
+       "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "listed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "listed": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "listed": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":1.5,\"untyped\":1.5,\"any_typed\":1.5,\"as_str\":1.5,\"as_int\":1.5,\"listed\":[1.5],\"optional\":1.5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturns python all=2.0",
+   "args": {
+    "model": "SerializerReturns",
+    "data": {
+     "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+     "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+     "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+     "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+     "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+     "listed": {"$f64": "4000000000000000", "repr": "2.0"},
+     "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturns(typed=2.0, untyped=2.0, any_typed=2.0, as_str=2.0, as_int=2.0, listed=2.0, optional=2.0)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturns",
+      {
+       "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+       "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+       "listed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+       "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+       "listed": [
+        "list",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+       "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+       "listed": [
+        "list",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":2.0,\"untyped\":2.0,\"any_typed\":2.0,\"as_str\":2.0,\"as_int\":2.0,\"listed\":[2.0],\"optional\":2.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturnsConstants python all=nan",
+   "args": {
+    "model": "SerializerReturnsConstants",
+    "data": {
+     "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "untyped": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "any_typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "as_str": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "as_int": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "listed": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturnsConstants(typed=nan, untyped=nan, any_typed=nan, as_str=nan, as_int=nan, listed=nan, optional=nan)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturnsConstants",
+      {
+       "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "untyped": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "any_typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_str": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_int": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "listed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "untyped": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "any_typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_str": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_int": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "listed": [
+        "list",
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "untyped": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "any_typed": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_str": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "as_int": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "listed": [
+        "list",
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       "optional": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":NaN,\"untyped\":NaN,\"any_typed\":NaN,\"as_str\":NaN,\"as_int\":NaN,\"listed\":[NaN],\"optional\":NaN}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturnsConstants python all=inf",
+   "args": {
+    "model": "SerializerReturnsConstants",
+    "data": {
+     "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "untyped": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "any_typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "as_str": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "as_int": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "listed": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturnsConstants(typed=inf, untyped=inf, any_typed=inf, as_str=inf, as_int=inf, listed=inf, optional=inf)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturnsConstants",
+      {
+       "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "untyped": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "any_typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_str": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_int": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "listed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "untyped": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "any_typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_str": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_int": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "listed": [
+        "list",
+        {"$f64": "7ff0000000000000", "repr": "inf"}
+       ],
+       "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "untyped": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "any_typed": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_str": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "as_int": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "listed": [
+        "list",
+        {"$f64": "7ff0000000000000", "repr": "inf"}
+       ],
+       "optional": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":Infinity,\"untyped\":Infinity,\"any_typed\":Infinity,\"as_str\":Infinity,\"as_int\":Infinity,\"listed\":[Infinity],\"optional\":Infinity}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturnsConstants python all=-inf",
+   "args": {
+    "model": "SerializerReturnsConstants",
+    "data": {
+     "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "untyped": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "any_typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "as_str": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "as_int": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "listed": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturnsConstants(typed=-inf, untyped=-inf, any_typed=-inf, as_str=-inf, as_int=-inf, listed=-inf, optional=-inf)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturnsConstants",
+      {
+       "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "untyped": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "any_typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_str": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_int": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "listed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "untyped": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "any_typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_str": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_int": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "listed": [
+        "list",
+        {"$f64": "fff0000000000000", "repr": "-inf"}
+       ],
+       "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "untyped": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "any_typed": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_str": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "as_int": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "listed": [
+        "list",
+        {"$f64": "fff0000000000000", "repr": "-inf"}
+       ],
+       "optional": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":-Infinity,\"untyped\":-Infinity,\"any_typed\":-Infinity,\"as_str\":-Infinity,\"as_int\":-Infinity,\"listed\":[-Infinity],\"optional\":-Infinity}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturnsConstants python all=1.5",
+   "args": {
+    "model": "SerializerReturnsConstants",
+    "data": {
+     "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "listed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturnsConstants(typed=1.5, untyped=1.5, any_typed=1.5, as_str=1.5, as_int=1.5, listed=1.5, optional=1.5)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturnsConstants",
+      {
+       "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "listed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "listed": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "untyped": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "any_typed": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_str": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "as_int": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "listed": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       "optional": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":1.5,\"untyped\":1.5,\"any_typed\":1.5,\"as_str\":1.5,\"as_int\":1.5,\"listed\":[1.5],\"optional\":1.5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SerializerReturnsConstants python all=2.0",
+   "args": {
+    "model": "SerializerReturnsConstants",
+    "data": {
+     "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+     "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+     "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+     "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+     "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+     "listed": {"$f64": "4000000000000000", "repr": "2.0"},
+     "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SerializerReturnsConstants(typed=2.0, untyped=2.0, any_typed=2.0, as_str=2.0, as_int=2.0, listed=2.0, optional=2.0)"
+     },
+     "fields_set": ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+     "value": [
+      "model",
+      "SerializerReturnsConstants",
+      {
+       "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+       "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+       "listed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["any_typed", "as_int", "as_str", "listed", "optional", "typed", "untyped"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+       "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+       "listed": [
+        "list",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "untyped": {"$f64": "4000000000000000", "repr": "2.0"},
+       "any_typed": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_str": {"$f64": "4000000000000000", "repr": "2.0"},
+       "as_int": {"$f64": "4000000000000000", "repr": "2.0"},
+       "listed": [
+        "list",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "optional": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"typed\":2.0,\"untyped\":2.0,\"any_typed\":2.0,\"as_str\":2.0,\"as_int\":2.0,\"listed\":[2.0],\"optional\":2.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "Raising python {}",
    "args": {
     "model": "Raising",

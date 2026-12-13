@@ -7,7 +7,7 @@ use std::sync::{Arc, OnceLock};
 
 use common::Registry;
 use common::celsius::{CelsiusObject, CelsiusType};
-use eos_parity::{Error, Value as Golden};
+use eos_parity::{Error, Report, Value as Golden};
 use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
@@ -1436,9 +1436,12 @@ fn registry() -> &'static Registry {
                 Type::list(Type::Str),
                 Field::factory("list", || Value::List(Vec::new())),
             )
-            .computed_field("area", Type::Float, None, move |model| {
-                Value::Float(float_of(model, "width") * float_of(model, "height"))
-            })
+            .computed_field(
+                "area",
+                Type::Float,
+                Some("Width times height."),
+                move |model| Value::Float(float_of(model, "width") * float_of(model, "height")),
+            )
             .computed_field(
                 "tag_count",
                 Type::Int,
@@ -1456,7 +1459,51 @@ fn registry() -> &'static Registry {
                 }
                 other => other.clone(),
             })
+            .serializer_return_type(Type::Str)
             .build();
+        let serializer_returns = |name: &str, ser_json_inf_nan: InfNan| {
+            let keep = |_: &ModelInstance, value: &Value| value.clone();
+            let mut builder = ModelBuilder::new(name).config(Config {
+                ser_json_inf_nan,
+                ..Config::default()
+            });
+            for field in [
+                "typed",
+                "untyped",
+                "any_typed",
+                "as_str",
+                "as_int",
+                "listed",
+            ] {
+                builder = builder.field(field, Type::Float, Field::default(1.0));
+            }
+            builder
+                .field(
+                    "optional",
+                    Type::optional(Type::Float),
+                    Field::default(Value::None),
+                )
+                .field_serializer(&["typed"], "keep_typed", keep)
+                .serializer_return_type(Type::Float)
+                .field_serializer(&["untyped"], "keep_untyped", keep)
+                .field_serializer(&["any_typed"], "keep_any", keep)
+                .serializer_return_type(Type::Any)
+                .field_serializer(&["as_str"], "keep_as_str", keep)
+                .serializer_return_type(Type::Str)
+                .field_serializer(&["as_int"], "keep_as_int", keep)
+                .serializer_return_type(Type::Int)
+                .field_serializer(&["listed"], "keep_listed", |_, value| {
+                    Value::List(vec![value.clone()])
+                })
+                .serializer_return_type(Type::list(Type::Float))
+                .field_serializer(&["optional"], "keep_optional", keep)
+                .serializer_return_type(Type::optional(Type::Float))
+        };
+        let serializer_returns_null = serializer_returns("SerializerReturns", InfNan::Null).build();
+        let serializer_returns_constants =
+            serializer_returns("SerializerReturnsConstants", InfNan::Constants)
+                .subclass_of(&serializer_returns_null)
+                .build();
         let dumped = ModelBuilder::new("Dumped")
             .config(Config {
                 populate_by_name: true,
@@ -1810,6 +1857,8 @@ fn registry() -> &'static Registry {
             &star_validator,
             &model_validators,
             &computed,
+            &serializer_returns_null,
+            &serializer_returns_constants,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -2061,6 +2110,17 @@ fn date_error_templates() -> Result<(), Error> {
             errors,
         };
         report.add(call.compare_result(Golden::map([("error", common::error_outcome(&error))])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn declarations_match_the_field_descriptions() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/describe")?.calls {
+        let class = registry().model(call.arg("model")?.as_str()?);
+        report.add(call.compare_result(common::describe::description(class)));
     }
     report.finish();
     Ok(())

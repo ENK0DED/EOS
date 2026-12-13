@@ -4676,6 +4676,14 @@ that was made to the port, and the first call that then failed.
   setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares
   no property setter (`git grep -n '\.setter' src/akkudoktoreos`). Case `assign`
   (`AssignComputed`, `NeedsField`, `FrozenComputed`).
+- **The return annotation of a field serializer** (`ModelBuilder::serializer_return_type`)
+  chooses the serializer of the returned value (`return_schema`): `-> float`,
+  `-> list[float]` and `-> Optional[float]` keep NaN and infinity in
+  `model_dump(mode="json")`, while no annotation and `-> Any` infer and write `None`. A type the
+  value does not match (`-> str`, `-> int` for a float) falls back to inference, with a
+  warning in Python. EOS has one field serializer, `-> str`
+  (`config/configabc.py:283`). Case `pydantic/features/serialization/validate`
+  (`SerializerReturns`, `SerializerReturnsConstants`) and `pydantic/features/describe`.
 - **Generic models** (`TypeVar::unbound`, `TypeVar::bound`, `TypeVar::constrained`,
   `ModelBuilder::generic_of`): a field typed by a type variable validates as `Any` when
   the variable is unbound, as its bound when it has one, and as the union of its
