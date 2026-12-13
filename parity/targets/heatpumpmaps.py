@@ -565,6 +565,11 @@ def _operating_case() -> Case:
         # A NaN level among numbers whose result is the same in every order of the set.
         ("nan sink, query below", (point(0.0, nan(), 1.0, 300.0), point(0.0, 45.0, 1.0, 300.0)), 5.0, 40.0),
         ("nan sink, query above", (point(0.0, 35.0, 1.0, 300.0), point(0.0, nan(), 1.0, 300.0)), 0.0, 30.0),
+        # A later set (sources, loads) with a NaN whose orders all agree.
+        ("nan load, both orders", (point(0.0, 35.0, 800.0, 300.0), point(0.0, 35.0, nan(), 300.0), point(10.0, 35.0, 800.0, 300.0)), 5.0, 35.0),
+        ("nan source, both orders", (point(0.0, 35.0, 1.0, 300.0), point(nan(), 35.0, 1.0, 300.0), point(8.0, 45.0, 1.0, 300.0)), 5.0, 40.0),
+        # Seven items, every order tried (161 sorted results, all empty).
+        ("nan sink, seven items", tuple(point(5.0, 32.0 + sink, 1.0, 300.0) for sink in range(6)) + (point(5.0, nan(), 1.0, 300.0),), 5.0, 40.0),
         # Determined in Python by the set table, which the port does not model (it refuses).
         ("set table: sinks 32, 33, nan", (point(5.0, 32.0, 1.0, 300.0), point(5.0, 33.0, 1.0, 300.0), point(5.0, nan(), 1.0, 300.0)), 5.0, 32.5),
         ("set table: sources 0, nan", (point(0.0, 35.0, 1.0, 300.0), point(nan(), 35.0, 1.0, 300.0)), 5.0, 35.0),

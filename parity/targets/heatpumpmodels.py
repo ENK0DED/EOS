@@ -861,6 +861,20 @@ def _repeated_case() -> Case:
                     count,
                     kind,
                 )
+    # The modes differ: a numeric str passes only lax, a tuple is a tuple in Python and a
+    # list in JSON (input_type of float_type).
+    for label, cop_value in [("cop '2.0'", "2.0"), ("cop (2.0,)", (2.0,))]:
+        for kind in ("default", "lax", "strict", "json"):
+            item = {**COP, "cop": cop_value}
+            case.call(
+                f"cop_points 1 {kind} {label}",
+                "HeatPumpProfile",
+                encode(tuples(PROFILE) if kind == "strict" else PROFILE),
+                "cop_points",
+                encode(item),
+                1,
+                kind,
+            )
     return case
 
 
