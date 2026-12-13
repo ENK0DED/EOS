@@ -74,7 +74,20 @@ class Code(enum.IntEnum):
     A = 5
 
 
-ENUMS: dict[str, type[enum.Enum]] = {"Kind": Kind, "Name": Name, "Mixed": Mixed, "Code": Code}
+class IntMixed(int, enum.Enum):
+    """An ``int`` mix-in: ``str()`` is ``IntMixed.API_TOKEN`` (``Enum.__str__``)."""
+
+    API_TOKEN = 1
+    OTHER = 2
+
+
+ENUMS: dict[str, type[enum.Enum]] = {
+    "Kind": Kind,
+    "Name": Name,
+    "Mixed": Mixed,
+    "Code": Code,
+    "IntMixed": IntMixed,
+}
 
 KEYWORD = "password"
 
@@ -455,6 +468,9 @@ def _containers() -> list[tuple[str, Any]]:
         ("plain enum secret key, empty", ["dict", [["enum", "Kind", "API_TOKEN"], ""]]),
         ("plain enum secret key, mask", ["dict", [["enum", "Kind", "API_TOKEN"], "***"]]),
         ("str enum dsn key", ["dict", [["enum", "Name", "D"], "postgresql://u:pw@h"]]),
+        ("int mix-in secret key", ["dict", [["enum", "IntMixed", "API_TOKEN"], "test"]]),
+        ("int mix-in secret key, mask", ["dict", [["enum", "IntMixed", "API_TOKEN"], "***"]]),
+        ("int mix-in plain key", ["dict", [["enum", "IntMixed", "OTHER"], "test"]]),
         (
             "masked config",
             _encode(
@@ -529,6 +545,7 @@ def _deep_inputs(frames: int) -> list[tuple[str, Any]]:
         ("str enum secret key", ["dict", [["enum", "Name", "T"], "x"]], 0),
         ("str mix-in key", ["dict", [["enum", "Mixed", "T"], "x"]], 1),
         ("int enum key", ["dict", [["enum", "Code", "A"], "x"]], 0),
+        ("int mix-in key", ["dict", [["enum", "IntMixed", "OTHER"], "x"]], 1),
         ("tuple key of a plain enum", ["dict", [["tuple", ["enum", "Kind", "API_TOKEN"]], 1]], 1),
     )  # fmt: skip
     for label, bottom, extra in bottoms:
@@ -560,6 +577,7 @@ def _deep_inputs(frames: int) -> list[tuple[str, Any]]:
         ("tuples of a str enum", "", "t", ["enum", "Name", "T"], REPR_LEVELS - 3),
         ("tuples of a str mix-in", "", "t", ["enum", "Mixed", "T"], REPR_LEVELS - 3),
         ("tuples of an int enum", "", "t", ["enum", "Code", "A"], REPR_LEVELS - 3),
+        ("tuples of an int mix-in", "", "t", ["enum", "IntMixed", "OTHER"], REPR_LEVELS - 3),
     )  # fmt: skip
     for label, first, kinds, leaf, bound_depth in keys:
         last = bound_depth + (6 if "enum" in label else 2)

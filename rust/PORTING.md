@@ -7729,9 +7729,11 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   differ). Lower case is Unicode's: the Kelvin sign lowers to `k`, so `TOKEN` is secret
   (ASCII lowering fails `'TOKEN'` with the Kelvin sign and `'my_toKen'`, 2 comparisons).
   Of dict keys, `str()` of a `StrEnum` member is its value, of an `IntEnum` member its
-  int, of a `str` mix-in or plain member `Class.NAME`, so `Mixed.T = "token"` is no
-  secret key (`redact` `enum keys`; taking the value of a mix-in fails it, 4
-  comparisons). `str()` of an exception is its message, so `{ValueError("token"):
+  int, of a `str` or `int` mix-in or plain member `Class.NAME`, so `Mixed.T = "token"` is
+  no secret key (`redact` `enum keys`; taking the value of a mix-in fails it, 4
+  comparisons), and `{IntMixed.API_TOKEN: "test"}` raises `AttributeError("'IntMixed'
+  object has no attribute 'lower'")` (`int mix-in secret key`, `... mask`, `int mix-in key
+  at frame bound`; reading an `int` mix-in as an `IntEnum` makes 6 comparisons differ). `str()` of an exception is its message, so `{ValueError("token"):
   "test"}` raises `AttributeError("'ValueError' object has no attribute 'lower'")`
   (`exception key, secret`; reading the exception as its `repr` fails 4 comparisons).
   The port holds the message as `str()` gives it; for a `KeyError` that is the `repr` of
@@ -7914,13 +7916,6 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
 
 Requests for eos-pydantic, which this base does not let this crate change:
 
-- `EnumKind::IntMixin` stands for both `enum.IntEnum` and `class E(int, Enum)`. Their
-  `str()` differs: `str(IntEnum member)` is the int, `str(E.API_TOKEN)` is
-  `E.API_TOKEN` (`Enum.__str__`). This port reads `IntMixin` as `IntEnum`, so for
-  `class E(int, Enum): API_TOKEN = 1` it returns `{E.API_TOKEN: "test"}` from `redact`
-  and `strip_masked` where Python raises `AttributeError("'E' object has no attribute
-  'lower'")` (the review's input). With the kind split, the mix-in takes the branch of
-  the plain members, and a recorded case of such a class is to be added then.
 - A `Dict` built from keys known to be unique without comparing them (`Dict::push_unique`
   or `Dict::from_unique_pairs`): the copies of `redact` and `strip_masked` keep the keys
   of their input in order. It removes the `n²/2` comparisons and the recursion of

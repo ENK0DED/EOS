@@ -38,7 +38,12 @@ impl Enums {
                         ("P", Value::from("x_password")),
                     ],
                 ),
-                EnumClass::new("Code", EnumKind::IntMixin, vec![("A", Value::from(5))]),
+                EnumClass::new("Code", EnumKind::IntEnum, vec![("A", Value::from(5))]),
+                EnumClass::new(
+                    "IntMixed",
+                    EnumKind::IntMixin,
+                    vec![("API_TOKEN", Value::from(1)), ("OTHER", Value::from(2))],
+                ),
             ],
         }
     }

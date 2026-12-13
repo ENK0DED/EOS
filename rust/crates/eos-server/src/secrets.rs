@@ -268,7 +268,7 @@ fn check_repr(root: &Value, frame: usize, frames: usize) -> Result<()> {
                     // `repr(value)`.
                     (EnumKind::Plain, inner) => todo.push((inner, level + 4, frame + 1)),
                     // `int.__repr__(value)`.
-                    (EnumKind::IntMixin, Value::Int(int)) => {
+                    (EnumKind::IntEnum | EnumKind::IntMixin, Value::Int(int)) => {
                         int_str(int)?;
                     }
                     // `str.__repr__(value)`.
@@ -304,9 +304,9 @@ fn is_secret_dict_key(key: &Value, frame: usize, frames: usize) -> Result<bool> 
         Value::Str(text) => return Ok(is_secret_key(text)),
         Value::Enum(member) => match (member.class.kind, member.value()) {
             (EnumKind::StrEnum, value) => value.as_str_like().unwrap_or("").to_owned(),
-            (EnumKind::IntMixin, Value::Int(int)) => int_str(int)?,
-            (EnumKind::IntMixin, _) => return Ok(false),
-            (EnumKind::Plain | EnumKind::StrMixin, _) => {
+            (EnumKind::IntEnum, Value::Int(int)) => int_str(int)?,
+            (EnumKind::IntEnum, _) => return Ok(false),
+            (EnumKind::Plain | EnumKind::StrMixin | EnumKind::IntMixin, _) => {
                 enter_frame(frame + 1, frames)?;
                 format!("{}.{}", member.class.name, member.name())
             }
