@@ -650,5 +650,11 @@ TARGETS = {
             "parity.targets.configeos",
             "akkudoktoreos.config: ConfigEOS and the migration of old configuration files",
         ),
+        Target(
+            "optimization_grid",
+            "optimization/grid",
+            "parity.targets.optimizationgrid",
+            "the time grid and forecast series of optimization.request.grid and forecast",
+        ),
     )
 }

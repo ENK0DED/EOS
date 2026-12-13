@@ -1,0 +1,23 @@
+[package]
+name = "eos-optimization"
+description = "Planning request, planner and solution of the optimizer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-kernel.workspace = true
+eos-models.workspace = true
+eos-numeric.workspace = true
+eos-objective.workspace = true
+eos-search.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

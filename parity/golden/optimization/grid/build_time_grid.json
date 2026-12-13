@@ -1,0 +1,2150 @@
+{
+ "format": "eos-golden/3",
+ "case": "optimization/grid/build_time_grid",
+ "function": "parity.targets.optimizationgrid:build_time_grid",
+ "description": "Hourly and 15-minute grids: run time inside slot 0, on its start, before it and after it; days with a change of the clock (spring, fall) in Berlin, New York and Lord Howe (30 minutes); a prediction shorter than the horizon (no tail), a tail longer than the budget; every refusal (interval, prediction, horizon).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "hourly",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 20, 30, 250000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 20, 30, 250000],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789546830250000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 24,
+    "prediction_hours": 48,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3fe5107f6e5d4c3b", "repr": "0.6582638888888889"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "quarter",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 900,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 24,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 45, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 52, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 900,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 45, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789548300000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 52, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789548720000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 43,
+    "control_slots": 96,
+    "requested_tail_slots": 96,
+    "prediction_hours": 48,
+    "configured_tail_slots": 96,
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "slots_per_hour": 4,
+    "first_slot_fraction": {"$f64": "3fe1111111111111", "repr": "0.5333333333333333"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "spring",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 900,
+     "horizon_hours": 12,
+     "tail_horizon_hours": 12,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 3, 15, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 3, 15, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 900,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 3, 15, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1774746900000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 3, 15, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1774746900000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1774738800000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "first": 9,
+    "control_slots": 48,
+    "requested_tail_slots": 48,
+    "prediction_hours": 48,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "slots_per_hour": 4,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "fall",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 0,
+     "prediction_hours": 30
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 5, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 5, 59, 59],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 5, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1792900800000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 5, 59, 59, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1792904399000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1792879200000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 6,
+    "control_slots": 24,
+    "requested_tail_slots": 0,
+    "prediction_hours": 30,
+    "configured_tail_slots": 0,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3f323456789abcdf", "repr": "0.0002777777777777778"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "on the start",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 24,
+    "prediction_hours": 48,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "before the start",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 9, 59, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 9, 59, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545540000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 24,
+    "prediction_hours": 48,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "after slot 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 11, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 11, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789549200000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 24,
+    "prediction_hours": 48,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "just before slot 1",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 59, 59, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 59, 59, 999999],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789549199999999,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 24,
+    "prediction_hours": 48,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3df316b7c048d15a", "repr": "2.7777774549677917e-10"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "observation in UTC",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 8, 30, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 8, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1789547400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 24,
+    "prediction_hours": 48,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   }
+  },
+  {
+   "label": "new york fall",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 900,
+     "horizon_hours": 6,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 24
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 11, 1, 1, 30, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 11, 1, 1, 31, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 900,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 11, 1, 1, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1793514600000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 11, 1, 1, 31, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1793514660000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 11, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -14400000000,
+     "epoch_us": 1793505600000000,
+     "tzname": "EDT",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 72,
+    "prediction_hours": 24,
+    "configured_tail_slots": 192,
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "slots_per_hour": 4,
+    "first_slot_fraction": {"$f64": "3fedddddddddddde", "repr": "0.9333333333333333"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "lord howe spring",
+   "args": {
+    "ctx": {
+     "local": "Australia/Lord_Howe",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 900,
+     "horizon_hours": 4,
+     "tail_horizon_hours": 2,
+     "prediction_hours": 6
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 4, 3, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 4, 3, 7, 30],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 900,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 4, 3, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     },
+     "offset_us": 39600000000,
+     "epoch_us": 1791043200000000,
+     "tzname": "+11",
+     "dst_us": 1800000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 4, 3, 7, 30, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     },
+     "offset_us": 39600000000,
+     "epoch_us": 1791043650000000,
+     "tzname": "+11",
+     "dst_us": 1800000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 4, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     },
+     "offset_us": 37800000000,
+     "epoch_us": 1791034200000000,
+     "tzname": "+1030",
+     "dst_us": 0
+    },
+    "first": 10,
+    "control_slots": 16,
+    "requested_tail_slots": 8,
+    "prediction_hours": 6,
+    "configured_tail_slots": 8,
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "slots_per_hour": 4,
+    "first_slot_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 48,
+     "tail_horizon_hours": 0,
+     "prediction_hours": 72
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1767225600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1767225600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1767225600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "first": 0,
+    "control_slots": 48,
+    "requested_tail_slots": 0,
+    "prediction_hours": 72,
+    "configured_tail_slots": 0,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "no tail budget",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 12
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 0,
+    "prediction_hours": 12,
+    "configured_tail_slots": 48,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "tail equal to the budget",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 900,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 24,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 900,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 40,
+    "control_slots": 96,
+    "requested_tail_slots": 96,
+    "prediction_hours": 48,
+    "configured_tail_slots": 96,
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "slots_per_hour": 4,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "tail zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 0,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "interval_seconds": 3600,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789545600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "origin": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1789509600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "first": 10,
+    "control_slots": 24,
+    "requested_tail_slots": 0,
+    "prediction_hours": 48,
+    "configured_tail_slots": 0,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "slots_per_hour": 1,
+    "first_slot_fraction": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "interval 1800",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 1800,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The optimization interval must be 900 or 3600 s, not 1800."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "interval 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 0,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The optimization interval must be 900 or 3600 s, not 0."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "interval 60",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 60,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The optimization interval must be 900 or 3600 s, not 60."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "interval -900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": -900,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The optimization interval must be 900 or 3600 s, not -900."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "prediction None",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": null
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Configure a positive prediction horizon."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "prediction 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 0
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Configure a positive prediction horizon."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "prediction -3",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 24,
+     "tail_horizon_hours": 48,
+     "prediction_hours": -3
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Configure a positive prediction horizon."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "horizon 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": 0,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Forecast does not cover the positive control horizon."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "horizon negative",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "sizes": {
+     "interval_seconds": 3600,
+     "horizon_hours": -2,
+     "tail_horizon_hours": 48,
+     "prediction_hours": 48
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "observation": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Forecast does not cover the positive control horizon."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start"],
+       ["args", "observation"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "fields"],
+       ["args", "observation", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "start", "tz"],
+       ["args", "observation", "tz"]
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

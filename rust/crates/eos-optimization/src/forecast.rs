@@ -1,0 +1,134 @@
+//! `optimization/forecast.py`: forecast interval averages on a slot grid, without filling
+//! gaps or extrapolating the tail.
+
+use crate::error::{Error, Result};
+use eos_numeric::py::{max as py_max, min as py_min, modulo};
+
+/// Longest grid of one call: 400 days of 15-minute slots, far beyond any configured
+/// horizon (`prediction.hours` is the end of the grid).
+pub const MAX_FORECAST_SLOTS: usize = 400 * 96;
+
+/// The raw series of one prediction key as the store returns it
+/// (`prediction.key_to_raw_series(key=..., dropna=False)`): the records in the order of
+/// the store, each with its time as nanoseconds since the epoch (`pd.to_datetime(index,
+/// utc=True).as_unit("ns").asi8`) and its value as a float (`pd.to_numeric(series,
+/// errors="coerce")`: `None` and a text that is no number are NaN).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct RawSeries {
+    /// `(time [ns since the epoch], value)` per record.
+    pub records: Vec<(i64, f64)>,
+}
+
+/// The source of forecast series: the prediction container of the reference.
+///
+/// `// WAITING (eos-data)`: the prediction store; a caller hands the series it holds.
+pub trait PredictionSource {
+    /// `await prediction.update_data()`: update the providers (once per planning).
+    ///
+    /// # Errors
+    ///
+    /// The exception of an update.
+    fn update_data(&mut self) -> Result<()>;
+
+    /// `await prediction.key_to_raw_series(key=key, dropna=False)`; `None` where the
+    /// reference raises `KeyError` (the key is unknown).
+    ///
+    /// # Errors
+    ///
+    /// Any other exception of the store.
+    fn key_to_raw_series(&mut self, key: &str) -> Result<Option<RawSeries>>;
+}
+
+/// Integrates stored interval averages only across completely covered target slots.
+///
+/// Port of `forecast.py:bounded_forecast_array` with the times as Unix seconds
+/// (`start_datetime.timestamp()`, `end_datetime.timestamp()`) and the interval as
+/// `int(interval.total_seconds())`. `series` is `None` where the key is unknown.
+///
+/// The stored values are sorted by time and a repeated time keeps its last record
+/// (`sort_index`, `duplicated(keep="last")`): pandas does not reorder a series whose
+/// times already rise, and the store holds them rising; for unsorted times the port sorts
+/// stably, where pandas uses numpy's quicksort.
+///
+/// # Errors
+///
+/// `ValueError("Forecast bounds must contain a positive whole number of slots.")`; the
+/// error of the port for a grid of more than [`MAX_FORECAST_SLOTS`] slots.
+pub fn bounded_forecast_array(
+    series: Option<&RawSeries>,
+    start: f64,
+    end: f64,
+    seconds: i64,
+) -> Result<Vec<f64>> {
+    let seconds_f = seconds as f64;
+    if seconds <= 0 || end <= start || modulo(end - start, seconds_f).is_ok_and(|rest| rest != 0.0)
+    {
+        return Err(Error::value(
+            "Forecast bounds must contain a positive whole number of slots.",
+        ));
+    }
+    let count = (end - start) / seconds_f;
+    if !count.is_finite() || count >= MAX_FORECAST_SLOTS as f64 {
+        return Err(Error::undefined(format!(
+            "A forecast of {count} slots is beyond the limit of the port ({MAX_FORECAST_SLOTS})."
+        )));
+    }
+    let count = count as usize;
+    let mut result = vec![f64::NAN; count];
+    let Some(series) = series else {
+        return Ok(result);
+    };
+    if series.records.is_empty() {
+        return Ok(result);
+    }
+    let mut records = series.records.clone();
+    records.sort_by_key(|&(time, _)| time);
+    // `duplicated(keep="last")`: of equal times the last record stays.
+    let mut kept: Vec<(i64, f64)> = Vec::with_capacity(records.len());
+    for record in records {
+        match kept.last_mut() {
+            Some(last) if last.0 == record.0 => *last = record,
+            _ => kept.push(record),
+        }
+    }
+    let stamps: Vec<f64> = kept.iter().map(|&(time, _)| time as f64 / 1e9).collect();
+    let values: Vec<f64> = kept.iter().map(|&(_, value)| value).collect();
+    let cadence = if stamps.len() > 1 {
+        let smallest = stamps
+            .windows(2)
+            .map(|pair| pair[1] - pair[0])
+            .fold(f64::INFINITY, py_min);
+        py_min(3600.0, smallest)
+    } else {
+        3600.0
+    };
+    for (slot, cell) in result.iter_mut().enumerate() {
+        let left = start + (slot as f64) * seconds_f;
+        let right = left + seconds_f;
+        // `max(0, searchsorted(stamps, left, side="right") - 1)`.
+        let mut position = stamps
+            .partition_point(|&stamp| stamp <= left)
+            .saturating_sub(1);
+        let mut covered = 0.0;
+        let mut weighted = 0.0;
+        while position < stamps.len() && stamps[position] < right {
+            let mut source_end = stamps[position] + cadence;
+            if position + 1 < stamps.len() {
+                source_end = py_min(source_end, stamps[position + 1]);
+            }
+            let overlap = py_max(
+                0.0,
+                py_min(right, source_end) - py_max(left, stamps[position]),
+            );
+            if overlap != 0.0 && values[position].is_finite() {
+                covered += overlap;
+                weighted += (overlap / seconds_f) * values[position];
+            }
+            position += 1;
+        }
+        if (covered - seconds_f).abs() < 1e-6 {
+            *cell = weighted;
+        }
+    }
+    Ok(result)
+}
