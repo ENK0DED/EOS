@@ -895,6 +895,25 @@ def _resource_id_case() -> Case:
         ),
         ("enum", emplan.CommodityQuantity.ELECTRIC_POWER_L1),
         ("enum in a list", [emplan.CommodityQuantity.ELECTRIC_POWER_L1]),
+        # The repr of an instruction evaluates its computed resource_id first:
+        # self.id.rsplit("@", 1)[0] if self.id else "".
+        ("constructed instruction", construct(emplan.OMBCInstruction, id="xyz@q")),
+        ("constructed instruction in a list", [construct(emplan.OMBCInstruction, id="a@b@c")]),
+        ("constructed instruction with id 0", construct(emplan.OMBCInstruction, id=0)),
+        ("constructed instruction with an int id", construct(emplan.OMBCInstruction, id=2)),
+        (
+            "constructed instruction with an int id in a list",
+            [construct(emplan.OMBCInstruction, id=2)],
+        ),
+        ("constructed instruction with a bytes id", construct(emplan.OMBCInstruction, id=b"a@b")),
+        (
+            "constructed instruction with a datetime.date id",
+            construct(emplan.OMBCInstruction, id=datetime.date(1999, 1, 1)),
+        ),
+        (
+            "constructed instruction with a StrEnum id",
+            construct(emplan.OMBCInstruction, id=emplan.CommodityQuantity.ELECTRIC_POWER_L1),
+        ),
         ("50 dicts", deep),
     ):
         case.call(

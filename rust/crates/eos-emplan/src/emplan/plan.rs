@@ -165,9 +165,15 @@ pub fn energy_management_plan() -> &'static Arc<ModelClass> {
 // Methods
 // --------------------------------------------------------------------------------------
 
-/// `getattr(value, name)`: a field or computed field of a model, else `AttributeError`.
+/// `getattr(value, name)`: a field or computed field of a model (the `resource_id` of an
+/// instruction as [`instruction::resource_id_of`] computes it), else `AttributeError`.
 fn attribute(value: &Value, name: &str) -> PyResult<Value> {
     match value {
+        Value::Model(instance)
+            if name == "resource_id" && instruction::is_instruction(instance) =>
+        {
+            instruction::resource_id_of(instance)
+        }
         Value::Model(instance) => getattr(instance, name),
         other => Err(PyError::attribute(format!(
             "'{}' object has no attribute '{name}'",

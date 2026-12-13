@@ -295,6 +295,15 @@ def _constructed_method_case() -> Case:
         ("int", 0),
         ("model", power),
         ("model with a hidden attribute", hidden),
+        # resource_id is self.id.rsplit("@", 1)[0] if self.id else "".
+        (
+            "instruction with an int id",
+            [construct(emplan.OMBCInstruction, id=2, execution_time=now)],
+        ),
+        (
+            "instruction with a bytes id",
+            [construct(emplan.OMBCInstruction, id=b"x@y", execution_time=now)],
+        ),
         *DATE_OBJECTS,
     ):
         data = encode({"id": "p", "instructions": instructions})

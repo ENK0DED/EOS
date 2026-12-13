@@ -3921,6 +3921,1006 @@
    }
   },
   {
+   "label": "instruction with an int id get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'int' object has no attribute 'rsplit'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with an int id clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": ["list"]
+    }
+   }
+  },
+  {
+   "label": "instruction with an int id add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "charge",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with an int id get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'int' object has no attribute 'rsplit'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with an int id get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with an int id get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["AttributeError", "'int' object has no attribute 'rsplit'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with an int id _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": 2,
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with a bytes id get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "a bytes-like object is required, not 'str'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with a bytes id clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": ["list"]
+    }
+   }
+  },
+  {
+   "label": "instruction with a bytes id add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "charge",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with a bytes id get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "a bytes-like object is required, not 'str'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with a bytes id get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with a bytes id get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "a bytes-like object is required, not 'str'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "instruction with a bytes id _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": {"$bytes": "eEB5"},
+        "execution_time": [
+         "datetime",
+         "pendulum",
+         [2024, 6, 15, 12, 30, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction"
+       },
+       ["execution_time", "id"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
    "label": "datetime.date get_resources",
    "args": {
     "ctx": {

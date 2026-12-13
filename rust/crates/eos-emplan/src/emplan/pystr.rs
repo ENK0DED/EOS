@@ -22,6 +22,8 @@ use eos_coremodel::error::{PyError, PyResult};
 use eos_pydantic::value::{Int, ModelInstance, Value};
 use eos_pydantic_time::objects;
 
+use super::instruction;
+
 /// `sys.get_int_max_str_digits()` of Python 3.13: the most digits `str(int)` writes.
 pub const MAX_STR_DIGITS: usize = 4300;
 
@@ -138,7 +140,8 @@ fn sequence<'a>(
 
 /// `__repr_str__(separator)` of a model instance: `name=repr(value)` of what
 /// `__repr_args__` gives, its values at `depth`. `__repr_args__` evaluates the computed
-/// fields first, then gives the entries of `__dict__` that are fields with `repr`, the
+/// fields first (the `resource_id` of an instruction as [`instruction::resource_id_of`]
+/// computes it), then gives the entries of `__dict__` that are fields with `repr`, the
 /// extra and the computed fields.
 ///
 /// # Errors
@@ -154,8 +157,15 @@ fn model_args<'a>(
         .computed
         .iter()
         .filter(|computed| computed.repr)
-        .map(|computed| (computed.name.as_str(), (computed.func)(instance)))
-        .collect::<Vec<_>>();
+        .map(|computed| {
+            let value = if computed.name == "resource_id" && instruction::is_instruction(instance) {
+                instruction::resource_id_of(instance)?
+            } else {
+                (computed.func)(instance)
+            };
+            Ok((computed.name.as_str(), value))
+        })
+        .collect::<PyResult<Vec<_>>>()?;
     let mut args: Vec<(&str, Step<'a>)> = instance
         .dict
         .iter()

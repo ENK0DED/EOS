@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use eos_coremodel::error::{PyError, PyResult};
-use eos_coremodel::pydantic::pydantic_base_model;
+use eos_coremodel::pydantic::{getattr, pydantic_base_model};
 use eos_pydantic::model::Error as ModelError;
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, ModelValidatorFn, Type};
 use eos_pydantic::validate::{FnError, Info};
@@ -248,14 +248,59 @@ fn without_key<'a>(dict: &'a Dict, key: &Value) -> (Dict, Option<&'a Value>) {
     }
 }
 
-/// The computed field `resource_id`: `self.id.rsplit("@", 1)[0] if self.id else ""`.
+/// The computed field `resource_id` of an instance whose `id` is a str or `None`, as
+/// validation leaves it: `self.id.rsplit("@", 1)[0] if self.id else ""`. See
+/// [`resource_id_of`] for any instance.
+//
+// WAITING: eos-pydantic: a computed field that can raise (for `model_dump` of an instance
+// that `model_construct` filled); `repr` and `str` of an instance in this crate, and the
+// plan methods, use `resource_id_of`.
 fn resource_id(instance: &ModelInstance) -> Value {
-    match instance.get("id") {
-        Some(Value::Str(id)) if !id.is_empty() => {
-            Value::from(id.rsplit_once('@').map_or(id.as_str(), |(head, _)| head))
-        }
-        _ => Value::from(""),
+    resource_id_of(instance).unwrap_or_else(|_| Value::from(""))
+}
+
+/// Whether the instance is of an instruction class (a class with the computed field
+/// `resource_id` of `BaseInstruction`).
+pub(crate) fn is_instruction(instance: &ModelInstance) -> bool {
+    matches!(
+        instance.class.name.as_str(),
+        "BaseInstruction"
+            | "PEBCInstruction"
+            | "PPBCScheduleInstruction"
+            | "PPBCStartInterruptionInstruction"
+            | "PPBCEndInterruptionInstruction"
+            | "OMBCInstruction"
+            | "FRBCInstruction"
+            | "DDBCInstruction"
+    )
+}
+
+/// `instruction.resource_id` of any instance of an instruction class, also one that
+/// `model_construct` filled: `self.id.rsplit("@", 1)[0] if self.id else ""`.
+///
+/// # Errors
+///
+/// For a true `id` that is no str: `TypeError` of `bytes.rsplit` for bytes, else the
+/// `AttributeError` of a value without `rsplit`; the `AttributeError` of an instance
+/// without `id`.
+pub(crate) fn resource_id_of(instance: &ModelInstance) -> PyResult<Value> {
+    let id = getattr(instance, "id")?;
+    if !truthy(&id) {
+        return Ok(Value::from(""));
     }
+    // A member of a str enum is a str.
+    if let Some(text) = id.as_str_like() {
+        return Ok(Value::from(
+            text.rsplit_once('@').map_or(text, |(head, _)| head),
+        ));
+    }
+    Err(match id {
+        Value::Bytes(_) => PyError::type_error("a bytes-like object is required, not 'str'"),
+        other => PyError::attribute(format!(
+            "'{}' object has no attribute 'rsplit'",
+            super::py_type_name(&other)
+        )),
+    })
 }
 
 /// `instruction.duration()`: the time the instruction is active, `None` for an
