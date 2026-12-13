@@ -3751,11 +3751,17 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
 - `Day`: a naive index and a `TimedeltaIndex` add `Timedelta(days=n).as_unit("s")`
   (24 hours); an aware index takes the `BaseOffset` branch, `Day._add_datetime_ndarray`
   on the wall times and `tz_localize(tz)` again, so it adds a calendar day and can raise
-  for a nonexistent or ambiguous wall time [index_binary `dti2 add s14`].
-  `DateOffset(n=n, days=d)` adds `n * d` days to the wall times of both kinds (its
-  `_use_relativedelta` is true, so the aware shortcut through `_pd_timedelta` is not
-  taken) [`dti3 add s18`]. On a `TimedeltaIndex` it raises "cannot add the type
-  DateOffset to a TimedeltaArray".
+  for a nonexistent or ambiguous wall time [index_binary `dti2 add s14`]. `index - Day(n)`
+  negates the timedelta on a naive index (`Timedelta(days=n)` raises with the positive
+  days) and the offset on an aware one; there `n` days beyond int64 in the unit of the
+  index raise `OverflowError("Overflow in int64 addition")` [`big s UTC add Day 2e14`].
+  `DateOffset(n=n, days=d)` adds `Timedelta(days=d).as_unit("s") * n` to the wall times of
+  both kinds (its `_use_relativedelta` is true, so the aware shortcut through
+  `_pd_timedelta` is not taken) [`dti3 add s18`]: the product raises
+  `OutOfBoundsTimedelta("Overflow in int64 multiplication")`, the cast to a finer unit
+  "Cannot cast 106752 days 00:00:00 to unit='ns' without overflow." [`big ns naive add
+  DateOffset 106752`]. On a `TimedeltaIndex` it raises "cannot add the type DateOffset to
+  a TimedeltaArray", after `-offset` for `-` [`big tdi sub DateOffset n min`].
 - `scalar - index` is `-(index - scalar)` for a `DatetimeIndex` (`__rsub__`), and
   "cannot subtract DatetimeArray from Timedelta" (the short class name) where that
   difference is a `DatetimeIndex`; for a `TimedeltaIndex` it is `(-index) + scalar`
@@ -3777,7 +3783,9 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
 - Division: `TimedeltaIndex / int` and `// int` truncate toward zero (numpy's `m8` by
   integer loops), `/ 0` is `NaT`; `/ Timedelta` gives a float `Index`, `// Timedelta` an
   int64 `Index` (float64 with NaN where a value is `NaT`); an integral float operand is
-  first made an int (`_exact_if_integral`), beyond int64 `OutOfBoundsTimedelta` for `*`.
+  first made an int (`_exact_if_integral`), beyond int64 `OutOfBoundsTimedelta` for `*`
+  and numpy's `OverflowError("int too big to convert")` for `/` and `//`, also for an
+  empty index [`big divisor t2 truediv 1e+20`].
 - Fields of the wall times are int32 (`days` of a `TimedeltaIndex` int64), float64 with
   NaN where a value is `NaT`; `year` beyond int32 raises "year … is out of range for the
   int32 result" for the first such value [index_method `dti20 year`].

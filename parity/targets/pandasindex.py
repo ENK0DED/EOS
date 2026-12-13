@@ -603,6 +603,35 @@ def _index_binary_case() -> Case:
             case.call(f"{left_name} {op} {right_name}", CTX, left, op, right)
             if left_name != right_name:
                 case.call(f"{right_name} {op} {left_name}", CTX, right, op, left)
+    # `Day` and `DateOffset(days=...)` whose days leave int64 in the unit of the index,
+    # or whose product of `n` and `days` leaves it.
+    big_offsets = [
+        ("Day 106751", _offset("106751D")),
+        ("Day 106752", _offset("106752D")),
+        ("Day 1e14", _offset("100000000000000D")),
+        ("Day 2e14", _offset("200000000000000D")),
+        ("DateOffset 106752", _date_offset(106752)),
+        ("DateOffset 1e14", _date_offset(10**14)),
+        ("DateOffset 2e14", _date_offset(2 * 10**14)),
+        ("DateOffset 1e10 times 1e10", _date_offset(10**10, n=10**10)),
+        ("DateOffset n min", _date_offset(1, n=-(2**63))),
+        ("DateOffset n max", _date_offset(1, n=2**63 - 1)),
+    ]
+    for unit in ["s", "ns"]:
+        for zone_name, zone in [("naive", None), ("UTC", UTC_ZI), ("Berlin", BERLIN)]:
+            index = _dti([0, None], unit, zone)
+            for label, offset in big_offsets:
+                for op in ["add", "sub"]:
+                    case.call(f"big {unit} {zone_name} {op} {label}", CTX, index, op, offset)
+    # `-offset` comes before the refusal of `DateOffset` by a timedelta array.
+    for label, offset in big_offsets[-2:]:
+        for op in ["add", "sub"]:
+            case.call(f"big tdi {op} {label}", CTX, _tdi([1], "ns"), op, offset)
+    # A float divisor beyond int64: numpy converts it to int64 first.
+    for t, index in enumerate([_tdi([1, -7, 0], "ns"), _tdi([None], "s"), _tdi([], "ns")]):
+        for number in [1e20, -1e20, 2.0**63, -(2.0**63), 9.2233720368547748e18, 1e300]:
+            for op in ["truediv", "floordiv"]:
+                case.call(f"big divisor t{t} {op} {number!r}", CTX, index, op, number)
     return case
 
 

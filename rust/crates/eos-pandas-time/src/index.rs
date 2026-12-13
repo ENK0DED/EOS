@@ -268,24 +268,43 @@ pub(crate) fn day_timedelta(n: i64) -> PdResult<Timedelta> {
     td.as_unit("s", true)
 }
 
-/// `Timedelta(other)` of a `Tick` or the `Timedelta` of `Day` (naive and timedelta
-/// arrays), for `+` and `-`.
-fn offset_timedelta(offset: &Offset) -> PdResult<Option<Timedelta>> {
+/// The `Timedelta` that `+` and `-` (`negate`) add to a timedelta array and to a naive
+/// datetime array: `Timedelta(-tick)` for a `Tick` and `-Timedelta(days=n).as_unit("s")`
+/// for `Day(n)`, the offset negated before and the timedelta after the conversion, as
+/// `__sub__` does; `None` for `DateOffset`.
+fn offset_timedelta(offset: &Offset, negate: bool) -> PdResult<Option<Timedelta>> {
     match offset {
+        Offset::Tick(..) if negate => Timedelta::from_offset(&offset.neg()?).map(Some),
         Offset::Tick(..) => Timedelta::from_offset(offset).map(Some),
+        Offset::Day(n) if negate => day_timedelta(*n)?.neg().map(Some),
         Offset::Day(n) => day_timedelta(*n).map(Some),
         Offset::DateOffset { .. } => Ok(None),
     }
 }
 
-/// `n * days` days in units of `reso`: the delta `Day._add_datetime_ndarray` and
-/// `DateOffset._add_datetime_ndarray` add.
-fn days_in_reso(n: i64, days: i64, reso: Reso) -> PdResult<i64> {
-    n.checked_mul(days)
-        .and_then(|d| d.checked_mul(reso.per_day()))
-        .ok_or_else(|| {
-            PdError::not_implemented("an offset of more days than int64 holds is not ported")
-        })
+/// The shift of `Day._add_datetime_ndarray`: `n` days in units of `reso`.
+///
+/// # Errors
+///
+/// `OverflowError("Overflow in int64 addition")` where the shift leaves `int64` or is
+/// the `NaT` sentinel.
+fn day_shift(n: i64, reso: Reso) -> PdResult<i64> {
+    n.checked_mul(reso.per_day())
+        .filter(|&shift| shift != NAT)
+        .ok_or_else(|| PdError::overflow("Overflow in int64 addition"))
+}
+
+/// The delta of `DateOffset(n=n, days=days)._add_datetime_ndarray` in units of `reso`:
+/// `Timedelta(days=days).as_unit("s") * n`, cast to `reso` by `_match_reso`.
+///
+/// # Errors
+///
+/// The errors of `Timedelta(days=days)`, of the multiplication and of the cast.
+fn date_offset_shift(n: i64, days: i64, reso: Reso) -> PdResult<i64> {
+    let delta = day_timedelta(days)?
+        .mul(Number::Int(n))?
+        .ok_or_else(|| PdError::value("Timedelta * int is NaT"))?;
+    Ok(delta.as_reso(reso, true)?.value())
 }
 
 /// The comparison of two values of different resolutions, exactly
@@ -680,30 +699,32 @@ impl DatetimeIndex {
     ///
     /// # Errors
     ///
-    /// The errors of the conversions, of `add_overflowsafe` and of `tz_localize`.
+    /// The errors of the conversions, of `add_overflowsafe` and of `tz_localize`;
+    /// `OverflowError("Overflow in int64 addition")` for a `Day` on an aware index whose
+    /// days leave `int64` in the unit of the index.
     pub fn add_offset(&self, offset: &Offset, negate: bool) -> PdResult<DatetimeIndex> {
+        // A `Tick`, and a `Day` on a naive index, add as a `Timedelta`.
+        let tick_like = matches!(offset, Offset::Tick(..))
+            || (self.tz.is_none() && matches!(offset, Offset::Day(_)));
+        if tick_like && let Some(td) = offset_timedelta(offset, negate)? {
+            return self.add_timedelta(Some(&td), false);
+        }
         let offset = if negate {
             offset.neg()?
         } else {
             offset.clone()
         };
-        match offset {
-            Offset::Tick(..) => {
-                let td = Timedelta::from_offset(&offset)?;
-                self.add_timedelta(Some(&td), false)
-            }
-            Offset::Day(n) if self.tz.is_none() => {
-                self.add_timedelta(Some(&day_timedelta(n)?), false)
-            }
-            Offset::Day(n) => self.add_wall_days(n, 1),
-            Offset::DateOffset { n, days } => self.add_wall_days(n, days),
-        }
+        let delta = match offset {
+            Offset::DateOffset { n, days } => date_offset_shift(n, days, self.reso)?,
+            // `Day` on an aware index.
+            other => day_shift(other.n(), self.reso)?,
+        };
+        self.add_wall_delta(delta)
     }
 
     /// `offset._add_datetime_ndarray` on the wall times (`Day` on an aware index and
-    /// `DateOffset`): `n * days` days in the unit of the index, then `tz_localize(tz)`.
-    fn add_wall_days(&self, n: i64, days: i64) -> PdResult<DatetimeIndex> {
-        let delta = days_in_reso(n, days, self.reso)?;
+    /// `DateOffset`): `delta` added in the unit of the index, then `tz_localize(tz)`.
+    fn add_wall_delta(&self, delta: i64) -> PdResult<DatetimeIndex> {
         let wall = self.local()?;
         let values = add_overflowsafe(&wall, |_| delta)?;
         let result = DatetimeIndex::new(values, self.reso, None);
@@ -1081,16 +1102,16 @@ impl TimedeltaIndex {
     ///
     /// `TypeError` for `DateOffset`, the errors of `add_timedelta`.
     pub fn add_offset(&self, offset: &Offset, negate: bool) -> PdResult<TimedeltaIndex> {
-        let offset = if negate {
-            offset.neg()?
-        } else {
-            offset.clone()
-        };
-        match offset_timedelta(&offset)? {
+        match offset_timedelta(offset, negate)? {
             Some(td) => self.add_timedelta(Some(&td), false),
-            None => Err(PdError::type_error(
-                "cannot add the type DateOffset to a TimedeltaArray",
-            )),
+            None => {
+                if negate {
+                    offset.neg()?;
+                }
+                Err(PdError::type_error(
+                    "cannot add the type DateOffset to a TimedeltaArray",
+                ))
+            }
         }
     }
 
@@ -1173,16 +1194,16 @@ impl TimedeltaIndex {
     ///
     /// # Errors
     ///
-    /// `OutOfBoundsTimedelta` where a quotient leaves int64.
+    /// `OutOfBoundsTimedelta` where a quotient leaves int64, `OverflowError("int too big to
+    /// convert")` for an integral float divisor beyond int64.
     pub fn div_number(&self, other: Number) -> PdResult<TimedeltaIndex> {
         if let Number::Float(f) = other
             && f != 0.0
             && f.fract() == 0.0
             && !in_int64(f)
         {
-            return Err(PdError::not_implemented(
-                "dividing a TimedeltaIndex by an integral float beyond int64 is not ported",
-            ));
+            // `_exact_if_integral` gives a Python int, which numpy converts to int64.
+            return Err(PdError::overflow("int too big to convert"));
         }
         match exact_if_integral(other) {
             Number::Int(k) => Ok(self.with(
