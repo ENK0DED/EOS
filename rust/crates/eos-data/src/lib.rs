@@ -11,12 +11,16 @@
 pub mod container;
 pub mod difflib;
 pub mod error;
+mod household;
 pub mod import;
+pub mod measurement;
 pub mod provider;
+pub mod quality;
 pub mod record;
 pub mod resample;
 pub mod sequence;
 pub mod series;
+pub mod settings;
 pub mod store;
 pub mod timestamp;
 

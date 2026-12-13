@@ -1,0 +1,732 @@
+//! measurement/measurement.py: raw samples, meter history, energy and persistence.
+
+use crate::quality::{
+    MeasurementSample, SampleQuality, measurement_sample, qualities, quality, sample_error,
+    sample_quality,
+};
+use crate::record::{DataRecord, RecordClass};
+use crate::sequence::DataSequence;
+use crate::settings::{Settings, field};
+use crate::timestamp::{DbTimestamp, duration_us, instant_us, now, to_local};
+use crate::{DataError, Result};
+use eos_core::pathlib::{Fs, PyPath};
+use eos_measurement::energy::{self, EnergyInterval, MeasurementChannelSettings, Quantity};
+use eos_pydantic::model::model_validate;
+use eos_pydantic::schema::{Field, Type};
+use eos_pydantic::value::{Dict, Int, Value};
+use eos_time::datetime::{DateTime, Units};
+use eos_time::duration::Duration;
+use eos_time::timedelta::Num;
+use eos_time::tz::TzArg;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+/// MeasurementDataRecord, with quality hidden from numeric import and retrieval.
+#[must_use]
+pub fn measurement_record(keys: Vec<String>) -> RecordClass {
+    RecordClass::new(
+        "MeasurementDataRecord",
+        Some(keys),
+        &["sample_quality"],
+        |b| {
+            b.module("akkudoktoreos.measurement.measurement").field(
+                "sample_quality",
+                Type::Dict(
+                    Box::new(Type::Str),
+                    Box::new(Type::Model(Arc::clone(sample_quality()))),
+                ),
+                Field::factory("dict", || Value::Dict(Dict::new())),
+            )
+        },
+    )
+}
+
+/// MeterPeriod: intersection of the meters' valid reading periods.
+#[derive(Debug)]
+pub struct MeterPeriod {
+    /// Latest first reading.
+    pub first: DateTime,
+    /// Earliest last reading.
+    pub last: DateTime,
+    /// Meter limiting the end of the period.
+    pub last_key: String,
+}
+
+/// Measurement, owned by the caller. Imports and ordinary lookups use the sequence.
+#[derive(Debug)]
+pub struct Measurement {
+    /// Measurement records and storage.
+    pub sequence: DataSequence,
+    pub(crate) settings: Settings,
+    warnings: BTreeSet<String>,
+}
+
+fn merge_quality(seq: &mut DataSequence, dt: &DateTime, updates: &Dict) -> Result<()> {
+    let pos = seq
+        .position_at(dt)?
+        .ok_or_else(|| DataError::runtime("Measurement sample was not stored."))?;
+    seq.modify_at(pos, |class, r| {
+        let mut merged = qualities(r).cloned().unwrap_or_default();
+        for (k, v) in updates.iter() {
+            merged.insert(k.clone(), v.clone());
+        }
+        class.set(r, "sample_quality", Value::Dict(merged))
+    })
+}
+
+/// db_iterate_records uses whole UTC seconds even for a fractional bound.
+pub(crate) fn window(seq: &mut DataSequence, lo: i64, hi: i64) -> Result<&[DataRecord]> {
+    seq.records_between(DbTimestamp::from_instant(lo), DbTimestamp::from_instant(hi))
+}
+
+fn valid(record: &DataRecord, key: &str) -> Result<bool> {
+    let Some(value) = record.configured_value(key) else {
+        return Ok(false);
+    };
+    Ok(record.date_time().is_some()
+        && energy::valid_reading(value, Some(&quality(record, key)?))?.is_some())
+}
+
+impl Measurement {
+    /// Measurement with validated MeasurementCommonSettings and device measurement keys.
+    ///
+    /// # Errors
+    /// Malformed settings instance.
+    pub fn new(settings: &Value, device_keys: &[String]) -> Result<Self> {
+        let settings = Settings::from_instance(settings)?;
+        let keys = settings
+            .channels
+            .keys()
+            .chain(device_keys)
+            .cloned()
+            .collect();
+        let mut sequence = DataSequence::new(measurement_record(keys), "Measurement");
+        sequence.compact_tiers.clear();
+        Ok(Self {
+            sequence,
+            settings,
+            warnings: BTreeSet::new(),
+        })
+    }
+
+    /// Measurement.measurement_channel includes legacy cumulative kWh meters.
+    ///
+    /// # Errors
+    /// Unknown key or untyped device reading.
+    pub fn measurement_channel(&self, key: &str) -> Result<&MeasurementChannelSettings> {
+        self.settings.channels.get(key).ok_or_else(|| {
+            DataError::value(format!(
+                "No measurement channel definition for {}.",
+                Value::from(key).repr()
+            ))
+        })
+    }
+
+    pub(crate) fn energy_channel(&self, key: &str) -> Result<&MeasurementChannelSettings> {
+        let channel = self.measurement_channel(key)?;
+        if matches!(channel.quantity, Quantity::Presence | Quantity::Temperature) {
+            return Err(DataError::value(format!(
+                "Measurement channel {} does not represent power or energy.",
+                Value::from(key).repr()
+            )));
+        }
+        Ok(channel)
+    }
+
+    /// Measurement.import_samples checks the entire batch before the first write.
+    ///
+    /// # Errors
+    /// Invalid sample, channel, presence value or storage failure.
+    pub fn import_samples(&mut self, samples: &[MeasurementSample]) -> Result<()> {
+        let validated = samples
+            .iter()
+            .map(|s| s.to_instance().map_err(sample_error))
+            .collect::<Result<Vec<_>>>()?;
+        for s in samples {
+            if self.measurement_channel(&s.key)?.quantity == Quantity::Presence
+                && s.value.is_some_and(|x| x != 0.0 && x != 1.0)
+            {
+                return Err(DataError::value(
+                    "Presence samples require 0, 1 or null; unknown is not absence.",
+                ));
+            }
+        }
+        for (s, v) in samples.iter().zip(validated) {
+            let dt = to_local(&s.date_time)?;
+            self.sequence.update_value(
+                &dt,
+                vec![(s.key.clone(), s.value.map_or(Value::None, Value::Float))],
+            )?;
+            merge_quality(
+                &mut self.sequence,
+                &dt,
+                &Dict::from_str_pairs(vec![(s.key.clone(), field(&v, "quality").clone())]),
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Measurement.insert_by_datetime merges sample quality per channel.
+    ///
+    /// # Errors
+    /// Record validation and store errors.
+    pub fn insert_by_datetime(&mut self, record: DataRecord) -> Result<()> {
+        let dt = record.date_time().cloned();
+        let updates = qualities(&record).cloned();
+        self.sequence.insert_by_datetime(record)?;
+        if let (Some(dt), Some(updates)) = (dt, updates)
+            && !updates.is_empty()
+        {
+            merge_quality(&mut self.sequence, &dt, &updates)?;
+        }
+        Ok(())
+    }
+
+    /// Measurement.get_samples. Pass 100000 for the default limit.
+    ///
+    /// # Errors
+    /// Invalid bounds, sample or channel, or too many readings.
+    pub fn get_samples(
+        &mut self,
+        key: &str,
+        start: &DateTime,
+        end: &DateTime,
+        max_samples: i64,
+    ) -> Result<Vec<MeasurementSample>> {
+        self.measurement_channel(key)?;
+        if start.tz.is_none() || end.tz.is_none() {
+            return Err(DataError::value("Explicit timezone required."));
+        }
+        let span = end.timestamp()? - start.timestamp()?;
+        if span <= 0.0 || span > 90.0 * 86400.0 {
+            return Err(DataError::value(
+                "Require a positive range of at most 90 days.",
+            ));
+        }
+        let limit = usize::try_from(max_samples)
+            .ok()
+            .filter(|n| (1..=250000).contains(n))
+            .ok_or_else(|| {
+                DataError::value("max_samples must be a positive integer at most 250000.")
+            })?;
+        let mut out = Vec::new();
+        for r in window(&mut self.sequence, instant_us(start)?, instant_us(end)?)? {
+            if let (Some(v), Some(dt)) = (r.configured_value(key), r.date_time()) {
+                if out.len() >= limit {
+                    return Err(DataError::value(format!(
+                        "More than {limit} samples; request a shorter range."
+                    )));
+                }
+                let mut fields = Dict::from_str_pairs(vec![
+                    ("key".into(), Value::from(key)),
+                    (
+                        "date_time".into(),
+                        eos_pydantic_time::objects::from_datetime(dt.clone()),
+                    ),
+                    ("value".into(), v.clone()),
+                ]);
+                if let Some(q) = qualities(r).and_then(|d| d.get_str(key)) {
+                    fields.insert(Value::from("quality"), q.clone());
+                }
+                let sample = model_validate(measurement_sample(), &Value::Dict(fields), None)
+                    .map_err(DataError::from_model)?;
+                out.push(MeasurementSample::from_instance(&sample).map_err(sample_error)?);
+            }
+        }
+        Ok(out)
+    }
+
+    /// Measurement.keys_valid_datetimes, with invalid and unavailable readings removed.
+    ///
+    /// # Errors
+    /// Store, time or value conversion error.
+    pub fn keys_valid_datetimes(
+        &mut self,
+        keys: &[String],
+        start: &DateTime,
+        end: &DateTime,
+    ) -> Result<BTreeMap<String, Vec<DateTime>>> {
+        let mut result: BTreeMap<_, _> = keys.iter().map(|k| (k.clone(), Vec::new())).collect();
+        for r in window(&mut self.sequence, instant_us(start)?, instant_us(end)?)? {
+            for key in keys {
+                if valid(r, key)?
+                    && let (Some(dt), Some(list)) = (r.date_time(), result.get_mut(key))
+                {
+                    list.push(to_local(dt)?);
+                }
+            }
+        }
+        Ok(result)
+    }
+
+    fn edge(&mut self, keys: &[String], last: bool) -> Result<BTreeMap<String, DateTime>> {
+        let mut wanted: BTreeSet<_> = keys.iter().collect();
+        let zone = self
+            .sequence
+            .settings
+            .timezone
+            .clone()
+            .map_or(TzArg::Local, TzArg::Name);
+        let mut out = BTreeMap::new();
+        let records = self.sequence.records()?;
+        for i in 0..records.len() {
+            if wanted.is_empty() {
+                break;
+            }
+            let r = &records[if last { records.len() - 1 - i } else { i }];
+            for key in &wanted {
+                if valid(r, key)?
+                    && let Some(dt) = r.date_time()
+                {
+                    out.insert((*key).clone(), dt.in_timezone(&zone)?);
+                }
+            }
+            wanted.retain(|key| !out.contains_key(*key));
+        }
+        Ok(out)
+    }
+
+    /// Measurement.keys_first_datetime.
+    ///
+    /// # Errors
+    /// Store, time or value conversion error.
+    pub fn keys_first_datetime(&mut self, keys: &[String]) -> Result<BTreeMap<String, DateTime>> {
+        self.edge(keys, false)
+    }
+    /// Measurement.keys_last_datetime.
+    ///
+    /// # Errors
+    /// Store, time or value conversion error.
+    pub fn keys_last_datetime(&mut self, keys: &[String]) -> Result<BTreeMap<String, DateTime>> {
+        self.edge(keys, true)
+    }
+
+    /// Measurement.keys_common_period. Ties follow the caller's key order.
+    ///
+    /// # Errors
+    /// Store, time or value conversion error.
+    pub fn keys_common_period(
+        &mut self,
+        keys: &[String],
+        consumer: &str,
+    ) -> Result<Option<MeterPeriod>> {
+        let Some(initial) = keys.first() else {
+            return Ok(None);
+        };
+        let firsts = self.keys_first_datetime(keys)?;
+        let mut silent = false;
+        for key in keys {
+            let topic = format!("meter-silent:{consumer}:{key}");
+            if firsts.contains_key(key) {
+                self.warnings.remove(&topic);
+            } else {
+                silent = true;
+                self.warnings.insert(topic);
+            }
+        }
+        if silent {
+            return Ok(None);
+        }
+        let lasts = self.keys_last_datetime(keys)?;
+        let (Some(mut first), Some(mut last)) = (firsts.get(initial), lasts.get(initial)) else {
+            return Ok(None);
+        };
+        let (mut first_key, mut last_key) = (initial, initial);
+        for key in keys {
+            let (Some(a), Some(b)) = (firsts.get(key), lasts.get(key)) else {
+                return Ok(None);
+            };
+            if instant_us(a)? > instant_us(first)? {
+                first = a;
+                first_key = key;
+            }
+            if instant_us(b)? < instant_us(last)? {
+                last = b;
+                last_key = key;
+            }
+        }
+        let overlap = instant_us(first)? < instant_us(last)?;
+        if !overlap && first_key != last_key {
+            self.warnings
+                .insert(format!("meter-no-period:{consumer}:{last_key}"));
+            return Ok(None);
+        }
+        for key in keys {
+            self.warnings
+                .remove(&format!("meter-no-period:{consumer}:{key}"));
+        }
+        let topic = format!("meter-waiting:{consumer}");
+        if !overlap {
+            self.warnings.insert(topic);
+            return Ok(None);
+        }
+        self.warnings.remove(&topic);
+        Ok(Some(MeterPeriod {
+            first: first.clone(),
+            last: last.clone(),
+            last_key: last_key.clone(),
+        }))
+    }
+
+    /// Measurement.report_conversion_failure. True on the first failure of a streak.
+    pub fn report_conversion_failure(&mut self, consumer: &str) -> bool {
+        self.warnings
+            .insert(format!("conversion-failed:{consumer}"))
+    }
+    /// Measurement.clear_conversion_failure.
+    pub fn clear_conversion_failure(&mut self, consumer: &str) {
+        self.warnings
+            .remove(&format!("conversion-failed:{consumer}"));
+    }
+    /// Measurement._reported_warnings for the caller's logger.
+    #[must_use]
+    pub fn reported_warnings(&self) -> &BTreeSet<String> {
+        &self.warnings
+    }
+
+    /// Measurement.db_keep_datetime uses the clock in eos-time's context.
+    ///
+    /// # Errors
+    /// Invalid historic hours or time overflow.
+    pub fn db_keep_datetime(&self) -> Result<DateTime> {
+        let Some(h) = &self.settings.historic_hours else {
+            return Err(DataError::type_error(
+                "unsupported operand type(s) for -: 'int' and 'NoneType'",
+            ));
+        };
+        Ok(now()?.subtract(&Units {
+            hours: Num::Int(h.as_i64().ok_or_else(|| {
+                DataError::new("OverflowError", "int too large to convert to float")
+            })?),
+            ..Default::default()
+        })?)
+    }
+
+    /// Measurement.save falls back to measurement.json even if a store saved zero rows.
+    ///
+    /// # Errors
+    /// Store error. Like Python, a file write failure still returns true.
+    pub fn save(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<bool> {
+        if self.sequence.save()? {
+            return Ok(true);
+        }
+        let Some(path) = folder.map(|p| p.join("measurement.json")) else {
+            return Ok(false);
+        };
+        use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
+        let options = DumpsOptions {
+            indent: Some(Indent::Width(4)),
+            default: JsonDefault::Str,
+            ..Default::default()
+        };
+        if let Ok(Value::Dict(mut data)) = self.sequence.to_dict() {
+            for (name, keys) in [
+                ("record_keys", self.sequence.record_keys()),
+                ("record_keys_writable", self.sequence.record_keys_writable()),
+            ] {
+                data.insert(
+                    Value::from(name),
+                    Value::List(keys.into_iter().map(Value::Str).collect()),
+                );
+            }
+            if let Ok(json) = pyjson::dumps(&Value::Dict(data), &options) {
+                let _ = std::fs::write(fs.os_path(&path), json);
+            }
+        }
+        Ok(true)
+    }
+
+    /// Measurement.load validates the entire file before inserting any records.
+    ///
+    /// # Errors
+    /// Store or path lookup errors. Invalid files return false.
+    pub fn load(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<bool> {
+        if self.sequence.load()? {
+            return Ok(true);
+        }
+        let Some(path) = folder.map(|p| p.join("measurement.json")) else {
+            return Ok(false);
+        };
+        if !fs.exists(&path)? {
+            return Ok(false);
+        }
+        let Ok(text) = fs.read_text(&path) else {
+            return Ok(false);
+        };
+        Ok(self.restore_json(&text).is_ok())
+    }
+
+    /// File-validation part of Measurement.load.
+    ///
+    /// # Errors
+    /// Invalid file, record or failed insertion.
+    pub fn restore_json(&mut self, text: &str) -> Result<()> {
+        let payload = eos_coremodel::pyjson::loads(text).map_err(DataError::from_core)?;
+        let Value::Dict(d) = payload else {
+            return Err(DataError::value("Expected measurement object"));
+        };
+        let Some(items) = d.get_str("records") else {
+            return Ok(());
+        };
+        let Value::List(items) = items else {
+            return Err(DataError::value("Expected measurement records"));
+        };
+        let records = items
+            .iter()
+            .map(|v| self.sequence.record_class().validate(v))
+            .collect::<Result<Vec<_>>>()?;
+        for record in records {
+            self.insert_by_datetime(record)?;
+        }
+        Ok(())
+    }
+}
+
+/// Channel window of Measurement._energy_converter, reused for balance intersections.
+pub(crate) struct History {
+    channel: MeasurementChannelSettings,
+    stamps: Vec<f64>,
+    samples: Vec<(DateTime, Value)>,
+    quality: Vec<(f64, SampleQuality)>,
+}
+
+impl History {
+    pub fn convert(
+        &self,
+        start: &DateTime,
+        end: &DateTime,
+        seconds: i64,
+    ) -> Result<Vec<EnergyInterval>> {
+        let left = start.timestamp()?;
+        let right = end.timestamp()?;
+        let lo = self.stamps.partition_point(|t| *t < left).saturating_sub(1);
+        let hi = (self.stamps.partition_point(|t| *t <= right) + 1).min(self.stamps.len());
+        let data = self.samples.get(lo..hi).unwrap_or_default();
+        let quality = self.quality.get(lo..hi).unwrap_or_default();
+        Ok(energy::energy_intervals(
+            data,
+            &self.channel,
+            start,
+            end,
+            &Int::Small(seconds),
+            Some(quality),
+        )?)
+    }
+}
+
+pub(crate) fn check_query(start: &DateTime, end: &DateTime, seconds: i64) -> Result<()> {
+    let span = instant_us(&to_local(end)?)? - instant_us(&to_local(start)?)?;
+    if !(1..=31 * 86400 * 1_000_000).contains(&span) {
+        return Err(DataError::value(
+            "Energy queries require a positive range of at most 31 days.",
+        ));
+    }
+    if seconds <= 0 {
+        return Err(DataError::value(
+            "Positive integer interval_seconds required.",
+        ));
+    }
+    if span > seconds.saturating_mul(10_000_000_000) {
+        return Err(DataError::value(
+            "At most 10000 output intervals per query.",
+        ));
+    }
+    Ok(())
+}
+
+fn count(start: &DateTime, end: &DateTime, interval: &Duration) -> Result<usize> {
+    let delta = instant_us(end)? - instant_us(start)?;
+    if delta < 0 {
+        return Err(DataError::value(
+            "end_datetime must be after start_datetime",
+        ));
+    }
+    let step = duration_us(interval);
+    if step <= 0 {
+        return Err(DataError::value("interval must be positive"));
+    }
+    usize::try_from(delta / step + i64::from(delta % step != 0))
+        .ok()
+        .filter(|n| *n <= 2_000_000)
+        .ok_or_else(|| DataError::not_supported("Too many meter intervals"))
+}
+
+impl Measurement {
+    pub(crate) fn histories(
+        &mut self,
+        keys: &[String],
+        start: &DateTime,
+        end: &DateTime,
+    ) -> Result<BTreeMap<String, History>> {
+        if start.tz.is_none() || end.tz.is_none() {
+            return Err(DataError::value("Explicit timezone required."));
+        }
+        let (left, right) = (instant_us(start)?, instant_us(end)?);
+        if right <= left {
+            return Err(DataError::value("Energy queries require a positive range."));
+        }
+        let mut data = BTreeMap::new();
+        for key in keys {
+            data.insert(
+                key.clone(),
+                History {
+                    channel: self.energy_channel(key)?.clone(),
+                    stamps: Vec::new(),
+                    samples: Vec::new(),
+                    quality: Vec::new(),
+                },
+            );
+        }
+        let context = self.settings.context * 1_000_000;
+        for r in window(&mut self.sequence, left - context, right + context + 1)? {
+            let Some(dt) = r.date_time() else { continue };
+            for (key, h) in &mut data {
+                if let Some(value) = r.configured_value(key) {
+                    let stamp = dt.timestamp()?;
+                    h.stamps.push(stamp);
+                    h.samples.push((dt.clone(), value.clone()));
+                    h.quality.push((stamp, quality(r, key)?));
+                }
+            }
+        }
+        for (key, h) in &data {
+            if h.channel.quantity == Quantity::IntervalEnergy
+                && let Some(duration) = &h.channel.interval_seconds
+                && h.stamps
+                    .windows(2)
+                    .any(|p| p[1] - p[0] < duration.to_f64_saturating())
+            {
+                return Err(DataError::value(format!(
+                    "Overlapping source energy intervals for {}.",
+                    Value::from(key.as_str()).repr()
+                )));
+            }
+        }
+        Ok(data)
+    }
+
+    /// Measurement.energy_intervals with quality and boundary context.
+    ///
+    /// # Errors
+    /// Invalid channel, range, interval or overlapping sources.
+    pub fn energy_intervals(
+        &mut self,
+        key: &str,
+        start: &DateTime,
+        end: &DateTime,
+        seconds: i64,
+    ) -> Result<Vec<EnergyInterval>> {
+        check_query(start, end, seconds)?;
+        self.histories(&[key.to_owned()], start, end)?
+            .get(key)
+            .ok_or_else(|| DataError::key(key))?
+            .convert(start, end, seconds)
+    }
+
+    /// Measurement.meter_energy_kwh extends the final slot and preserves missing energy as NaN.
+    ///
+    /// # Errors
+    /// Invalid window, nonintegral interval or energy conversion failure.
+    pub fn meter_energy_kwh(
+        &mut self,
+        keys: &[String],
+        start: &DateTime,
+        end: &DateTime,
+        interval: &Duration,
+    ) -> Result<Vec<(String, Vec<f64>)>> {
+        let step = duration_us(interval);
+        if step <= 0 || step % 1_000_000 != 0 {
+            return Err(DataError::value(
+                "Interval must be a positive whole number of seconds.",
+            ));
+        }
+        let seconds = step / 1_000_000;
+        let size = count(start, end, interval)?;
+        let mut seen = BTreeSet::new();
+        let keys: Vec<_> = keys.iter().filter(|k| seen.insert(*k)).cloned().collect();
+        if size == 0 {
+            return Ok(keys.into_iter().map(|k| (k, Vec::new())).collect());
+        }
+        if size.saturating_mul(keys.len()) > 10_000_000 {
+            return Err(DataError::not_supported("Too many meter readings"));
+        }
+        let period_end = start.add(&Units {
+            seconds: Num::Int(
+                i64::try_from(size)
+                    .unwrap_or(i64::MAX)
+                    .saturating_mul(seconds),
+            ),
+            ..Default::default()
+        })?;
+        let histories = self.histories(&keys, start, &period_end)?;
+        keys.into_iter()
+            .map(|key| {
+                let h = histories.get(&key).ok_or_else(|| DataError::key(&key))?;
+                let values = h
+                    .convert(start, &period_end, seconds)?
+                    .into_iter()
+                    .map(|slot| slot.energy_wh.unwrap_or(f64::NAN) / 1000.0)
+                    .collect();
+                Ok((key, values))
+            })
+            .collect()
+    }
+
+    /// Measurement.load_total_kwh, with one hour as the default interval.
+    ///
+    /// # Errors
+    /// Invalid period, interval or energy conversion error.
+    pub fn load_total_kwh(
+        &mut self,
+        start: Option<&DateTime>,
+        end: Option<&DateTime>,
+        interval: Option<&Duration>,
+    ) -> Result<Vec<f64>> {
+        if self.sequence.is_empty() && (start.is_none() || end.is_none()) {
+            return Ok(Vec::new());
+        }
+        let first = match start {
+            Some(d) => Some(d.clone()),
+            None => self.sequence.min_datetime()?,
+        };
+        let last = match end {
+            Some(d) => Some(d.clone()),
+            None => self
+                .sequence
+                .max_datetime()?
+                .map(|d| {
+                    d.add(&Units {
+                        seconds: Num::Int(1),
+                        ..Default::default()
+                    })
+                })
+                .transpose()?,
+        };
+        let (Some(first), Some(last)) = (first, last) else {
+            return Err(DataError::value(
+                "Start and end datetimes are required for energy calculation",
+            ));
+        };
+        let hour = Duration::from_seconds(Num::Int(3600))?;
+        let interval = interval.unwrap_or(&hour);
+        let size = count(&first, &last, interval)?;
+        if size == 0 || self.settings.load_keys.is_empty() {
+            return Ok(vec![f64::NAN; size]);
+        }
+        let mut total = vec![0.0; size];
+        for (key, values) in
+            self.meter_energy_kwh(&self.settings.load_keys.clone(), &first, &last, interval)?
+        {
+            let topic = format!("meter-unusable:{key}");
+            if values.iter().all(|v| v.is_nan()) {
+                self.warnings.insert(topic);
+            } else {
+                self.warnings.remove(&topic);
+            }
+            for (sum, v) in total.iter_mut().zip(values) {
+                *sum += v;
+            }
+        }
+        Ok(total)
+    }
+}

@@ -356,6 +356,16 @@ impl DataSequence {
         self.timestamps.binary_search(&ts).ok()
     }
 
+    /// Half-open database window for measurement queries.
+    pub(crate) fn records_between(
+        &mut self,
+        start: DbTimestamp,
+        end: DbTimestamp,
+    ) -> Result<&[DataRecord]> {
+        self.ensure_loaded()?;
+        Ok(&self.records[self.range_positions(Some(start), Some(end))])
+    }
+
     fn range_positions(
         &self,
         start: Option<DbTimestamp>,

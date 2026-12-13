@@ -632,5 +632,11 @@ TARGETS = {
             "parity.targets.datacontainer",
             "akkudoktoreos.core.dataabc: providers and containers",
         ),
+        Target(
+            "data_measurement",
+            "data/measurement",
+            "parity.targets.measurementdata",
+            "akkudoktoreos.measurement.measurement: samples, energy and balances",
+        ),
     )
 }
