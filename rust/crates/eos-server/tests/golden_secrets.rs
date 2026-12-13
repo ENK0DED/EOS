@@ -1,5 +1,5 @@
-//! Replays the golden cases of `parity/targets/serversecrets.py`, and checks the depth
-//! bound on a thread with a 2 MiB stack.
+//! Replays the golden cases of `parity/targets/serversecrets.py`, and checks on a thread
+//! with a 2 MiB stack that no depth of input exhausts the stack.
 
 mod common;
 
@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use common::{Registry, decode, encode};
 use eos_parity::{Case, Error, Map, Report, Value as Golden};
-use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
-use eos_server::secrets::{self, MAX_NESTING};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, PyErrorValue, Value};
+use eos_server::secrets;
 
 fn setup(what: impl std::fmt::Display) -> Error {
     Error::Value(format!("setup: {what}"))
@@ -51,36 +51,55 @@ impl Enums {
     }
 }
 
-/// A chain of `depth` containers around `leaf`, built without recursion.
-fn deep(depth: usize, kinds: &str, key: &Value, leaf: Value) -> Value {
-    let kinds: Vec<char> = kinds.chars().collect();
-    let mut value = leaf;
-    for level in (0..depth).rev() {
-        value = if kinds[level % kinds.len()] == 'd' {
+/// One container around a value: `d` a dict `{key: value}`, `l` a list, `t` a tuple, `f`
+/// a frozenset.
+fn wrap(letter: char, key: &Value, value: Value) -> Value {
+    match letter {
+        'd' => {
             let mut dict = Dict::new();
             dict.insert(key.clone(), value);
             Value::Dict(dict)
-        } else {
-            Value::List(vec![value])
-        };
+        }
+        'l' => Value::List(vec![value]),
+        't' => Value::Tuple(vec![value]),
+        _ => Value::FrozenSet(vec![value]),
+    }
+}
+
+/// A chain of `depth` containers around `leaf`, the letters `first` and then `kinds` in
+/// turn from the outside, built without recursion.
+fn deep(depth: usize, first: &str, kinds: &str, key: &Value, leaf: Value) -> Value {
+    let letters: Vec<char> = first
+        .chars()
+        .chain(kinds.chars().cycle())
+        .take(depth)
+        .collect();
+    let mut value = leaf;
+    for &letter in letters.iter().rev() {
+        value = wrap(letter, key, value);
     }
     value
 }
 
-/// Drops a chain level by level: dropping a `Value` recurses (eos-pydantic).
-fn dismantle(mut value: Value) {
-    loop {
-        value = match value {
-            Value::Dict(dict) => match dict.into_pairs().pop() {
-                Some((_, inner)) => inner,
-                None => return,
-            },
-            Value::List(mut items) => match items.pop() {
-                Some(inner) => inner,
-                None => return,
-            },
-            _ => return,
-        };
+/// Drops a value without recursion: dropping a `Value` recurses (eos-pydantic).
+fn dismantle(value: Value) {
+    let mut todo = vec![value];
+    while let Some(value) = todo.pop() {
+        match value {
+            Value::List(items)
+            | Value::Tuple(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => {
+                todo.extend(items);
+            }
+            Value::Dict(dict) => {
+                for (key, item) in dict.into_pairs() {
+                    todo.push(key);
+                    todo.push(item);
+                }
+            }
+            _ => {}
+        }
     }
 }
 
@@ -90,13 +109,23 @@ fn value_of(golden: &Golden, enums: &Enums) -> Result<Value, Error> {
         Golden::Map(map) if map.contains_key("depth") => {
             let field = |k: &str| map.get(k).ok_or_else(|| setup(k));
             let depth = usize::try_from(field("depth")?.as_i64()?).map_err(setup)?;
+            let first = match map.get("first") {
+                Some(first) => first.as_str()?,
+                None => "",
+            };
             let leaf = value_of(field("leaf")?, enums)?;
-            Ok(deep(
-                depth,
-                field("kinds")?.as_str()?,
-                &Value::from(field("key")?.as_str()?),
-                leaf,
-            ))
+            let key = value_of(field("key")?, enums)?;
+            let mut value = deep(depth, first, field("kinds")?.as_str()?, &key, leaf);
+            if let Some(as_key) = map.get("as_key") {
+                let mut dict = Dict::new();
+                dict.insert(value, value_of(as_key, enums)?);
+                value = Value::Dict(dict);
+            }
+            if let Some(outer) = map.get("outer") {
+                let outer = usize::try_from(outer.as_i64()?).map_err(setup)?;
+                value = deep(outer, "", "d", &Value::from("a"), value);
+            }
+            Ok(value)
         }
         Golden::Map(map) => {
             let mut dict = Dict::new();
@@ -109,6 +138,11 @@ fn value_of(golden: &Golden, enums: &Enums) -> Result<Value, Error> {
         Golden::List(items) => match items.split_first() {
             Some((Golden::Str(tag), rest)) => match tag.as_str() {
                 "enum" => enums.member(rest[0].as_str()?, rest[1].as_str()?),
+                "exception" => Ok(Value::Exception(PyErrorValue {
+                    class: rest[0].as_str()?.to_owned(),
+                    message: rest[1].as_str()?.to_owned(),
+                })),
+
                 "dict" => {
                     let mut dict = Dict::new();
                     for pair in rest {
@@ -135,31 +169,54 @@ fn value_of(golden: &Golden, enums: &Enums) -> Result<Value, Error> {
     }
 }
 
-/// `_chain`: the kinds and keys of a chain and the value inside it.
+/// `_runs`: appends an item to runs of equal items.
+fn push_run(runs: &mut Vec<(Golden, i64)>, item: Golden) {
+    match runs.last_mut() {
+        Some((last, count)) if *last == item => *count += 1,
+        _ => runs.push((item, 1)),
+    }
+}
+
+fn runs_out(runs: Vec<(Golden, i64)>) -> Golden {
+    Golden::List(
+        runs.into_iter()
+            .map(|(item, count)| Golden::List(vec![item, Golden::Int(count)]))
+            .collect(),
+    )
+}
+
+/// `_chain`: the kinds and keys of a chain, as runs, and the value inside it.
 fn chain(value: &Value) -> Golden {
-    let mut kinds = String::new();
+    let mut kinds = Vec::new();
     let mut keys = Vec::new();
     let mut at = value;
     loop {
-        match at {
+        let (letter, inner) = match at {
             Value::Dict(dict) if dict.len() == 1 => {
-                kinds.push('d');
                 let Some((key, inner)) = dict.iter().next() else {
                     break;
                 };
-                keys.push(encode(key));
-                at = inner;
+                let key = if matches!(key, Value::Tuple(_) | Value::FrozenSet(_)) {
+                    let mut map = Map::new();
+                    map.insert("chain", chain(key));
+                    Golden::Map(map)
+                } else {
+                    encode(key)
+                };
+                push_run(&mut keys, key);
+                ('d', inner)
             }
-            Value::List(items) if items.len() == 1 => {
-                kinds.push('l');
-                at = &items[0];
-            }
+            Value::List(items) if items.len() == 1 => ('l', &items[0]),
+            Value::Tuple(items) if items.len() == 1 => ('t', &items[0]),
+            Value::FrozenSet(items) if items.len() == 1 => ('f', &items[0]),
             _ => break,
-        }
+        };
+        push_run(&mut kinds, Golden::Str(letter.to_string()));
+        at = inner;
     }
     let mut map = Map::new();
-    map.insert("kinds", Golden::Str(kinds));
-    map.insert("keys", Golden::List(keys));
+    map.insert("kinds", runs_out(kinds));
+    map.insert("keys", runs_out(keys));
     map.insert("leaf", encode(at));
     Golden::Map(map)
 }
@@ -291,37 +348,86 @@ fn strip_masked() -> Result<(), Error> {
     replay_tree("server/secrets/strip_masked", secrets::strip_masked)
 }
 
-/// The bound holds on a 2 MiB stack: 900 containers are copied, 901 and a hundred
-/// thousand raise `RecursionError`, and nothing overflows the stack.
+/// Runs `check` on a thread with a 2 MiB stack.
+fn on_small_stack(check: impl FnOnce() + Send + 'static) {
+    let worker = std::thread::Builder::new().stack_size(2 << 20).spawn(check);
+    let joined = worker.map(std::thread::JoinHandle::join);
+    assert!(matches!(joined, Ok(Ok(()))), "the worker failed");
+}
+
+type Walk = fn(&Value) -> Result<Value, eos_server::Error>;
+
+/// The outcome of a walk over a value, as class and message or the chain of the result.
+fn outcome(function: Walk, value: Value) -> Result<Golden, (&'static str, String)> {
+    let result = function(&value);
+    dismantle(value);
+    match result {
+        Ok(copy) => {
+            let golden = chain(&copy);
+            dismantle(copy);
+            Ok(golden)
+        }
+        Err(error) => Err((error.class, error.message)),
+    }
+}
+
+fn recursion(message: &str) -> Result<Golden, (&'static str, String)> {
+    Err(("RecursionError", message.to_owned()))
+}
+
+const FRAMES: &str = "maximum recursion depth exceeded";
+const REPR: &str = "maximum recursion depth exceeded while getting the repr of an object";
+
+/// Chains of dicts, of lists and of a dict around lists: copied up to the frames of the
+/// server's handlers (993 containers for `redact`, 994 for `strip_masked`), refused one
+/// level deeper and a hundred thousand deep, on a 2 MiB stack.
 #[test]
-fn depth_is_bounded_on_a_small_stack() {
-    assert_eq!(MAX_NESTING, 900, "the bound PORTING.md states");
-    let worker = std::thread::Builder::new().stack_size(2 << 20).spawn(|| {
-        let key = Value::from("token");
-        for kinds in ["d", "l", "dl"] {
-            for function in [secrets::redact, secrets::strip_masked] {
-                let at_bound = deep(900, kinds, &key, Value::from("x"));
-                let copied = function(&at_bound);
-                assert!(copied.is_ok(), "{kinds}: {copied:?}");
-                if let Ok(copied) = copied {
-                    dismantle(copied);
-                }
-                dismantle(at_bound);
-                for depth in [901, 100_000] {
-                    let too_deep = deep(depth, kinds, &key, Value::from("x"));
-                    let error = function(&too_deep).err();
+fn containers_on_a_small_stack() {
+    on_small_stack(|| {
+        for (function, bound) in [(secrets::redact as Walk, 993), (secrets::strip_masked, 994)] {
+            for (first, kinds) in [("", "d"), ("", "l"), ("d", "l"), ("", "dl")] {
+                let key = Value::from("a");
+                let at_bound = outcome(function, deep(bound, first, kinds, &key, "x".into()));
+                assert!(at_bound.is_ok(), "{first}{kinds}: {at_bound:?}");
+                for depth in [bound + 1, 100_000] {
+                    let too_deep = deep(depth, first, kinds, &key, "x".into());
                     assert_eq!(
-                        error.as_ref().map(|e| (e.class, e.message.as_str())),
-                        Some(("RecursionError", "maximum recursion depth exceeded")),
-                        "{kinds}, {depth}"
+                        outcome(function, too_deep),
+                        recursion(FRAMES),
+                        "{kinds} {depth}"
                     );
-                    dismantle(too_deep);
                 }
             }
         }
     });
-    let joined = worker.map(std::thread::JoinHandle::join);
-    assert!(matches!(joined, Ok(Ok(()))), "the worker failed");
+}
+
+/// Tuples are leaves, returned as they are at any depth, also under a secret key; a key
+/// that is a chain of tuples is copied up to 9994 levels of `repr` and refused beyond.
+#[test]
+fn tuples_on_a_small_stack() {
+    on_small_stack(|| {
+        for function in [secrets::redact as Walk, secrets::strip_masked] {
+            for (first, key) in [("", "a"), ("d", "a"), ("d", "token")] {
+                let key = Value::from(key);
+                let leaf = deep(100_001, first, "t", &key, "leaf".into());
+                let copied = outcome(function, leaf);
+                assert!(copied.is_ok(), "{first} {key:?}: {copied:?}");
+            }
+            for (depth, expected) in [(9994, None), (9995, Some(REPR)), (100_000, Some(REPR))] {
+                let mut dict = Dict::new();
+                dict.insert(
+                    deep(depth, "", "t", &Value::None, "leaf".into()),
+                    "x".into(),
+                );
+                let got = outcome(function, Value::Dict(dict));
+                match expected {
+                    None => assert!(got.is_ok(), "key of {depth}: {got:?}"),
+                    Some(message) => assert_eq!(got, recursion(message), "key of {depth}"),
+                }
+            }
+        }
+    });
 }
 
 /// The input is never changed: a copy compares equal to the original afterwards.
@@ -342,4 +448,47 @@ fn copies_leave_the_input_alone() -> Result<(), Error> {
         }
     }
     Ok(())
+}
+
+/// A dict of two keys nested `depth` deep that agree down to the leaf, `kinds` the
+/// containers of the keys, under a tuple if `in_leaf`.
+fn two_deep_keys(depth: usize, kinds: &str, in_leaf: bool) -> Value {
+    let mut dict = Dict::new();
+    dict.insert(
+        deep(depth, "", kinds, &Value::from("k"), "a".into()),
+        1.into(),
+    );
+    dict.insert(
+        deep(depth, "", kinds, &Value::from("k"), "b".into()),
+        2.into(),
+    );
+    if in_leaf {
+        Value::Tuple(vec![Value::Dict(dict)])
+    } else {
+        Value::Dict(dict)
+    }
+}
+
+/// eos-pydantic's `Dict::insert` compares two keys by recursion: two keys that agree down
+/// to 500 levels are copied on a 2 MiB stack, deeper ones raise `NotImplementedError`,
+/// in a dict that is walked and in one inside a tuple, which is copied.
+#[test]
+fn equal_keys_on_a_small_stack() {
+    on_small_stack(|| {
+        for function in [secrets::redact as Walk, secrets::strip_masked] {
+            for kinds in ["t", "d", "f", "l"] {
+                for in_leaf in [false, true] {
+                    let at_bound = outcome(function, two_deep_keys(500, kinds, in_leaf));
+                    assert!(at_bound.is_ok(), "{kinds} {in_leaf}: {at_bound:?}");
+                    let too_deep = outcome(function, two_deep_keys(501, kinds, in_leaf));
+                    let message = "a dict of two keys nested deeper than 500 levels is not ported";
+                    assert_eq!(
+                        too_deep,
+                        Err(("NotImplementedError", message.to_owned())),
+                        "{kinds} {in_leaf}"
+                    );
+                }
+            }
+        }
+    });
 }

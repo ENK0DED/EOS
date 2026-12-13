@@ -6,31 +6,61 @@
 //! it read) leaves the stored secret unchanged.
 //!
 //! The values are [`Value`] trees (`jsonable_encoder` output, request bodies, model dumps).
-//! [`redact`] and [`strip_masked`] return new trees and never change their input. They
-//! recurse once per nested dict or list, as the reference does; where the reference runs
-//! out of Python frames (about 1000) this port stops at [`MAX_NESTING`] containers with
-//! Python's `RecursionError`, so that no input can exhaust the stack.
+//! [`redact`] and [`strip_masked`] return new trees and never change their input. The
+//! reference recurses once per nested dict or list and raises `RecursionError` where its
+//! 1000 Python frames run out; this port walks with a stack of its own on the heap and
+//! counts the frames the reference would use, as called by the REST handlers of the
+//! reference server ([`REDACT_FRAMES`], [`STRIP_FRAMES`]). `str()` of a dict key that is a
+//! tuple walks `repr` in C, which CPython bounds separately ([`REPR_LEVELS`]). Leaves
+//! (tuples, sets, ...), which the reference returns as they are, are copied without
+//! recursion, so no depth of input exhausts the stack of the walk. Two limits remain from
+//! eos-pydantic: building a [`Dict`] compares each new key with the earlier ones by
+//! [`py_eq`], which recurses as deep as two keys agree, so a dict of two keys nested
+//! deeper than [`KEY_NESTING`] is refused; and dropping a [`Value`] recurses, so the
+//! caller drops a result as deep as its input as it drops the input.
 //!
 //! The three DSN patterns of the reference use look-around, which the `regex` crate (and
 //! so `eos_time::pyre`) cannot express. They are written out here as matchers with the
 //! semantics of Python's `re` (`sre` of CPython 3.13, backtracking included, see each
 //! matcher); `rust/PORTING.md` lists the cases that prove them.
 
-use eos_pydantic::value::{Dict, EnumKind, Value, py_eq};
+use eos_pydantic::value::{Dict, EnumKind, ModelInstance, Value, py_eq};
 
 use crate::error::{Error, Result};
 
 /// `MASK`.
 pub const MASK: &str = "***";
 
-/// The nesting of dicts and lists beyond which [`redact`] and [`strip_masked`] raise
-/// `RecursionError`.
+/// The Python frames [`redact`] may use, its own call the first: the 1000 of CPython's
+/// default recursion limit less the six below it in the reference server (`_bootstrap`,
+/// `_bootstrap_inner`, anyio's `WorkerThread.run`, `_run_sync_endpoint`, the endpoint and
+/// `_config_response`).
 ///
-/// Python raises it when its 1000 frames run out: about 990 levels below a script, fewer
-/// below a server request. This bound is lower than both, so every result this port
-/// returns is the reference's; between this bound and Python's the reference still
-/// returns where this port raises.
-pub const MAX_NESTING: usize = 900;
+/// A dict or list is one frame, what it holds one more: 993 nested dicts around a leaf
+/// are copied, 994 raise `RecursionError`. A script calling the reference directly has
+/// fewer frames below and reaches a few levels deeper; where the reference stops depends
+/// on its caller, this port stops where the server's handlers do.
+pub const REDACT_FRAMES: usize = 994;
+
+/// The Python frames [`strip_masked`] may use: as [`REDACT_FRAMES`], but the endpoints call
+/// it directly (five frames below).
+pub const STRIP_FRAMES: usize = 995;
+
+/// The levels of nested `repr` calls in C (`Py_C_RECURSION_LIMIT` of CPython 3.13 is
+/// 10000) left below the server's handlers: a tuple of tuples around a leaf is one level
+/// each, so a dict key of 9994 nested tuples is read and one of 9995 raises
+/// `RecursionError("maximum recursion depth exceeded while getting the repr of an object")`.
+pub const REPR_LEVELS: usize = 9994;
+
+/// The nesting of dict keys up to which two keys of one dict may be compared.
+///
+/// [`Dict::insert`] compares each new key with the earlier ones by [`py_eq`], which
+/// recurses as deep as the two keys agree: about 500 bytes of stack a level unoptimized,
+/// so 2 MiB overflow between 3000 and 4500 levels. Python compares keys only where their
+/// hashes collide. A dict that would hold two keys nested deeper than this raises
+/// `NotImplementedError` instead (not ported until eos-pydantic inserts unique keys
+/// without comparing them).
+pub const KEY_NESTING: usize = 500;
 
 /// `_SECRET_NAMES`.
 const SECRET_NAMES: [&str; 10] = [
@@ -78,29 +108,150 @@ pub fn is_secret_key(name: &str) -> bool {
     is_secret_lowered(&lower(name))
 }
 
-/// `str(key)` of a dict key.
-///
-/// A `str` and a `StrEnum` member are their text, an `IntEnum` member its int, another
-/// enum member `Class.NAME`; other values are their `repr`, which is their `str` for the
-/// numbers, `None` and tuples. The `str` of a date-time or a model differs from its `repr`,
-/// but neither can end in a secret suffix or be a secret name.
-fn key_str(key: &Value) -> String {
-    match key {
-        Value::Str(text) => text.clone(),
-        Value::Enum(member) => match member.class.kind {
-            EnumKind::StrEnum => member.value().as_str_like().unwrap_or("").to_owned(),
-            EnumKind::IntMixin => member.value().repr(),
-            EnumKind::Plain | EnumKind::StrMixin => {
-                format!("{}.{}", member.class.name, member.name())
-            }
-        },
-        other => other.repr(),
+/// The frame `frame` of a Python call: `RecursionError` beyond the frames available.
+fn enter_frame(frame: usize, frames: usize) -> Result<()> {
+    if frame > frames {
+        Err(Error::recursion())
+    } else {
+        Ok(())
     }
 }
 
-/// `is_secret_key(key)` of a dict key.
-fn is_secret_dict_key(key: &Value) -> bool {
-    is_secret_lowered(&lower(&key_str(key)))
+/// What CPython is doing when a check of its C recursion fails: the end of the message.
+#[derive(Clone, Copy)]
+enum Doing {
+    /// `PyObject_Repr`.
+    Repr,
+    /// Calling a function from C.
+    Call,
+    /// Entering the evaluation loop.
+    Eval,
+}
+
+/// A check of CPython's C recursion at `level` levels of `repr`.
+fn enter_level(level: usize, doing: Doing) -> Result<()> {
+    if level <= REPR_LEVELS {
+        return Ok(());
+    }
+    Err(match doing {
+        Doing::Repr => Error::recursion_while(" while getting the repr of an object"),
+        Doing::Call => Error::recursion_while(" while calling a Python object"),
+        Doing::Eval => Error::recursion(),
+    })
+}
+
+/// The checks of `repr(member)` of an enum member at `level` (`Enum.__repr__`, a Python
+/// frame at `frame + 1`), as CPython 3.13 makes them, up to the call of the value's repr.
+fn enter_enum_repr(level: usize, frame: usize, frames: usize) -> Result<()> {
+    enter_level(level + 1, Doing::Eval)?;
+    enter_level(level + 2, Doing::Eval)?;
+    enter_frame(frame + 1, frames)?;
+    enter_level(level + 3, Doing::Call)
+}
+
+/// The checks of `repr(model)` or `str(model)` at `level` (`BaseModel.__repr__`,
+/// `__repr_str__` and its generator: three Python frames), up to the repr of a field.
+fn enter_model_repr(level: usize, frame: usize, frames: usize) -> Result<()> {
+    enter_level(level + 1, Doing::Eval)?;
+    enter_level(level + 2, Doing::Eval)?;
+    enter_frame(frame + 2, frames)?;
+    enter_level(level + 3, Doing::Call)?;
+    enter_level(level + 4, Doing::Eval)?;
+    enter_level(level + 5, Doing::Eval)?;
+    enter_frame(frame + 3, frames)?;
+    enter_level(level + 6, Doing::Call)
+}
+
+/// The values whose repr `repr(model)` shows: the fields and the extra.
+fn model_values(model: &ModelInstance) -> impl Iterator<Item = &Value> {
+    model
+        .dict
+        .iter()
+        .chain(model.extra.iter().flatten())
+        .map(|(_, value)| value)
+}
+
+/// What `repr(value)` raises, walked without recursion in the order CPython 3.13 writes
+/// it: `RecursionError` where the levels of C (one per tuple, list or dict, two per set,
+/// more for enum members and models, measured) or the Python frames of `__repr__` methods
+/// run out. The text itself is not
+/// needed: a tuple, set, list, dict or model never reads as a secret name.
+///
+/// The `__repr__` of an extension object (a path, a date) counts no frames here.
+fn check_repr(root: &Value, frame: usize, frames: usize) -> Result<()> {
+    let mut todo: Vec<(&Value, usize, usize)> = vec![(root, 0, frame)];
+    while let Some((value, level, frame)) = todo.pop() {
+        enter_level(level, Doing::Repr)?;
+        match value {
+            Value::Tuple(items) | Value::List(items) => {
+                todo.extend(items.iter().rev().map(|item| (item, level + 1, frame)));
+            }
+            Value::Set(items) | Value::FrozenSet(items) if !items.is_empty() => {
+                // `repr` of the set writes `repr` of a list of its items.
+                enter_level(level + 1, Doing::Repr)?;
+                todo.extend(items.iter().rev().map(|item| (item, level + 2, frame)));
+            }
+            Value::Dict(dict) => {
+                let pairs: Vec<(&Value, &Value)> = dict.iter().collect();
+                for (key, item) in pairs.into_iter().rev() {
+                    todo.push((item, level + 1, frame));
+                    todo.push((key, level + 1, frame));
+                }
+            }
+            Value::Exception(_) => enter_level(level + 1, Doing::Repr)?,
+            Value::Enum(member) => {
+                enter_enum_repr(level, frame, frames)?;
+                if member.class.kind == EnumKind::Plain {
+                    // `repr(value)`; the others call `str.__repr__` or `int.__repr__`.
+                    todo.push((member.value(), level + 4, frame + 1));
+                }
+            }
+            Value::Model(model) => {
+                enter_model_repr(level, frame, frames)?;
+                let values: Vec<&Value> = model_values(model).collect();
+                todo.extend(
+                    values
+                        .into_iter()
+                        .rev()
+                        .map(|item| (item, level + 6, frame + 3)),
+                );
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// `is_secret_key(key)` of a dict key, `is_secret_key` running at `frame`: `str(key)`
+/// with what it raises, then the test of the name.
+///
+/// A `str` and a `StrEnum` member are their text, an `IntEnum` member its int, another
+/// enum member `Class.NAME` (`Enum.__str__`, one Python frame more), an extension object
+/// its `str`. `None`, bools, floats, bytes and exceptions never read as a secret name; for
+/// a tuple, set, list, dict or model only what `repr` raises counts.
+fn is_secret_dict_key(key: &Value, frame: usize, frames: usize) -> Result<bool> {
+    let text = match key {
+        Value::Str(text) => return Ok(is_secret_key(text)),
+        Value::Enum(member) => match (member.class.kind, member.value()) {
+            (EnumKind::StrEnum, value) => value.as_str_like().unwrap_or("").to_owned(),
+            (EnumKind::IntMixin, Value::Int(int)) => int.to_string(),
+            (EnumKind::IntMixin, _) => return Ok(false),
+            (EnumKind::Plain | EnumKind::StrMixin, _) => {
+                enter_frame(frame + 1, frames)?;
+                format!("{}.{}", member.class.name, member.name())
+            }
+        },
+        Value::Int(int) => int.to_string(),
+        Value::Ext(ext) => ext.0.str(),
+        Value::None | Value::Bool(_) | Value::Float(_) | Value::Bytes(_) | Value::Exception(_) => {
+            return Ok(false);
+        }
+        compound => {
+            check_repr(compound, frame, frames)?;
+            return Ok(false);
+        }
+    };
+    Ok(is_secret_key(&text))
 }
 
 /// `key.lower()` of a dict key: only a `str` (also a str enum member) has it.
@@ -124,7 +275,7 @@ struct Hit {
 }
 
 /// `\s` of a `str` pattern: `str.isspace` (checked against every code point of the
-/// reference, golden case `server/secrets/mask_value`).
+/// reference, golden case `server/secrets/mask_value_each`).
 fn is_space(c: char) -> bool {
     matches!(
         c,
@@ -293,14 +444,16 @@ fn find_all(s: &[char], pattern: Matcher) -> Vec<Hit> {
 }
 
 /// The passwords of a DSN masked: `pattern.sub(lambda m: m.group(1) + MASK, value)` for
-/// each pattern in turn, each on the result of the one before.
-fn mask_dsn(text: &str) -> String {
+/// each pattern in turn, each on the result of the one before; and whether the lambda ran.
+fn mask_dsn(text: &str) -> (String, bool) {
     let mut s: Vec<char> = text.chars().collect();
+    let mut called = false;
     for pattern in DSN_PASSWORDS {
         let hits = find_all(&s, pattern);
         if hits.is_empty() {
             continue;
         }
+        called = true;
         let mut out = Vec::with_capacity(s.len());
         let mut last = 0;
         for hit in hits {
@@ -311,7 +464,7 @@ fn mask_dsn(text: &str) -> String {
         out.extend_from_slice(&s[last..]);
         s = out;
     }
-    s.into_iter().collect()
+    (s.into_iter().collect(), called)
 }
 
 /// Whether a password of a DSN is the mask, by any of the patterns.
@@ -327,15 +480,28 @@ fn dsn_is_masked(text: &str) -> bool {
 
 // ------------------------------------------------------------------ values
 
-/// `mask_value(key, value)` with `key.lower()` given lazily.
-fn mask_with(key_lower: impl FnOnce() -> Result<String>, value: &Value) -> Result<Value> {
-    if matches!(value, Value::None) || py_eq(value, &Value::from("")) {
-        return Ok(value.clone());
+/// `mask_value(key, value)` running at `frame`.
+///
+/// `value == ""` of a model is `BaseModel.__eq__`, one frame more; so is the lambda of
+/// `re.sub` where a pattern matches.
+fn mask_at(key: &Value, value: &Value, frame: usize, frames: usize) -> Result<Value> {
+    if matches!(value, Value::None) {
+        return Ok(Value::None);
     }
-    if key_lower()? == "dsn"
+    if matches!(value, Value::Model(_)) {
+        enter_frame(frame + 1, frames)?;
+    }
+    if py_eq(value, &Value::from("")) {
+        return copy(value);
+    }
+    if key_lower(key)? == "dsn"
         && let Some(text) = value.as_str_like()
     {
-        return Ok(Value::Str(mask_dsn(text)));
+        let (masked, called) = mask_dsn(text);
+        if called {
+            enter_frame(frame + 1, frames)?;
+        }
+        return Ok(Value::Str(masked));
     }
     Ok(Value::from(MASK))
 }
@@ -344,35 +510,37 @@ fn mask_with(key_lower: impl FnOnce() -> Result<String>, value: &Value) -> Resul
 /// are, and of a `dsn` text only the passwords are masked.
 #[must_use]
 pub fn mask_value(key: &str, value: &Value) -> Value {
-    match mask_with(|| Ok(lower(key)), value) {
+    match mask_at(&Value::from(key), value, 1, usize::MAX) {
         Ok(masked) => masked,
-        // `str.lower` cannot fail.
+        // `str.lower` cannot fail and no frames run out.
         Err(_) => Value::from(MASK),
     }
 }
 
-/// `is_masked(key, value)` with `key.lower()` given lazily.
-fn is_masked_with(key_lower: impl FnOnce() -> Result<String>, value: &Value) -> Result<bool> {
+/// `is_masked(key, value)` running at `frame`: `value == MASK` of a model and the
+/// generator over the matches each run one frame more.
+fn masked_at(key: &Value, value: &Value, frame: usize, frames: usize) -> Result<bool> {
+    if matches!(value, Value::Model(_)) {
+        enter_frame(frame + 1, frames)?;
+    }
     if py_eq(value, &Value::from(MASK)) {
         return Ok(true);
     }
-    Ok(key_lower()? == "dsn" && value.as_str_like().is_some_and(dsn_is_masked))
+    if key_lower(key)? != "dsn" {
+        return Ok(false);
+    }
+    let Some(text) = value.as_str_like() else {
+        return Ok(false);
+    };
+    enter_frame(frame + 1, frames)?;
+    Ok(dsn_is_masked(text))
 }
 
 /// `is_masked(key, value)`: whether a secret value is the placeholder the API emits (for
 /// a `dsn` text: whether one of its passwords is).
 #[must_use]
 pub fn is_masked(key: &str, value: &Value) -> bool {
-    is_masked_with(|| Ok(lower(key)), value).unwrap_or(false)
-}
-
-/// The nesting of a container one level below `depth`, or `RecursionError`.
-fn enter(depth: usize) -> Result<usize> {
-    if depth >= MAX_NESTING {
-        Err(Error::recursion())
-    } else {
-        Ok(depth + 1)
-    }
+    masked_at(&Value::from(key), value, 1, usize::MAX).unwrap_or(false)
 }
 
 /// `redact(obj)`: a copy of a JSON-like value with every secret masked.
@@ -382,40 +550,13 @@ fn enter(depth: usize) -> Result<usize> {
 ///
 /// # Errors
 ///
-/// `RecursionError` for dicts and lists nested deeper than [`MAX_NESTING`];
-/// `AttributeError` for a secret dict key that is no `str` (`key.lower()`).
+/// `RecursionError` where the reference runs out of frames below the server's handlers
+/// ([`REDACT_FRAMES`]) or `repr` of a dict key runs out of C levels ([`REPR_LEVELS`]);
+/// `AttributeError` for a secret dict key that is no `str` (`key.lower()`);
+/// `NotImplementedError` for a dict that holds two keys nested deeper than
+/// [`KEY_NESTING`].
 pub fn redact(obj: &Value) -> Result<Value> {
-    redact_at(obj, 0)
-}
-
-fn redact_at(obj: &Value, depth: usize) -> Result<Value> {
-    match obj {
-        Value::Dict(dict) => {
-            let depth = enter(depth)?;
-            let mut out = Dict::new();
-            for (key, value) in dict.iter() {
-                let item = if is_secret_dict_key(key)
-                    && !matches!(value, Value::Dict(_) | Value::List(_))
-                {
-                    mask_with(|| key_lower(key), value)?
-                } else {
-                    redact_at(value, depth)?
-                };
-                out.insert(key.clone(), item);
-            }
-            Ok(Value::Dict(out))
-        }
-        Value::List(items) => {
-            let depth = enter(depth)?;
-            Ok(Value::List(
-                items
-                    .iter()
-                    .map(|item| redact_at(item, depth))
-                    .collect::<Result<_>>()?,
-            ))
-        }
-        other => Ok(other.clone()),
-    }
+    walk(obj, Walk::Redact, REDACT_FRAMES)
 }
 
 /// `strip_masked(obj)`: a copy without the secret entries whose value is (still) masked,
@@ -423,33 +564,381 @@ fn redact_at(obj: &Value, depth: usize) -> Result<Value> {
 ///
 /// # Errors
 ///
-/// As [`redact`].
+/// As [`redact`], with the frames of [`STRIP_FRAMES`].
 pub fn strip_masked(obj: &Value) -> Result<Value> {
-    strip_at(obj, 0)
+    walk(obj, Walk::Strip, STRIP_FRAMES)
 }
 
-fn strip_at(obj: &Value, depth: usize) -> Result<Value> {
-    match obj {
-        Value::Dict(dict) => {
-            let depth = enter(depth)?;
-            let mut out = Dict::new();
-            for (key, value) in dict.iter() {
-                if is_secret_dict_key(key) && is_masked_with(|| key_lower(key), value)? {
-                    continue;
+/// The function a walk runs.
+#[derive(Clone, Copy)]
+enum Walk {
+    Redact,
+    Strip,
+}
+
+/// A dict or list being copied: the frame of its call and what is done of it.
+struct Level<'a> {
+    frame: usize,
+    items: Items<'a>,
+}
+
+enum Items<'a> {
+    Dict {
+        pairs: Vec<(&'a Value, &'a Value)>,
+        next: usize,
+        key: Option<&'a Value>,
+        out: Keyed,
+    },
+    List {
+        items: std::slice::Iter<'a, Value>,
+        out: Vec<Value>,
+    },
+}
+
+/// What a level asks for next.
+enum Step<'a> {
+    /// The copy of this value, called at this frame.
+    Descend(&'a Value, usize),
+    /// Nothing: the level is copied.
+    Done,
+}
+
+impl<'a> Level<'a> {
+    fn open(value: &'a Value, frame: usize) -> Option<Self> {
+        let items = match value {
+            Value::Dict(dict) => Items::Dict {
+                pairs: dict.iter().collect(),
+                next: 0,
+                key: None,
+                out: Keyed::default(),
+            },
+            Value::List(items) => Items::List {
+                items: items.iter(),
+                out: Vec::with_capacity(items.len()),
+            },
+            _ => return None,
+        };
+        Some(Self { frame, items })
+    }
+
+    /// The next item that needs a copy of its own; the entries a secret key decides on
+    /// are done here.
+    fn step(&mut self, walk: Walk, frames: usize) -> Result<Step<'a>> {
+        let frame = self.frame + 1;
+        match &mut self.items {
+            Items::Dict {
+                pairs,
+                next,
+                key: pending,
+                out,
+            } => {
+                while let Some(&(key, value)) = pairs.get(*next) {
+                    *next += 1;
+                    // `is_secret_key(key)`.
+                    enter_frame(frame, frames)?;
+                    let secret = is_secret_dict_key(key, frame, frames)?;
+                    match walk {
+                        Walk::Redact
+                            if secret && !matches!(value, Value::Dict(_) | Value::List(_)) =>
+                        {
+                            let masked = mask_at(key, value, frame, frames)?;
+                            out.insert(copy(key)?, masked)?;
+                            continue;
+                        }
+                        Walk::Strip if secret && masked_at(key, value, frame, frames)? => {
+                            continue;
+                        }
+                        _ => {}
+                    }
+                    *pending = Some(key);
+                    return Ok(Step::Descend(value, frame));
                 }
-                out.insert(key.clone(), strip_at(value, depth)?);
+                Ok(Step::Done)
             }
-            Ok(Value::Dict(out))
+            Items::List { items, .. } => match items.next() {
+                Some(item) => {
+                    enter_frame(frame, frames)?;
+                    Ok(Step::Descend(item, frame))
+                }
+                None => Ok(Step::Done),
+            },
         }
-        Value::List(items) => {
-            let depth = enter(depth)?;
-            Ok(Value::List(
-                items
+    }
+
+    /// Takes the copy of the item [`Level::step`] asked for.
+    fn put(&mut self, value: Value) -> Result<()> {
+        match &mut self.items {
+            Items::Dict { key, out, .. } => match key.take() {
+                Some(key) => match copy(key) {
+                    Ok(key) => out.insert(key, value),
+                    Err(error) => {
+                        discard(value);
+                        Err(error)
+                    }
+                },
+                None => {
+                    discard(value);
+                    Ok(())
+                }
+            },
+            Items::List { out, .. } => {
+                out.push(value);
+                Ok(())
+            }
+        }
+    }
+
+    fn finish(self) -> Value {
+        match self.items {
+            Items::Dict { out, .. } => Value::Dict(out.dict),
+            Items::List { out, .. } => Value::List(out),
+        }
+    }
+}
+
+/// `redact` or `strip_masked` with a stack of levels on the heap; what is copied so far
+/// is dropped without recursion if the walk fails.
+fn walk(obj: &Value, walk: Walk, frames: usize) -> Result<Value> {
+    let Some(top) = Level::open(obj, 1) else {
+        return copy(obj);
+    };
+    let mut levels = vec![top];
+    let outcome = walk_levels(&mut levels, walk, frames);
+    for level in levels {
+        discard(level.finish());
+    }
+    outcome
+}
+
+fn walk_levels<'a>(levels: &mut Vec<Level<'a>>, walk: Walk, frames: usize) -> Result<Value> {
+    while let Some(level) = levels.last_mut() {
+        match level.step(walk, frames)? {
+            Step::Descend(value, frame) => match Level::open(value, frame) {
+                Some(inner) => levels.push(inner),
+                None => level.put(copy(value)?)?,
+            },
+            Step::Done => {
+                let Some(done) = levels.pop() else {
+                    break;
+                };
+                let copied = done.finish();
+                match levels.last_mut() {
+                    Some(parent) => parent.put(copied)?,
+                    None => return Ok(copied),
+                }
+            }
+        }
+    }
+    // Not reached: the outermost level returns its copy when it is done.
+    Ok(Value::None)
+}
+
+// ------------------------------------------------------------------ copies without recursion
+
+/// The kind of a container being copied by [`copy`].
+enum Shape<'a> {
+    List,
+    Tuple,
+    Set,
+    FrozenSet,
+    /// Keys and values in turn.
+    Dict,
+    /// The values of `__dict__`, the extra and the private attributes in turn.
+    Model(&'a ModelInstance),
+}
+
+/// A dict being built: [`Dict::insert`] with the check of [`KEY_NESTING`].
+#[derive(Default)]
+struct Keyed {
+    dict: Dict,
+    /// Whether a key nested deeper than [`KEY_NESTING`] is in.
+    deep_key: bool,
+}
+
+impl Keyed {
+    fn insert(&mut self, key: Value, value: Value) -> Result<()> {
+        if nesting(&key) > KEY_NESTING {
+            if self.deep_key {
+                discard(key);
+                discard(value);
+                return Err(Error::not_ported(format!(
+                    "a dict of two keys nested deeper than {KEY_NESTING} levels is not ported"
+                )));
+            }
+            self.deep_key = true;
+        }
+        self.dict.insert(key, value);
+        Ok(())
+    }
+}
+
+/// The nesting of containers in a value (a member of an enum holds its value), counted
+/// without recursion.
+fn nesting(value: &Value) -> usize {
+    let mut deepest = 0;
+    let mut todo = vec![(value, 0)];
+    while let Some((value, depth)) = todo.pop() {
+        deepest = deepest.max(depth);
+        match value {
+            Value::List(items)
+            | Value::Tuple(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => todo.extend(items.iter().map(|item| (item, depth + 1))),
+            Value::Dict(dict) => {
+                todo.extend(
+                    dict.iter()
+                        .flat_map(|(k, v)| [(k, depth + 1), (v, depth + 1)]),
+                );
+            }
+            Value::Model(model) => todo.extend(model_values(model).map(|v| (v, depth + 1))),
+            Value::Enum(member) => todo.push((member.value(), depth + 1)),
+            _ => {}
+        }
+    }
+    deepest
+}
+
+/// `value.clone()` without recursion; Python returns the same object.
+///
+/// # Errors
+///
+/// `NotImplementedError` for a dict inside that holds two keys nested deeper than
+/// [`KEY_NESTING`].
+fn copy(value: &Value) -> Result<Value> {
+    let Some(top) = copy_open(value) else {
+        return Ok(value.clone());
+    };
+    let mut todo = vec![top];
+    let outcome = copy_levels(&mut todo);
+    for (_, _, out) in todo {
+        out.into_iter().for_each(discard);
+    }
+    outcome
+}
+
+fn copy_levels(todo: &mut Vec<Open<'_>>) -> Result<Value> {
+    while let Some((_, items, out)) = todo.last_mut() {
+        match items.next() {
+            Some(item) => match copy_open(item) {
+                Some(inner) => todo.push(inner),
+                None => out.push(item.clone()),
+            },
+            None => {
+                let Some((shape, _, out)) = todo.pop() else {
+                    break;
+                };
+                let copied = copy_finish(shape, out)?;
+                match todo.last_mut() {
+                    Some((_, _, parent)) => parent.push(copied),
+                    None => return Ok(copied),
+                }
+            }
+        }
+    }
+    // Not reached: the outermost container returns its copy.
+    Ok(Value::None)
+}
+
+type Open<'a> = (Shape<'a>, std::vec::IntoIter<&'a Value>, Vec<Value>);
+
+/// A container to copy: its shape and the values it holds; `None` for a value whose
+/// `clone` does not recurse.
+fn copy_open(value: &Value) -> Option<Open<'_>> {
+    let (shape, items): (Shape<'_>, Vec<&Value>) = match value {
+        Value::List(items) => (Shape::List, items.iter().collect()),
+        Value::Tuple(items) => (Shape::Tuple, items.iter().collect()),
+        Value::Set(items) => (Shape::Set, items.iter().collect()),
+        Value::FrozenSet(items) => (Shape::FrozenSet, items.iter().collect()),
+        Value::Dict(dict) => (
+            Shape::Dict,
+            dict.iter().flat_map(|(key, item)| [key, item]).collect(),
+        ),
+        Value::Model(model) => (
+            Shape::Model(model),
+            model
+                .dict
+                .iter()
+                .chain(model.extra.iter().flatten())
+                .chain(model.private.iter().flatten())
+                .map(|(_, item)| item)
+                .collect(),
+        ),
+        _ => return None,
+    };
+    let count = items.len();
+    Some((shape, items.into_iter(), Vec::with_capacity(count)))
+}
+
+fn copy_finish(shape: Shape<'_>, out: Vec<Value>) -> Result<Value> {
+    Ok(match shape {
+        Shape::List => Value::List(out),
+        Shape::Tuple => Value::Tuple(out),
+        Shape::Set => Value::Set(out),
+        Shape::FrozenSet => Value::FrozenSet(out),
+        Shape::Dict => {
+            let mut dict = Keyed::default();
+            let mut items = out.into_iter();
+            while let (Some(key), Some(item)) = (items.next(), items.next()) {
+                if let Err(error) = dict.insert(key, item) {
+                    items.for_each(discard);
+                    discard(Value::Dict(dict.dict));
+                    return Err(error);
+                }
+            }
+            Value::Dict(dict.dict)
+        }
+        Shape::Model(model) => {
+            let mut items = out.into_iter();
+            let mut named = |pairs: &[(String, Value)]| -> Vec<(String, Value)> {
+                pairs
                     .iter()
-                    .map(|item| strip_at(item, depth))
-                    .collect::<Result<_>>()?,
-            ))
+                    .map(|(name, _)| (name.clone(), items.next().unwrap_or(Value::None)))
+                    .collect()
+            };
+            let dict = named(&model.dict);
+            let extra = model.extra.as_deref().map(&mut named);
+            let private = model.private.as_deref().map(&mut named);
+            Value::Model(Box::new(ModelInstance {
+                class: model.class.clone(),
+                dict,
+                fields_set: model.fields_set.clone(),
+                extra,
+                private,
+            }))
         }
-        other => Ok(other.clone()),
+    })
+}
+
+/// Drops a value without recursion.
+fn discard(value: Value) {
+    let mut todo = vec![value];
+    while let Some(value) = todo.pop() {
+        match value {
+            Value::List(items)
+            | Value::Tuple(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => todo.extend(items),
+            Value::Dict(dict) => {
+                for (key, item) in dict.into_pairs() {
+                    todo.push(key);
+                    todo.push(item);
+                }
+            }
+            Value::Model(model) => {
+                let ModelInstance {
+                    dict,
+                    extra,
+                    private,
+                    ..
+                } = *model;
+                todo.extend(
+                    dict.into_iter()
+                        .chain(extra.into_iter().flatten())
+                        .chain(private.into_iter().flatten())
+                        .map(|(_, item)| item),
+                );
+            }
+            _ => {}
+        }
     }
 }

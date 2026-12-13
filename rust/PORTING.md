@@ -7625,9 +7625,12 @@ and `is_masked(keys[-1], value)` of a path segment.
 Golden cases: `parity/targets/serversecrets.py`, folder `server/secrets`
 (`is_secret_key`, `mask_value`, `mask_value_each`, `is_masked`, `redact`,
 `strip_masked`). Values cross in the form of `parity/pydantictimecodec.py` (enum members
-of four classes of the target); chains of thousands of containers cross as `{"depth",
-"kinds", "key", "leaf"}` and come back as `{"kinds", "keys", "leaf"}`, built and read
-without recursion on both sides. Every case replays exactly.
+of four classes of the target, exceptions); chains of thousands of dicts, lists, tuples
+and frozensets cross as `{"depth", "first", "kinds", "key", "leaf", "as_key", "outer"}`
+and come back as `{"kinds", "keys", "leaf"}` with runs of letters and keys, built and read
+without recursion on both sides. The recorder runs `redact` and `strip_masked` as the
+server's handlers call them (`_in_handler`, see the depth below). Every case replays
+exactly.
 
 Types: the values and dicts are `eos_pydantic::value::Value`; the keys of `is_secret_key`,
 `mask_value` and `is_masked` are `&str` (path segments and the keys the caller already
@@ -7692,14 +7695,52 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   values`, `dates`; masking containers fails `config` and 3 more). `strip_masked` leaves
   out a secret entry whose value is masked and keeps a masked value under another key
   (`masked config`; leaving out every masked value fails it and 2 more).
-- Depth: `redact` and `strip_masked` recurse once per dict or list. This port raises
-  `RecursionError("maximum recursion depth exceeded")` for more than `MAX_NESTING = 900`
-  nested containers; Python raises the same error when its 1000 frames run out, at about
-  990 levels from a script, fewer below a server request (`depth 900, d`, `depth 1000,
-  d`, `depth 2000, dl`; a bound of 899 fails 14 calls). For 901 to about 990 levels
-  Python still returns where this port raises: no case is recorded there, and the test
-  `depth_is_bounded_on_a_small_stack` pins the bound to 900 and runs 900, 901 and
-  100 000 levels on a thread with a 2 MiB stack (a bound of 950 fails it).
+- Depth: the reference recurses once per dict or list and raises
+  `RecursionError("maximum recursion depth exceeded")` where its 1000 Python frames run
+  out, which depends on the frames below the call. This port walks with a stack of its
+  own on the heap and counts the frames the reference uses when the sync handlers of
+  `server/eos.py` call it: `redact` below `_config_response`, six frames below it
+  (`_bootstrap`, `_bootstrap_inner`, anyio's `WorkerThread.run`, `_run_sync_endpoint`,
+  the endpoint, `_config_response`), `strip_masked` below the endpoint, five. So
+  `REDACT_FRAMES = 994` and `STRIP_FRAMES = 995`, the first call the first frame. A dict
+  or list is one frame, each item of a list and each `is_secret_key(key)` of a dict one
+  more; one more again for the lambda of `re.sub` in `mask_value` when a pattern matches,
+  the generator of `is_masked` for a `dsn` text, `Enum.__str__` of a plain or mix-in
+  member as a key and `BaseModel.__eq__` of a model value. `redact` copies 993 nested
+  dicts or lists around a leaf and raises at 994, `strip_masked` copies 994 and raises at
+  995 (`d at frame bound, depth 993`, `... 994`, the same for `l`, `dl`, `d then l`,
+  `l then d`, empty leaves; `dsn at frame bound, depth 991` and `992`; `plain enum secret
+  key at frame bound, depth 991` raises `AttributeError`, `992` `RecursionError`; the old
+  bound of 900 fails 25 comparisons, no frame for list items 13, none for the lambda 2,
+  none for the generator 3, none for `Enum.__str__` 6). The recorder calls both in a
+  worker thread of anyio with these frames and the same C levels below
+  (`_in_handler`), checked against a sync endpoint of FastAPI's `TestClient`: 992 and
+  993 nested dicts around a one-item dict return there, one more raises, and a key of
+  9994 nested tuples is read. A script that calls the reference directly has fewer frames
+  below and returns three levels deeper; a caller with more frames below raises earlier.
+  Between, the outcome is the caller's, and this port answers as the server.
+- Keys that are tuples: `str(key)` writes `repr` in C, and CPython 3.13 bounds the nesting
+  of those calls by its C recursion (10000 levels; 9994 are left below the server's
+  handlers, however deep the dicts around are). `REPR_LEVELS = 9994` levels: a tuple,
+  list or dict takes one for what it holds, a set or frozenset two (its `repr` writes a
+  list), an exception one for its message, an enum member four for the value of a plain
+  enum and three for the others, a model six; `Enum.__repr__` runs one Python frame, a
+  model's `repr` three. Each check that fails raises with the message of what CPython
+  was doing: `... while getting the repr of an object`, `... while calling a Python
+  object` or the plain one (`key of tuples, depth 9994` is read, `9995` raises; `key of
+  tuples of a plain enum, depth 9990` to `9995`, `... frozensets, depth 4997`, `4998`,
+  `... an exception`, `... a str enum`; 9995 levels fail 30 comparisons, the call check
+  taken as a plain one 8, the recursive `repr` of eos-pydantic 48 in the test profile and
+  overflows the stack in the dev profile). The text of such a key is not needed: the
+  `repr` of a tuple, set, list, dict or model never reads as a secret name. Models as keys
+  (frozen pydantic models) have no golden form: their levels are measured with Python,
+  not recorded.
+- Leaves, which the reference returns as they are (tuples, sets, models, ...), are copied
+  without recursion, so a chain of 100 000 tuples is copied under any key (`tuple leaf,
+  depth 100000`, `tuples under token, depth 100000`; a recursive `clone` overflows the
+  stack). The tests `containers_on_a_small_stack`, `tuples_on_a_small_stack` and
+  `equal_keys_on_a_small_stack` run on a thread with a 2 MiB stack and pass in the dev
+  and the test profile.
 
 ### Differences in the crates this one builds on
 
@@ -7709,11 +7750,30 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   change their matches.
 - `eos_pydantic::value::Dict::insert` looks for an equal key first, so building the copy
   of a dict of `n` keys costs `n²/2` comparisons where Python's dict costs `n`. The
-  configuration dicts are small; a request body with a dict of 100 000 keys would take
-  minutes. The crate is unchanged; a `Dict` constructor from unique pairs would fix it.
-- Dropping, cloning and comparing a `Value` recurse (eos-pydantic): the tests build and
-  take apart chains of 100 000 containers level by level (`dismantle`), and a caller that
-  holds such a value must do the same. The functions here recurse to at most 900 levels.
+  configuration dicts are small; the review measured 0.53 s for a dict of 10 000 keys in
+  a release build, so 100 000 would take about a minute. The comparison (`py_eq`)
+  recurses as deep as two keys agree, which a 2 MiB stack survives to between 3000 and
+  4500 levels unoptimized; Python compares keys only where their hashes collide. A dict
+  that would hold two keys nested deeper than `KEY_NESTING = 500` levels raises
+  `NotImplementedError("a dict of two keys nested deeper than 500 levels is not ported")`
+  (`equal_keys_on_a_small_stack`, for dicts that are walked and dicts inside a tuple that
+  are copied; without the check it overflows the stack). Building the input made the
+  same comparisons.
+- Dropping, cloning and comparing a `Value` recurse (eos-pydantic). The functions here
+  walk, copy and drop without recursion; the tests build and take apart chains of
+  100 000 containers without it (`dismantle`), and a caller drops a result as deep as its
+  input as it drops the input.
+
+### For the rebase round
+
+Requests for eos-pydantic, which this base does not let this crate change:
+
+- A `Dict` built from keys known to be unique without comparing them (`Dict::push_unique`
+  or `Dict::from_unique_pairs`): the copies of `redact` and `strip_masked` keep the keys
+  of their input in order. It removes the `n²/2` comparisons and the recursion of
+  `py_eq` between keys, and with it `KEY_NESTING`.
+- `Drop`, `Clone` and `py_eq` of `Value` without recursion, so that a caller can drop a
+  deep result like any other.
 
 ### Left out
 

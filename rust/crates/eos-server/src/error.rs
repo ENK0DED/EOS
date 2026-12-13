@@ -7,7 +7,8 @@ use eos_numeric::PyException;
 /// An exception of a server function: its Python class and its message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
-    /// The class name (`RecursionError`, `AttributeError`).
+    /// The class name (`RecursionError`, `AttributeError`,
+    /// `NotImplementedError`).
     pub class: &'static str,
     /// `str(exception)`.
     pub message: String,
@@ -19,6 +20,23 @@ impl Error {
         Self {
             class: "RecursionError",
             message: "maximum recursion depth exceeded".into(),
+        }
+    }
+
+    /// `RecursionError("maximum recursion depth exceeded" + doing)`, where CPython's C
+    /// recursion runs out (`doing`: `" while getting the repr of an object"`).
+    pub(crate) fn recursion_while(doing: &str) -> Self {
+        Self {
+            class: "RecursionError",
+            message: format!("maximum recursion depth exceeded{doing}"),
+        }
+    }
+
+    /// `NotImplementedError(message)`: an input the port does not reproduce.
+    pub(crate) fn not_ported(message: String) -> Self {
+        Self {
+            class: "NotImplementedError",
+            message,
         }
     }
 

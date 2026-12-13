@@ -1,13 +1,22 @@
 r"""Golden cases of ``akkudoktoreos/server/rest/secrets.py``.
 
 Values cross in the form of ``parity/pydantictimecodec.py``; an enum member
-``["enum", "<class>", "<member>"]`` is one of the classes ``ENUMS`` below. A deep value
-is ``{"depth": n, "kinds": "dl", "key": key, "leaf": value}``: ``n`` containers around the
-leaf, level ``i`` from the outside a dict ``{key: ...}`` or a list ``[...]`` after
-``kinds[i % len(kinds)]``. A result that holds such a chain comes back as ``{"kinds",
-"keys", "leaf"}`` (``_chain``): the kind of each container from the outside (``d`` or
-``l``), the keys of the dicts and the encoded value inside the last container that holds
-exactly one item.
+``["enum", "<class>", "<member>"]`` is one of the classes ``ENUMS`` below and an exception
+``["exception", "<class>", "<message>"]``. A deep value is ``{"depth": n, "kinds": "dltf", "key": key, "leaf": value}``:
+``n`` containers around the leaf, level ``i`` from the outside a dict ``{key: ...}``, a
+list ``[...]``, a tuple ``(...,)`` or a frozenset ``frozenset({...})`` after the letter
+``(first + kinds * n)[i]``, ``first`` a prefix of letters (none by default). With
+``as_key`` the chain is the key of a dict ``{chain: as_key}``, and ``outer`` puts that many
+dicts ``{"a": ...}`` around the whole. A result that holds such a chain comes back as
+``{"kinds", "keys", "leaf"}`` (``_chain``): the letters of the containers from the outside
+and the keys of the dicts, each as runs ``[[item, count], ...]`` (a key that is a tuple or
+frozenset as ``{"chain": ...}``), and the encoded value inside the last container that
+holds exactly one item.
+
+``redact`` and ``strip_masked`` run as the sync REST handlers of the reference server call
+them (``server/eos.py``): in a worker thread of anyio, below ``_run_sync_endpoint``, the
+endpoint and, for ``redact``, ``_config_response``. Python's ``RecursionError`` depends on
+the frames below the call; these are the server's (``_in_handler``).
 
 ``mask_value_each`` runs over all code points but the surrogates: for each one ``c`` it
 computes bits of ``mask_value("dsn", ...)`` (see the wrapper) that show whether ``\s``,
@@ -15,8 +24,11 @@ each letter of ``password`` under ``re.IGNORECASE`` and the ``.`` of ``\\.`` mat
 """
 
 import enum
-from typing import Any
+import functools
+from typing import Any, Callable
 
+import anyio
+import anyio.to_thread
 import numpy as np
 
 from akkudoktoreos.server.rest import secrets as sec
@@ -69,6 +81,8 @@ def _decode(value: Any) -> Any:
         tag, *items = value
         if tag == "enum":
             return ENUMS[items[0]][items[1]]
+        if tag == "exception":
+            return {"ValueError": ValueError, "KeyError": KeyError}[items[0]](items[1])
         if tag == "dict":
             return {_decode(key): _decode(item) for key, item in items}
         if tag == "list":
@@ -81,6 +95,8 @@ def _decode(value: Any) -> Any:
 def _encode(value: Any) -> Any:
     if isinstance(value, enum.Enum):
         return ["enum", type(value).__name__, value.name]
+    if isinstance(value, Exception):
+        return ["exception", type(value).__name__, str(value)]
     if type(value) is dict:
         if all(type(key) is str for key in value):
             return {key: _encode(item) for key, item in value.items()}
@@ -94,27 +110,91 @@ def _encode(value: Any) -> Any:
 
 def _deep(spec: dict[str, Any]) -> Any:
     value = _decode(spec["leaf"])
-    kinds = spec["kinds"]
-    for level in reversed(range(int(spec["depth"]))):
-        value = {spec["key"]: value} if kinds[level % len(kinds)] == "d" else [value]
+    depth = int(spec["depth"])
+    letters = spec.get("first", "") + spec["kinds"] * depth
+    key = _decode(spec["key"])
+    for level in reversed(range(depth)):
+        letter = letters[level]
+        if letter == "d":
+            value = {key: value}
+        elif letter == "l":
+            value = [value]
+        elif letter == "t":
+            value = (value,)
+        else:
+            value = frozenset([value])
+    if "as_key" in spec:
+        value = {value: _decode(spec["as_key"])}
+    for _ in range(int(spec.get("outer", 0))):
+        value = {"a": value}
     return value
 
 
+def _runs(runs: list[list[Any]], item: Any) -> None:
+    if runs and runs[-1][0] == item:
+        runs[-1][1] += 1
+    else:
+        runs.append([item, 1])
+
+
 def _chain(value: Any) -> dict[str, Any]:
-    kinds, keys = [], []
-    while isinstance(value, (dict, list)) and len(value) == 1:
+    kinds: list[list[Any]] = []
+    keys: list[list[Any]] = []
+    while isinstance(value, (dict, list, tuple, frozenset)) and len(value) == 1:
         if isinstance(value, dict):
-            kinds.append("d")
+            _runs(kinds, "d")
             key, value = next(iter(value.items()))
-            keys.append(_encode(key))
-        else:
-            kinds.append("l")
+            chained = isinstance(key, (tuple, frozenset))
+            _runs(keys, {"chain": _chain(key)} if chained else _encode(key))
+        elif isinstance(value, list):
+            _runs(kinds, "l")
             value = value[0]
-    return {"kinds": "".join(kinds), "keys": keys, "leaf": _encode(value)}
+        elif isinstance(value, tuple):
+            _runs(kinds, "t")
+            value = value[0]
+        else:
+            _runs(kinds, "f")
+            (value,) = value
+    return {"kinds": kinds, "keys": keys, "leaf": _encode(value)}
 
 
 def _result(arg: Any, value: Any) -> Any:
     return _chain(value) if isinstance(arg, dict) and "depth" in arg else _encode(value)
+
+
+def _in_handler(function: Callable[[Any], Any], obj: Any, helper: bool) -> Any:
+    """``function(obj)`` as a sync REST handler of the reference server calls it.
+
+    The thread, the frames and the C levels below the call are those of
+    ``fastapi_config_put`` (``strip_masked``) or of ``_config_response`` below an endpoint
+    (``redact``, with ``helper``): ``_bootstrap``, ``_bootstrap_inner``, anyio's
+    ``WorkerThread.run`` (``context.run`` of a ``functools.partial`` with keywords),
+    ``_run_sync_endpoint`` and the endpoint (``endpoint(**values)``).
+    """
+    outcome: dict[str, Any] = {}
+
+    def config_response() -> None:
+        try:
+            outcome["result"] = function(obj)
+        except Exception as error:
+            outcome["error"] = error
+
+    def endpoint(**values: Any) -> None:
+        if helper:
+            config_response()
+            return
+        try:
+            outcome["result"] = function(obj)
+        except Exception as error:
+            outcome["error"] = error
+
+    def run_sync_endpoint(**values: Any) -> None:
+        endpoint(**values)
+
+    anyio.run(anyio.to_thread.run_sync, functools.partial(run_sync_endpoint, value=None))
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["result"]
 
 
 # --------------------------------------------------------------------------------------
@@ -171,12 +251,12 @@ def is_masked(key: str, value: Any) -> bool:
 
 def redact(obj: Any) -> Any:
     """``redact`` of an encoded or deep value."""
-    return _result(obj, sec.redact(_decode(obj)))
+    return _result(obj, _in_handler(sec.redact, _decode(obj), helper=True))
 
 
 def strip_masked(obj: Any) -> Any:
     """``strip_masked`` of an encoded or deep value."""
-    return _result(obj, sec.strip_masked(_decode(obj)))
+    return _result(obj, _in_handler(sec.strip_masked, _decode(obj), helper=False))
 
 
 # --------------------------------------------------------------------------------------
@@ -386,7 +466,15 @@ def encode_date() -> Any:
     return datetime.datetime(2026, 1, 2, 3, tzinfo=datetime.timezone.utc)
 
 
-def _deep_inputs() -> list[tuple[str, Any]]:
+REDACT_FRAMES = 994
+"""Python frames ``redact`` may use below ``_config_response`` of the server (of 1000)."""
+STRIP_FRAMES = 995
+"""Python frames ``strip_masked`` may use below an endpoint of the server."""
+REPR_LEVELS = 9994
+"""C levels of ``repr`` below an endpoint of the server (Python 3.13 allows 10000)."""
+
+
+def _deep_inputs(frames: int) -> list[tuple[str, Any]]:
     out: list[tuple[str, Any]] = []
     for depth in (1, 2, 10, 100, 899, 900, 1000, 2000):
         for kinds in ("d", "l", "dl"):
@@ -398,6 +486,73 @@ def _deep_inputs() -> list[tuple[str, Any]]:
     out.append(("depth 899 of secrets, empty dict leaf",
                 {"depth": 899, "kinds": "d", "key": "token", "leaf": {}}))  # fmt: skip
     out.append(("depth 899, empty dict leaf", {"depth": 899, "kinds": "d", "key": "a", "leaf": {}}))
+    # n containers: the innermost is called at frame n, what it holds at frame n + 1.
+    bound = frames - 1
+    for first, kinds in (("", "d"), ("", "l"), ("", "dl"), ("d", "l"), ("l", "d")):
+        for depth in (bound, bound + 1, 100_000):
+            out.append((f"{first + ' then ' if first else ''}{kinds} at frame bound, depth {depth}",
+                        {"depth": depth, "first": first, "kinds": kinds, "key": "a",
+                         "leaf": "x"}))  # fmt: skip
+    for label, leaf in (("empty dict", {}), ("empty list", _encode([]))):
+        for depth in (bound, bound + 1):
+            out.append((f"{label} leaf at frame bound, depth {depth}",
+                        {"depth": depth, "kinds": "d", "key": "a", "leaf": leaf}))  # fmt: skip
+    # n dicts around a dict of one item: is_secret_key at frame n + 2, `extra` more
+    # frames below it (a lambda of re.sub, a generator of is_masked, Enum.__str__).
+    bottoms: tuple[tuple[str, Any, int], ...] = (
+        ("plain key", {"k": 1}, 0),
+        ("secret", {"token": "x"}, 0),
+        ("mask", {"token": "***"}, 0),
+        ("dsn", {"dsn": "a://u:p@h"}, 1),
+        ("dsn without password", {"dsn": "a://h"}, 0 if frames == REDACT_FRAMES else 1),
+        ("masked dsn", {"dsn": "?pwd=***"}, 1),
+        ("plain enum secret key", ["dict", [["enum", "Kind", "API_TOKEN"], "x"]], 1),
+        ("plain enum secret key, empty", ["dict", [["enum", "Kind", "API_TOKEN"], ""]], 1),
+        ("str enum secret key", ["dict", [["enum", "Name", "T"], "x"]], 0),
+        ("str mix-in key", ["dict", [["enum", "Mixed", "T"], "x"]], 1),
+        ("int enum key", ["dict", [["enum", "Code", "A"], "x"]], 0),
+        ("tuple key of a plain enum", ["dict", [["tuple", ["enum", "Kind", "API_TOKEN"]], 1]], 1),
+    )  # fmt: skip
+    for label, bottom, extra in bottoms:
+        for depth in (frames - 2 - extra, frames - 1 - extra):
+            out.append((f"{label} at frame bound, depth {depth}",
+                        {"depth": depth, "kinds": "d", "key": "a", "leaf": bottom}))  # fmt: skip
+    # Leaves Python returns as they are, at any depth.
+    for depth in (1, 3, 100_000):
+        out.append((f"tuple leaf, depth {depth}", {"depth": depth, "kinds": "t", "key": "a",
+                                                   "leaf": "leaf"}))  # fmt: skip
+        for key in ("a", "token"):
+            out.append((f"tuples under {key}, depth {depth}",
+                        {"depth": depth + 1, "first": "d", "kinds": "t", "key": key,
+                         "leaf": "leaf"}))  # fmt: skip
+    out.append(
+        (
+            "frozensets under a, depth 50000",
+            {"depth": 50_001, "first": "d", "kinds": "f", "key": "a", "leaf": "leaf"},
+        )
+    )
+    # Keys: str(key) walks repr in C, one level per tuple, two per frozenset.
+    keys: tuple[tuple[str, str, str, Any, int], ...] = (
+        ("tuples", "", "t", "leaf", REPR_LEVELS),
+        ("frozensets", "", "f", "leaf", REPR_LEVELS // 2),
+        ("a frozenset of tuples", "f", "t", "leaf", REPR_LEVELS - 1),
+        ("tuples of a pair", "", "t", _encode(("a", "b")), REPR_LEVELS - 1),
+        ("tuples of an exception", "", "t", ["exception", "ValueError", "x"], REPR_LEVELS - 1),
+        ("tuples of a plain enum", "", "t", ["enum", "Kind", "API_TOKEN"], REPR_LEVELS - 4),
+        ("tuples of a str enum", "", "t", ["enum", "Name", "T"], REPR_LEVELS - 3),
+        ("tuples of a str mix-in", "", "t", ["enum", "Mixed", "T"], REPR_LEVELS - 3),
+        ("tuples of an int enum", "", "t", ["enum", "Code", "A"], REPR_LEVELS - 3),
+    )  # fmt: skip
+    for label, first, kinds, leaf, bound_depth in keys:
+        last = bound_depth + (6 if "enum" in label else 2)
+        for depth in range(bound_depth, last):
+            out.append((f"key of {label}, depth {depth}",
+                        {"depth": depth, "first": first, "kinds": kinds, "key": "a",
+                         "leaf": leaf, "as_key": "x"}))  # fmt: skip
+    for outer in (frames - 3, frames - 2):
+        out.append((f"tuple key of a plain enum below {outer} dicts",
+                    {"depth": 1, "kinds": "t", "key": "a", "leaf": ["enum", "Kind", "API_TOKEN"],
+                     "as_key": "x", "outer": outer}))  # fmt: skip
     return out
 
 
@@ -406,9 +561,9 @@ def _redact_case() -> Case:
         "server/secrets/redact",
         redact,
         "redact of configurations, keys of every kind, containers under secret keys, and "
-        "chains of dicts and lists up to the bound of the port and beyond Python's.",
+        "chains of dicts, lists, tuples and frozensets to the bounds of the server and beyond.",
     )
-    for label, obj in _containers() + _deep_inputs():
+    for label, obj in _containers() + _deep_inputs(REDACT_FRAMES):
         case.call(label, obj)
     return case
 
@@ -419,7 +574,7 @@ def _strip_masked_case() -> Case:
         strip_masked,
         "strip_masked of masked configurations, keys of every kind and deep chains.",
     )
-    for label, obj in _containers() + _deep_inputs():
+    for label, obj in _containers() + _deep_inputs(STRIP_FRAMES):
         case.call(label, obj)
     return case
 
