@@ -796,11 +796,9 @@ fn build(call: &Call, in_world: bool) -> Result<Result<(), eos_parity::Mismatch>
             })
             .collect();
         let validated = match settings::validate(class, &built.values).map(deep::Deep::into_inner) {
-            Ok(instance) => Golden::map([("ok", common::instance_outcome(&instance)?)]),
+            Ok(instance) => Golden::map([("ok", common::instance_outcome(&instance, registry))]),
             Err(SettingsError::Validation(error)) => {
-                let outcome = common::error_outcome(&error)
-                    .map_err(|e| SettingsError::Py(PyError::new("ValueError", e.to_string())))?;
-                Golden::map([("error", outcome)])
+                Golden::map([("error", common::error_outcome(&error))])
             }
             Err(other) => return Err(other),
         };
@@ -842,15 +840,14 @@ fn construct() -> Result<(), Error> {
             environ: &environ,
             cwd: Path::new(&root),
         };
-        let value = |e: &dyn std::fmt::Display| Error::Value(e.to_string());
         let outcome = match settings::construct(class, &args, inputs) {
             Ok(instance) => Golden::map([(
                 "ok",
-                common::instance_outcome(&instance).map_err(|e| value(&e))?,
+                common::instance_outcome(&instance, registry),
             )]),
             Err(SettingsError::Validation(error)) => Golden::map([(
                 "error",
-                common::error_outcome(&error).map_err(|e| value(&e))?,
+                common::error_outcome(&error),
             )]),
             Err(error) => {
                 report.add(call.compare_raised(&error));
@@ -1027,9 +1024,7 @@ fn build_deep(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
             }
             Ok(_) => return Err(SettingsError::NotPorted("an instance")),
             Err(SettingsError::Validation(error)) => {
-                let outcome = common::error_outcome(&error)
-                    .map_err(|e| SettingsError::Py(PyError::new("ValueError", e.to_string())))?;
-                Golden::map([("error", outcome)])
+                Golden::map([("error", common::error_outcome(&error))])
             }
             Err(other) => return Err(other),
         };

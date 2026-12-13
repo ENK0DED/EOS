@@ -53,7 +53,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Flat(number=5, text='x', ratio=None, flag=False, color=<Color.RED: 'red'>)",
+     "repr": {
+      "ok": "Flat(number=5, text='x', ratio=None, flag=False, color=<Color.RED: 'red'>)"
+     },
      "fields_set": ["number"],
      "value": [
       "model",
@@ -69,13 +71,27 @@
       null
      ],
      "dump": {
-      "number": 5,
-      "text": "x",
-      "ratio": null,
-      "flag": false,
-      "color": ["enum", "Color", "RED"]
+      "ok": {
+       "number": 5,
+       "text": "x",
+       "ratio": null,
+       "flag": false,
+       "color": ["enum", "Color", "RED"]
+      }
      },
-     "dump_json": "{\"number\":5,\"text\":\"x\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+     "dump_json_mode": {
+      "ok": {
+       "number": 5,
+       "text": "x",
+       "ratio": null,
+       "flag": false,
+       "color": "red"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":5,\"text\":\"x\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+     },
+     "private": null
     }
    }
   },
@@ -92,7 +108,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Flat(number=1, text='init', ratio=None, flag=False, color=<Color.RED: 'red'>)",
+     "repr": {
+      "ok": "Flat(number=1, text='init', ratio=None, flag=False, color=<Color.RED: 'red'>)"
+     },
      "fields_set": ["text"],
      "value": [
       "model",
@@ -108,13 +126,27 @@
       null
      ],
      "dump": {
-      "number": 1,
-      "text": "init",
-      "ratio": null,
-      "flag": false,
-      "color": ["enum", "Color", "RED"]
+      "ok": {
+       "number": 1,
+       "text": "init",
+       "ratio": null,
+       "flag": false,
+       "color": ["enum", "Color", "RED"]
+      }
      },
-     "dump_json": "{\"number\":1,\"text\":\"init\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+     "dump_json_mode": {
+      "ok": {
+       "number": 1,
+       "text": "init",
+       "ratio": null,
+       "flag": false,
+       "color": "red"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":1,\"text\":\"init\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+     },
+     "private": null
     }
    }
   },
@@ -144,7 +176,9 @@
       }
      ],
      "str": "1 validation error for Flat\nnumber\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"number\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"number\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -161,7 +195,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Nested(sub=Sub(x=7, y='a', deep=None), opt=None, items=[], mapping={}, either=0, aliased=1, choice=0, pet=Cat(kind='cat', lives=9))",
+     "repr": {
+      "ok": "Nested(sub=Sub(x=7, y='a', deep=None), opt=None, items=[], mapping={}, either=0, aliased=1, choice=0, pet=Cat(kind='cat', lives=9))"
+     },
      "fields_set": ["sub"],
      "value": [
       "model",
@@ -199,23 +235,47 @@
       null
      ],
      "dump": {
-      "sub": {
-       "x": 7,
-       "y": "a",
-       "deep": null
-      },
-      "opt": null,
-      "items": ["list"],
-      "mapping": {},
-      "either": 0,
-      "aliased": 1,
-      "choice": 0,
-      "pet": {
-       "kind": "cat",
-       "lives": 9
+      "ok": {
+       "sub": {
+        "x": 7,
+        "y": "a",
+        "deep": null
+       },
+       "opt": null,
+       "items": ["list"],
+       "mapping": {},
+       "either": 0,
+       "aliased": 1,
+       "choice": 0,
+       "pet": {
+        "kind": "cat",
+        "lives": 9
+       }
       }
      },
-     "dump_json": "{\"sub\":{\"x\":7,\"y\":\"a\",\"deep\":null},\"opt\":null,\"items\":[],\"mapping\":{},\"either\":0,\"aliased\":1,\"choice\":0,\"pet\":{\"kind\":\"cat\",\"lives\":9}}"
+     "dump_json_mode": {
+      "ok": {
+       "sub": {
+        "x": 7,
+        "y": "a",
+        "deep": null
+       },
+       "opt": null,
+       "items": ["list"],
+       "mapping": {},
+       "either": 0,
+       "aliased": 1,
+       "choice": 0,
+       "pet": {
+        "kind": "cat",
+        "lives": 9
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"sub\":{\"x\":7,\"y\":\"a\",\"deep\":null},\"opt\":null,\"items\":[],\"mapping\":{},\"either\":0,\"aliased\":1,\"choice\":0,\"pet\":{\"kind\":\"cat\",\"lives\":9}}"
+     },
+     "private": null
     }
    }
   },
@@ -232,7 +292,9 @@
    },
    "result": {
     "ok": {
-     "repr": "FromJson(number=2, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+     "repr": {
+      "ok": "FromJson(number=2, text='x', sub=Sub(x=1, y='a', deep=None), items=[])"
+     },
      "fields_set": ["number"],
      "value": [
       "model",
@@ -257,16 +319,33 @@
       null
      ],
      "dump": {
-      "number": 2,
-      "text": "x",
-      "sub": {
-       "x": 1,
-       "y": "a",
-       "deep": null
-      },
-      "items": ["list"]
+      "ok": {
+       "number": 2,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      }
      },
-     "dump_json": "{\"number\":2,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     "dump_json_mode": {
+      "ok": {
+       "number": 2,
+       "text": "x",
+       "sub": {
+        "x": 1,
+        "y": "a",
+        "deep": null
+       },
+       "items": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":2,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+     },
+     "private": null
     }
    }
   },
@@ -285,7 +364,9 @@
    },
    "result": {
     "ok": {
-     "repr": "Flat(number=3, text='x', ratio=None, flag=False, color=<Color.RED: 'red'>)",
+     "repr": {
+      "ok": "Flat(number=3, text='x', ratio=None, flag=False, color=<Color.RED: 'red'>)"
+     },
      "fields_set": ["number"],
      "value": [
       "model",
@@ -301,13 +382,27 @@
       null
      ],
      "dump": {
-      "number": 3,
-      "text": "x",
-      "ratio": null,
-      "flag": false,
-      "color": ["enum", "Color", "RED"]
+      "ok": {
+       "number": 3,
+       "text": "x",
+       "ratio": null,
+       "flag": false,
+       "color": ["enum", "Color", "RED"]
+      }
      },
-     "dump_json": "{\"number\":3,\"text\":\"x\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+     "dump_json_mode": {
+      "ok": {
+       "number": 3,
+       "text": "x",
+       "ratio": null,
+       "flag": false,
+       "color": "red"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"number\":3,\"text\":\"x\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+     },
+     "private": null
     }
    }
   }
