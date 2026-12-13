@@ -25489,6 +25489,2708 @@
    }
   },
   {
+   "label": "a zero duration value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero duration value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero duration value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero duration value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero duration value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero timedelta value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero timedelta value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero timedelta value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero timedelta value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a zero timedelta value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 0, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a timedelta value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 1, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": ["duration", "timedelta", 0, 0, 1, 0, 0]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a timedelta value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 1, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a timedelta value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 1, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a timedelta value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 1, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a timedelta value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "timedelta", 0, 0, 1, 0, 0]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a month duration value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pendulum", 30, 0, 0, 0, 1]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": ["duration", "pendulum", 30, 0, 0, 0, 1]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a month duration value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pendulum", 30, 0, 0, 0, 1]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a month duration value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pendulum", 30, 0, 0, 0, 1]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a month duration value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pendulum", 30, 0, 0, 0, 1]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a month duration value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["duration", "pendulum", 30, 0, 0, 0, 1]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "an empty sequence value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": ["list"]
+         },
+         [],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "an empty sequence value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": ["list"]
+         },
+         [],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "an empty sequence value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": ["list"]
+         },
+         [],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "an empty sequence value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": ["list"]
+         },
+         [],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "an empty sequence value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": ["list"]
+         },
+         [],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": [
+           "list",
+           [
+            "model",
+            "TimeWindow",
+            {
+             "start_time": [
+              "time",
+              "eos",
+              [8, 0, 0, 0],
+              0,
+              null
+             ],
+             "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+             "end_time": null,
+             "day_of_week": null,
+             "date": null,
+             "month": null,
+             "locale": null
+            },
+            ["duration", "start_time"],
+            null
+           ]
+          ]
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": [
+      "model",
+      "TimeWindowSequence",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": [
+           "list",
+           [
+            "model",
+            "TimeWindow",
+            {
+             "start_time": [
+              "time",
+              "eos",
+              [8, 0, 0, 0],
+              0,
+              null
+             ],
+             "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+             "end_time": null,
+             "day_of_week": null,
+             "date": null,
+             "month": null,
+             "locale": null
+            },
+            ["duration", "start_time"],
+            null
+           ]
+          ]
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": [
+           "list",
+           [
+            "model",
+            "TimeWindow",
+            {
+             "start_time": [
+              "time",
+              "eos",
+              [8, 0, 0, 0],
+              0,
+              null
+             ],
+             "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+             "end_time": null,
+             "day_of_week": null,
+             "date": null,
+             "month": null,
+             "locale": null
+            },
+            ["duration", "start_time"],
+            null
+           ]
+          ]
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": [
+           "list",
+           [
+            "model",
+            "TimeWindow",
+            {
+             "start_time": [
+              "time",
+              "eos",
+              [8, 0, 0, 0],
+              0,
+              null
+             ],
+             "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+             "end_time": null,
+             "day_of_week": null,
+             "date": null,
+             "month": null,
+             "locale": null
+            },
+            ["duration", "start_time"],
+            null
+           ]
+          ]
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": [
+           "list",
+           [
+            "model",
+            "TimeWindow",
+            {
+             "start_time": [
+              "time",
+              "eos",
+              [8, 0, 0, 0],
+              0,
+              null
+             ],
+             "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+             "end_time": null,
+             "day_of_week": null,
+             "date": null,
+             "month": null,
+             "locale": null
+            },
+            ["duration", "start_time"],
+            null
+           ]
+          ]
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence of an int as value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": 5
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["TypeError", "object of type 'int' has no len()"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence of an int as value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": 5
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence of an int as value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": 5
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence of an int as value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": 5
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a sequence of an int as value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "model",
+         "TimeWindowSequence",
+         {
+          "windows": 5
+         },
+         ["windows"],
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a time value: value morning",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "time",
+         "eos",
+         [0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 8, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": [
+      "time",
+      "eos",
+      [0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a time value: value night",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "time",
+         "eos",
+         [0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 16, 0, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a time value: value monday",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "time",
+         "eos",
+         [0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 17, 10, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a time value: value evening",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "time",
+         "eos",
+         [0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 19, 0, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "ok": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
+   "label": "a time value: value stdlib",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": [
+         "time",
+         "eos",
+         [0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "name": "get_value_for_datetime",
+    "args": [
+     [
+      "datetime",
+      "stdlib",
+      [2024, 6, 15, 12, 30, 0, 0],
+      0,
+      null
+     ]
+    ]
+   },
+   "result": {
+    "result": {
+     "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'subtract'"]
+    },
+    "windows": [
+     {
+      "window": 0
+     }
+    ],
+    "days": [null]
+   }
+  },
+  {
    "label": "a nan value: value morning",
    "args": {
     "ctx": {

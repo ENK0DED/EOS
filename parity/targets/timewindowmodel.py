@@ -660,6 +660,12 @@ def _construct_case() -> Case:
     return case
 
 
+def _int_windows() -> Any:
+    """A ``TimeWindowSequence`` of ``model_construct`` whose ``windows`` is an int."""
+    fields: dict[str, Any] = {"windows": 5}
+    return configabc.TimeWindowSequence.model_construct(**fields)
+
+
 def _day_validator_case() -> Case:
     case = Case(
         "timewindow_model/time_window/validate_day_of_week_with_locale",
@@ -683,6 +689,20 @@ def _day_validator_case() -> Case:
         ("locale int", {"start_time": t, "day_of_week": "x", "locale": 5}, None),
         ("locale zero", {"start_time": t, "day_of_week": "x", "locale": 0}, None),
         ("locale empty", {"start_time": t, "day_of_week": "x", "locale": ""}, None),
+        ("locale zero duration", {"start_time": t, "day_of_week": "x",
+                                  "locale": pendulum_dt.Duration()}, None),
+        ("locale zero timedelta", {"start_time": t, "day_of_week": "x",
+                                   "locale": datetime.timedelta(0)}, None),
+        ("locale timedelta", {"start_time": t, "day_of_week": "x",
+                              "locale": datetime.timedelta(seconds=1)}, None),
+        ("locale empty sequence", {"start_time": t, "day_of_week": "x",
+                                   "locale": configabc.TimeWindowSequence()}, None),
+        ("locale sequence", {"start_time": t, "day_of_week": "x",
+                             "locale": configabc.TimeWindowSequence(
+                                 windows=[configabc.TimeWindow.model_validate(
+                                     {"start_time": "08:00"})])}, None),
+        ("locale sequence of an int", {"start_time": t, "day_of_week": "x",
+                                       "locale": _int_windows()}, None),
         ("float", {"start_time": t, "day_of_week": 1.5}, None),
         ("bytes", {"start_time": t, "day_of_week": b"monday"}, None),
         ("list", {"start_time": t, "day_of_week": [1]}, None),
@@ -1072,6 +1092,21 @@ def _value_sequences() -> list[tuple[str, str, bool, bool, dict[str, Any]]]:
         ("a zero int and an empty str", value, True, False,
          {"windows": [valued(day, 0), valued(night, "")]}),
         ("a text value", cycle, True, False, {"windows": [valued(day, "x")]}),
+        ("a zero duration value", value, True, False,
+         {"windows": [valued(day, pendulum_dt.Duration())]}),
+        ("a zero timedelta value", value, True, False,
+         {"windows": [valued(day, datetime.timedelta(0))]}),
+        ("a timedelta value", value, True, False,
+         {"windows": [valued(day, datetime.timedelta(microseconds=1))]}),
+        ("a month duration value", value, True, False,
+         {"windows": [valued(day, pendulum.Duration(months=1))]}),
+        ("an empty sequence value", value, True, False,
+         {"windows": [valued(day, configabc.TimeWindowSequence())]}),
+        ("a sequence value", value, True, False,
+         {"windows": [valued(day, configabc.TimeWindowSequence(windows=[window]))]}),
+        ("a sequence of an int as value", value, True, False,
+         {"windows": [valued(day, _int_windows())]}),
+        ("a time value", value, True, False, {"windows": [valued(day, dtu.Time(0))]}),
         ("a nan value", cycle, True, True, {"windows": [valued(day, 1.0),
          valued(night, float("nan"))]}),
         ("an inf value", cycle, True, True, {"windows": [valued(day, float("inf"))]}),

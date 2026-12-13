@@ -461,9 +461,16 @@ impl From<Error> for DayError {
     }
 }
 
-/// `bool(value)` of the values a field of a window can hold.
-fn truthy(value: &Value) -> bool {
-    match value {
+/// `bool(value)`: `__bool__`, else `__len__`, else true. A `timedelta` (also pendulum's
+/// `Duration`) is false at zero, a model deriving `TimeWindowSequence` has the `__len__`
+/// `len(self.windows)`, an enum member with a mixed-in type takes its value's truth.
+///
+/// # Errors
+///
+/// What `len(self.windows)` raises: the `AttributeError` of a missing `windows`, the
+/// `TypeError` of one without a length.
+fn truthy(value: &Value) -> Result<bool, PyErrorValue> {
+    Ok(match value {
         Value::None => false,
         Value::Bool(b) => *b,
         Value::Int(Int::Small(i)) => *i != 0,
@@ -473,8 +480,26 @@ fn truthy(value: &Value) -> bool {
         Value::List(items) | Value::Tuple(items) => !items.is_empty(),
         Value::Dict(dict) => !dict.is_empty(),
         Value::Set(items) | Value::FrozenSet(items) => !items.is_empty(),
-        _ => true,
-    }
+        Value::Enum(member) if !matches!(member.class.kind, EnumKind::Plain) => {
+            truthy(member.value())?
+        }
+        Value::Model(model) if derives_from(&model.class, "TimeWindowSequence") => {
+            match model.getattr("windows")? {
+                Value::List(items) | Value::Tuple(items) => !items.is_empty(),
+                Value::Str(s) => !s.is_empty(),
+                Value::Bytes(b) => !b.is_empty(),
+                Value::Dict(dict) => !dict.is_empty(),
+                Value::Set(items) | Value::FrozenSet(items) => !items.is_empty(),
+                other => {
+                    return Err(exception(&type_error(format!(
+                        "object of type '{}' has no len()",
+                        other.type_name()
+                    ))));
+                }
+            }
+        }
+        other => as_duration(other).is_none_or(|d| d.td.total_microseconds() != 0),
+    })
 }
 
 /// A window of `eos-timewindow` holding only what the model validator reads.
@@ -558,7 +583,7 @@ fn day_of_week_validator(instance: &mut Value, day_names: &[&str; 7]) -> Result<
         // true and is written by `str()` when it is false.
         return Err(match &locale {
             Value::Str(_) | Value::None => error.into(),
-            other if truthy(other) => {
+            other if truthy(other).map_err(|e| DayError::Assign(ModelError::Raised(e)))? => {
                 type_error(format!("Unexpected value for identifier: {}", other.repr())).into()
             }
             other => Error::value(format!(
@@ -1740,7 +1765,7 @@ impl SequenceFields {
         for item in &self.items {
             if item.contains(dt, None)? {
                 let value = item.value()?;
-                return Ok(if truthy(value) {
+                return Ok(if truthy(value)? {
                     value.clone()
                 } else {
                     Value::Float(0.0)

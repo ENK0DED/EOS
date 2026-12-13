@@ -771,6 +771,215 @@
    }
   },
   {
+   "label": "locale zero duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": [
+      "time",
+      "eos",
+      [8, 0, 0, 0],
+      0,
+      null
+     ],
+     "day_of_week": "x",
+     "locale": ["duration", "pydantic", 0, 0, 0, 0, 0]
+    },
+    "day_names": null,
+    "fields_set": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid weekday name 'x' for locale '0 microseconds'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "locale zero timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": [
+      "time",
+      "eos",
+      [8, 0, 0, 0],
+      0,
+      null
+     ],
+     "day_of_week": "x",
+     "locale": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "day_names": null,
+    "fields_set": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid weekday name 'x' for locale '0:00:00'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "locale timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": [
+      "time",
+      "eos",
+      [8, 0, 0, 0],
+      0,
+      null
+     ],
+     "day_of_week": "x",
+     "locale": ["duration", "timedelta", 0, 1, 0, 0, 0]
+    },
+    "day_names": null,
+    "fields_set": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unexpected value for identifier: datetime.timedelta(seconds=1)"
+   }
+  },
+  {
+   "label": "locale empty sequence",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": [
+      "time",
+      "eos",
+      [8, 0, 0, 0],
+      0,
+      null
+     ],
+     "day_of_week": "x",
+     "locale": [
+      "model",
+      "TimeWindowSequence",
+      {
+       "windows": ["list"]
+      },
+      [],
+      null
+     ]
+    },
+    "day_names": null,
+    "fields_set": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid weekday name 'x' for locale 'windows=[]'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "locale sequence",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": [
+      "time",
+      "eos",
+      [8, 0, 0, 0],
+      0,
+      null
+     ],
+     "day_of_week": "x",
+     "locale": [
+      "model",
+      "TimeWindowSequence",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ]
+    },
+    "day_names": null,
+    "fields_set": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unexpected value for identifier: TimeWindowSequence(windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+   }
+  },
+  {
+   "label": "locale sequence of an int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": [
+      "time",
+      "eos",
+      [8, 0, 0, 0],
+      0,
+      null
+     ],
+     "day_of_week": "x",
+     "locale": [
+      "model",
+      "TimeWindowSequence",
+      {
+       "windows": 5
+      },
+      ["windows"],
+      null
+     ]
+    },
+    "day_names": null,
+    "fields_set": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "object of type 'int' has no len()"
+   }
+  },
+  {
    "label": "float",
    "args": {
     "ctx": {
