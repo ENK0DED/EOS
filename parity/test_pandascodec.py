@@ -94,6 +94,39 @@ def test_a_broadcast_series_comes_back_read_only() -> None:
     assert back.tolist() == [1.0] * 6
 
 
+@pytest.mark.parametrize("item", [1, None, np.nan, -0.0, True, np.float64(-0.0)])
+def test_a_broadcast_object_frame_comes_back_read_only(item: Any) -> None:
+    """A block of one broadcast object keeps its zero strides and its value."""
+    frame = pd.DataFrame(np.broadcast_to(np.array([item], dtype=object), (3, 2)), copy=False)
+    back = _through_golden(frame)
+    assert encode_blocks(back) == encode_blocks(frame) == [{"columns": [0, 1], "strides": [0, 0]}]
+    values = back._mgr.blocks[0].values
+    assert not values.flags.writeable
+    assert values.strides == (0, 0)
+    assert [codec.encode(x) for x in values.ravel()] == [codec.encode(item)] * 6
+    assert all(type(x) is type(item) for x in values.ravel())
+
+
+@pytest.mark.parametrize(
+    ("held", "other"),
+    [
+        (1, True),
+        (0.0, -0.0),
+        (None, np.nan),
+        (1, 1.0),
+        (np.nan, np.float64(np.nan)),
+        (np.nan, -np.nan),
+    ],
+)
+def test_a_zero_stride_over_objects_that_differ_is_refused(held: Any, other: Any) -> None:
+    """Objects equal to Python but not of one golden form do not repeat."""
+    frame = pd.DataFrame(np.broadcast_to(np.array([held], dtype=object), (3, 2)), copy=False)
+    plain = encode(frame)
+    plain["data"][1]["values"][2] = other
+    with pytest.raises(ValueError, match="repeat values that differ"):
+        decode(plain)
+
+
 def test_a_zero_stride_over_values_that_differ_is_refused() -> None:
     """A zero stride says the values repeat: a plain form whose values differ is refused."""
     plain = encode(pd.DataFrame(np.broadcast_to([[1.0], [2.0]], (2, 3)), copy=False))

@@ -37,11 +37,14 @@ Everything else (numpy and Python scalars, arrays, lists, tuples, dicts) passes 
 listed here is handed on unconverted, so that the codec of the recorder refuses it.
 """
 
+import json
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from numpy.lib.stride_tricks import as_strided
+
+from parity import codec
 
 _NUMPY_DTYPES = ("float64", "int64", "bool")
 
@@ -183,7 +186,7 @@ def _strided_block(columns: list[Any], strides: list[int]) -> np.ndarray:
 
     Raises:
         ValueError: If the values along an axis of zero stride do not repeat, or such a
-            block holds values that are not numbers.
+            block holds values that are neither numbers nor Python objects.
     """
     dtype = columns[0].dtype
     shape = (len(columns), len(columns[0]))
@@ -201,12 +204,25 @@ def _strided_block(columns: list[Any], strides: list[int]) -> np.ndarray:
         values[row] = columns[row][: held[1]]
     if held == shape:
         return values
+    view = as_strided(values, shape=shape, strides=in_bytes, writeable=False)
+    if dtype.kind == "O":
+        # Python objects compare by their golden form, which tells types, None, NaN and
+        # the sign of zero apart.
+        repeated = [_object_key(item) for item in view.ravel()]
+        listed = [_object_key(item) for column in columns for item in column]
+        if repeated != listed:
+            raise ValueError(f"the strides {strides} repeat values that differ")
+        return view
     if dtype.kind not in "biufmM":
         raise ValueError(f"a broadcast block of {dtype} values")
-    view = as_strided(values, shape=shape, strides=in_bytes, writeable=False)
     if np.ascontiguousarray(view).tobytes() != np.ascontiguousarray(np.stack(columns)).tobytes():
         raise ValueError(f"the strides {strides} repeat values that differ")
     return view
+
+
+def _object_key(value: Any) -> str:
+    """Return the golden form of an object value as text, to compare values exactly."""
+    return json.dumps(codec.encode(value), sort_keys=True)
 
 
 def decode_frame(value: dict[str, Any]) -> pd.DataFrame:
