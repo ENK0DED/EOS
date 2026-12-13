@@ -585,8 +585,9 @@ fn insert_entry(archive: &mut Value, key: Value, entry: Value) {
 /// `observed_entries(archive, known_prices, *, basis_version, model_day, window_days)`:
 /// the samples of the archived issues whose hours are all priced.
 ///
-/// Issues that miss a price are left out whole. With `model_day`, only the issues from
-/// `model_day - window_days` to `model_day - 6` are read.
+/// Issues that miss a price are left out whole. With `model_day` (neither `None` nor
+/// `Some(Input::None)`), only the issues from `model_day - window_days` to
+/// `model_day - 6` are read.
 ///
 /// # Errors
 ///
@@ -609,7 +610,8 @@ pub fn observed_entries(
     let mut records: Records = Vec::new();
     for (key, entry) in entries.iter() {
         let day = day_of_value(key)?;
-        if let Some(model_day) = model_day {
+        // `if model_day is not None`: `Some(Input::None)` is `None` too (`apply` passes it).
+        if let Some(model_day) = model_day.filter(|day| !matches!(day, Input::None)) {
             let current = day_of(model_day)?;
             if day > current.subtract(0, 0, Num::Int(0), Num::Int(6))? {
                 continue;

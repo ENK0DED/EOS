@@ -7596,7 +7596,10 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 - `apply` raises the errors of `observed_entries`, `fit_parameters` and
   `apply_parameters` in that order (`bad archive entry`, `window 90`, `bad raw with
   history`, `bad hours, insufficient`); insufficient history returns the validated raw
-  quantiles and the diagnostics without corrections (`too few priced days`).
+  quantiles and the diagnostics without corrections (`too few priced days`). A model day
+  `None` passes to `observed_entries`, which then reads every entry without the window,
+  and raises in `fit_parameters` (`model day None`, `model day None, broken first
+  entry`; parsing `None` in the filter fails the latter).
 
 ### Differences in the crates this one builds on
 

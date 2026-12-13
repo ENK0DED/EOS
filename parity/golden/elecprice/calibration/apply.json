@@ -791,6 +791,83 @@
    }
   },
   {
+   "label": "model day None",
+   "args": {
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1792706400000000,
+     "count": 97,
+     "form": "datetime"
+    },
+    "model_day": null,
+    "archive": {
+     "basis": "b1",
+     "days": ["2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-18", "2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-23", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15"],
+     "start_us": {"$shared": "s1"},
+     "count": {"$shared": "s2"},
+     "base": {"$shared": "s3"},
+     "width": {"$shared": "s4"},
+     "pattern": {"$shared": "s5"}
+    },
+    "known_prices": {
+     "start_us": 1781042400000000,
+     "count": 3192,
+     "form": "datetime",
+     "values": {"$shared": "s6"}
+    },
+    "basis_version": "b1",
+    "window_days": 60,
+    "mode": "normalized",
+    "outward_only": false
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "fromisoformat: argument must be str"
+   }
+  },
+  {
+   "label": "model day None, broken first entry",
+   "args": {
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1792706400000000,
+     "count": 97,
+     "form": "datetime"
+    },
+    "model_day": null,
+    "archive": {
+     "basis": "b1",
+     "days": ["2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-18", "2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-23", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15"],
+     "start_us": {"$shared": "s1"},
+     "count": {"$shared": "s2"},
+     "base": {"$shared": "s3"},
+     "width": {"$shared": "s4"},
+     "pattern": {"$shared": "s5"},
+     "edits": [
+      [
+       ["entries", "2026-06-08"],
+       "set",
+       {}
+      ]
+     ]
+    },
+    "known_prices": {
+     "start_us": 1781042400000000,
+     "count": 3192,
+     "form": "datetime",
+     "values": {"$shared": "s6"}
+    },
+    "basis_version": "b1",
+    "window_days": 60,
+    "mode": "normalized",
+    "outward_only": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "archive entry day differs from its key"
+   }
+  },
+  {
    "label": "spring day",
    "args": {
     "raw_q": {"$nd": {"dtype": "<f8", "shape": [5, 95], "zlib": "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"}},

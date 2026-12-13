@@ -894,6 +894,13 @@ def _apply_case() -> Case:
         "bad archive entry",
         {**spec, "edits": [[["entries", days[-20], "raw_quantiles"], "set", 3]]},
     )
+    # Without a model day observed_entries reads every entry, and fit_parameters raises.
+    call("model day None", model_day=None)
+    call(
+        "model day None, broken first entry",
+        {**spec, "edits": [[["entries", days[0]], "set", {}]]},
+        model_day=None,
+    )
     call("spring day", model_day="2026-03-25", r=_raw_for(64, "2026-03-25"),
          h=_hours_spec("2026-03-25"), archive=_spec(65, _days("2026-03-19", 70)),
          known=_price_spec(66, _days("2026-03-19", 70)[0], "2026-03-19"))  # fmt: skip
