@@ -1,0 +1,127 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvlocal/fit_azimuth_factors",
+ "function": "parity.targets.pvlocal:fit_azimuth_factors",
+ "description": "Azimuth priors, clips and renormalisation.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "BgeUz90jBECA/15fNS0DQOYJOMz47QtAO4OnqPCsCUB8oqwyhusCQKtOFv6kSfo/IJuxQs8J1D8gvF/ws3wHQMXGqWgEIuw/r3f05iigBEDWe3IjX7/5PwJdCdDcW/o/dzIkFohc/z+prXYVOsLwP/DGIg7r+vk/B7LxZJhE8T8iLB5S0KgAQBGDa1CAq9A/zSsqUmgL6j/HRsWIoAsOQPkE8JObQAhAHwfnSs1a9D+MbSCBewIHQOrkTyGXVAxA7sNHj/z2CkDMG6Dg8uToPwjO6KAlJwxAz4KaQgsQ/D+T77g0CXwJQI5oZoLc+gZAgI/2uQx+C0AK7tT1oFELQMKRCa8PNdE/00B0AmIU+z/ANEb4wLEEQD7koaGsHwFAPO1rz9WB0j/bg2a1bJr6P7UChHGuYgBACaooFFI1AEA7u2+oY0QEQE6LpHvsjQxAQxSCALoPAkB0MJzle6f1P8GjB3dvZAhAcCki5wKEDEDheHOmYFsJQBfM6pzz/uo/gvgnMZQk3z/Xg1Et1aUIQOhJMDLALw5AekGNkhVC2T+k2SPd0ZsAQD4w8ZSh8wtABoDXu9RiBEBmsXYBBUT/Pyso7ICaXeo/YC43+kCU+D+PQkpVizP9PwjuPqrn7fE/n3BCxgsx6j+92wb2emUBQDfDQFVNAfA/YFcs5f2IA0BAnDymM6b2P3IzISaM7+U/fzgwxdAwC0D+dHEShOveP5/v4Op/5gVA5hq+6xUrzT9wQhWuLeALQGSBn+J5KfY/KKnv3GSu8T+1er227inOPxtJRhkWLQxAHoFcoxjn9j+3xPA+G0kLQOrjiidEZA5AcMd2XSLM/z8+V/W+x/TxP2SVI7IvPwZAxSHkyEL97D9snH3jY8r1P0jc4+7QZABAPv/lgN8mDkCdSJrMAzkAQOS0Q9aTjQFAVoSLPQ/Q2T9cGEZtTBsOQFyObVUeuAZA1/7gSifi8z+va34Hwx72PzJ6dg8q2Og/Iv3ryw+9/D/66VIJrlv1P4gA93d7ew1A"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "FPtBy5noC0AtH5p2WSQOQIajmoGgpANAy11kdA6FCEDyQVGCsNEOQD1pAqJAOg1A/MQ06ijo4T/0f+rSOygBQKvNG3f60QJAl2MlLluXxj/61lAXlVwQQMrPNOR1M7o/ihWML71P9j9sKmMYSMP4PxMtH3VZpg1AsenuUcfT+D9Ph2BVKMH/PyZjyCJVSxBAEPkgtfJiC0DRQG1Ja9P7P5NFYkyUjQBANmJs+lfc7j88JoFjjh3lP9EFrGO2TvY/EXibW18fC0BRe9Oui+EPQGcBQFPFqQtAqkDEuk4+DEB4ed0W7ZTIP3WDXMHghARAaQqcwada/D+7yGx7RRjWPxyzgJ7wDwJAzbJ35LIAC0ADlSPr5mPVPx9Pjkuj8wdADX4wZQt5/T+qo9lwTTH8PxIfrvSF8gtAcEnn5ENlAECr+U4bvbL5P1P/CgYYzgpAHNiVe51KEEBtY82vCcfuPyucp94Eqec/sbuHq5VE2j9ZSxWa4RgGQLWsB9eyxek/lm3MTKj9AUDjnDGfYaEEQDHZK9Z57PM/wI5Tmkki8z9EGh/dAHcLQANF7LCa3sc/1SmAbqyS8D9atUaWAHj4PyzU4I6jafs/80iNLr5ZDUD6a5aBGSLgP4iDG5cDjAZA+KGhCViR3j8RE77Y2/X1P7dPKcMBDwpASbf11f2zCkBwz7nyVUcIQGm8d4tzOQFAyVAsqjWx9T8iaTZU7yoLQD/5Mw/qWpk/XFZ9lYPE7D+el82zO/8KQGuMLI1TcMg/3WLp8evt+D8Dsd4kEBYMQG4pJwjB8Mw/Pfq++zouD0Csp5b6vQgFQMGu3iZCuvI/52EBHrYYzj9N0KST1IsMQAt+uwHD2fs/uTcOjcANEEAVBKTmuXT+P4kqndiSlw1AKwdzVcJP3z+5KVGd/Wz4P/f6fXXUegRA/zWzAuQS5D/T4v2phqQKQFqK08bp5fI/CV9kuXF9AkBVzjUHIK/0P4wsGjgIUwBACgMPALBjB0Blk3Hv9/0NQMIYZTpjnvM/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "Zs1OPBRSZ0Dg/+NQsIT4v6SvO0GNKGtAwro5dbQzWUAUf7y/bIszQEq7RyBA63dAIPGztiddP0Bc57B6yeNWQADPWjUq1jtAap8NcOXpXEBlstTGbtF3QNd7H84S0mVA6Nkq0gFuHMAQuQwksApHwNf21wCo3GFAdB0cVIEBMsDb9SGeLrt0QEK8ndG/vFZAhWZxvTCycEDB5ygiqulhQN5AauHTTGhAexpa1B9+dUCifqIUdI5oQDRfVeSKL19A+i7FRM7MYEDN5I/k0wh5QL9uILjLB3BA40ALgawAY0CItXDWO0syQAAbRg2gF1VAFNFGKdLXbUAtriNyka50QN0pSHYYnD3A4h83mGyqVkB/qYqMWFJ2QBzDK+3tF2dAD2Jj82zlYEAYahk/rQh2QOKN0jaKplFADSZ/EPJSUkDEAcT3N6IxwPBZSAT1pG5AlxQk1+hlZUAY6t15TxFaQBwbbZxTuTFAH1778NjSZkDVPrmoBqBgQDpK7FWuAEJA7CXdA3eJXUA1NI/79+pQQEggqKAnxz5AEGc5HayCE0DIKzZqTSYfwB5Bn+XPtHJAqP4litV5ZUBXQfzIM2hyQDA1FUEZe3RAOQUXENlpZUCgBLe3xsxpQJQxwplm+lRAVuwJQm9tQsDy9ZV5ioFCQMBFYfpqTmFAZh939pTJakBnfEZpTDphQBLmSUYDEmJAmtdAjRJGdUAqn+G+QShPQOC7QgWI7jxAQgtZ81CJbUC8ikhgSnI9QAq09aZRJWtAjJPwsOnIPUAyIcNMRZ1SQJ51pVcrgk5ASopGY0xUYEDWiOPuQrdNQADD7GYxdHVABGUZy2FuVkDmXdRYIgdzQFjRadSUfnBA+/ZoWOXJZkAJceDQYR9xQJATcB4XRkDAY8AXtCcRZED/NyFyMHxmQBS2n+/8eUBASGhHRT3aXEBuc59KVcBsQOjI1ynDqltAaDWZBrosSUDARZ2EhMFYQKg1xNr+nmlAK7DW2Nw5dUC2jkZZNS1lQHH5sLUMwnRA"}}
+ },
+ "calls": [
+  {
+   "label": "0",
+   "args": {
+    "settings": {
+     "calibration_azimuth_bin_degrees": 0
+    },
+    "modelled_kwh": {"$shared": "s0"},
+    "measured_kwh": {"$shared": "s1"},
+    "azimuth": {"$shared": "s2"},
+    "global_factor": {"$f64": "3febd70a3d70a3d7", "repr": "0.87"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "16NwPQrX6z8="}}
+  },
+  {
+   "label": "15",
+   "args": {
+    "settings": {
+     "calibration_azimuth_bin_degrees": 15
+    },
+    "modelled_kwh": {"$shared": "s0"},
+    "measured_kwh": {"$shared": "s1"},
+    "azimuth": {"$shared": "s2"},
+    "global_factor": {"$f64": "3febd70a3d70a3d7", "repr": "0.87"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "vUULcZYM7T/hOAeLj0brP1esgKps4us/TWjlDOQx6z82c5J4s+TwPx1hOioap+k/OWWAvCcw8T+XeRiUGnPlP2Y6A2/9Bus/5YKIEQWb9D/kmkUbnXnmP4pjZHVV+u8/Cv6BtqWH7D93JKRXsV/kPzNEOdi3tOc/QfWMtEWJ5z8MiId0iGTpP1okLGwwQu4/kL3TBY3G6z9E/TS7s2fgP/ZH5fJRp/I/VzRTgzWl8D+if75wYa/jPzmy98EUGus/"}}
+  },
+  {
+   "label": "37",
+   "args": {
+    "settings": {
+     "calibration_azimuth_bin_degrees": 37
+    },
+    "modelled_kwh": {"$shared": "s0"},
+    "measured_kwh": {"$shared": "s1"},
+    "azimuth": {"$shared": "s2"},
+    "global_factor": {"$f64": "3febd70a3d70a3d7", "repr": "0.87"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "w2ZlqOb16T9T4mRGNtbuP6r3svjSgfE/s3RDgisd7j9ujDlhu0ruP4ANXVzhWuo/IexB5H6w5T8zl6Dqo5HuPzj90AzOB+g/cpoiaf+x5z8="}}
+  },
+  {
+   "label": "45",
+   "args": {
+    "settings": {
+     "calibration_azimuth_bin_degrees": 45
+    },
+    "modelled_kwh": {"$shared": "s0"},
+    "measured_kwh": {"$shared": "s1"},
+    "azimuth": {"$shared": "s2"},
+    "global_factor": {"$f64": "3febd70a3d70a3d7", "repr": "0.87"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "+jnkSUfU6z9QpXrgobnuPySXdUTRlew/Qho0L7Qv8T9NFeCduF7oPwgTS1B8mOo/mFe6oobF6T+QQwweSmrnPw=="}}
+  },
+  {
+   "label": "80",
+   "args": {
+    "settings": {
+     "calibration_azimuth_bin_degrees": 80
+    },
+    "modelled_kwh": {"$shared": "s0"},
+    "measured_kwh": {"$shared": "s1"},
+    "azimuth": {"$shared": "s2"},
+    "global_factor": {"$f64": "3febd70a3d70a3d7", "repr": "0.87"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "jibCavc47T9uLQMdZKPvPwn6TVe/OOk/jnj3YALB5z8="}}
+  },
+  {
+   "label": "180",
+   "args": {
+    "settings": {
+     "calibration_azimuth_bin_degrees": 180
+    },
+    "modelled_kwh": {"$shared": "s0"},
+    "measured_kwh": {"$shared": "s1"},
+    "azimuth": {"$shared": "s2"},
+    "global_factor": {"$f64": "3febd70a3d70a3d7", "repr": "0.87"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "rvX5D42g7j8ZDK/6P2foPw=="}}
+  }
+ ]
+}

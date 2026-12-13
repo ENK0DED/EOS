@@ -1,0 +1,555 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvlocal/request_local_forecast",
+ "function": "parity.targets.pvlocal:request_local_forecast",
+ "description": "Open-Meteo query, retries and response validation.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "200",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "keys": ["hourly"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "400",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 400,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "429",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 429,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
+   }
+  },
+  {
+   "label": "500",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 500,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
+   }
+  },
+  {
+   "label": "501",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 501,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "502",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 502,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
+   }
+  },
+  {
+   "label": "503",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 503,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
+   }
+  },
+  {
+   "label": "504",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 504,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
+   }
+  },
+  {
+   "label": "missing latitude",
+   "args": {
+    "settings": null,
+    "place": {},
+    "fixtures": []
+   },
+   "result": {
+    "raised": ["ValueError", "PVForecastAkkudoktorLocal needs general.latitude and general.longitude"],
+    "outgoing": [],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "missing block",
+   "args": {
+    "settings": null,
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"reason\": \"bad\", \"error\": true}"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["ValueError", "Open-Meteo response is missing the 'minutely_15' block: ['reason', 'error']"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "ensemble",
+   "args": {
+    "settings": {
+     "snow_enabled": true,
+     "weather_models": ["icon_seamless", "gfs_seamless"]
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{\"minutely_15\": {}, \"hourly\": {}}"
+     }
+    ]
+   },
+   "result": {
+    "keys": ["minutely_15", "hourly"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=7&models=icon_seamless%2Cgfs_seamless&hourly=snowfall%2Csnow_depth"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "connection",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60,
+     "snow_enabled": true
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "method": "GET",
+      "error": "connection"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=7&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=7&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=7&models=best_match"],
+    "sleeps": [2, 4]
+   }
+  },
+  {
+   "label": "body {",
+   "args": {
+    "settings": null,
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "{"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["JSONDecodeError", "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "body null",
+   "args": {
+    "settings": null,
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "null"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'NoneType' is not iterable"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "body []",
+   "args": {
+    "settings": null,
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "[]"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'list' object has no attribute 'keys'"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "body false",
+   "args": {
+    "settings": null,
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "false"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'bool' is not iterable"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  },
+  {
+   "label": "body 12",
+   "args": {
+    "settings": null,
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": "12"
+     }
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'int' is not iterable"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=3&past_days=2&models=best_match"],
+    "sleeps": []
+   }
+  }
+ ]
+}

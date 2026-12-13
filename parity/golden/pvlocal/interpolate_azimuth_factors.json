@@ -1,0 +1,95 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvlocal/interpolate_azimuth_factors",
+ "function": "parity.targets.pvlocal:interpolate_azimuth_factors",
+ "description": "Circular interpolation at north.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA+H8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8D8AAAAAAHB2QAAAAAAAgHZAAAAAAACAhkA="}}
+ },
+ "calls": [
+  {
+   "label": "0",
+   "args": {
+    "azimuth": {"$shared": "s0"},
+    "factors": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "boA/yx3n8j8="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "boA/yx3n8j9ugD/LHefyP26AP8sd5/I/boA/yx3n8j9ugD/LHefyP26AP8sd5/I/boA/yx3n8j8="}}
+  },
+  {
+   "label": "15",
+   "args": {
+    "azimuth": {"$shared": "s0"},
+    "factors": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "i+J5hTCW8T8TAO4orObpPxdUPRz8xeE/Cua0ExE54z9UYqOg5GH1Pxs1frldiuU/yaGMt/8q6z+bfftYignoPytWI143Efc/sGv+rRqG9D+4giXexYnoP1df+Dd8m/Q/kEz89m558T/0TB6Ro0bgPzpQu19mpvU/6WygBNOu5j/afyOTPE30P0w+KZVvJu8/WgHgw3Gp8D81FoaSgw7tPzXKPngKJew/vcsGWYgm4z+2i5Xb4uL2PwAz3l648+M/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "C/zotAyQ6z+BJYG6RYzqPwv86LQMkOs/ldJQr9OT7D+BJYG6RYzqPwv86LQMkOs/C/zotAyQ6z8="}}
+  },
+  {
+   "label": "37",
+   "args": {
+    "azimuth": {"$shared": "s0"},
+    "factors": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "EpB6oXDU8D/GPu5WbS73PzxNhDCpdvQ/BSa8ghCM9j9NSkrhZd3qP2oI/mmise4/+flalkTo7T8nv1XQ0WfrP5GDOcdG9vQ/Nh0QwWFY7z8="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "Vk8BwVBA8D+hBBcYFjjwP1ZPAcFQQPA/DJrraYtI8D+hBBcYFjjwP1ZPAcFQQPA/Vk8BwVBA8D8="}}
+  },
+  {
+   "label": "45",
+   "args": {
+    "azimuth": {"$shared": "s0"},
+    "factors": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "iUMRAG+l9z91eapYNJ3lPzosTh3ZzfE/npb/o22t8T/QcOKaoBnqP4/2mmZYe+A/hvybZnYt9D/+Lyo5DobhPw=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "xC1TDjs08D9rgUspHL/vP8QtUw47NPA/0poACOiI8D9rgUspHL/vP8QtUw47NPA/xC1TDjs08D8="}}
+  },
+  {
+   "label": "80",
+   "args": {
+    "azimuth": {"$shared": "s0"},
+    "factors": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "idysr7Wf5z+uFRlUZVjxP2LmHazMGeE/KAsDroWw9T8="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "trzsQjDA8D9NQUjqSNzwP7a87EIwwPA/IDiRmxek8D9NQUjqSNzwP7a87EIwwPA/trzsQjDA8D8="}}
+  },
+  {
+   "label": "180",
+   "args": {
+    "azimuth": {"$shared": "s0"},
+    "factors": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "WJRYWH2N4j9NASaMm4vpPw=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "0ko/cowM5j/2E1BkfhbmP9JKP3KMDOY/r4EugJoC5j/2E1BkfhbmP9JKP3KMDOY/0ko/cowM5j8="}}
+  }
+ ]
+}

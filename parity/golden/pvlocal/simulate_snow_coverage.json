@@ -1,0 +1,215 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvlocal/simulate_snow_coverage",
+ "function": "parity.targets.pvlocal:simulate_snow_coverage",
+ "description": "Sliding, confirmation, damping, thaw and recovery.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAEMC66KKLLroIwHTRRRdddAHAXnTRRRdd9L9IF1100UXXv3DRRRdddOE/RBdddNFF9z/ooosuuugCQC666KKLLgpAuuiiiy66EEBcdNFFF10UQAAAAAAAABhA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "AAAAAAAAPkAAAAAAAAA+QAAAAAAAAD5AAAAAAAAAPkAAAAAAAAA+QAAAAAAAAD5AAAAAAAAAPkAAAAAAAAA+QAAAAAAAAD5AAAAAAAAAPkAAAAAAAAA+QAAAAAAAAD5AAAAAAAAATkAAAAAAAABOQAAAAAAAAE5AAAAAAAAATkAAAAAAAABOQAAAAAAAAE5AAAAAAAAATkAAAAAAAABOQAAAAAAAAE5AAAAAAAAATkAAAAAAAABOQAAAAAAAAE5A"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "AAAAAABwh0AAAAAAAHCHQAAAAAAAcIdAAAAAAABwh0AAAAAAAHCHQAAAAAAAcIdAAAAAAABwh0AAAAAAAHCHQAAAAAAAcIdAAAAAAABwh0AAAAAAAHCHQAAAAAAAcIdAAAAAAABwh0AAAAAAAHCHQAAAAAAAcIdAAAAAAABwh0AAAAAAAHCHQAAAAAAAcIdAAAAAAABwh0AAAAAAAHCHQAAAAAAAcIdAAAAAAABwh0AAAAAAAHCHQAAAAAAAcIdA"}}
+ },
+ "calls": [
+  {
+   "label": "0",
+   "args": {
+    "inputs": {
+     "snowfall_cm": {"$shared": "s0"},
+     "snow_depth_cm": {"$shared": "s1"},
+     "temp_air": {"$shared": "s2"},
+     "poa_global": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "kbxLycIIeUCXEYzSYKFzQIUOKLmPYVhA11Cr2mwaQ0COD4OnmARrQGDZOZeTLn1AP1+ok6UqdkCHg6mgTSp/QH06y7I+AXZAPyMBmcHKaUD0ACeAoXxhQPBl33HQG3RAn6GXYf+9YUD8bdrmuXt+QI54KovIsXxA3nh2hOPIcECUdWXRRoF7QEIsKfCWM0JARIuk968XVUBnnKExb4lwQDRg7X5aEVJAjRwlfOb9RUA18OqsrZp+QNPXiHC5w3FA"}},
+     "surface_tilt": {"$shared": "s3"},
+     "interval_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "threshold_snowfall": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "threshold_depth": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "clear_ac_w": {"$shared": "s4"},
+     "observations": null,
+     "installed_ac_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "feedback_memory_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "coverage": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "AAAAAAAA8D8MAiuHFtnsPwwCK4cW2ew/DAIrhxbZ7D8YBFYOLbLpPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D/eROAtY4rqP7yJwFvGFOU/M51BE1M+3z/uJgJvGVPUPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "corrections": 0
+   }
+  },
+  {
+   "label": "1",
+   "args": {
+    "inputs": {
+     "snowfall_cm": {"$shared": "s0"},
+     "snow_depth_cm": {"$shared": "s1"},
+     "temp_air": {"$shared": "s2"},
+     "poa_global": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "3wj0X0hWc0A9tW5dANx0QNNBmirxjGdAjettTBkgV0DXcCOzK/FoQACl3tQ7YWFAUNKcaecscEDx+f82ldxUQPZxHqKy5lBA4DXufPwQckBD4KIBMxJ2QGgYwKEB5XhAWZh5W+oFd0DM2JVRhSB6QD94tkbJDU9ATxeMkuH9dUAI30eXE+xDQHnZEP7CWmhAc7V99if8fEDa+cvUsP99QJlxL21Rk3VAigaDqOczVEDutJzX8AZuQCE3nK57+mdA"}},
+     "surface_tilt": {"$shared": "s3"},
+     "interval_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "threshold_snowfall": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "threshold_depth": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "clear_ac_w": {"$shared": "s4"},
+     "observations": [
+      [
+       0,
+       1,
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ]
+     ],
+     "installed_ac_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "feedback_memory_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "coverage": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "AAAAAAAA8D/34TPsCpDXPxDmifo3QtE/EOaJ+jdC0T9S1L8RyujFPwe511xImrI/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D+ZZ545pPLSP5lnnjmk8tI/qOK9KtUOwD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "corrections": 1
+   }
+  },
+  {
+   "label": "2",
+   "args": {
+    "inputs": {
+     "snowfall_cm": {"$shared": "s0"},
+     "snow_depth_cm": {"$shared": "s1"},
+     "temp_air": {"$shared": "s2"},
+     "poa_global": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "BGOE6hX1dkBAeiCcQIhyQJLreK1+PmhA+oQVDGoobkC/xQmW5rZ+QLO33Oeyl2ZASdSDDO0nckD4w+GPIrZiQFGGdpUKanlAIdlHSnXiT0AEmoc4/YY3QARVY8gj63BA5m2619VlaUAQiO6xsE9hQAUqDXWAYXNAM3CpscqnVUBfSWWsfc1wQHuedqtXz1lAwjQAluNJbkB5pkd4Fa90QHECLo6+P3ZAqO/21764dEC9w6phfSF3QAzBC7qhMzRA"}},
+     "surface_tilt": {"$shared": "s3"},
+     "interval_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "threshold_snowfall": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "threshold_depth": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "clear_ac_w": {"$shared": "s4"},
+     "observations": [
+      [
+       1,
+       2,
+       {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+      ],
+      [
+       3,
+       4,
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ]
+     ],
+     "installed_ac_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "feedback_memory_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "coverage": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "AAAAAAAA8D8MAiuHFtnsPxqINpbbZ+0/WfCKPmwu6z/TJF13NrjtPx07IPNFrus/O1KRrjQ06T+o+DUaIXbmP4KIkKLNjuM/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwP4i0PxeLMO0/iLQ/F4sw7T/47sV9SCjtP3SfWeVBoOk/fUyBNgVW5T+LDEf8/JXgP0pp0P0EHdc/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "corrections": 2
+   }
+  },
+  {
+   "label": "3",
+   "args": {
+    "inputs": {
+     "snowfall_cm": {"$shared": "s0"},
+     "snow_depth_cm": {"$shared": "s1"},
+     "temp_air": {"$shared": "s2"},
+     "poa_global": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "bvu13fKAbkA34ngfRFt7QOz4eFJ9y2JA59CNPUB2fEArPJfDKat7QMDSboaSwnZAyusP4IYNd0DrqsSPYip+QKTbbWeJ035A3EBH2ItHZUBNGGopAg1qQO9qSU2Mj3JAj+tggFWBeUDmlG8VFhxtQE6+/klHsHVAusrVPvQUcEB5SeIipNVdQL7gGDee3lZAYvcs1KVCckCECy2VDzRSQJyGzOmDInZAHVJxqpW1cEBv6kiC/lxGQI7uvoop4ydA"}},
+     "surface_tilt": {"$shared": "s3"},
+     "interval_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "threshold_snowfall": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "threshold_depth": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "clear_ac_w": {"$shared": "s4"},
+     "observations": [
+      [
+       0,
+       2,
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      [
+       3,
+       4,
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ],
+      [
+       5,
+       7,
+       {"$f64": "3fc999999999999a", "repr": "0.2"}
+      ]
+     ],
+     "installed_ac_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "feedback_memory_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "coverage": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "AAAAAAAA8D8MAiuHFtnsPylLxzUwUNs/Qk8dRF0C1T/2j0DUDhTqPzX4lHyf2uc/0AulhL9D5T+LVyKTyADrP9Vt5Q7Y9ug/84RWysZ85j9gK/s1s77jPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwP4NUVi7yYNM/fLwtFHHrwD/Cyg4lt6LnP07pWdhsyOM/9QmWnJWY3j9bKPS7ZP7nP9fYhyNeduQ/4IWvdCEs4D/ci+p0MtjWPwAAAAAAAAAA"}},
+    "corrections": 3
+   }
+  },
+  {
+   "label": "4",
+   "args": {
+    "inputs": {
+     "snowfall_cm": {"$shared": "s0"},
+     "snow_depth_cm": {"$shared": "s1"},
+     "temp_air": {"$shared": "s2"},
+     "poa_global": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "dvDd+wVGSkAYKXmrhGB3QKac9qZXODpAPxyFnUa3fED0BVBUUgx6QFrDQJlnhGtA8aCkBVGhbUD6zS7DKgxgQCSV3phOZXhAiICwu++KdEDJcl45zYZ3QN71mznJgWBA91+peEMjakBttA0bVPR4QG2XXKh7nXFA7p6LlRH/VEBtIUeU39t7QMQQb+g4gF1AkGegbrJ1eUBRioF7wGFoQDx06t1Yo1pAEjmKmGkMfkAaX7cqRN1kQP7A0ddjsWlA"}},
+     "surface_tilt": {"$shared": "s3"},
+     "interval_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "threshold_snowfall": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "threshold_depth": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "clear_ac_w": {"$shared": "s4"},
+     "observations": [
+      [
+       2,
+       4,
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ],
+      [
+       4,
+       5,
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      [
+       6,
+       7,
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ]
+     ],
+     "installed_ac_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "feedback_memory_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "coverage": {"$nd": {"dtype": "<f8", "shape": [2, 12], "b64": "AAAAAAAA8D8MAiuHFtnsPwwCK4cW2ew/GARWDi2y6T+o1U5Q2x3tPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D/eROAtY4rqP7yJwFvGFOU/vInAW8YU5T8U0P+PfwHrPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "corrections": 2
+   }
+  }
+ ]
+}

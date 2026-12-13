@@ -712,5 +712,8 @@ TARGETS = {
         ),
         Target("pvfeed", "pvfeed", "parity.targets.pvfeed", "remote PV forecast providers"),
         Target("loadfeed", "loadfeed", "parity.targets.loadfeed", "load forecast providers"),
+        Target(
+            "pvlocal", "pvlocal", "parity.targets.pvlocal", "PVLib and local Akkudoktor forecasts"
+        ),
     )
 }
