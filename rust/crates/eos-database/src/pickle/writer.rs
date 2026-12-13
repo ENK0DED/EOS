@@ -211,13 +211,13 @@ impl Pickler {
     /// The start of `save`: the opcode boundary and the depth.
     fn enter(&mut self) -> Result<(), PickleError> {
         self.opcode_boundary();
-        self.depth += 1;
-        if self.depth > MAX_DEPTH {
+        if self.depth >= MAX_DEPTH {
             return Err(PickleError::Unsupported(format!(
                 "a value nested deeper than {MAX_DEPTH} levels (Python's limit depends on \
                  the C stack its caller uses)"
             )));
         }
+        self.depth += 1;
         Ok(())
     }
 
@@ -277,7 +277,7 @@ impl Pickler {
                 let items = d.items.borrow().clone();
                 self.batch_dict(&items)?;
             }
-            Value::Global(g) => self.save_global(g),
+            Value::Global(g) => self.save_global(g)?,
             Value::DateTime(d) => {
                 let callable = Value::Global(Rc::clone(&d.class));
                 let args = match d.form {
@@ -494,7 +494,12 @@ impl Pickler {
     ///
     /// Which objects these strings are decides whether they are written again: see
     /// [`global_strings`].
-    fn save_global(&mut self, global: &Global) {
+    ///
+    /// # Errors
+    ///
+    /// The depth limit for the two strings: a global at the limit is refused, never
+    /// written without its module and name.
+    fn save_global(&mut self, global: &Global) -> Result<(), PickleError> {
         let (module_interned, name_interned) = global_strings(&global.module, &global.name);
         let module = if module_interned {
             Value::interned(&global.module)
@@ -509,11 +514,11 @@ impl Pickler {
         } else {
             self.keep(Value::str(&global.name))
         };
-        // Saving two interned strings cannot fail: they are not nested.
-        let _ = self.save(&module);
-        let _ = self.save(&name);
+        self.save(&module)?;
+        self.save(&name)?;
         self.write(&[0x93]);
         self.memo_put(MemoKey::Global(global.module.clone(), global.name.clone()));
+        Ok(())
     }
 
     /// `save_reduce` without `__newobj__`, list and dict items.

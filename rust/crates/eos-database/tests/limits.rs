@@ -22,6 +22,42 @@ fn nested_lists(depth: usize) -> Value {
     value
 }
 
+/// A global as deep as a value may be: its module and name would be one level deeper,
+/// so the pickle is refused instead of written without them. One level up it is
+/// written, and reads back.
+#[test]
+fn dumps_refuses_a_global_whose_strings_pass_the_limit() {
+    on_small_stack(|| {
+        let nested = |depth: usize| {
+            let mut value = Value::list(vec![Value::Global(pickle::Global::new(
+                "akkudoktoreos.core.databaseabc",
+                "UNBOUND_WINDOW",
+            ))]);
+            for _ in 0..depth {
+                value = Value::list(vec![value]);
+            }
+            value
+        };
+        // The list holding the global is at `MAX_DEPTH`, the global one deeper.
+        let error = pickle::dumps(&nested(MAX_DEPTH - 1), 5).expect_err("too deep");
+        assert!(matches!(error, PickleError::Unsupported(_)));
+        let error = pickle::dumps(&nested(MAX_DEPTH - 2), 5).expect_err("strings too deep");
+        assert!(matches!(error, PickleError::Unsupported(_)));
+        let data = pickle::dumps(&nested(MAX_DEPTH - 3), 5).expect("deep enough");
+        let mut value = pickle::loads(&data).expect("the pickle reads back");
+        for _ in 0..=MAX_DEPTH - 3 {
+            value = match value {
+                Value::List(list) => list.items.borrow()[0].clone(),
+                other => panic!("not a list: {other:?}"),
+            };
+        }
+        assert!(
+            matches!(&value, Value::Global(g) if g.name == "UNBOUND_WINDOW"),
+            "{value:?}"
+        );
+    });
+}
+
 #[test]
 fn dumps_refuses_a_value_deeper_than_its_limit() {
     on_small_stack(|| {
