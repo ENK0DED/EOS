@@ -127,9 +127,12 @@ fn price(
     };
     let sequence = &mut u.base.sequence;
     let result = match u.id {
-        elecpriceakkudoktor::PROVIDER_ID => {
-            elecpriceakkudoktor::update(sequence, &mut prices, transport)
-        }
+        elecpriceakkudoktor::PROVIDER_ID => elecpriceakkudoktor::update_with_timezone(
+            sequence,
+            &mut prices,
+            transport,
+            window.timezone.as_deref(),
+        ),
         elecpriceenergycharts::PROVIDER_ID => {
             elecpriceenergycharts::update(sequence, &mut prices, transport)
         }

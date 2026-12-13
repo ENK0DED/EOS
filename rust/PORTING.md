@@ -11888,6 +11888,8 @@ current settings, EMS window, cache, transport and selected fee records.
 `eos-prediction` handles fixed and imported values. A matching direct-marketing
 tariff can mirror raw purchase prices. Otherwise SMARD feed-in calls the
 purchase provider's request and updates its source timestamp on a miss.
+With no location zone, purchase prices use UTC for timestamp conversion.
+Akkudoktor still receives `tz=None` as in Python.
 
 The one-hour request cache distinguishes providers, arguments and the settings
 listed by each Python decorator. Hits retain the fetch time. Force bypasses

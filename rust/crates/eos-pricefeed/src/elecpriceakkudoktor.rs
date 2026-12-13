@@ -71,19 +71,32 @@ pub fn update(
     inputs: &mut PriceInputs<'_>,
     transport: &dyn Transport,
 ) -> Result<()> {
+    update_with_timezone(sequence, inputs, transport, Some(inputs.timezone))
+}
+
+/// Use the configured timezone in the request and its cache key. The service
+/// expects the literal "None" when the location has no zone, even when the
+/// caller uses UTC for timestamp conversion.
+pub fn update_with_timezone(
+    sequence: &mut DataSequence,
+    inputs: &mut PriceInputs<'_>,
+    transport: &dyn Transport,
+    configured_zone: Option<&str>,
+) -> Result<()> {
+    let timezone = configured_zone.unwrap_or("None");
     let start = inputs.start_time()?;
     let start_us = instant_us(start)?;
     let first = to_local(&past(start)?)?.to_date_string()?;
     let url = format!(
         "https://api.akkudoktor.net/prices?start={first}&end={}&tz={}",
         inputs.end_date()?,
-        inputs.timezone
+        timezone
     );
     let data = cached(
         inputs,
         PROVIDER_ID,
         None,
-        format!("{:?}:{:?}", inputs.timezone, inputs.hours),
+        format!("{timezone:?}:{:?}", inputs.hours),
         |_| {
             let response = eos_requests::get(
                 transport,

@@ -477,3 +477,19 @@ fn sparse_publication_is_rejected_before_it_can_poison_history() {
         assert_eq!(run.prediction.provider_by_id(id).unwrap().sequence.len(), 0);
     });
 }
+
+#[test]
+fn akkudoktor_distinguishes_an_unset_location_zone_from_explicit_utc() {
+    at(0, || {
+        let id = "ElecPriceAkkudoktor";
+        let mut run = Run::new(market_fixtures(), None);
+        run.set("elecprice/provider", id);
+        run.set("general/timezone_override", Value::None);
+        run.set("general/latitude", Value::Float(0.0));
+        run.update(id, false).unwrap();
+        assert!(run.transport.outgoing()[0].ends_with("tz=None"));
+        run.set("general/timezone_override", "UTC");
+        run.update(id, false).unwrap();
+        assert!(run.transport.outgoing()[1].ends_with("tz=UTC"));
+    });
+}
