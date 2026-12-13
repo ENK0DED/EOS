@@ -2341,6 +2341,46 @@ def equal(model: str, first: Any, second: Any) -> bool:
     )
 
 
+def dict_ops(steps: Any) -> dict[str, Any]:
+    """Apply ``steps`` to an empty dict and return its items and what each lookup returned.
+
+    A step is ``["set", key, value]`` (``d[key] = value``), ``["pop", key]``
+    (``d.pop(key, "missing")``) or ``["get", key]`` (``d.get(key, "missing")``).
+    """
+    items: dict[Any, Any] = {}
+    found: list[Any] = []
+    for step in decode(steps, ENUMS, MODELS):
+        if step[0] == "set":
+            items[step[1]] = step[2]
+        elif step[0] == "pop":
+            found.append(items.pop(step[1], "missing"))
+        else:
+            found.append(items.get(step[1], "missing"))
+    return {"items": encode(items), "found": encode(found)}
+
+
+def _dict_steps() -> list[tuple[str, list[Any]]]:
+    """Return the labelled step lists of the ``dict_ops`` case."""
+    many: list[Any] = [["set", f"k{i}", i] for i in range(40)]
+    many += [["pop", f"k{i}"] for i in range(0, 40, 3)]
+    many += [["get", f"k{i}"] for i in range(40)]
+    many += [["set", f"k{i}", -i] for i in range(0, 40, 6)]
+    numbers: list[Any] = [["set", 1, "int"], ["set", 1.0, "float"], ["set", True, "bool"],
+                          ["get", 1.0], ["set", 0, "zero"], ["get", False], ["get", -0.0],
+                          ["set", 2**70, "big"], ["get", float(2**70)], ["set", 0.5, "half"],
+                          ["pop", 1], ["get", True], ["set", 1.0, "again"]]  # fmt: skip
+    nans: list[Any] = [["set", float("nan"), "x"], ["set", float("nan"), "y"],
+                       ["get", float("nan")], ["pop", float("nan")], ["set", 1, "one"]]  # fmt: skip
+    kinds: list[Any] = [["set", "a", 1], ["set", b"a", 2], ["set", None, 3], ["set", (1, "t"), 4],
+                        ["get", (1.0, "t")], ["set", (True, "t"), 5], ["set", Color.RED, 6],
+                        ["get", "red"], ["set", "red", 7], ["set", Mode.AUTO, 8], ["get", "auto"],
+                        ["set", Level.LOW, 9], ["get", 1], ["set", Priority.LOW, 10],
+                        ["get", Level.LOW], ["pop", "a"], ["get", b"a"]]  # fmt: skip
+    order: list[Any] = [["set", "a", 1], ["set", "b", 2], ["set", "a", 3], ["pop", "a"],
+                        ["set", "a", 4], ["pop", "c"], ["get", "a"], ["get", "b"]]  # fmt: skip
+    return [("order", order), ("numbers", numbers), ("nan", nans), ("kinds", kinds), ("many", many)]
+
+
 # --------------------------------------------------------------------------------------
 # Inputs
 # --------------------------------------------------------------------------------------
@@ -3913,4 +3953,12 @@ def record() -> list[Case]:
             encode(root_second),
         )
     cases.append(equality)
+    dicts = Case(
+        "pydantic/features/dict_ops",
+        dict_ops,
+        "Set, pop and get on a dict: equal keys of other types, NaN keys, positions after a pop.",
+    )
+    for label, steps in _dict_steps():
+        dicts.call(label, encode(steps))
+    cases.append(dicts)
     return cases

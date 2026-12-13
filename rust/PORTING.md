@@ -4712,6 +4712,17 @@ that was made to the port, and the first call that then failed.
   that compares with Python must run Python with `PYTHONHASHSEED=0`. Case
   `pydantic/features/containers/validate` (`anyset` and `bare_frozenset` calls with strs of
   each width, bytes and enum members).
+- **`Dict`**: the keys are found by their hash ([`py_hash`]) and Python's `==`, as
+  CPython's `dict` compares only keys of the same hash; a key whose hash the crate does
+  not compute (a frozen model, an extension value without `ExtObject::py_hash`) is
+  compared with every key. Copying a dict of 20,000 str keys took 1.3 s at opt-level 1
+  (the test profile) and 0.94 s in a release build when every insert compared all keys;
+  at opt-level 1 it takes 4 ms now, and 1,000,000 keys take 0.27 s. `Dict::get_mut`, `Dict::replace` (an existing key's value in its place)
+  and `Dict::get_index_mut` change a value without moving its entry; `get_index_mut`
+  also reaches a key that is not equal to itself (a NaN float), which Python finds again
+  by identity. `remove` costs time linear in the entries. Case
+  `pydantic/features/dict_ops` (`1`, `1.0` and `True` one key holding the first key
+  object, distinct NaN keys, str enum members and their str, positions after `pop`).
 - **Alias forms** (`ValidationAlias::Name`, `Path`, `Choices`; `Field::validation_alias_name`,
   `validation_alias` for `AliasChoices` of names, `validation_alias_form`): a str, an
   `AliasPath` and an `AliasChoices` of one name are three declarations (`repr` of each in the

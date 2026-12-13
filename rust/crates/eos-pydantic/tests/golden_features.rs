@@ -2500,6 +2500,46 @@ fn copy() -> Result<(), Error> {
     common::replay_copy("pydantic/features/copy", registry())
 }
 
+/// Replays `dict_ops(steps)`: `insert` or `replace`, `remove` and `get_mut` of [`Dict`]
+/// for the steps of the recorder, then the items and what each lookup returned.
+#[test]
+fn dict_operations() -> Result<(), Error> {
+    let registry = registry();
+    let missing = || Value::from("missing");
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/dict_ops")?.calls {
+        let Value::List(steps) = common::decode(call.arg("steps")?, registry) else {
+            panic!("the steps are a list");
+        };
+        let mut dict = Dict::new();
+        let mut found = Vec::new();
+        for step in steps {
+            let Value::List(mut step) = step else {
+                panic!("a step is a list");
+            };
+            let key = step.remove(1);
+            // `d[key] = value` of a key that is there replaces its value in place.
+            match step[0].as_str_like() {
+                Some("set") if dict.position(&key).is_some() => {
+                    dict.replace(&key, step.remove(1));
+                }
+                Some("set") => dict.insert(key, step.remove(1)),
+                Some("pop") => found.push(dict.remove(&key).unwrap_or_else(missing)),
+                _ => found.push(
+                    dict.get_mut(&key)
+                        .map_or_else(missing, |value| value.clone()),
+                ),
+            }
+        }
+        report.add(call.compare_result(Golden::map([
+            ("items", common::encode(&Value::Dict(dict))),
+            ("found", common::encode(&Value::List(found))),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn equality() -> Result<(), Error> {
     common::replay_equal("pydantic/features/equal", registry())

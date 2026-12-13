@@ -13,6 +13,7 @@
 
 use std::any::Any;
 use std::cmp::Ordering;
+use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
@@ -479,14 +480,30 @@ impl From<Int> for Value {
 }
 
 /// A Python `dict`: entries in insertion order, keys unique by Python's `==`.
-#[derive(Debug, Clone, Default)]
-pub struct Dict(Vec<(Value, Value)>);
+///
+/// A lookup compares the key with the keys of the same hash ([`py_hash`]), as CPython does,
+/// and with the keys whose hash the crate does not compute; a key without such a hash is
+/// compared with every key. Of the equal keys the first in order is found.
+#[derive(Clone, Default)]
+pub struct Dict {
+    entries: Vec<(Value, Value)>,
+    /// The positions of the entries whose key has a hash, by that hash, in order.
+    hashed: HashMap<i64, Vec<usize>>,
+    /// The positions of the entries whose key has no hash the crate computes, in order.
+    unhashed: Vec<usize>,
+}
+
+impl fmt::Debug for Dict {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("Dict").field(&self.entries).finish()
+    }
+}
 
 impl Dict {
     /// Returns an empty dict.
     #[must_use]
     pub fn new() -> Self {
-        Self(Vec::new())
+        Self::default()
     }
 
     /// Returns a dict of string keys.
@@ -499,69 +516,144 @@ impl Dict {
         dict
     }
 
+    /// The position of the first key equal to `key`, given the hash of `key`.
+    fn find(&self, key: &Value, hash: Option<i64>) -> Option<usize> {
+        let Some(hash) = hash else {
+            return self
+                .entries
+                .iter()
+                .position(|(existing, _)| key_eq(existing, key));
+        };
+        let same_hash = self.hashed.get(&hash).map_or(&[][..], Vec::as_slice);
+        let first = |positions: &[usize]| {
+            positions
+                .iter()
+                .copied()
+                .find(|&position| key_eq(&self.entries[position].0, key))
+        };
+        match (first(same_hash), first(&self.unhashed)) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        }
+    }
+
+    /// Returns the position of the key equal to `key`, in the order of the entries.
+    #[must_use]
+    pub fn position(&self, key: &Value) -> Option<usize> {
+        self.find(key, py_hash(key))
+    }
+
     /// Sets `dict[key] = value`: an equal key keeps its place and its key object.
     pub fn insert(&mut self, key: Value, value: Value) {
-        match self
-            .0
-            .iter_mut()
-            .find(|(existing, _)| py_eq(existing, &key))
-        {
-            Some(entry) => entry.1 = value,
-            None => self.0.push((key, value)),
+        let hash = py_hash(&key);
+        if let Some(position) = self.find(&key, hash) {
+            self.entries[position].1 = value;
+            return;
         }
+        let position = self.entries.len();
+        match hash {
+            Some(hash) => self.hashed.entry(hash).or_default().push(position),
+            None => self.unhashed.push(position),
+        }
+        self.entries.push((key, value));
     }
 
     /// Returns `dict.get(key)`.
     #[must_use]
     pub fn get(&self, key: &Value) -> Option<&Value> {
-        self.0
-            .iter()
-            .find(|(existing, _)| py_eq(existing, key))
-            .map(|(_, value)| value)
+        self.position(key).map(|position| &self.entries[position].1)
+    }
+
+    /// Returns the value of `key` to change in place, `None` for a key that is not there.
+    pub fn get_mut(&mut self, key: &Value) -> Option<&mut Value> {
+        self.position(key)
+            .map(|position| &mut self.entries[position].1)
+    }
+
+    /// Sets the value of an existing `key` in its place and returns the old value; does
+    /// nothing and returns `None` for a key that is not there.
+    pub fn replace(&mut self, key: &Value, value: Value) -> Option<Value> {
+        self.get_mut(key).map(|slot| std::mem::replace(slot, value))
+    }
+
+    /// Returns the entry at `position` in order.
+    #[must_use]
+    pub fn get_index(&self, position: usize) -> Option<(&Value, &Value)> {
+        self.entries.get(position).map(|(key, value)| (key, value))
+    }
+
+    /// Returns the entry at `position`, its value to change in place. Reaches every key,
+    /// also one that is not equal to itself (a NaN), which Python finds again by identity.
+    pub fn get_index_mut(&mut self, position: usize) -> Option<(&Value, &mut Value)> {
+        self.entries
+            .get_mut(position)
+            .map(|(key, value)| (&*key, value))
     }
 
     /// Returns the value of a string key.
     #[must_use]
     pub fn get_str(&self, key: &str) -> Option<&Value> {
-        self.0
-            .iter()
-            .find(|(existing, _)| {
+        let hash = str_hash(key);
+        let first = |positions: &[usize]| {
+            positions.iter().copied().find(|&position| {
+                let existing = &self.entries[position].0;
                 matches!(existing, Value::Str(s) if s == key) || str_eq(existing, key)
             })
-            .map(|(_, value)| value)
+        };
+        let same_hash = self.hashed.get(&hash).map_or(&[][..], Vec::as_slice);
+        let position = match (first(same_hash), first(&self.unhashed)) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        position.map(|position| &self.entries[position].1)
     }
 
     /// Returns the entries in order.
     pub fn iter(&self) -> impl ExactSizeIterator<Item = (&Value, &Value)> {
-        self.0.iter().map(|(key, value)| (key, value))
+        self.entries.iter().map(|(key, value)| (key, value))
     }
 
     /// Returns the number of entries.
     #[must_use]
     pub fn len(&self) -> usize {
-        self.0.len()
+        self.entries.len()
     }
 
     /// Returns whether the dict is empty.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.entries.is_empty()
     }
 
     /// Returns the entries.
     #[must_use]
     pub fn into_pairs(self) -> Vec<(Value, Value)> {
-        self.0
+        self.entries
     }
 
     /// Removes and returns the value of a key (`dict.pop(key)`).
     pub fn remove(&mut self, key: &Value) -> Option<Value> {
-        let index = self
-            .0
-            .iter()
-            .position(|(existing, _)| py_eq(existing, key))?;
-        Some(self.0.remove(index).1)
+        let removed = self.position(key)?;
+        let shift = |positions: &mut Vec<usize>| {
+            positions.retain(|&position| position != removed);
+            for position in positions.iter_mut() {
+                if *position > removed {
+                    *position -= 1;
+                }
+            }
+        };
+        self.hashed.retain(|_, positions| {
+            shift(positions);
+            !positions.is_empty()
+        });
+        shift(&mut self.unhashed);
+        Some(self.entries.remove(removed).1)
     }
+}
+
+/// Whether two keys of a dict are the same key (the lookup of `dict`).
+fn key_eq(existing: &Value, key: &Value) -> bool {
+    py_eq(existing, key)
 }
 
 /// Returns whether a value is a `str` (or a `str` subclass, an enum member of a str kind)

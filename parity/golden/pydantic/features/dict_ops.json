@@ -1,0 +1,439 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/dict_ops",
+ "function": "parity.targets.pydanticfeatures:dict_ops",
+ "description": "Set, pop and get on a dict: equal keys of other types, NaN keys, positions after a pop.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "order",
+   "args": {
+    "steps": [
+     "list",
+     ["list", "set", "a", 1],
+     ["list", "set", "b", 2],
+     ["list", "set", "a", 3],
+     ["list", "pop", "a"],
+     ["list", "set", "a", 4],
+     ["list", "pop", "c"],
+     ["list", "get", "a"],
+     ["list", "get", "b"]
+    ]
+   },
+   "result": {
+    "items": {
+     "b": 2,
+     "a": 4
+    },
+    "found": ["list", 3, "missing", 4, 2]
+   }
+  },
+  {
+   "label": "numbers",
+   "args": {
+    "steps": [
+     "list",
+     ["list", "set", 1, "int"],
+     [
+      "list",
+      "set",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "float"
+     ],
+     ["list", "set", true, "bool"],
+     [
+      "list",
+      "get",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["list", "set", 0, "zero"],
+     ["list", "get", false],
+     [
+      "list",
+      "get",
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      "list",
+      "set",
+      ["int", "1180591620717411303424"],
+      "big"
+     ],
+     [
+      "list",
+      "get",
+      {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+     ],
+     [
+      "list",
+      "set",
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "half"
+     ],
+     ["list", "pop", 1],
+     ["list", "get", true],
+     [
+      "list",
+      "set",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "again"
+     ]
+    ]
+   },
+   "result": {
+    "items": [
+     "dict",
+     [0, "zero"],
+     [
+      ["int", "1180591620717411303424"],
+      "big"
+     ],
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "half"
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "again"
+     ]
+    ],
+    "found": ["list", "bool", "zero", "zero", "big", "bool", "missing"]
+   }
+  },
+  {
+   "label": "nan",
+   "args": {
+    "steps": [
+     "list",
+     [
+      "list",
+      "set",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x"
+     ],
+     [
+      "list",
+      "set",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "y"
+     ],
+     [
+      "list",
+      "get",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      "list",
+      "pop",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     ["list", "set", 1, "one"]
+    ]
+   },
+   "result": {
+    "items": [
+     "dict",
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "x"
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      "y"
+     ],
+     [1, "one"]
+    ],
+    "found": ["list", "missing", "missing"]
+   }
+  },
+  {
+   "label": "kinds",
+   "args": {
+    "steps": [
+     "list",
+     ["list", "set", "a", 1],
+     [
+      "list",
+      "set",
+      {"$bytes": "YQ=="},
+      2
+     ],
+     ["list", "set", null, 3],
+     [
+      "list",
+      "set",
+      ["tuple", 1, "t"],
+      4
+     ],
+     [
+      "list",
+      "get",
+      [
+       "tuple",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "t"
+      ]
+     ],
+     [
+      "list",
+      "set",
+      ["tuple", true, "t"],
+      5
+     ],
+     [
+      "list",
+      "set",
+      ["enum", "Color", "RED"],
+      6
+     ],
+     ["list", "get", "red"],
+     ["list", "set", "red", 7],
+     [
+      "list",
+      "set",
+      ["enum", "Mode", "AUTO"],
+      8
+     ],
+     ["list", "get", "auto"],
+     [
+      "list",
+      "set",
+      ["enum", "Level", "LOW"],
+      9
+     ],
+     ["list", "get", 1],
+     [
+      "list",
+      "set",
+      ["enum", "Priority", "LOW"],
+      10
+     ],
+     [
+      "list",
+      "get",
+      ["enum", "Level", "LOW"]
+     ],
+     ["list", "pop", "a"],
+     [
+      "list",
+      "get",
+      {"$bytes": "YQ=="}
+     ]
+    ]
+   },
+   "result": {
+    "items": [
+     "dict",
+     [
+      {"$bytes": "YQ=="},
+      2
+     ],
+     [null, 3],
+     [
+      ["tuple", 1, "t"],
+      5
+     ],
+     [
+      ["enum", "Color", "RED"],
+      7
+     ],
+     [
+      ["enum", "Mode", "AUTO"],
+      8
+     ],
+     [
+      ["enum", "Level", "LOW"],
+      9
+     ],
+     [
+      ["enum", "Priority", "LOW"],
+      10
+     ]
+    ],
+    "found": ["list", 4, 6, 8, "missing", 9, 1, 2]
+   }
+  },
+  {
+   "label": "many",
+   "args": {
+    "steps": [
+     "list",
+     ["list", "set", "k0", 0],
+     ["list", "set", "k1", 1],
+     ["list", "set", "k2", 2],
+     ["list", "set", "k3", 3],
+     ["list", "set", "k4", 4],
+     ["list", "set", "k5", 5],
+     ["list", "set", "k6", 6],
+     ["list", "set", "k7", 7],
+     ["list", "set", "k8", 8],
+     ["list", "set", "k9", 9],
+     ["list", "set", "k10", 10],
+     ["list", "set", "k11", 11],
+     ["list", "set", "k12", 12],
+     ["list", "set", "k13", 13],
+     ["list", "set", "k14", 14],
+     ["list", "set", "k15", 15],
+     ["list", "set", "k16", 16],
+     ["list", "set", "k17", 17],
+     ["list", "set", "k18", 18],
+     ["list", "set", "k19", 19],
+     ["list", "set", "k20", 20],
+     ["list", "set", "k21", 21],
+     ["list", "set", "k22", 22],
+     ["list", "set", "k23", 23],
+     ["list", "set", "k24", 24],
+     ["list", "set", "k25", 25],
+     ["list", "set", "k26", 26],
+     ["list", "set", "k27", 27],
+     ["list", "set", "k28", 28],
+     ["list", "set", "k29", 29],
+     ["list", "set", "k30", 30],
+     ["list", "set", "k31", 31],
+     ["list", "set", "k32", 32],
+     ["list", "set", "k33", 33],
+     ["list", "set", "k34", 34],
+     ["list", "set", "k35", 35],
+     ["list", "set", "k36", 36],
+     ["list", "set", "k37", 37],
+     ["list", "set", "k38", 38],
+     ["list", "set", "k39", 39],
+     ["list", "pop", "k0"],
+     ["list", "pop", "k3"],
+     ["list", "pop", "k6"],
+     ["list", "pop", "k9"],
+     ["list", "pop", "k12"],
+     ["list", "pop", "k15"],
+     ["list", "pop", "k18"],
+     ["list", "pop", "k21"],
+     ["list", "pop", "k24"],
+     ["list", "pop", "k27"],
+     ["list", "pop", "k30"],
+     ["list", "pop", "k33"],
+     ["list", "pop", "k36"],
+     ["list", "pop", "k39"],
+     ["list", "get", "k0"],
+     ["list", "get", "k1"],
+     ["list", "get", "k2"],
+     ["list", "get", "k3"],
+     ["list", "get", "k4"],
+     ["list", "get", "k5"],
+     ["list", "get", "k6"],
+     ["list", "get", "k7"],
+     ["list", "get", "k8"],
+     ["list", "get", "k9"],
+     ["list", "get", "k10"],
+     ["list", "get", "k11"],
+     ["list", "get", "k12"],
+     ["list", "get", "k13"],
+     ["list", "get", "k14"],
+     ["list", "get", "k15"],
+     ["list", "get", "k16"],
+     ["list", "get", "k17"],
+     ["list", "get", "k18"],
+     ["list", "get", "k19"],
+     ["list", "get", "k20"],
+     ["list", "get", "k21"],
+     ["list", "get", "k22"],
+     ["list", "get", "k23"],
+     ["list", "get", "k24"],
+     ["list", "get", "k25"],
+     ["list", "get", "k26"],
+     ["list", "get", "k27"],
+     ["list", "get", "k28"],
+     ["list", "get", "k29"],
+     ["list", "get", "k30"],
+     ["list", "get", "k31"],
+     ["list", "get", "k32"],
+     ["list", "get", "k33"],
+     ["list", "get", "k34"],
+     ["list", "get", "k35"],
+     ["list", "get", "k36"],
+     ["list", "get", "k37"],
+     ["list", "get", "k38"],
+     ["list", "get", "k39"],
+     ["list", "set", "k0", 0],
+     ["list", "set", "k6", -6],
+     ["list", "set", "k12", -12],
+     ["list", "set", "k18", -18],
+     ["list", "set", "k24", -24],
+     ["list", "set", "k30", -30],
+     ["list", "set", "k36", -36]
+    ]
+   },
+   "result": {
+    "items": {
+     "k1": 1,
+     "k2": 2,
+     "k4": 4,
+     "k5": 5,
+     "k7": 7,
+     "k8": 8,
+     "k10": 10,
+     "k11": 11,
+     "k13": 13,
+     "k14": 14,
+     "k16": 16,
+     "k17": 17,
+     "k19": 19,
+     "k20": 20,
+     "k22": 22,
+     "k23": 23,
+     "k25": 25,
+     "k26": 26,
+     "k28": 28,
+     "k29": 29,
+     "k31": 31,
+     "k32": 32,
+     "k34": 34,
+     "k35": 35,
+     "k37": 37,
+     "k38": 38,
+     "k0": 0,
+     "k6": -6,
+     "k12": -12,
+     "k18": -18,
+     "k24": -24,
+     "k30": -30,
+     "k36": -36
+    },
+    "found": ["list", 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, "missing", 1, 2, "missing", 4, 5, "missing", 7, 8, "missing", 10, 11, "missing", 13, 14, "missing", 16, 17, "missing", 19, 20, "missing", 22, 23, "missing", 25, 26, "missing", 28, 29, "missing", 31, 32, "missing", 34, 35, "missing", 37, 38, "missing"]
+   }
+  }
+ ]
+}
