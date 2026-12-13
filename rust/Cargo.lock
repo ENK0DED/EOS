@@ -857,7 +857,6 @@ name = "eos-tarifffeed"
 version = "0.0.0"
 dependencies = [
  "eos-data",
- "eos-holtwinters",
  "eos-numeric",
  "eos-parity",
  "eos-pricefeed",

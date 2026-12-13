@@ -14,7 +14,6 @@ workspace = true
 [dependencies]
 eos-data.workspace = true
 eos-pricefeed.workspace = true
-eos-holtwinters.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
 eos-pydantic-time.workspace = true

@@ -147,14 +147,16 @@ pub fn request_forecast(
     )
 }
 
-type Request =
-    fn(&mut PriceInputs<'_>, Option<&str>, &dyn Transport) -> Result<EnergyChartsElecPrice>;
-
-pub(crate) fn update_from(
+/// Shared published-price update for Energy-Charts, SMARD and residual load.
+pub fn update_from(
     sequence: &mut DataSequence,
     inputs: &mut PriceInputs<'_>,
     transport: &dyn Transport,
-    request: Request,
+    request: impl FnOnce(
+        &mut PriceInputs<'_>,
+        Option<&str>,
+        &dyn Transport,
+    ) -> Result<EnergyChartsElecPrice>,
 ) -> Result<()> {
     let now = datetime_in(eos_time::context::now_us(), inputs.timezone)?;
     let start = inputs.start_time()?;

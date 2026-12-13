@@ -196,3 +196,26 @@ fn distant_history_is_refused_before_resampling() -> Result<()> {
     assert_eq!(seq.len(), 4);
     Ok(())
 }
+
+#[test]
+fn tibber_extends_long_quarter_hour_history_with_weekly_seasonality() -> Result<()> {
+    // More than 2,600 retained hours. Weekends have a different price.
+    let price = |slot: usize| {
+        let weekday = (slot / 96) % 7;
+        let high = (28..80).contains(&(slot % 96));
+        if weekday >= 5 {
+            0.00006
+        } else if high {
+            0.00012
+        } else {
+            0.00009
+        }
+    };
+    let history: Vec<_> = (0..16 * 672).map(price).collect();
+    let forecast = tibber::predict_missing_prices(&history, 192)?;
+    assert_eq!(forecast.len(), 192);
+    for (i, &v) in forecast.iter().enumerate() {
+        assert!((v - price(i)).abs() < 1e-12, "{i} {v}");
+    }
+    Ok(())
+}

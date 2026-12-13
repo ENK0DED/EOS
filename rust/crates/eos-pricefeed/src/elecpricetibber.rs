@@ -192,7 +192,10 @@ pub fn parse_data(response: &Value, home_id: Option<&str>, zone: &str) -> Result
 
 /// Tibber uses strict thresholds of seven and thirty-five days, ignoring non-finite prices.
 pub fn predict_missing_prices(history: &[f64], slots: i64, rate: i64) -> Result<Vec<f64>> {
-    if history.len() > MAX_SLOTS || !(0..=32768).contains(&slots) || !(1..=3600).contains(&rate) {
+    if history.len() > MAX_SLOTS
+        || !(0..=MAX_SLOTS as i64).contains(&slots)
+        || !(1..=3600).contains(&rate)
+    {
         return Err(DataError::not_supported("Tibber history or forecast size"));
     }
     let history: Vec<_> = history.iter().copied().filter(|v| v.is_finite()).collect();
@@ -206,7 +209,7 @@ pub fn predict_missing_prices(history: &[f64], slots: i64, rate: i64) -> Result<
     } else {
         return Err(DataError::value("No data available"));
     };
-    if periods > 672 || count > 10000 {
+    if periods > 672 {
         return Err(DataError::not_supported("Tibber seasonal fit too large"));
     }
     eos_holtwinters::priceabc::predict_ets(&history, periods, slots)

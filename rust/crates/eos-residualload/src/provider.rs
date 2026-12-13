@@ -8,9 +8,8 @@ use crate::{
 };
 use eos_data::{
     DataError, Result,
-    sequence::{DataSequence, SeriesQuery},
-    series::{Column, Series as DataSeries},
-    timestamp::{DbTimestamp, datetime_in, datetime_utc, floor_div, instant_us, to_local},
+    sequence::DataSequence,
+    timestamp::{datetime_in, datetime_utc, floor_div, instant_us},
 };
 use eos_pricefeed::{
     elecpriceabc::{KEYS, PriceInputs},
@@ -236,145 +235,15 @@ fn needed(inputs: &PriceInputs<'_>, highest: i64, res: i64) -> Result<i64> {
     Ok(n)
 }
 
-// WAITING (eos-pricefeed): update_from and its helpers are crate-private.
-// Keep the inherited fetch decision and bounded ETS tail here until exported.
 fn base_update(
     sequence: &mut DataSequence,
     inputs: &mut PriceInputs<'_>,
     energy: &ModelInstance,
     transport: &dyn Transport,
 ) -> Result<()> {
-    let start = inputs
-        .start
-        .ok_or_else(|| DataError::value("Start DateTime not set: None"))?;
-    let past = shift(start, -35)?;
-    let mut first = Some(&past);
-    let mut gross_start = instant_us(start)?;
-    let mut highest = inputs
-        .state
-        .highest_orig_datetime
-        .as_ref()
-        .map(instant_us)
-        .transpose()?;
-    if let Some(last) = highest {
-        let raw = sequence.key_to_raw_series(
-            KEYS.raw,
-            None,
-            Some(&datetime_utc(gross_start.max(last + US_PER_SECOND))?),
-            true,
-        )?;
-        let from = instant_us(&past)?;
-        let history: Vec<_> = raw
-            .index
-            .iter()
-            .copied()
-            .filter(|&t| t >= from && t < gross_start)
-            .collect();
-        if history.len() as i64 > 336 * (3600 / resolution_seconds(&history))
-            && !inputs.force_update
-        {
-            let source = &raw.index[..raw.index.partition_point(|t| *t <= last)];
-            let now = datetime_in(context::now_us(), inputs.timezone)?;
-            first = if ec::complete(&now, last, ec::coverage_resolution_seconds(source))? {
-                None
-            } else {
-                Some(start)
-            };
-        }
-    }
-    if let Some(first) = first {
-        let date = to_local(first)?.to_date_string()?;
-        let fetched = request_forecast(inputs, energy, Some(&date), transport)
-            .and_then(|p| ec::parse_data(&p, inputs.timezone))
-            .and_then(|s| {
-                let Some((&from, &last)) = s.index.first().zip(s.index.last()) else {
-                    return Err(DataError::value(
-                        "No Energy-Charts electricity price data available",
-                    ));
-                };
-                if s.len() > MAX_SLOTS || last - from > MAX_SLOTS as i64 * 3600 * US_PER_SECOND {
-                    return Err(bad_span());
-                }
-                write_raw(sequence, &s)?;
-                inputs.state.highest_orig_datetime = Some(to_local(&datetime_utc(last)?)?);
-                highest = Some(last);
-                gross_start = from;
-                Ok(())
-            });
-        if highest.is_none() || fetched.as_ref().is_err_and(|e| e.class == "NotSupported") {
-            fetched?
-        }
-    }
-    let last =
-        highest.ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
-    let raw = sequence.key_to_raw_series(
-        KEYS.raw,
-        None,
-        Some(&datetime_utc(last + US_PER_SECOND)?),
-        true,
-    )?;
-    let res = resolution_seconds(&raw.index);
-    let step = res * US_PER_SECOND;
-    let end = datetime_utc(last)?;
-    // WAITING (eos-data): resampling includes the next stored record in its grid.
-    let until = sequence
-        .db_next_timestamp(DbTimestamp::from_datetime(&end)?)?
-        .map_or(last, DbTimestamp::instant);
-    if let Some(min) = sequence.min_datetime()?
-        && (until - instant_us(&min)?) / step > MAX_SLOTS as i64 + 1
-    {
-        return Err(bad_span());
-    }
-    let history = sequence
-        .key_to_array(
-            KEYS.raw,
-            &SeriesQuery {
-                end: Some(end),
-                interval: Some(priceabc::duration_of_seconds(&res.to_string())?),
-                fill_method: Some("linear".into()),
-                ..Default::default()
-            },
-        )?
-        .as_floats();
-    let n = needed(inputs, last, res)?;
-    if n > 0 {
-        let values = priceabc::predict(&history, n, 3600 / res)?;
-        let index = (1..=n).map(|i| last + i * step).collect();
-        write_raw(
-            sequence,
-            &DataSeries::new(None, index, Column::Float(values)),
-        )?;
-    }
-    priceabc::store_gross_series(
-        sequence,
-        &KEYS,
-        inputs.fees.as_deref_mut(),
-        Some(&datetime_utc(gross_start)?),
-        Some(&datetime_utc(last + n.max(0) * step + US_PER_SECOND)?),
-    )
-}
-
-// WAITING (eos-data): bound the number of records shifted by interleaved inserts.
-fn write_raw(sequence: &mut DataSequence, series: &DataSeries) -> Result<()> {
-    if let Some(last) = sequence.max_datetime()? {
-        let bound = instant_us(&last)?;
-        let mut shifts = 0;
-        for &t in series.index.iter().take_while(|&&t| t < bound) {
-            if sequence.position_at(&datetime_utc(t)?)?.is_none() {
-                let rows = sequence.records()?;
-                shifts += rows.len()
-                    - rows.partition_point(|r| {
-                        r.date_time()
-                            .and_then(|d| instant_us(d).ok())
-                            .is_some_and(|us| us < t)
-                    });
-                if shifts > 4_000_000 {
-                    return Err(bad_span());
-                }
-            }
-        }
-    }
-    sequence.key_from_series(KEYS.raw, series)
+    ec::update_from(sequence, inputs, transport, |prices, start, transport| {
+        request_forecast(prices, energy, start, transport)
+    })
 }
 
 /// Replace only finite prices, repeating each hourly price on the native slot grid.
@@ -407,7 +276,11 @@ pub fn replace_slots(
     let Some((&first, &last)) = prices.keys().next().zip(prices.keys().next_back()) else {
         return Ok(false);
     };
-    write_raw(sequence, &eos_pricefeed::elecpriceabc::series(prices))?;
+    priceabc::write_series(
+        sequence,
+        KEYS.raw,
+        &eos_pricefeed::elecpriceabc::series(prices),
+    )?;
     priceabc::store_gross_series(
         sequence,
         &KEYS,

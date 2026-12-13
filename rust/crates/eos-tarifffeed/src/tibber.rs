@@ -2,7 +2,7 @@
 
 use eos_data::DataError;
 use eos_data::sequence::DataSequence;
-use eos_pricefeed::priceabc::{MAX_SLOTS, holtwinters_error, predict_median, resolution_seconds};
+use eos_pricefeed::priceabc::resolution_seconds;
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::datetimeutil::Input;
@@ -158,20 +158,8 @@ pub fn parse_data(response: &TibberResponse, inputs: &TibberInputs) -> Result<Pr
 
 /// `ElecPriceTibber._predict_missing_prices` for four slots per hour.
 /// Tibber filters non-finite observations and has its own strict seasonal thresholds.
-// WAITING (eos-pricefeed): share the Tibber helper when the electricity provider lands.
 pub fn predict_missing_prices(history: &[f64], slots: i64) -> Result<Vec<f64>> {
-    if history.len() > 10_000 || !(0..=MAX_SLOTS as i64).contains(&slots) {
-        return Err(DataError::not_supported("excessive Tibber fit or horizon"));
-    }
-    let history: Vec<_> = history.iter().copied().filter(|v| v.is_finite()).collect();
-    let period = match history.len() {
-        0 => return Err(DataError::value("No data available")),
-        1..=672 => return predict_median(&history, slots as usize),
-        673..=3360 => 96,
-        _ => 672,
-    };
-    eos_holtwinters::priceabc::predict_ets(&history, period, slots)
-        .map_err(|e| holtwinters_error(&e))
+    eos_pricefeed::elecpricetibber::predict_missing_prices(history, slots, 4)
 }
 
 /// Require native quarter-hours before storing and extrapolating the series.

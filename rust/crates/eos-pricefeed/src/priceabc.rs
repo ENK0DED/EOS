@@ -24,10 +24,11 @@ use eos_time::duration::Duration;
 /// Microseconds per second.
 pub const US_PER_SECOND: i64 = 1_000_000;
 
-/// The most forecast slots, and the most slots of a grid the port builds (about 11 months
-/// of quarter-hours). Python allocates whatever the configuration or a provider answer
+/// The most forecast slots, and the most slots of a grid the port builds (a leap year of
+/// quarter-hours plus over six weeks of forecast and adjacent records). Python allocates
+/// whatever the configuration or a provider answer
 /// asks for; beyond this bound the port refuses with `NotSupported` instead.
-pub const MAX_SLOTS: usize = 32_768;
+pub const MAX_SLOTS: usize = 40_000;
 
 /// The identity hooks of a subclass of `PricePredictionProviderBase`.
 #[derive(Clone, Copy)]
@@ -152,10 +153,8 @@ pub fn predict(history: &[f64], hours: i64, slots_per_hour: i64) -> Result<Vec<f
     let daily_periods = 24 * i128::from(slots_per_hour);
     let history_length = i128::try_from(history.len()).unwrap_or(i128::MAX);
     let ets = |periods: i128| -> Result<Vec<f64>> {
-        if history.len() > 10_000 || periods > 672 {
-            return Err(not_supported(
-                "seasonal fit beyond 10000 observations or period 672",
-            ));
+        if periods > 672 {
+            return Err(not_supported("seasonal period beyond 672 slots"));
         }
         let periods = i64::try_from(periods).map_err(not_supported)?;
         eos_holtwinters::priceabc::predict_ets(history, periods, hours)
@@ -195,7 +194,8 @@ pub fn floats(series: &Series) -> Vec<f64> {
 
 // WAITING (eos-data): key_to_series expands its context all the way to the
 // neighbouring records. Bound that span before it allocates the resampled grid.
-pub(crate) fn check_span(sequence: &mut DataSequence, query: &SeriesQuery) -> Result<()> {
+/// Bound the history plus the adjacent samples used by context resampling.
+pub fn check_span(sequence: &mut DataSequence, query: &SeriesQuery) -> Result<()> {
     let Some(end) = &query.end else { return Ok(()) };
     let first = if let Some(start) = &query.start {
         sequence
@@ -222,7 +222,8 @@ pub(crate) fn check_span(sequence: &mut DataSequence, query: &SeriesQuery) -> Re
 // WAITING (eos-data): key_from_series currently inserts into a sorted Vec.
 // Count the records that would move before accepting a large interleaved write.
 // Appending a history or replacing existing values requires no shifts.
-pub(crate) fn write_series(sequence: &mut DataSequence, key: &str, series: &Series) -> Result<()> {
+/// Write a sorted series after bounding the work of interleaving it with stored prices.
+pub fn write_series(sequence: &mut DataSequence, key: &str, series: &Series) -> Result<()> {
     if series.len() > MAX_SLOTS {
         return Err(not_supported("too many price records"));
     }

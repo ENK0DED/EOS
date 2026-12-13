@@ -6,13 +6,12 @@
 
 use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
-use eos_data::timestamp::DbTimestamp;
-use eos_pricefeed::priceabc::{MAX_SLOTS, PriceKeys, store_gross_series};
+use eos_pricefeed::priceabc::{PriceKeys, store_gross_series};
 use eos_pydantic::value::Value;
 use eos_time::datetime::DateTime;
 use eos_timewindow::configabc::ValueTimeWindowSequence;
 
-use crate::common::{Horizon, Result, US_PER_SECOND, datetime_at, duration_seconds};
+use crate::common::{Horizon, Result, datetime_at, duration_seconds};
 use crate::elecfee::{add_hours, ems_start, window_series};
 
 /// The record key of the fee-free series (`_raw_key`).
@@ -47,44 +46,11 @@ pub const KEYS: PriceKeys = PriceKeys {
 /// Recompute gross prices through the last slot, inclusively.
 pub(crate) fn store_gross(
     sequence: &mut DataSequence,
-    mut fees: Option<&mut DataSequence>,
+    fees: Option<&mut DataSequence>,
     first: &DateTime,
     last: &DateTime,
 ) -> Result<()> {
     let end = last.plus_duration(&duration_seconds(1)?)?;
-    if let Some(provider) = fees.as_deref_mut() {
-        // The shared price base bounds the raw grid. The fee query also includes
-        // the adjacent context records, which can be years away from that grid.
-        let raw = sequence.key_to_raw_series(RAW_KEY, Some(first), Some(&end), true)?;
-        if let [start, second, ..] = raw.index.as_slice() {
-            let spacing = second - start;
-            let uniform = raw
-                .index
-                .windows(2)
-                .all(|pair| matches!(pair, [a,b] if b - a == spacing));
-            let step = if uniform {
-                spacing
-            } else {
-                900 * US_PER_SECOND
-            };
-            if step <= 0 {
-                return Err(eos_data::DataError::not_supported(
-                    "nonpositive tariff spacing",
-                ));
-            }
-            let last_raw = raw.index.last().copied().unwrap_or(*second);
-            let stop = start + ((last_raw - start) / step + 1) * step;
-            let lo = DbTimestamp::from_instant(*start);
-            let hi = DbTimestamp::from_instant(stop);
-            let previous = provider.db_previous_timestamp(lo)?.unwrap_or(lo);
-            let next = provider.db_next_timestamp(hi)?.unwrap_or(hi);
-            if (next.instant() - previous.instant()) / step > MAX_SLOTS as i64 {
-                return Err(eos_data::DataError::not_supported(
-                    "tariff fee context beyond 32768 slots",
-                ));
-            }
-        }
-    }
     store_gross_series(sequence, &KEYS, fees, Some(first), Some(&end))
 }
 

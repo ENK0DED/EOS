@@ -81,35 +81,14 @@ pub(crate) fn finish(
     let per_hour = 3600 / seconds;
     let step = seconds * US_PER_SECOND;
     let last_us = instant_us(last)?;
-    // key_to_array includes a context point beyond its exclusive upper bound.
-    let lower = sequence
-        .min_datetime()?
-        .as_ref()
-        .map(instant_us)
-        .transpose()?
-        .unwrap_or(last_us);
-    let upper = sequence
-        .max_datetime()?
-        .as_ref()
-        .map(instant_us)
-        .transpose()?
-        .unwrap_or(last_us);
-    if (upper.max(last_us) - lower.min(last_us)) / step >= MAX_SLOTS as i64 {
-        return Err(DataError::not_supported(
-            "tariff history beyond 32768 slots",
-        ));
-    }
-    let history = sequence
-        .key_to_array(
-            RAW_KEY,
-            &SeriesQuery {
-                end: Some(last.clone()),
-                interval: Some(duration_seconds(seconds)?),
-                fill_method: Some("linear".into()),
-                ..SeriesQuery::default()
-            },
-        )?
-        .as_floats();
+    let query = SeriesQuery {
+        end: Some(last.clone()),
+        interval: Some(duration_seconds(seconds)?),
+        fill_method: Some("linear".into()),
+        ..SeriesQuery::default()
+    };
+    eos_pricefeed::priceabc::check_span(sequence, &query)?;
+    let history = sequence.key_to_array(RAW_KEY, &query)?.as_floats();
     let delta = floor_div(last_us - instant_us(start(horizon)?)?, step);
     let covered = match market {
         Market::EnergyCharts(_) => delta,
@@ -127,7 +106,7 @@ pub(crate) fn finish(
     }
     if needed > MAX_SLOTS as i64 {
         return Err(DataError::not_supported(
-            "tariff forecast beyond 32768 slots",
+            "tariff forecast exceeds slot limit",
         ));
     }
     let values = match market {
