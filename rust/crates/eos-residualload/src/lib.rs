@@ -8,3 +8,4 @@ pub use error::{Error, Result};
 pub mod cache;
 pub mod data;
 pub mod engine;
+pub mod provider;
