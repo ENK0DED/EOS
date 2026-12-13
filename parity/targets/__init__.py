@@ -614,5 +614,11 @@ TARGETS = {
             "parity.targets.requestsclient",
             "requests, urllib3 and urllib.request as the providers, adapters and ems.py use them",
         ),
+        Target(
+            "data_sequence",
+            "data/sequence",
+            "parity.targets.datasequence",
+            "akkudoktoreos.core.dataabc: DataRecord and DataSequence scripts",
+        ),
     )
 }

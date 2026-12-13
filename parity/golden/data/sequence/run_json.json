@@ -1,0 +1,620 @@
+{
+ "format": "eos-golden/3",
+ "case": "data/sequence/run_json",
+ "function": "parity.targets.datasequence:run",
+ "description": "from_dict/from_json of record lists with dates as text, configured values, wrong shapes and invalid fields.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "configured None",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "configured": null
+    },
+    "ops": [
+     ["from_json", "{\"records\": [{\"date_time\": \"2024-10-27T01:00:00+02:00\", \"power_w\": 1.0, \"load0_mr\": 5}, {\"date_time\": \"2024-10-27T02:00:00+01:00\", \"price_wh\": 0.0003, \"configured_data\": {\"load0_mr\": 7}}, {\"date_time\": \"2024-10-27T02:00:00+01:00\", \"label\": \"merged\"}, {\"date_time\": \"2024-10-27T03:00:00Z\", \"price_kwh\": 99.0}]}"],
+     ["from_json", "{\"records\": []}"],
+     ["from_json", "{}"],
+     ["from_json", "{\"records\": {}}"],
+     ["from_json", "{\"records\": [1]}"],
+     ["from_json", "[]"],
+     ["from_json", "{\"records\": [{\"date_time\": \"2024-13-01\", \"power_w\": 1}]}"],
+     ["from_json", "{\"records\": [{\"date_time\": \"2024-01-01T00:00:00Z\", \"power_w\": \"abc\", \"label\": 5}]}"],
+     ["from_json", "not json"],
+     [
+      "from_dict",
+      {
+       "records": [
+        {
+         "date_time": "2024-10-27T01:00:00+02:00",
+         "power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "load0_mr": 5
+        },
+        {
+         "date_time": "2024-10-27T02:00:00+01:00",
+         "price_wh": {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+         "configured_data": {
+          "load0_mr": 7
+         }
+        },
+        {
+         "date_time": "2024-10-27T02:00:00+01:00",
+         "label": "merged"
+        },
+        {
+         "date_time": "2024-10-27T03:00:00Z",
+         "price_kwh": {"$f64": "4058c00000000000", "repr": "99.0"}
+        }
+       ]
+      }
+     ],
+     [
+      "from_dict",
+      []
+     ],
+     [
+      "from_dict",
+      {
+       "records": "x"
+      }
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 7]
+             ]
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+           ],
+           ["label", "merged"],
+           [
+            "price_kwh",
+            {"$f64": "3fd3333333333333", "repr": "0.3"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    },
+    {
+     "error": ["ValueError", "'records' must be a list"]
+    },
+    {
+     "error": ["ValueError", "Each record must be a dictionary"]
+    },
+    {
+     "error": ["TypeError", "from_dict() expects a dictionary"]
+    },
+    {
+     "error": ["ValidationError", "1 validation error for ParityRecord\ndate_time\n  Value error, Date string 2024-13-01 does not match any known formats. [type=value_error, input_value='2024-13-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"]
+    },
+    {
+     "error": ["ValidationError", "2 validation errors for ParityRecord\npower_w\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\nlabel\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "error": ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"]
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 7]
+             ]
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+           ],
+           ["label", "merged"],
+           [
+            "price_kwh",
+            {"$f64": "3fd3333333333333", "repr": "0.3"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "error": ["TypeError", "from_dict() expects a dictionary"]
+    },
+    {
+     "error": ["ValueError", "'records' must be a list"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "configured ['load0_mr']",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "configured": ["load0_mr"]
+    },
+    "ops": [
+     ["from_json", "{\"records\": [{\"date_time\": \"2024-10-27T01:00:00+02:00\", \"power_w\": 1.0, \"load0_mr\": 5}, {\"date_time\": \"2024-10-27T02:00:00+01:00\", \"price_wh\": 0.0003, \"configured_data\": {\"load0_mr\": 7}}, {\"date_time\": \"2024-10-27T02:00:00+01:00\", \"label\": \"merged\"}, {\"date_time\": \"2024-10-27T03:00:00Z\", \"price_kwh\": 99.0}]}"],
+     ["from_json", "{\"records\": []}"],
+     ["from_json", "{}"],
+     ["from_json", "{\"records\": {}}"],
+     ["from_json", "{\"records\": [1]}"],
+     ["from_json", "[]"],
+     ["from_json", "{\"records\": [{\"date_time\": \"2024-13-01\", \"power_w\": 1}]}"],
+     ["from_json", "{\"records\": [{\"date_time\": \"2024-01-01T00:00:00Z\", \"power_w\": \"abc\", \"label\": 5}]}"],
+     ["from_json", "not json"],
+     [
+      "from_dict",
+      {
+       "records": [
+        {
+         "date_time": "2024-10-27T01:00:00+02:00",
+         "power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "load0_mr": 5
+        },
+        {
+         "date_time": "2024-10-27T02:00:00+01:00",
+         "price_wh": {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+         "configured_data": {
+          "load0_mr": 7
+         }
+        },
+        {
+         "date_time": "2024-10-27T02:00:00+01:00",
+         "label": "merged"
+        },
+        {
+         "date_time": "2024-10-27T03:00:00Z",
+         "price_kwh": {"$f64": "4058c00000000000", "repr": "99.0"}
+        }
+       ]
+      }
+     ],
+     [
+      "from_dict",
+      []
+     ],
+     [
+      "from_dict",
+      {
+       "records": "x"
+      }
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 5]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 7]
+             ]
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+           ],
+           ["label", "merged"],
+           [
+            "price_kwh",
+            {"$f64": "3fd3333333333333", "repr": "0.3"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    },
+    {
+     "error": ["ValueError", "'records' must be a list"]
+    },
+    {
+     "error": ["ValueError", "Each record must be a dictionary"]
+    },
+    {
+     "error": ["TypeError", "from_dict() expects a dictionary"]
+    },
+    {
+     "error": ["ValidationError", "1 validation error for ParityRecord\ndate_time\n  Value error, Date string 2024-13-01 does not match any known formats. [type=value_error, input_value='2024-13-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"]
+    },
+    {
+     "error": ["ValidationError", "2 validation errors for ParityRecord\npower_w\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\nlabel\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "error": ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"]
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 5]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 7]
+             ]
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+           ],
+           ["label", "merged"],
+           [
+            "price_kwh",
+            {"$f64": "3fd3333333333333", "repr": "0.3"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "error": ["TypeError", "from_dict() expects a dictionary"]
+    },
+    {
+     "error": ["ValueError", "'records' must be a list"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

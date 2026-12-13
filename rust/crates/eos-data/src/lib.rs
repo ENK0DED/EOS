@@ -1,0 +1,20 @@
+//! The data layer of EOS (`core/dataabc.py`, `measurement/measurement.py`,
+//! `measurement/batterycapacity.py`, `measurement/quality.py`) with plain Rust types.
+//!
+//! - [`record`]: `DataRecord` classes and records,
+//! - [`sequence`]: `DataSequence`, records ordered by date-time, with resampled series,
+//! - [`store`]: the storage seam (`RecordStore`, WAITING eos-database) and a memory store,
+//! - [`import`]: `DataImportMixin` (dict, JSON text, file, data frame),
+//! - [`provider`] and [`container`]: `DataProvider` and `DataContainer`,
+//! - [`measurement`], [`batterycapacity`], [`quality`]: the measurement sequence.
+
+pub mod difflib;
+pub mod error;
+pub mod record;
+pub mod resample;
+pub mod sequence;
+pub mod series;
+pub mod store;
+pub mod timestamp;
+
+pub use error::{DataError, Result};

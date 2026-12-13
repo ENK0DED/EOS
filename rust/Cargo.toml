@@ -51,6 +51,7 @@ eos-timewindow-model = { path = "crates/eos-timewindow-model" }
 eos-cache = { path = "crates/eos-cache" }
 eos-database = { path = "crates/eos-database" }
 eos-requests = { path = "crates/eos-requests" }
+eos-data = { path = "crates/eos-data" }
 
 base64 = "0.22"
 cc = "1"
