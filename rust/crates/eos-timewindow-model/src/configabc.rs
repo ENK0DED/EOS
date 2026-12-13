@@ -332,17 +332,25 @@ pub fn require_naive_time(value: &Value) -> Value {
 
 /// `TimeWindow.transform_to_duration(value)`: `to_duration(value)` of any value.
 ///
-/// A value `eos-time` has no form for (bytes, sets, models) is an unsupported type, also as
-/// an item of a list or tuple of four, where `pendulum.duration(days=..., hours=...,
-/// minutes=..., seconds=...)` raises the `TypeError` of the first component it reads.
+/// A list or tuple has its length checked first and then each of its four components
+/// converted on its own, as `to_duration` reads them: no container is walked, so a value
+/// nested deeply is no deeper a call than a flat one. A component that is a container, or a
+/// value `eos-time` has no form for (bytes, sets, models), is an unsupported type, where
+/// `pendulum.duration(days=..., hours=..., minutes=..., seconds=...)` raises the
+/// `TypeError` of the first component it reads.
 ///
 /// # Errors
 ///
 /// The errors of `to_duration`.
 pub fn transform_to_duration(value: &Value) -> eos_timewindow::Result<Duration> {
-    match pt::value::to_input(value) {
-        Some(input) => TimeWindow::transform_to_duration(&input),
-        None => unconvertible_duration(value),
+    match value {
+        Value::List(items) | Value::Tuple(items) => components_duration(value, items),
+        // `to_duration` has no branch for a dict: what it holds is never read.
+        Value::Dict(_) => Err(unsupported_input(value)),
+        other => match pt::value::to_input(other) {
+            Some(input) => TimeWindow::transform_to_duration(&input),
+            None => Err(unsupported_input(other)),
+        },
     }
 }
 
@@ -350,21 +358,35 @@ fn type_error(message: String) -> Error {
     Error::new(Kind::TypeError, message)
 }
 
-fn unconvertible_duration(value: &Value) -> eos_timewindow::Result<Duration> {
-    let items = match value {
-        Value::List(items) | Value::Tuple(items) => items,
-        other => {
-            return Err(Error::value(format!(
-                "Unsupported input type: {}",
-                other.class_repr()
-            )));
-        }
-    };
+/// `ValueError("Unsupported input type: <class '...'>")` of `to_duration`.
+fn unsupported_input(value: &Value) -> Error {
+    Error::value(format!("Unsupported input type: {}", value.class_repr()))
+}
+
+/// The `eos-time` input of a component of a duration list: `None` for a container, whose
+/// items `to_duration` never reads, and for a value without a form.
+fn component_input(value: &Value) -> Option<Input> {
+    match value {
+        Value::List(_) | Value::Tuple(_) | Value::Dict(_) => None,
+        other => pt::value::to_input(other),
+    }
+}
+
+/// `to_duration` of a list or tuple `value` with the items `items`.
+fn components_duration(value: &Value, items: &[Value]) -> eos_timewindow::Result<Duration> {
     if items.len() != 4 {
         return Err(Error::value(format!(
             "Expected tuple/list length 4, got {}",
             items.len()
         )));
+    }
+    let inputs: Vec<Option<Input>> = items.iter().map(component_input).collect();
+    if let Some(all) = inputs.iter().cloned().collect::<Option<Vec<_>>>() {
+        let input = match value {
+            Value::Tuple(_) => Input::Tuple(all),
+            _ => Input::List(all),
+        };
+        return TimeWindow::transform_to_duration(&input);
     }
     // `Duration.__new__` computes `days + years * 365 + months * 30` first; then
     // `timedelta.__new__` checks the type of seconds, minutes and hours, in that order.
@@ -374,10 +396,16 @@ fn unconvertible_duration(value: &Value) -> eos_timewindow::Result<Duration> {
         (2, Some("minutes")),
         (1, Some("hours")),
     ] {
-        let item = &items[index];
-        let Some(input) = pt::value::to_input(item) else {
+        let (item, input) = (&items[index], &inputs[index]);
+        let Some(input) = input else {
             return Err(type_error(match (component, item) {
                 (None, Value::Bytes(_)) => "can't concat int to bytes".to_owned(),
+                (None, Value::List(_)) => {
+                    "can only concatenate list (not \"int\") to list".to_owned()
+                }
+                (None, Value::Tuple(_)) => {
+                    "can only concatenate tuple (not \"int\") to tuple".to_owned()
+                }
                 (None, item) => format!(
                     "unsupported operand type(s) for +: '{}' and 'int'",
                     item.type_name()
@@ -390,7 +418,7 @@ fn unconvertible_duration(value: &Value) -> eos_timewindow::Result<Duration> {
         };
         // The `TypeError` of this component alone is the one it raises in its turn.
         let mut alone = vec![Input::Int(0); 4];
-        alone[index] = input;
+        alone[index] = input.clone();
         if let Err(Error::Py(e)) = TimeWindow::transform_to_duration(&Input::List(alone))
             && e.kind == Kind::TypeError
         {

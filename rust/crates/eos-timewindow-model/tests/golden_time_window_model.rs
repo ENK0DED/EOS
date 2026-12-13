@@ -805,3 +805,53 @@ fn plain_sequences() -> Result<(), PyError> {
     assert!(fields.to_plain().is_none() && fields.to_plain_cycles().is_none());
     Ok(())
 }
+
+/// `None` inside `depth` lists of one item, as `_nested` of the target builds it.
+fn nested(depth: i64) -> Value {
+    let mut value = Value::None;
+    for _ in 0..depth {
+        value = Value::List(vec![value]);
+    }
+    value
+}
+
+/// `TimeWindow.transform_to_duration` called directly, on a thread with the 2 MiB stack of
+/// a spawned Rust thread: a value nested 1,000 lists deep is not walked.
+#[test]
+fn transform_to_duration() -> Result<(), Error> {
+    let run = || {
+        let registry = registry(configabc::models());
+        replay(
+            "timewindow_model/time_window/transform_to_duration",
+            |call| {
+                let mut value = decoded(call.arg("value")?, &registry);
+                let depth = call.arg("depth")?.as_i64()?;
+                if depth > 0 {
+                    let deep = nested(depth);
+                    match (call.arg("place")?, &mut value) {
+                        (Golden::Null, _) => value = deep,
+                        (place, Value::List(items)) => {
+                            let place = place.as_usize()?;
+                            if let Some(item) = items.get_mut(place) {
+                                *item = deep;
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                let outcome = with_context(context(call)?, || {
+                    configabc::transform_to_duration(&value)
+                        .map(|d| encode(&from_duration(d)))
+                        .map_err(|e| raised(&configabc::exception(&e)))
+                });
+                Ok(call.compare_outcome(outcome))
+            },
+        )
+    };
+    std::thread::Builder::new()
+        .stack_size(2 << 20)
+        .spawn(run)
+        .map_err(|e| Error::Value(e.to_string()))?
+        .join()
+        .map_err(|_| Error::Value("the replay thread panicked".into()))?
+}

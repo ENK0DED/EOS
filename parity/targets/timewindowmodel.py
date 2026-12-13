@@ -486,6 +486,56 @@ def _json_text(data: dict[str, Any]) -> Optional[str]:
         return None
 
 
+def _nested(depth: int) -> Any:
+    """``None`` inside ``depth`` lists of one item."""
+    value: Any = None
+    for _ in range(depth):
+        value = [value]
+    return value
+
+
+def transform_to_duration(
+    ctx: dict[str, Any], value: Any, depth: int = 0, place: Optional[int] = None
+) -> Any:
+    """Call ``TimeWindow.transform_to_duration`` on ``value``.
+
+    With ``depth``, :func:`_nested` of that depth is the value (``place`` ``None``) or
+    replaces the item ``place`` of the list ``value``: deep values are built in the call,
+    so the golden file stays flat.
+    """
+    with _context(ctx):
+        given = decode(value, MODELS)
+        if depth:
+            nested = _nested(depth)
+            if place is None:
+                given = nested
+            else:
+                given = list(given)
+                given[place] = nested
+        return encode(configabc.TimeWindow.transform_to_duration(given))
+
+
+def _transform_case() -> Case:
+    case = Case(
+        "timewindow_model/time_window/transform_to_duration",
+        transform_to_duration,
+        "The before-validator of duration called directly: lists of four whose components"
+        " fail in Python's order (the + of days, then seconds, minutes, hours and days in"
+        " timedelta, then the range), and values nested 1,000 lists deep, which the"
+        " validator must not walk.",
+    )
+    calls: list[tuple[str, Any, int, Optional[int]]] = [
+        ("nested 1000", None, 1000, None),
+        ("nested 1000 as hours", [1, 0, 0, 0], 1000, 1),
+        ("nested 1000 as days", [1, 0, 0, 0], 1000, 0),
+        ("nested 1000 as seconds after a bytes hours", [1, b"x", 0, 0], 1000, 3),
+        ("a dict of a list", {"a": [1, [2]]}, 0, None),
+    ]
+    for label, value, depth, place in calls:
+        case.call(label, UTC_CTX, encode(value), depth, place)
+    return case
+
+
 def _validate_case() -> Case:
     case = Case(
         "timewindow_model/time_window/validate",
@@ -1031,6 +1081,7 @@ def record() -> list[Case]:
             return [
                 _describe_case(),
                 _validate_case(),
+                _transform_case(),
                 _construct_case(),
                 _day_validator_case(),
                 _assign_case(),
