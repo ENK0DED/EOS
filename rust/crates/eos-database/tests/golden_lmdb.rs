@@ -376,3 +376,28 @@ fn lmdb_version_of_the_library() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// LMDB is the bundled static build: no shared `liblmdb` is mapped into the process
+/// after an environment opened (`rust/.cargo/config.toml` sets
+/// `LIBLMDB_NO_PKG_CONFIG`, so the build script never links a system library).
+#[test]
+fn lmdb_is_the_bundled_static_build() -> Result<(), Error> {
+    let _one = ONE_ENVIRONMENT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let root = temporary_folder();
+    let path = root.join("env").display().to_string();
+    let environment = eos_database::lmdb::Environment::open(&path, 1 << 20, 4)
+        .map_err(|error| Error::Value(error.message))?;
+    let maps =
+        std::fs::read_to_string("/proc/self/maps").map_err(|e| Error::Value(e.to_string()))?;
+    drop(environment);
+    let _ = std::fs::remove_dir_all(&root);
+    let shared: Vec<&str> = maps
+        .lines()
+        .filter(|line| line.contains("liblmdb"))
+        .collect();
+    assert!(shared.is_empty(), "a shared liblmdb is mapped: {shared:?}");
+    assert_eq!(option_env!("LIBLMDB_NO_PKG_CONFIG"), Some("1"));
+    Ok(())
+}

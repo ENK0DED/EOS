@@ -56,7 +56,9 @@ libsqlite3-sys = { version = "=0.35.0", features = ["bundled"] }
 # is of the same stable branch: data format 1 and lock format 1, so a Python process
 # and this port can have one environment open at once (`lmdb-master-sys` bundles the
 # master branch, lock format 2). Its build script asks pkg-config for a system
-# `liblmdb` first; `tests/golden_lmdb.rs` checks that the library is 0.9.24.
+# `liblmdb` first; `rust/.cargo/config.toml` sets `LIBLMDB_NO_PKG_CONFIG`, so it always
+# builds the bundled sources. `tests/golden_lmdb.rs` checks the version and that no
+# shared `liblmdb` is mapped.
 lmdb-rkv-sys = "=0.11.2"
 
 [dev-dependencies]

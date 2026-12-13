@@ -10725,8 +10725,10 @@ records its size and its pages up to the last page the two meta pages name
   differs. A hand check had Python hold an environment open while a process of the
   port opened it, read Python's records and metadata and wrote a record that Python
   then read: the lock files work across the two. The build script of `lmdb-rkv-sys`
-  asks pkg-config for a system `liblmdb` first; `lmdb_version_of_the_library` fails if
-  the library is not 0.9.24.
+  asks pkg-config for a system `liblmdb` first. `rust/.cargo/config.toml` sets
+  `LIBLMDB_NO_PKG_CONFIG=1` (forced), so a build in `rust/` always compiles the bundled
+  sources and links them statically; a build from outside `rust/` does not read that
+  file. `lmdb_is_the_bundled_static_build` fails if a shared `liblmdb` is mapped.
 - **The main database** is opened right after `mdb_env_open`, as py-lmdb opens it
   (`mdb_dbi_open(txn, NULL)`): that gives LMDB its key compare function. Without it the
   second write into the main database dereferences NULL. The main database also holds
