@@ -5012,7 +5012,8 @@ that was made to the port, and the first call that then failed.
   time types, the JSON Schema and the settings:
   - `ExtType::serializer` is a plain serializer function (`PlainSerializerFunctionSerSchema`):
     every typed slot of the type calls it with the dump mode, any value in the slot
-    included (a default that was not validated, a union member whose choice is the type),
+    included (a default that was not validated, a union member the function takes:
+    see **Union serialization**),
     in a field, `Optional`, `list`, `tuple`, `set`, a dict value and a dict key, and in
     `TypeAdapter::dump_python`/`dump_json`. What it returns is dumped by inference; what
     it raises is `PydanticSerializationError` "Error calling function `{name}`: {class}:
@@ -5049,6 +5050,45 @@ that was made to the port, and the first call that then failed.
   `str` with `"constants"` and `"strings"`, so `{inf: 1, nan: 2}` keeps both keys there.
   `to_jsonable_python` infers with `"constants"` unless it dumps a model. Cases
   `pydantic/features/dump` (`KeysNull`, `KeysConstants`, `KeysStrings`) and `jsonable`.
+- **Dict keys under the serializer of their declared type** (`json_key` of each
+  serializer), in `model_dump(mode="json")` and `model_dump_json`: inside `Optional`
+  (`None` is `"None"`), `Annotated`, a union (its choices tried as for values, then
+  inference) and a typed tuple (its items joined by `,`; another length than the
+  tuple's is a failed union choice). The serializer function of an extension type writes
+  the key, its result inferred. `int` and `float` take every subclass of `int` and write
+  its `str` (`True` is `"True"`, an `IntEnum` member `"2"`, an `int, Enum` member
+  `"Rank.LOW"`), `float` an int as well; `str` takes a str and a str enum member (its
+  value), `bool` writes `"true"`. A key the type does not take is inferred: a non-finite
+  float there is `None` with `"null"`; a list, set, frozenset or dict raises `TypeError`
+  "`{type}` not valid as object key" (also under a `list`, `set`, `frozenset` or
+  `dict` key type, where `None` raises it too), a model raises `TypeError`
+  "unhashable type: '…'" unless it is hashable and is then its `str`, a tuple joins its
+  items. In `model_dump_json` an error of a key is wrapped in "Error serializing to
+  JSON: {class}: " (the unknown type's as well). In a mode python dump a key is dumped,
+  then its value, then set: a dumped key without a hash (a frozen model dumps to a dict)
+  raises `TypeError` "unhashable type: 'dict'" (`Dict::try_insert`). A tuple key nested
+  9,000 levels deep is written without recursion (`to_jsonable_python` of one 30,000
+  levels deep ends CPython with SIGSEGV, so no case records it), and `unhashable_type`
+  walks without recursion: Python hashes a tuple 30,000 levels deep. Cases
+  `pydantic/features/construct` (`KeySlots`; a bool under `int` written `"true"` fails
+  call 41, no `TypeError` of a frozenset call 42, no unhashable check call 43, items
+  without commas call 44, the int enum arm left out call 45) and
+  `pydantic/features/depth/deep_key` (a recursive key or `unhashable_type` overflows the
+  stack of the test thread; a lookup that takes a raised comparison as unequal fails the
+  30,000 levels call).
+- **Union serialization** as `UnionChoices::serialize` tries the choices: the first that
+  takes the value with the check on (`SerCheck::Strict`), then, where a choice is a model
+  or a union holding one, the first that takes it with `SerCheck::Lax`; when none does,
+  the value dumps by inference (an extension object in mode python is itself, in JSON
+  the unknown type error). The check reaches into containers. A serializer function
+  takes the value unless it raises, so the port calls it to try the choice and again to
+  dump with it: a function runs twice where pydantic-core runs it once (a function with
+  side effects would show it). Every other serializer takes `None` with the check on
+  (`on_fallback_py`), so `int | Celsius` dumps `None` as `None` and `Celsius | int`
+  calls the function with it. Case `pydantic/features/ext_adapter` (`Union[Celsius,
+  int]`, `Union[int, Celsius]`, `Union[list[Celsius], int]` in both modes, as text and
+  through `to_jsonable_python`; a raising function taken as a choice fails call 8, no
+  `None` shortcut call 14).
 - **`include` and `exclude` rules** as `SchemaFilter` takes them, each at the level that
   uses it (an empty list uses none, a set never filters and an inferred set passes no
   rule on), the exclude rule first. A dict rule is merged with its `__all__` rule

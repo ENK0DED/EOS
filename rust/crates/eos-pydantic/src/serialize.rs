@@ -392,10 +392,15 @@ impl<'t> Take<'t> {
     }
 }
 
-/// The serializer of `slot` (`None`: inference) for `value`: an `Optional` and an
-/// `Annotated` pass to their type, a union to its choice (as [`typed_floats`] picks it), and
-/// a value the type does not take falls back to inference.
-fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -> Take<'t> {
+/// The serializer of `slot` (`None`: inference) for `value` in a dump of `mode`: an
+/// `Optional` and an `Annotated` pass to their type, a union to its choice
+/// ([`union_choice`]), and a value the type does not take falls back to inference.
+fn take<'t>(
+    value: &Value,
+    slot: Option<&'t Type>,
+    shared: &[Arc<ModelClass>],
+    mode: SerMode,
+) -> Take<'t> {
     let Some(annotation) = slot else {
         return Take::Inferred;
     };
@@ -403,17 +408,19 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
         // `_unsubstituted_typevar_schema`: a constrained type variable is the union of its
         // constraints; a bound or unbound one dumps by inference.
         (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => {
-            match union_choice(value, &variable.constraints) {
-                Some(choice) => take(value, Some(choice), shared),
+            match union_choice(value, &variable.constraints, mode) {
+                Some(choice) => take(value, Some(choice), shared, mode),
                 None => Take::Inferred,
             }
         }
         (Type::Any | Type::TypeVar(_), _) => Take::Inferred,
-        (Type::Annotated(inner, _) | Type::Bare(inner), _) => take(value, Some(inner), shared),
+        (Type::Annotated(inner, _) | Type::Bare(inner), _) => {
+            take(value, Some(inner), shared, mode)
+        }
         (Type::Optional(_), Value::None) => Take::Typed(annotation),
-        (Type::Optional(inner), _) => take(value, Some(inner), shared),
-        (Type::Union(choices), _) => match union_choice(value, choices) {
-            Some(choice) => take(value, Some(choice), shared),
+        (Type::Optional(inner), _) => take(value, Some(inner), shared, mode),
+        (Type::Union(choices), _) => match union_choice(value, choices, mode) {
+            Some(choice) => take(value, Some(choice), shared, mode),
             None => Take::Inferred,
         },
         // A serializer function takes every value of its slot.
@@ -838,28 +845,42 @@ fn retries_lax(annotation: &Type) -> bool {
     }
 }
 
-/// Whether the serializer of `annotation` takes `value` without falling back to inference:
-/// `lax` lets an exact `int` pass for a `float` (`IsType::Subclass`).
-fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
-    let all = |items: &[Value], inner: &Type| items.iter().all(|item| serializes(item, inner, lax));
+/// Whether the serializer of `annotation` takes `value` in a dump of `mode` with the check
+/// of a union choice on (`SerCheck::Strict`, or `SerCheck::Lax` with `lax`, which lets an
+/// exact `int` pass for a `float`: `IsType::Subclass`).
+///
+/// A serializer function is called: it takes the value unless it raises (the exception is
+/// a failed choice, `UnionChoices::serialize`). The dump calls it again for the choice it
+/// takes, so a function runs twice where pydantic-core runs it once. Every other
+/// serializer takes `None` (`on_fallback_py` lets `None` pass with the check on), at every
+/// depth of the value.
+fn serializes(value: &Value, annotation: &Type, lax: bool, mode: SerMode) -> bool {
+    let all =
+        |items: &[Value], inner: &Type| items.iter().all(|item| serializes(item, inner, lax, mode));
     match (annotation, value) {
+        (Type::Ext(ext), _) if ext.serializer().is_some() => matches!(
+            ext_serialized(value, Some(annotation), mode, None),
+            Some(Ok(_))
+        ),
         (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => variable
             .constraints
             .iter()
-            .any(|choice| serializes(value, choice, lax)),
+            .any(|choice| serializes(value, choice, lax, mode)),
+        (Type::Annotated(inner, _) | Type::Bare(inner), _) => serializes(value, inner, lax, mode),
+        (Type::Optional(inner), _) => {
+            matches!(value, Value::None) || serializes(value, inner, lax, mode)
+        }
+        (Type::Union(choices), _) => choices
+            .iter()
+            .any(|choice| serializes(value, choice, lax, mode)),
         (Type::Any | Type::TypeVar(_), _)
-        | (Type::None, Value::None)
+        | (_, Value::None)
         | (Type::Bool | Type::StrictBool, Value::Bool(_))
         | (Type::Int, Value::Int(_))
         | (Type::Float, Value::Float(_))
         | (Type::Str, Value::Str(_))
         | (Type::Bytes, Value::Bytes(_)) => true,
         (Type::Float, Value::Int(_)) => lax,
-        // A serializer function takes every value, so the first such choice wins.
-        (Type::Ext(ext), _) if ext.serializer().is_some() => true,
-        (Type::Annotated(inner, _) | Type::Bare(inner), _) => serializes(value, inner, lax),
-        (Type::Optional(inner), _) => matches!(value, Value::None) || serializes(value, inner, lax),
-        (Type::Union(choices), _) => choices.iter().any(|choice| serializes(value, choice, lax)),
         (Type::List(inner), Value::List(items))
         | (Type::TupleOf(inner), Value::Tuple(items))
         | (Type::Set(inner), Value::Set(items))
@@ -869,11 +890,11 @@ fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
                 && items
                     .iter()
                     .zip(types)
-                    .all(|(item, item_type)| serializes(item, item_type, lax))
+                    .all(|(item, item_type)| serializes(item, item_type, lax, mode))
         }
         (Type::Dict(key, inner), Value::Dict(dict)) => dict
             .iter()
-            .all(|(k, v)| serializes(k, key, lax) && serializes(v, inner, lax)),
+            .all(|(k, v)| serializes(k, key, lax, mode) && serializes(v, inner, lax, mode)),
         (Type::Literal(values), _) => values.iter().any(|v| py_eq(v, value)),
         (Type::Enum(class), Value::Enum(member)) => Arc::ptr_eq(&member.class, class),
         // `SerCheck::Strict` takes the class itself, `SerCheck::Lax` a subclass too.
@@ -883,13 +904,15 @@ fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
     }
 }
 
-/// The choice of a union that serializes `value`: the first that takes it exactly
-/// (`SerCheck::Strict`), else, only where a choice asks for it (`retry_with_lax_check`: a
-/// model, or a union holding one), the first that takes it at all (`SerCheck::Lax`).
-fn union_choice<'t>(value: &Value, choices: &'t [Type]) -> Option<&'t Type> {
+/// The choice of a union that serializes `value` in a dump of `mode`: the first that takes
+/// it exactly (`SerCheck::Strict`), else, only where a choice asks for it
+/// (`retry_with_lax_check`: a model, or a union holding one), the first that takes it at
+/// all (`SerCheck::Lax`); `None` where no choice takes it, and the value dumps by
+/// inference (see [`serializes`]).
+fn union_choice<'t>(value: &Value, choices: &'t [Type], mode: SerMode) -> Option<&'t Type> {
     choices
         .iter()
-        .find(|choice| serializes(value, choice, false))
+        .find(|choice| serializes(value, choice, false, mode))
         .or_else(|| {
             choices
                 .iter()
@@ -897,7 +920,7 @@ fn union_choice<'t>(value: &Value, choices: &'t [Type]) -> Option<&'t Type> {
                 .then(|| {
                     choices
                         .iter()
-                        .find(|choice| serializes(value, choice, true))
+                        .find(|choice| serializes(value, choice, true, mode))
                 })
                 .flatten()
         })
@@ -936,12 +959,12 @@ fn typed_floats(
             .collect()
     };
     Ok(match (annotation, value) {
-        (Type::Union(choices), _) => match union_choice(value, choices) {
+        (Type::Union(choices), _) => match union_choice(value, choices, SerMode::Json) {
             Some(choice) => typed_floats(value, choice, mode)?,
             None => value.clone(),
         },
         (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => {
-            match union_choice(value, &variable.constraints) {
+            match union_choice(value, &variable.constraints, SerMode::Json) {
                 Some(choice) => typed_floats(value, choice, mode)?,
                 None => value.clone(),
             }
@@ -1192,7 +1215,7 @@ fn to_python(
     slot: Option<&Type>,
     guard: Guard<'_>,
 ) -> Result<Value, SerializationError> {
-    let take = take(value, slot, guard.shared);
+    let take = take(value, slot, guard.shared, SerMode::Python);
     let inner = match guard.enter(&take) {
         Ok(inner) => inner,
         // Inference in mode python returns the value as it is (`infer_to_python_known`).
@@ -1290,17 +1313,20 @@ fn to_python(
                 else {
                     continue;
                 };
-                output.insert(
-                    to_python(key, None, None, options, key_slot(annotation), inner)?,
-                    to_python(
-                        item,
-                        next_include.as_ref(),
-                        next_exclude.as_ref(),
-                        options,
-                        item_slot(annotation, 0),
-                        inner,
-                    )?,
-                );
+                // `new_dict.set_item(key, value)` after both dumps: a dumped key without a
+                // hash (a frozen model dumps to a dict) raises `TypeError` there.
+                let dumped_key = to_python(key, None, None, options, key_slot(annotation), inner)?;
+                let dumped_item = to_python(
+                    item,
+                    next_include.as_ref(),
+                    next_exclude.as_ref(),
+                    options,
+                    item_slot(annotation, 0),
+                    inner,
+                )?;
+                output
+                    .try_insert(dumped_key, dumped_item)
+                    .map_err(|error| raised(error, None))?;
             }
             Value::Dict(output)
         }
@@ -1381,54 +1407,305 @@ fn bytes_json(bytes: &[u8], mode: FloatMode) -> Result<String, SerializationErro
         })
 }
 
-/// The key of a dict in JSON (`infer_json_key`).
+/// The check of a union's choice (`SerCheck`): outside a union none; inside, a value of
+/// another type fails the choice (`warn_fallback_py`, `None` excepted), as does any error.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SerCheck {
+    /// Outside a union: a value of another type falls back to inference.
+    None,
+    /// The first pass of a union: the type itself.
+    Strict,
+    /// The second pass, where a choice asks for it: a subclass too.
+    Lax,
+}
+
+/// What the JSON key of a dict writes and in which mode.
+#[derive(Clone, Copy)]
+struct KeyContext<'a> {
+    mode: FloatMode,
+    options: &'a DumpOptions,
+    inf_nan: InfNan,
+}
+
+/// The `PydanticSerializationUnexpectedValue` that fails a union's choice.
+fn unexpected_value() -> SerializationError {
+    SerializationError {
+        class: "PydanticSerializationUnexpectedValue",
+        message: String::new(),
+    }
+}
+
+/// The key of a dict in JSON as the serializer of `slot` writes it (`json_key`): the
+/// serializer of the declared type at every position, inside `Optional`, `Annotated`, unions
+/// and tuples; inference ([`infer_key`]) where the slot has none or the key is of another
+/// type. A typed float key is its `str` (`'inf'`), a serializer function's result is written
+/// by inference, a slot of a list, set, frozenset or dict refuses `None` (`TypeError`).
+/// Recursion follows the declared type only; inference walks nested tuples without it.
 fn json_key(
     key: &Value,
-    annotation: Option<&Type>,
-    mode: FloatMode,
-    options: &DumpOptions,
-    inf_nan: InfNan,
+    slot: Option<&Type>,
+    check: SerCheck,
+    context: KeyContext<'_>,
 ) -> Result<String, SerializationError> {
+    let Some(annotation) = slot else {
+        return infer_key(key, context);
+    };
+    let fallback = || {
+        if check != SerCheck::None && !matches!(key, Value::None) {
+            Err(unexpected_value())
+        } else {
+            infer_key(key, context)
+        }
+    };
+    match annotation {
+        Type::TypeVar(variable) if !variable.constraints.is_empty() => {
+            union_key(key, &variable.constraints, check, context)
+        }
+        Type::Any | Type::TypeVar(_) => infer_key(key, context),
+        Type::Annotated(inner, _) | Type::Bare(inner) => json_key(key, Some(inner), check, context),
+        Type::Optional(_) if matches!(key, Value::None) => Ok("None".into()),
+        Type::Optional(inner) => json_key(key, Some(inner), check, context),
+        Type::Union(choices) => union_key(key, choices, check, context),
+        Type::Ext(ext) if ext.serializer().is_some() => {
+            match ext_serialized(key, Some(annotation), SerMode::Json, Some(context.mode)) {
+                Some(result) => infer_key(&result?, context),
+                None => infer_key(key, context),
+            }
+        }
+        Type::None => match key {
+            Value::None => Ok("None".into()),
+            _ => fallback(),
+        },
+        // `is_type` accepts a subclass of `int` (a bool, a member of an int enum) and writes
+        // its `str`: `"True"`, `"2"` for an `IntEnum`, `"Rank.LOW"` for an `int, Enum`.
+        Type::Int => match key {
+            Value::Int(_) | Value::Bool(_) => Ok(key.str()),
+            Value::Enum(member) if member.class.kind.is_int() => Ok(key.str()),
+            _ => fallback(),
+        },
+        // `ObType::Float` takes an int as a subclass (pydantic-core #866), and so every
+        // subclass of `int`.
+        Type::Float => match key {
+            Value::Float(_) | Value::Int(_) | Value::Bool(_) => Ok(key.str()),
+            Value::Enum(member) if member.class.kind.is_int() => Ok(key.str()),
+            _ => fallback(),
+        },
+        Type::Bool | Type::StrictBool => match key {
+            Value::Bool(b) => Ok(if *b { "true" } else { "false" }.into()),
+            _ => fallback(),
+        },
+        Type::Str => match key.as_str_like() {
+            Some(text) => Ok(text.to_owned()),
+            None => fallback(),
+        },
+        Type::Bytes => match key {
+            Value::Bytes(bytes) => bytes_json(bytes, context.mode),
+            _ => fallback(),
+        },
+        Type::Tuple(types) => match key {
+            Value::Tuple(items) if check == SerCheck::Strict && items.len() != types.len() => {
+                Err(unexpected_value())
+            }
+            Value::Tuple(items) => tuple_key(items, annotation, check, context),
+            _ => fallback(),
+        },
+        Type::TupleOf(_) => match key {
+            Value::Tuple(items) => tuple_key(items, annotation, check, context),
+            _ => fallback(),
+        },
+        // `invalid_as_json_key`.
+        Type::List(_) | Type::Set(_) | Type::FrozenSet(_) | Type::Dict(..) => match key {
+            Value::None => {
+                let expected = match annotation {
+                    Type::List(_) => "list",
+                    Type::Set(_) => "set",
+                    Type::FrozenSet(_) => "frozenset",
+                    _ => "dict",
+                };
+                Err(raised(
+                    PyErrorValue {
+                        class: "TypeError".into(),
+                        message: format!("`{expected}` not valid as object key"),
+                    },
+                    Some(context.mode),
+                ))
+            }
+            _ => fallback(),
+        },
+        // `allow_value`: the class itself in a union's first pass, a subclass in the second.
+        Type::Model(class) => match key {
+            Value::Model(model)
+                if (check == SerCheck::Strict && Arc::ptr_eq(&model.class, class))
+                    || (check != SerCheck::Strict && model.class.inherits(class)) =>
+            {
+                infer_key(key, context)
+            }
+            _ => fallback(),
+        },
+        Type::Enum(class) => match key {
+            Value::Enum(member) if Arc::ptr_eq(&member.class, class) => {
+                infer_key(member.value(), context)
+            }
+            _ => fallback(),
+        },
+        Type::Literal(values) if values.iter().any(|value| py_eq(value, key)) => {
+            infer_key(key, context)
+        }
+        Type::Literal(_) => fallback(),
+        _ => infer_key(key, context),
+    }
+}
+
+/// The key of a tuple under a tuple serializer: the key of each item under the serializer
+/// of its position (the variadic one repeated, inference past the positions), joined by `,`
+/// (`KeyBuilder`).
+fn tuple_key(
+    items: &[Value],
+    annotation: &Type,
+    check: SerCheck,
+    context: KeyContext<'_>,
+) -> Result<String, SerializationError> {
+    let mut parts = Vec::with_capacity(items.len());
+    for (index, item) in items.iter().enumerate() {
+        parts.push(json_key(
+            item,
+            item_slot(Some(annotation), index),
+            check,
+            context,
+        )?);
+    }
+    Ok(parts.join(","))
+}
+
+/// The key of a union: its first choice that writes the key in the check of the union
+/// (`SerCheck::Strict` at the top), then, at the top and only where a choice asks for it,
+/// the first in `SerCheck::Lax`; a nested union whose choices all fail fails the outer
+/// choice; else inference.
+fn union_key(
+    key: &Value,
+    choices: &[Type],
+    check: SerCheck,
+    context: KeyContext<'_>,
+) -> Result<String, SerializationError> {
+    let first = if check == SerCheck::None {
+        SerCheck::Strict
+    } else {
+        check
+    };
+    for choice in choices {
+        if let Ok(text) = json_key(key, Some(choice), first, context) {
+            return Ok(text);
+        }
+    }
+    if check != SerCheck::None {
+        return Err(unexpected_value());
+    }
+    if choices.iter().any(retries_lax) {
+        for choice in choices {
+            if let Ok(text) = json_key(key, Some(choice), SerCheck::Lax, context) {
+                return Ok(text);
+            }
+        }
+    }
+    infer_key(key, context)
+}
+
+/// The key of a dict by inference (`infer_json_key_known`): `None`, `true` and `false`, an
+/// int and a str as they are, a float as its `str` or `None` where it is not finite and
+/// `ser_json_inf_nan` is `null`, bytes by `ser_json_bytes`, an enum member by its value, a
+/// tuple as the keys of its items joined by `,`, a model by its `str` once it is hashable, an
+/// extension value by its JSON text (an unknown type as an error); a list, set, frozenset or
+/// dict is a `TypeError`. Nested tuples are walked with a stack of their own, not by
+/// recursion, so that a key of any depth is written.
+fn infer_key(key: &Value, context: KeyContext<'_>) -> Result<String, SerializationError> {
+    let mut output = String::new();
+    // The tuples being written, each with whether its next item is its first.
+    let mut open: Vec<(std::slice::Iter<'_, Value>, bool)> = Vec::new();
+    let mut next = Some(key);
+    loop {
+        if let Some(mut value) = next.take() {
+            while let Value::Enum(member) = value {
+                value = member.value();
+            }
+            match value {
+                Value::Tuple(items) => open.push((items.iter(), true)),
+                leaf => output.push_str(&infer_key_leaf(leaf, context)?),
+            }
+        }
+        let Some((items, first)) = open.last_mut() else {
+            return Ok(output);
+        };
+        match items.next() {
+            Some(item) => {
+                if !*first {
+                    output.push(',');
+                }
+                *first = false;
+                next = Some(item);
+            }
+            None => {
+                open.pop();
+            }
+        }
+    }
+}
+
+/// The key of a value that is no tuple and no enum member, by inference (see
+/// [`infer_key`]). An error of a key is an exception inside `model_dump_json`, so it is
+/// wrapped in "Error serializing to JSON" there, the unknown type's as well.
+fn infer_key_leaf(key: &Value, context: KeyContext<'_>) -> Result<String, SerializationError> {
+    let unknown =
+        |text: String, class_repr: &str| match unknown_json(text, class_repr, context.options) {
+            Ok(JsonOut::Str(text)) => Ok(text),
+            Ok(_) => Ok(key.str()),
+            Err(error) => Err(raised(
+                PyErrorValue {
+                    class: error.class.into(),
+                    message: error.message,
+                },
+                Some(context.mode),
+            )),
+        };
+    let type_error = |message: String| {
+        raised(
+            PyErrorValue {
+                class: "TypeError".into(),
+                message,
+            },
+            Some(context.mode),
+        )
+    };
     Ok(match key {
         Value::None => "None".into(),
         Value::Bool(true) => "true".into(),
         Value::Bool(false) => "false".into(),
         Value::Int(int) => int.to_string(),
-        // A typed float key is its `str` (`FloatSerializer.json_key`); an inferred one is
-        // `None` with `inf_nan_mode="null"` and its `str` otherwise (`infer_json_key_known`).
-        Value::Float(float)
-            if !float.is_finite()
-                && matches!(annotation, None | Some(Type::Any | Type::TypeVar(_)))
-                && inf_nan == InfNan::Null =>
-        {
+        Value::Float(float) if !float.is_finite() && context.inf_nan == InfNan::Null => {
             "None".into()
         }
         Value::Float(_) => key.str(),
         Value::Str(text) => text.clone(),
-        Value::Bytes(bytes) => bytes_json(bytes, mode)?,
-        // The enum serializer infers the key of its value (`EnumSerializer.json_key`).
-        Value::Enum(member) => json_key(member.value(), None, mode, options, inf_nan)?,
-        Value::Tuple(items) => items
-            .iter()
-            .enumerate()
-            .map(|(index, item)| {
-                json_key(item, item_slot(annotation, index), mode, options, inf_nan)
-            })
-            .collect::<Result<Vec<_>, _>>()?
-            .join(","),
-        // `infer_json_key_known`: an object of another package as its JSON text, an unknown
-        // type as an error (its `str` where unknown types are written).
+        Value::Bytes(bytes) => bytes_json(bytes, context.mode)?,
+        Value::List(_) | Value::Set(_) | Value::FrozenSet(_) | Value::Dict(_) => {
+            return Err(type_error(format!(
+                "`{}` not valid as object key",
+                key.type_name()
+            )));
+        }
+        // `key.hash()?`, then `str`.
+        Value::Model(_) => match unhashable_type(key) {
+            Some(type_name) => return Err(type_error(format!("unhashable type: '{type_name}'"))),
+            None => key.str(),
+        },
         Value::Ext(ext) => match ext
             .0
             .try_json_str()
-            .map_err(|error| raised(error, Some(mode)))?
+            .map_err(|error| raised(error, Some(context.mode)))?
         {
             Some(text) => text,
-            None => match unknown_json(ext.0.str(), &ext.0.class_repr(), options)? {
-                JsonOut::Str(text) => text,
-                _ => ext.0.str(),
-            },
+            None => unknown(ext.0.str(), &ext.0.class_repr())?,
         },
+        Value::Exception(error) => unknown(error.message.clone(), &key.class_repr())?,
         other => other.str(),
     })
 }
@@ -1442,7 +1719,7 @@ fn to_json(
     slot: Option<&Type>,
     guard: Guard<'_>,
 ) -> Result<JsonOut, SerializationError> {
-    let take = take(value, slot, guard.shared);
+    let take = take(value, slot, guard.shared, SerMode::Json);
     let inner = match guard.enter(&take) {
         Ok(inner) => inner,
         // `on_recursion_error` of `infer_serialize_known`.
@@ -1529,14 +1806,13 @@ fn to_json(
                 else {
                     continue;
                 };
-                // What an extension type's serializer returns is written by inference.
-                let (key, key_annotation) =
-                    match ext_serialized(key, key_slot(annotation), SerMode::Json, Some(mode)) {
-                        Some(serialized) => (serialized?, None),
-                        None => (key.clone(), key_slot(annotation)),
-                    };
+                let context = KeyContext {
+                    mode,
+                    options,
+                    inf_nan: guard.inf_nan,
+                };
                 output.push((
-                    json_key(&key, key_annotation, mode, options, guard.inf_nan)?,
+                    json_key(key, key_slot(annotation), SerCheck::None, context)?,
                     to_json(
                         item,
                         next_include.as_ref(),

@@ -2730,6 +2730,39 @@ fn registry() -> &'static Registry {
             &depth_twice,
             &depth_top,
         ]);
+        let key_celsius = || Type::Ext(Arc::new(CelsiusType));
+        let frozen_class = Arc::clone(registry.model("Frozen"));
+        let key_slot = |builder: ModelBuilder, name: &str, key: Type| {
+            builder.field(
+                name,
+                Type::dict(key, Type::Int),
+                Field::default(Value::Dict(Dict::new())),
+            )
+        };
+        let mut key_slots = ModelBuilder::new("KeySlots");
+        for (name, key) in [
+            ("opt_celsius", Type::optional(key_celsius())),
+            (
+                "ann_celsius",
+                Type::Annotated(Box::new(key_celsius()), Vec::new()),
+            ),
+            ("union_celsius", Type::Union(vec![key_celsius(), Type::Int])),
+            ("int_celsius", Type::Union(vec![Type::Int, key_celsius()])),
+            ("tuple_celsius", Type::Tuple(vec![key_celsius(), Type::Int])),
+            ("opt_any", Type::optional(Type::Any)),
+            ("str_key", Type::Str),
+            (
+                "opt_tuple_float",
+                Type::optional(Type::Tuple(vec![Type::Float])),
+            ),
+            ("float_key", Type::Float),
+            ("int_key", Type::Int),
+            ("frozen_set", Type::FrozenSet(Box::new(Type::Int))),
+            ("frozen_model", Type::Model(Arc::clone(&frozen_class))),
+        ] {
+            key_slots = key_slot(key_slots, name, key);
+        }
+        registry.add(&[&key_slots.build()]);
         registry
     })
 }
@@ -2737,6 +2770,44 @@ fn registry() -> &'static Registry {
 #[test]
 fn dumps_at_the_depth_limit() -> Result<(), Error> {
     common::replay_nested_dump("pydantic/features/depth/nested_dump", registry())
+}
+
+/// The tuple `257` nested `levels` deep in one-item tuples, built without recursion.
+fn deep_tuple(levels: usize) -> Value {
+    let mut value = Value::from(257);
+    for _ in 0..levels {
+        value = Value::Tuple(vec![value]);
+    }
+    value
+}
+
+#[test]
+fn keys_and_hashes_of_deep_tuples() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/depth/deep_key")?.calls {
+        let levels = call.arg("levels")?.as_usize()?;
+        let mut dict = Dict::new();
+        dict.insert(deep_tuple(levels), Value::from(1));
+        let result = match common::str_arg(call, "op")? {
+            "jsonable" => common::encode(
+                &eos_pydantic::serialize::to_jsonable_python(&Value::Dict(dict))
+                    .expect("a JSON key"),
+            ),
+            _ => {
+                let key = deep_tuple(levels);
+                assert!(eos_pydantic::value::py_hashable(&key), "a hashable tuple");
+                let hash = eos_pydantic::value::py_hash(&key).expect("a hash");
+                let found = common::attempt_py(
+                    dict.try_get(&deep_tuple(levels))
+                        .map(|found| common::encode(found.expect("the key"))),
+                );
+                Golden::map([("hash", Golden::Int(hash)), ("found", found)])
+            }
+        };
+        report.add(call.compare_result(result));
+    }
+    report.finish();
+    Ok(())
 }
 
 #[test]
@@ -2866,7 +2937,11 @@ fn ext_adapters() -> Result<(), Error> {
             "Celsius" => celsius(),
             "list[Celsius]" => Type::list(celsius()),
             "dict[Celsius, int]" => Type::dict(celsius(), Type::Int),
-            _ => Type::optional(celsius()),
+            "Optional[Celsius]" => Type::optional(celsius()),
+            "Union[Celsius, int]" => Type::Union(vec![celsius(), Type::Int]),
+            "Union[int, Celsius]" => Type::Union(vec![Type::Int, celsius()]),
+            "Union[list[Celsius], int]" => Type::Union(vec![Type::list(celsius()), Type::Int]),
+            other => panic!("no annotation {other}"),
         };
         let adapter = TypeAdapter::new(&annotation);
         let value = common::decode(call.arg("value")?, registry());

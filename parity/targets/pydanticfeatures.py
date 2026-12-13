@@ -1946,6 +1946,29 @@ class Temperatures(BaseModel):
     inner: Optional["TemperatureInner"] = None
 
 
+class KeySlots(BaseModel):
+    """Dict keys under the serializer of their declared type, filled by ``model_construct``.
+
+    A typed float key is its ``str``, an ``Optional`` or ``str`` slot infers a float
+    (``None`` for a non-finite one), the serializer function of ``Celsius`` writes its key
+    also inside ``Optional``, ``Annotated``, a union and a tuple, a frozenset is no key in
+    JSON, and a frozen model dumps in mode python to an unhashable dict key.
+    """
+
+    opt_celsius: dict[Optional[Celsius], int] = {}
+    ann_celsius: dict[Annotated[Celsius, "c"], int] = {}
+    union_celsius: dict[Union[Celsius, int], int] = {}
+    int_celsius: dict[Union[int, Celsius], int] = {}
+    tuple_celsius: dict[tuple[Celsius, int], int] = {}
+    opt_any: dict[Optional[Any], int] = {}
+    str_key: dict[str, int] = {}
+    opt_tuple_float: dict[Optional[tuple[float]], int] = {}
+    float_key: dict[float, int] = {}
+    int_key: dict[int, int] = {}
+    frozen_set: dict[frozenset[int], int] = {}
+    frozen_model: dict[Frozen, int] = {}
+
+
 class TemperatureInner(BaseModel):
     """A nested model with a ``Celsius``."""
 
@@ -1963,7 +1986,7 @@ class Untyped(BaseModel):
     a: Any = None
 
 
-MODELS.update({cls.__name__: cls for cls in (Temperatures, TemperatureInner, Untyped)})
+MODELS.update({cls.__name__: cls for cls in (Temperatures, TemperatureInner, Untyped, KeySlots)})
 MODELS.update({cls.__name__: cls for cls in (KeysNull, KeysConstants, KeysStrings)})
 
 
@@ -2232,7 +2255,8 @@ def ext_equal(model: str, left: Any, right: Any) -> dict[str, Any]:
 
 ADAPTED: dict[str, Any] = {
     "Celsius": Celsius, "list[Celsius]": list[Celsius], "dict[Celsius, int]": dict[Celsius, int],
-    "Optional[Celsius]": Optional[Celsius],
+    "Optional[Celsius]": Optional[Celsius], "Union[Celsius, int]": Union[Celsius, int],
+    "Union[int, Celsius]": Union[int, Celsius], "Union[list[Celsius], int]": Union[list[Celsius], int],
 }  # fmt: skip
 
 
@@ -2941,6 +2965,27 @@ def nested_dump(model: str, field: str, levels: int, leaf: Any, container: str, 
     if mode == "serde":
         return _squeeze(instance.model_dump_json())
     return _shape(instance.model_dump(mode=mode))
+
+
+def deep_key(op: str, levels: int) -> Any:
+    """Return a result of the tuple ``257`` nested ``levels`` deep in one-item tuples.
+
+    ``op`` ``jsonable`` returns ``to_jsonable_python({value: 1})``, ``hash`` the hash of the
+    value and the outcome of looking up a second, equal tuple in ``{value: 1}`` (the
+    comparison of the two counts against the recursion limit).
+    """
+
+    def nested() -> Any:
+        value: Any = 257
+        for _ in range(levels):
+            value = (value,)
+        return value
+
+    value = nested()
+    if op == "jsonable":
+        return to_jsonable_python({value: 1})
+    other = nested()
+    return {"hash": hash(value), "found": attempt(lambda: {value: 1}[other])}
 
 
 def deep_error(levels: int) -> dict[str, str]:
@@ -4385,6 +4430,11 @@ def record() -> list[Case]:
         ("Celsius", Celsius(1.5)), ("Celsius", Celsius(2000.0)), ("Celsius", None),
         ("list[Celsius]", [Celsius(1.0), Celsius(2.0)]), ("dict[Celsius, int]", {Celsius(3.0): 1}),
         ("Optional[Celsius]", None), ("Optional[Celsius]", Celsius(4.0)),
+        *[(union, union_value) for union in ("Union[Celsius, int]", "Union[int, Celsius]")
+          for union_value in (Celsius(2.0), Celsius(2000.0), None, 5, "s")],
+        ("Union[list[Celsius], int]", [Celsius(2.0)]),
+        ("Union[list[Celsius], int]", [Celsius(2000.0)]),
+        ("Union[list[Celsius], int]", [None]),
     )  # fmt: skip
     for adapted_annotation, adapted_value in ext_adapter_inputs:
         adapters.call(
@@ -4885,6 +4935,16 @@ def record() -> list[Case]:
     for count in (254, 255, 256, 300):
         deep_errors.call(f"IntField x=list*{count}", count)
     cases.append(deep_errors)
+    deep_keys = Case(
+        "pydantic/features/depth/deep_key",
+        deep_key,
+        "A JSON dict key and the hash of a tuple nested deeper than a recursive walk reaches.",
+    )
+    # `to_jsonable_python` of the key 30,000 levels deep ends CPython with SIGSEGV.
+    for deep_op, deep_levels in (("jsonable", 3000), ("jsonable", 9000), ("hash", 3000),
+                                 ("hash", 9000), ("hash", 30000)):  # fmt: skip
+        deep_keys.call(f"{deep_op} tuple*{deep_levels}", deep_op, deep_levels)
+    cases.append(deep_keys)
     deep_values = Case(
         "pydantic/features/depth/deep_value",
         deep_value,
@@ -4947,6 +5007,20 @@ def record() -> list[Case]:
         constructed.call(
             f"{raising_model} {raising_values!r}", raising_model, encode(raising_values)
         )
+    inf = math.inf
+    for key_values in (
+        {"opt_celsius": {Celsius(2.0): 4, None: 5}}, {"ann_celsius": {Celsius(2.0): 4}},
+        {"union_celsius": {Celsius(2.0): 4, 3: 5}}, {"union_celsius": {Celsius(2000.0): 4}},
+        {"union_celsius": {None: 4}}, {"int_celsius": {None: 4, 3: 5, Celsius(2.0): 6}},
+        {"tuple_celsius": {(Celsius(2.0), 1): 4}}, {"tuple_celsius": {(Celsius(2.0),): 4}},
+        {"opt_any": {inf: 4, None: 5}}, {"str_key": {inf: 4, -inf: 5, "s": 6}},
+        {"opt_tuple_float": {(inf,): 4, None: 5}}, {"float_key": {inf: 4, 1: 5, 2.5: 6}},
+        {"int_key": {True: 4, 1.5: 5, inf: 6}}, {"frozen_set": {frozenset([1]): 4}},
+        {"frozen_model": {Frozen(a=1): 4}}, {"opt_any": {(1, (2, ()), "a"): 4}},
+        {"int_key": {Priority.HIGH: 4, Rank.LOW: 5}}, {"float_key": {False: 4, Priority.LOW: 5}},
+        {"opt_any": {Priority.HIGH: 4, Rank.LOW: 5}},
+    ):  # fmt: skip
+        constructed.call(f"KeySlots {key_values!r}", "KeySlots", encode(key_values))
     cases.append(constructed)
     constructed_set = Case(
         "pydantic/features/construct_fields_set",

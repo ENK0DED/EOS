@@ -710,10 +710,70 @@ impl Dict {
         self.entries.push((key, value));
     }
 
+    /// Sets `dict[key] = value` as Python checks it: a key without a hash raises
+    /// `TypeError` "unhashable type: '{type}'" ([`unhashable_type`]) and the dict stays as it
+    /// was; otherwise as [`Self::insert`].
+    ///
+    /// # Errors
+    ///
+    /// `TypeError` of an unhashable key.
+    pub fn try_insert(&mut self, key: Value, value: Value) -> Result<(), PyErrorValue> {
+        if let Some(name) = unhashable_type(&key) {
+            return Err(PyErrorValue {
+                class: "TypeError".into(),
+                message: format!("unhashable type: '{name}'"),
+            });
+        }
+        self.insert(key, value);
+        Ok(())
+    }
+
     /// Returns `dict.get(key)`.
     #[must_use]
     pub fn get(&self, key: &Value) -> Option<&Value> {
         self.position(key).map(|position| &self.entries[position].1)
+    }
+
+    /// Returns `dict[key]` as Python looks it up, `None` for a key that is not there: an
+    /// unhashable key raises `TypeError`, and a comparison with a key of the same hash that
+    /// raises passes its exception up (`RecursionError` past Python's limit, the exception
+    /// of [`ExtObject::try_equals`]). The keys are compared in their order; a key without a
+    /// hash in the port (see [`py_hash`]) with every key.
+    ///
+    /// # Errors
+    ///
+    /// `TypeError` of an unhashable key, and the exception of a comparison.
+    pub fn try_get(&self, key: &Value) -> Result<Option<&Value>, PyErrorValue> {
+        if let Some(name) = unhashable_type(key) {
+            return Err(PyErrorValue {
+                class: "TypeError".into(),
+                message: format!("unhashable type: '{name}'"),
+            });
+        }
+        let _forget = ForgetHashes::new();
+        let mut positions: Vec<usize> = match py_hash(key) {
+            Some(hash) => self
+                .hashed
+                .get(&hash)
+                .map_or(&[][..], Vec::as_slice)
+                .iter()
+                .chain(&self.unhashed)
+                .copied()
+                .collect(),
+            None => (0..self.entries.len()).collect(),
+        };
+        positions.sort_unstable();
+        for position in positions {
+            let (existing, value) = &self.entries[position];
+            let equal = match (existing, key) {
+                (Value::Str(x), Value::Str(y)) => x == y,
+                _ => item_eq(existing, key)?,
+            };
+            if equal {
+                return Ok(Some(value));
+            }
+        }
+        Ok(None)
     }
 
     /// Returns the value of `key` to change in place, `None` for a key that is not there.
@@ -1780,20 +1840,31 @@ pub fn py_hashable(value: &Value) -> bool {
 
 /// The type in `TypeError: unhashable type: '{type}'` that `hash(value)` raises, `None` for a
 /// hashable value: a list, a dict, a set, a model that is not frozen, or the first such value
-/// in a tuple or among the field values of a frozen model.
+/// in a tuple or among the field values of a frozen model. The walk keeps its own stack, so
+/// a tuple nested at any depth is checked (Python hashes a tuple 30,000 levels deep).
 #[must_use]
 pub fn unhashable_type(value: &Value) -> Option<String> {
-    match value {
-        Value::List(_) | Value::Dict(_) | Value::Set(_) => Some(value.type_name()),
-        Value::Tuple(items) => items.iter().find_map(unhashable_type),
-        Value::Model(model) if !model.class.config.frozen => Some(model.class.name.clone()),
-        Value::Model(model) => model
-            .dict
-            .iter()
-            .filter(|(key, _)| model.class.field(key).is_some())
-            .find_map(|(_, value)| unhashable_type(value)),
-        _ => None,
+    // The values still to check, the next one last: a depth-first walk in Python's order.
+    let mut pending = vec![value];
+    while let Some(value) = pending.pop() {
+        match value {
+            Value::List(_) | Value::Dict(_) | Value::Set(_) => return Some(value.type_name()),
+            Value::Tuple(items) => pending.extend(items.iter().rev()),
+            Value::Model(model) if !model.class.config.frozen => {
+                return Some(model.class.name.clone());
+            }
+            Value::Model(model) => pending.extend(
+                model
+                    .dict
+                    .iter()
+                    .filter(|(key, _)| model.class.field(key).is_some())
+                    .map(|(_, value)| value)
+                    .rev(),
+            ),
+            _ => {}
+        }
     }
+    None
 }
 
 fn int_hash(int: &Int) -> i64 {

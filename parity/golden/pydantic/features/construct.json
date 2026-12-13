@@ -1297,6 +1297,1897 @@
     "type": "AssertionError",
     "message": "private"
    }
+  },
+  {
+   "label": "KeySlots {'opt_celsius': {Celsius(2.0): 4, None: 5}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "opt_celsius": [
+      "dict",
+      [
+       [
+        "celsius",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       4
+      ],
+      [null, 5]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={Celsius(2.0): 4, None: 5}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["opt_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": [
+       "dict",
+       [
+        [
+         "celsius",
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ],
+        4
+       ],
+       [null, 5]
+      ],
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["opt_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": [
+       "dict",
+       [
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        4
+       ],
+       [null, 5]
+      ],
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {
+       "2.0 \u00b0C": 4,
+       "None": 5
+      },
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{\"2.0 \u00b0C\":4,\"None\":5},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'ann_celsius': {Celsius(2.0): 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "ann_celsius": [
+      "dict",
+      [
+       [
+        "celsius",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={Celsius(2.0): 4}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["ann_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": [
+       "dict",
+       [
+        [
+         "celsius",
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ],
+        4
+       ]
+      ],
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["ann_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": [
+       "dict",
+       [
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        4
+       ]
+      ],
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {
+       "2.0 \u00b0C": 4
+      },
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{\"2.0 \u00b0C\":4},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'union_celsius': {Celsius(2.0): 4, 3: 5}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "union_celsius": [
+      "dict",
+      [
+       [
+        "celsius",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       4
+      ],
+      [3, 5]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={Celsius(2.0): 4, 3: 5}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["union_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": [
+       "dict",
+       [
+        [
+         "celsius",
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ],
+        4
+       ],
+       [3, 5]
+      ],
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["union_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": [
+       "dict",
+       [
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        4
+       ],
+       ["raw 3", 5]
+      ],
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {
+       "2.0 \u00b0C": 4,
+       "raw 3": 5
+      },
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{\"2.0 \u00b0C\":4,\"raw 3\":5},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'union_celsius': {Celsius(2000.0): 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "union_celsius": [
+      "dict",
+      [
+       [
+        "celsius",
+        {"$f64": "409f400000000000", "repr": "2000.0"}
+       ],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={Celsius(2000.0): 4}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["union_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": [
+       "dict",
+       [
+        [
+         "celsius",
+         {"$f64": "409f400000000000", "repr": "2000.0"}
+        ],
+        4
+       ]
+      ],
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["union_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": [
+       "dict",
+       [
+        [
+         "celsius",
+         {"$f64": "409f400000000000", "repr": "2000.0"}
+        ],
+        4
+       ]
+      ],
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "dump_json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'union_celsius': {None: 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "union_celsius": [
+      "dict",
+      [null, 4]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={None: 4}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["union_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": [
+       "dict",
+       [null, 4]
+      ],
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["union_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {
+       "raw None": 4
+      },
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {
+       "raw None": 4
+      },
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{\"raw None\":4},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'int_celsius': {None: 4, 3: 5, Celsius(2.0): 6}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "int_celsius": [
+      "dict",
+      [null, 4],
+      [3, 5],
+      [
+       [
+        "celsius",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       6
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={None: 4, 3: 5, Celsius(2.0): 6}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["int_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": [
+       "dict",
+       [null, 4],
+       [3, 5],
+       [
+        [
+         "celsius",
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ],
+        6
+       ]
+      ],
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["int_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": [
+       "dict",
+       [null, 4],
+       [3, 5],
+       [
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        6
+       ]
+      ],
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {
+       "None": 4,
+       "3": 5,
+       "2.0 \u00b0C": 6
+      },
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{\"None\":4,\"3\":5,\"2.0 \u00b0C\":6},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'tuple_celsius': {(Celsius(2.0), 1): 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "tuple_celsius": [
+      "dict",
+      [
+       [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ],
+        1
+       ],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={(Celsius(2.0), 1): 4}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["tuple_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": [
+       "dict",
+       [
+        [
+         "tuple",
+         [
+          "celsius",
+          {"$f64": "4000000000000000", "repr": "2.0"}
+         ],
+         1
+        ],
+        4
+       ]
+      ],
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["tuple_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": [
+       "dict",
+       [
+        [
+         "tuple",
+         {"$f64": "4000000000000000", "repr": "2.0"},
+         1
+        ],
+        4
+       ]
+      ],
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {
+       "2.0 \u00b0C,1": 4
+      },
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{\"2.0 \u00b0C,1\":4},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'tuple_celsius': {(Celsius(2.0),): 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "tuple_celsius": [
+      "dict",
+      [
+       [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ]
+       ],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={(Celsius(2.0),): 4}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["tuple_celsius"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": [
+       "dict",
+       [
+        [
+         "tuple",
+         [
+          "celsius",
+          {"$f64": "4000000000000000", "repr": "2.0"}
+         ]
+        ],
+        4
+       ]
+      ],
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["tuple_celsius"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": [
+       "dict",
+       [
+        [
+         "tuple",
+         {"$f64": "4000000000000000", "repr": "2.0"}
+        ],
+        4
+       ]
+      ],
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {
+       "2.0 \u00b0C": 4
+      },
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{\"2.0 \u00b0C\":4},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'opt_any': {inf: 4, None: 5}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "opt_any": [
+      "dict",
+      [
+       {"$f64": "7ff0000000000000", "repr": "inf"},
+       4
+      ],
+      [null, 5]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={inf: 4, None: 5}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["opt_any"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": [
+       "dict",
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        4
+       ],
+       [null, 5]
+      ],
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["opt_any"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": [
+       "dict",
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        4
+       ],
+       [null, 5]
+      ],
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {
+       "None": 5
+      },
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{\"None\":4,\"None\":5},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'str_key': {inf: 4, -inf: 5, 's': 6}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "str_key": [
+      "dict",
+      [
+       {"$f64": "7ff0000000000000", "repr": "inf"},
+       4
+      ],
+      [
+       {"$f64": "fff0000000000000", "repr": "-inf"},
+       5
+      ],
+      ["s", 6]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={inf: 4, -inf: 5, 's': 6}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["str_key"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": [
+       "dict",
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        4
+       ],
+       [
+        {"$f64": "fff0000000000000", "repr": "-inf"},
+        5
+       ],
+       ["s", 6]
+      ],
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["str_key"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": [
+       "dict",
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        4
+       ],
+       [
+        {"$f64": "fff0000000000000", "repr": "-inf"},
+        5
+       ],
+       ["s", 6]
+      ],
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {
+       "None": 5,
+       "s": 6
+      },
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{\"None\":4,\"None\":5,\"s\":6},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'opt_tuple_float': {(inf,): 4, None: 5}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "opt_tuple_float": [
+      "dict",
+      [
+       [
+        "tuple",
+        {"$f64": "7ff0000000000000", "repr": "inf"}
+       ],
+       4
+      ],
+      [null, 5]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={(inf,): 4, None: 5}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["opt_tuple_float"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": [
+       "dict",
+       [
+        [
+         "tuple",
+         {"$f64": "7ff0000000000000", "repr": "inf"}
+        ],
+        4
+       ],
+       [null, 5]
+      ],
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["opt_tuple_float"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": [
+       "dict",
+       [
+        [
+         "tuple",
+         {"$f64": "7ff0000000000000", "repr": "inf"}
+        ],
+        4
+       ],
+       [null, 5]
+      ],
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {
+       "inf": 4,
+       "None": 5
+      },
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{\"inf\":4,\"None\":5},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'float_key': {inf: 4, 1: 5, 2.5: 6}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "float_key": [
+      "dict",
+      [
+       {"$f64": "7ff0000000000000", "repr": "inf"},
+       4
+      ],
+      [1, 5],
+      [
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       6
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={inf: 4, 1: 5, 2.5: 6}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["float_key"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": [
+       "dict",
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        4
+       ],
+       [1, 5],
+       [
+        {"$f64": "4004000000000000", "repr": "2.5"},
+        6
+       ]
+      ],
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["float_key"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": [
+       "dict",
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        4
+       ],
+       [1, 5],
+       [
+        {"$f64": "4004000000000000", "repr": "2.5"},
+        6
+       ]
+      ],
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {
+       "inf": 4,
+       "1": 5,
+       "2.5": 6
+      },
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{\"inf\":4,\"1\":5,\"2.5\":6},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'int_key': {True: 4, 1.5: 5, inf: 6}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "int_key": [
+      "dict",
+      [true, 4],
+      [
+       {"$f64": "3ff8000000000000", "repr": "1.5"},
+       5
+      ],
+      [
+       {"$f64": "7ff0000000000000", "repr": "inf"},
+       6
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={True: 4, 1.5: 5, inf: 6}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["int_key"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": [
+       "dict",
+       [true, 4],
+       [
+        {"$f64": "3ff8000000000000", "repr": "1.5"},
+        5
+       ],
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        6
+       ]
+      ],
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["int_key"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": [
+       "dict",
+       [true, 4],
+       [
+        {"$f64": "3ff8000000000000", "repr": "1.5"},
+        5
+       ],
+       [
+        {"$f64": "7ff0000000000000", "repr": "inf"},
+        6
+       ]
+      ],
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {
+       "True": 4,
+       "1.5": 5,
+       "None": 6
+      },
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{\"True\":4,\"1.5\":5,\"None\":6},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'frozen_set': {frozenset({1}): 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "frozen_set": [
+      "dict",
+      [
+       ["frozenset", 1],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={frozenset({1}): 4}, frozen_model={})"
+    },
+    "fields_set": ["frozen_set"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": [
+       "dict",
+       [
+        ["frozenset", 1],
+        4
+       ]
+      ],
+      "frozen_model": {}
+     },
+     ["frozen_set"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": [
+       "dict",
+       [
+        ["frozenset", 1],
+        4
+       ]
+      ],
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "raised": ["TypeError", "`frozenset` not valid as object key"]
+    },
+    "dump_json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `frozenset` not valid as object key"]
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'frozen_model': {Frozen(a=1): 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "frozen_model": [
+      "dict",
+      [
+       [
+        "model",
+        "Frozen",
+        {
+         "a": 1
+        },
+        ["a"],
+        null
+       ],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={Frozen(a=1): 4})"
+    },
+    "fields_set": ["frozen_model"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": [
+       "dict",
+       [
+        [
+         "model",
+         "Frozen",
+         {
+          "a": 1
+         },
+         ["a"],
+         null
+        ],
+        4
+       ]
+      ]
+     },
+     ["frozen_model"],
+     null
+    ],
+    "dump": {
+     "raised": ["TypeError", "unhashable type: 'dict'"]
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {
+       "a=1": 4
+      }
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{\"a=1\":4}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'opt_any': {(1, (2, ()), 'a'): 4}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "opt_any": [
+      "dict",
+      [
+       [
+        "tuple",
+        1,
+        [
+         "tuple",
+         2,
+         ["tuple"]
+        ],
+        "a"
+       ],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={(1, (2, ()), 'a'): 4}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["opt_any"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": [
+       "dict",
+       [
+        [
+         "tuple",
+         1,
+         [
+          "tuple",
+          2,
+          ["tuple"]
+         ],
+         "a"
+        ],
+        4
+       ]
+      ],
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["opt_any"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": [
+       "dict",
+       [
+        [
+         "tuple",
+         1,
+         [
+          "tuple",
+          2,
+          ["tuple"]
+         ],
+         "a"
+        ],
+        4
+       ]
+      ],
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {
+       "1,2,,a": 4
+      },
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{\"1,2,,a\":4},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'int_key': {<Priority.HIGH: 2>: 4, <Rank.LOW: 1>: 5}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "int_key": [
+      "dict",
+      [
+       ["enum", "Priority", "HIGH"],
+       4
+      ],
+      [
+       ["enum", "Rank", "LOW"],
+       5
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={}, int_key={<Priority.HIGH: 2>: 4, <Rank.LOW: 1>: 5}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["int_key"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": [
+       "dict",
+       [
+        ["enum", "Priority", "HIGH"],
+        4
+       ],
+       [
+        ["enum", "Rank", "LOW"],
+        5
+       ]
+      ],
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["int_key"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": [
+       "dict",
+       [
+        ["enum", "Priority", "HIGH"],
+        4
+       ],
+       [
+        ["enum", "Rank", "LOW"],
+        5
+       ]
+      ],
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {
+       "2": 4,
+       "Rank.LOW": 5
+      },
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{\"2\":4,\"Rank.LOW\":5},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'float_key': {False: 4, <Priority.LOW: 1>: 5}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "float_key": [
+      "dict",
+      [false, 4],
+      [
+       ["enum", "Priority", "LOW"],
+       5
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={}, str_key={}, opt_tuple_float={}, float_key={False: 4, <Priority.LOW: 1>: 5}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["float_key"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": [
+       "dict",
+       [false, 4],
+       [
+        ["enum", "Priority", "LOW"],
+        5
+       ]
+      ],
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["float_key"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": [
+       "dict",
+       [false, 4],
+       [
+        ["enum", "Priority", "LOW"],
+        5
+       ]
+      ],
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {},
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {
+       "False": 4,
+       "1": 5
+      },
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{\"False\":4,\"1\":5},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "KeySlots {'opt_any': {<Priority.HIGH: 2>: 4, <Rank.LOW: 1>: 5}}",
+   "args": {
+    "model": "KeySlots",
+    "values": {
+     "opt_any": [
+      "dict",
+      [
+       ["enum", "Priority", "HIGH"],
+       4
+      ],
+      [
+       ["enum", "Rank", "LOW"],
+       5
+      ]
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "KeySlots(opt_celsius={}, ann_celsius={}, union_celsius={}, int_celsius={}, tuple_celsius={}, opt_any={<Priority.HIGH: 2>: 4, <Rank.LOW: 1>: 5}, str_key={}, opt_tuple_float={}, float_key={}, int_key={}, frozen_set={}, frozen_model={})"
+    },
+    "fields_set": ["opt_any"],
+    "value": [
+     "model",
+     "KeySlots",
+     {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": [
+       "dict",
+       [
+        ["enum", "Priority", "HIGH"],
+        4
+       ],
+       [
+        ["enum", "Rank", "LOW"],
+        5
+       ]
+      ],
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     },
+     ["opt_any"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": [
+       "dict",
+       [
+        ["enum", "Priority", "HIGH"],
+        4
+       ],
+       [
+        ["enum", "Rank", "LOW"],
+        5
+       ]
+      ],
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "opt_celsius": {},
+      "ann_celsius": {},
+      "union_celsius": {},
+      "int_celsius": {},
+      "tuple_celsius": {},
+      "opt_any": {
+       "2": 4,
+       "1": 5
+      },
+      "str_key": {},
+      "opt_tuple_float": {},
+      "float_key": {},
+      "int_key": {},
+      "frozen_set": {},
+      "frozen_model": {}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"opt_celsius\":{},\"ann_celsius\":{},\"union_celsius\":{},\"int_celsius\":{},\"tuple_celsius\":{},\"opt_any\":{\"2\":4,\"1\":5},\"str_key\":{},\"opt_tuple_float\":{},\"float_key\":{},\"int_key\":{},\"frozen_set\":{},\"frozen_model\":{}}"
+    },
+    "private": null
+   }
   }
  ]
 }

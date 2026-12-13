@@ -250,6 +250,318 @@
      "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
     }
    }
+  },
+  {
+   "label": "Union[Celsius, int] Celsius(2.0)",
+   "args": {
+    "annotation": "Union[Celsius, int]",
+    "value": [
+     "celsius",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ]
+   },
+   "result": {
+    "python": {
+     "ok": {"$f64": "4000000000000000", "repr": "2.0"}
+    },
+    "json_mode": {
+     "ok": "2.0 \u00b0C"
+    },
+    "json": {
+     "ok": "\"2.0 \u00b0C\""
+    },
+    "jsonable": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    }
+   }
+  },
+  {
+   "label": "Union[Celsius, int] Celsius(2000.0)",
+   "args": {
+    "annotation": "Union[Celsius, int]",
+    "value": [
+     "celsius",
+     {"$f64": "409f400000000000", "repr": "2000.0"}
+    ]
+   },
+   "result": {
+    "python": {
+     "ok": [
+      "celsius",
+      {"$f64": "409f400000000000", "repr": "2000.0"}
+     ]
+    },
+    "json_mode": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "jsonable": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    }
+   }
+  },
+  {
+   "label": "Union[Celsius, int] None",
+   "args": {
+    "annotation": "Union[Celsius, int]",
+    "value": null
+   },
+   "result": {
+    "python": {
+     "ok": "raw None"
+    },
+    "json_mode": {
+     "ok": "raw None"
+    },
+    "json": {
+     "ok": "\"raw None\""
+    },
+    "jsonable": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "Union[Celsius, int] 5",
+   "args": {
+    "annotation": "Union[Celsius, int]",
+    "value": 5
+   },
+   "result": {
+    "python": {
+     "ok": "raw 5"
+    },
+    "json_mode": {
+     "ok": "raw 5"
+    },
+    "json": {
+     "ok": "\"raw 5\""
+    },
+    "jsonable": {
+     "ok": 5
+    }
+   }
+  },
+  {
+   "label": "Union[Celsius, int] 's'",
+   "args": {
+    "annotation": "Union[Celsius, int]",
+    "value": "s"
+   },
+   "result": {
+    "python": {
+     "ok": "raw 's'"
+    },
+    "json_mode": {
+     "ok": "raw 's'"
+    },
+    "json": {
+     "ok": "\"raw 's'\""
+    },
+    "jsonable": {
+     "ok": "s"
+    }
+   }
+  },
+  {
+   "label": "Union[int, Celsius] Celsius(2.0)",
+   "args": {
+    "annotation": "Union[int, Celsius]",
+    "value": [
+     "celsius",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ]
+   },
+   "result": {
+    "python": {
+     "ok": {"$f64": "4000000000000000", "repr": "2.0"}
+    },
+    "json_mode": {
+     "ok": "2.0 \u00b0C"
+    },
+    "json": {
+     "ok": "\"2.0 \u00b0C\""
+    },
+    "jsonable": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    }
+   }
+  },
+  {
+   "label": "Union[int, Celsius] Celsius(2000.0)",
+   "args": {
+    "annotation": "Union[int, Celsius]",
+    "value": [
+     "celsius",
+     {"$f64": "409f400000000000", "repr": "2000.0"}
+    ]
+   },
+   "result": {
+    "python": {
+     "ok": [
+      "celsius",
+      {"$f64": "409f400000000000", "repr": "2000.0"}
+     ]
+    },
+    "json_mode": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "jsonable": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    }
+   }
+  },
+  {
+   "label": "Union[int, Celsius] None",
+   "args": {
+    "annotation": "Union[int, Celsius]",
+    "value": null
+   },
+   "result": {
+    "python": {
+     "ok": null
+    },
+    "json_mode": {
+     "ok": null
+    },
+    "json": {
+     "ok": "null"
+    },
+    "jsonable": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "Union[int, Celsius] 5",
+   "args": {
+    "annotation": "Union[int, Celsius]",
+    "value": 5
+   },
+   "result": {
+    "python": {
+     "ok": 5
+    },
+    "json_mode": {
+     "ok": 5
+    },
+    "json": {
+     "ok": "5"
+    },
+    "jsonable": {
+     "ok": 5
+    }
+   }
+  },
+  {
+   "label": "Union[int, Celsius] 's'",
+   "args": {
+    "annotation": "Union[int, Celsius]",
+    "value": "s"
+   },
+   "result": {
+    "python": {
+     "ok": "raw 's'"
+    },
+    "json_mode": {
+     "ok": "raw 's'"
+    },
+    "json": {
+     "ok": "\"raw 's'\""
+    },
+    "jsonable": {
+     "ok": "s"
+    }
+   }
+  },
+  {
+   "label": "Union[list[Celsius], int] [Celsius(2.0)]",
+   "args": {
+    "annotation": "Union[list[Celsius], int]",
+    "value": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ]
+   },
+   "result": {
+    "python": {
+     "ok": [
+      "list",
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    },
+    "json_mode": {
+     "ok": ["list", "2.0 \u00b0C"]
+    },
+    "json": {
+     "ok": "[\"2.0 \u00b0C\"]"
+    },
+    "jsonable": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    }
+   }
+  },
+  {
+   "label": "Union[list[Celsius], int] [Celsius(2000.0)]",
+   "args": {
+    "annotation": "Union[list[Celsius], int]",
+    "value": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "409f400000000000", "repr": "2000.0"}
+     ]
+    ]
+   },
+   "result": {
+    "python": {
+     "ok": [
+      "list",
+      [
+       "celsius",
+       {"$f64": "409f400000000000", "repr": "2000.0"}
+      ]
+     ]
+    },
+    "json_mode": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    },
+    "jsonable": {
+     "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+    }
+   }
+  },
+  {
+   "label": "Union[list[Celsius], int] [None]",
+   "args": {
+    "annotation": "Union[list[Celsius], int]",
+    "value": ["list", null]
+   },
+   "result": {
+    "python": {
+     "ok": ["list", "raw None"]
+    },
+    "json_mode": {
+     "ok": ["list", "raw None"]
+    },
+    "json": {
+     "ok": "[\"raw None\"]"
+    },
+    "jsonable": {
+     "ok": ["list", null]
+    }
+   }
   }
  ]
 }
