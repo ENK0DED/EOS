@@ -788,6 +788,17 @@ fn cell(state: f64, low: f64, width: f64) -> Result<i64, Error> {
     Ok(njit::int(njit::true_div(state - low, width)? + 0.5))
 }
 
+/// Returns how many labels the compiled loops `for label in range(width * width)` of
+/// `solve_pair` run for the int64 square `count` of the width.
+///
+/// The square of an odd width is odd, so it wraps to a negative number or stays positive.
+/// For a negative one both loops still run their first label (measured on numba 0.68.1
+/// for corridors 2^61 and 3 * 2^60: `label_cost[1:, 0]` is set to infinity, and a cell
+/// width of 0 raises the `ZeroDivisionError` of the first label).
+fn label_trips(count: i64) -> i64 {
+    if count < 1 { 1 } else { count }
+}
+
 /// Returns an action index as the int64 compiled code stores (an index of an array).
 fn int64(index: usize) -> i64 {
     i64::try_from(index).unwrap_or(i64::MAX)
@@ -856,7 +867,7 @@ pub fn solve_pair(
     let vehicle_a = g(0, 5)? != 0.0;
     let vehicle_b = g(1, 5)? != 0.0;
     for slot in 0..=slots {
-        for label in 0..count {
+        for label in 0..label_trips(count) {
             label_cost.set((slot, label), f64::INFINITY)?;
         }
     }
@@ -881,7 +892,7 @@ pub fn solve_pair(
         } else {
             (soc_final.get(storage_a)?, soc_final.get(storage_b)?)
         };
-        for label in 0..count {
+        for label in 0..label_trips(count) {
             let mut base_cost = label_cost.get((slot, label))?;
             if base_cost.is_infinite() {
                 continue;

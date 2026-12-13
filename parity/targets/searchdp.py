@@ -19,8 +19,9 @@ as the move passes it.
   validities with a further axis (the truth value of a part), house arrays with more
   columns, zero slots, label arrays for a smaller corridor, a count of heat levels above
   the width, more batteries than storages, and arrays of other dimensions (numba refuses
-  them, ``TypingError``). Only calls whose every access stays inside the memory of its
-  array: of the others compiled code reads or writes what the memory holds.
+  them, ``TypingError``). Also corridors whose square of the width wraps to a negative
+  label count (``solve_pair_shapes``). Only calls whose every access stays inside the
+  memory of its array: of the others compiled code reads or writes what the memory holds.
 - ``usable``, ``make_one_slot_arrays``: the helpers on their own.
 """
 
@@ -462,6 +463,21 @@ def _pair_shape_cases() -> Case:
             base, values_b=base["values_b"].reshape(base["values_b"].shape[0], -1)
         ),
     }
+    # Corridors whose int64 square of the width wraps to a negative label count: numba runs
+    # the first label of both label loops.
+    for corridor in (2**61, 3 * 2**60):
+        calls[f"corridor {corridor}, no valid action, label costs of 7"] = _varied(
+            base,
+            corridor=corridor,
+            label_cost=np.full_like(base["label_cost"], 7.0),
+            valid_a=np.zeros_like(base["valid_a"]),
+        )
+    calls["corridor 2305843009213693952, a cell width of 0, label costs of 7"] = _varied(
+        base,
+        corridor=2**61,
+        label_cost=np.full_like(base["label_cost"], 7.0),
+        geometry=zero_width.copy(),
+    )
     for label, args in calls.items():
         case.call(label, **args)
     return case
