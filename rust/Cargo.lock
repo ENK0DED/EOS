@@ -548,6 +548,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-logging"
+version = "0.0.0"
+dependencies = [
+ "eos-commonsettings",
+ "eos-config",
+ "eos-core",
+ "eos-coremodel",
+ "eos-http",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-time",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-measurement"
 version = "0.0.0"
 dependencies = [

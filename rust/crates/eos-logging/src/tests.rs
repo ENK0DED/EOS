@@ -1,0 +1,409 @@
+//! Offline REST replays and live sink checks using a temporary ConfigEOS.
+
+#[path = "../../eos-config/tests/support/mod.rs"]
+mod support;
+
+use std::fs;
+use std::io::{self, Write};
+use std::os::unix::fs::{PermissionsExt, symlink};
+use std::sync::{Arc, Mutex};
+
+use eos_config::config::ConfigEos;
+use eos_http::app::{App, Reply};
+use eos_http::eosroutes::ROUTES;
+use eos_http::log::{Level, LogRecord, MemoryLog};
+use eos_http::request::Request;
+use eos_http::response::Response;
+use eos_pydantic::value::{Dict, Value};
+use serde_json::Value as Json;
+
+use super::{Error, Logger, files, handle};
+
+fn config(world: &support::World) -> ConfigEos {
+    world
+        .config(
+            vec![
+                ("EOS_DIR".into(), world.text.clone()),
+                ("EOS_CONFIG_DIR".into(), world.text.clone()),
+            ],
+            Dict::new(),
+            &Dict::new(),
+        )
+        .unwrap()
+}
+
+fn get(config: &ConfigEos, target: &str) -> Response {
+    let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let row = ROUTES
+        .iter()
+        .find(|row| row.0 == "GET" && row.1 == path)
+        .unwrap();
+    let request = Request {
+        method: "GET".into(),
+        scheme: "http".into(),
+        path: path.into(),
+        raw_path: path.as_bytes().into(),
+        query_string: query.as_bytes().into(),
+        headers: vec![(b"host".to_vec(), b"localhost:8503".to_vec())],
+        ..Request::default()
+    };
+    match handle(row, request.clone(), config) {
+        Ok(Reply::Response(response)) => response,
+        Ok(Reply::Content(_)) => panic!("expected JSONResponse"),
+        Err(raised) => App::new(Arc::new(MemoryLog::default())).raised(&raised, &request),
+    }
+}
+
+fn replay(case: &str, count: usize) {
+    let world = support::World::new("log-replay");
+    let case: Json = serde_json::from_str(case).unwrap();
+    if let Some(text) = case["setup"]["files"]["output/eos.log"]["text"].as_str() {
+        fs::create_dir_all(world.root.join("output")).unwrap();
+        fs::write(world.root.join("output/eos.log"), text).unwrap();
+    }
+    let config = config(&world);
+    let mut compared = 0;
+    for exchange in case["exchanges"].as_array().unwrap() {
+        let target = exchange["request"]["target"].as_str().unwrap();
+        if !target.starts_with("/v1/logging/log") {
+            continue;
+        }
+        assert_eq!(exchange["request"]["method"], "GET");
+        let actual = get(&config, target);
+        let expected = &exchange["response"];
+        assert_eq!(actual.status, expected["status"], "{target}");
+        assert_eq!(
+            String::from_utf8(actual.body.clone()).unwrap(),
+            expected["body"]["text"],
+            "{target}"
+        );
+        let headers = expected["headers"].as_array().unwrap();
+        assert_eq!(actual.headers.len(), headers.len());
+        for pair in headers {
+            assert_eq!(
+                actual.header(pair[0].as_str().unwrap()).unwrap(),
+                pair[1].as_str().unwrap().as_bytes()
+            );
+        }
+        compared += 1;
+    }
+    assert_eq!(compared, count);
+}
+
+#[test]
+fn recorded_requests() {
+    replay(
+        include_str!("../../../../parity/rest/golden/a/logging.json"),
+        1,
+    );
+    replay(
+        include_str!("../../../../parity/rest/golden/a/logging_file.json"),
+        12,
+    );
+    replay(
+        include_str!("../../../../parity/rest/golden/b/config.json"),
+        2,
+    );
+}
+
+#[derive(Clone, Default)]
+struct Console(Arc<Mutex<Vec<u8>>>);
+impl Write for Console {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        self.0.lock().unwrap().write(data)
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Console {
+    fn logger(&self, env: Option<&str>) -> Logger {
+        Logger::with_console(env.map(str::to_owned), Box::new(self.clone()), false)
+    }
+    fn text(&self) -> String {
+        String::from_utf8(self.0.lock().unwrap().clone()).unwrap()
+    }
+}
+
+fn set(config: &mut ConfigEos, key: &str, value: &str) {
+    config.set_nested_value(key, &Value::from(value)).unwrap();
+}
+
+#[test]
+fn reconfigure_levels_directory_and_reset() {
+    let world = support::World::new("log-levels");
+    let mut config = config(&world);
+    let console = Console::default();
+    let logger = console.logger(None);
+    logger.update(&mut config).unwrap();
+    logger.update(&mut config).unwrap();
+    assert_eq!(console.text().lines().count(), 1);
+    assert!(
+        console
+            .text()
+            .contains("Logger reconfigured - console: INFO, file: None.")
+    );
+    assert_eq!(
+        config
+            .get_nested_value("logging/console_level")
+            .unwrap()
+            .as_str_like(),
+        Some("INFO")
+    );
+    let first = world.root.join("output/eos.log");
+    assert!(!first.exists());
+
+    set(&mut config, "logging/console_level", "warning");
+    set(&mut config, "logging/file_level", "debug");
+    logger.update(&mut config).unwrap();
+    logger.event(Level::Debug, "debug only");
+    logger.event(Level::Warning, "warning visible");
+    let text = fs::read_to_string(&first).unwrap();
+    assert_eq!(text.lines().count(), 3);
+    assert!(text.contains("debug only"));
+    assert!(!console.text().contains("debug only"));
+    assert!(console.text().contains(" | WARNING  | server:server:"));
+    assert!(console.text().contains("warning visible"));
+    assert_eq!(first.metadata().unwrap().permissions().mode() & 0o077, 0);
+
+    set(&mut config, "general/data_output_subpath", "new-output");
+    set(&mut config, "logging/file_level", "error");
+    logger.refresh(&config).unwrap();
+    logger.event(Level::Info, "quiet");
+    logger.ems_error("OPTIMIZATION");
+    let second = world.root.join("new-output/eos.log");
+    let line = fs::read_to_string(&second).unwrap();
+    assert_eq!(line.lines().count(), 1);
+    assert!(line.contains("Energy management failed - phase OPTIMIZATION"));
+    assert_eq!(fs::read_to_string(&first).unwrap(), text);
+    set(&mut config, "logging/file_level", "NONE");
+    logger.update(&mut config).unwrap();
+    logger.event(Level::Error, "disabled");
+    assert_eq!(fs::read_to_string(&second).unwrap(), line);
+    assert_eq!(get(&config, "/v1/logging/log").status, 200);
+    config.reset_settings().unwrap();
+    logger.refresh(&config).unwrap();
+    assert!(matches!(
+        config.get_nested_value("logging/console_level"),
+        Ok(Value::None)
+    ));
+    logger.event(Level::Info, "after reset");
+    assert!(console.text().contains("after reset"));
+    assert_eq!(fs::read_to_string(first).unwrap(), text);
+}
+
+#[test]
+fn sensitive_details_never_reach_the_sinks_or_readback() {
+    let world = support::World::new("log-readback");
+    let mut config = config(&world);
+    let console = Console::default();
+    let log = Arc::new(console.logger(Some("debug")));
+    log.update(&mut config).unwrap();
+    for field in ["console_level", "file_level"] {
+        assert_eq!(
+            config
+                .get_nested_value(&format!("logging/{field}"))
+                .unwrap()
+                .as_str_like(),
+            Some("DEBUG")
+        );
+    }
+    let app = App::new(log.clone());
+    app.log.log(LogRecord::uvicorn_access(
+        r#"private:1 - "GET /private?token=private HTTP/1.1" 200"#,
+    ));
+    app.log
+        .log(LogRecord::uvicorn_error("private", "private", "private"));
+    app.log.exception("RequestValidationError", "private");
+    app.log.log(LogRecord::loguru(Level::Debug, "private"));
+    log.ems_diagnostics(&[
+        "Prediction update failed - phase test:\nprivate".into(),
+        "Adapter update failed: private".into(),
+        "Tail forecast shortened: private".into(),
+        "private".into(),
+    ]);
+    log.ems_error("private");
+    log.event(Level::Info, "café 🦀");
+    let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
+    let response = get(&config, "/v1/logging/log");
+    assert_eq!(response.status, 200);
+    let returned = String::from_utf8(response.body).unwrap();
+    for text in [console.text(), file.clone(), returned.clone()] {
+        assert!(!text.contains("private"));
+        assert!(text.contains("GET request - HTTP 200"));
+        assert!(text.contains("Request validation failed"));
+        assert!(text.contains("Prediction update failed"));
+        assert!(text.contains("Adapter update failed"));
+        assert!(text.contains("Tail forecast shortened"));
+        assert!(text.contains("café 🦀"));
+    }
+    let records: Vec<Json> = file
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(records.len(), 11);
+    assert_eq!(
+        serde_json::from_str::<Vec<Json>>(&returned).unwrap(),
+        records
+    );
+    assert_eq!(records[1]["record"]["extra"]["request_id"], "app");
+    assert_eq!(records[1]["record"]["level"]["no"], 20);
+    assert_eq!(records[1]["record"]["name"], "uvicorn.access");
+    assert!(records[1]["record"]["time"]["timestamp"].is_number());
+    assert_eq!(records[3]["record"]["level"]["name"], "ERROR");
+    // Python checks top-level fields, even for its own nested Loguru lines.
+    assert_eq!(get(&config, "/v1/logging/log?level=INFO").body, b"[]");
+    assert_eq!(get(&config, "/v1/logging/log?contains=GET").body, b"[]");
+}
+
+#[test]
+fn environment_validation_and_unsafe_files() {
+    let world = support::World::new("log-files");
+    let mut config = config(&world);
+    let console = Console::default();
+    assert_eq!(
+        console.logger(Some("private")).update(&mut config),
+        Err(Error::Settings)
+    );
+    assert!(console.text().is_empty());
+    let logger = console.logger(Some("none"));
+    logger.update(&mut config).unwrap();
+    assert!(!world.root.join("output/eos.log").exists());
+    fs::create_dir_all(world.root.join("output")).unwrap();
+    let log = world.root.join("output/eos.log");
+    let target = world.root.join("private");
+    fs::write(&target, r#"{"token":"private"}"#).unwrap();
+    symlink(&target, &log).unwrap();
+    set(&mut config, "logging/file_level", "DEBUG");
+    for _ in 0..2 {
+        assert_eq!(logger.update(&mut config), Err(Error::File));
+        let response = get(&config, "/v1/logging/log");
+        assert_eq!(response.status, 500);
+        assert!(
+            !String::from_utf8(response.body)
+                .unwrap()
+                .contains("private")
+        );
+        fs::remove_file(&log).unwrap();
+        fs::hard_link(&target, &log).unwrap();
+    }
+    assert_eq!(
+        fs::read_to_string(&target).unwrap(),
+        r#"{"token":"private"}"#
+    );
+    fs::remove_file(&log).unwrap();
+    logger.update(&mut config).unwrap();
+    assert!(
+        fs::read_to_string(log)
+            .unwrap()
+            .contains("Logger reconfigured")
+    );
+}
+
+#[test]
+fn rotate_sparse_log_and_prune_only_expired_archives() {
+    let world = support::World::new("log-rotate");
+    let mut config = config(&world);
+    let logger = Console::default().logger(Some("INFO"));
+    logger.update(&mut config).unwrap();
+    let dir = world.root.join("output");
+    let log = dir.join("eos.log");
+    fs::OpenOptions::new()
+        .write(true)
+        .open(&log)
+        .unwrap()
+        .set_len(files::ROTATION + 2_000_000)
+        .unwrap();
+    assert_eq!(get(&config, "/v1/logging/log").status, 500);
+    let expired = dir.join("eos.2001-01-02_03-04-05_000000.log");
+    let keep = dir.join("eos.notes.log");
+    for path in [&expired, &keep] {
+        fs::File::create(path)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH)
+            .unwrap();
+    }
+    logger.event(Level::Info, "rotated");
+    assert!(!expired.exists());
+    assert!(keep.exists());
+    assert!(
+        fs::read_dir(dir)
+            .unwrap()
+            .flatten()
+            .any(|entry| entry.metadata().unwrap().len() == files::ROTATION + 2_000_000)
+    );
+    let line = fs::read_to_string(log).unwrap();
+    assert_eq!(line.lines().count(), 1);
+    assert!(line.contains("rotated"));
+}
+
+#[test]
+fn wide_limits_tail_and_serialization_errors() {
+    let world = support::World::new("log-values");
+    let config = config(&world);
+    fs::create_dir_all(world.root.join("output")).unwrap();
+    let log = world.root.join("output/eos.log");
+    fs::write(&log, "1\n2\n3\n").unwrap();
+    for (query, expected) in [
+        ("limit=99999999999999999999999999", "[1,2,3]"),
+        ("limit=-99999999999999999999999999", "[1]"),
+        ("limit=-99999999999999999999999999&tail=true", "[]"),
+        ("tail=on&limit=1", "[1]"),
+    ] {
+        assert_eq!(
+            get(&config, &format!("/v1/logging/log?{query}")).body,
+            expected.as_bytes()
+        );
+    }
+    fs::write(&log, b"\xff\n").unwrap();
+    assert_eq!(get(&config, "/v1/logging/log").status, 400);
+    fs::write(&log, r#"{"value":NaN}"#).unwrap();
+    assert_eq!(get(&config, "/v1/logging/log").status, 400);
+    assert_eq!(get(&config, "/v1/logging/log?level=INFO").body, b"[]");
+}
+
+#[test]
+fn explicit_environment_levels_override_fallback_and_concurrent_lines_stay_whole() {
+    let world = support::World::new("log-environment");
+    let mut config = world
+        .config(
+            vec![
+                ("EOS_DIR".into(), world.text.clone()),
+                ("EOS_CONFIG_DIR".into(), world.text.clone()),
+                ("EOS_LOGGING__CONSOLE_LEVEL".into(), "critical".into()),
+                ("EOS_LOGGING__LEVEL".into(), "debug".into()),
+                ("EOS_LOGGING__FILE_LEVEL".into(), "trace".into()),
+            ],
+            Dict::new(),
+            &Dict::new(),
+        )
+        .unwrap();
+    let console = Console::default();
+    let logger = console.logger(Some("debug"));
+    logger.update(&mut config).unwrap();
+    std::thread::scope(|scope| {
+        for _ in 0..3 {
+            scope.spawn(|| {
+                logger.trace("trace");
+                logger.event(Level::Error, "error");
+                logger.critical("critical");
+            });
+        }
+    });
+    let text = console.text();
+    assert_eq!(text.lines().count(), 3);
+    assert!(text.lines().all(|line| line.ends_with(" - critical")));
+    let response = get(&config, "/v1/logging/log");
+    let records: Vec<Json> = serde_json::from_slice(&response.body).unwrap();
+    assert_eq!(records.len(), 10);
+    for level in ["TRACE", "ERROR", "CRITICAL"] {
+        assert_eq!(
+            records
+                .iter()
+                .filter(|item| item["record"]["level"]["name"] == level)
+                .count(),
+            3
+        );
+    }
+}

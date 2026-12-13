@@ -11999,3 +11999,27 @@ serves the dashboard and API on 8503. Keep the Supervisor environment intact
 for Home Assistant detection, the adapter and the fixed `/data/config` path.
 Load tables compile into the binary. Profiles, solar data and the web bundle
 are read-only runtime assets. No EOSdash process or Python runtime is needed.
+
+## Live logging (`eos-logging`)
+
+`Logger::update` applies `core/logging.py:logging_track_config` to the live
+configuration at startup and after a nested logging assignment. Use
+`Logger::refresh` after rebuilding the model or changing the output directory.
+This preserves the null console setting of a reset (`a/config`). HTTP and EMS
+events use safe summaries. The sinks write synchronously to stderr and UTF-8
+Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks,
+request targets and raw exception text are omitted.
+
+The file rotates at 100 MB. Archive names use Loguru's Linux mtime fallback.
+Rotation requires hard links and prunes only timestamped EOS archives at least
+three days old. The reader opens the configured regular, single-link file
+through Linux `/proc/self/fd` even with the sink disabled. Existing log contents
+are trusted. Keep secrets out of files placed there. To bound `readlines()`,
+the reader rejects files over 100 MB plus one 1 MiB line, lines over 1 MiB,
+more than 500,000 CR or LF bytes and regexes over 4 KiB.
+
+`handle` replays `a/logging`, `a/logging_file` and the two log requests of
+`b/config`. As in Python, filters inspect top-level fields, so a level filter
+skips the writer's nested records. Tail returns the first matches from the
+last five times the limit. Missing files and unsupported or invalid regexes
+give 500. The regex language is the subset in `eos_core::logread`.
