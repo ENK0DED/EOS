@@ -478,12 +478,40 @@ fn apply_model(
     Ok(None)
 }
 
-// WAITING (eos-data provider)
 /// Run the base provider first. A model failure retains ETS and returns the log reason.
 pub fn update(
     sequence: &mut DataSequence,
     inputs: &mut ResidualLoadInputs<'_, '_>,
     transport: &dyn Transport,
+) -> Result<Option<String>> {
+    update_with(sequence, inputs, transport, ResidualLoadEngine::forecast)
+}
+
+/// Run the price update with a borrowed transport for model refresh as well.
+/// One refresh at most per forecast, with the same thirty-minute retry backoff.
+pub fn update_foreground(
+    sequence: &mut DataSequence,
+    inputs: &mut ResidualLoadInputs<'_, '_>,
+    transport: &dyn Transport,
+) -> Result<Option<String>> {
+    let wait = inputs.prices.wait;
+    update_with(sequence, inputs, transport, |engine, day, known, today| {
+        engine.forecast_foreground(day, known, today, transport, &|seconds| {
+            wait(seconds.ceil() as u64)
+        })
+    })
+}
+
+fn update_with(
+    sequence: &mut DataSequence,
+    inputs: &mut ResidualLoadInputs<'_, '_>,
+    transport: &dyn Transport,
+    forecast: impl FnOnce(
+        &mut ResidualLoadEngine,
+        Day,
+        &Series,
+        Day,
+    ) -> crate::Result<(Option<ForecastOutcome>, String)>,
 ) -> Result<Option<String>> {
     let path = inputs.engine.cache.folder.join("uncertainty.json");
     if read(&path, 1 << 20)
@@ -493,7 +521,7 @@ pub fn update(
         let _ = std::fs::remove_file(path);
     }
     base_update(sequence, inputs.prices, inputs.energy_charts, transport)?;
-    Ok(apply_model(ResidualLoadEngine::forecast, sequence, inputs)
+    Ok(apply_model(forecast, sequence, inputs)
         .unwrap_or_else(|e| Some(format!("{}: {}", e.class, e.py_str()))))
 }
 

@@ -369,6 +369,7 @@ pub struct ResidualLoadEngine {
     calibration: Calibration,
     background: Option<Background>,
     worker: Option<Worker>,
+    refresh_requested: bool,
     backoff_until: Ns,
     cached: Option<(Key, ForecastOutcome)>,
     /// Most recent worker state.
@@ -388,6 +389,7 @@ impl ResidualLoadEngine {
             curve: PriceCurve::default(),
             background,
             worker: None,
+            refresh_requested: false,
             backoff_until: 0,
             cached: None,
             status: "new",
@@ -458,6 +460,7 @@ impl ResidualLoadEngine {
             return;
         }
         let Some(transport) = self.background.clone() else {
+            self.refresh_requested = true;
             return;
         };
         let cache = self.cache.clone();
@@ -483,6 +486,27 @@ impl ResidualLoadEngine {
             }
             Err(e) => self.finished(&Err(e.into()), now()),
         }
+    }
+
+    /// Service the same refresh requests on the caller's thread when the
+    /// transport is borrowed. Keep a usable forecast on refresh failure.
+    pub fn forecast_foreground(
+        &mut self,
+        day: Day,
+        known: &Series,
+        today: Day,
+        transport: &dyn Transport,
+        wait: &dyn Fn(f64),
+    ) -> Result<(Option<ForecastOutcome>, String)> {
+        self.refresh_requested = false;
+        let result = self.forecast(day, known, today);
+        if self.refresh_requested
+            && self.run_once(today, transport, wait).is_ok()
+            && matches!(result, Ok((None, _)))
+        {
+            return self.forecast(day, known, today);
+        }
+        result
     }
 
     /// Issue the forecast or give the reason to keep the base provider's ETS slots.

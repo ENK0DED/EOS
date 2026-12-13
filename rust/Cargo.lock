@@ -444,6 +444,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-liveprices"
+version = "0.0.0"
+dependencies = [
+ "eos-cache",
+ "eos-commonsettings",
+ "eos-config",
+ "eos-data",
+ "eos-devsettings",
+ "eos-numeric",
+ "eos-prediction",
+ "eos-pricefeed",
+ "eos-profile",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-residualload",
+ "eos-tarifffeed",
+ "eos-time",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-loadfeed"
 version = "0.0.0"
 dependencies = [

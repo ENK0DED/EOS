@@ -11081,20 +11081,19 @@ fixture transports, including stored values and bounded hourly and quarter-hourl
 optimizer reads. `pricefeed/{hours,features,correct}` covers the Berlin market days,
 D+2 through D+5 revision fits, immutable daily issues and shifted price bands.
 
-The synchronous updates take `PriceInputs` until the provider trait exists. The
-optional one-hour cache revalidates response bytes in its own namespace. Python
-replay bypasses the file cache and Rust tests exercise it separately. `RevisionInputs`
-takes Stage A and the price curve from the residual-load engine. Scalar dot products
-can round differently from NumPy. Framework scheduling and cancellation, fixed and
-imported prices, residual-load training and calibration, and feed-in providers belong
-to other packages. Only the time-series operations these call sites use are ported.
+The synchronous updates take `PriceInputs`. The optional one-hour cache revalidates
+response bytes in its own namespace. `RevisionInputs` takes Stage A and the price
+curve from the residual-load engine. Scalar dot products can round differently
+from NumPy.
 
 To bound work, each response or revision file is limited to 4 MiB, 24 levels,
 128 members per object, 32,768 entries per array and 120,000 separators between
 items. Timestamp text is limited to 128 bytes and SMARD to 16 selected chunks.
-Price grids and forecasts allow 32,768 slots, seasonal fits 10,000 observations
-and a period of 672. The port checks the resampling span including adjacent records
-and refuses writes requiring over four million record shifts. Revision snapshots
+Histories, grids and forecasts allow 40,000 slots each, enough for a leap year
+of quarter-hours and the prediction horizon. Seasonal fits use the complete
+history and periods up to 672 with the existing single-threaded Holt-Winters
+solver. The port checks the resampling span including adjacent records and
+refuses writes requiring over four million record shifts. Revision snapshots
 allow 128 hours and 128 quantile bands.
 
 ## Residual-load electricity prices (`eos-residualload`)
@@ -11110,14 +11109,13 @@ two D+1 offsets. `update` checks complete-day fallback, native-slot records and
 the uncertainty file. Covariance in the scarcity curve uses a pairwise sum,
 so the last bits can differ from BLAS.
 
-Pass `ResidualLoadInputs` to `provider::update` until the provider trait exists.
-Reuse one engine per `elecprice_residualload` folder. Give it an owned transport
-for background refresh or call `run_once` explicitly. The caller gets the ETS
-fallback reason. The engine publishes worker snapshots between forecasts and
-reuses calibration from `eos-elecprice` and revisions from `eos-pricefeed`.
-The port uses versioned, checksummed `.rl` caches. Foreign or damaged files are
-cache misses. Python CSV, joblib and archive formats, the singleton registry,
-log throttling, worker priority and intermediate progress messages are omitted.
+The engine publishes worker snapshots between forecasts and reuses calibration
+from `eos-elecprice` and revisions from `eos-pricefeed`. It writes the fields of
+`uncertainty.json` in Python order. A missing archive starts empty. A damaged
+or incompatible one also disables calibration for this engine. Pruning keeps
+later issues when replaying earlier days, subject to a 366-issue archive limit.
+The port uses versioned, checksummed `.rl` caches. Refresh rebuilds the price
+curve, so historical revisions can affect error records sooner than in Python.
 
 The price-feed limits above apply to published slots, with at most 512 fallback
 dates. Hourly SMARD permits 1 MiB per reply, 4,096 rows per chunk, 768 selected
@@ -11137,21 +11135,18 @@ gap includes the horizon endpoint after an outage (`tarifffeed/energycharts/upda
 component. Dvhub stores published prices only. The shared `eos-pricefeed` base applies
 percentage deductions before fixed deductions, including to negative prices.
 
-Provider functions take settings, state, sequences and a transport explicitly. The
-framework owns provider registration, request caching and the import providers.
-Settings validation stays in `eos-providersettings`. Service answer models and
-Tibber's forecast selection are local until the electricity providers are integrated.
-The replay pins the clock and uses only fixtures. It bypasses the file-cache wrapper.
+Provider functions take settings, state, sequences and a transport explicitly.
+Settings validation stays in `eos-providersettings`. Energy-Charts coverage,
+Tibber forecasting, request caching and the grid and insertion limits are
+shared with `eos-pricefeed`. A rejected series leaves the last publication
+time intact. Standalone replay functions bypass the cache.
 
 To bound work before JSON decoding, responses are limited to 2 MiB, 24 levels,
 128 fields per object, 8,192 entries per array, 80,000 commas outside strings,
 8,192 bytes per encoded string and runs of 4,300 digits outside strings.
 Oversized inputs get `NotSupported` and follow each provider's usual outage policy.
-Fixed schedules are limited to 8,192 hours. History, forecasts, fee context and
-irregular grids are bounded at 32,768 slots. Seasonal fits take at most 10,000
-observations and a period of 672. Python can instead try to allocate a grid across
-decades. Service rows are written in stable whole-second order to avoid repeated
-front insertions. Python-only input types and library internals are outside this port.
+Fixed schedules are limited to 8,192 hours. Service rows are written in stable
+whole-second order to avoid repeated front insertions.
 
 ## Weather forecasts (`eos-weather`)
 
@@ -11884,3 +11879,30 @@ bound applies to compatibility forecast overrides and display arrays.
   usable forecast on request failure (`pvlocal/update_local_data`). Calibration
   and snow use the measurement store's quality rules. The two-million-reading
   guard counts all measurement rows times configured PV keys, including gaps.
+
+## Live price providers (`eos-liveprices`)
+
+Call `eos_liveprices::register(&mut prediction, Some(transport))?` once after
+constructing the registry. The five purchase and five feed-in providers use the
+current settings, EMS window, cache, transport and selected fee records.
+`eos-prediction` handles fixed and imported values. A matching direct-marketing
+tariff can mirror raw purchase prices. Otherwise SMARD feed-in calls the
+purchase provider's request and updates its source timestamp on a miss.
+
+The one-hour request cache distinguishes providers, arguments and the settings
+listed by each Python decorator. Hits retain the fetch time. Force bypasses
+lookup but reusing a cache file retains its original expiry until cleanup.
+`eos-liveprices/tests/providers.rs` exercises both sides of that boundary and
+a 48-hour DE-LU forecast with a retained leap year of quarter-hours.
+
+An owned transport enables background model refresh. With `None` the caller
+services a pending refresh synchronously using the borrowed transport, rounding
+retry waits up to whole seconds. A failed refresh retains ETS prices and backs
+off for 30 minutes. Changing the data folder joins the old worker and opens
+the new folder's cache, keeping at most one engine per registry.
+
+### Outside the parity bar
+
+The port omits OpenBLAS thread scheduling, Python-only input types, process
+singletons, log throttling and worker priority. It reads its own model caches
+and archives. Python CSV and joblib model files are outside this interface.

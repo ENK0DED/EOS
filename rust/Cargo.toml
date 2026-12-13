@@ -59,6 +59,7 @@ eos-optimization = { path = "crates/eos-optimization" }
 eos-ems = { path = "crates/eos-ems" }
 eos-legacy = { path = "crates/eos-legacy" }
 eos-pricefeed = { path = "crates/eos-pricefeed" }
+eos-liveprices = { path = "crates/eos-liveprices" }
 eos-residualload = { path = "crates/eos-residualload" }
 eos-tarifffeed = { path = "crates/eos-tarifffeed" }
 eos-weather = { path = "crates/eos-weather" }

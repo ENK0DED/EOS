@@ -1,0 +1,32 @@
+[package]
+name = "eos-liveprices"
+description = "Live electricity price and feed-in providers for the EOS prediction registry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-cache.workspace = true
+eos-config.workspace = true
+eos-data.workspace = true
+eos-prediction.workspace = true
+eos-pricefeed.workspace = true
+eos-pydantic.workspace = true
+eos-residualload.workspace = true
+eos-tarifffeed.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-commonsettings.workspace = true
+eos-devsettings.workspace = true
+eos-numeric.workspace = true
+eos-profile.workspace = true
+eos-providersettings.workspace = true
+eos-requests.workspace = true
+serde_json.workspace = true
