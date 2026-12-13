@@ -131,6 +131,13 @@ pub struct ServerConfig {
     /// until a connection ends, and the kernel's backlog holds the next ones. `None`: no
     /// limit, as the reference (`limit_concurrency=None`).
     pub max_connections: Option<usize>,
+    /// The longest a request head may take, from its first byte to its end, and a new
+    /// connection to send its first byte (120 s). Past it the connection is closed
+    /// without an answer, as by the keep-alive timer. `None`: no limit, as the reference.
+    pub head_timeout: Option<Duration>,
+    /// The longest a body being read may go without a byte (120 s); past it the
+    /// connection is closed without an answer. `None`: no limit, as the reference.
+    pub body_idle_timeout: Option<Duration>,
 }
 
 impl Default for ServerConfig {
@@ -141,6 +148,8 @@ impl Default for ServerConfig {
             date_header: true,
             access_log: true,
             max_connections: Some(1024),
+            head_timeout: Some(Duration::from_secs(120)),
+            body_idle_timeout: Some(Duration::from_secs(120)),
         }
     }
 }
@@ -344,7 +353,14 @@ struct Connection {
     body_target: bool,
     cycles: VecDeque<Cycle>,
     running: Option<Running>,
+    /// The keep-alive timer.
     deadline: Option<Instant>,
+    /// When the head or the body being received has taken too long
+    /// (`ServerConfig::head_timeout`, `body_idle_timeout`); it runs only while the
+    /// connection reads.
+    request_deadline: Option<Instant>,
+    /// The heads parsed so far.
+    heads: u64,
     closing: bool,
     /// The head being parsed asks for an upgrade (llhttp's `should_upgrade`).
     upgrade_pending: bool,
@@ -368,6 +384,7 @@ async fn connection(
     let _ = stream.set_nodelay(true);
     let server = stream.local_addr().ok().map(address);
     let (mut reader, mut writer) = stream.into_split();
+    let request_deadline = config.head_timeout.map(|timeout| Instant::now() + timeout);
     let mut state = Connection {
         app,
         config,
@@ -380,6 +397,8 @@ async fn connection(
         cycles: VecDeque::new(),
         running: None,
         deadline: None,
+        request_deadline,
+        heads: 0,
         closing: false,
         upgrade_pending: false,
         keep_alive_pending: true,
@@ -387,13 +406,20 @@ async fn connection(
     let mut chunk = ReadBuffer::new();
     let mut shutting_down = false;
     let mut peer_closed = false;
+    let mut was_reading = false;
     loop {
         state.start(&mut writer).await;
         if state.closing {
             break;
         }
         let reading = state.reading();
+        if reading && !was_reading {
+            // The time the connection did not read is not the client's.
+            state.restart_request_timer(Instant::now());
+        }
+        was_reading = reading;
         let deadline = state.deadline;
+        let request_deadline = state.request_deadline.filter(|_| reading);
         tokio::select! {
             read = chunk.read(&mut reader), if reading => {
                 match read {
@@ -403,10 +429,15 @@ async fn connection(
                     }
                     Ok(count) => {
                         state.deadline = None;
+                        let head_pending =
+                            matches!(state.parse, ParseState::Head) && !state.buffer.is_empty();
+                        let heads = state.heads;
                         let fed = state.feed(chunk.bytes(count));
                         chunk.release();
                         match fed {
-                            Fed::Continue => {}
+                            Fed::Continue => {
+                                state.request_timer(head_pending, heads, Instant::now());
+                            }
                             Fed::BadRequest => {
                                 state.bad_request(&mut writer).await;
                                 state.closing = true;
@@ -425,6 +456,9 @@ async fn connection(
                 state.respond(response, &mut writer).await;
             }
             () = sleep_until(deadline), if deadline.is_some() => {
+                state.closing = true;
+            }
+            () = sleep_until(request_deadline), if request_deadline.is_some() => {
                 state.closing = true;
             }
             changed = stopped.changed(), if !shutting_down => {
@@ -491,6 +525,34 @@ impl Connection {
         }
     }
 
+    /// The request timer after a read at `now`: from the first byte of a head
+    /// (`head_pending`: the head of `heads` already had bytes before the read), from the
+    /// last byte of a body, none between requests.
+    fn request_timer(&mut self, head_pending: bool, heads: u64, now: Instant) {
+        self.request_deadline = match &self.parse {
+            ParseState::Head if self.buffer.is_empty() => None,
+            ParseState::Head if head_pending && heads == self.heads => self.request_deadline,
+            ParseState::Head => self.config.head_timeout.map(|timeout| now + timeout),
+            ParseState::Body(body) if *body != BodyState::Done => {
+                self.config.body_idle_timeout.map(|timeout| now + timeout)
+            }
+            ParseState::Body(_) | ParseState::Closed | ParseState::Upgraded => None,
+        };
+    }
+
+    /// Start a running request timer again at `now`, when reading resumes.
+    fn restart_request_timer(&mut self, now: Instant) {
+        if self.request_deadline.is_none() {
+            return;
+        }
+        self.request_deadline = match &self.parse {
+            ParseState::Head => self.config.head_timeout,
+            ParseState::Body(_) => self.config.body_idle_timeout,
+            ParseState::Closed | ParseState::Upgraded => None,
+        }
+        .map(|timeout| now + timeout);
+    }
+
     /// Parse a chunk to its end (`feed_data`).
     fn feed(&mut self, data: &[u8]) -> Fed {
         match self.parse {
@@ -554,6 +616,7 @@ impl Connection {
 
     /// `on_headers_complete`: a new cycle, or the WebSocket answer.
     fn headers_complete(&mut self, head: Head) -> Option<Fed> {
+        self.heads += 1;
         let websocket = head.upgrade && head.upgrade_protocol().as_deref() == Some(b"websocket");
         if websocket {
             return Some(Fed::WebSocket(head));

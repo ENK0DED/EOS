@@ -251,3 +251,67 @@ fn connections_beyond_the_limit_wait_in_the_backlog() {
     let answer = ask(&mut fifth, b"", Duration::from_secs(3));
     assert!(answer.starts_with(b"HTTP/1.1 404 "), "{answer:?}");
 }
+
+/// Whether the server has closed `stream`: a read within `wait` ends the stream or fails
+/// with a reset (the bytes sent after the close).
+fn closed_within(stream: &mut std::net::TcpStream, wait: std::time::Duration) -> bool {
+    use std::io::Read;
+    stream
+        .set_read_timeout(Some(wait))
+        .unwrap_or_else(|e| panic!("{e}"));
+    let mut chunk = [0u8; 4096];
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(0) => return true,
+            Ok(_) => {}
+            Err(error) => return error.kind() == std::io::ErrorKind::ConnectionReset,
+        }
+    }
+}
+
+#[test]
+fn incomplete_requests_are_closed_after_their_time() {
+    use std::io::Write;
+    use std::time::Duration;
+    let limit = Duration::from_millis(300);
+    let server = common::Server::start_config(eos_http::wire::ServerConfig {
+        head_timeout: Some(limit),
+        body_idle_timeout: Some(limit),
+        ..eos_http::wire::ServerConfig::default()
+    });
+    let connect = || std::net::TcpStream::connect(server.addr).unwrap_or_else(|e| panic!("{e}"));
+    // A connection without a byte.
+    let mut silent = connect();
+    assert!(closed_within(&mut silent, Duration::from_secs(2)));
+    // A head that goes on for longer than the limit, a line every 100 ms.
+    let mut slow_head = connect();
+    let _ = slow_head.write_all(b"GET /nowhere HTTP/1.1\r\n");
+    for _ in 0..8 {
+        std::thread::sleep(Duration::from_millis(100));
+        let _ = slow_head.write_all(b"X-More: a\r\n");
+    }
+    assert!(closed_within(&mut slow_head, Duration::from_millis(100)));
+    // A body: a byte every 100 ms keeps the connection, silence closes it (the route does
+    // not read the body; its answer is sent at once).
+    let mut body = connect();
+    let answer = ask(
+        &mut body,
+        b"POST /nowhere HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\n",
+        Duration::from_millis(100),
+    );
+    assert!(answer.starts_with(b"HTTP/1.1 404 "), "{answer:?}");
+    for _ in 0..8 {
+        std::thread::sleep(Duration::from_millis(100));
+        body.write_all(b"a").unwrap_or_else(|e| panic!("{e}"));
+    }
+    assert!(!closed_within(&mut body, Duration::from_millis(100)));
+    assert!(closed_within(&mut body, Duration::from_secs(2)));
+    // Without the limits the reference's behaviour: open.
+    let server = common::Server::start_config(eos_http::wire::ServerConfig {
+        head_timeout: None,
+        body_idle_timeout: None,
+        ..eos_http::wire::ServerConfig::default()
+    });
+    let mut silent = std::net::TcpStream::connect(server.addr).unwrap_or_else(|e| panic!("{e}"));
+    assert!(!closed_within(&mut silent, Duration::from_millis(800)));
+}
