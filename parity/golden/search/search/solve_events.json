@@ -222,6 +222,13 @@
     ],
     "violations": [],
     "clock_calls": 676
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     676
+    ]
    }
   },
   {
@@ -407,6 +414,13 @@
     ],
     "violations": [],
     "clock_calls": 986
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     986
+    ]
    }
   },
   {
@@ -582,6 +596,13 @@
     ],
     "violations": [],
     "clock_calls": 648
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     648
+    ]
    }
   },
   {
@@ -759,6 +780,13 @@
     ],
     "violations": [],
     "clock_calls": 1006
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     1006
+    ]
    }
   },
   {
@@ -921,6 +949,13 @@
     ],
     "violations": [],
     "clock_calls": 818
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     818
+    ]
    }
   },
   {
@@ -1112,6 +1147,13 @@
     ],
     "violations": [],
     "clock_calls": 952
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     952
+    ]
    }
   },
   {
@@ -1275,6 +1317,13 @@
     ],
     "violations": [],
     "clock_calls": 764
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     764
+    ]
    }
   },
   {
@@ -1477,6 +1526,13 @@
     ],
     "violations": [],
     "clock_calls": 946
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     946
+    ]
    }
   },
   {
@@ -1502,6 +1558,13 @@
    "raises": {
     "type": "IndexError",
     "message": "tuple index out of range"
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     7
+    ]
    }
   },
   {
@@ -1535,6 +1598,13 @@
    "raises": {
     "type": "IndexError",
     "message": "tuple index out of range"
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     723
+    ]
    }
   },
   {
@@ -1696,6 +1766,13 @@
     ],
     "violations": [],
     "clock_calls": 202
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     202
+    ]
    }
   },
   {
@@ -1866,6 +1943,41 @@
     ],
     "violations": [],
     "clock_calls": 304
+   },
+   "after": {
+    "clock": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+     304
+    ]
+   }
+  },
+  {
+   "label": "small: fixed, event vehicle 2, default settings",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "start": null,
+    "affected": [
+     ["vehicle", 2]
+    ],
+    "clock": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   },
+   "after": {
+    "clock": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     5
+    ]
    }
   }
  ]

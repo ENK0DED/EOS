@@ -695,7 +695,8 @@ impl<'a> DeviceSearch<'a> {
 
     /// Searches every start: one after the other on a shared clock, in threads on the
     /// real clock (each with a copy of it, so all read one clock), as the reference does.
-    /// The outcomes are in the order of the starts; the first error in that order counts.
+    /// Every start runs to its end, also after another failed; the outcomes are in the order
+    /// of the starts, and the first error in that order counts.
     fn search_all(
         &self,
         jobs: Vec<Job<'_>>,
@@ -727,16 +728,23 @@ impl<'a> DeviceSearch<'a> {
                 });
                 results.into_iter().collect()
             }
-            clocks => jobs
-                .into_iter()
-                .map(|(settings, plan, order, affected)| {
-                    let clock: &mut dyn Clock = match clocks {
-                        Clocks::Shared(clock) => &mut **clock,
-                        Clocks::Real(real) => real,
-                    };
-                    self.search_from(settings, plan, order, affected, deadline, clock)
-                })
-                .collect(),
+            clocks => {
+                // Every start runs, also after one failed: the executor of the reference runs
+                // every submitted start, and `future.result()` raises the first error in the
+                // order of the starts once all were submitted (the synchronous executor of
+                // the recorder runs each at its submission, so all read the clock first).
+                let results: Vec<Result<Outcome, Error>> = jobs
+                    .into_iter()
+                    .map(|(settings, plan, order, affected)| {
+                        let clock: &mut dyn Clock = match clocks {
+                            Clocks::Shared(clock) => &mut **clock,
+                            Clocks::Real(real) => real,
+                        };
+                        self.search_from(settings, plan, order, affected, deadline, clock)
+                    })
+                    .collect();
+                results.into_iter().collect()
+            }
         }
     }
 

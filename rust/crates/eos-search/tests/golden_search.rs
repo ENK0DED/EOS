@@ -231,6 +231,16 @@ fn orders_and_pairs_match_python() -> Result<(), Error> {
     })
 }
 
+/// Returns the clock argument after a call: `[start, step]`, and the number of readings
+/// once the search ran, which the recorder appends also where the search raised.
+fn clock_after(clock: &StepClock, ran: bool) -> Value {
+    let mut items = vec![Value::from(clock.start), Value::from(clock.step)];
+    if ran {
+        items.push(count(clock.calls));
+    }
+    Value::list(items)
+}
+
 /// Returns the result of a search as the target records it (`solve`).
 fn result_value(result: &SearchResult, clock: Option<&StepClock>) -> Value {
     Value::map([
@@ -282,12 +292,16 @@ fn replay_searches(case: &str) -> Result<(), Error> {
             }
         };
         let built = DeviceSearch::new(problem, objective, None, settings.as_ref());
+        let ran = built.is_ok();
         let actual = built.and_then(|device_search| match clock.as_mut() {
             Some(clock) => device_search.solve_with_clock(start.as_ref(), &affected, clock),
             None => device_search.solve(start.as_ref(), &affected),
         });
         let actual = actual.map(|result| result_value(&result, clock.as_ref()));
         report.add(compare_outcome(call, actual));
+        if let Some(clock) = &clock {
+            report.add(call.compare_after("clock", clock_after(clock, ran)));
+        }
         Ok(())
     })
 }

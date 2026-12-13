@@ -8,7 +8,8 @@ The search reads ``time.perf_counter()`` and runs its starts in threads. A call 
 at its n-th reading (from 0), and the starts run one after the other in their order (a
 synchronous executor: ``submit`` runs the search at once). That makes a run with a time
 budget and the seconds of the statistics reproducible; ``clock_calls`` records the number of
-readings. A call without a clock keeps both, and its seconds are recorded by phase only
+readings, and the call appends it to ``clock`` (recorded as the argument after the call), so
+that it is recorded also where the search raises. A call without a clock keeps both, and its seconds are recorded by phase only
 (``None`` for the values): without a time budget the rest of the result does not depend on
 the clock or the threads. With a clock and a time budget, every heat plan gets at least one
 second of the budget (the recorder checks it), as the solver of the heat plan measures its
@@ -278,20 +279,46 @@ def _run(
     search = DeviceSearch(
         ss.problem(problem), ss.objective(problem, objective), None, _settings(settings, changes)
     )
-    return _solve_on(search, start, affected, clock)
+    stepper = _stepper(clock)
+    result, limits = _solve_on(search, start, affected, stepper)
+    return result, None if stepper is None else stepper.calls, limits
+
+
+def _stepper(clock: Optional[list[float]]) -> Optional[_StepClock]:
+    """Return the scripted clock of ``[start, step]``, None for the real clock."""
+    return None if clock is None else _StepClock(clock[0], clock[1])
 
 
 def _solve_on(
     search: DeviceSearch,
     start: Optional[Plan],
     affected: list[list[Any]],
-    clock: Optional[list[float]],
-) -> tuple[Any, Optional[int], list[Optional[float]]]:
-    stepper = None if clock is None else _StepClock(clock[0], clock[1])
+    stepper: Optional[_StepClock],
+) -> tuple[Any, list[Optional[float]]]:
     limits: list[Optional[float]] = []
     with _scripted(stepper, limits):
         result = search.solve(start, affected=[DeviceRef(kind, index) for kind, index in affected])
-    return result, None if stepper is None else stepper.calls, limits
+    return result, limits
+
+
+def _solve_counted(
+    search: DeviceSearch,
+    start: Optional[Plan],
+    affected: list[list[Any]],
+    clock: Optional[list[float]],
+) -> tuple[Any, Optional[int]]:
+    """Run ``solve``; on a scripted clock append the number of readings to ``clock``.
+
+    The count is appended also when the search raises, so that it is recorded with the
+    exception (the argument after the call).
+    """
+    stepper = _stepper(clock)
+    try:
+        result, _ = _solve_on(search, start, affected, stepper)
+    finally:
+        if clock is not None and stepper is not None:
+            clock.append(stepper.calls)
+    return result, None if stepper is None else stepper.calls
 
 
 def _result(result: Any, calls: Optional[int], seconds: bool) -> dict[str, Any]:
@@ -316,7 +343,10 @@ def solve(
     clock: Optional[list[float]],
 ) -> dict[str, Any]:
     """Call ``DeviceSearch.solve``; see the module for ``clock``."""
-    result, calls, _ = _run(problem, objective, settings, changes, start, affected, clock)
+    search = DeviceSearch(
+        ss.problem(problem), ss.objective(problem, objective), None, _settings(settings, changes)
+    )
+    result, calls = _solve_counted(search, start, affected, clock)
     return _result(result, calls, clock is not None)
 
 
@@ -330,7 +360,7 @@ def solve_given(
 ) -> dict[str, Any]:
     """Call ``DeviceSearch.solve`` on a problem, objective settings and settings given whole."""
     search = DeviceSearch(problem, Objective(problem, objective), None, settings)
-    result, calls, _ = _solve_on(search, start, affected, clock)
+    result, calls = _solve_counted(search, start, affected, clock)
     return _result(result, calls, clock is not None)
 
 
@@ -605,10 +635,10 @@ def _case(name: str, description: str) -> Case:
 def _scratch_cases() -> list[Case]:
     scratch = _case("solve", "DeviceSearch.solve from scratch, scripted clock, default settings.")
     for problem, objective in (*ss.SETUPS, *ss.EXTRA_OBJECTIVES, *VARIANTS):
-        scratch.call(f"{problem}: {objective}", problem, objective, None, {}, None, [], CLOCK)
+        scratch.call(f"{problem}: {objective}", problem, objective, None, {}, None, [], list(CLOCK))
     long = _case("solve_long", "DeviceSearch.solve from scratch on the ~long problems.")
     for problem, objective in LONG:
-        long.call(f"{problem}: {objective}", problem, objective, None, {}, None, [], CLOCK)
+        long.call(f"{problem}: {objective}", problem, objective, None, {}, None, [], list(CLOCK))
     real = _case("solve_real", "DeviceSearch.solve on the real clock and threads, no budget.")
     for problem, objective in (("many", "targets"), ("heated", "thermal"), ("house", "none")):
         real.call(
@@ -655,7 +685,7 @@ def _settings_cases() -> list[Case]:
                 changes,
                 None,
                 [],
-                CLOCK,
+                list(CLOCK),
             )
     return [case]
 
@@ -676,7 +706,7 @@ def _warm_cases() -> list[Case]:
         ("small", "fixed"),
     ):
         task = ss.problem(problem)
-        previous, _, _ = _run(problem, objective, "default", LIGHT, None, [], CLOCK)
+        previous, _, _ = _run(problem, objective, "default", LIGHT, None, [], list(CLOCK))
         shifted = shift_plan(task, previous.plan, 1)
         for tag, start in (("random plan", ss.plan(problem, 0)), ("shifted result", shifted)):
             for changes in warm_changes:
@@ -689,7 +719,7 @@ def _warm_cases() -> list[Case]:
                     {**LIGHT, **changes},
                     start,
                     [],
-                    CLOCK,
+                    list(CLOCK),
                 )
     return [case]
 
@@ -715,8 +745,20 @@ def _event_cases() -> list[Case]:
                 LIGHT,
                 start,
                 affected,
-                CLOCK,
+                list(CLOCK),
             )
+    # An event of a vehicle the problem does not have: every start runs and reads the clock
+    # before the first error is raised.
+    case.call(
+        "small: fixed, event vehicle 2, default settings",
+        "small",
+        "fixed",
+        "default",
+        {},
+        None,
+        [["vehicle", 2]],
+        [0.0, 1.0],
+    )
     return [case]
 
 
