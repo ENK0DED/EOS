@@ -524,6 +524,7 @@ def _transform_case() -> Case:
         " timedelta, then the range), and values nested 1,000 lists deep, which the"
         " validator must not walk.",
     )
+    inf, nan = float("inf"), float("nan")
     calls: list[tuple[str, Any, int, Optional[int]]] = [
         ("nested 1000", None, 1000, None),
         ("nested 1000 as hours", [1, 0, 0, 0], 1000, 1),
@@ -531,6 +532,34 @@ def _transform_case() -> Case:
         ("nested 1000 as seconds after a bytes hours", [1, b"x", 0, 0], 1000, 3),
         ("a dict of a list", {"a": [1, [2]]}, 0, None),
     ]
+    components: list[tuple[str, list[Any]]] = [
+        ("bytes hours, inf seconds", [1, b"x", 0, inf]),
+        ("bytes hours, nan seconds", [1, b"x", 0, nan]),
+        ("inf days, bytes hours", [inf, b"x", 0, 0]),
+        ("1e20 days", [1e20, 0, 0, 0]),
+        ("1e20 days, bytes hours", [1e20, b"x", 0, 0]),
+        ("1e20 seconds", [0, 0, 0, 1e20]),
+        ("list hours, 1e20 seconds", [0, [1], 0, 1e20]),
+        ("list minutes, inf seconds", [0, 0, [1], inf]),
+        ("str hours, inf seconds", [0, "x", 0, inf]),
+        ("str seconds", [0, 0, 0, "x"]),
+        ("str days, inf seconds", ["x", 0, 0, inf]),
+        ("inf days, str hours", [inf, "x", 0, 0]),
+        ("nan minutes, inf seconds", [0, 0, nan, inf]),
+        ("big minutes, bytes seconds", [0, 0, 10**30, b"x"]),
+        ("big days", [10**30, 0, 0, 0]),
+        ("list days", [[1], 0, 0, 0]),
+        ("tuple days", [(1,), 0, 0, 0]),
+        ("dict days", [{1: 2}, 0, 0, 0]),
+        ("set days", [{1}, 0, 0, 0]),
+        ("None days", [None, 0, 0, 0]),
+        ("timedelta days", [datetime.timedelta(1), 0, 0, 0]),
+        ("duration days", [pendulum.duration(1), 0, 0, 0]),
+        ("bool days", [True, 0, 0, 0]),
+        ("floats", [0.5, 1.5, 2.5, 3.5]),
+        ("tuple of four", (1, 2, 3, 4)),
+    ]
+    calls += [(label, value, 0, None) for label, value in components]
     for label, value, depth, place in calls:
         case.call(label, UTC_CTX, encode(value), depth, place)
     return case

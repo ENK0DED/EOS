@@ -131,6 +131,526 @@
     "type": "ValueError",
     "message": "Unsupported input type: <class 'dict'>"
    }
+  },
+  {
+   "label": "bytes hours, inf seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     1,
+     {"$bytes": "eA=="},
+     0,
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "bytes hours, nan seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     1,
+     {"$bytes": "eA=="},
+     0,
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf days, bytes hours",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     {"$f64": "7ff0000000000000", "repr": "inf"},
+     {"$bytes": "eA=="},
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: bytes"
+   }
+  },
+  {
+   "label": "1e20 days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     {"$f64": "4415af1d78b58c40", "repr": "1e+20"},
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C int"
+   }
+  },
+  {
+   "label": "1e20 days, bytes hours",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     {"$f64": "4415af1d78b58c40", "repr": "1e+20"},
+     {"$bytes": "eA=="},
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: bytes"
+   }
+  },
+  {
+   "label": "1e20 seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     0,
+     0,
+     0,
+     {"$f64": "4415af1d78b58c40", "repr": "1e+20"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C int"
+   }
+  },
+  {
+   "label": "list hours, 1e20 seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     0,
+     ["list", 1],
+     0,
+     {"$f64": "4415af1d78b58c40", "repr": "1e+20"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: list"
+   }
+  },
+  {
+   "label": "list minutes, inf seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     0,
+     0,
+     ["list", 1],
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "str hours, inf seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     0,
+     "x",
+     0,
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "str seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["list", 0, 0, 0, "x"],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta seconds component: str"
+   }
+  },
+  {
+   "label": "str days, inf seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     "x",
+     0,
+     0,
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate str (not \"int\") to str"
+   }
+  },
+  {
+   "label": "inf days, str hours",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     {"$f64": "7ff0000000000000", "repr": "inf"},
+     "x",
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: str"
+   }
+  },
+  {
+   "label": "nan minutes, inf seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     0,
+     0,
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "big minutes, bytes seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     0,
+     0,
+     ["int", "1000000000000000000000000000000"],
+     {"$bytes": "eA=="}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta seconds component: bytes"
+   }
+  },
+  {
+   "label": "big days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     ["int", "1000000000000000000000000000000"],
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C int"
+   }
+  },
+  {
+   "label": "list days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     ["list", 1],
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate list (not \"int\") to list"
+   }
+  },
+  {
+   "label": "tuple days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     ["tuple", 1],
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate tuple (not \"int\") to tuple"
+   }
+  },
+  {
+   "label": "dict days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     [
+      "dict",
+      [1, 2]
+     ],
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'dict' and 'int'"
+   }
+  },
+  {
+   "label": "set days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     ["set", 1],
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'set' and 'int'"
+   }
+  },
+  {
+   "label": "None days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["list", null, 0, 0, 0],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "timedelta days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     ["duration", "timedelta", 1, 0, 0, 0, 0],
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'datetime.timedelta' and 'int'"
+   }
+  },
+  {
+   "label": "duration days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     ["duration", "pendulum", 1, 0, 0, 0, 0],
+     0,
+     0,
+     0
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'Duration' and 'int'"
+   }
+  },
+  {
+   "label": "bool days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["list", true, 0, 0, 0],
+    "depth": 0,
+    "place": null
+   },
+   "result": ["duration", "pendulum", 1, 0, 0, 0, 0]
+  },
+  {
+   "label": "floats",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "list",
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "4004000000000000", "repr": "2.5"},
+     {"$f64": "400c000000000000", "repr": "3.5"}
+    ],
+    "depth": 0,
+    "place": null
+   },
+   "result": ["duration", "pendulum", 0, 48753, 500000, 0, 0]
+  },
+  {
+   "label": "tuple of four",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["tuple", 1, 2, 3, 4],
+    "depth": 0,
+    "place": null
+   },
+   "result": ["duration", "pendulum", 1, 7384, 0, 0, 0]
   }
  ]
 }

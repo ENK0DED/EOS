@@ -381,24 +381,21 @@ fn components_duration(value: &Value, items: &[Value]) -> eos_timewindow::Result
         )));
     }
     let inputs: Vec<Option<Input>> = items.iter().map(component_input).collect();
-    if let Some(all) = inputs.iter().cloned().collect::<Option<Vec<_>>>() {
-        let input = match value {
-            Value::Tuple(_) => Input::Tuple(all),
-            _ => Input::List(all),
-        };
-        return TimeWindow::transform_to_duration(&input);
-    }
-    // `Duration.__new__` computes `days + years * 365 + months * 30` first; then
-    // `timedelta.__new__` checks the type of seconds, minutes and hours, in that order.
-    for (index, component) in [
+    // `Duration.__new__` computes `days + years * 365 + months * 30` first (`years` and
+    // `months` are 0); then `timedelta.__new__` reads seconds, minutes, hours and days in
+    // that order, each a `TypeError` for a type it does not take and an `OverflowError`
+    // or `ValueError` for an infinite or NaN float; the range of the sum is checked only
+    // after every component is read.
+    for (index, step) in [
         (0, None),
         (3, Some("seconds")),
         (2, Some("minutes")),
         (1, Some("hours")),
+        (0, Some("days")),
     ] {
-        let (item, input) = (&items[index], &inputs[index]);
-        let Some(input) = input else {
-            return Err(type_error(match (component, item) {
+        let item = &items[index];
+        let Some(input) = &inputs[index] else {
+            return Err(type_error(match (step, item) {
                 (None, Value::Bytes(_)) => "can't concat int to bytes".to_owned(),
                 (None, Value::List(_)) => {
                     "can only concatenate list (not \"int\") to list".to_owned()
@@ -416,19 +413,38 @@ fn components_duration(value: &Value, items: &[Value]) -> eos_timewindow::Result
                 ),
             }));
         };
-        // The `TypeError` of this component alone is the one it raises in its turn.
+        // What this component raises alone, if it raises it in its own step: the `+` of
+        // days raises only a `TypeError`, the reading of a component a `TypeError` (of
+        // seconds, minutes or hours: days is a number once its `+` passed) or the error
+        // of making an int of a float.
         let mut alone = vec![Input::Int(0); 4];
         alone[index] = input.clone();
-        if let Err(Error::Py(e)) = TimeWindow::transform_to_duration(&Input::List(alone))
-            && e.kind == Kind::TypeError
-        {
-            return Err(Error::Py(e));
+        if let Err(Error::Py(e)) = TimeWindow::transform_to_duration(&Input::List(alone)) {
+            let own = match step {
+                None => e.kind == Kind::TypeError,
+                Some(_) => {
+                    (e.kind == Kind::TypeError && index != 0)
+                        || e.message.starts_with("cannot convert float")
+                }
+            };
+            if own {
+                return Err(Error::Py(e));
+            }
         }
     }
-    Err(Error::new(
-        Kind::NotImplementedError,
-        "a duration item without a Python form",
-    ))
+    let all = inputs
+        .into_iter()
+        .collect::<Option<Vec<_>>>()
+        .ok_or_else(|| {
+            Error::new(
+                Kind::NotImplementedError,
+                "a duration item without a Python form",
+            )
+        })?;
+    TimeWindow::transform_to_duration(&match value {
+        Value::Tuple(_) => Input::Tuple(all),
+        _ => Input::List(all),
+    })
 }
 
 /// What `validate_day_of_week_with_locale` raises: an exception of its own, or what the
