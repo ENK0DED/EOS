@@ -1,0 +1,2789 @@
+{
+ "format": "eos-golden/3",
+ "case": "heatpump/functions/evaluate_heat_pump_electricity",
+ "function": "parity.targets.heatpumpfunctions:evaluate_heat_pump_electricity",
+ "description": "The electricity of one interval at the edges: each ValueError in its order, the tolerance of 1e-5 W, underflow of the hours, overflow, every settings variant and constructed ratings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "power nan",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Thermal power must be finite"
+   }
+  },
+  {
+   "label": "power inf",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Thermal power must be finite"
+   }
+  },
+  {
+   "label": "duration nan",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Duration must be finite"
+   }
+  },
+  {
+   "label": "duration -inf",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Duration must be finite"
+   }
+  },
+  {
+   "label": "duration zero",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Duration must be positive and thermal power nonnegative"
+   }
+  },
+  {
+   "label": "duration -0.0",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Duration must be positive and thermal power nonnegative"
+   }
+  },
+  {
+   "label": "power negative",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "81a56e1fc2f8f359", "repr": "-1e-300"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Duration must be positive and thermal power nonnegative"
+   }
+  },
+  {
+   "label": "power -0.0",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "mean_electric_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "unsupported",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": false,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Electricity accounting requires a supported performance rating"
+   }
+  },
+  {
+   "label": "unsupported and negative",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": false,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Duration must be positive and thermal power nonnegative"
+   }
+  },
+  {
+   "label": "off with heat",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "An OFF heat pump must not deliver positive modelled heat"
+   }
+  },
+  {
+   "label": "off without heat",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "mean_electric_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "above max",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "40a77000029f16b1", "repr": "3000.00002"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Thermal load exceeds the rated maximum capacity"
+   }
+  },
+  {
+   "label": "max within tolerance",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "40a7700000a7c5ac", "repr": "3000.000005"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "406f400000dfb23b", "repr": "250.00000041666667"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+     "total_energy_wh": {"$f64": "4070bc00006fd91e", "repr": "267.7500004166667"},
+     "mean_electric_power_w": {"$f64": "4090bc00006fd91e", "repr": "1071.0000016666668"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "capacity_boundary_roundoff_tolerance_1e-5_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "at max",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "406ff80000000000", "repr": "255.75"},
+     "mean_electric_power_w": {"$f64": "408ff80000000000", "repr": "1023.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "below min",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "408f3ffff583a53c", "repr": "999.99998"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Running thermal load is below the known minimum modulation"
+   }
+  },
+  {
+   "label": "min within tolerance",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "408f3ffffd60e94f", "repr": "999.999995"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "4054d5555395f0df", "repr": "83.33333291666666"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "405645555395f0df", "repr": "89.08333291666666"},
+     "mean_electric_power_w": {"$f64": "407645555395f0df", "repr": "356.33333166666665"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "capacity_boundary_roundoff_tolerance_1e-5_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "below min off",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "mean_electric_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "no min",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "3fb5555555555555", "repr": "0.08333333333333333"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+     "total_energy_wh": {"$f64": "4031d55555555556", "repr": "17.833333333333336"},
+     "mean_electric_power_w": {"$f64": "4051d55555555556", "repr": "71.33333333333334"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "hours underflow",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "running": true,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "hours underflow off",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "running": false,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "hours underflow warm-up",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "standby_power_w", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "tiny duration",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "standby_power_w", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "017fbf9759bcaae2", "repr": "1.8518518518518518e-301"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "404bc71c71c71c71", "repr": "55.55555555555555"},
+     "total_energy_wh": {"$f64": "404bc71c71c71c71", "repr": "55.55555555555555"},
+     "mean_electric_power_w": {"$f64": "7f523a516e82d9b9", "repr": "1.9999999999999995e+305"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "huge duration",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "duration_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "7fba5f09f5cf1642", "repr": "1.8518518518518518e+307"},
+     "standby_energy_wh": {"$f64": "7f5440cc41e6b908", "repr": "2.2222222222222223e+305"},
+     "auxiliary_energy_wh": {"$f64": "7f62fcbf7dc84d78", "repr": "4.166666666666667e+305"},
+     "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+     "total_energy_wh": {"$f64": "7fbb47f322c4f392", "repr": "1.9157407407407407e+307"},
+     "mean_electric_power_w": {"$f64": "40858d5555555555", "repr": "689.6666666666666"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "int power and duration",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": 2000,
+    "duration_seconds": 900,
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "4064d55555555555", "repr": "166.66666666666666"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+     "total_energy_wh": {"$f64": "40670d5555555555", "repr": "184.41666666666666"},
+     "mean_electric_power_w": {"$f64": "40870d5555555555", "repr": "737.6666666666666"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "defaults True False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "mean_electric_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:startup_energy_wh", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "defaults True True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "mean_electric_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:startup_energy_wh", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "defaults False False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "mean_electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:startup_energy_wh", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "defaults False True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "mean_electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "unmodelled_electricity:startup_energy_wh", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "all extras True False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+     "total_energy_wh": {"$f64": "4061d80000000000", "repr": "142.75"},
+     "mean_electric_power_w": {"$f64": "4081d80000000000", "repr": "571.0"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "all extras True True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "4060580000000000", "repr": "130.75"},
+     "mean_electric_power_w": {"$f64": "4080580000000000", "repr": "523.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "all extras False False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "mean_electric_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "all extras False True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "mean_electric_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up True False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "standby_power_w", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "4044d55555555555", "repr": "41.666666666666664"},
+     "total_energy_wh": {"$f64": "4064d55555555555", "repr": "166.66666666666666"},
+     "mean_electric_power_w": {"$f64": "4084d55555555555", "repr": "666.6666666666666"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up True True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "standby_power_w", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "mean_electric_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up False False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "standby_power_w", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "mean_electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up False True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "standby_power_w", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "mean_electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up zero True False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "startup_warmup_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "startup_energy_wh", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "mean_electric_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up zero True True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "startup_warmup_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "startup_energy_wh", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "mean_electric_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up zero False False",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "startup_warmup_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "startup_energy_wh", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "mean_electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "warm-up zero False True",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": false,
+    "was_running": true,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "startup_warmup_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "startup_energy_wh", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "mean_electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "started": false,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "constructed cop zero",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "0000000000000000", "repr": "0.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["list", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "constructed cop zero, no heat",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "0000000000000000", "repr": "0.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["list", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "constructed cop tiny",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "000730d67819e8d2", "repr": "1e-308"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "7e37e43c8800759c", "repr": "1e+300"},
+      "supported": true,
+      "quality_flags": ["list", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "3 validation errors for HeatPumpElectricalBreakdown\nbase_energy_wh\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ntotal_energy_wh\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nmean_electric_power_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "constructed max nan",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "supported": true,
+      "quality_flags": ["list", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+     "total_energy_wh": {"$f64": "4061d80000000000", "repr": "142.75"},
+     "mean_electric_power_w": {"$f64": "4081d80000000000", "repr": "571.0"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "constructed min nan",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["list", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "4000000000000000", "repr": "2.0"},
+     "auxiliary_energy_wh": {"$f64": "400e000000000000", "repr": "3.75"},
+     "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+     "total_energy_wh": {"$f64": "4061d80000000000", "repr": "142.75"},
+     "mean_electric_power_w": {"$f64": "4081d80000000000", "repr": "571.0"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "configured_additional_electricity_outside_cop", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "constructed cop negative",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "c008000000000000", "repr": "-3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["list", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "running_auxiliary_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+      "startup_energy_wh": {"$f64": "4028000000000000", "repr": "12.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "running_auxiliary_power_w", "standby_power_w", "startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "3 validation errors for HeatPumpElectricalBreakdown\nbase_energy_wh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-125.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\ntotal_energy_wh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-107.25, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nmean_electric_power_w\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-429.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"
+   }
+  },
+  {
+   "label": "constructed cop tiny, warm-up zero",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "000730d67819e8d2", "repr": "1e-308"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": null,
+      "max_thermal_power_w": {"$f64": "7e37e43c8800759c", "repr": "1e+300"},
+      "supported": true,
+      "quality_flags": ["list", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "startup_warmup_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "extras_are_outside_cop": true
+     },
+     ["extras_are_outside_cop", "startup_energy_wh", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "3 validation errors for HeatPumpElectricalBreakdown\nbase_energy_wh\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ntotal_energy_wh\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nmean_electric_power_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "startup energy -0.0",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     ["startup_energy_wh"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "mean_electric_power_w": {"$f64": "407f400000000000", "repr": "500.0"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "constructed negative standby",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": {"$f64": "c014000000000000", "repr": "-5.0"},
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     ["standby_power_w"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for HeatPumpElectricalBreakdown\nstandby_energy_wh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1.25, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"
+   }
+  },
+  {
+   "label": "constructed nan warm-up",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "extras_are_outside_cop": false
+     },
+     ["startup_warmup_seconds"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "3 validation errors for HeatPumpElectricalBreakdown\nstartup_energy_wh\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ntotal_energy_wh\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nmean_electric_power_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "constructed -0.0 warm-up",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "4008000000000000", "repr": "3.0"},
+      "startup_warmup_seconds": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "extras_are_outside_cop": false
+     },
+     ["startup_energy_wh", "startup_warmup_seconds"],
+     null
+    ]
+   },
+   "result": [
+    "model",
+    "HeatPumpElectricalBreakdown",
+    {
+     "base_energy_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+     "standby_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "auxiliary_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "startup_energy_wh": {"$f64": "4008000000000000", "repr": "3.0"},
+     "total_energy_wh": {"$f64": "4060000000000000", "repr": "128.0"},
+     "mean_electric_power_w": {"$f64": "4080000000000000", "repr": "512.0"},
+     "started": true,
+     "quality_flags": ["tuple", "a", "b", "unmodelled_electricity:standby_power_w", "unmodelled_electricity:running_auxiliary_power_w", "startup_electricity_not_assumed_delivered_heat"]
+    },
+    ["auxiliary_energy_wh", "base_energy_wh", "mean_electric_power_w", "quality_flags", "standby_energy_wh", "started", "startup_energy_wh", "total_energy_wh"],
+    null
+   ]
+  },
+  {
+   "label": "constructed nan energy",
+   "args": {
+    "performance": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "cop": {"$f64": "4008000000000000", "repr": "3.0"},
+      "min_electric_power_w": null,
+      "max_electric_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "min_thermal_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
+      "max_thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "supported": true,
+      "quality_flags": ["tuple", "a", "b"],
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     ["cop", "max_electric_power_w", "max_thermal_power_w", "min_thermal_power_w", "quality_flags", "supported"],
+     null
+    ],
+    "thermal_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "duration_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "running": true,
+    "was_running": false,
+    "settings": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     ["startup_energy_wh"],
+     null
+    ]
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "3 validation errors for HeatPumpElectricalBreakdown\nstartup_energy_wh\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\ntotal_energy_wh\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nmean_electric_power_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  }
+ ]
+}

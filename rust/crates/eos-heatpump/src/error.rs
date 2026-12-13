@@ -100,3 +100,12 @@ impl From<eos_time::error::PyError> for Error {
         Self::Py(PyError::from(error))
     }
 }
+
+impl From<eos_numeric::math::MathError> for Error {
+    fn from(error: eos_numeric::math::MathError) -> Self {
+        Self::Py(PyError::new(
+            eos_numeric::PyException::class_name(&error),
+            error.to_string(),
+        ))
+    }
+}

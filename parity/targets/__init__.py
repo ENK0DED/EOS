@@ -360,6 +360,12 @@ TARGETS = {
             "the nested-value mixin of akkudoktoreos.core.pydantic on small and real models",
         ),
         Target(
+            "heatpump_functions",
+            "heatpump/functions",
+            "parity.targets.heatpumpfunctions",
+            "the curve, electricity, dew-point and frost functions of devices.heatpump",
+        ),
+        Target(
             "heatpump_models",
             "heatpump/models",
             "parity.targets.heatpumpmodels",

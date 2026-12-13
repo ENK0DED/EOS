@@ -300,7 +300,7 @@ fn has_duplicate<const N: usize>(coordinates: &[[f64; N]]) -> bool {
 }
 
 /// `x or 0.0` of an optional float: `None`, `0.0` and `-0.0` give `0.0`, NaN is true.
-fn or_zero(value: Option<f64>) -> f64 {
+pub(crate) fn or_zero(value: Option<f64>) -> f64 {
     match value {
         Some(x) if x != 0.0 => x,
         _ => 0.0,

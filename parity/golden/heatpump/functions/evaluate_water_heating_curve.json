@@ -1,0 +1,963 @@
+{
+ "format": "eos-golden/3",
+ "case": "heatpump/functions/evaluate_water_heating_curve",
+ "function": "parity.targets.heatpumpfunctions:evaluate_water_heating_curve",
+ "description": "The water heating curve at the edges: missing, not finite, int and bool outdoor temperatures, the heating limit, clamping, overflow and constructed curves.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "outdoor none",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": null,
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Water heating curve requires outdoor air temperature"
+   }
+  },
+  {
+   "label": "outdoor nan",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Outdoor temperature must be finite"
+   }
+  },
+  {
+   "label": "outdoor inf",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Outdoor temperature must be finite"
+   }
+  },
+  {
+   "label": "outdoor -inf",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Outdoor temperature must be finite"
+   }
+  },
+  {
+   "label": "outdoor true",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": true,
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4041db6db6db6db7", "repr": "35.714285714285715"},
+     "unbounded_flow_temperature_c": {"$f64": "4041db6db6db6db7", "repr": "35.714285714285715"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor int",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": 3,
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4041249249249249", "repr": "34.285714285714285"},
+     "unbounded_flow_temperature_c": {"$f64": "4041249249249249", "repr": "34.285714285714285"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor -0.0",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "404236db6db6db6e", "repr": "36.42857142857143"},
+     "unbounded_flow_temperature_c": {"$f64": "404236db6db6db6e", "repr": "36.42857142857143"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor heating limit",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4030000000000000", "repr": "16.0"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "unbounded_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "heating_requested": false,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor below limit",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "402fffffffffffff", "repr": "15.999999999999998"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "unbounded_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor design",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "c028000000000000", "repr": "-12.0"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+     "unbounded_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor very cold",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "ffee42d130773b76", "repr": "-1.7e+308"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+     "unbounded_flow_temperature_c": {"$f64": "7fe59d70d979bcc2", "repr": "1.2142857142857142e+308"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto", "flow_temperature_clamped_to_configured_bounds"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor very warm",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "7fee42d130773b76", "repr": "1.7e+308"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "unbounded_flow_temperature_c": {"$f64": "ffe59d70d979bcc2", "repr": "-1.2142857142857142e+308"},
+     "heating_requested": false,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto", "flow_temperature_clamped_to_configured_bounds"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "outdoor string",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": "5.5",
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4040400000000000", "repr": "32.5"},
+     "unbounded_flow_temperature_c": {"$f64": "4040400000000000", "repr": "32.5"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "room target nan",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4024000000000000", "repr": "10.0"},
+    "room_target_c": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Room target must be finite"
+   }
+  },
+  {
+   "label": "room target inf",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4024000000000000", "repr": "10.0"},
+    "room_target_c": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Room target must be finite"
+   }
+  },
+  {
+   "label": "room target int",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4024000000000000", "repr": "10.0"},
+    "room_target_c": 21
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "403ec92492492492", "repr": "30.785714285714285"},
+     "unbounded_flow_temperature_c": {"$f64": "403ec92492492492", "repr": "30.785714285714285"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "room target overflow",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4024000000000000", "repr": "10.0"},
+    "room_target_c": {"$f64": "7fec7b1f3cac7433", "repr": "1.6e+308"}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for WaterHeatingCurveResult\nunbounded_flow_temperature_c\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "room target -overflow",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4024000000000000", "repr": "10.0"},
+    "room_target_c": {"$f64": "ffec7b1f3cac7433", "repr": "-1.6e+308"}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for WaterHeatingCurveResult\nunbounded_flow_temperature_c\n  Input should be a finite number [type=finite_number, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "room target unclamped",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4024000000000000", "repr": "10.0"},
+    "room_target_c": {"$f64": "4034555555555555", "repr": "20.333333333333332"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "403dc92492492492", "repr": "29.785714285714285"},
+     "unbounded_flow_temperature_c": {"$f64": "403dc92492492492", "repr": "29.785714285714285"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "unbounded equals minimum",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4030000000000000", "repr": "16.0"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "unbounded_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "heating_requested": false,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "unbounded equals maximum",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "c028000000000000", "repr": "-12.0"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+     "unbounded_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "minimum -0.0, unbounded 0.0",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "max_flow_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4030000000000000", "repr": "16.0"},
+    "room_target_c": {"$f64": "4034000000000000", "repr": "20.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "8000000000000000", "repr": "-0.0"},
+     "unbounded_flow_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "heating_requested": false,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "constructed no width",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "constructed inverted",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "unbounded_flow_temperature_c": {"$f64": "c03b000000000000", "repr": "-27.0"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto", "flow_temperature_clamped_to_configured_bounds"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "constructed min above max",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4049000000000000", "repr": "50.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+     "unbounded_flow_temperature_c": {"$f64": "4049849249249249", "repr": "51.035714285714285"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto", "flow_temperature_clamped_to_configured_bounds"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "constructed nan max",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "2 validation errors for WaterHeatingCurveResult\nflow_temperature_c\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nunbounded_flow_temperature_c\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "constructed nan min",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for WaterHeatingCurveResult\nunbounded_flow_temperature_c\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "constructed nan gain",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for WaterHeatingCurveResult\nunbounded_flow_temperature_c\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "constructed negative gain",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "c000000000000000", "repr": "-2.0"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "403cdb6db6db6db8", "repr": "28.85714285714286"},
+     "unbounded_flow_temperature_c": {"$f64": "403cdb6db6db6db8", "repr": "28.85714285714286"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  },
+  {
+   "label": "constructed infinite limit",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for WaterHeatingCurveResult\nunbounded_flow_temperature_c\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "constructed -0.0 bounds",
+   "args": {
+    "curve": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "max_flow_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ],
+    "temp_air": {"$f64": "4014000000000000", "repr": "5.0"},
+    "room_target_c": {"$f64": "4036000000000000", "repr": "22.0"}
+   },
+   "result": [
+    "model",
+    "WaterHeatingCurveResult",
+    {
+     "flow_temperature_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "unbounded_flow_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+     "heating_requested": true,
+     "quality_flags": ["tuple", "configured_static_water_curve", "outdoor_threshold_not_a_recovery_veto", "flow_temperature_clamped_to_configured_bounds"]
+    },
+    ["flow_temperature_c", "heating_requested", "quality_flags", "unbounded_flow_temperature_c"],
+    null
+   ]
+  }
+ ]
+}

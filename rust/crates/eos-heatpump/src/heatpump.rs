@@ -12,7 +12,14 @@
 //!   `bisect_left`, `max`, `set`).
 
 pub mod classes;
+pub mod functions;
 pub mod models;
+
+pub use functions::{
+    WeatherAttributes, WeatherRecord, calculate_dew_point, evaluate_heat_pump_electricity,
+    evaluate_water_heating_curve, frost_defrost_rate_per_hour, frost_energy_per_defrost_kwh,
+    frost_physics_skip_flag,
+};
 
 pub use models::{
     FromInstance, HeatPumpCapacityPoint, HeatPumpCopPoint, HeatPumpDefrostSettings,

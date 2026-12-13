@@ -9124,3 +9124,39 @@ by their bits (`validate`, `validate_each`), a `max_length` of 2047 (`describe`,
 changes found no case because they give the same answer: the first instead of the last
 maximum of equal coordinates (duplicate maxima are refused before), and NaN as 0 in
 `x or 0.0` (NaN > 0 is false either way).
+
+### Curve, electricity, dew point and frost
+
+The golden cases are recorded by the target `heatpump_functions`
+(`parity/golden/heatpump/functions/`): single calls for the edges, sweeps of edge values
+and seeded random sweeps of 800 calls each (29 sweeps, 16,913 calls).
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `weather: WeatherDataRecord` | `WeatherRecord` trait, `WeatherAttributes` (`// WAITING (weatherabc)`) | A validated record holds a float or `None`: ints, bools and numeric strings become floats before the function sees them. | `evaluate_water_heating_curve` "outdoor none", "outdoor true", "outdoor int", "outdoor string" |
+| `_finite(value, name)` | `finite(f64, name)` | NaN and the infinities raise `ValueError(f"{name} must be finite")`, checked in the order of the source. | every case, "... nan", "... inf" |
+| `min(curve.max, max(curve.min, unbounded))` | `py::min`, `py::max` in this argument order | Of equal zeros the first argument stays: a minimum of -0.0 and an unbounded 0.0 give -0.0, with no clamp flag (`-0.0 != 0.0` is false). | "minimum -0.0, unbounded 0.0", "unbounded equals minimum" |
+| results built as `Model(**fields)` | `Validated::new` | A result that is not finite (overflow of the room target, a power over a tiny COP) or is negative (a constructed negative COP or standby) is the `ValidationError` of the result model, listing each refused field. | "room target overflow", "constructed cop tiny", "constructed negative standby" |
+| divisions | `py::true_div` | `ZeroDivisionError("float division by zero")` for a constructed curve of no width, a COP of 0 (also `0.0 / 0.0`), hours that round to 0 (`5e-324 / 3600`) and ramps of no width. | "constructed no width", "constructed cop zero", "hours underflow", `frost_defrost_rate_per_hour_sweep` "constructed zone of no width" |
+| `settings.x or 0.0`, `if started and settings.startup_warmup_seconds` | `or_zero`, `filter(w != 0.0)` | -0.0 is false (a validated startup energy of -0.0 gives 0.0), NaN is true; a warm-up of 0 adds nothing, so `0 * inf` is never computed. | "startup energy -0.0", "constructed cop tiny, warm-up zero", "constructed nan warm-up" |
+| the 1e-5 W tolerance | `POWER_TOLERANCE_W` | Within it the load passes with the flag `capacity_boundary_roundoff_tolerance_1e-5_w`; a running minimum only. | "max within tolerance", "min within tolerance", "below min off" |
+| the quality flags | appended in the order of the source | The rating's flags, the tolerance flag, the unmodelled extras (no startup energy flag with a warm-up), the boundary, the startup flag. | every settings variant |
+| `math.log(rh / 100)` | `eos_numeric::math::log` | A humidity of 5e-324 divides to 0 and raises `ValueError("math domain error")`. A huge temperature at 100 % gives `alpha` of 17.62 (refused); an overflow to infinity too. | `calculate_dew_point_sweep` "edges" |
+| `min(max(x, 0.0), 1.0)` of the frost ramps | `py::min(py::max(x, 0.0), 1.0)` | A NaN ramp keeps NaN; a constructed inverted zone gives -0.0 at its end, kept. | "constructed nan zone end edges", "constructed inverted zone edges" |
+| `max([...] + [...])` | `max_of`: the first item, replaced by a greater one | A NaN first item stays the maximum; a later NaN is skipped. No items raise `ValueError("max() iterable argument is empty")` (Python 3.13's text). | `frost_energy_per_defrost_kwh` "nan first", "nan later", "no points" |
+| `frost_physics_skip_flag` | `Option<&str>` | The three checks in order. | `frost_physics_skip_flag` (all 12) |
+
+### Checked by deliberate changes (eos-heatpump, functions)
+
+Each change below was made alone and found by a case; after it the file was restored:
+the argument order of `max` of a list (`frost_energy_per_defrost_kwh`), of the curve's
+`max` and `min` (`evaluate_water_heating_curve`), no clamp flag and `<=` for
+`heating_requested` (both curve cases), a tolerance of 0, a warm-up of 0 as true, no
+skip of the startup flag with a warm-up, another sum order of the total and `unwrap_or`
+for `or 0.0` (`evaluate_heat_pump_electricity`, and the sweep where it shows), `<` for
+-243.12, a plain `ln`, `>` for 17.62 (`calculate_dew_point_sweep`), a humidity of 100
+outside, the argument order of the zone's `max`, a plain division of the gate, another
+product order (`frost_defrost_rate_per_hour_sweep`), the humidity checked first
+(`frost_physics_skip_flag`). One change found no case because it gives the same answer:
+a plain division `base / hours` where the hours are 0 yields NaN, but `total / hours`
+raises the same `ZeroDivisionError` right after.
