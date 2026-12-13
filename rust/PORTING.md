@@ -9442,6 +9442,15 @@ compared too. `validate` of a host that is unknown raises `gaierror` out of
 | `plan: EOSdashPlanSettings = Field(default_factory=EOSdashPlanSettings)` | `Field::try_factory("EOSdashPlanSettings", ...)` | A new instance per default; the factory name is the class name. | `describe` call 8 |
 | `__doc__` of each class | `ModelBuilder::doc` | As Python 3.13 stores it: the shared indentation removed, the line of the closing quotes kept as a final `\n`. | `model_docs` (one changed line fails call 0) |
 
+### Outside the parity bar
+
+Under the bar of 2026-12-13 (only inputs a real installation can produce must agree), no
+item of the last fix round was dropped: all were committed before the change. Several
+cases of this crate test inputs only Python code can build and stay as committed: members
+of `class HostText(str, Enum)` and `IntEnum` members in the host, port and level fields,
+bytes for ports and the former penalty, the direct calls of `validate_level`, and the
+nesting depth of the JSON reader (`optimization/validate_json_limits`, skipped).
+
 ### What is not ported, and the deliberate differences
 
 - `OptimizationSolution` (dates and data frames) and the time windows of `configabc.py`
