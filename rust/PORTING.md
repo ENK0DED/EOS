@@ -2226,10 +2226,6 @@ every window, and the reserve through the real `eos-objective` function;
 - `Union[int, str]` (`day_of_week`) dumps `True` as `true` in mode `json`, pydantic as
   `1` (plain `int` and `Optional[int]` are right). The call
   `validate_day_of_week_with_locale` "true" is skipped (WAITING eos-pydantic).
-- `exclude_defaults` leaves out a `duration` of `PT0S`, which pydantic writes (its
-  default is another object): the configuration file `config/config.py` writes (lines
-  180, 1392, 1586) would lose the field. The 37 calls of `time_window/config_dump` whose
-  dump holds it are skipped (WAITING eos-pydantic); the other 27 agree.
 
 ### Outside the parity bar
 

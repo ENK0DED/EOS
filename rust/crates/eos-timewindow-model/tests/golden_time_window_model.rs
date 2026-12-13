@@ -246,19 +246,6 @@ fn validate() -> Result<(), Error> {
     })
 }
 
-/// Whether a recorded dump holds `"duration": "PT0S"` (as a dict entry or in JSON text).
-fn holds_zero_duration(value: &Golden) -> bool {
-    match value {
-        Golden::Str(text) => text.contains("\"duration\": \"PT0S\""),
-        Golden::List(items) => items.iter().any(holds_zero_duration),
-        Golden::Map(entries) => entries.iter().any(|(key, item)| {
-            (key == "duration" && matches!(item, Golden::Str(t) if t == "PT0S"))
-                || holds_zero_duration(item)
-        }),
-        _ => false,
-    }
-}
-
 /// The dumps of `config/config.py` of an instance validated from JSON.
 #[test]
 fn config_dump() -> Result<(), Error> {
@@ -275,12 +262,6 @@ fn config_dump() -> Result<(), Error> {
         ..DumpArgs::default()
     };
     replay("timewindow_model/time_window/config_dump", |call| {
-        // WAITING (eos-pydantic): `exclude_defaults` leaves out a `duration` of `PT0S`, which
-        // pydantic writes (the default is another object); every other dump agrees.
-        if call.result().is_some_and(holds_zero_duration) {
-            call.skip("eos-pydantic leaves a duration of PT0S out under exclude_defaults");
-            return Ok(Ok(()));
-        }
         let class = registry.model(str_arg(call, "model")?);
         let text = str_arg(call, "text")?;
         let outcome = with_context(context(call)?, || -> Result<Golden, PyError> {
