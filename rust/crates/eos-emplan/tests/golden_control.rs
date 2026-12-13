@@ -204,7 +204,15 @@ const SKIPS: &[Skip] = &[
         label: "input description instance UTC python",
         reason: SUBCLASS_INSTANCE,
     },
+    Skip {
+        case: "emplan/control/base_instruction/validate",
+        label: "subclass instance python",
+        reason: SUBCLASS_INSTANCE_OF_BASE,
+    },
 ];
+
+// WAITING: eos-pydantic: an instance of a subclass where its base class is declared.
+const SUBCLASS_INSTANCE_OF_BASE: &str = "pydantic returns a valid `OMBCInstruction` as it is from      `BaseInstruction.model_validate`, eos-pydantic does not know it for an instance of      `BaseInstruction` and runs `accept_resource_id` on it: AttributeError \"'OMBCInstruction'      object has no attribute 'pop'\"";
 
 /// `Meta::text()` of `eos-pydantic` writes `allow_inf_nan` as pydantic's general metadata.
 //

@@ -13,7 +13,7 @@ use std::sync::{Arc, OnceLock};
 
 use eos_coremodel::hint;
 use eos_coremodel::pydantic::{self as coremodel, DumpArgs};
-use eos_emplan::emplan::enums;
+use eos_emplan::emplan::{enums, instruction};
 use eos_parity::{Call, Case, Error, Map, Mismatch, Report, Value as Golden, compare_identical};
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{Config, Default, Extra, ModelClass};
@@ -190,8 +190,9 @@ pub type Validator = dyn Fn(&Arc<ModelClass>, &Golden, &str, &pt::Registry) -> V
 /// The result of one validation, or an input without Rust form.
 pub type ValidateResult = Result<Result<Value, ModelError>, NoRustForm>;
 
-/// `model_validate`, `model_validate_json` and the class called (`init`), as `eos-pydantic`
-/// runs them.
+/// `model_validate`, `model_validate_json` (as `eos-pydantic` runs them), the class called
+/// (`init`, [`instruction::instantiate`]) and `model_construct` (`construct`,
+/// [`instruction::construct`]).
 pub fn plain_validate(
     class: &Arc<ModelClass>,
     data: &Golden,
@@ -202,7 +203,21 @@ pub fn plain_validate(
         decode(data, registry).map(|value| model::model_validate(class, &value, strict))
     };
     match kind {
-        "python" | "init" => python(None),
+        "python" => python(None),
+        "init" => decode(data, registry).map(|value| instruction::instantiate(class, &value)),
+        "construct" => match decode(data, registry)? {
+            Value::Dict(items) => Ok(instruction::construct(
+                class,
+                items
+                    .iter()
+                    .filter_map(|(key, value)| match key {
+                        Value::Str(key) => Some((key.clone(), value.clone())),
+                        _ => None,
+                    })
+                    .collect(),
+            )),
+            _ => Err(pt::NoRustForm("model_construct of no dict".to_owned())),
+        },
         "strict" => python(Some(true)),
         "json" => Ok(model::model_validate_json(
             class,

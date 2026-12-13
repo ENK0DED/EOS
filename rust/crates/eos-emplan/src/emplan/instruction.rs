@@ -69,7 +69,8 @@ pub fn instruction_model(name: &str) -> ModelBuilder {
 }
 
 /// `core/emplan.py:BaseInstruction`: the abstract base class of the instructions. Python
-/// cannot make an instance of it: see [`refuse_abstract`].
+/// cannot make an instance of it: see [`instantiate`], [`construct`] and
+/// [`refuse_abstract`].
 #[must_use]
 pub fn base_instruction() -> &'static Arc<ModelClass> {
     static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
@@ -79,10 +80,50 @@ pub fn base_instruction() -> &'static Arc<ModelClass> {
 /// The `TypeError` of `ABC` for an instance of `BaseInstruction`.
 const ABSTRACT: &str = "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'";
 
-/// What `BaseInstruction.model_validate(...)` (and `model_validate_json`, the class called,
-/// `model_construct`) gives: the `TypeError` of the abstract class where the validation
-/// made an instance of it. pydantic-core makes the instance only after the input is
-/// valid, so a `ValidationError` and the errors of the validators come first.
+/// The `TypeError` of `ABC` for `BaseInstruction`, which `object.__new__` raises.
+fn abstract_error() -> ModelError {
+    ModelError::Raised(PyErrorValue {
+        class: "TypeError".to_owned(),
+        message: ABSTRACT.to_owned(),
+    })
+}
+
+/// `cls(**kwargs)` of a model class, with the items of the dict `kwargs`: Python makes the
+/// instance (`object.__new__`) before `__init__` validates, so for `BaseInstruction` the
+/// `TypeError` of `ABC` comes first, whatever `kwargs` holds, and no validator runs (no
+/// UUID is asked for). Other classes validate `kwargs` as `model_validate` does.
+///
+/// # Errors
+///
+/// `TypeError` for `BaseInstruction`; the `ValidationError` or the error a validator raises.
+pub fn instantiate(class: &Arc<ModelClass>, kwargs: &Value) -> Result<Value, ModelError> {
+    if Arc::ptr_eq(class, base_instruction()) {
+        return Err(abstract_error());
+    }
+    eos_pydantic::model::model_validate(class, kwargs, None)
+}
+
+/// `cls.model_construct(**values)` of a model class: it makes the instance with
+/// `cls.__new__` first, so for `BaseInstruction` the `TypeError` of `ABC`.
+///
+/// # Errors
+///
+/// `TypeError` for `BaseInstruction`.
+pub fn construct(
+    class: &Arc<ModelClass>,
+    values: Vec<(String, Value)>,
+) -> Result<Value, ModelError> {
+    if Arc::ptr_eq(class, base_instruction()) {
+        return Err(abstract_error());
+    }
+    Ok(eos_pydantic::model::model_construct(class, values))
+}
+
+/// What `BaseInstruction.model_validate(...)` and `model_validate_json` give: the
+/// `TypeError` of the abstract class where the validation made an instance of it.
+/// pydantic-core makes the instance only after the input is valid, so a `ValidationError`
+/// and the errors of the validators come first. The class called and `model_construct`
+/// make the instance first: [`instantiate`], [`construct`].
 ///
 /// # Errors
 ///
@@ -90,10 +131,7 @@ const ABSTRACT: &str = "Can't instantiate abstract class BaseInstruction without
 pub fn refuse_abstract(result: Result<Value, ModelError>) -> Result<Value, ModelError> {
     match result {
         Ok(Value::Model(instance)) if Arc::ptr_eq(&instance.class, base_instruction()) => {
-            Err(ModelError::Raised(PyErrorValue {
-                class: "TypeError".to_owned(),
-                message: ABSTRACT.to_owned(),
-            }))
+            Err(abstract_error())
         }
         other => other,
     }

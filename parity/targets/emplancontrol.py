@@ -21,6 +21,7 @@ from parity.emplanmodels import (
     MODELS,
     _call,
     _decode,
+    _instance,
     counted_uuids,
     describe_case,
     dump_case,
@@ -561,7 +562,8 @@ def _base_case() -> Case:
         validate,
         "BaseInstruction of core/emplan.py, an abstract class: a valid input in every kind raises "
         "the TypeError of ABC after the validation, an invalid one the ValidationError, an input "
-        "that is no dict the error of accept_resource_id.",
+        "that is no dict the error of accept_resource_id; the class called and model_construct "
+        "raise the TypeError before the validation; an instance of a subclass is given back.",
     )
     valid = {"execution_time": T0, "resource_id": "battery1"}
     for kind in ("python", "strict", "init"):
@@ -576,6 +578,15 @@ def _base_case() -> Case:
     case.call("invalid json", UTC_CTX, "BaseInstruction", '{"abnormal_condition": "x"}', "json")
     case.call("list python", UTC_CTX, "BaseInstruction", encode([1]), "python")
     case.call("str json", UTC_CTX, "BaseInstruction", '"x"', "json")
+    # The class called and model_construct make the instance first: the TypeError of ABC
+    # comes before the validation (and before accept_resource_id asks for a UUID).
+    for label, data in (("invalid", {"execution_time": "x"}), ("empty", {}), ("valid", valid)):
+        for kind in ("init", "construct"):
+            if (label, kind) != ("valid", "init"):
+                case.call(f"{label} {kind}", UTC_CTX, "BaseInstruction", encode(data), kind)
+    # A valid instance of a subclass: model_validate gives it back as it is.
+    ombc = _instance(emplan.OMBCInstruction, INPUTS["OMBCInstruction"][1])
+    case.call("subclass instance python", UTC_CTX, "BaseInstruction", encode(ombc), "python")
     return case
 
 

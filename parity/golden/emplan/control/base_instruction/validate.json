@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "emplan/control/base_instruction/validate",
  "function": "parity.emplanmodels:validate",
- "description": "BaseInstruction of core/emplan.py, an abstract class: a valid input in every kind raises the TypeError of ABC after the validation, an invalid one the ValidationError, an input that is no dict the error of accept_resource_id.",
+ "description": "BaseInstruction of core/emplan.py, an abstract class: a valid input in every kind raises the TypeError of ABC after the validation, an invalid one the ValidationError, an input that is no dict the error of accept_resource_id; the class called and model_construct raise the TypeError before the validation; an instance of a subclass is given back.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -233,6 +233,176 @@
    "raises": {
     "type": "AttributeError",
     "message": "'str' object has no attribute 'pop'"
+   }
+  },
+  {
+   "label": "invalid init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {
+     "execution_time": "x"
+    },
+    "kind": "init"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "invalid construct",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {
+     "execution_time": "x"
+    },
+    "kind": "construct"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "empty init",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {},
+    "kind": "init"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "empty construct",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {},
+    "kind": "construct"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "valid construct",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "resource_id": "battery1"
+    },
+    "kind": "construct"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Can't instantiate abstract class BaseInstruction without an implementation for abstract method 'duration'"
+   }
+  },
+  {
+   "label": "subclass instance python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "BaseInstruction",
+    "data": [
+     "model",
+     "OMBCInstruction",
+     {
+      "id": "heatpump@1",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"}
+     },
+     ["abnormal_condition", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "OMBCInstruction(id='heatpump@1', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.25, resource_id='heatpump')",
+     "fields_set": ["abnormal_condition", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "heatpump@1",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"}
+      },
+      ["abnormal_condition", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ],
+     "dump": {
+      "id": "heatpump@1",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "resource_id": "heatpump"
+     },
+     "dump_python_json": {
+      "id": "heatpump@1",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "resource_id": "heatpump"
+     },
+     "dump_json": "{\"id\":\"heatpump@1\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.25,\"resource_id\":\"heatpump\"}",
+     "eos_dump_json": "{\"id\": \"heatpump@1\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.25, \"resource_id\": \"heatpump\"}"
+    }
    }
   }
  ]

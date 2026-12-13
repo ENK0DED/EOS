@@ -122,10 +122,10 @@ def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str,
     """Validate ``data`` with the model named ``model`` in the process of ``ctx``.
 
     ``kind`` is ``python`` (``model_validate``), ``strict`` (``model_validate(strict=True)``),
-    ``json`` (``model_validate_json`` of the text ``data``), ``json_strict`` or ``init`` (the
-    class called with the items of ``data`` as keywords). An exception other than
-    ``ValidationError`` is raised (a validator's ``TypeError``, the ``TypeError`` of the abstract
-    ``BaseInstruction``).
+    ``json`` (``model_validate_json`` of the text ``data``), ``json_strict``, ``init`` (the
+    class called with the items of ``data`` as keywords) or ``construct`` (``model_construct``
+    with them). An exception other than ``ValidationError`` is raised (a validator's
+    ``TypeError``, the ``TypeError`` of the abstract ``BaseInstruction``).
     """
     cls = MODELS[model]
     with _call(ctx):
@@ -138,6 +138,8 @@ def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str,
                 instance = cls.model_validate_json(data)
             elif kind == "json_strict":
                 instance = cls.model_validate_json(data, strict=True)
+            elif kind == "construct":
+                instance = cls.model_construct(**_decode(data))
             else:
                 instance = cls(**_decode(data))
         except ValidationError as error:
