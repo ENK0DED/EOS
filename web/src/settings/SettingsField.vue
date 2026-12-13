@@ -24,6 +24,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/c
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { deepEqual, getAt, pathText } from "./draft";
+import { fieldLabelsDe } from "./fieldlabels";
 import {
   check,
   entryFor,
@@ -76,7 +77,9 @@ const secret = computed(() => isSecretKey(key.value) && kind.value === "string")
 const masked = computed(() => secret.value && isMasked(key.value, props.base));
 
 function labelOf(name: string, node: SchemaNode | undefined): string {
-  return te(`settings.field.${name}`) ? t(`settings.field.${name}`) : titleOf(name, node);
+  if (te(`settings.field.${name}`)) return t(`settings.field.${name}`);
+  const german = locale.value === "de" ? fieldLabelsDe[name] : undefined;
+  return german ?? titleOf(name, node);
 }
 const label = computed(() => props.label ?? labelOf(key.value, resolved.value));
 
