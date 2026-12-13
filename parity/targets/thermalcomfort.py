@@ -220,7 +220,7 @@ def _presence_case() -> Case:
                                          require_comfort="yes"),
     ]  # fmt: skip
     call("constructed estimates", constructed, preheat=900)
-    call("constructed estimate with a text date", [_construct(PresenceEstimate, 
+    call("constructed estimate with a text date", [_construct(PresenceEstimate,
         date_time="2026-12-13T06:00:00Z", source="history", require_comfort=False)])  # fmt: skip
     call("constructed int bands", mixed, occupied=_raw_band(20, 21, 23),
          unoccupied=_raw_band(16, 17, 23), preheat=900, coasting=True)  # fmt: skip

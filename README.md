@@ -13,6 +13,15 @@ AkkudoktorEOS is a comprehensive solution for simulating and optimizing energy s
 renewable sources. Optimize your photovoltaic systems, battery storage, load management, and
 electric vehicles while considering real-time electricity pricing.
 
+## Wattwerk in this fork
+
+Wattwerk combines the Rust EOS server and dashboard in a standalone Linux
+container or a local Home Assistant app. The [packaging guide](rust/packaging/README.md)
+covers offline builds, a loopback test and installation. Use a separate data
+directory while evaluating it. The Python server below remains the reference.
+The optional [Home Assistant integration](custom_components/wattwerk) connects
+to the server over its HTTP API.
+
 ## Why use AkkudoktorEOS?
 
 AkkudoktorEOS can be used to build energy management plans that are optimized for your specific
