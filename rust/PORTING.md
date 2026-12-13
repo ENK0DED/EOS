@@ -12042,3 +12042,25 @@ Outside the parity bar, the updater bounds retained history to one million
 samples per pass and measurement keys to 1,024 bytes. It shares a read between
 zones with the same key. The thermal store exposes its zone through its summary,
 so local mutation responses require one extra read.
+
+## Prediction HTTP routes (`eos-predictionrest`)
+
+`handle` borrows the worker's live configuration, forecast registry and measurements.
+The worker supplies the EMS start and run, measurement refresh and CEC catalog
+callbacks. Both update routes run the full prediction cycle after any provider ID
+check (`d/update`). A direct import stamps the provider only on success. Raw series
+use UTC indexes, dataframes use the site zone and resampling the `date_time` key
+uses epoch microseconds. The legacy forecasts cover two process-local calendar
+days. Only `gesamtlast_simple` converts the yearly input from Wh to kWh. The
+adjusted route replaces its meter before parsing individual readings (`f/load`).
+
+### Outside the parity bar
+
+The HTTP layer refuses more than 250,000 JSON entries or 64 nested containers,
+4,096 import columns, 250,000 source timestamps for numeric projection, 500,000
+serialized series entries or frame cells including the index, or 32 MiB of
+repeated frame column names. These limits bound expansion into records and
+validation copies. The data layer's import dtype and resampling limits apply.
+Unexpected failures omit Python tracebacks and input documents. The offline
+tests use the same CSV inputs as `eos-pvlocal`, with the old SAM tables under
+`EOS_PVLIB_DATA_DIR` or the shared Python environment's pvlib data directory.

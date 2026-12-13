@@ -712,6 +712,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-predictionrest"
+version = "0.0.0"
+dependencies = [
+ "base64",
+ "eos-cache",
+ "eos-commonsettings",
+ "eos-config",
+ "eos-coremodel",
+ "eos-data",
+ "eos-http",
+ "eos-loadfeed",
+ "eos-measurement",
+ "eos-prediction",
+ "eos-pricefeed",
+ "eos-providersettings",
+ "eos-pvfeed",
+ "eos-pvlocal",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-requests",
+ "eos-time",
+ "miniz_oxide",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-presencerest"
 version = "0.0.0"
 dependencies = [
