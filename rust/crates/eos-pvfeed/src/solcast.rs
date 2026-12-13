@@ -72,7 +72,6 @@ pub fn parse_row(row: &Value) -> Result<Option<(DateTime, f64)>> {
     };
     Ok(Some((dt, py::round_digits(power(estimate)? * 1000., 1))))
 }
-// WAITING (eos-data provider)
 /// Fetch the site's 72 hour forecast.
 pub fn update(
     seq: &mut DataSequence,
@@ -88,6 +87,15 @@ pub fn update(
 
 /// Return the cacheable Solcast response.
 pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
+    forecast_tracked(i, t, &mut None)
+}
+
+/// Report the HTTP receipt before decoding the cacheable response.
+pub fn forecast_tracked(
+    i: &SolcastInputs<'_>,
+    t: &dyn Transport,
+    received: &mut Option<DateTime>,
+) -> Result<Value> {
     let settings = section(i.settings, "solcast")?;
     let key = text(settings, "api_key");
     let site = text(settings, "site_id");
@@ -111,6 +119,7 @@ pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
         None,
         Some("Failed to fetch pvforecast from Solcast API"),
     )?;
+    *received = Some(datetime(Input::None, i.zone)?);
     response.json().map_err(http_error)
 }
 

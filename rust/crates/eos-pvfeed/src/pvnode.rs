@@ -91,7 +91,6 @@ pub fn extract_values(body: &Value, zone: Option<&str>) -> Result<Vec<(DateTime,
     }
     Ok(values)
 }
-// WAITING (eos-data provider)
 /// Fetch one site forecast. Disabled providers leave the update time unchanged.
 pub fn update(
     seq: &mut DataSequence,
@@ -102,14 +101,21 @@ pub fn update(
         return Ok(None);
     }
     let body = forecast(i, t)?;
-    for (dt, w) in extract_values(&body, i.zone)? {
-        write(seq, &dt, w, w)?
-    }
+    apply(seq, &body, i.zone)?;
     Ok(Some(datetime(Input::None, i.zone)?))
 }
 
 /// Fetch an inline or saved site, returning the cacheable JSON response.
 pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
+    forecast_tracked(i, t, &mut None)
+}
+
+/// Report the HTTP receipt before decoding the cacheable response.
+pub fn forecast_tracked(
+    i: &PlaneInputs<'_>,
+    t: &dyn Transport,
+    received: &mut Option<DateTime>,
+) -> Result<Value> {
     let settings = section(i.settings, "pvnode")?;
     let key = text(settings, "api_key");
     if key.is_empty() {
@@ -139,5 +145,14 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
         body,
         Some("Failed to fetch pvforecast from pvnode API"),
     )?;
+    *received = Some(datetime(Input::None, i.zone)?);
     response.json().map_err(http_error)
+}
+
+/// Apply a cached or freshly fetched site response.
+pub fn apply(seq: &mut DataSequence, body: &Value, zone: Option<&str>) -> Result<()> {
+    for (dt, w) in extract_values(body, zone)? {
+        write(seq, &dt, w, w)?
+    }
+    Ok(())
 }

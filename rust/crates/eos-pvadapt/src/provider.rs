@@ -28,7 +28,7 @@ use eos_pydantic::{
 use eos_requests::Transport;
 use eos_time::context::now_us;
 use serde_json::{Value, json};
-use std::{cell::RefCell, collections::BTreeMap};
+use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
 
 /// Provider ID of the adaptive forecast.
 pub const PROVIDER_ID: &str = "PVForecastAdaptiveAkkudoktor";
@@ -552,7 +552,6 @@ struct Snapshots {
     long: Vec<(Us, Value)>,
 }
 
-// WAITING (eos-data provider): bind update_datetime and the shared request cache.
 /// Update a sequence and its learning store. Return the new update time, or None
 /// for disabled runs and weather failures covered by a usable previous forecast.
 pub fn update(
@@ -563,8 +562,51 @@ pub fn update(
     if !enabled(inputs.provider) {
         return Ok(None);
     }
+    let live = LiveInputs {
+        issue_us: now_us(),
+        config: inputs.config,
+        ems_start: inputs.ems_start,
+        store: inputs.store,
+        measurements: inputs.measurements,
+    };
+    update_with(
+        sequence,
+        &live,
+        || {
+            if let Some(cached) = inputs.cached.filter(|_| !inputs.force_update) {
+                Ok(Cow::Borrowed(cached))
+            } else {
+                weather::request(inputs.config, inputs.hours, transport).map(Cow::Owned)
+            }
+        },
+        || Ok(inputs.linke),
+    )
+}
+
+/// State captured at the start of an enabled adaptive run.
+pub struct LiveInputs<'a> {
+    /// Issue time, also the cutoff for new observations.
+    pub issue_us: Us,
+    /// Validated settings and measurement channels.
+    pub config: &'a Config,
+    /// Start of the energy management run.
+    pub ems_start: Us,
+    /// Archive associated with this output directory and database.
+    pub store: &'a RefCell<Store>,
+    /// Ordinary measurement records for the last three hours.
+    pub measurements: &'a [Sample],
+}
+
+/// Sync measurements before accessing weather and solar data. A failure of
+/// either source preserves an earlier usable curve, as in _update_data.
+pub fn update_with<'a>(
+    sequence: &mut DataSequence,
+    inputs: &LiveInputs<'_>,
+    request: impl FnOnce() -> Result<Cow<'a, Py>>,
+    sky: impl FnOnce() -> Result<[u8; 12]>,
+) -> Result<Option<Us>> {
     let c = inputs.config;
-    let issue = Stamp::new(now_us(), c.zone.clone());
+    let issue = Stamp::new(inputs.issue_us, c.zone.clone());
     let mut store = inputs
         .store
         .try_borrow_mut()
@@ -572,19 +614,13 @@ pub fn update(
     sync(&mut store, c, inputs.measurements, issue.us)?;
     let profiles = store.metadata("profiles", None)?;
     let sig = c.signature(&profiles)?;
-    let mut fetch = || {
-        let fetched;
-        let data = if let Some(cached) = inputs.cached.filter(|_| !inputs.force_update) {
-            cached
-        } else {
-            fetched = weather::request(c, inputs.hours, transport)?;
-            &fetched
-        };
-        let input = Input::receive(data, now_us(), &mut store)?;
+    let fetch = || {
+        let input = Input::receive(request()?.as_ref(), now_us(), &mut store)?;
         let frame = input
             .weather_frame(c, now_us(), None)?
             .ok_or_else(|| Error::value("Missing weather frame"))?;
-        let physical = input.physical_frames(c, &frame, &inputs.linke, &profiles)?;
+        let linke = sky()?;
+        let physical = input.physical_frames(c, &frame, &linke, &profiles)?;
         let future: Vec<_> = physical
             .index
             .iter()
@@ -597,9 +633,9 @@ pub fn update(
         {
             return Err(Error::value("Future daylight radiation has gaps."));
         }
-        Ok((input, physical, future))
+        Ok((input, physical, future, linke))
     };
-    let (input, physical, future) = match fetch() {
+    let (input, physical, future, linke) = match fetch() {
         Ok(value) => value,
         Err(_) if usable(sequence, inputs.ems_start)? => return Ok(None),
         Err(e) => return Err(e),
@@ -620,7 +656,7 @@ pub fn update(
         responses: &responses,
         future,
     };
-    let long = run.long_candidates(&input, &inputs.linke, &profiles)?;
+    let long = run.long_candidates(&input, &linke, &profiles)?;
     let short = run.short_candidates(&observed, &long)?;
     let night = run
         .future

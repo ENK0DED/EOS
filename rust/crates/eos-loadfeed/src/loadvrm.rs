@@ -62,6 +62,17 @@ pub fn forecast(
     key: &str,
     failure: &str,
 ) -> Result<Vec<(i64, f64)>> {
+    forecast_tracked(i, t, key, failure, &mut None)
+}
+
+/// Shared VRM request with a timestamp before parsing the returned series.
+pub fn forecast_tracked(
+    i: &VrmInputs<'_>,
+    t: &dyn Transport,
+    key: &str,
+    failure: &str,
+    received: &mut Option<DateTime>,
+) -> Result<Vec<(i64, f64)>> {
     let vrm = section(i.settings, "vrm")?;
     let site = field(vrm, "site_id").str();
     let token = field(vrm, "token").str();
@@ -81,20 +92,31 @@ pub fn forecast(
         None,
         Some(failure),
     )?;
+    *received = Some(datetime(Input::None, i.zone)?);
     parse(&r.content, key)
 }
 /// _ts_to_datetime from milliseconds.
 pub fn timestamp(ms: i64, zone: Option<&str>) -> Result<DateTime> {
     datetime(Input::Float(ms as f64 / 1000.), zone)
 }
-// WAITING (eos-data provider)
 /// LoadVrm._update_data. Return the update time for the provider.
 pub fn update(seq: &mut DataSequence, i: &VrmInputs<'_>, t: &dyn Transport) -> Result<DateTime> {
-    for (ms, power) in forecast(
+    update_tracked(seq, i, t, &mut None)
+}
+
+/// Report the HTTP receipt even if response validation or a later write fails.
+pub fn update_tracked(
+    seq: &mut DataSequence,
+    i: &VrmInputs<'_>,
+    t: &dyn Transport,
+    received: &mut Option<DateTime>,
+) -> Result<DateTime> {
+    for (ms, power) in forecast_tracked(
         i,
         t,
         "vrm_consumption_fc",
         "Failed to fetch load forecast from VRM API",
+        received,
     )? {
         seq.update_value(
             &timestamp(ms, i.zone)?,

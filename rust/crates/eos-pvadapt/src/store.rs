@@ -502,8 +502,11 @@ impl Store {
                 };
                 let key = (integer(target)?, integer(issued)?);
                 count += 1;
-                if key <= after || count > 200_000 {
+                if key <= after {
                     return Err(malformed());
+                }
+                if count > 200_000 {
+                    return Err(Error::port("PV long forecast read exceeds 200,000 rows"));
                 }
                 after = key;
                 let mut item = payload(data)?;

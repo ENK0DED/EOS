@@ -58,6 +58,16 @@ fn check_answer(body: &[u8]) -> Result<()> {
 
 /// Request interval-end data with the adaptive provider's two historical days.
 pub fn request(c: &Config, hours: i64, transport: &dyn Transport) -> Result<Py> {
+    request_with_wait(c, hours, transport, &|_| {})
+}
+
+/// Retry transient failures with the worker-provided two and four second delays.
+pub fn request_with_wait(
+    c: &Config,
+    hours: i64,
+    transport: &dyn Transport,
+    wait: &dyn Fn(u64),
+) -> Result<Py> {
     let days = c.adaptive["forecast_days"].as_i64().unwrap_or_else(|| {
         if hours == 0 {
             3
@@ -83,15 +93,24 @@ pub fn request(c: &Config, hours: i64, transport: &dyn Transport) -> Result<Py> 
         timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(30))),
         ..Default::default()
     };
-    for _ in 0..3 {
+    for attempt in 1..=3 {
         if let Ok(response) = get(transport, "https://api.open-meteo.com/v1/forecast", &args) {
             if response.ok() {
                 check_answer(&response.content)?;
-                return response.json().map_err(|e| Error::value(e.to_string()));
+                let data = response.json().map_err(|e| Error::value(e.to_string()))?;
+                if object(&data)?.get_str("minutely_15").is_none() {
+                    return Err(Error::value(
+                        "Open-Meteo response is missing the 'minutely_15' block",
+                    ));
+                }
+                return Ok(data);
             }
             if !matches!(response.status_code, 429 | 500 | 502 | 503 | 504) {
                 break;
             }
+        }
+        if attempt < 3 {
+            wait(attempt * 2);
         }
     }
     Err(Error::runtime(

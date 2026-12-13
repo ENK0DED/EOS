@@ -11968,3 +11968,24 @@ The offline route tests compare the recorded HTTP bodies and headers, including
 newer one on arrival. The tests supply imported forecasts through `Services`.
 Server startup, networking and persistence across restarts are outside this
 crate. The REST recordings have no populated thermal plan.
+
+## Live PV and load forecasts (`eos-livepv`)
+
+`register` connects the non-import load providers, remote PV feeds and adaptive
+learning to the prediction worker. Supply the solar grid and Home Assistant
+reader as callbacks, and pass `remote_akkudoktor` to the solar dispatcher.
+The returned archive also serves all four adaptive REST operations. Replays
+use `pvfeed/*/update_data`, `pvadapt/update_data`, `a/pvadaptive`,
+`b/prediction` and `d/measurement_reads`.
+
+Cache hits preserve the last remote Akkudoktor fetch time. Forecast.Solar,
+PVNode and Solcast refresh the time again after applying cached values.
+Adaptive runs sync three hours of readings before retrieving weather and solar
+data, with a 250,000-reading guard and injected retry delays. The adjusted load
+profile uses the installation zone for hourly meter corrections.
+
+The worker uses the dedicated SQLite archive described above, in memory for
+NoDB and in separate files under `adaptive-pv/` for SQLite and LMDB settings.
+It reports the actual SQLite storage for both. It leaves Python's legacy file
+and backend namespaces untouched. Cache formats and random latitude offsets
+are specific to the Rust implementation.

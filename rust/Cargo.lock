@@ -509,6 +509,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-livepv"
+version = "0.0.0"
+dependencies = [
+ "eos-cache",
+ "eos-commonsettings",
+ "eos-config",
+ "eos-coremodel",
+ "eos-data",
+ "eos-devsettings",
+ "eos-http",
+ "eos-loadfeed",
+ "eos-measurement",
+ "eos-parity",
+ "eos-prediction",
+ "eos-profile",
+ "eos-providersettings",
+ "eos-pvadapt",
+ "eos-pvfeed",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-time",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-loadfeed"
 version = "0.0.0"
 dependencies = [

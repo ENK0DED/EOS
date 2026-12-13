@@ -123,3 +123,45 @@ fn malformed_weather_and_widely_spaced_times_never_expand_a_grid() -> Result<()>
     assert!(input.ends[0] > input.ends[1]);
     Ok(())
 }
+
+#[test]
+fn monthly_archive_keeps_every_hourly_issue_and_pages_public_comparisons() -> Result<()> {
+    // Thirty days with a 48-hour horizon, hourly issues and quarter-hour
+    // targets. Populate through SQLite so this probes reads independently.
+    let path = File::new();
+    drop(Store::open(Some(&path.0))?);
+    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
+    db.execute(
+        "WITH RECURSIVE
+         targets(t) AS (SELECT 0 UNION ALL SELECT t+900000 FROM targets WHERE t<2591100000),
+         leads(h) AS (SELECT 1 UNION ALL SELECT h+1 FROM leads WHERE h<48)
+         INSERT INTO longforecasts
+         SELECT 's',t,t/3600000*3600000-h*3600000,'{\"members\":{\"icon_d2\":{\"pv\":215.1}}}'
+         FROM targets CROSS JOIN leads",
+        &[],
+    )?;
+    db.execute(
+        "WITH RECURSIVE
+         targets(t) AS (SELECT 0 UNION ALL SELECT t+900000 FROM targets WHERE t<2591100000),
+         leads(s) AS (SELECT 15 UNION ALL SELECT s+15 FROM leads WHERE s<120)
+         INSERT INTO forecasts(signature,issue_ms,target_ms,stage,lead_minutes,payload,actual_w,updated_ms)
+         SELECT 's',t-s*60000,t,s,s,'{\"signature\":\"s\",\"plant_raw_w\":205.1}',214.5,t+900000
+         FROM targets CROSS JOIN leads",&[])?;
+    drop(db);
+    let mut store = Store::open(Some(&path.0))?;
+    let mut rows = 0_i64;
+    store.iter_long_rows("s", 0, 30 * DAY, |row| {
+        assert_eq!(row["target_ms"], rows / 48 * 900000);
+        assert_eq!(row["members"]["icon_d2"]["pv"], 215.1);
+        rows += 1;
+        Ok(())
+    })?;
+    assert_eq!(rows, 138_240);
+    let end = milliseconds(30 * DAY);
+    let comparisons = store.comparisons("s", 0, end, 20000, 0)?;
+    assert_eq!(comparisons.len(), 20_000);
+    assert_eq!(comparisons[19_999]["id"], 20_000);
+    assert_eq!(store.comparisons("s", 0, end, 20000, end)?.len(), 8);
+    assert_eq!(store.validation_rows("s", 0, 30 * DAY)?.len(), 23_040);
+    Ok(())
+}
