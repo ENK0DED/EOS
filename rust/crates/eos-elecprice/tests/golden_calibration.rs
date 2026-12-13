@@ -465,6 +465,33 @@ fn quantiles_out(result: &Quantiles) -> Golden {
 /// `{"added": added, **_archive_out(archive)}`: the archive with its regular raw
 /// quantiles as arrays.
 fn archive_out(added: bool, archive: &Value) -> Golden {
+    let (archive, quantiles) = compact(archive);
+    Golden::map([
+        ("added", Golden::Bool(added)),
+        ("archive", archive),
+        ("quantiles", quantiles),
+    ])
+}
+
+/// The result of `archive_raw_kept` of the target: the exception and the archive after it.
+fn kept_out(outcome: &Result<bool, eos_elecprice::Error>, archive: &Value) -> Golden {
+    let raised = match outcome {
+        Ok(_) => Golden::Null,
+        Err(error) => Golden::map([
+            ("type", Golden::Str(error.class.to_owned())),
+            ("message", Golden::Str(error.message.clone())),
+        ]),
+    };
+    let (archive, quantiles) = compact(archive);
+    Golden::map([
+        ("raised", raised),
+        ("archive", archive),
+        ("quantiles", quantiles),
+    ])
+}
+
+/// The archive encoded, with the raw quantiles of its entries apart (`_archive_out`).
+fn compact(archive: &Value) -> (Golden, Golden) {
     let mut quantiles = Map::new();
     let copy = match archive {
         Value::Dict(top) => {
@@ -486,11 +513,7 @@ fn archive_out(added: bool, archive: &Value) -> Golden {
         }
         other => other.clone(),
     };
-    Golden::map([
-        ("added", Golden::Bool(added)),
-        ("archive", encode(&copy)),
-        ("quantiles", Golden::Map(quantiles)),
-    ])
+    (encode(&copy), Golden::Map(quantiles))
 }
 
 fn compact_entry(key: &Value, entry: &Value, quantiles: &mut Map) -> Value {
@@ -605,6 +628,34 @@ fn archive_raw() -> Result<(), Error> {
             .map(|added| archive_out(added, &archive)))
         })?;
         report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn archive_raw_kept() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("elecprice/calibration/archive_raw_kept")?.calls {
+        let outcome = with_context(utc_process(), || -> Result<_, Error> {
+            let mut archive = archive_of(call.arg("archive")?)?;
+            let raw_q = raw(call.arg("raw_q")?)?;
+            let hours = instants(call.arg("forecast_hours")?)?;
+            let model_day = input(call.arg("model_day")?)?;
+            let issued_at = input(call.arg("issued_at")?)?;
+            let outcome = calibration::archive_raw(
+                &mut archive,
+                &raw_q,
+                &hours,
+                &model_day,
+                text(call.arg("basis_version")?)?,
+                text(call.arg("model_month")?)?,
+                &issued_at,
+                text(call.arg("origin")?)?,
+            );
+            Ok(kept_out(&outcome, &archive))
+        })?;
+        report.add(call.compare_result(outcome));
     }
     report.finish();
     Ok(())

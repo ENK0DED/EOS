@@ -1,0 +1,3709 @@
+{
+ "format": "eos-golden/3",
+ "case": "elecprice/calibration/archive_raw_kept",
+ "function": "parity.targets.elecpricecalibration:archive_raw_kept",
+ "description": "The calls of archive_raw that raise, again: the exception and the archive after it, which is the archive before it.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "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"}}
+ },
+ "calls": [
+  {
+   "label": "unknown origin",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "test"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "unknown archive origin"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "existing day, bad origin",
+   "args": {
+    "archive": {
+     "basis": "b1",
+     "days": ["2026-06-10"],
+     "start_us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "ALhDewFUBgA="}},
+     "count": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "YAAAAAAAAAA="}},
+     "base": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AKNKt+MBIEA="}},
+     "width": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MyijgDofHUA="}},
+     "pattern": {"$nd": {"dtype": "<f8", "shape": [100], "b64": "WBXYgHmL4b8CgbF0un/8v5KWMH5TGe2/8NNcjpG7/7/lcXBsJMu+PwcelIqFcQVAJZUDxU+A77+L5VYt7trzv6oQcHiSWe8/M4samzzX5j/KdvqfbfzKP3HVv+tkxv2/mQhQkzD0rb/pFSB87D/2P5dZ9hzngQXAIlLznZNJ7b/Dsh2JaGsOwAJZNVPyoQTAsGezKL93DcDYz8VXdxfevxSyM/Z1RwTAXmptL2Vc4T/m7VRraxDUP6vk5Wpa7de/iupO6lIiFMB89kfi+DzxvxI3pawd1bi/CyU6VdEBzT/HkfSjb3sIwI/YB3qCk+6/pn3YPQdQ/7/71WOi/uH5v7gIvdVw+QBAl/ed9VLX+b95Zk1Wr6awv2FiqvrrTPw/tguS0Nqs8r80CF28f5jMvx4eo8pgR8w/4p+BmgBUwD/bz2Mj1JkDwFYQYRftfcM/E7PWoL29BUBf4CvHGsEIwIqkeR8QgPs/PkQDRfyNzj8vXoHr7Ib0vwNY52PaABBAc8rOem5k+D9/9k+PSTADwJU9mN1+E8M/atW5tj108j8ntTk/AyrYv8+X9qFm2vU//8eockcHwb+P0IOOF1r1P36G20MwBAdAscDmcAaf9b8d0RYscgDaPzgtTtLUpu2/drAD0FRK0D9GtHGwv/4CwHn8b4CjifK/Gq9mG/Mc2b8p7K9zrML8P6jMyk/UUgJAOhKBeistBcArxr3TtW35vzLyc85us/Q/4exOkfPgD8BLpJ03k6Ttv6HXFMTL58i/FnegvLscBECb9dXEmA/2P0+qqo4Q8eS/zTXQWL+W578LYrWRMwPgv1ZCV11gYAhAa0GOusJk679Lox3ef2/jv/+1OrzRkOY/hD3418/qzr/Bj5ANnEDZv2oclhE40wHAUXdrQ5GYl7893nJ/omPsv4AbW5l1qAJA6dcP3Bnm9D8RxyNxGrmov4FohplgY/U/9edgOGzA5b/DQMtygtUAQPdd9YfZHYa/dZaIeBGr8j+7qvSsf6cEwEbyBoQBMOY/Tv0QUuICC8Ac9LiKWkgQwAMqCpaMfOO/X+ls+zTM/L8="}}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "x"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "unknown archive origin"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {
+      "2026-06-10": {
+       "model_day": "2026-06-10",
+       "model_month": "2026-06",
+       "issued_at": "2026-06-10T06:00:00+00:00",
+       "origin": "live",
+       "hours_utc": ["list", "2026-06-11T22:00:00+00:00", "2026-06-11T23:00:00+00:00", "2026-06-12T00:00:00+00:00", "2026-06-12T01:00:00+00:00", "2026-06-12T02:00:00+00:00", "2026-06-12T03:00:00+00:00", "2026-06-12T04:00:00+00:00", "2026-06-12T05:00:00+00:00", "2026-06-12T06:00:00+00:00", "2026-06-12T07:00:00+00:00", "2026-06-12T08:00:00+00:00", "2026-06-12T09:00:00+00:00", "2026-06-12T10:00:00+00:00", "2026-06-12T11:00:00+00:00", "2026-06-12T12:00:00+00:00", "2026-06-12T13:00:00+00:00", "2026-06-12T14:00:00+00:00", "2026-06-12T15:00:00+00:00", "2026-06-12T16:00:00+00:00", "2026-06-12T17:00:00+00:00", "2026-06-12T18:00:00+00:00", "2026-06-12T19:00:00+00:00", "2026-06-12T20:00:00+00:00", "2026-06-12T21:00:00+00:00", "2026-06-12T22:00:00+00:00", "2026-06-12T23:00:00+00:00", "2026-06-13T00:00:00+00:00", "2026-06-13T01:00:00+00:00", "2026-06-13T02:00:00+00:00", "2026-06-13T03:00:00+00:00", "2026-06-13T04:00:00+00:00", "2026-06-13T05:00:00+00:00", "2026-06-13T06:00:00+00:00", "2026-06-13T07:00:00+00:00", "2026-06-13T08:00:00+00:00", "2026-06-13T09:00:00+00:00", "2026-06-13T10:00:00+00:00", "2026-06-13T11:00:00+00:00", "2026-06-13T12:00:00+00:00", "2026-06-13T13:00:00+00:00", "2026-06-13T14:00:00+00:00", "2026-06-13T15:00:00+00:00", "2026-06-13T16:00:00+00:00", "2026-06-13T17:00:00+00:00", "2026-06-13T18:00:00+00:00", "2026-06-13T19:00:00+00:00", "2026-06-13T20:00:00+00:00", "2026-06-13T21:00:00+00:00", "2026-06-13T22:00:00+00:00", "2026-06-13T23:00:00+00:00", "2026-06-14T00:00:00+00:00", "2026-06-14T01:00:00+00:00", "2026-06-14T02:00:00+00:00", "2026-06-14T03:00:00+00:00", "2026-06-14T04:00:00+00:00", "2026-06-14T05:00:00+00:00", "2026-06-14T06:00:00+00:00", "2026-06-14T07:00:00+00:00", "2026-06-14T08:00:00+00:00", "2026-06-14T09:00:00+00:00", "2026-06-14T10:00:00+00:00", "2026-06-14T11:00:00+00:00", "2026-06-14T12:00:00+00:00", "2026-06-14T13:00:00+00:00", "2026-06-14T14:00:00+00:00", "2026-06-14T15:00:00+00:00", "2026-06-14T16:00:00+00:00", "2026-06-14T17:00:00+00:00", "2026-06-14T18:00:00+00:00", "2026-06-14T19:00:00+00:00", "2026-06-14T20:00:00+00:00", "2026-06-14T21:00:00+00:00", "2026-06-14T22:00:00+00:00", "2026-06-14T23:00:00+00:00", "2026-06-15T00:00:00+00:00", "2026-06-15T01:00:00+00:00", "2026-06-15T02:00:00+00:00", "2026-06-15T03:00:00+00:00", "2026-06-15T04:00:00+00:00", "2026-06-15T05:00:00+00:00", "2026-06-15T06:00:00+00:00", "2026-06-15T07:00:00+00:00", "2026-06-15T08:00:00+00:00", "2026-06-15T09:00:00+00:00", "2026-06-15T10:00:00+00:00", "2026-06-15T11:00:00+00:00", "2026-06-15T12:00:00+00:00", "2026-06-15T13:00:00+00:00", "2026-06-15T14:00:00+00:00", "2026-06-15T15:00:00+00:00", "2026-06-15T16:00:00+00:00", "2026-06-15T17:00:00+00:00", "2026-06-15T18:00:00+00:00", "2026-06-15T19:00:00+00:00", "2026-06-15T20:00:00+00:00", "2026-06-15T21:00:00+00:00"],
+       "raw_quantiles": "<raw quantiles in the result's quantiles>"
+      }
+     }
+    },
+    "quantiles": {
+     "2026-06-10": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}}
+    }
+   }
+  },
+  {
+   "label": "issued_at naive",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "An ISO date-time requires a timezone"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "issued_at a naive date-time",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": [
+     "datetime",
+     "stdlib",
+     [2026, 6, 10, 7, 0, 0, 0],
+     0,
+     null
+    ],
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "An ISO date-time requires a timezone"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "issued_at a date",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": [
+     "date",
+     "stdlib",
+     [2026, 6, 10]
+    ],
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "TypeError",
+     "message": "'str' object cannot be interpreted as an integer"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "issued_at a time",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": [
+     "time",
+     "stdlib",
+     [7, 0, 0, 0],
+     0,
+     null
+    ],
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "TypeError",
+     "message": "'str' object cannot be interpreted as an integer"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "issued_at an int",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": 5,
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "AttributeError",
+     "message": "'int' object has no attribute 'replace'"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "issued_at None",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": null,
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "AttributeError",
+     "message": "'NoneType' object has no attribute 'replace'"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "issued_at bad text",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10 noon",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "Invalid isoformat string: '2026-06-10 noon'"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "not a dict",
+   "args": {
+    "archive": ["list", 1],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": ["list", 1],
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "schema 2",
+   "args": {
+    "archive": {
+     "schema_version": 2,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": {
+     "schema_version": 2,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "schema text",
+   "args": {
+    "archive": {
+     "schema_version": "1",
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": {
+     "schema_version": "1",
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "no schema",
+   "args": {
+    "archive": {
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": {
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "other basis",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b2",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "entries a list",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": ["list"]
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": ["list"]
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "no entries",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1"
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1"
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "mixed keys, unknown origin",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "test"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "unknown archive origin"
+    },
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "mixed keys, bad issued_at",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "noon",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "Invalid isoformat string: 'noon'"
+    },
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "mixed keys, a NaN",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "non-finite calibration value"
+    },
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "mixed keys, other basis",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b2",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration archive schema or model basis differs"
+    },
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "mixed keys, hours short",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 95,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+    },
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "mixed keys, model day text",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "noon",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "Invalid isoformat string: 'noon'"
+    },
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "model day a date-time",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": [
+     "datetime",
+     "stdlib",
+     [2026, 6, 10, 0, 0, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "An ISO calendar date must not include a time"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "model day out of range",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-02-29",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "day is out of range for month"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "model day an int",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": 20260610,
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "TypeError",
+     "message": "fromisoformat: argument must be str"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "model day None",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": null,
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "TypeError",
+     "message": "fromisoformat: argument must be str"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "model day text",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "June",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "Invalid isoformat string: 'June'"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "one hour short",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 95,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "one hour more",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 97,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "shifted by an hour",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781218800000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "one microsecond late",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 11, 22, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 11, 23, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 0, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 1, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 2, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 3, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 4, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 5, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 6, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 7, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 8, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 9, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 10, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 11, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 12, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 13, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 14, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 15, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 16, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 17, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 18, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 19, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 20, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 21, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 22, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 23, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 0, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 1, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 2, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 3, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 4, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 5, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 6, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 7, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 8, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 9, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 10, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 11, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 12, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 13, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 14, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 15, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 16, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 17, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 18, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 19, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 20, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 21, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 22, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 23, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 0, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 1, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 2, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 3, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 4, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 5, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 6, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 7, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 8, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 9, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 10, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 11, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 12, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 13, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 14, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 15, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 16, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 17, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 18, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 19, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 20, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 21, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 22, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 23, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 0, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 1, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 2, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 3, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 4, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 5, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 6, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 7, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 8, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 9, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 10, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 11, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 12, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 13, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 14, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 15, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 16, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 17, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 18, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 19, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 20, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 21, 0, 0, 1],
+      0,
+      ["timezone", 0, null]
+     ]
+    ],
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "naive hours",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": [
+     "list",
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 11, 22, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 11, 23, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 0, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 1, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 2, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 3, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 4, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 5, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 6, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 7, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 8, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 9, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 10, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 11, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 12, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 13, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 14, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 15, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 16, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 17, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 18, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 19, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 20, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 21, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 22, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 12, 23, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 0, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 1, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 2, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 3, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 4, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 5, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 6, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 7, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 8, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 9, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 10, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 11, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 12, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 13, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 14, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 15, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 16, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 17, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 18, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 19, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 20, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 21, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 22, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 13, 23, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 0, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 1, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 2, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 3, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 4, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 5, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 6, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 7, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 8, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 9, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 10, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 11, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 12, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 13, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 14, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 15, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 16, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 17, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 18, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 19, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 20, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 21, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 22, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 14, 23, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 0, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 1, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 2, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 3, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 4, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 5, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 6, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 7, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 8, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 9, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 10, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 11, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 12, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 13, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 14, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 15, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 16, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 17, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 18, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 19, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 20, 0, 0, 0],
+      0,
+      null
+     ],
+     [
+      "datetime",
+      "stdlib",
+      [2026, 6, 15, 21, 0, 0, 0],
+      0,
+      null
+     ]
+    ],
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "An ISO date-time requires a timezone"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "hours as dates",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": [
+     "list",
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ],
+     [
+      "date",
+      "stdlib",
+      [2026, 6, 12]
+     ]
+    ],
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "TypeError",
+     "message": "'str' object cannot be interpreted as an integer"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "hours as ints",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": ["list", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95],
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "AttributeError",
+     "message": "'int' object has no attribute 'replace'"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "no hours",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": ["list"],
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "four rows",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [4, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "raw quantiles must have shape 5 x hours"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "six rows",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [6, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "raw quantiles must have shape 5 x hours"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "a short row",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": [
+     {"$nd": {"dtype": "<f8", "shape": [96], "b64": "rjGjd6IlGEAMp8HMAtwdQEIfa0oa9xdA7D3izs1y8T+8Oy/TQN0eQD7VaD9DWxlAKIIflvUcC0BspHffMfkaQPy4D2b3XxhAcOolNZOHF0AWKvsoUFcUQFyWZZaAjxpAOLz/4DlTBkAQH15nigsSQMh3ruPbbQxAtDAf06cvG0A6voa8BnoUQIpTBaeSfRBAyBQJVPQ7BUB4FbXK5+kQQHCIdEUDGRRA8K1UDlmxEED0qcqYrsMhQFL1vRtUCiBAGDp/3GERCcDAoG24Y1jlv1hvVKIZ5xFAVkaG5g/eDUC0T5ewT5AWQIJYveucmxZAp996FQC1JkAIqHQmfZ/6PzwClq3+7w5A7kL8erJBJkAc8kLuq8IbQNBgCkHu9BtAXgDY4fGpC0CAwPM+eY6sP0AJPKJzAhZAOvbHKuROFUDgX/BGTBb1P5iIPWFBmgdAuEF8i64iE0A8quIuclMBQMK/Rlod0hJADKeD6FIlFUCYF9QnUm0UQARCvxNY2QtAGJnMe/4fG0C4Bc81qrEeQNQVtV+l2RdAXj2yIctcBEB+09LEosccQFSu+gsn9wtAiLwZC8iMHkDc2wtQ4I38P7RugEU++R5AFPsOdV3CE0DIrJSmXw/0P3QMFGmzOxBA5I1nwzOmFEDYHqTWA0YXQFKdNKhvbQBAOMZdmZnY+j9GY9CpH2UWQPLvoVRKzAxAmN40JnnTFkA8ngR1Ph0dQIDJyUxtdqs/4DWL9HoNF0DuRDDIDlkhQPj1ZF7/bRBAkv5s7lqKBEAwQBSe5AYdQArKXHOWChdAKlt4HSfAHkAUWC6j/rYPQBDN54fVvuE/ZkmoAwyuEkAQVqzy1EwNQHQMynbLTR1A0Ih2EddSFkAAIPR9/oG7P7xdywjWofY/onfI+v+aHkBUS1H2PCgcQCScLkJYoghAPoVcMcf8E0CyLBFNzVgZQFI5nSjwnhlAeDwc59CDHkBWujmB7BMXQG7BsPWv3BJAYj1FmdHkEECmqgf2nlUgQDgoKVF/Cvy/"}},
+     {"$nd": {"dtype": "<f8", "shape": [96], "b64": "15jRO9ESIECG02BmAe4iQEIfa0oa9x9A9h5x52a5CEDenZdpoG4jQJ9qtJ+hrSBAFMEPy3qOFUA20rvvmHwhQH7cB7P7LyBAcOolNZOHH0AWKvsoUFccQC7LMkvARyFAHN5/8JwpE0AQH15nigsaQOQ71/HtNhZAWpiP6dOXIUA6voa8BnocQIpTBaeSfRhAZIoEKvqdEkB4FbXK5+kYQHCIdEUDGRxA8K1UDlmxGED0qcqYrsMlQFL1vRtUCiRAMHT+uMMi8r+gL8kjzlP1P1hvVKIZ5xlAKyND8wfvFkC0T5ewT5AeQIJYveucmx5Ap996FQC1KkAEVDqTvk8NQB4By1b/dxdA7kL8erJBKkAOeSH3VeEhQGgwhSB3+iFALwDs8PjUFUACz/vkOXIAQEAJPKJzAh5AOvbHKuROHUDwL3gjJosKQEzEnrAgzRNAuEF8i64iG0AeVXEXuakQQMK/Rlod0hpADKeD6FIlHUCYF9QnUm0cQAKh3wms7BVAjEzmPf+PIUDcguca1VgjQNQVtV+l2R9Arx7ZkGUuEkC/aWli0WMiQCpX/YWT+xVARN6MBWRGI0Du7QUo8EYOQFo3wCKffCNAFPsOdV3CG0BkVkrTrwcKQHQMFGmzOxhA5I1nwzOmHEDYHqTWA0YfQKlOGtS3NhBAHOOuzExsDUBGY9CpH2UeQPn3UColZhZAmN40JnnTHkAeT4I6n44iQCYnM7XZbQBA4DWL9HoNH0DuRDDIDlklQPj1ZF7/bRhASX82dy1FEkAYIApPcoMiQArKXHOWCh9AlS28jhNgI0AKLJdRf9sXQETz+WG1bwRAZkmoAwyuGkAIK1Z5aqYWQDoGZbvlpiJA0Ih2EddSHkAAoe/zD9wAQN6uZQTrUAtA0Ttk/X9NI0CqpSh7HhQiQBJOFyEsURRAPoVcMcf8G0BZloimZqwgQKmcThR4zyBAPB6Oc+hBI0BWujmB7BMfQG7BsPWv3BpAYj1FmdHkGECmqgf2nlUkQEC+tnYFrM8/"}},
+     {"$nd": {"dtype": "<f8", "shape": [95], "b64": "15jRO9ESJECG02BmAe4mQKGPNSWN+yNAe4+4c7NcFEDenZdpoG4nQJ9qtJ+hrSRAFMEPy3qOHUA20rvvmHwlQH7cB7P7LyRAOPWSmsnDI0ALlX0UqCsiQC7LMkvARyVAHN5/8JwpG0CID68zxQUhQOQ71/HtNh5AWpiP6dOXJUAdX0NeAz0iQMWpglPJPiBAZIoEKvqdGkC8ilrl83QgQDhEuqKBDCJA+FYqh6xYIED0qcqYrsMpQFL1vRtUCihAoBcDjni66z/Ql+QR56kKQKw3KtGM8yBAKyND8wfvHkDap0vYJ0gjQEGs3nXOTSNAp996FQC1LkACKp1J36cWQB4By1b/dx9A7kL8erJBLkAOeSH3VeElQGgwhSB3+iVALwDs8PjUHUCB533yHDkQQKAEHtE5ASNAHftjFXKnIkD4F7wRk0UVQEzEnrAgzRtA3CC+RVeRIUAeVXEXuakYQOFfI60OaSFAhtNBdKmSIkDMC+oTqTYiQAKh3wms7B1AjEzmPf+PJUDcguca1VgnQOqK2q/S7CNArx7ZkGUuGkC/aWli0WMmQCpX/YWT+x1ARN6MBWRGJ0D39gIUeCMXQFo3wCKffCdAin2Hui7hIUAyK6Xp1wMVQDoGirTZHSBA8saz4RlTIkBsD1LrAaMjQKlOGtS3NhhAjnFXZia2FkCjMejUjzIjQPn3UColZh5ATG8ak7xpI0AeT4I6n44mQJOTmdrsNhBA8JpFer2GI0DuRDDIDlkpQPx6Mq//NiBASX82dy1FGkAYIApPcoMmQAVlrjlLhSNAlS28jhNgJ0AKLJdRf9sfQKL5/LDaNxJAsyTUAQZXIUAIK1Z5aqYeQDoGZbvlpiZAaES7iGspI0CA0Pf5B24QQG/XMoJ1qBVA0Ttk/X9NJ0CqpSh7HhQmQBJOFyEsURxAn0KumGP+IUBZloimZqwkQKmcThR4zyRAPB6Oc+hBJ0Ar3ZxA9okjQLdg2PpXbiFAsZ6izGhyIECmqgf2nlUoQA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [96], "b64": "15jRO9ESKECG02BmAe4qQKGPNSWN+ydAe4+4c7NcHEDenZdpoG4rQJ9qtJ+hrShAiuCHZT3HIkA20rvvmHwpQH7cB7P7LyhAOPWSmsnDJ0ALlX0UqCsmQC7LMkvARylADu8/eM6UIUCID68zxQUlQPKd6/h2GyNAWpiP6dOXKUAdX0NeAz0mQMWpglPJPiRAMkUCFf1OIUC8ilrl83QkQDhEuqKBDCZA+FYqh6xYJED0qcqYrsMtQFL1vRtUCixA6MWAI57uBkDoS/KI81QVQKw3KtGM8yRAlpGh+YN3I0Dap0vYJ0gnQEGs3nXOTSdA1G+9CoBaMUACKp1J36ceQI+AZav/uyNAdyF+PdkgMUAOeSH3VeEpQGgwhSB3+ilAGAB2eHzqIkCB533yHDkYQKAEHtE5ASdAHftjFXKnJkD4F7wRk0UdQCZiT1iQ5iFA3CC+RVeRJUCPqriL3FQgQOFfI60OaSVAhtNBdKmSJkDMC+oTqTYmQIHQ7wRW9iJAjEzmPf+PKUDcguca1VgrQOqK2q/S7CdAWI9syDIXIUC/aWli0WMqQJWr/sLJ/SJARN6MBWRGK0D39gIUeCMfQFo3wCKffCtAin2Hui7hJUAyK6Xp1wMdQDoGirTZHSRA8saz4RlTJkBsD1LrAaMnQFQnDepbGyBAjnFXZia2HkCjMejUjzInQPx7KJUSMyNATG8ak7xpJ0AeT4I6n44qQJOTmdrsNhhA8JpFer2GJ0DuRDDIDlktQPx6Mq//NiRApD+bu5YiIUAYIApPcoMqQAVlrjlLhSdAlS28jhNgK0AFlsuov+0jQKL5/LDaNxpAsyTUAQZXJUCEFas8NVMjQDoGZbvlpipAaES7iGspJ0CA0Pf5B24YQG/XMoJ1qB1A0Ttk/X9NK0CqpSh7HhQqQAmnixCWKCJAn0KumGP+JUBZloimZqwoQKmcThR4zyhAPB6Oc+hBK0Ar3ZxA9oknQLdg2PpXbiVAsZ6izGhyJECmqgf2nlUsQPK1tStg/RBA"}},
+     {"$nd": {"dtype": "<f8", "shape": [96], "b64": "15jRO9ESLECG02BmAe4uQKGPNSWN+ytAvkfcuVkuIkDenZdpoG4vQJ9qtJ+hrSxAiuCHZT3HJkA20rvvmHwtQH7cB7P7LyxAOPWSmsnDK0ALlX0UqCsqQC7LMkvARy1ADu8/eM6UJUCID68zxQUpQPKd6/h2GydAWpiP6dOXLUAdX0NeAz0qQMWpglPJPihAMkUCFf1OJUC8ilrl83QoQDhEuqKBDCpA+FYqh6xYKED6VGVM1+EwQKn63g0qBTBA9GLAEU93E0DoS/KI81QdQKw3KtGM8yhAlpGh+YN3J0Dap0vYJ0grQEGs3nXOTStA1G+9CoBaM0ABlc6k71MjQI+AZav/uydAdyF+PdkgM0AOeSH3VeEtQGgwhSB3+i1AGAB2eHzqJkDA8z55jhwgQKAEHtE5AStAHftjFXKnKkD8C96IyaIiQCZiT1iQ5iVA3CC+RVeRKUCPqriL3FQkQOFfI60OaSlAhtNBdKmSKkDMC+oTqTYqQIHQ7wRW9iZAjEzmPf+PLUDcguca1VgvQOqK2q/S7CtAWI9syDIXJUC/aWli0WMuQJWr/sLJ/SZARN6MBWRGL0B8ewEKvJEjQFo3wCKffC9Ain2Hui7hKUCZldL064EiQDoGirTZHShA8saz4RlTKkBsD1LrAaMrQFQnDepbGyRAx7grMxNbI0CjMejUjzIrQPx7KJUSMydATG8ak7xpK0AeT4I6n44uQMrJTG12GyBA8JpFer2GK0B3Ihhkh6wwQPx6Mq//NihApD+bu5YiJUAYIApPcoMuQAVlrjlLhStAlS28jhNgL0AFlsuov+0nQNF8fljtGyFAsyTUAQZXKUCEFas8NVMnQDoGZbvlpi5AaES7iGspK0BA6Pv8AzcgQLhrGcE61CJA0Ttk/X9NL0CqpSh7HhQuQAmnixCWKCZAn0KumGP+KUBZloimZqwsQKmcThR4zyxAPB6Oc+hBL0Ar3ZxA9okrQLdg2PpXbilAsZ6izGhyKEBT1QN7zyowQPK1tStg/RhA"}}
+    ],
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "raw quantiles must have shape 5 x hours"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "rows not ordered",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "raw quantiles are not ordered"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "a NaN",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "non-finite calibration value"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "an infinity",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "non-finite calibration value"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "unordered and NaN",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "non-finite calibration value"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "shape error before origin",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s1"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "bad"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "raw quantiles must have shape 5 x hours"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  },
+  {
+   "label": "hours error before shape",
+   "args": {
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "raw_q": {"$shared": "s1"},
+    "forecast_hours": ["list"],
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "result": {
+    "raised": {
+     "type": "ValueError",
+     "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+    },
+    "archive": {
+     "schema_version": 1,
+     "basis_version": "b1",
+     "entries": {}
+    },
+    "quantiles": {}
+   }
+  }
+ ]
+}

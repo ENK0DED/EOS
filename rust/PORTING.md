@@ -7446,8 +7446,10 @@ needs: its samples can hold NaN (`inf / inf` of a row), and where NaN lands in
 `sorted()` depends on CPython's sequence of comparisons, not on an order.
 
 Golden cases: `parity/targets/elecpricecalibration.py`, folder `elecprice/calibration`
-(`sort`, `quantile`, `new_archive`, `archive_raw`, `observed_entries`, `fit_parameters`,
-`apply_parameters`, `adjust_bounds`, `apply`). Archives, hours, prices, raw quantiles
+(`sort`, `quantile`, `new_archive`, `archive_raw`, `archive_raw_kept`,
+`observed_entries`, `fit_parameters`, `apply_parameters`, `adjust_bounds`, `apply`).
+`archive_raw_kept` repeats every call of `archive_raw` that raises and records the
+exception with the archive after it. Archives, hours, prices, raw quantiles
 and records cross in compact forms (seeded specs plus edits) that the target and the
 replay expand alike; the module docstring of the target describes them. Every case
 replays bit for bit.
@@ -7462,7 +7464,11 @@ archive and the policy from JSON, passes `raw.tolist()`, `list(fc.point.index)`,
   stay ints and floats floats (`schema_version` `1`, `1.0` and `True` all pass the check
   and come back as they were), keys keep their kind and order, keys before and after
   `entries` keep their places (`archive_raw` `schema 1.0`, `schema True`, `keys before and
-  after the entries`). The functions read it with Python's operations and raise what
+  after the entries`). A refusal leaves the archive as it was, in order and in numeric
+  kinds (`archive_raw_kept`, every call; the `mixed keys` calls hold int, float, signed
+  zero, NaN and bool keys and values; adding an entry before the origin error makes 3
+  comparisons differ, reordering the keys before the `issued_at` error 8, turning whole
+  floats into ints before the raw quantile error 1). The functions read it with Python's operations and raise what
   Python raises for every kind of value JSON holds (see the rules).
 - The model day, the forecast hours, `issued_at` and the keys of the prices are
   `eos_time::datetimeutil::Input` (text, `date`, `datetime`, anything else). The prices

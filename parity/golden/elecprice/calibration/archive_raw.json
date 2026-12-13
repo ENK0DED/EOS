@@ -1136,6 +1136,342 @@
    }
   },
   {
+   "label": "mixed keys, unknown origin",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "test"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "unknown archive origin"
+   }
+  },
+  {
+   "label": "mixed keys, bad issued_at",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "noon",
+    "origin": "live"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid isoformat string: 'noon'"
+   }
+  },
+  {
+   "label": "mixed keys, a NaN",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$nd": {"dtype": "<f8", "shape": [5, 96], "zlib": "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"}},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "non-finite calibration value"
+   }
+  },
+  {
+   "label": "mixed keys, other basis",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b2",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "calibration archive schema or model basis differs"
+   }
+  },
+  {
+   "label": "mixed keys, hours short",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 95,
+     "form": "datetime"
+    },
+    "model_day": "2026-06-10",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "calibration horizon is not the complete D+2..D+5 UTC series"
+   }
+  },
+  {
+   "label": "mixed keys, model day text",
+   "args": {
+    "archive": [
+     "dict",
+     [
+      "note",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     ["schema_version", 1],
+     [
+      "entries",
+      {
+       "x": [
+        "list",
+        1,
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        0
+       ]
+      }
+     ],
+     ["basis_version", "b1"],
+     [
+      "tail",
+      {
+       "1": 1,
+       "1.0": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ],
+     [
+      2,
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [true, 1]
+    ],
+    "raw_q": {"$shared": "s0"},
+    "forecast_hours": {
+     "start_us": 1781215200000000,
+     "count": 96,
+     "form": "datetime"
+    },
+    "model_day": "noon",
+    "basis_version": "b1",
+    "model_month": "2026-06",
+    "issued_at": "2026-06-10T08:30:00+02:00",
+    "origin": "live"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid isoformat string: 'noon'"
+   }
+  },
+  {
    "label": "a NaN key after the entries",
    "args": {
     "archive": [

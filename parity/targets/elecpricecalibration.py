@@ -243,6 +243,38 @@ def archive_raw(
     return {"added": added, **_archive_out(value)}
 
 
+def archive_raw_kept(
+    archive: Any,
+    raw_q: Any,
+    forecast_hours: Any,
+    model_day: Any,
+    basis_version: str,
+    model_month: str,
+    issued_at: Any,
+    origin: str,
+) -> Any:
+    """``archive_raw`` that raises: its exception and the archive after it, encoded.
+
+    The exception as ``{"type", "message"}`` under ``raised``, ``None`` if the call returns.
+    """
+    value = _archive(archive)
+    raised: Any = None
+    try:
+        cal.archive_raw(
+            value,
+            _raw(raw_q),
+            _hours(forecast_hours),
+            decode(model_day, {}),
+            basis_version=basis_version,
+            model_month=model_month,
+            issued_at=decode(issued_at, {}),
+            origin=origin,
+        )
+    except Exception as error:  # noqa: BLE001 - the exception is part of the result
+        raised = {"type": type(error).__name__, "message": str(error)}
+    return {"raised": raised, **_archive_out(value)}
+
+
 def observed_entries(
     archive: Any, known_prices: Any, basis_version: str, model_day: Any, window_days: Any
 ) -> Any:
@@ -499,12 +531,18 @@ def _new_archive_case() -> Case:
     return case
 
 
-def _archive_raw_case() -> Case:  # noqa: PLR0915
+def _archive_raw_cases() -> list[Case]:  # noqa: PLR0915
     case = Case(
         "elecprice/calibration/archive_raw",
         archive_raw,
         "archive_raw at both clock changes, every refusal in the order of the checks, an "
         "existing day, ints, floats and other keys in the archive kept as they are.",
+    )
+    kept = Case(
+        "elecprice/calibration/archive_raw_kept",
+        archive_raw_kept,
+        "The calls of archive_raw that raise, again: the exception and the archive after "
+        "it, which is the archive before it.",
     )
     day = "2026-03-25"
     fall = "2026-10-21"
@@ -516,7 +554,8 @@ def _archive_raw_case() -> Case:  # noqa: PLR0915
              issued: Any = "2026-06-10T08:30:00+02:00", origin: str = "live") -> None:  # fmt: skip
         raw = _raw_for(1, plain) if raw is None else raw
         hours = _hours_spec(plain) if hours is None else hours
-        case.call(label, archive, raw, hours, model_day, basis, month, issued, origin)  # fmt: skip
+        if case.call(label, archive, raw, hours, model_day, basis, month, issued, origin) is None:
+            kept.call(label, archive, raw, hours, model_day, basis, month, issued, origin)  # fmt: skip
 
     call("plain day")
     call("spring forward, Berlin text", model_day=day, raw=_raw_for(2, day),
@@ -554,6 +593,17 @@ def _archive_raw_case() -> Case:  # noqa: PLR0915
     extra = {"note": 1.0, "schema_version": 1, "entries": {"x": [1, 2.0]}, "basis_version": "b1",
              "tail": {"1": 1, "1.0": 1.0}}  # fmt: skip
     call("keys before and after the entries", archive=encode(extra))
+    # Every refusal leaves the archive as it was, in order and in numeric kinds.
+    mixed = encode({**extra, 2: -0.0, float("nan"): 3, True: 1, "entries": {"x": [1, 2.0, -0]}})
+    call("mixed keys, unknown origin", archive=mixed, origin="test")
+    call("mixed keys, bad issued_at", archive=mixed, issued="noon")
+    mixed_nan = _raw_for(1, plain)
+    mixed_nan[2, 5] = np.nan
+    call("mixed keys, a NaN", archive=mixed, raw=mixed_nan)
+    call("mixed keys, other basis", archive=mixed, basis="b2")
+    short = {**_hours_spec(plain), "count": _hours_spec(plain)["count"] - 1}
+    call("mixed keys, hours short", archive=mixed, hours=short)
+    call("mixed keys, model day text", archive=mixed, model_day="noon")
     # A NaN key equals nothing, not even itself: it keeps its place after the entries.
     nan_key = encode({**cal.new_archive("b1"), float("nan"): 3})
     call("a NaN key after the entries", archive=nan_key)
@@ -608,7 +658,7 @@ def _archive_raw_case() -> Case:  # noqa: PLR0915
     call("signed zeros", raw=signed)
     call("shape error before origin", raw=raw[:3].copy(), origin="bad")
     call("hours error before shape", raw=raw[:3].copy(), hours=_list([]))
-    return case
+    return [case, kept]
 
 
 def _observed_case() -> Case:  # noqa: PLR0915
@@ -938,7 +988,7 @@ def record() -> list[Case]:
         _sort_case(),
         _quantile_case(),
         _new_archive_case(),
-        _archive_raw_case(),
+        *_archive_raw_cases(),
         _observed_case(),
         _fit_case(),
         _apply_parameters_case(),
