@@ -10,6 +10,8 @@ mkdir -- "$1"
 out=$(realpath -- "$1")
 cd "$(dirname "$0")/../.."
 export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/eos-venv}"
+revision=$(git rev-parse HEAD)
+echo "Preparing Wattwerk revision $revision"
 work=$(mktemp -d /var/tmp/wattwerk-release.XXXXXXXX)
 container=
 cleanup() {
@@ -62,4 +64,5 @@ archive "$work/source" wattwerk "wattwerk-app-$version-source"
 git ls-files -z -- custom_components/wattwerk | tar --null -T - -cf - | tar -xf - -C "$work"
 cp LICENSE NOTICE "$work/custom_components/wattwerk/"
 archive "$work" custom_components "wattwerk-integration-$version"
+printf '%s\n' "$revision" > "$out/REVISION"
 (cd "$out" && sha256sum ./*.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
