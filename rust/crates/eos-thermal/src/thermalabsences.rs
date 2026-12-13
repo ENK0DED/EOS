@@ -63,7 +63,7 @@ fn in_utc(value: DateTime) -> Result<DateTime> {
 }
 
 /// `to_datetime(in_timezone="UTC")`: the clock of the context, in UTC.
-fn clock_now() -> Result<DateTime> {
+pub(crate) fn clock_now() -> Result<DateTime> {
     match to_datetime(
         &Input::None,
         &Input::None,

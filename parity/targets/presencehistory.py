@@ -8,6 +8,10 @@ realistic weeks: away on workdays, out for some hours on the weekend, sensor out
 reported absences, manual corrections, the changes of the clock.
 """
 
+import asyncio
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
 import math
 from typing import Any
 
@@ -16,12 +20,14 @@ from akkudoktoreos.prediction.presence import (
     PresenceAbsence,
     PresenceCommonSettings,
     PresenceCorrection,
+    PresenceDataRecord,
+    PresenceHistory,
     forecast_presence,
 )
 from akkudoktoreos.utils.datetimeutil import DateTime, to_datetime
 from parity.case import Case
 from parity.pydantictimecodec import decode, encode
-from parity.targets.datetimeutil import _bundled_zone_data
+from parity.targets.datetimeutil import _bundled_zone_data, frozen_process
 
 Segment = list[Any]
 
@@ -585,7 +591,185 @@ def _forecast_case() -> Case:
     return case
 
 
+def provider(
+    now_us: int,
+    ems: Any,
+    hours: float | None,
+    timezone: str | None,
+    settings: dict[str, Any],
+    histories: dict[str, list[Segment]],
+    stored: str | None,
+    corrections: list[dict[str, Any]],
+    request: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Run the actual provider with local measurements and capture each update_value."""
+    reads: list[Any] = []
+    writes: list[Any] = []
+
+    async def get_samples(key: str, start: DateTime, end: DateTime) -> list[MeasurementSample]:
+        reads.append([key, encode(start), encode(end)])
+        return _samples(histories.get(key, []), key, "UTC")
+
+    async def update_value(at: DateTime, values: dict[str, Any]) -> None:
+        writes.append([encode(at), values])
+
+    with frozen_process(now_us), tempfile.TemporaryDirectory() as folder:
+        if stored is not None:
+            (Path(folder) / "presence-absences.json").write_text(stored, encoding="utf-8")
+        config = SimpleNamespace(
+            presence=PresenceCommonSettings.model_validate(settings),
+            prediction=SimpleNamespace(hours=hours),
+            general=SimpleNamespace(timezone=timezone, data_folder_path=folder),
+        )
+        obj: Any = SimpleNamespace(
+            config=config,
+            ems_start_datetime=decode(ems, {}),
+            update_datetime=None,
+            measurement=SimpleNamespace(get_samples=get_samples),
+            update_value=update_value,
+            provider_id=PresenceHistory.provider_id,
+            _corrections={},
+            _absence_store=None,
+        )
+        obj.absence_store = lambda: PresenceHistory.absence_store(obj)
+        obj.forecast_zone = lambda *args, **kwargs: PresenceHistory.forecast_zone(
+            obj, *args, **kwargs
+        )
+        for correction in corrections:
+            PresenceHistory.set_correction(obj, PresenceCorrection.model_validate(correction))
+        result = None
+        if request is None:
+            asyncio.run(PresenceHistory._update_data(obj))
+        else:
+            estimates = asyncio.run(
+                obj.forecast_zone(
+                    request["zone"],
+                    now=to_datetime(in_timezone="UTC"),
+                    starts=[decode(start, {}) for start in request["starts"]],
+                    first_interval_end=decode(request.get("end"), {}),
+                    publish=request["publish"],
+                    absences=[PresenceAbsence.model_validate(a) for a in request["absences"]],
+                )
+            )
+            result = [encode(estimate.model_dump()) for estimate in estimates]
+        keys: Any = PresenceDataRecord.configured_data_keys
+        return {
+            "id": obj.provider_id(),
+            "enabled": PresenceHistory.enabled(obj),
+            "keys": keys.__func__(obj),
+            "reads": reads,
+            "writes": writes,
+            "updated": encode(obj.update_datetime),
+            "estimates": result,
+            "store": None if obj._absence_store is None else obj.absence_store().path.name,
+        }
+
+
+def _provider_case() -> Case:
+    case = Case(
+        "presencehistory/provider",
+        provider,
+        "PresenceHistory reads and writes by zone, with a frozen clock.",
+    )
+    now = "2026-11-23T09:00:00Z"
+    living = {"measurement_key": KEY}
+    rooms = {"living": living, "north-2": {"measurement_key": "hall"}}
+
+    def call(
+        label: str,
+        *,
+        at: str = now,
+        ems: str = now,
+        hours: float | None = 1,
+        timezone: str | None = BERLIN,
+        zones: dict[str, Any] | None = None,
+        enabled: bool = True,
+        stored: str | None = None,
+        histories: dict[str, list[Segment]] | None = None,
+        corrections: list[dict[str, Any]] | None = None,
+        request: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        config = {
+            "zones": rooms if zones is None else zones,
+            "provider": "PresenceHistory" if enabled else None,
+            **kwargs,
+        }
+        case.call(
+            label,
+            round(to_datetime(at).timestamp() * 1e6),
+            _at(ems),
+            hours,
+            timezone,
+            config,
+            histories or {},
+            stored,
+            corrections or [],
+            request,
+        )
+
+    call("unconfigured", enabled=False, zones={})
+    call("disabled with two bindings", enabled=False)
+    call("empty histories")
+    call("missing timezone", timezone=None)
+    call("no horizon", hours=None)
+    call("negative horizon", hours=-1)
+    call("fractional hour rounds up", hours=0.251)
+    call("maximum horizon", hours=96, zones={"living": living})
+    call("future EMS start", ems="2026-11-23T12:15:00.001Z")
+    call("past EMS start", at="2026-11-23T09:04:59.125Z", history_days=7)
+    call("spring change", at="2027-03-28T00:50:00Z", hours=3)
+    call("autumn change", at="2026-10-25T00:15:00Z", ems="2026-10-25T00:00:00Z", hours=3)
+    samples = {
+        KEY: upto(now, 8),
+        "hall": [[int(to_datetime(now).timestamp()), 60, 1, 1.0, "measured"]],
+    }
+    call("one learned zone and one detection", histories=samples)
+    call(
+        "ignore the hall detection",
+        histories=samples,
+        zones={"north-2": {"measurement_key": "hall", "ignore_windows": [["09:45", "10:30"]]}},
+    )
+    trip = {"start": "2026-11-23T09:00:00Z", "zone_ids": ["north-2"]}
+    call("only the second zone is away", absences=[trip])
+    call("both zones are away", absences=[{"start": now}])
+    call(
+        "persistent absence",
+        stored='{"version":1,"absences":[{"id":"trip","start":"2026-11-23T09:00:00Z","zone_ids":["living"]}]}',
+    )
+    comfort = {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": now,
+        "valid_until": "2026-11-23T10:00:00Z",
+    }
+    call("manual comfort while away", absences=[{"start": now}], corrections=[comfort])
+    call("replacement correction", corrections=[comfort, {**comfort, "kind": "away"}])
+    call("unknown correction zone", corrections=[{**comfort, "zone_id": "missing"}])
+    for publish in (True, False):
+        call(
+            f"thermal request publish={publish}",
+            request={
+                "zone": "living",
+                "publish": publish,
+                "starts": _starts(now, 4),
+                "end": _at("2026-11-23T09:08:00Z"),
+                "absences": [{"start": now, "end": "2026-11-23T09:10:00Z"}, trip],
+            },
+        )
+    call(
+        "unknown forecast zone",
+        request={"zone": "missing", "publish": False, "starts": [], "absences": []},
+    )
+    call(
+        "offset in ignore window",
+        zones={"room": {**living, "ignore_windows": [["10:00+01:00", "11:00"]]}},
+    )
+    call("invalid local clock", zones={"room": {**living, "ignore_windows": [["25:00", "11:00"]]}})
+    return case
+
+
 def record() -> list[Case]:
-    """Record the cases of the presence forecast."""
+    """Record the household forecasts and the provider operations."""
     with _bundled_zone_data():
-        return [_forecast_case()]
+        return [_provider_case(), _forecast_case()]

@@ -797,7 +797,8 @@ pub fn forecast_presence(
     let now_epoch = now.timestamp()?;
     let cutoff = now
         .subtract(&Units {
-            days: Num::Int(settings.history_days),
+            // Pendulum subtracts a Duration by elapsed seconds, even for whole days.
+            seconds: Num::Int(settings.history_days * 86400),
             ..Units::default()
         })?
         .timestamp()?;
@@ -1007,4 +1008,345 @@ fn ordered(value: f64) -> u64 {
 /// The validation error of the reported interval.
 pub fn validate_absence(value: &Value) -> Result<Value> {
     model_validate(presence_absence(), value, None).map_err(Error::from_model)
+}
+
+/// PresenceHistory.provider_id().
+pub const PROVIDER_ID: &str = "PresenceHistory";
+const CHANNELS: [&str; 5] = [
+    "probability",
+    "baseline",
+    "upper",
+    "comfort",
+    "support_days",
+];
+
+struct Binding {
+    zone: String,
+    measurement_key: String,
+    ignore_windows: Vec<(String, String)>,
+}
+
+/// The forecast settings and bindings in configuration order.
+pub struct PresenceSettings {
+    selected: bool,
+    bindings: Vec<Binding>,
+    forecast: PresenceForecastSettings,
+}
+
+impl PresenceSettings {
+    /// Validate PresenceCommonSettings and preserve the insertion order of its zones.
+    ///
+    /// # Errors
+    /// Invalid settings or too many areas for one update.
+    pub fn validate(value: &Value) -> Result<Self> {
+        let model = model_validate(presence_settings(), value, None).map_err(Error::from_model)?;
+        let Some(Value::Dict(zones)) = get(&model, "zones") else {
+            return Err(Error::Type("Expected presence zones".into()));
+        };
+        if zones.len() > 256 {
+            return Err(Error::value("Too many presence areas"));
+        }
+        let text = |v: &Value| {
+            v.as_str_like()
+                .map(str::to_owned)
+                .ok_or_else(|| Error::Type("Expected presence text".into()))
+        };
+        let mut bindings = Vec::new();
+        for (area, binding) in zones.iter() {
+            let zone = text(area)?;
+            let measurement_key =
+                crate::fields::str_of(binding, "PresenceZoneSettings", "measurement_key")?;
+            let windows = items_of(binding, "PresenceZoneSettings", "ignore_windows")?;
+            if zone.len() > 1024 || windows.len() > 256 {
+                return Err(Error::value(
+                    "Presence binding exceeds the supported bounds",
+                ));
+            }
+            let mut ignore_windows = Vec::new();
+            for pair in windows {
+                let Value::Tuple(times) = pair else {
+                    return Err(Error::Type("Expected an ignore window".into()));
+                };
+                let [a, b] = times.as_slice() else {
+                    return Err(Error::Type("Expected two local times".into()));
+                };
+                ignore_windows.push((text(a)?, text(b)?));
+            }
+            bindings.push(Binding {
+                zone,
+                measurement_key,
+                ignore_windows,
+            });
+        }
+        Ok(Self {
+            selected: matches!(get(&model,"provider"),Some(Value::Str(id)) if id==PROVIDER_ID),
+            bindings,
+            forecast: PresenceForecastSettings::from_value(&model)?,
+        })
+    }
+
+    /// PresenceHistory.enabled().
+    #[must_use]
+    pub fn enabled(&self) -> bool {
+        self.selected
+    }
+
+    /// PresenceDataRecord.configured_data_keys().
+    #[must_use]
+    pub fn configured_data_keys(&self) -> Vec<String> {
+        self.bindings
+            .iter()
+            .flat_map(|b| CHANNELS.map(|q| format!("presence_{q}_{}", b.zone)))
+            .collect()
+    }
+}
+
+use crate::thermalabsences::{AbsenceStore, StoreIo, clock_now, instant};
+use eos_core::pathlib::{Fs, PyPath};
+
+/// Measurement.get_samples(key, start, end), over the caller's measurement vectors.
+pub type HistoryReader<'a> =
+    dyn Fn(&str, &DateTime, &DateTime) -> Result<&'a [MeasurementSample]> + 'a;
+
+/// External inputs to PresenceHistory. The issue time comes from the eos-time context.
+/// This provider never uses HTTP.
+pub struct PresenceHistoryInputs<'a> {
+    /// The validated settings for this invocation.
+    pub settings: &'a PresenceSettings,
+    /// General timezone, falling back to UTC.
+    pub timezone: Option<&'a str>,
+    /// Grid anchor and prediction horizon.
+    pub ems_start_datetime: &'a DateTime,
+    /// Prediction hours, before the 288-slot cap.
+    pub hours: Option<f64>,
+    /// Source of measured history.
+    pub get_samples: &'a HistoryReader<'a>,
+    /// Store location and services for the first access.
+    pub fs: &'a Fs,
+    /// General data folder.
+    pub data_folder: &'a PyPath,
+    /// UUID generator and logger of the absence store.
+    pub store_io: &'a dyn Fn() -> StoreIo,
+}
+
+impl PresenceHistoryInputs<'_> {
+    fn zone(&self) -> &str {
+        self.timezone.filter(|s| !s.is_empty()).unwrap_or("UTC")
+    }
+}
+
+/// The thermal caller's arguments to PresenceHistory.forecast_zone().
+pub struct ZoneRequest<'a> {
+    /// Presence area.
+    pub zone: &'a str,
+    /// Issue time.
+    pub now: &'a DateTime,
+    /// Prospective interval starts.
+    pub starts: &'a [DateTime],
+    /// End of a shortened first interval.
+    pub first_interval_end: Option<&'a DateTime>,
+    /// Publish the results through update_value.
+    pub publish: bool,
+    /// Additional validated absence models.
+    pub absences: &'a [Value],
+}
+
+/// One update_value(date, values) call, including null probabilities.
+pub struct PresenceRecord {
+    /// UTC slot start.
+    pub date_time: DateTime,
+    /// The five dynamic columns in publication order.
+    pub values: [(String, Option<f64>); 5],
+}
+
+// WAITING (eos-data): eos-data depends on eos-thermal for the measurement and
+// presence models. Forward each write in order until DataSequence can be used here.
+type WriteRecord<'a> = dyn FnMut(PresenceRecord) -> Result<()> + 'a;
+
+/// State retained across updates, including the first store's location and retention.
+#[derive(Default)]
+pub struct PresenceHistory {
+    corrections: BTreeMap<String, Correction>,
+    store: Option<AbsenceStore>,
+    /// UTC issue time of the last publication.
+    pub update_datetime: Option<DateTime>,
+}
+
+impl PresenceHistory {
+    /// PresenceHistory.absence_store(), shared by planning and runtime reports.
+    ///
+    /// # Errors
+    /// Unknown installation time zone.
+    pub fn absence_store(&mut self, inputs: &PresenceHistoryInputs<'_>) -> Result<&AbsenceStore> {
+        if self.store.is_none() {
+            self.store = Some(AbsenceStore::new(
+                inputs.fs.clone(),
+                inputs.data_folder.join("presence-absences.json").as_bytes(),
+                inputs.zone(),
+                inputs.settings.forecast.history_days,
+                (inputs.store_io)(),
+            )?);
+        }
+        self.store
+            .as_ref()
+            .ok_or_else(|| Error::value("Missing absence store"))
+    }
+
+    /// Currently opened store, if a zone or the runtime API has accessed it.
+    #[must_use]
+    pub fn opened_store(&self) -> Option<&AbsenceStore> {
+        self.store.as_ref()
+    }
+
+    /// PresenceHistory.set_correction(). A new lease replaces the previous one.
+    ///
+    /// # Errors
+    /// Unknown area.
+    pub fn set_correction(
+        &mut self,
+        settings: &PresenceSettings,
+        correction: Correction,
+    ) -> Result<()> {
+        if !settings
+            .bindings
+            .iter()
+            .any(|b| b.zone == correction.zone_id)
+        {
+            return Err(Error::value("Unknown presence area"));
+        }
+        self.corrections
+            .insert(correction.zone_id.clone(), correction);
+        Ok(())
+    }
+
+    /// PresenceHistory.forecast_zone(), shared by thermal planning and provider updates.
+    ///
+    /// # Errors
+    /// Unknown zone, history or store error, invalid intervals or publication failure.
+    pub fn forecast_zone(
+        &mut self,
+        inputs: &PresenceHistoryInputs<'_>,
+        request: &ZoneRequest<'_>,
+        write: &mut WriteRecord<'_>,
+    ) -> Result<Vec<Value>> {
+        let zone = request.zone;
+        let binding = inputs
+            .settings
+            .bindings
+            .iter()
+            .find(|b| b.zone == zone)
+            .ok_or_else(|| Error::Other {
+                class: "KeyError",
+                message: pystr::repr(zone),
+            })?;
+        let settings = &inputs.settings.forecast;
+        let now = request.now;
+        let from = now.subtract(&Units {
+            // Pendulum subtracts a Duration by elapsed seconds, even for whole days.
+            seconds: Num::Int(settings.history_days * 86400),
+            ..Default::default()
+        })?;
+        let until = now.add(&Units {
+            seconds: Num::Int(1),
+            ..Default::default()
+        })?;
+        let samples = (inputs.get_samples)(&binding.measurement_key, &from, &until)?;
+        let stored = self.absence_store(inputs)?.planning_absences()?;
+        let mut absences = Vec::new();
+        for item in settings
+            .absences
+            .iter()
+            .chain(&stored)
+            .chain(request.absences)
+        {
+            let ids = items_of(item, "PresenceAbsence", "zone_ids")?;
+            if ids.is_empty() || ids.iter().any(|id| id.as_str_like() == Some(zone)) {
+                if absences.len() >= 1024 {
+                    return Err(Error::value("Too many presence absences"));
+                }
+                absences.push(item.clone());
+            }
+        }
+        let options = ForecastOptions {
+            correction: self.corrections.get(zone),
+            absences: Some(&absences),
+            ignore_windows: &binding.ignore_windows,
+            first_interval_end: request.first_interval_end,
+        };
+        let estimates = forecast_presence(
+            samples,
+            &binding.measurement_key,
+            now,
+            request.starts,
+            inputs.zone(),
+            settings,
+            &options,
+        )?;
+        if request.publish {
+            for estimate in &estimates {
+                let column =
+                    |name| crate::fields::optional_float_of(estimate, "PresenceEstimate", name);
+                let values = [
+                    column("probability")?,
+                    column("historical_probability")?,
+                    column("probability_upper")?,
+                    column("require_comfort")?,
+                    column("support_days")?,
+                ];
+                write(PresenceRecord {
+                    date_time: crate::fields::datetime_of(
+                        estimate,
+                        "PresenceEstimate",
+                        "date_time",
+                    )?,
+                    values: std::array::from_fn(|i| {
+                        (format!("presence_{}_{zone}", CHANNELS[i]), values[i])
+                    }),
+                })?;
+            }
+            self.update_datetime = Some(instant(now)?);
+        }
+        Ok(estimates)
+    }
+
+    /// PresenceHistory._update_data(). The reference ignores force_update.
+    ///
+    /// # Errors
+    /// The date and zone errors of forecast_zone, or a failed read or write.
+    // WAITING (eos-data provider)
+    pub fn update(
+        &mut self,
+        inputs: &PresenceHistoryInputs<'_>,
+        write: &mut WriteRecord<'_>,
+    ) -> Result<()> {
+        let now = clock_now()?;
+        let start = (py::max(now.timestamp()?, inputs.ems_start_datetime.timestamp()?) / SLOT)
+            .ceil()
+            * SLOT;
+        let hours = inputs.hours.unwrap_or(0.0);
+        if !hours.is_finite() {
+            return Err(Error::value("Invalid prediction hours"));
+        }
+        let count = py::min(288.0, py::max(0.0, (hours * 4.0).ceil()));
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let starts = (0..count as u32)
+            .map(|i| utc_from_float(start + f64::from(i) * SLOT))
+            .collect::<Result<Vec<_>>>()?;
+        for binding in &inputs.settings.bindings {
+            self.forecast_zone(
+                inputs,
+                &ZoneRequest {
+                    zone: &binding.zone,
+                    now: &now,
+                    starts: &starts,
+                    first_interval_end: None,
+                    publish: true,
+                    absences: &[],
+                },
+                write,
+            )?;
+        }
+        self.update_datetime = Some(now);
+        Ok(())
+    }
 }
