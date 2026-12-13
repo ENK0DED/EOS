@@ -1,5 +1,5 @@
 import { Effect, Exit } from "effect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import recorded from "./fixtures/recorded.json";
 import {
   type ApiError,
@@ -355,6 +355,23 @@ describe("errors", () => {
       },
     });
     await Effect.runPromise(makeEosApi(transport).saveConfig());
+  });
+
+  it("bounds a stalled save even when the connection stays open", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const transport = makeTransport({
+        fetch: (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init.signal!.addEventListener("abort", () => reject(new DOMException("aborted")));
+          }),
+      });
+      const result = failure(makeEosApi(transport).saveConfig());
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect((await result).message).toBe("No answer within 600000 ms");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("times out ordinary reads", async () => {

@@ -51,7 +51,7 @@ export interface TransportShape {
    * value must end with `/`, for example `http://localhost:8503/`.
    */
   readonly baseUrl: string;
-  /** Default timeout of a request in milliseconds; 0 waits without limit. */
+  /** Default timeout of a read in milliseconds; 0 waits without limit. */
   readonly timeoutMs: number;
 }
 
@@ -60,8 +60,9 @@ export class Transport extends Context.Service<Transport, TransportShape>()(
   "wattwerk/api/Transport",
 ) {}
 
-/** Default timeout of ordinary requests. */
+/** Default timeout of ordinary reads. */
 export const DEFAULT_TIMEOUT_MS = 30_000;
+const WRITE_TIMEOUT_MS = 600_000;
 
 /**
  * Build a transport.
@@ -274,7 +275,7 @@ interface RequestSpec<S extends Schema.Top> {
   /** JSON body; `undefined` sends none. */
   readonly body?: unknown;
   readonly schema: S;
-  /** Timeout of this request; `undefined` uses the transport default, 0 waits without limit. */
+  /** Optional override of the deadline for the request method. Zero waits without limit. */
   readonly timeoutMs?: number;
 }
 
@@ -285,8 +286,8 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
   const url = `${transport.baseUrl}${spec.path}${queryString(spec.query)}`;
   const method = spec.method;
   // Accepted writes run to completion, even if a scheduled run is ahead of them.
-  // Keep the abort signal for explicit cancellation, with a deadline only on reads.
-  const timeoutMs = spec.timeoutMs ?? (method === "GET" ? transport.timeoutMs : 0);
+  // Give queued writes the same ten-minute deadline as Home Assistant.
+  const timeoutMs = spec.timeoutMs ?? (method === "GET" ? transport.timeoutMs : WRITE_TIMEOUT_MS);
   const headers: Record<string, string> = { Accept: "application/json" };
   let body: string | undefined = undefined;
   if (spec.body !== undefined) {

@@ -3,7 +3,8 @@
 Wattwerk displays the home's energy flow, forecast, optimizer results and device schedules.
 Use **Settings → Set-up** to select providers. **Plan now** submits runtime overrides to
 EOS. A run can take several minutes. Only one write operation runs at a time in this tab.
-Edits in Settings take effect on Apply. Save writes the config file, and EOS can also save
+Ordinary edits can wait up to ten minutes behind a running plan. If a connection drops,
+reload and check the value before retrying. Edits in Settings take effect on Apply. Save writes the config file, and EOS can also save
 automatically. Use a disposable EOS instance for development and import providers for test data.
 
 ## Develop and verify
