@@ -2839,6 +2839,14 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `size_frame` and `named_aggregate` take it). `groupby_frame` ("a label that is a
   column and the index name, size", "an object index of strings, by level 0, size", "by
   an object Index of strings, size", "by an object Series of strings, size").
+- **Missing columns of named aggregations** (`groupby::named_aggregate`): the
+  `KeyError("Label(s) [...] do not exist")` lists the missing labels as `Index(list)`
+  infers them (strings with `None` or NaN give `str`, the missing value shown as `nan`;
+  ints with `None` give float64), once each, numbers first in order, then strings in
+  order, then missing values in their order (`safe_sort`). `None` and a NaN column of
+  one function raise `InvalidIndexError("Reindexing only valid with uniquely valued
+  Index objects")` before that (`normalize_keyword_aggregation` looks the pairs up in a
+  MultiIndex, which holds both as NaN). `groupby_named` ("missing labels [...]").
 - **rolling quantile** keeps the window in a skip list (inserted after equal values,
   removed as the first equal one) and interpolates `vlow + (vhigh - vlow) * frac`. **`q =
   0` and `q = 1` are `roll_min` and `roll_max`**, a monotonic deque in which the last of

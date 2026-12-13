@@ -656,6 +656,113 @@ pub fn aggregate_frame(
     DataFrame::from_blocks(groups.keys, frame.columns().clone(), data, blocks)
 }
 
+/// The kind of an Index built from a list of labels (`Index(list)`, pandas 3).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LabelKind {
+    /// Strings and missing values, at least one string: `str`, a missing value NaN.
+    Str,
+    /// Ints only: int64.
+    Int,
+    /// Bools only: bool.
+    Bool,
+    /// Ints, floats and `None`, not only ints and not only `None`: float64, `None` as
+    /// NaN.
+    Float,
+    /// Anything else: object, the labels as they are.
+    Object,
+}
+
+/// Returns the kind `Index(labels)` infers.
+fn label_kind(labels: &[Scalar]) -> LabelKind {
+    let all = |f: fn(&Scalar) -> bool| labels.iter().all(f);
+    let any = |f: fn(&Scalar) -> bool| labels.iter().any(f);
+    fn int(s: &Scalar) -> bool {
+        matches!(s, Scalar::Int(_) | Scalar::NpInt64(_))
+    }
+    fn float(s: &Scalar) -> bool {
+        matches!(s, Scalar::Float(_) | Scalar::NpFloat64(_))
+    }
+    if labels.is_empty() {
+        LabelKind::Object
+    } else if all(|s| matches!(s, Scalar::Str(_)) || s.is_na())
+        && any(|s| matches!(s, Scalar::Str(_)))
+    {
+        LabelKind::Str
+    } else if all(int) {
+        LabelKind::Int
+    } else if all(Scalar::is_bool) {
+        LabelKind::Bool
+    } else if all(|s| int(s) || float(s) || matches!(s, Scalar::None))
+        && !all(|s| matches!(s, Scalar::None))
+    {
+        LabelKind::Float
+    } else {
+        LabelKind::Object
+    }
+}
+
+/// Returns a label as the Index of `kind` holds it, for `list(index)`.
+fn as_label(label: &Scalar, kind: LabelKind) -> Scalar {
+    match (kind, label) {
+        (LabelKind::Str | LabelKind::Float, s) if s.is_na() => Scalar::Float(f64::NAN),
+        #[allow(clippy::cast_precision_loss)]
+        (LabelKind::Float, Scalar::Int(i) | Scalar::NpInt64(i)) => Scalar::Float(*i as f64),
+        (LabelKind::Float, Scalar::NpFloat64(x)) => Scalar::Float(*x),
+        (LabelKind::Int, Scalar::NpInt64(i)) => Scalar::Int(*i),
+        (LabelKind::Bool, Scalar::NpBool(b)) => Scalar::Bool(*b),
+        (_, other) => other.clone(),
+    }
+}
+
+/// Returns `KeyError("Label(s) [...] do not exist")` if a label is not a column of the
+/// frame (`Index(list(labels)).difference(columns, sort=True)` of `agg_dict_like`): the
+/// labels as `Index(list)` infers them (strings with `None` are `str`, so `None` is
+/// shown as `nan`; ints with `None` float64), once each, sorted by `safe_sort`: numbers
+/// (bools among them) in order, then strings, then missing values in their order
+/// (`_sort_mixed`; a sort that compares them all gives the same order).
+///
+/// # Errors
+///
+/// That `KeyError`.
+fn missing_labels(frame: &DataFrame, labels: &[Scalar]) -> Result<(), Error> {
+    let kind = label_kind(labels);
+    let mut missing: Vec<Scalar> = Vec::new();
+    for label in labels.iter().map(|l| as_label(l, kind)) {
+        if frame.columns().positions(&label).is_empty()
+            && !missing.iter().any(|m| m.table_eq(&label))
+        {
+            missing.push(label);
+        }
+    }
+    if missing.is_empty() {
+        return Ok(());
+    }
+    let (strings, rest): (Vec<Scalar>, Vec<Scalar>) = missing
+        .into_iter()
+        .partition(|s| matches!(s, Scalar::Str(_)));
+    let (nulls, mut numbers): (Vec<Scalar>, Vec<Scalar>) =
+        rest.into_iter().partition(Scalar::is_na);
+    let mut strings: Vec<String> = strings
+        .into_iter()
+        .filter_map(|s| match s {
+            Scalar::Str(text) => Some(text),
+            _ => None,
+        })
+        .collect();
+    strings.sort();
+    numbers.sort_by(|a, b| a.number_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let shown: Vec<String> = numbers
+        .iter()
+        .map(Scalar::repr)
+        .chain(strings.iter().map(|s| str_repr(s)))
+        .chain(nulls.iter().map(Scalar::repr))
+        .collect();
+    Err(Error::Key(str_repr(&format!(
+        "Label(s) [{}] do not exist",
+        shown.join(", ")
+    ))))
+}
+
 /// Returns `frame.groupby(grouper).agg(name=(column, how), ...)`: one column per named
 /// aggregation in the order given, each a block of its own (pandas concatenates the
 /// results), the group keys as index.
@@ -667,8 +774,9 @@ pub fn aggregate_frame(
 ///
 /// `TypeError("Must provide 'func' or tuples of '(column, aggfunc).")` for no
 /// aggregation; `KeyError("Label(s) [...] do not exist")` with every column the frame
-/// lacks, once each and sorted (`Index.difference(columns, sort=True)`); see
-/// [`aggregate`]. [`Error::NotPorted`] for missing labels that do not compare.
+/// lacks, once each and sorted as pandas sorts them (see `missing_labels`); see
+/// [`aggregate`]. `InvalidIndexError("Reindexing only valid with uniquely valued Index
+/// objects")` for one function of the columns `None` and NaN.
 pub fn named_aggregate(
     frame: &DataFrame,
     grouper: &Grouper,
@@ -680,44 +788,26 @@ pub fn named_aggregate(
             "Must provide 'func' or tuples of '(column, aggfunc).".to_owned(),
         ));
     }
-    let mut columns = Vec::with_capacity(aggregations.len());
-    let mut missing: Vec<Scalar> = Vec::new();
-    for (_, column, _) in aggregations {
-        match frame.column(column) {
-            Ok(series) => columns.push(series),
-            Err(Error::Key(_)) => {
-                if !missing.iter().any(|m| m.table_eq(column)) {
-                    missing.push(column.clone());
-                }
-            }
-            Err(other) => return Err(other),
-        }
-    }
-    if !missing.is_empty() {
-        let labels = infer_column(missing);
-        let mut order: Vec<usize> = (0..labels.len()).collect();
-        let mut failed = false;
-        order.sort_by(|&a, &b| {
-            compare(&labels, a, b).unwrap_or_else(|| {
-                failed = true;
-                std::cmp::Ordering::Equal
-            })
-        });
-        if failed {
-            return Err(Error::NotPorted(
-                "missing aggregation columns that do not compare".to_owned(),
+    // `normalize_keyword_aggregation` numbers repeated `(column, func)` pairs, then looks
+    // them up in a MultiIndex of the pairs: `None` and a NaN column of one function are
+    // two pairs to Python but one label to that index.
+    let nan = |s: &Scalar| s.as_float().is_some_and(f64::is_nan);
+    for (_, a, how_a) in aggregations {
+        let collides = matches!(a, Scalar::None)
+            && aggregations
+                .iter()
+                .any(|(_, b, how_b)| how_a == how_b && nan(b));
+        if collides {
+            return Err(Error::InvalidIndex(
+                "Reindexing only valid with uniquely valued Index objects".to_owned(),
             ));
         }
-        let objects = labels.to_objects();
-        let shown: Vec<String> = order
-            .iter()
-            .filter_map(|&i| objects.get(i))
-            .map(Scalar::repr)
-            .collect();
-        return Err(Error::Key(str_repr(&format!(
-            "Label(s) [{}] do not exist",
-            shown.join(", ")
-        ))));
+    }
+    let labels: Vec<Scalar> = aggregations.iter().map(|(_, c, _)| c.clone()).collect();
+    missing_labels(frame, &labels)?;
+    let mut columns = Vec::with_capacity(aggregations.len());
+    for (_, column, _) in aggregations {
+        columns.push(frame.column(column)?);
     }
     let groups = group_keys(&keys.values, keys.name, keys.infer)?;
     let mut data = Vec::with_capacity(aggregations.len());

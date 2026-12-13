@@ -235,6 +235,42 @@ def _record_groupby() -> list[Case]:
         {"a": ["z", "sum"], "b": ["m", "size"], "c": ["z", "max"], "d": ["raw", "sum"]},
     )
     case.call("no aggregation", days, "day", {})
+    # Missing labels of mixed types: inferred as Index(list) infers them, then numbers,
+    # strings and missing values (safe_sort, _sort_mixed).
+    mixed: list[list[Any]] = [
+        [2, "z"],
+        [None, "z"],
+        ["z", np.nan, 1.5, True, 3],
+        [2, 1.5, True],
+        ["b2", "a2", 1],
+        [2, None],
+        [None, 2, "raw"],
+        [1.5, "z"],
+        [True, "z"],
+        [None, True],
+        ["raw", None, 2.5],
+        [3, 1, None, "z", "y"],
+        ["raw", "z", None],
+        [2, 1.5],
+        [True, False],
+        [None],
+        [None, None],
+        [2, 3, 2],
+        [1.5, np.nan],
+        ["z", None, np.nan],
+    ]
+    for labels in mixed:
+        specs = {f"k{i}": [label, "sum"] for i, label in enumerate(labels)}
+        case.call(f"missing labels {labels}", days, "day", specs)
+    case.call(
+        "missing labels None and NaN, two functions",
+        days,
+        "day",
+        {"k0": [None, "sum"], "k1": [np.nan, "max"]},
+    )
+    case.call(
+        "missing labels NaN twice", days, "day", {"k0": [np.nan, "sum"], "k1": [np.nan, "sum"]}
+    )
     # Each named column is aggregated as a Series: the NaN of another column does not
     # rule out np.add.reduceat (1 + (1e16 - 1e16) is 1, Kahan's sum 0).
     sibling_days = frame({"k": [0, 0, 0], "x": [1.0, 1e16, -1e16], "y": [nan, 2.0, 3.0]})
