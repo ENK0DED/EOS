@@ -23,9 +23,19 @@ fn fail(error: impl std::fmt::Display) -> io::Error {
 /// Run an EOS server process. Only the dedicated parity executable enables
 /// frozen time, loopback-only traffic and optional fixture control routes.
 pub fn main(offline: bool) -> i32 {
-    let mut args = env::args();
-    let name = args.next().unwrap_or_default();
-    let args = args.collect::<Vec<_>>();
+    let mut args = env::args_os();
+    let name = args
+        .next()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let Ok(args) = args
+        .map(|arg| arg.into_string())
+        .collect::<Result<Vec<_>, _>>()
+    else {
+        eprintln!("{name}: error: expected UTF-8 command-line arguments");
+        return 2;
+    };
     if !offline && args == ["--healthcheck"] {
         let outcome = healthcheck::main(env::var(healthcheck::PORT_FILE_ENV).ok().as_deref());
         eprint!("{}", outcome.stderr);
@@ -128,13 +138,16 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     let port = port_override
         .or_else(|| initial.port.and_then(|v| u16::try_from(v).ok()))
         .ok_or_else(|| fail("Invalid server.port"))?;
-    if !offline && let Some(user) = initial.user {
-        check_account(&user)?;
-    }
     let life = lifecycle::lifespan(&owner, settings.clone());
     let redirects: SettingsSource = Arc::new(move || settings.borrow().server.clone());
     let web = if offline { None } else { startup::web_root() };
-    let mut app = owner.app(log.clone(), &redirects, web.as_deref())?;
+    let mut app = match owner.app(log.clone(), &redirects, web.as_deref()) {
+        Err(error) if web.is_some() => {
+            eprintln!("Wattwerk dashboard unavailable ({error}). Starting API only.");
+            owner.app(log.clone(), &redirects, None)?
+        }
+        result => result?,
+    };
     if let Some(pins) = &pins
         && setup.is_some_and(|s| s.control)
     {
@@ -150,10 +163,10 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
         .await
         .map_err(|e| fail(e.str()))?;
     let result = async {
-        let listener = TcpListener::bind((host.as_str(), port)).await?;
+        let (listeners, bound_port) = bind_host(&host, port).await?;
         if !offline {
             healthcheck::publish_port(
-                &listener.local_addr()?.port().into(),
+                &bound_port.into(),
                 env::var(healthcheck::PORT_FILE_ENV).ok().as_deref(),
             )?;
         }
@@ -161,7 +174,7 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
             access_log: !offline,
             ..Default::default()
         };
-        wire::serve(Arc::new(app), listener, config, async {
+        wire::serve_listeners(Arc::new(app), listeners, config, async {
             tokio::select! {
                 ()=wire::shutdown_signal()=>(),
                 _=stopping.changed()=>(),
@@ -170,14 +183,56 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
         .await
     }
     .await;
-    lifespan::shutdown(started, &life)
-        .await
-        .map_err(|e| fail(e.str()))?;
+    tokio::select! {
+        shutdown = lifespan::shutdown(started, &life) => shutdown.map_err(|e| fail(e.str()))?,
+        () = wire::shutdown_signal() => return Err(fail("Shutdown interrupted")),
+    }
     result?;
     Ok(stopping.borrow().clone().unwrap_or(Exit::Stop))
 }
 
-fn check_account(user: &str) -> io::Result<()> {
+async fn bind_host(host: &str, mut port: u16) -> io::Result<(Vec<TcpListener>, u16)> {
+    let mut listeners = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for mut addr in tokio::net::lookup_host((host, port)).await? {
+        addr.set_port(port);
+        if !seen.insert(addr) {
+            continue;
+        }
+        let listener = match TcpListener::bind(addr).await {
+            Ok(listener) => listener,
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::AddrNotAvailable | io::ErrorKind::Unsupported
+                ) =>
+            {
+                continue;
+            }
+            Err(e) => return Err(e),
+        };
+        port = listener.local_addr()?.port();
+        listeners.push(listener);
+    }
+    if listeners.is_empty() {
+        return Err(fail("No local address available for server.host"));
+    }
+    Ok((listeners, port))
+}
+
+#[tokio::test]
+async fn localhost_accepts_the_ipv4_health_probe_and_resolved_loopbacks() {
+    let (listeners, port) = bind_host("localhost", 0).await.unwrap();
+    let mut addresses = vec![std::net::SocketAddr::from(([127, 0, 0, 1], port))];
+    for listener in &listeners {
+        addresses.push(listener.local_addr().unwrap());
+    }
+    for addr in addresses {
+        tokio::net::TcpStream::connect(addr).await.unwrap();
+    }
+}
+
+pub(crate) fn check_account(user: &str) -> io::Result<()> {
     let current = Command::new("/usr/bin/id").arg("-un").output()?;
     if current.status.success() && String::from_utf8_lossy(&current.stdout).trim() == user {
         return Ok(());

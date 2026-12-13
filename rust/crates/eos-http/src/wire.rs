@@ -247,6 +247,28 @@ pub async fn serve(
     config: ServerConfig,
     shutdown: impl Future<Output = ()>,
 ) -> std::io::Result<()> {
+    serve_listeners(app, vec![listener], config, shutdown).await
+}
+
+/// Serve all addresses resolved for a host under one connection limit and
+/// shutdown deadline. Rotate the first listener after every accepted connection.
+///
+/// # Errors
+///
+/// Returns an input error if no listener was supplied.
+pub async fn serve_listeners(
+    app: Arc<App>,
+    listeners: Vec<TcpListener>,
+    config: ServerConfig,
+    shutdown: impl Future<Output = ()>,
+) -> std::io::Result<()> {
+    if listeners.is_empty() {
+        return Err(std::io::Error::new(
+            ErrorKind::InvalidInput,
+            "No HTTP listeners",
+        ));
+    }
+    let mut first = 0;
     let config = Arc::new(config);
     let (stop, stopped) = watch::channel(false);
     let mut connections = JoinSet::new();
@@ -255,7 +277,17 @@ pub async fn serve(
     loop {
         tokio::select! {
             () = &mut shutdown => break,
-            accepted = listener.accept(), if resting.is_none()
+            accepted = std::future::poll_fn(|cx| {
+                for offset in 0..listeners.len() {
+                    let i = (first + offset) % listeners.len();
+                    let accepted = listeners[i].poll_accept(cx);
+                    if accepted.is_ready() {
+                        first = (i + 1) % listeners.len();
+                        return accepted;
+                    }
+                }
+                std::task::Poll::Pending
+            }), if resting.is_none()
                 && config.max_connections.is_none_or(|max| connections.len() < max) => match accepted {
                 Ok((stream, peer)) => {
                     let app = Arc::clone(&app);
@@ -285,7 +317,7 @@ pub async fn serve(
             Some(_) = connections.join_next(), if !connections.is_empty() => {}
         }
     }
-    drop(listener);
+    drop(listeners);
     let _ = stop.send(true);
     let drain = async { while connections.join_next().await.is_some() {} };
     if let Some(limit) = config.shutdown_timeout {

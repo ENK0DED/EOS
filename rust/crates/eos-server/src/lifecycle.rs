@@ -28,7 +28,6 @@ pub(crate) struct Settings {
     pub(crate) server: ServerSettings,
     pub(crate) slot_seconds: i64,
     pub(crate) port: Option<i64>,
-    pub(crate) user: Option<String>,
     intervals: BTreeMap<&'static str, Value>,
 }
 
@@ -38,7 +37,6 @@ impl Settings {
             server: ServerSettings::defaults(Arc::new(|| "127.0.0.1".into())),
             slot_seconds: 3600,
             port: None,
-            user: None,
             intervals: BTreeMap::new(),
         }
     }
@@ -62,7 +60,6 @@ impl Settings {
             },
             slot_seconds: integer(c, "optimization/interval_sec").unwrap_or(3600),
             port: integer(c, "server/port"),
-            user: text(c, "server/run_as_user"),
             intervals,
         }
     }

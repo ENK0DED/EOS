@@ -144,6 +144,9 @@ impl Application {
             &Dict::new(),
         )
         .map_err(io_error)?;
+        if !offline && let Some(user) = text(&config, "server/run_as_user") {
+            crate::launch::check_account(&user)?;
+        }
         log.update(&mut config).map_err(io_error)?;
         server_defaults(&mut config)?;
         let mut data = Installation::open(&config, &cwd).map_err(io_error)?;
