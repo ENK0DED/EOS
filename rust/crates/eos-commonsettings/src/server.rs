@@ -90,9 +90,12 @@ pub fn validate_ip_or_hostname(value: &str) -> Result<String, PyErrorValue> {
 }
 
 /// [`validate_ip_or_hostname`] of a str or str subclass whose text is `value` and whose
-/// `format()` is `shown` (`HostText.BAD` for a member of `class HostText(str, Enum)`).
+/// `str()` is `shown` (`HostText.BAD` for a member of `class HostText(str, Enum)`).
+/// `ipaddress.ip_address` parses `str(address)` (both address constructors), so a member
+/// whose value is an address is no address; the length, the pattern and the lookup take
+/// the text.
 fn check_ip_or_hostname(value: &str, shown: &str) -> Result<(), PyErrorValue> {
-    if ip_address(value).is_ok() {
+    if ip_address(shown).is_ok() {
         return Ok(());
     }
     let invalid = || exception("ValueError", format!("Not a valid hostname: {shown}"));

@@ -32736,6 +32736,114 @@
      ["eos", true]
     ]
    }
+  },
+  {
+   "label": "host <HostText.IPV6: '::1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": ["enum", "HostText", "IPV6"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: HostText.IPV6",
+       "input": ["enum", "HostText", "IPV6"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.IPV6"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nhost\n  Value error, Not a valid hostname: HostText.IPV6 [type=value_error, input_value=<HostText.IPV6: '::1'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: HostText.IPV6\",\"input\":\"::1\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.IPV6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_host <HostText.IPV6: '::1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_host": ["enum", "HostText", "IPV6"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "eosdash_host"],
+       "msg": "Value error, Not a valid hostname: HostText.IPV6",
+       "input": ["enum", "HostText", "IPV6"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.IPV6"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\neosdash_host\n  Value error, Not a valid hostname: HostText.IPV6 [type=value_error, input_value=<HostText.IPV6: '::1'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"eosdash_host\"],\"msg\":\"Value error, Not a valid hostname: HostText.IPV6\",\"input\":\"::1\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.IPV6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "host <HostText.IPV4: '127.0.0.1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": ["enum", "HostText", "IPV4"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "127.0.0.1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "eosdash_host <HostText.IPV4: '127.0.0.1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_host": ["enum", "HostText", "IPV4"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "127.0.0.1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
+   }
   }
  ]
 }

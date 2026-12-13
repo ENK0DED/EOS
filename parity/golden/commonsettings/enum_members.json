@@ -122,7 +122,9 @@
     ["BAD", "bad host"],
     ["LOCAL", "localhost"],
     ["LEVEL", "notalevel"],
-    ["INFO", "info"]
+    ["INFO", "info"],
+    ["IPV6", "::1"],
+    ["IPV4", "127.0.0.1"]
    ]
   }
  ]

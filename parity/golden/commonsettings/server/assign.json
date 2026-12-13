@@ -1113,6 +1113,330 @@
      }
     }
    }
+  },
+  {
+   "label": "host <HostText.IPV6: '::1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": ["enum", "HostText", "IPV6"],
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: HostText.IPV6",
+       "input": ["enum", "HostText", "IPV6"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.IPV6"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nhost\n  Value error, Not a valid hostname: HostText.IPV6 [type=value_error, input_value=<HostText.IPV6: '::1'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: HostText.IPV6\",\"input\":\"::1\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.IPV6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_host <HostText.IPV6: '::1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "field": "eosdash_host",
+    "value": ["enum", "HostText", "IPV6"],
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "eosdash_host"],
+       "msg": "Value error, Not a valid hostname: HostText.IPV6",
+       "input": ["enum", "HostText", "IPV6"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.IPV6"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\neosdash_host\n  Value error, Not a valid hostname: HostText.IPV6 [type=value_error, input_value=<HostText.IPV6: '::1'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"eosdash_host\"],\"msg\":\"Value error, Not a valid hostname: HostText.IPV6\",\"input\":\"::1\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.IPV6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "host <HostText.IPV4: '127.0.0.1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": ["enum", "HostText", "IPV4"],
+    "context": null
+   },
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "state": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    },
+    "lookups": [
+     [
+      "127.0.0.1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "eosdash_host <HostText.IPV4: '127.0.0.1'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "field": "eosdash_host",
+    "value": ["enum", "HostText", "IPV4"],
+    "context": null
+   },
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "state": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    },
+    "lookups": [
+     [
+      "127.0.0.1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
+   }
   }
  ]
 }

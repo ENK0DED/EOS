@@ -116,9 +116,16 @@ fn build_registry() -> Registry {
             EnumClass::new(
                 "HostText",
                 EnumKind::StrMixin,
-                ["BAD", "LOCAL", "LEVEL", "INFO"]
+                ["BAD", "LOCAL", "LEVEL", "INFO", "IPV6", "IPV4"]
                     .into_iter()
-                    .zip(["bad host", "localhost", "notalevel", "info"])
+                    .zip([
+                        "bad host",
+                        "localhost",
+                        "notalevel",
+                        "info",
+                        "::1",
+                        "127.0.0.1",
+                    ])
                     .map(|(name, text)| (name, Value::from(text)))
                     .collect(),
             ),

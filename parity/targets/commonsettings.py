@@ -66,6 +66,8 @@ class HostText(str, Enum):  # noqa: UP042 - the (str, Enum) mixin is the input u
     LOCAL = "localhost"
     LEVEL = "notalevel"
     INFO = "info"
+    IPV6 = "::1"
+    IPV4 = "127.0.0.1"
 
 
 MODELS: dict[str, type[BaseModel]] = {
@@ -1620,6 +1622,13 @@ def _server_cases() -> list[Case]:
     ]:
         assign_case.call(f"{field} {value!r}", model, {}, field, encode(value))
     assign_case.call("port add-on", model, {}, "port", 9000, addon)
+    # `ipaddress.ip_address` takes `str(address)`: a member of a str mixin with an address
+    # as its value is no address (`HostText.IPV6`), it goes on to the pattern and the
+    # lookup with its text.
+    for member in (HostText.IPV6, HostText.IPV4):
+        for field in ("host", "eosdash_host"):
+            case.call(f"{field} {member!r}", model, encode({field: member}), "python")
+            assign_case.call(f"{field} {member!r}", model, {}, field, encode(member))
 
     hostname = Case(
         "commonsettings/server/validate_ip_or_hostname_observed",
