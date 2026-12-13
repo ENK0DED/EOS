@@ -1,0 +1,6899 @@
+{
+ "format": "eos-golden/3",
+ "case": "requests/client/exchange_redirects",
+ "function": "parity.targets.requestsclient:exchange",
+ "description": "Redirects as requests follows them: every redirect code with GET, POST and HEAD, relative, absolute and scheme-relative locations, fragments, quoting, latin-1 and UTF-8 bytes in Location, the headers kept and dropped, authorization across hosts and ports, allow_redirects=False, the limit of 30.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "SFRUUC8xLjEgMzAxIFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"},
+  "s1": {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24NCkNvbnRlbnQtTGVuZ3RoOiAxNA0KDQp7ImRvbmUiOiB0cnVlfQ=="},
+  "s2": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"},
+  "s3": {"$bytes": "SFRUUC8xLjEgMzAzIFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"},
+  "s4": {"$bytes": "SFRUUC8xLjEgMzA3IFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"},
+  "s5": {"$bytes": "SFRUUC8xLjEgMzA4IFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"},
+  "s6": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL+QNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="},
+  "s7": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogaHR0cDovLzEyNy4wLjAuMTo5OTk5OS94DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s8": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogLzINCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"},
+  "s9": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL24NCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"},
+  "s10": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IwDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s11": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s12": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s13": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IzDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s14": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3I0DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s15": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3I1DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s16": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3I2DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s17": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3I3DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s18": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3I4DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s19": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3I5DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+  "s20": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxMA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s21": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxMQ0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s22": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxMg0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s23": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxMw0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s24": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxNA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s25": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxNQ0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s26": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxNg0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s27": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxNw0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s28": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxOA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s29": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IxOQ0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s30": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyMA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s31": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyMQ0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s32": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyMg0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s33": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyMw0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s34": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyNA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s35": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyNQ0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s36": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyNg0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s37": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyNw0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s38": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyOA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s39": {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IyOQ0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="},
+  "s40": {"$bytes": "SFRUUC8xLjEgMzAxIFJlZGlyZWN0DQpMb2NhdGlvbjogL3N0YXJ0DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="}
+ },
+ "calls": [
+  {
+   "label": "301 GET",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [301, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "301 POST",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "json": {
+      "a": 1
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDg="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [301, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "301 HEAD",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "HEAD",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvbmV4dCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": ""},
+      "text": {
+       "value": ""
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [301, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "HEAD",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "302 GET",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s2"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "302 POST",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s2"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "json": {
+      "a": 1
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDg="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "302 HEAD",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s2"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "HEAD",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvbmV4dCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": ""},
+      "text": {
+       "value": ""
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "HEAD",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "303 GET",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s3"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [303, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "303 POST",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s3"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "json": {
+      "a": 1
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDg="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [303, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "303 HEAD",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s3"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "HEAD",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvbmV4dCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": ""},
+      "text": {
+       "value": ""
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [303, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "HEAD",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "307 GET",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s4"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [307, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "307 POST",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s4"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "json": {
+      "a": 1
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDg="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvbmV4dCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDg="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJhIjogMX0="}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [307, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "POST",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"],
+        ["Content-Length", "8"],
+        ["Content-Type", "application/json"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '8', 'Content-Type': 'application/json'}",
+       "body": {"$bytes": "eyJhIjogMX0="}
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "307 HEAD",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s4"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "HEAD",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvbmV4dCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": ""},
+      "text": {
+       "value": ""
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [307, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "HEAD",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "308 GET",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s5"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [308, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "308 POST",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s5"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "json": {
+      "a": 1
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDg="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvbmV4dCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDg="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJhIjogMX0="}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [308, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "POST",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"],
+        ["Content-Length", "8"],
+        ["Content-Type", "application/json"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '8', 'Content-Type': 'application/json'}",
+       "body": {"$bytes": "eyJhIjogMX0="}
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "308 HEAD",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s5"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "HEAD",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "SEVBRCAvbmV4dCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": ""},
+      "text": {
+       "value": ""
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [308, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "HEAD",
+       "url": "http://127.0.0.1:PORT/next",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "300 is no redirect",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAwIFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 300,
+      "reason": "Redirect",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?x=1",
+      "headers": [
+       ["Location", "/next"],
+       ["Content-Length", "5"]
+      ],
+      "headers_repr": "{'Location': '/next', 'Content-Length': '5'}",
+      "encoding": null,
+      "content": {"$bytes": "bW92ZWQ="},
+      "text": {
+       "value": "moved"
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [300]>",
+      "history": [],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?x=1",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "305 is no redirect",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzA1IFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 305,
+      "reason": "Redirect",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?x=1",
+      "headers": [
+       ["Location", "/next"],
+       ["Content-Length", "5"]
+      ],
+      "headers_repr": "{'Location': '/next', 'Content-Length': '5'}",
+      "encoding": null,
+      "content": {"$bytes": "bW92ZWQ="},
+      "text": {
+       "value": "moved"
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [305]>",
+      "history": [],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?x=1",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "relative path",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogbmV4dC9wYWdlP3k9Mg0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/a/b/c",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hL2IvYyBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hL2IvbmV4dC9wYWdlP3k9MiBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/a/b/next/page?y=2",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/a/b/c"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/a/b/next/page?y=2",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "dot segments",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogLi4vLi4veC8uL3kNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/a/b/c",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hL2IvYyBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC94L3kgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/x/y",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/a/b/c"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/x/y",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "query only",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogP3E9Mg0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD9xPTIgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?q=2",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?q=2",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "fragment only",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogI2ZyYWcNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?x=1#frag",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?x=1#frag",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "fragment carried over",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s2"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/a#keep",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/next#keep",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/a#keep"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/next#keep",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "fragment replaced",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL25leHQjbmV3DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL2xhc3QNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/a#old",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uZXh0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9sYXN0IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/last#new",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/a#old"],
+       [302, "http://127.0.0.1:PORT/next#new"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/last#new",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "absolute",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogaHR0cDovLzEyNy4wLjAuMTp7cG9ydH0vYWJzDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hYnMgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/abs",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/abs",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "scheme relative",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogLy8xMjcuMC4wLjE6e3BvcnR9L3NyDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zciBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/sr",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/sr",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "absolute upper case",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogSFRUUDovLzEyNy4wLjAuMTp7cG9ydH0vVXANCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9VcCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/Up",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/Up",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "spaces and unicode",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL2EgYi/kP3E95CBiDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "UnicodeDecodeError",
+      "isinstance": ["ValueError", "UnicodeError"],
+      "message": "'utf-8' codec can't decode byte 0xe4 in position 5: invalid continuation byte",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "percent escapes",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogLyU3ZSU0MSV6ej8lMmYNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC8lMjU3ZSUyNTQxJTI1eno/JTI1MmYgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/%257e%2541%25zz?%252f",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/%257e%2541%25zz?%252f",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "params of the path",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3A7dHlwZT1hP3gNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9wO3R5cGU9YT94IEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/p;type=a?x",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/p;type=a?x",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "location latin-1 bytes",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s6"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "UnicodeDecodeError",
+      "isinstance": ["ValueError", "UnicodeError"],
+      "message": "'utf-8' codec can't decode byte 0xe4 in position 1: unexpected end of data",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "location utf-8 bytes",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL8OkDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC8lQzMlQTQgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/%C3%A4",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/%C3%A4",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "location empty",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 302,
+      "reason": "Redirect",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?x=1",
+      "headers": [
+       ["Location", ""],
+       ["Content-Length", "5"]
+      ],
+      "headers_repr": "{'Location': '', 'Content-Length': '5'}",
+      "encoding": null,
+      "content": {"$bytes": "bW92ZWQ="},
+      "text": {
+       "value": "moved"
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [302]>",
+      "history": [],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?x=1",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "location spaces only",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogICAgDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 302,
+      "reason": "Found",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?x=1",
+      "headers": [
+       ["Location", ""],
+       ["Content-Length", "0"]
+      ],
+      "headers_repr": "{'Location': '', 'Content-Length': '0'}",
+      "encoding": null,
+      "content": {"$bytes": ""},
+      "text": {
+       "value": ""
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [302]>",
+      "history": [],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?x=1",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "location to other scheme",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogZnRwOi8vMTI3LjAuMC4xL3gNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "InvalidSchema",
+      "isinstance": ["RequestException", "InvalidSchema", "ValueError", "OSError"],
+      "message": "No connection adapters were found for 'ftp://127.0.0.1/x'",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "location mailto",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogbWFpbHRvOmFAYi50ZXN0DQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "InvalidSchema",
+      "isinstance": ["RequestException", "InvalidSchema", "ValueError", "OSError"],
+      "message": "No connection adapters were found for 'mailto:a@b.test'",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "location bad port",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s7"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "InvalidURL",
+      "isinstance": ["RequestException", "InvalidURL", "ValueError", "OSError"],
+      "message": "Port out of range 0-65535",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "location bad ipv6",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogaHR0cDovL1s6OjEveA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "ValueError",
+      "isinstance": ["ValueError"],
+      "message": "Invalid IPv6 URL",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "location twice",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL29uZQ0KTG9jYXRpb246IC90d28NCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9vbmUsJTIwL3R3byBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/one,%20/two",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/one,%20/two",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "chain of three",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAxIFJlZGlyZWN0DQpMb2NhdGlvbjogLzENCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s8"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzA3IFJlZGlyZWN0DQpMb2NhdGlvbjogLzMNCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "json": [1]
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDM="},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "WzFd"}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC8xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC8yIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC8zIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/3",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [301, "http://127.0.0.1:PORT/start?x=1"],
+       [302, "http://127.0.0.1:PORT/1"],
+       [307, "http://127.0.0.1:PORT/2"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/3",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "307 then 302 keeps then drops body",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzA3IFJlZGlyZWN0DQpMb2NhdGlvbjogLzENCkNvbnRlbnQtTGVuZ3RoOiA1DQoNCm1vdmVk"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s8"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "json": {
+      "k": "v"
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvc3RhcnQ/eD0xIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEw"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJrIjogInYifQ=="}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvMSBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEw"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJrIjogInYifQ=="}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC8yIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/2",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [307, "http://127.0.0.1:PORT/start?x=1"],
+       [302, "http://127.0.0.1:PORT/1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/2",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "headers of caller kept",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s9"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "headers": {
+      "Authorization": "Bearer t",
+      "X-Key": "k",
+      "Cookie": "c=1"
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "QXV0aG9yaXphdGlvbjogQmVhcmVyIHQ="},
+       {"$bytes": "WC1LZXk6IGs="},
+       {"$bytes": "Q29va2llOiBjPTE="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "QXV0aG9yaXphdGlvbjogQmVhcmVyIHQ="},
+       {"$bytes": "WC1LZXk6IGs="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"],
+        ["Authorization", "Bearer t"],
+        ["X-Key", "k"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Authorization': 'Bearer t', 'X-Key': 'k'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "authorization same host",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s9"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://u:p@127.0.0.1:{port}/a",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "QXV0aG9yaXphdGlvbjogQmFzaWMgZFRwdw=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "QXV0aG9yaXphdGlvbjogQmFzaWMgZFRwdw=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://u:p@127.0.0.1:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://u:p@127.0.0.1:PORT/a"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://u:p@127.0.0.1:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"],
+        ["Authorization", "Basic dTpw"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Authorization': 'Basic dTpw'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "authorization other host",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogaHR0cDovL2xvY2FsaG9zdDp7cG9ydH0vbg0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="}
+       ]
+      ],
+      "close": true
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://u:p@127.0.0.1:{port}/a",
+    "options": {
+     "headers": {
+      "Authorization": "Bearer t"
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9hIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "QXV0aG9yaXphdGlvbjogQmFzaWMgZFRwdw=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 2,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogbG9jYWxob3N0OlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://localhost:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://u:p@127.0.0.1:PORT/a"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://localhost:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "proxy authorization dropped",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s9"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "headers": {
+      "Proxy-Authorization": "Basic x"
+     }
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "UHJveHktQXV0aG9yaXphdGlvbjogQmFzaWMgeA=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "allow_redirects False",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s9"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "allow_redirects": false
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 302,
+      "reason": "Redirect",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?x=1",
+      "headers": [
+       ["Location", "/n"],
+       ["Content-Length", "5"]
+      ],
+      "headers_repr": "{'Location': '/n', 'Content-Length': '5'}",
+      "encoding": null,
+      "content": {"$bytes": "bW92ZWQ="},
+      "text": {
+       "value": "moved"
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [302]>",
+      "history": [],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?x=1",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "allow_redirects False bad location",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s7"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "allow_redirects": false
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 302,
+      "reason": "Redirect",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/start?x=1",
+      "headers": [
+       ["Location", "http://127.0.0.1:99999/x"],
+       ["Content-Length", "5"]
+      ],
+      "headers_repr": "{'Location': 'http://127.0.0.1:99999/x', 'Content-Length': '5'}",
+      "encoding": null,
+      "content": {"$bytes": "bW92ZWQ="},
+      "text": {
+       "value": "moved"
+      },
+      "json": {
+       "raised": {
+        "class": "JSONDecodeError",
+        "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+        "message": "Expecting value: line 1 column 1 (char 0)",
+        "response_status": null
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [302]>",
+      "history": [],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/start?x=1",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "allow_redirects False latin-1 location",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s6"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {
+     "allow_redirects": false
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "UnicodeDecodeError",
+      "isinstance": ["ValueError", "UnicodeError"],
+      "message": "'utf-8' codec can't decode byte 0xe4 in position 1: unexpected end of data",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "redirect body gzip",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL24NCkNvbnRlbnQtRW5jb2Rpbmc6IGd6aXANCkNvbnRlbnQtTGVuZ3RoOiAyNQ0KDQofiwgAAAAAAAADy80vS00BAPWN7MYFAAAA"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "redirect body chunked",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL24NClRyYW5zZmVyLUVuY29kaW5nOiBjaHVua2VkDQoNCjMNCmFiYw0KMA0KDQo="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "redirect to error",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s9"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgNDA0IE5vdCBGb3VuZA0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29uDQpDb250ZW50LUxlbmd0aDogOA0KDQp7ImUiOiAxfQ=="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 404,
+      "reason": "Not Found",
+      "ok": false,
+      "url": "http://127.0.0.1:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "8"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '8'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJlIjogMX0="},
+      "text": {
+       "value": "{\"e\": 1}"
+      },
+      "json": {
+       "value": {
+        "e": 1
+       }
+      },
+      "raise_for_status": {
+       "raised": {
+        "class": "HTTPError",
+        "isinstance": ["RequestException", "HTTPError", "OSError"],
+        "message": "404 Client Error: Not Found for url: http://127.0.0.1:PORT/n",
+        "response_status": 404
+       }
+      },
+      "repr": "<Response [404]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "redirect with cookie",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL24NClNldC1Db29raWU6IHM9MTsgUGF0aD0vDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9uIEhUVFAvMS4x"},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29va2llOiBzPTE="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/n",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/n",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"],
+        ["Cookie", "s=1"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Cookie': 's=1'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "thirty redirects",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s10"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s11"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s12"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s13"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s14"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s15"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s16"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s17"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s18"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s19"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s20"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s21"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s22"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s23"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s24"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s25"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s26"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s27"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s28"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s29"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s30"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s31"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s32"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s33"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s34"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s35"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s36"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s37"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s38"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s39"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMSBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMiBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMyBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNSBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNiBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNyBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yOCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yOSBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTAgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTIgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTMgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTQgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTUgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTYgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTcgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTggSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTkgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjAgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjIgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjMgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjQgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjUgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjYgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjcgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjggSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjkgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 200,
+      "reason": "OK",
+      "ok": true,
+      "url": "http://127.0.0.1:PORT/r29",
+      "headers": [
+       ["Content-Type", "application/json"],
+       ["Content-Length", "14"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/json', 'Content-Length': '14'}",
+      "encoding": "utf-8",
+      "content": {"$bytes": "eyJkb25lIjogdHJ1ZX0="},
+      "text": {
+       "value": "{\"done\": true}"
+      },
+      "json": {
+       "value": {
+        "done": true
+       }
+      },
+      "raise_for_status": {
+       "value": null
+      },
+      "repr": "<Response [200]>",
+      "history": [
+       [302, "http://127.0.0.1:PORT/start?x=1"],
+       [302, "http://127.0.0.1:PORT/r0"],
+       [302, "http://127.0.0.1:PORT/r1"],
+       [302, "http://127.0.0.1:PORT/r2"],
+       [302, "http://127.0.0.1:PORT/r3"],
+       [302, "http://127.0.0.1:PORT/r4"],
+       [302, "http://127.0.0.1:PORT/r5"],
+       [302, "http://127.0.0.1:PORT/r6"],
+       [302, "http://127.0.0.1:PORT/r7"],
+       [302, "http://127.0.0.1:PORT/r8"],
+       [302, "http://127.0.0.1:PORT/r9"],
+       [302, "http://127.0.0.1:PORT/r10"],
+       [302, "http://127.0.0.1:PORT/r11"],
+       [302, "http://127.0.0.1:PORT/r12"],
+       [302, "http://127.0.0.1:PORT/r13"],
+       [302, "http://127.0.0.1:PORT/r14"],
+       [302, "http://127.0.0.1:PORT/r15"],
+       [302, "http://127.0.0.1:PORT/r16"],
+       [302, "http://127.0.0.1:PORT/r17"],
+       [302, "http://127.0.0.1:PORT/r18"],
+       [302, "http://127.0.0.1:PORT/r19"],
+       [302, "http://127.0.0.1:PORT/r20"],
+       [302, "http://127.0.0.1:PORT/r21"],
+       [302, "http://127.0.0.1:PORT/r22"],
+       [302, "http://127.0.0.1:PORT/r23"],
+       [302, "http://127.0.0.1:PORT/r24"],
+       [302, "http://127.0.0.1:PORT/r25"],
+       [302, "http://127.0.0.1:PORT/r26"],
+       [302, "http://127.0.0.1:PORT/r27"],
+       [302, "http://127.0.0.1:PORT/r28"]
+      ],
+      "request": {
+       "method": "GET",
+       "url": "http://127.0.0.1:PORT/r29",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
+       "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "thirty-one redirects",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s10"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s11"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s12"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s13"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s14"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s15"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s16"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s17"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s18"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s19"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s20"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s21"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s22"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s23"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s24"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s25"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s26"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s27"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s28"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s29"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s30"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s31"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s32"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s33"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s34"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s35"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s36"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s37"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s38"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s39"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIFJlZGlyZWN0DQpMb2NhdGlvbjogL3IzMA0KQ29udGVudC1MZW5ndGg6IDUNCg0KbW92ZWQ="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s1"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMSBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMiBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMyBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNSBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNiBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yNyBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yOCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yOSBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTAgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTIgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTMgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTQgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTUgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTYgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTcgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTggSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMTkgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjAgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjIgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjMgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjQgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjUgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjYgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjcgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjggSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9yMjkgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "TooManyRedirects",
+      "isinstance": ["RequestException", "TooManyRedirects", "OSError"],
+      "message": "Exceeded 30 redirects.",
+      "response_status": 302
+     }
+    }
+   }
+  },
+  {
+   "label": "redirect loop",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s40"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "GET",
+    "url": "http://127.0.0.1:{port}/start?x=1",
+    "options": {}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydD94PTEgSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     },
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "R0VUIC9zdGFydCBIVFRQLzEuMQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "TooManyRedirects",
+      "isinstance": ["RequestException", "TooManyRedirects", "OSError"],
+      "message": "Exceeded 30 redirects.",
+      "response_status": 301
+     }
+    }
+   }
+  }
+ ]
+}

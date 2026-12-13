@@ -23,20 +23,28 @@ The scripted server answers the requests it reads, in the order it reads them, o
 connections: each answer is ``{"pieces": [[delay, bytes], ...], "close": bool}``: it
 waits ``delay`` seconds before each piece, sends it, and closes the connection after the
 answer if ``close`` (or when the answers run out). A request is read up to the end of
-its headers, then its body by ``Content-Length`` or by chunks.
+its headers, then its body by ``Content-Length`` or, without one, by chunks.
 """
 
 from __future__ import annotations
 
+import codecs
+import encodings.aliases
+import pkgutil
+import random
 import re
 import socket
+import struct
 import threading
 import time
 import urllib.error
 import urllib.request
+import zlib
 from typing import Any, Optional
 
 import requests
+import requests.utils
+from requests.structures import CaseInsensitiveDict
 
 from parity.case import Case
 
@@ -68,7 +76,7 @@ CLASSES: list[tuple[str, type]] = [
     ("TypeError", TypeError),
 ]
 
-_ADDRESS = re.compile(r"0x[0-9a-f]+")
+_ADDRESS = re.compile(r"object at 0x[0-9a-f]+")
 _SERVER_WAIT = 10.0
 
 
@@ -85,6 +93,7 @@ class _Server:
         self.sock.settimeout(_SERVER_WAIT)
         self.port = self.sock.getsockname()[1]
         self.done = threading.Event()
+        self.active: Optional[socket.socket] = None
         self.thread = threading.Thread(target=self._serve, daemon=True)
         self.thread.start()
 
@@ -97,9 +106,11 @@ class _Server:
                 except OSError:
                     return
                 connection += 1
+                self.active = conn
                 with conn:
                     conn.settimeout(_SERVER_WAIT)
                     self._connection(conn, connection)
+                self.active = None
         finally:
             self.done.set()
 
@@ -123,6 +134,13 @@ class _Server:
                 return
 
     def close(self) -> None:
+        """Stop serving: wake an ``accept`` or ``recv`` that waits, then wait for the end."""
+        for sock in [self.sock, self.active]:
+            if sock is not None:
+                try:
+                    sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
         self.sock.close()
         self.done.wait(_SERVER_WAIT)
 
@@ -137,7 +155,7 @@ def _read_request(conn: socket.socket, buffer: bytes) -> tuple[Optional[dict[str
             buffer += data
         head, _, buffer = buffer.partition(b"\r\n\r\n")
         lines = head.split(b"\r\n")
-        length = 0
+        length: Optional[int] = None
         chunked = False
         for line in lines[1:]:
             name, _, value = line.partition(b":")
@@ -145,7 +163,7 @@ def _read_request(conn: socket.socket, buffer: bytes) -> tuple[Optional[dict[str
                 length = int(value.strip())
             if name.strip().lower() == b"transfer-encoding" and b"chunked" in value.lower():
                 chunked = True
-        if chunked:
+        if chunked and length is None:
             while b"0\r\n\r\n" not in buffer:
                 data = conn.recv(65536)
                 if not data:
@@ -154,6 +172,7 @@ def _read_request(conn: socket.socket, buffer: bytes) -> tuple[Optional[dict[str
             body, _, buffer = buffer.partition(b"0\r\n\r\n")
             body += b"0\r\n\r\n"
         else:
+            length = length or 0
             while len(buffer) < length:
                 data = conn.recv(65536)
                 if not data:
@@ -184,13 +203,15 @@ class _Normalize:
         if value is None:
             return None
         for number, name in self.pairs:
-            value = value.replace(f"127.0.0.1:{number}", f"127.0.0.1:{name}")
+            for host in ("127.0.0.1", "localhost"):
+                value = value.replace(f"{host}:{number}", f"{host}:{name}")
             value = value.replace(f"port={number}", f"port={name}")
-        return _ADDRESS.sub("0xADDR", value)
+        return _ADDRESS.sub("object at 0xADDR", value)
 
     def data(self, value: bytes) -> bytes:
         for number, name in self.pairs:
-            value = value.replace(f"127.0.0.1:{number}".encode(), f"127.0.0.1:{name}".encode())
+            for host in ("127.0.0.1", "localhost"):
+                value = value.replace(f"{host}:{number}".encode(), f"{host}:{name}".encode())
         return value
 
     def url(self, template: str, port: int, closed: int) -> str:
@@ -298,7 +319,8 @@ def exchange(
     """``requests.request(method, url, **options)`` against the scripted server.
 
     Args:
-        answers: The script of the server.
+        answers: The script of the server; ``{port}`` and ``{closed}`` in its bytes stand for
+            the ports.
         method: The method, as the call site passes it (``requests.get`` is ``GET``).
         url: The URL with ``{port}`` for the server and ``{closed}`` for a refusing port.
         options: Keyword arguments of the call (``params``, ``headers``, ``json``,
@@ -308,8 +330,9 @@ def exchange(
         ``seen``: each request as the server read it (``connection`` number, ``head``
         lines, ``body``); ``outcome``: the response (see ``_response``) or ``raised``.
     """
-    server = _Server(answers)
     closed = _closed_port()
+    server = _Server(answers)
+    server.answers = [_with_ports(answer, server.port, closed) for answer in answers]
     norm = _Normalize(server.port, closed)
     try:
         try:
@@ -330,6 +353,15 @@ def exchange(
         for item in server.seen
     ]
     return {"seen": seen, "outcome": outcome}
+
+
+def _with_ports(answer: dict[str, Any], port: int, closed: int) -> dict[str, Any]:
+    """An answer with ``{port}`` and ``{closed}`` in its bytes replaced by the ports."""
+    pieces = [
+        [delay, piece.replace(b"{port}", b"%d" % port).replace(b"{closed}", b"%d" % closed)]
+        for delay, piece in answer["pieces"]
+    ]
+    return {**answer, "pieces": pieces}
 
 
 def hierarchy() -> dict[str, list[str]]:
@@ -540,9 +572,1175 @@ def _record_prepare() -> Case:
     return case
 
 
+# --- Step 2: zlib, text and JSON, exchanges with the scripted server. ---------------------
+
+
+def _digest(data: bytes) -> list[Any]:
+    """``[length, crc32]`` of bytes: what a call of ``inflate`` records of an output."""
+    return [len(data), zlib.crc32(data)]
+
+
+def inflate(wbits: int, data: bytes, chunk: int, max_length: int) -> dict[str, Any]:
+    """``zlib.decompressobj(wbits)`` fed as urllib3 feeds it.
+
+    The data goes in pieces of ``chunk`` bytes (all at once for 0); each piece is passed
+    with the ``unconsumed_tail`` of the call before, and a call is repeated with the tail
+    while there is one (``max_length`` 0 is no limit). Then ``flush()``.
+
+    Returns:
+        ``calls``: per call ``[output length, output crc32, eof, tail length, unused_data
+        length, unused_data crc32]``, or ``["error", text]`` (and no further call);
+        ``flush``: ``[length, crc32]`` of what ``flush()`` returns; ``output``: ``[length,
+        crc32]`` of all output before the flush.
+    """
+    obj = zlib.decompressobj(wbits)
+    calls: list[list[Any]] = []
+    output = b""
+    pieces = [data] if chunk == 0 else [data[i : i + chunk] for i in range(0, len(data), chunk)]
+    for piece in pieces:
+        buf = obj.unconsumed_tail + piece
+        while True:
+            try:
+                out = obj.decompress(buf, max_length)
+            except zlib.error as error:
+                calls.append(["error", str(error)])
+                return {"calls": calls, "flush": None, "output": _digest(output)}
+            output += out
+            calls.append(
+                [len(out), zlib.crc32(out), obj.eof, len(obj.unconsumed_tail)]
+                + _digest(obj.unused_data)
+            )
+            if not obj.unconsumed_tail:
+                break
+            buf = obj.unconsumed_tail
+    return {"calls": calls, "flush": _digest(obj.flush()), "output": _digest(output)}
+
+
+def _gzip_member(
+    payload: bytes,
+    flags: int = 0,
+    extra: bytes = b"",
+    name: bytes = b"",
+    comment: bytes = b"",
+    mtime: int = 0,
+    level: int = 6,
+) -> bytes:
+    """A gzip member with the optional fields of RFC 1952, written by hand."""
+    header = b"\x1f\x8b\x08" + bytes([flags]) + struct.pack("<I", mtime) + b"\x00\x03"
+    if flags & 4:
+        header += struct.pack("<H", len(extra)) + extra
+    if flags & 8:
+        header += name + b"\x00"
+    if flags & 16:
+        header += comment + b"\x00"
+    if flags & 2:
+        header += struct.pack("<H", zlib.crc32(header) & 0xFFFF)
+    deflater = zlib.compressobj(level, zlib.DEFLATED, -15)
+    body = deflater.compress(payload) + deflater.flush()
+    return header + body + struct.pack("<II", zlib.crc32(payload), len(payload) & 0xFFFFFFFF)
+
+
+def _compress(payload: bytes, wbits: int, level: int = 6, strategy: int = 0, mem: int = 8) -> bytes:
+    deflater = zlib.compressobj(level, zlib.DEFLATED, wbits, mem, strategy)
+    return deflater.compress(payload) + deflater.flush()
+
+
+def _payloads() -> dict[str, bytes]:
+    rng = random.Random(20260131)  # noqa: S311 - fixed test data, no secret
+    words = [b"forecast", b"pv", b"load", b"battery", b"price", b"hour", b"kW", b"0.25", b"{", b"}"]
+    salad = b" ".join(rng.choice(words) for _ in range(4000))
+    block = rng.randbytes(500)
+    return {
+        "empty": b"",
+        "one byte": b"a",
+        "short text": b"hello hello hello world",
+        "json": b'{"pv_forecast": [0.0, 0.1, 0.25, 1.5], "unit": "kW", "ok": true}' * 20,
+        "word salad 25 KiB": salad,
+        "match 32 KiB back": block + b"\x00" * 31500 + block,
+        "random 3 KiB": rng.randbytes(3000),
+        "zeros 70 KiB": b"\x00" * 70000,
+    }
+
+
+def _record_inflate() -> Case:
+    case = Case(
+        "requests/client/inflate",
+        inflate,
+        "zlib 1.3.1 as urllib3 drives it: zlib, gzip and raw deflate streams of every block "
+        "type, level and strategy, fed whole, in pieces and with an output limit; trailing "
+        "data, gzip header fields, preset dictionaries, truncations and every single-byte "
+        "corruption of short streams, with the error texts of zlib.",
+    )
+    payloads = _payloads()
+    for name, payload in payloads.items():
+        for wbits, wrap in [(15, "zlib"), (31, "gzip"), (-15, "raw")]:
+            data = _compress(payload, wbits)
+            case.call(f"{wrap} {name}", wbits, data, 0, 0)
+    json_payload = payloads["json"]
+    salad = payloads["word salad 25 KiB"]
+    for level in (0, 1, 9):
+        case.call(f"zlib level {level}", 15, _compress(json_payload, 15, level), 0, 0)
+    for strategy, label in [
+        (zlib.Z_FILTERED, "filtered"),
+        (zlib.Z_HUFFMAN_ONLY, "huffman only"),
+        (zlib.Z_RLE, "rle"),
+        (zlib.Z_FIXED, "fixed codes"),
+    ]:
+        case.call(f"zlib strategy {label}", 15, _compress(json_payload, 15, 6, strategy), 0, 0)
+    for window in (9, 12):
+        case.call(f"zlib window {window}", 15, _compress(salad, window), 0, 0)
+    case.call("zlib memlevel 1", 15, _compress(salad, 15, 6, 0, 1), 0, 0)
+    # Pieces and output limits.
+    stream = _compress(json_payload, 15)
+    for chunk, max_length in [(1, 0), (7, 0), (100, 0), (0, 1), (0, 100), (13, 64), (0, 10240)]:
+        case.call(f"zlib json chunk {chunk} max {max_length}", 15, stream, chunk, max_length)
+    gz = _compress(salad, 31)
+    for chunk, max_length in [(1000, 0), (0, 10240), (4096, 10240)]:
+        case.call(f"gzip salad chunk {chunk} max {max_length}", 31, gz, chunk, max_length)
+    case.call(
+        "gzip header byte by byte",
+        31,
+        _gzip_member(b"abc", 2 | 4 | 8 | 16, b"xy", b"n", b"c"),
+        1,
+        0,
+    )
+    # Trailing data and members.
+    case.call("zlib trailing bytes", 15, _compress(b"abc", 15) + b"garbage", 0, 0)
+    case.call("raw trailing bytes", -15, _compress(b"abc", -15) + b"\x00\x01", 0, 0)
+    case.call("gzip two members", 31, _compress(b"one", 31) + _compress(b"two", 31), 0, 0)
+    case.call("gzip trailing zeros", 31, _compress(b"one", 31) + b"\x00" * 8, 0, 0)
+    case.call("gzip trailing bytes in pieces", 31, _compress(b"one", 31) + b"xyz", 5, 0)
+    # Gzip header fields.
+    for label, member in [
+        ("text flag and mtime", _gzip_member(b"abc", 1, mtime=1700000000)),
+        ("extra field", _gzip_member(b"abc", 4, extra=b"AB\x02\x00xy")),
+        ("name", _gzip_member(b"abc", 8, name=b"file.json")),
+        ("comment", _gzip_member(b"abc", 16, comment=b"a comment")),
+        ("header crc", _gzip_member(b"abc", 2)),
+        ("every field", _gzip_member(b"abc", 1 | 2 | 4 | 8 | 16, b"xy", b"n", b"c")),
+        ("reserved flag", _gzip_member(b"abc", 32)),
+    ]:
+        case.call(f"gzip {label}", 31, member, 0, 0)
+    bad_hcrc = bytearray(_gzip_member(b"abc", 2))
+    bad_hcrc[10] ^= 1
+    case.call("gzip wrong header crc", 31, bytes(bad_hcrc), 0, 0)
+    # Wrong wrappers.
+    case.call("gzip read as zlib", 15, _compress(b"abc", 31), 0, 0)
+    case.call("zlib read as gzip", 31, _compress(b"abc", 15), 0, 0)
+    case.call("zlib read as raw", -15, _compress(b"abc", 15), 0, 0)
+    case.call("raw read as zlib", 15, _compress(b"abc", -15), 0, 0)
+    case.call("plain text read as zlib", 15, b"not compressed at all", 0, 0)
+    case.call("plain text read as raw", -15, b"not compressed at all", 0, 0)
+    case.call("plain text read as gzip", 31, b"not compressed at all", 0, 0)
+    case.call("json read as raw", -15, b'{"a": 1}', 0, 0)
+    # Preset dictionary.
+    deflater = zlib.compressobj(6, zlib.DEFLATED, 15, 8, 0, b"dictionary")
+    case.call(
+        "zlib preset dictionary",
+        15,
+        deflater.compress(b"dictionary words") + deflater.flush(),
+        0,
+        0,
+    )
+    # Truncations.
+    for wbits, wrap in [(15, "zlib"), (31, "gzip"), (-15, "raw")]:
+        data = _compress(json_payload, wbits)
+        for cut in (1, 2, 5, 10, len(data) // 2, len(data) - 4, len(data) - 1):
+            case.call(f"{wrap} json cut at {cut}", wbits, data[:cut], 0, 0)
+    # Hand-made blocks.
+    for label, data in [
+        ("stored block lengths wrong", b"\x01\x05\x00\x00\x00hello"),
+        ("stored block", b"\x01\x05\x00\xfa\xffhello"),
+        ("block type 3", b"\x07\x00"),
+        ("empty fixed block", b"\x03\x00"),
+        ("fixed block distance too far", b"\x63\x00\x02\x00"),
+        ("dynamic block too many length symbols", b"\xfd\xff\xff\xff\xff"),
+        ("dynamic block empty", b"\x05\x00\x00\x00\x00"),
+        ("empty input", b""),
+    ]:
+        case.call(f"raw {label}", -15, data, 0, 0)
+    # Every single-byte corruption of short streams.
+    rng = random.Random(7)  # noqa: S311 - fixed test data, no secret
+    for wbits, wrap, payload in [
+        (15, "zlib", b"hello hello hello world"),
+        (31, "gzip", b"hello hello hello world"),
+        (-15, "raw", payloads["json"][:200]),
+        (-15, "raw fixed", b"abcabcabcabc" * 3),
+    ]:
+        strategy = zlib.Z_FIXED if wrap == "raw fixed" else 0
+        data = _compress(payload, wbits, 6, strategy)
+        for position in range(len(data)):
+            for flip in (0xFF, 1 << rng.randrange(8)):
+                corrupt = bytearray(data)
+                corrupt[position] ^= flip
+                case.call(f"{wrap} byte {position} xor {flip:#04x}", wbits, bytes(corrupt), 0, 0)
+    return case
+
+
+def response_text(content: bytes, encoding: Optional[str]) -> dict[str, Any]:
+    """``text`` and ``json()`` of a response with this content and ``encoding``."""
+    response = requests.Response()
+    response.status_code = 200
+    response._content = content
+    response.encoding = encoding
+    norm = _Normalize(0, 0)
+    return {
+        "text": _attempt(norm, lambda: response.text),
+        "json": _attempt(norm, response.json),
+    }
+
+
+def encoding_from_headers(content_type: Optional[str]) -> Optional[str]:
+    """``requests.utils.get_encoding_from_headers`` of a ``Content-Type`` (none for None)."""
+    headers: CaseInsensitiveDict[str] = CaseInsensitiveDict()
+    if content_type is not None:
+        headers["Content-Type"] = content_type
+    return requests.utils.get_encoding_from_headers(headers)
+
+
+def apparent_encoding(content: bytes) -> Optional[str]:
+    """``Response.apparent_encoding`` (charset_normalizer) of the content."""
+    response = requests.Response()
+    response.status_code = 200
+    response._content = content
+    return response.apparent_encoding
+
+
+def _record_text() -> list[Case]:
+    text = Case(
+        "requests/client/response_text",
+        response_text,
+        "Response.text and Response.json() for contents and encodings: codec names and "
+        "aliases as the codec registry normalizes them, codecs that are not text codecs, "
+        "unknown names, errors replaced, the JSON encodings guess_json_utf finds without "
+        "an encoding, and the JSONDecodeError texts.",
+    )
+    sample = "Wärme € ✓ 😀".encode()
+    for encoding in [
+        "utf-8",
+        "UTF-8",
+        "utf8",
+        "UTF8",
+        "utf_8",
+        "U8",
+        "utf 8",
+        " utf-8 ",
+        "utf..8",
+        "u-t-f-8",
+        "utf-8-sig",
+        "ISO-8859-1",
+        "iso-8859-1",
+        "latin-1",
+        "latin1",
+        "L1",
+        "iso_8859_1",
+        "ISO_8859-1:1987",
+        "cp819",
+        "ascii",
+        "US-ASCII",
+        "646",
+        "cp1252",
+        "windows-1252",
+        "hex",
+        "rot13",
+        "base64",
+        "zlib",
+        "bogus",
+        "",
+        "ütf8",
+        "utf-8\x00",
+    ]:
+        text.call(f"text sample as {encoding!r}", sample, encoding)
+    text.call("text cp1252 high bytes", bytes(range(0x80, 0xA0)), "cp1252")
+    text.call("text latin-1 every byte", bytes(range(256)), "latin-1")
+    text.call("text ascii high bytes", b"a\x80b\xffc", "ascii")
+    text.call("text invalid utf-8", b"a\xc3(b\xe2\x82\xf0\x9f\x98c\xed\xa0\x80d\xff", "utf-8")
+    text.call("text utf-8-sig with BOM", b"\xef\xbb\xbf{}", "utf-8-sig")
+    text.call("text utf-8 with BOM", b"\xef\xbb\xbf{}", "utf-8")
+    text.call("text empty content", b"", "utf-8")
+    text.call("text empty content no encoding", b"", None)
+    text.call("text ascii no encoding", b'{"a": [1, 2.5, "x"]}', None)
+    text.call("text ascii controls no encoding", b"line\r\nline\tx\n", None)
+    for label, content in [
+        ("json utf-8", b'{"a": 1, "b": "\xc3\xa4"}'),
+        ("json utf-8 BOM", b'\xef\xbb\xbf{"a": 1}'),
+        ("json utf-16 BOM", '{"a": 1}'.encode("utf-16")),
+        ("json utf-16-le", '{"a": 1}'.encode("utf-16-le")),
+        ("json utf-16-be", '{"a": 1}'.encode("utf-16-be")),
+        ("json utf-32 BOM", '{"a": 1}'.encode("utf-32")),
+        ("json utf-32-le", '{"a": 1}'.encode("utf-32-le")),
+        ("json utf-32-be", '{"a": 1}'.encode("utf-32-be")),
+        ("json utf-16-le odd length", '{"a": 1}'.encode("utf-16-le") + b"x"),
+        ("json invalid utf-8 ascii rest", b'{"a": "\xff"}'),
+        ("json short", b"[1]"),
+        ("json three bytes", b"123"),
+        ("json empty", b""),
+        ("json whitespace", b"   "),
+        ("json extra data", b'{"a": 1} x'),
+        ("json bad", b'{"a": }'),
+        ("json html", b"<html>Bad Gateway</html>"),
+        ("json nan and infinity", b"[NaN, Infinity, -Infinity]"),
+        ("json nested", b'{"a": {"b": [1, {"c": null}]}, "d": false}'),
+        ("json escapes", b'["\\u00e4\\n\\t\\"", "\\ud83d\\ude00"]'),
+        ("json duplicate keys", b'{"a": 1, "a": 2}'),
+        ("json multi-line error", b'{\n  "a": 1,\n  "b": \n}'),
+    ]:
+        text.call(label, content, None)
+    text.call("json with encoding utf-8", b'{"a": "\xc3\xa4"}', "utf-8")
+    text.call("json with encoding latin-1", b'{"a": "\xc3\xa4"}', "ISO-8859-1")
+    text.call("json with empty encoding", b'{"a": 1}', "")
+    text.call("json bad with encoding", b"not json", "utf-8")
+    headers = Case(
+        "requests/client/encoding_from_headers",
+        encoding_from_headers,
+        "The encoding requests takes from the Content-Type header: charset parameters "
+        "(quotes, case, spaces, repeated, bare), text types, JSON types.",
+    )
+    for content_type in [
+        None,
+        "",
+        "application/json",
+        "application/json; charset=utf-8",
+        "application/json;charset=UTF-8",
+        "text/html",
+        'text/plain; charset="latin-1"',
+        "text/plain; charset='cp1252'",
+        "text/plain; CHARSET=utf-8",
+        "text/plain; charset",
+        "text/plain; charset=",
+        "text/plain; charset=utf-8; charset=ascii",
+        "text/csv;format=x",
+        "application/vnd.api+json",
+        "application/geo+json",
+        "Application/JSON",
+        "TEXT/HTML",
+        "image/png",
+        "application/xml; charset = utf-8 ",
+        " text/plain ",
+        "application/x-www-form-urlencoded",
+        "application/json;;; ;",
+        'multipart/form-data; boundary="a;b"',
+        "contexts/thing",
+        "charset=utf-8",
+    ]:
+        headers.call(f"content type {content_type!r}", content_type)
+    apparent = Case(
+        "requests/client/apparent_encoding",
+        apparent_encoding,
+        "Response.apparent_encoding (charset_normalizer 3.5.1) of contents the port "
+        "answers: printable ASCII with tabs and line ends.",
+    )
+    for label, content in [
+        ("json", b'{"a": [1, 2.5, "x"]}'),
+        ("text with line ends", b"line one\r\nline two\n\tthree"),
+        ("one letter", b"a"),
+        ("csv", b"time,value\n2026-01-01T00:00:00Z,0.25\n"),
+        ("html", b"<html><body>Bad Gateway</body></html>"),
+    ]:
+        apparent.call(label, content)
+    return [text, headers, apparent]
+
+
+def codec_lookup(name: str) -> Optional[dict[str, Any]]:
+    """``codecs.lookup(name)``: the codec's name and whether it is a text encoding.
+
+    Returns:
+        ``{"name", "text"}``, or None for a ``LookupError``.
+    """
+    try:
+        info = codecs.lookup(name)
+    except LookupError:
+        return None
+    return {"name": info.name, "text": info._is_text_encoding}
+
+
+def _record_codec_lookup() -> Case:
+    case = Case(
+        "requests/client/codec_lookup",
+        codec_lookup,
+        "The codec registry as str(content, encoding) consults it: every alias and module "
+        "of encodings, in other spellings, and names that normalize to none.",
+    )
+    for name in sorted(encodings.aliases.aliases):
+        case.call(f"alias {name}", name)
+    for name in sorted({module.name for module in pkgutil.iter_modules(encodings.__path__)}):
+        case.call(f"module {name}", name)
+    for name in [
+        "UTF-8",
+        "Utf 8",
+        "utf--8",
+        "utf_8_",
+        "_utf8",
+        "utf.8",
+        "utf8.",
+        "latin-1 ",
+        "ISO 8859-1",
+        "iso8859-1",
+        "cp-1252",
+        "WINDOWS_1252",
+        "Shift-JIS",
+        "x-mac-roman",
+        "ascii.",
+        "a.s.c.i.i",
+        "aliases",
+        "encodings",
+        "",
+        " ",
+        "-",
+        "...",
+        "ütf8",
+        "utf8ü",
+        "\u0130",
+        "utf\u200b8",
+        "mbcs",
+        "oem",
+        "tactis",
+        "rot-13",
+        "unicode-escape",
+        "UNICODE_ESCAPE",
+        "punycode",
+    ]:
+        case.call(f"variant {name!r}", name)
+    return case
+
+
+def _status(code: int, reason: str = "OK") -> bytes:
+    return f"HTTP/1.1 {code} {reason}\r\n".encode("latin-1")
+
+
+def _reply(
+    code: int = 200,
+    reason: str = "OK",
+    headers: Optional[list[tuple[str, str]]] = None,
+    body: bytes = b"",
+    length: bool = True,
+    close: bool = False,
+) -> dict[str, Any]:
+    """An answer with a status line, headers (latin-1) and a body with its length."""
+    raw = _status(code, reason)
+    for name, value in headers or []:
+        raw += f"{name}: {value}\r\n".encode("latin-1")
+    if length:
+        raw += b"Content-Length: %d\r\n" % len(body)
+    return _answer(raw + b"\r\n" + body, close=close)
+
+
+def _chunked(body: bytes, size: int, headers: bytes = b"", trailer: bytes = b"") -> bytes:
+    raw = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" + headers
+    raw += b"Transfer-Encoding: chunked\r\n\r\n"
+    for i in range(0, len(body), size):
+        piece = body[i : i + size]
+        raw += b"%x\r\n" % len(piece) + piece + b"\r\n"
+    return raw + b"0\r\n" + trailer + b"\r\n"
+
+
+def _record_responses() -> Case:
+    case = Case(
+        "requests/client/exchange_responses",
+        exchange,
+        "Responses as requests hands them over: the request on the wire, status lines and "
+        "reasons, header parsing (duplicates, folding, case, the email parser's stops), "
+        "framing by length, chunks and close, HEAD, 204 and 304, keep-alive reuse, and "
+        "text, json() and raise_for_status() of each.",
+    )
+    url = "http://127.0.0.1:{port}/api"
+    case.call(
+        "200 json",
+        [_reply(headers=[("Content-Type", "application/json")], body=b'{"a": 1}')],
+        "GET",
+        url,
+        {},
+    )
+    for code, reason in [
+        (201, "Created"),
+        (204, "No Content"),
+        (301, "Moved Permanently"),
+        (304, "Not Modified"),
+        (399, "Odd"),
+        (400, "Bad Request"),
+        (401, "Unauthorized"),
+        (404, "Not Found"),
+        (418, "I'm a teapot"),
+        (429, "Too Many Requests"),
+        (499, "Client Closed"),
+        (500, "Internal Server Error"),
+        (502, "Bad Gateway"),
+        (503, "Service Unavailable"),
+        (599, "Network Timeout"),
+        (600, "Beyond"),
+        (999, "Last"),
+        (100 + 99, "Early"),
+    ]:
+        case.call(
+            f"status {code}",
+            [_reply(code, reason, [("Content-Type", "application/json")], b'{"error": "x"}')],
+            "GET",
+            url,
+            {},
+        )
+    for label, line in [
+        ("reason empty", b"HTTP/1.1 404 \r\n"),
+        ("reason missing", b"HTTP/1.1 404\r\n"),
+        ("reason with spaces", b"HTTP/1.1 500  Internal   Error  \r\n"),
+        ("reason latin-1", b"HTTP/1.1 500 Fehler \xe4\xf6\xfc\r\n"),
+        ("reason utf-8 bytes", b"HTTP/1.1 500 Fehler \xc3\xa4\r\n"),
+        ("status with leading zero", b"HTTP/1.1 0200 OK\r\n"),
+        ("status with plus", b"HTTP/1.1 +200 OK\r\n"),
+        ("status with underscore", b"HTTP/1.1 2_00 OK\r\n"),
+        ("tab separated", b"HTTP/1.1\t200\tOK\r\n"),
+        ("HTTP/1.0", b"HTTP/1.0 200 OK\r\n"),
+        ("HTTP/1.9", b"HTTP/1.9 200 OK\r\n"),
+        ("bare LF", b"HTTP/1.1 200 OK\n"),
+    ]:
+        raw = line + b"Content-Type: application/json\r\nContent-Length: 2\r\n\r\n{}"
+        if line.endswith(b"\n") and not line.endswith(b"\r\n"):
+            raw = line + b"Content-Type: application/json\nContent-Length: 2\n\n{}"
+        case.call(label, [_answer(raw, close=label == "HTTP/1.0")], "GET", url, {})
+    case.call(
+        "100 continue first",
+        [
+            _answer(
+                b"HTTP/1.1 100 Continue\r\nX: y\r\n\r\n"
+                + _status(200)
+                + b"Content-Length: 2\r\n\r\n{}"
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    # Headers.
+    for label, head in [
+        ("duplicate headers merged", b"X-A: 1\r\nx-a: 2\r\nX-A: 3\r\n"),
+        ("header folding", b"X-Fold: one\r\n two\r\n\tthree\r\n"),
+        ("header folding after spaces", b"X-Fold: one  \r\n two\r\n"),
+        ("header empty value", b"X-Empty:\r\nX-Space:   \r\n"),
+        ("header value spaces", b"X-S:   a  b   \r\n"),
+        ("header value latin-1", b"X-L: \xe4\xf6\xfc\r\n"),
+        ("header name case kept", b"x-LoWeR: v\r\n"),
+        ("header without colon stops the parse", b"X-1: a\r\nnot a header\r\nX-2: b\r\n"),
+        ("header with space before colon", b"X-Sp : v\r\n"),
+        ("header starting with From", b"From nobody\r\nX-After: v\r\n"),
+        ("header value with colon", b"X-C: a: b: c\r\n"),
+        ("header bare CR line end", b"X-CR: a\rX-Next: b\r\n"),
+        ("many headers", b"".join(b"X-%d: %d\r\n" % (i, i) for i in range(97))),
+        ("set cookie without redirect", b"Set-Cookie: a=1; Path=/\r\n"),
+        ("location without redirect status", b"Location: /elsewhere\r\n"),
+    ]:
+        raw = _status(200) + head + b"Content-Type: application/json\r\nContent-Length: 2\r\n\r\n{}"
+        case.call(label, [_answer(raw)], "GET", url, {})
+    # Content types and encodings on real responses.
+    for label, content_type, body in [
+        ("text/plain ascii", "text/plain", b"plain text"),
+        ("text/plain latin-1 body", "text/plain", "Wärme".encode("latin-1")),
+        ("text/html utf-8 charset", "text/html; charset=utf-8", "Wärme".encode()),
+        ("json with charset", "application/json; charset=utf-8", '{"a": "ä"}'.encode()),
+        ("json latin-1 charset", "application/json; charset=ISO-8859-1", '{"a": "ä"}'.encode()),
+        ("no content type ascii", None, b'{"a": 1}'),
+        ("json utf-16", "application/json", '{"a": 1}'.encode("utf-16")),
+        ("octet stream ascii", "application/octet-stream", b"[1, 2]"),
+        ("html error page", "text/html", b"<html>Bad Gateway</html>"),
+    ]:
+        headers = [] if content_type is None else [("Content-Type", content_type)]
+        case.call(label, [_reply(200, "OK", headers, body)], "GET", url, {})
+    case.call(
+        "json error body 500",
+        [
+            _reply(
+                500,
+                "Internal Server Error",
+                [("Content-Type", "application/json")],
+                b'{"detail": "x"}',
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    # Framing.
+    body = b'{"values": [' + b", ".join(b"%d" % i for i in range(600)) + b"]}"
+    case.call("chunked", [_answer(_chunked(body, 1000))], "GET", url, {})
+    case.call("chunked small pieces", [_answer(_chunked(b'{"a": [1, 2, 3]}', 3))], "GET", url, {})
+    case.call(
+        "chunked with extensions and trailer",
+        [
+            _answer(
+                b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4;ext=1\r\n[1, \r\n2 ; x\r\n2]\r\n0\r\nX-Trailer: t\r\n\r\n"
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "chunked upper case hex",
+        [
+            _answer(
+                b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nA\r\n0123456789\r\n0\r\n\r\n"
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "chunked and length",
+        [
+            _answer(
+                b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 99\r\n\r\n2\r\n{}\r\n0\r\n\r\n"
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "transfer encoding gzip, chunked",
+        [_answer(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: x, chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "no length, close",
+        [_answer(_status(200) + b"Content-Type: application/json\r\n\r\n" + body, close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "no length, close, pieces",
+        [
+            {
+                "pieces": [[0.0, _status(200) + b"\r\n["], [0.05, b"1, "], [0.05, b"2]"]],
+                "close": True,
+            }
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "length zero",
+        [_reply(200, "OK", [("Content-Type", "application/json")], b"")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "length repeated same",
+        [_answer(_status(200) + b"Content-Length: 2\r\nContent-Length: 2\r\n\r\n{}")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "length list same",
+        [_answer(_status(200) + b"Content-Length: 2, 2\r\n\r\n{}")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "length with spaces and plus",
+        [_answer(_status(200) + b"Content-Length:  +2 \r\n\r\n{}")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "length shorter than body kept for next",
+        [_answer(_status(200) + b"Content-Length: 1\r\n\r\n{}", close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "body in pieces",
+        [
+            {
+                "pieces": [
+                    [0.0, _status(200) + b"Content-Length: 6\r\n\r\n[1"],
+                    [0.05, b", 2"],
+                    [0.05, b"]"],
+                ],
+                "close": False,
+            }
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "HEAD with length",
+        [_answer(_status(200) + b"Content-Length: 100\r\n\r\n")],
+        "HEAD",
+        url,
+        {},
+    )
+    case.call(
+        "HEAD chunked",
+        [_answer(_status(200) + b"Transfer-Encoding: chunked\r\n\r\n")],
+        "HEAD",
+        url,
+        {},
+    )
+    case.call(
+        "204 with length",
+        [_answer(_status(204, "No Content") + b"Content-Length: 5\r\n\r\n")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "304 without length", [_answer(_status(304, "Not Modified") + b"\r\n")], "GET", url, {}
+    )
+    case.call(
+        "connection close header",
+        [_reply(headers=[("Connection", "close")], body=b"{}")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "HTTP/1.0 keep-alive",
+        [_answer(b"HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nContent-Length: 2\r\n\r\n{}")],
+        "GET",
+        url,
+        {},
+    )
+    # The request on the wire.
+    case.call(
+        "POST json",
+        [_reply(201, "Created", [("Content-Type", "application/json")], b"{}")],
+        "POST",
+        url,
+        {"json": {"a": [1, 2.5, "ä"]}},
+    )
+    case.call("POST no body", [_reply(body=b"{}")], "POST", url, {})
+    case.call("DELETE", [_reply(body=b"{}")], "DELETE", url, {})
+    case.call("PUT json", [_reply(body=b"{}")], "PUT", url, {"json": [1]})
+    case.call(
+        "params and headers",
+        [_reply(body=b"{}")],
+        "GET",
+        url,
+        {
+            "params": {"a": "1", "b": ["x", "y"]},
+            "headers": {"Authorization": "Bearer t", "Accept": "application/json"},
+        },
+    )
+    case.call(
+        "headers removed",
+        [_reply(body=b"{}")],
+        "GET",
+        url,
+        {
+            "headers": {
+                "User-Agent": None,
+                "Accept-Encoding": None,
+                "Connection": None,
+                "Accept": None,
+            }
+        },
+    )
+    case.call(
+        "host header given", [_reply(body=b"{}")], "GET", url, {"headers": {"Host": "example.test"}}
+    )
+    case.call(
+        "transfer encoding given",
+        [_reply(body=b"{}")],
+        "POST",
+        url,
+        {"json": {"a": 1}, "headers": {"Transfer-Encoding": "chunked"}},
+    )
+    case.call(
+        "transfer encoding given no body",
+        [_reply(body=b"{}")],
+        "POST",
+        url,
+        {"headers": {"Transfer-Encoding": "chunked", "Content-Length": None}},
+    )
+    case.call(
+        "latin-1 header value", [_reply(body=b"{}")], "GET", url, {"headers": {"X-L": "Wärme"}}
+    )
+    case.call(
+        "non-latin-1 header value", [_reply(body=b"{}")], "GET", url, {"headers": {"X-L": "€"}}
+    )
+    case.call("non-ascii header name", [_reply(body=b"{}")], "GET", url, {"headers": {"X-Ä": "v"}})
+    case.call("method lower case", [_reply(body=b"{}")], "get", url, {})
+    case.call("method with space", [_reply(body=b"{}")], "GE T", url, {})
+    case.call(
+        "target with spaces and unicode",
+        [_reply(body=b"{}")],
+        "GET",
+        "http://127.0.0.1:{port}/a b/ä?q=ä b",
+        {},
+    )
+    case.call("userinfo", [_reply(body=b"{}")], "GET", "http://user:pass@127.0.0.1:{port}/", {})
+    case.call("url without path", [_reply(body=b"{}")], "GET", "http://127.0.0.1:{port}", {})
+    # Keep-alive.
+    case.call(
+        "two responses one connection",
+        [_reply(301, "Moved", [("Location", "/b")], b"x"), _reply(body=b"{}")],
+        "GET",
+        url,
+        {},
+    )
+    # A close the server does not announce races with the reuse of the connection (in the
+    # reference too): only announced closes are recorded.
+    case.call(
+        "closed after first",
+        [
+            _reply(301, "Moved", [("Location", "/b"), ("Connection", "close")], b"x", close=True),
+            _reply(body=b"{}"),
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "no length then new connection",
+        [
+            {"pieces": [[0.0, _status(302, "Found") + b"Location: /b\r\n\r\nxx"]], "close": True},
+            _reply(body=b"{}"),
+        ],
+        "GET",
+        url,
+        {},
+    )
+    return case
+
+
+def _record_encodings() -> Case:
+    case = Case(
+        "requests/client/exchange_encodings",
+        exchange,
+        "Content-Encoding as urllib3 decodes it for requests: gzip, x-gzip, deflate (zlib "
+        "and raw), chains, case and spaces, identity, unknown and not installed codings "
+        "(br, zstd), and bodies that fail to decode.",
+    )
+    url = "http://127.0.0.1:{port}/api"
+    payload = b'{"pv": [' + b", ".join(b"%d.25" % i for i in range(300)) + b"]}"
+    gz = _compress(payload, 31)
+    zl = _compress(payload, 15)
+    raw = _compress(payload, -15)
+
+    def enc(encoding: str, body: bytes, chunked: int = 0) -> list[dict[str, Any]]:
+        head = [("Content-Type", "application/json"), ("Content-Encoding", encoding)]
+        if chunked:
+            return [_answer(_chunked(body, chunked, f"Content-Encoding: {encoding}\r\n".encode()))]
+        return [_reply(200, "OK", head, body)]
+
+    case.call("gzip", enc("gzip", gz), "GET", url, {})
+    case.call("gzip chunked", enc("gzip", gz, 500), "GET", url, {})
+    case.call("x-gzip", enc("x-gzip", gz), "GET", url, {})
+    case.call("GZIP upper case", enc("GZIP", gz), "GET", url, {})
+    case.call("gzip with spaces", enc(" gzip ", gz), "GET", url, {})
+    case.call("deflate zlib", enc("deflate", zl), "GET", url, {})
+    case.call("deflate raw", enc("deflate", raw), "GET", url, {})
+    case.call("deflate raw chunked", enc("deflate", raw, 7), "GET", url, {})
+    case.call("deflate zlib chunked tiny", enc("deflate", zl, 1), "GET", url, {})
+    case.call("gzip, deflate chain", enc("gzip, deflate", _compress(gz, 15)), "GET", url, {})
+    case.call("deflate, gzip chain", enc("deflate, gzip", _compress(zl, 31)), "GET", url, {})
+    case.call("gzip, gzip chain", enc("gzip,gzip", _compress(gz, 31)), "GET", url, {})
+    case.call("identity", enc("identity", payload), "GET", url, {})
+    case.call("identity, gzip", enc("identity, gzip", gz), "GET", url, {})
+    case.call("br not installed", enc("br", b"\x0b\x02\x80{}\x03"), "GET", url, {})
+    case.call("zstd not installed", enc("zstd", b"(\xb5/\xfd\x00X\x11\x00\x00{}"), "GET", url, {})
+    case.call("unknown coding", enc("compress", b"{}"), "GET", url, {})
+    case.call(
+        "gzip twice in headers",
+        [
+            _answer(
+                _status(200)
+                + b"Content-Encoding: gzip\r\nContent-Encoding: gzip\r\nContent-Length: %d\r\n\r\n"
+                % len(_compress(gz, 31))
+                + _compress(gz, 31)
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "gzip two members",
+        enc("gzip", _compress(b'{"a": ', 31) + _compress(b"1}", 31)),
+        "GET",
+        url,
+        {},
+    )
+    case.call("gzip trailing zeros", enc("gzip", gz + b"\x00" * 10), "GET", url, {})
+    case.call("gzip trailing garbage", enc("gzip", gz + b"garbage"), "GET", url, {})
+    case.call("gzip empty body", enc("gzip", b""), "GET", url, {})
+    case.call("deflate empty body", enc("deflate", b""), "GET", url, {})
+    case.call(
+        "gzip on HEAD",
+        [_answer(_status(200) + b"Content-Encoding: gzip\r\nContent-Length: 50\r\n\r\n")],
+        "HEAD",
+        url,
+        {},
+    )
+    case.call(
+        "gzip on 204",
+        [_answer(_status(204, "No Content") + b"Content-Encoding: gzip\r\n\r\n")],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "gzip 500 json",
+        [
+            _reply(
+                500,
+                "Internal Server Error",
+                [("Content-Type", "application/json"), ("Content-Encoding", "gzip")],
+                _compress(b'{"detail": "x"}', 31),
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "gzip latin-1 text",
+        [
+            _reply(
+                200,
+                "OK",
+                [("Content-Type", "text/plain"), ("Content-Encoding", "gzip")],
+                _compress("Wärme".encode("latin-1"), 31),
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "deflate long six-chain",
+        enc("deflate, deflate, deflate, deflate, deflate, deflate", b"{}"),
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "deflate five-chain",
+        enc(
+            "deflate,deflate,deflate,deflate,deflate",
+            _compress(_compress(_compress(_compress(_compress(b"{}", 15), 15), 15), 15), 15),
+        ),
+        "GET",
+        url,
+        {},
+    )
+    return case
+
+
+def _record_redirects() -> Case:
+    case = Case(
+        "requests/client/exchange_redirects",
+        exchange,
+        "Redirects as requests follows them: every redirect code with GET, POST and HEAD, "
+        "relative, absolute and scheme-relative locations, fragments, quoting, latin-1 and "
+        "UTF-8 bytes in Location, the headers kept and dropped, authorization across "
+        "hosts and ports, allow_redirects=False, the limit of 30.",
+    )
+    url = "http://127.0.0.1:{port}/start?x=1"
+    done = _reply(200, "OK", [("Content-Type", "application/json")], b'{"done": true}')
+
+    def to(code: int, location: str, body: bytes = b"moved") -> dict[str, Any]:
+        return _reply(code, "Redirect", [("Location", location)], body)
+
+    for code in (301, 302, 303, 307, 308):
+        for method in ("GET", "POST", "HEAD"):
+            options = {"json": {"a": 1}} if method == "POST" else {}
+            case.call(f"{code} {method}", [to(code, "/next"), done], method, url, options)
+    case.call("300 is no redirect", [to(300, "/next")], "GET", url, {})
+    case.call("305 is no redirect", [to(305, "/next")], "GET", url, {})
+    case.call(
+        "relative path",
+        [to(302, "next/page?y=2"), done],
+        "GET",
+        "http://127.0.0.1:{port}/a/b/c",
+        {},
+    )
+    case.call(
+        "dot segments", [to(302, "../../x/./y"), done], "GET", "http://127.0.0.1:{port}/a/b/c", {}
+    )
+    case.call("query only", [to(302, "?q=2"), done], "GET", url, {})
+    case.call("fragment only", [to(302, "#frag"), done], "GET", url, {})
+    case.call(
+        "fragment carried over",
+        [to(302, "/next"), done],
+        "GET",
+        "http://127.0.0.1:{port}/a#keep",
+        {},
+    )
+    case.call(
+        "fragment replaced",
+        [to(302, "/next#new"), to(302, "/last"), done],
+        "GET",
+        "http://127.0.0.1:{port}/a#old",
+        {},
+    )
+    case.call("absolute", [to(302, "http://127.0.0.1:{port}/abs"), done], "GET", url, {})
+    case.call("scheme relative", [to(302, "//127.0.0.1:{port}/sr"), done], "GET", url, {})
+    case.call("absolute upper case", [to(302, "HTTP://127.0.0.1:{port}/Up"), done], "GET", url, {})
+    case.call("spaces and unicode", [to(302, "/a b/ä?q=ä b"), done], "GET", url, {})
+    case.call("percent escapes", [to(302, "/%7e%41%zz?%2f"), done], "GET", url, {})
+    case.call("params of the path", [to(302, "/p;type=a?x"), done], "GET", url, {})
+    case.call(
+        "location latin-1 bytes",
+        [_answer(_status(302, "Found") + b"Location: /\xe4\r\nContent-Length: 0\r\n\r\n"), done],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "location utf-8 bytes",
+        [
+            _answer(_status(302, "Found") + b"Location: /\xc3\xa4\r\nContent-Length: 0\r\n\r\n"),
+            done,
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call("location empty", [to(302, ""), done], "GET", url, {})
+    case.call(
+        "location spaces only",
+        [_answer(_status(302, "Found") + b"Location:    \r\nContent-Length: 0\r\n\r\n"), done],
+        "GET",
+        url,
+        {},
+    )
+    case.call("location to other scheme", [to(302, "ftp://127.0.0.1/x")], "GET", url, {})
+    case.call("location mailto", [to(302, "mailto:a@b.test")], "GET", url, {})
+    case.call("location bad port", [to(302, "http://127.0.0.1:99999/x")], "GET", url, {})
+    case.call("location bad ipv6", [to(302, "http://[::1/x")], "GET", url, {})
+    case.call(
+        "location twice",
+        [
+            _answer(
+                _status(302, "Found")
+                + b"Location: /one\r\nLocation: /two\r\nContent-Length: 0\r\n\r\n"
+            ),
+            done,
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "chain of three",
+        [to(301, "/1"), to(302, "/2"), to(307, "/3"), done],
+        "POST",
+        url,
+        {"json": [1]},
+    )
+    case.call(
+        "307 then 302 keeps then drops body",
+        [to(307, "/1"), to(302, "/2"), done],
+        "POST",
+        url,
+        {"json": {"k": "v"}},
+    )
+    case.call(
+        "headers of caller kept",
+        [to(302, "/n"), done],
+        "GET",
+        url,
+        {"headers": {"Authorization": "Bearer t", "X-Key": "k", "Cookie": "c=1"}},
+    )
+    case.call(
+        "authorization same host", [to(302, "/n"), done], "GET", "http://u:p@127.0.0.1:{port}/a", {}
+    )
+    case.call(
+        "authorization other host",
+        [{**to(302, "http://localhost:{port}/n"), "close": True}, done],
+        "GET",
+        "http://u:p@127.0.0.1:{port}/a",
+        {"headers": {"Authorization": "Bearer t"}},
+    )
+    case.call(
+        "proxy authorization dropped",
+        [to(302, "/n"), done],
+        "GET",
+        url,
+        {"headers": {"Proxy-Authorization": "Basic x"}},
+    )
+    case.call("allow_redirects False", [to(302, "/n")], "GET", url, {"allow_redirects": False})
+    case.call(
+        "allow_redirects False bad location",
+        [to(302, "http://127.0.0.1:99999/x")],
+        "GET",
+        url,
+        {"allow_redirects": False},
+    )
+    case.call(
+        "allow_redirects False latin-1 location",
+        [_answer(_status(302, "Found") + b"Location: /\xe4\r\nContent-Length: 0\r\n\r\n")],
+        "GET",
+        url,
+        {"allow_redirects": False},
+    )
+    case.call(
+        "redirect body gzip",
+        [
+            _reply(
+                302,
+                "Found",
+                [("Location", "/n"), ("Content-Encoding", "gzip")],
+                _compress(b"moved", 31),
+            ),
+            done,
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "redirect body chunked",
+        [
+            _answer(
+                _status(302, "Found")
+                + b"Location: /n\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n"
+            ),
+            done,
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "redirect to error",
+        [
+            to(302, "/n"),
+            _reply(404, "Not Found", [("Content-Type", "application/json")], b'{"e": 1}'),
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "redirect with cookie",
+        [_reply(302, "Found", [("Location", "/n"), ("Set-Cookie", "s=1; Path=/")], b""), done],
+        "GET",
+        url,
+        {},
+    )
+    case.call("thirty redirects", [to(302, f"/r{i}") for i in range(30)] + [done], "GET", url, {})
+    case.call(
+        "thirty-one redirects", [to(302, f"/r{i}") for i in range(31)] + [done], "GET", url, {}
+    )
+    case.call("redirect loop", [to(301, "/start") for _ in range(31)], "GET", url, {})
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases."""
-    cases = [_record_prepare()]
+    cases = [_record_prepare(), _record_inflate(), *_record_text(), _record_codec_lookup()]
+    cases += [_record_responses(), _record_encodings(), _record_redirects()]
     case = Case(
         "requests/client/hierarchy",
         hierarchy,

@@ -10680,9 +10680,82 @@ REST interface after a failed update are the generic 500 (`/strompreis` without 
 | Without a body, every method but GET and HEAD sends `Content-Length: 0`. The method is upper-cased. | `no body POST`, `no body DELETE`, `no body HEAD`, `post lower case`, `put`, `delete`, `head` |
 | The class hierarchy: every exception of requests is an `OSError` (`RequestException(IOError)`); `InvalidURL`, `MissingSchema`, `InvalidSchema`, `InvalidHeader` and `JSONDecodeError` are also `ValueError`s (so `except ValueError` of `elecpriceresidualload.py` and `nodered.py` catches them); `ConnectTimeout` is a `ConnectionError` and a `Timeout`, `ReadTimeout` only a `Timeout`, `SSLError` a `ConnectionError`. | `requests/client/hierarchy` |
 
-Not ported (typed error `Unported`): a host that is not ASCII (the `idna` package, UTS 46),
-a bracketed (IPv6) netloc, a percent escape followed by two characters beyond ASCII
-(Python's `str.isalnum` and `int(h, 16)` on them), a list inside a list of params. Not
-offered: `data`, `files`, `cookies`, `auth`, hooks, a session that lives over several
-calls; the `.netrc` of the process (the reference adds `Authorization` from it for a
-matching host).
+### Responses (`requests/client/exchange_responses`)
+
+The exchange cases run `requests.request` against a scripted server on 127.0.0.1 (an
+ephemeral port); the Rust replay runs the same server in the process of the test
+(`tests/common/server.rs`). Each call compares what the server read (connection number,
+head lines, body) and everything a caller reads of the response.
+
+| Rule | Case (label) |
+|---|---|
+| The status line is split at Python white space (`split(None, 2)`); the status is Python's `int()` (leading zeros, `+` and `_` pass) from 100 to 999; the reason is Latin-1, stripped, empty when missing; any `HTTP/1.x` and `HTTP/1.0`; bare LF line ends; the head of a `100 Continue` is skipped. | `status 201` to `status 999`, `status 199`, `reason empty`, `reason missing`, `reason with spaces`, `reason latin-1`, `reason utf-8 bytes`, `status with leading zero`, `status with plus`, `status with underscore`, `tab separated`, `HTTP/1.0`, `HTTP/1.9`, `bare LF`, `100 continue first` |
+| `ok` is false and `raise_for_status()` raises `HTTPError` (with the response) from 400 to 599 only: `404 Client Error: Not Found for url: <url>`, `500 Server Error: ...`, with the reason as it is (empty, Latin-1). 600 and 999 are `ok`. `repr` is `<Response [code]>`. | `status 400` to `status 599`, `status 600`, `status 999`, `reason empty`, `json error body 500` |
+| Headers as `http.client` parses them (the `email` parser, `compat32`) and urllib3 merges them: each name once, in its first spelling and place, the values joined with `", "`; an obsolete fold (CR LF and white space) is one space, with the white space before it; values are Latin-1, stripped at the start; a line without a colon ends the headers (what follows is not a header, `Content-Type` included); a line starting with `From ` is skipped; a bare CR inside a line starts a new header; 99 header lines are accepted. `repr(headers)` is the `str` of the dict. | `duplicate headers merged`, `header folding`, `header folding after spaces`, `header empty value`, `header value spaces`, `header value latin-1`, `header name case kept`, `header without colon stops the parse`, `header with space before colon`, `header starting with From`, `header value with colon`, `header bare CR line end`, `many headers`, `set cookie without redirect`, `location without redirect status` |
+| The body: by `Content-Length` (equal values repeated or in a list, spaces and `+` pass; a shorter length cuts the body), by chunks (extensions and trailers ignored, hex in any case, chunks win over a length, `x, chunked` is chunked), or up to the close. A HEAD request, 204 and 304 have no body, whatever the headers say. | `chunked`, `chunked small pieces`, `chunked with extensions and trailer`, `chunked upper case hex`, `chunked and length`, `transfer encoding gzip, chunked`, `no length, close`, `no length, close, pieces`, `length zero`, `length repeated same`, `length list same`, `length with spaces and plus`, `length shorter than body kept for next`, `body in pieces`, `HEAD with length`, `HEAD chunked`, `204 with length`, `304 without length` |
+| A connection whose response was read to its end goes back to the pool of the call and carries the next request (a redirect); `Connection: close`, a body up to the close and HTTP/1.0 without `keep-alive` take a new connection. | `two responses one connection`, `closed after first`, `no length then new connection`, `connection close header`, `HTTP/1.0 keep-alive` |
+| The request on the wire: the request line with the target urllib3 encodes; `Host` (without a default port; a caller's `Host` is sent instead, in the caller's place), `Accept-Encoding: identity` and `User-Agent: python-urllib3/2.8.0` when the caller removed these (in this order, before the other headers), then the headers of the prepared request in order; a caller's `Transfer-Encoding` goes out with the `Content-Length` requests adds (`0` without a body) and the body as it is. Header names must be ASCII and values Latin-1 (`UnicodeEncodeError` before anything is sent); the method must be token characters (`ValueError: Method cannot contain non-token characters 'GE T' (found at least ' ')`). | `POST json`, `POST no body`, `DELETE`, `PUT json`, `params and headers`, `headers removed`, `host header given`, `transfer encoding given`, `transfer encoding given no body`, `latin-1 header value`, `non-latin-1 header value`, `non-ascii header name`, `method lower case`, `method with space`, `target with spaces and unicode`, `userinfo`, `url without path` |
+| `encoding` comes from the headers (below), `text` and `json()` decode the content (below). | `text/plain ascii`, `text/plain latin-1 body`, `text/html utf-8 charset`, `json with charset`, `json latin-1 charset`, `no content type ascii`, `json utf-16`, `octet stream ascii`, `html error page`, `200 json` |
+
+A close the server does not announce races with the reuse of the connection, in the
+reference too (urllib3 looks whether the socket is readable before it reuses it): no case
+records it.
+
+### Content decoding (`requests/client/exchange_encodings`, `requests/client/inflate`)
+
+| Rule | Case (label) |
+|---|---|
+| urllib3 decodes when the merged `Content-Encoding`, lowercased, is `gzip`, `x-gzip` or `deflate` with white space around, or holds a comma: then each link of the list is decoded from the last to the first, `gzip` and `x-gzip` as gzip, any other name as deflate (so `identity, gzip` fails). More than 5 links raise `ContentDecodingError: Too many content encodings in the chain: 6 > 5`. `br` and `zstd` (not installed in the reference) and unknown codings pass undecoded. | `gzip`, `x-gzip`, `GZIP upper case`, `gzip with spaces`, `gzip, deflate chain`, `deflate, gzip chain`, `gzip, gzip chain`, `gzip twice in headers`, `identity`, `identity, gzip`, `br not installed`, `zstd not installed`, `unknown coding`, `deflate five-chain`, `deflate long six-chain` |
+| deflate is a zlib stream; when the first try fails, the whole body is read again as raw deflate. | `deflate zlib`, `deflate raw`, `deflate raw chunked`, `deflate zlib chunked tiny` |
+| gzip is members one after the other; a later member that fails ends the body without an error (trailing zeros, garbage). | `gzip two members`, `gzip trailing zeros`, `gzip trailing garbage`, `gzip chunked` |
+| No decoding without a body. A body that fails raises `ContentDecodingError` `('Received response with content-encoding: <coding>, but failed to decode it.', error('Error -3 while decompressing data: <zlib message>'))`. | `gzip empty body`, `deflate empty body`, `gzip on HEAD`, `gzip on 204`, `identity, gzip` |
+| `zlib.decompressobj` is zlib 1.3.1's `inflate`, ported (`src/inflate.rs`): stored, fixed and dynamic blocks, the 32 KiB window, zlib and gzip headers and trailers (header fields, header CRC, Adler-32 and CRC-32 checks), the messages of zlib for every broken stream (`Error -3 while decompressing data: <message>`, `Error 2 while decompressing data` for a preset dictionary), `unconsumed_tail` under an output limit, `unused_data` and `eof` after the end, `flush()`. | every call of `requests/client/inflate`: `zlib <payload>`, `gzip <payload>`, `raw <payload>`, levels, strategies, windows, `... chunk <n> max <m>`, `gzip header byte by byte`, trailing data, gzip header fields, wrong wrappers, `zlib preset dictionary`, truncations (`... cut at <n>`), hand-made blocks (`raw stored block lengths wrong`, `raw block type 3`, `raw fixed block distance too far`, ...), every single-byte corruption of four short streams (`<wrap> byte <i> xor <x>`) |
+
+### Text and JSON (`requests/client/response_text`, `encoding_from_headers`, `apparent_encoding`, `codec_lookup`)
+
+| Rule | Case (label) |
+|---|---|
+| `encoding` from `Content-Type`: the last `charset=` parameter (name in any case, `"' ` stripped around key and value, then `'"`), empty when empty; without one `ISO-8859-1` when `text` is in the type (case-sensitive, anywhere: `contexts/thing`), `utf-8` when `application/json` is in it (case-sensitive); a bare `charset` is ignored; otherwise `None`. | every call of `encoding_from_headers` |
+| `text`: empty content is `""`; without an encoding the apparent one; an empty encoding is UTF-8; a NUL in it raises `ValueError: embedded null character` (also from `json()`); the codec is looked up as CPython does and its errors replaced; a name that is not a text codec (`hex`, `rot13`, `base64`, `zlib`) or no codec at all decodes as UTF-8. Decoders: UTF-8 (maximal subparts replaced), UTF-8 with BOM, ISO-8859-1, ASCII, cp1252 (undefined bytes replaced). | `text sample as <name>` (33 names), `text cp1252 high bytes`, `text latin-1 every byte`, `text ascii high bytes`, `text invalid utf-8`, `text utf-8-sig with BOM`, `text utf-8 with BOM`, `text empty content`, `text empty content no encoding`, `text ascii no encoding`, `text ascii controls no encoding` |
+| The codec lookup: the name normalized as `_Py_normalize_encoding` does on its UTF-8 bytes (ASCII letters, digits and dots kept and lowercased, every other run one `_` between them), then `encodings.aliases` (also with dots as `_`), then the module; `aliases` and an alias whose key is not lower case (`csHPRoman8`) find nothing; modules of other platforms (`mbcs`, `oem`) are unknown. | every call of `codec_lookup` (481 names) |
+| `json()`: without an encoding and with more than 3 bytes, `guess_json_utf` (BOMs, then the NUL pattern of the first 4 bytes) picks UTF-8, UTF-8 with BOM, UTF-16 or UTF-32 (with BOM, LE, BE), decoded strictly; a failure falls back to `text`. `json.loads` raises `JSONDecodeError` with the text of `json` (`Expecting value: line 1 column 1 (char 0)`, `Extra data`, `Unexpected UTF-8 BOM (decode using utf-8-sig)`). | `json utf-8`, `json utf-8 BOM`, `json utf-16 BOM`, `json utf-16-le`, `json utf-16-be`, `json utf-32 BOM`, `json utf-32-le`, `json utf-32-be`, `json short`, `json three bytes`, `json empty`, `json whitespace`, `json extra data`, `json bad`, `json html`, `json nan and infinity`, `json nested`, `json escapes`, `json duplicate keys`, `json multi-line error`, `json with encoding utf-8`, `json with encoding latin-1`, `json with empty encoding`, `json bad with encoding` |
+| `apparent_encoding` (charset_normalizer 3.5.1) of printable ASCII with tab, CR and LF is `ascii`. | every call of `apparent_encoding` |
+
+### Redirects (`requests/client/exchange_redirects`)
+
+| Rule | Case (label) |
+|---|---|
+| A response is a redirect with a `Location` and 301, 302, 303, 307 or 308 (not 300, 305); an empty `Location` is none. | `300 is no redirect`, `305 is no redirect`, `location empty`, `location spaces only` |
+| The method: 302 and 303 make every method but HEAD a GET, 301 makes POST a GET; 307 and 308 keep it. Except after 307 and 308 the body and `Content-Length`, `Content-Type`, `Transfer-Encoding` are dropped. `Cookie` and `Proxy-Authorization` are always dropped, `Authorization` when the host changes (or port or scheme, but not http to https on default ports); the other headers of the caller stay. | `301 GET` to `308 HEAD`, `chain of three`, `307 then 302 keeps then drops body`, `headers of caller kept`, `authorization same host`, `authorization other host`, `proxy authorization dropped` |
+| The next URL: the `Location` (merged values, `, `) as Latin-1 bytes decoded as UTF-8 (`UnicodeDecodeError` otherwise, also with `allow_redirects=False`, which still computes the next request); `//` gets the old scheme; the fragment of the first URL carries over until a `Location` has one; a URL without netloc is joined to the old one (`urljoin` of CPython 3.13, with `;params`, dot segments) after `requote_uri`, else requoted. An unknown scheme raises `InvalidSchema`, a bad port `InvalidURL`, unbalanced brackets `ValueError: Invalid IPv6 URL`. | `relative path`, `dot segments`, `query only`, `fragment only`, `fragment carried over`, `fragment replaced`, `absolute`, `scheme relative`, `absolute upper case`, `spaces and unicode`, `percent escapes`, `params of the path`, `location latin-1 bytes`, `location utf-8 bytes`, `location twice`, `location to other scheme`, `location mailto`, `location bad port`, `location bad ipv6`, `allow_redirects False`, `allow_redirects False bad location`, `allow_redirects False latin-1 location` |
+| The body of a redirect is read (and decoded) before the next request; the final response may be an error. At most 30 redirects: the 31st raises `TooManyRedirects: Exceeded 30 redirects.` with that response. `history` holds the redirects, oldest first. | `redirect body gzip`, `redirect body chunked`, `redirect to error`, `thirty redirects`, `thirty-one redirects`, `redirect loop` |
+
+Deviation: a response in `history` has an empty `history` of its own (the reference gives
+each the responses before it; no call site reads them, and copies of copies would grow
+with the square of the chain).
+
+### Not ported
+
+Typed error `Unported`:
+
+- a host that is not ASCII (the `idna` package, UTS 46), a bracketed (IPv6) netloc, a
+  percent escape followed by two characters beyond ASCII (Python's `str.isalnum` and
+  `int(h, 16)` on them), a list inside a list of params;
+- `apparent_encoding` (charset_normalizer) of content that is not printable ASCII, so
+  `text` of such content without a charset (`response_text`: the `text` of the UTF-8,
+  UTF-16 and UTF-32 JSON calls, both entries of `json utf-16-le odd length` and
+  `json invalid utf-8 ascii rest`);
+- decoding text in a codec other than UTF-8, UTF-8 with BOM, ISO-8859-1, ASCII and
+  cp1252 (the lookup itself is complete);
+- a JSON str with a lone surrogate, which a Rust `String` cannot hold (not recordable
+  either);
+- a redirect after a response that sets cookies (`redirect with cookie`): the cookie jar
+  of the session would send them along;
+- a redirect response whose body fails to read or decode (requests reads it raw and goes
+  on);
+- in the network transport: proxies from the environment (`*_proxy`), a CA bundle from
+  `REQUESTS_CA_BUNDLE` or `CURL_CA_BUNDLE`, an existing `.netrc` (`NETRC`, `~/.netrc`,
+  `~/_netrc`); the call is refused before anything is sent.
+
+Not offered: `data`, `files`, `cookies`, `auth`, hooks, `stream`, a session that lives
+over several calls (every call has pools of its own, as `requests.get` has).

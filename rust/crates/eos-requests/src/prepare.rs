@@ -15,6 +15,7 @@ use eos_pydantic::value::Value;
 use crate::error::{Class, Error, Result, encode_below};
 use crate::headers::{Headers, default_headers};
 use crate::url::{self, parse_url, quote_plus, requote_uri, unquote, urlsplit, urlunparse};
+use crate::wire::Timeout;
 
 /// A value of `params`: what `str()` makes of it is sent, `None` is left out, a list
 /// sends its key once per element (`urlencode(..., doseq=True)`).
@@ -312,6 +313,11 @@ pub struct Arguments {
     pub headers: Option<Vec<(String, Option<String>)>>,
     /// `json=`: `None` and `Some(Value::None)` send no body.
     pub json: Option<Value>,
+    /// `timeout=`: no timeout by default.
+    pub timeout: Timeout,
+    /// `allow_redirects=`: `None` follows redirects (the default of `requests.request`,
+    /// `get` and `post`).
+    pub allow_redirects: Option<bool>,
 }
 
 /// `Session().prepare_request(Request(method, url, headers, json=json, params=params))`:

@@ -10,13 +10,20 @@
 //! not ported, the error is of class [`error::Class::Unported`]. The rules, with the
 //! golden case of each, are in `rust/PORTING.md` ("Outgoing HTTP (`eos-requests`)").
 
+pub mod codecs;
+mod decoders;
 pub mod error;
 pub mod headers;
+pub mod inflate;
 pub mod prepare;
 pub mod response;
+pub mod session;
 pub mod url;
+mod wire;
 
 pub use error::{Class, Error, Result};
 pub use headers::Headers;
 pub use prepare::{Arguments, ParamValue, Params, PreparedRequest, prepare_request};
 pub use response::Response;
+pub use session::{Body, Network, Reply, Transport, get, post, request};
+pub use wire::{Pools, Seconds, Timeout, bytes_repr};

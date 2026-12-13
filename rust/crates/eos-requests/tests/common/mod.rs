@@ -3,9 +3,11 @@
 
 #![allow(dead_code)]
 
+pub mod server;
+
 use eos_parity::{Error, Value as Golden};
 use eos_pydantic::value::{Dict, Int, Value};
-use eos_requests::{Arguments, ParamValue, Params};
+use eos_requests::{Arguments, ParamValue, Params, Seconds, Timeout};
 
 /// A JSON-like value of the recorder as a Python value of `eos-pydantic`.
 pub fn to_py(golden: &Golden) -> Value {
@@ -108,10 +110,37 @@ pub fn arguments(options: &Golden) -> Result<Arguments, Error> {
                 arguments.headers = Some(headers);
             }
             "json" => arguments.json = Some(to_py(value)),
-            _ => {}
+            "timeout" => {
+                arguments.timeout = match value {
+                    Golden::List(pair) => {
+                        let [connect, read] = pair.as_slice() else {
+                            panic!("timeout {pair:?}");
+                        };
+                        Timeout {
+                            connect: seconds(connect)?,
+                            read: seconds(read)?,
+                        }
+                    }
+                    other => match seconds(other)? {
+                        Some(both) => Timeout::both(both),
+                        None => Timeout::default(),
+                    },
+                };
+            }
+            "allow_redirects" => arguments.allow_redirects = Some(value.as_bool()?),
+            other => panic!("option {other:?}"),
         }
     }
     Ok(arguments)
+}
+
+/// A timeout of the recording: an int, a float or `None`.
+fn seconds(value: &Golden) -> Result<Option<Seconds>, Error> {
+    Ok(match value {
+        Golden::Null => None,
+        Golden::Int(i) => Some(Seconds::Int(u64::try_from(*i).unwrap_or(0))),
+        other => Some(Seconds::Float(other.as_f64()?)),
+    })
 }
 
 /// Pairs of names and values as recorded (`[[name, value], ...]`).
@@ -126,4 +155,154 @@ pub fn pairs(items: &[(String, String)]) -> Golden {
 /// `bytes` or `None`.
 pub fn optional_bytes(bytes: Option<&[u8]>) -> Golden {
     bytes.map_or(Golden::Null, |b| Golden::Bytes(b.to_vec()))
+}
+
+/// The names of `CLASSES` of the recorder, in its order: what `isinstance` is asked for.
+pub const CLASS_NAMES: [&str; 24] = [
+    "RequestException",
+    "ConnectionError",
+    "Timeout",
+    "ConnectTimeout",
+    "ReadTimeout",
+    "HTTPError",
+    "TooManyRedirects",
+    "InvalidURL",
+    "MissingSchema",
+    "InvalidSchema",
+    "InvalidHeader",
+    "InvalidJSONError",
+    "JSONDecodeError",
+    "ChunkedEncodingError",
+    "ContentDecodingError",
+    "SSLError",
+    "URLError",
+    "urllib.HTTPError",
+    "ValueError",
+    "OSError",
+    "UnicodeError",
+    "TimeoutError",
+    "RuntimeError",
+    "TypeError",
+];
+
+/// `_exception(error, norm)` of the recorder: class, `isinstance` names, text, status of
+/// the response it carries.
+pub fn exception(error: &eos_requests::Error, norm: &dyn Fn(&str) -> String) -> Golden {
+    Golden::map([
+        ("class", Golden::from(error.class().name())),
+        (
+            "isinstance",
+            Golden::list(
+                CLASS_NAMES
+                    .iter()
+                    .filter(|name| error.is_instance(name))
+                    .map(|name| Golden::from(*name)),
+            ),
+        ),
+        ("message", Golden::from(norm(error.message()))),
+        (
+            "response_status",
+            error
+                .response()
+                .map_or(Golden::Null, |r| Golden::Int(i64::from(r.status_code))),
+        ),
+    ])
+}
+
+/// What the port answers for a recorded call: the recorded form, or the reason it refuses
+/// (an error of class `Unported` somewhere in the outcome).
+pub type Answer = Result<Golden, String>;
+
+/// `_attempt(norm, function)` of the recorder: `{"value": ...}` or `{"raised": ...}`.
+///
+/// # Errors
+///
+/// The text of an `Unported` error.
+pub fn attempt(
+    outcome: Result<Golden, eos_requests::Error>,
+    norm: &dyn Fn(&str) -> String,
+) -> Answer {
+    match outcome {
+        Ok(value) => Ok(Golden::map([("value", value)])),
+        Err(error) if error.class() == eos_requests::Class::Unported => {
+            Err(error.message().to_owned())
+        }
+        Err(error) => Ok(Golden::map([("raised", exception(&error, norm))])),
+    }
+}
+
+/// The identity normalization.
+pub fn same(text: &str) -> String {
+    text.to_owned()
+}
+
+/// Replays the calls of a case: each call is compared, unless the port refuses it; the
+/// refused calls must be exactly the labels of `refused`.
+pub fn replay(
+    case: &str,
+    refused: &[&str],
+    answer: impl Fn(&eos_parity::Call) -> Result<Answer, Error>,
+) -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    let mut wrong = Vec::new();
+    for call in &eos_parity::Case::load(case)?.calls {
+        let listed = refused.contains(&call.label.as_str());
+        match answer(call)? {
+            Ok(actual) => {
+                if listed {
+                    wrong.push(format!(
+                        "{:?} is answered but listed as refused",
+                        call.label
+                    ));
+                }
+                report.add(call.compare_result(actual));
+            }
+            Err(reason) => {
+                if listed {
+                    call.skip(&reason);
+                } else {
+                    wrong.push(format!("{:?} is refused: {reason}", call.label));
+                }
+            }
+        }
+    }
+    report.finish();
+    assert!(wrong.is_empty(), "{case}:\n{}", wrong.join("\n"));
+    Ok(())
+}
+
+/// Replays the calls of a case whose results are dicts, entry by entry: an entry the port
+/// refuses is skipped; the refused entries must be exactly `refused`, each written
+/// `"<label>: <entry>"`.
+pub fn replay_entries(
+    case: &str,
+    refused: &[&str],
+    answer: impl Fn(&eos_parity::Call) -> Result<Vec<(&'static str, Answer)>, Error>,
+) -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    let mut wrong = Vec::new();
+    for call in &eos_parity::Case::load(case)?.calls {
+        for (key, entry) in answer(call)? {
+            let name = format!("{}: {key}", call.label);
+            let listed = refused.contains(&name.as_str());
+            match entry {
+                Ok(actual) => {
+                    if listed {
+                        wrong.push(format!("{name:?} is answered but listed as refused"));
+                    }
+                    report.add(call.compare_result_entry(key, actual));
+                }
+                Err(reason) => {
+                    if listed {
+                        call.skip_result_entry(key, &reason);
+                    } else {
+                        wrong.push(format!("{name:?} is refused: {reason}"));
+                    }
+                }
+            }
+        }
+    }
+    report.finish();
+    assert!(wrong.is_empty(), "{case}:\n{}", wrong.join("\n"));
+    Ok(())
 }

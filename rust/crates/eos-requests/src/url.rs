@@ -831,3 +831,163 @@ pub fn requote_uri(uri: &str) -> Result<String> {
         Err(error) => Err(error),
     }
 }
+
+const USES_PARAMS: [&str; 16] = [
+    "", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
+    "sip", "sips", "mms", "sftp", "tel",
+];
+
+const USES_RELATIVE: [&str; 20] = [
+    "", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
+    "prospero", "rtsp", "rtsps", "rtspu", "sftp", "svn", "svn+ssh", "ws", "wss",
+];
+
+/// `urllib.parse.ParseResult` of `urlparse(url)` (CPython 3.13).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ParseResult {
+    /// `scheme`.
+    pub scheme: String,
+    /// `netloc`.
+    pub netloc: String,
+    /// `path`.
+    pub path: String,
+    /// `params`: after `;` in the last segment of the path.
+    pub params: String,
+    /// `query`.
+    pub query: String,
+    /// `fragment`.
+    pub fragment: String,
+}
+
+/// `urlparse(url, scheme)`: [`urlsplit`] with the default scheme and the `;params` of
+/// the last path segment.
+///
+/// # Errors
+///
+/// The errors of [`urlsplit`].
+pub fn urlparse(url: &str, default_scheme: &str) -> Result<ParseResult> {
+    let split = urlsplit(url)?;
+    let scheme = if split.scheme.is_empty() {
+        default_scheme.to_owned()
+    } else {
+        split.scheme
+    };
+    let (path, params) = if USES_PARAMS.contains(&scheme.as_str()) && split.path.contains(';') {
+        let i = match split.path.rfind('/') {
+            Some(slash) => split.path[slash..].find(';').map(|i| i + slash),
+            None => split.path.find(';'),
+        };
+        match i {
+            Some(i) => (split.path[..i].to_owned(), split.path[i + 1..].to_owned()),
+            None => (split.path.clone(), String::new()),
+        }
+    } else {
+        (split.path.clone(), String::new())
+    };
+    Ok(ParseResult {
+        scheme,
+        netloc: split.netloc,
+        path,
+        params,
+        query: split.query,
+        fragment: split.fragment,
+    })
+}
+
+impl ParseResult {
+    /// `geturl()`: `urlunparse(self)`.
+    #[must_use]
+    pub fn geturl(&self) -> String {
+        let path = if self.params.is_empty() {
+            self.path.clone()
+        } else {
+            format!("{};{}", self.path, self.params)
+        };
+        urlunparse(
+            &self.scheme,
+            &self.netloc,
+            &path,
+            &self.query,
+            &self.fragment,
+        )
+    }
+}
+
+/// `urljoin(base, url)` of CPython 3.13.
+///
+/// # Errors
+///
+/// The errors of [`urlsplit`] on either URL.
+pub fn urljoin(base: &str, url: &str) -> Result<String> {
+    if base.is_empty() {
+        return Ok(url.to_owned());
+    }
+    if url.is_empty() {
+        return Ok(base.to_owned());
+    }
+    let b = urlparse(base, "")?;
+    let mut u = urlparse(url, &b.scheme)?;
+    if u.scheme != b.scheme || !USES_RELATIVE.contains(&u.scheme.as_str()) {
+        return Ok(url.to_owned());
+    }
+    if USES_NETLOC.contains(&u.scheme.as_str()) {
+        if !u.netloc.is_empty() {
+            return Ok(u.geturl());
+        }
+        u.netloc = b.netloc.clone();
+    }
+    if u.path.is_empty() && u.params.is_empty() {
+        u.path = b.path.clone();
+        u.params = b.params.clone();
+        if u.query.is_empty() {
+            u.query = b.query.clone();
+        }
+        return Ok(u.geturl());
+    }
+    let mut base_parts: Vec<&str> = b.path.split('/').collect();
+    if base_parts.last().is_some_and(|last| !last.is_empty()) {
+        base_parts.pop();
+    }
+    let segments: Vec<&str> = if u.path.starts_with('/') {
+        u.path.split('/').collect()
+    } else {
+        let mut all = base_parts;
+        all.extend(u.path.split('/'));
+        if all.len() > 2 {
+            let last = all.len() - 1;
+            let middle: Vec<&str> = all[1..last]
+                .iter()
+                .copied()
+                .filter(|s| !s.is_empty())
+                .collect();
+            let mut kept = vec![all[0]];
+            kept.extend(middle);
+            kept.push(all[last]);
+            all = kept;
+        }
+        all
+    };
+    let mut resolved: Vec<&str> = Vec::new();
+    for seg in &segments {
+        match *seg {
+            ".." => {
+                resolved.pop();
+            }
+            "." => {}
+            other => resolved.push(other),
+        }
+    }
+    if segments
+        .last()
+        .is_some_and(|last| *last == "." || *last == "..")
+    {
+        resolved.push("");
+    }
+    let joined = resolved.join("/");
+    u.path = if joined.is_empty() {
+        "/".to_owned()
+    } else {
+        joined
+    };
+    Ok(u.geturl())
+}

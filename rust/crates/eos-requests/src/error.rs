@@ -64,6 +64,8 @@ pub enum Class {
     ValueError,
     /// `UnicodeEncodeError` (a `UnicodeError`, a `ValueError`).
     UnicodeEncodeError,
+    /// `UnicodeDecodeError` (a `UnicodeError`, a `ValueError`).
+    UnicodeDecodeError,
     /// `TypeError`.
     TypeError,
     /// `RuntimeError`.
@@ -105,6 +107,7 @@ impl Class {
             Self::OsError => "OSError",
             Self::ValueError => "ValueError",
             Self::UnicodeEncodeError => "UnicodeEncodeError",
+            Self::UnicodeDecodeError => "UnicodeDecodeError",
             Self::TypeError => "TypeError",
             Self::RuntimeError => "RuntimeError",
             Self::RecursionError => "RecursionError",
@@ -155,7 +158,7 @@ impl Class {
             Self::TimeoutError => &["OSError", "TimeoutError"],
             Self::OsError => &["OSError"],
             Self::ValueError => &["ValueError"],
-            Self::UnicodeEncodeError => &["ValueError", "UnicodeError"],
+            Self::UnicodeEncodeError | Self::UnicodeDecodeError => &["ValueError", "UnicodeError"],
             Self::TypeError => &["TypeError"],
             Self::RuntimeError | Self::RecursionError => &["RuntimeError"],
             Self::MemoryError | Self::Unported => &[],

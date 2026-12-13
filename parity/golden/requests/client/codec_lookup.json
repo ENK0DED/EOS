@@ -1,0 +1,4785 @@
+{
+ "format": "eos-golden/3",
+ "case": "requests/client/codec_lookup",
+ "function": "parity.targets.requestsclient:codec_lookup",
+ "description": "The codec registry as str(content, encoding) consults it: every alias and module of encodings, in other spellings, and names that normalize to none.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "alias 037",
+   "args": {
+    "name": "037"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1026",
+   "args": {
+    "name": "1026"
+   },
+   "result": {
+    "name": "cp1026",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1125",
+   "args": {
+    "name": "1125"
+   },
+   "result": {
+    "name": "cp1125",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1140",
+   "args": {
+    "name": "1140"
+   },
+   "result": {
+    "name": "cp1140",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1250",
+   "args": {
+    "name": "1250"
+   },
+   "result": {
+    "name": "cp1250",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1251",
+   "args": {
+    "name": "1251"
+   },
+   "result": {
+    "name": "cp1251",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1252",
+   "args": {
+    "name": "1252"
+   },
+   "result": {
+    "name": "cp1252",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1253",
+   "args": {
+    "name": "1253"
+   },
+   "result": {
+    "name": "cp1253",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1254",
+   "args": {
+    "name": "1254"
+   },
+   "result": {
+    "name": "cp1254",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1255",
+   "args": {
+    "name": "1255"
+   },
+   "result": {
+    "name": "cp1255",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1256",
+   "args": {
+    "name": "1256"
+   },
+   "result": {
+    "name": "cp1256",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1257",
+   "args": {
+    "name": "1257"
+   },
+   "result": {
+    "name": "cp1257",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 1258",
+   "args": {
+    "name": "1258"
+   },
+   "result": {
+    "name": "cp1258",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 273",
+   "args": {
+    "name": "273"
+   },
+   "result": {
+    "name": "cp273",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 424",
+   "args": {
+    "name": "424"
+   },
+   "result": {
+    "name": "cp424",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 437",
+   "args": {
+    "name": "437"
+   },
+   "result": {
+    "name": "cp437",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 500",
+   "args": {
+    "name": "500"
+   },
+   "result": {
+    "name": "cp500",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 646",
+   "args": {
+    "name": "646"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 775",
+   "args": {
+    "name": "775"
+   },
+   "result": {
+    "name": "cp775",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 850",
+   "args": {
+    "name": "850"
+   },
+   "result": {
+    "name": "cp850",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 852",
+   "args": {
+    "name": "852"
+   },
+   "result": {
+    "name": "cp852",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 855",
+   "args": {
+    "name": "855"
+   },
+   "result": {
+    "name": "cp855",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 857",
+   "args": {
+    "name": "857"
+   },
+   "result": {
+    "name": "cp857",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 858",
+   "args": {
+    "name": "858"
+   },
+   "result": {
+    "name": "cp858",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 860",
+   "args": {
+    "name": "860"
+   },
+   "result": {
+    "name": "cp860",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 861",
+   "args": {
+    "name": "861"
+   },
+   "result": {
+    "name": "cp861",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 862",
+   "args": {
+    "name": "862"
+   },
+   "result": {
+    "name": "cp862",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 863",
+   "args": {
+    "name": "863"
+   },
+   "result": {
+    "name": "cp863",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 864",
+   "args": {
+    "name": "864"
+   },
+   "result": {
+    "name": "cp864",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 865",
+   "args": {
+    "name": "865"
+   },
+   "result": {
+    "name": "cp865",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 866",
+   "args": {
+    "name": "866"
+   },
+   "result": {
+    "name": "cp866",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 869",
+   "args": {
+    "name": "869"
+   },
+   "result": {
+    "name": "cp869",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 8859",
+   "args": {
+    "name": "8859"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 932",
+   "args": {
+    "name": "932"
+   },
+   "result": {
+    "name": "cp932",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 936",
+   "args": {
+    "name": "936"
+   },
+   "result": {
+    "name": "gbk",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 949",
+   "args": {
+    "name": "949"
+   },
+   "result": {
+    "name": "cp949",
+    "text": true
+   }
+  },
+  {
+   "label": "alias 950",
+   "args": {
+    "name": "950"
+   },
+   "result": {
+    "name": "cp950",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ansi",
+   "args": {
+    "name": "ansi"
+   },
+   "result": null
+  },
+  {
+   "label": "alias ansi_x3.4_1968",
+   "args": {
+    "name": "ansi_x3.4_1968"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ansi_x3.4_1986",
+   "args": {
+    "name": "ansi_x3.4_1986"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ansi_x3_4_1968",
+   "args": {
+    "name": "ansi_x3_4_1968"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias arabic",
+   "args": {
+    "name": "arabic"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "alias asmo_708",
+   "args": {
+    "name": "asmo_708"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "alias base64",
+   "args": {
+    "name": "base64"
+   },
+   "result": {
+    "name": "base64",
+    "text": false
+   }
+  },
+  {
+   "label": "alias base_64",
+   "args": {
+    "name": "base_64"
+   },
+   "result": {
+    "name": "base64",
+    "text": false
+   }
+  },
+  {
+   "label": "alias big5_hkscs",
+   "args": {
+    "name": "big5_hkscs"
+   },
+   "result": {
+    "name": "big5hkscs",
+    "text": true
+   }
+  },
+  {
+   "label": "alias big5_tw",
+   "args": {
+    "name": "big5_tw"
+   },
+   "result": {
+    "name": "big5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias bz2",
+   "args": {
+    "name": "bz2"
+   },
+   "result": {
+    "name": "bz2",
+    "text": false
+   }
+  },
+  {
+   "label": "alias chinese",
+   "args": {
+    "name": "chinese"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp1051",
+   "args": {
+    "name": "cp1051"
+   },
+   "result": {
+    "name": "hp-roman8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp1361",
+   "args": {
+    "name": "cp1361"
+   },
+   "result": {
+    "name": "johab",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp154",
+   "args": {
+    "name": "cp154"
+   },
+   "result": {
+    "name": "ptcp154",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp367",
+   "args": {
+    "name": "cp367"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp65001",
+   "args": {
+    "name": "cp65001"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp819",
+   "args": {
+    "name": "cp819"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp866u",
+   "args": {
+    "name": "cp866u"
+   },
+   "result": {
+    "name": "cp1125",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp936",
+   "args": {
+    "name": "cp936"
+   },
+   "result": {
+    "name": "gbk",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp_gr",
+   "args": {
+    "name": "cp_gr"
+   },
+   "result": {
+    "name": "cp869",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cp_is",
+   "args": {
+    "name": "cp_is"
+   },
+   "result": {
+    "name": "cp861",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csHPRoman8",
+   "args": {
+    "name": "csHPRoman8"
+   },
+   "result": null
+  },
+  {
+   "label": "alias csascii",
+   "args": {
+    "name": "csascii"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csbig5",
+   "args": {
+    "name": "csbig5"
+   },
+   "result": {
+    "name": "big5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm037",
+   "args": {
+    "name": "csibm037"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm1026",
+   "args": {
+    "name": "csibm1026"
+   },
+   "result": {
+    "name": "cp1026",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm273",
+   "args": {
+    "name": "csibm273"
+   },
+   "result": {
+    "name": "cp273",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm424",
+   "args": {
+    "name": "csibm424"
+   },
+   "result": {
+    "name": "cp424",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm500",
+   "args": {
+    "name": "csibm500"
+   },
+   "result": {
+    "name": "cp500",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm855",
+   "args": {
+    "name": "csibm855"
+   },
+   "result": {
+    "name": "cp855",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm857",
+   "args": {
+    "name": "csibm857"
+   },
+   "result": {
+    "name": "cp857",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm858",
+   "args": {
+    "name": "csibm858"
+   },
+   "result": {
+    "name": "cp858",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm860",
+   "args": {
+    "name": "csibm860"
+   },
+   "result": {
+    "name": "cp860",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm861",
+   "args": {
+    "name": "csibm861"
+   },
+   "result": {
+    "name": "cp861",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm863",
+   "args": {
+    "name": "csibm863"
+   },
+   "result": {
+    "name": "cp863",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm864",
+   "args": {
+    "name": "csibm864"
+   },
+   "result": {
+    "name": "cp864",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm865",
+   "args": {
+    "name": "csibm865"
+   },
+   "result": {
+    "name": "cp865",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm866",
+   "args": {
+    "name": "csibm866"
+   },
+   "result": {
+    "name": "cp866",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csibm869",
+   "args": {
+    "name": "csibm869"
+   },
+   "result": {
+    "name": "cp869",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csiso2022jp",
+   "args": {
+    "name": "csiso2022jp"
+   },
+   "result": {
+    "name": "iso2022_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csiso2022kr",
+   "args": {
+    "name": "csiso2022kr"
+   },
+   "result": {
+    "name": "iso2022_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csiso58gb231280",
+   "args": {
+    "name": "csiso58gb231280"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatin1",
+   "args": {
+    "name": "csisolatin1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatin2",
+   "args": {
+    "name": "csisolatin2"
+   },
+   "result": {
+    "name": "iso8859-2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatin3",
+   "args": {
+    "name": "csisolatin3"
+   },
+   "result": {
+    "name": "iso8859-3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatin4",
+   "args": {
+    "name": "csisolatin4"
+   },
+   "result": {
+    "name": "iso8859-4",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatin5",
+   "args": {
+    "name": "csisolatin5"
+   },
+   "result": {
+    "name": "iso8859-9",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatin6",
+   "args": {
+    "name": "csisolatin6"
+   },
+   "result": {
+    "name": "iso8859-10",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatinarabic",
+   "args": {
+    "name": "csisolatinarabic"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatincyrillic",
+   "args": {
+    "name": "csisolatincyrillic"
+   },
+   "result": {
+    "name": "iso8859-5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatingreek",
+   "args": {
+    "name": "csisolatingreek"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csisolatinhebrew",
+   "args": {
+    "name": "csisolatinhebrew"
+   },
+   "result": {
+    "name": "iso8859-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cskoi8r",
+   "args": {
+    "name": "cskoi8r"
+   },
+   "result": {
+    "name": "koi8-r",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cspc775baltic",
+   "args": {
+    "name": "cspc775baltic"
+   },
+   "result": {
+    "name": "cp775",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cspc850multilingual",
+   "args": {
+    "name": "cspc850multilingual"
+   },
+   "result": {
+    "name": "cp850",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cspc862latinhebrew",
+   "args": {
+    "name": "cspc862latinhebrew"
+   },
+   "result": {
+    "name": "cp862",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cspc8codepage437",
+   "args": {
+    "name": "cspc8codepage437"
+   },
+   "result": {
+    "name": "cp437",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cspcp852",
+   "args": {
+    "name": "cspcp852"
+   },
+   "result": {
+    "name": "cp852",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csptcp154",
+   "args": {
+    "name": "csptcp154"
+   },
+   "result": {
+    "name": "ptcp154",
+    "text": true
+   }
+  },
+  {
+   "label": "alias csshiftjis",
+   "args": {
+    "name": "csshiftjis"
+   },
+   "result": {
+    "name": "shift_jis",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cyrillic",
+   "args": {
+    "name": "cyrillic"
+   },
+   "result": {
+    "name": "iso8859-5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias cyrillic_asian",
+   "args": {
+    "name": "cyrillic_asian"
+   },
+   "result": {
+    "name": "ptcp154",
+    "text": true
+   }
+  },
+  {
+   "label": "alias dbcs",
+   "args": {
+    "name": "dbcs"
+   },
+   "result": null
+  },
+  {
+   "label": "alias ebcdic_cp_be",
+   "args": {
+    "name": "ebcdic_cp_be"
+   },
+   "result": {
+    "name": "cp500",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ebcdic_cp_ca",
+   "args": {
+    "name": "ebcdic_cp_ca"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ebcdic_cp_ch",
+   "args": {
+    "name": "ebcdic_cp_ch"
+   },
+   "result": {
+    "name": "cp500",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ebcdic_cp_he",
+   "args": {
+    "name": "ebcdic_cp_he"
+   },
+   "result": {
+    "name": "cp424",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ebcdic_cp_nl",
+   "args": {
+    "name": "ebcdic_cp_nl"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ebcdic_cp_us",
+   "args": {
+    "name": "ebcdic_cp_us"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ebcdic_cp_wt",
+   "args": {
+    "name": "ebcdic_cp_wt"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ecma_114",
+   "args": {
+    "name": "ecma_114"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ecma_118",
+   "args": {
+    "name": "ecma_118"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias elot_928",
+   "args": {
+    "name": "elot_928"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias euc_cn",
+   "args": {
+    "name": "euc_cn"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias euc_jis2004",
+   "args": {
+    "name": "euc_jis2004"
+   },
+   "result": {
+    "name": "euc_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias euccn",
+   "args": {
+    "name": "euccn"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias eucgb2312_cn",
+   "args": {
+    "name": "eucgb2312_cn"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias eucjis2004",
+   "args": {
+    "name": "eucjis2004"
+   },
+   "result": {
+    "name": "euc_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias eucjisx0213",
+   "args": {
+    "name": "eucjisx0213"
+   },
+   "result": {
+    "name": "euc_jisx0213",
+    "text": true
+   }
+  },
+  {
+   "label": "alias eucjp",
+   "args": {
+    "name": "eucjp"
+   },
+   "result": {
+    "name": "euc_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "alias euckr",
+   "args": {
+    "name": "euckr"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias gb18030_2000",
+   "args": {
+    "name": "gb18030_2000"
+   },
+   "result": {
+    "name": "gb18030",
+    "text": true
+   }
+  },
+  {
+   "label": "alias gb2312_1980",
+   "args": {
+    "name": "gb2312_1980"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias gb2312_80",
+   "args": {
+    "name": "gb2312_80"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias greek",
+   "args": {
+    "name": "greek"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias greek8",
+   "args": {
+    "name": "greek8"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias hebrew",
+   "args": {
+    "name": "hebrew"
+   },
+   "result": {
+    "name": "iso8859-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias hex",
+   "args": {
+    "name": "hex"
+   },
+   "result": {
+    "name": "hex",
+    "text": false
+   }
+  },
+  {
+   "label": "alias hkscs",
+   "args": {
+    "name": "hkscs"
+   },
+   "result": {
+    "name": "big5hkscs",
+    "text": true
+   }
+  },
+  {
+   "label": "alias hz_gb",
+   "args": {
+    "name": "hz_gb"
+   },
+   "result": {
+    "name": "hz",
+    "text": true
+   }
+  },
+  {
+   "label": "alias hz_gb_2312",
+   "args": {
+    "name": "hz_gb_2312"
+   },
+   "result": {
+    "name": "hz",
+    "text": true
+   }
+  },
+  {
+   "label": "alias hzgb",
+   "args": {
+    "name": "hzgb"
+   },
+   "result": {
+    "name": "hz",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm037",
+   "args": {
+    "name": "ibm037"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm039",
+   "args": {
+    "name": "ibm039"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm1026",
+   "args": {
+    "name": "ibm1026"
+   },
+   "result": {
+    "name": "cp1026",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm1051",
+   "args": {
+    "name": "ibm1051"
+   },
+   "result": {
+    "name": "hp-roman8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm1125",
+   "args": {
+    "name": "ibm1125"
+   },
+   "result": {
+    "name": "cp1125",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm1140",
+   "args": {
+    "name": "ibm1140"
+   },
+   "result": {
+    "name": "cp1140",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm273",
+   "args": {
+    "name": "ibm273"
+   },
+   "result": {
+    "name": "cp273",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm367",
+   "args": {
+    "name": "ibm367"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm424",
+   "args": {
+    "name": "ibm424"
+   },
+   "result": {
+    "name": "cp424",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm437",
+   "args": {
+    "name": "ibm437"
+   },
+   "result": {
+    "name": "cp437",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm500",
+   "args": {
+    "name": "ibm500"
+   },
+   "result": {
+    "name": "cp500",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm775",
+   "args": {
+    "name": "ibm775"
+   },
+   "result": {
+    "name": "cp775",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm819",
+   "args": {
+    "name": "ibm819"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm850",
+   "args": {
+    "name": "ibm850"
+   },
+   "result": {
+    "name": "cp850",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm852",
+   "args": {
+    "name": "ibm852"
+   },
+   "result": {
+    "name": "cp852",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm855",
+   "args": {
+    "name": "ibm855"
+   },
+   "result": {
+    "name": "cp855",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm857",
+   "args": {
+    "name": "ibm857"
+   },
+   "result": {
+    "name": "cp857",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm858",
+   "args": {
+    "name": "ibm858"
+   },
+   "result": {
+    "name": "cp858",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm860",
+   "args": {
+    "name": "ibm860"
+   },
+   "result": {
+    "name": "cp860",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm861",
+   "args": {
+    "name": "ibm861"
+   },
+   "result": {
+    "name": "cp861",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm862",
+   "args": {
+    "name": "ibm862"
+   },
+   "result": {
+    "name": "cp862",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm863",
+   "args": {
+    "name": "ibm863"
+   },
+   "result": {
+    "name": "cp863",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm864",
+   "args": {
+    "name": "ibm864"
+   },
+   "result": {
+    "name": "cp864",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm865",
+   "args": {
+    "name": "ibm865"
+   },
+   "result": {
+    "name": "cp865",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm866",
+   "args": {
+    "name": "ibm866"
+   },
+   "result": {
+    "name": "cp866",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ibm869",
+   "args": {
+    "name": "ibm869"
+   },
+   "result": {
+    "name": "cp869",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso2022jp",
+   "args": {
+    "name": "iso2022jp"
+   },
+   "result": {
+    "name": "iso2022_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso2022jp_1",
+   "args": {
+    "name": "iso2022jp_1"
+   },
+   "result": {
+    "name": "iso2022_jp_1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso2022jp_2",
+   "args": {
+    "name": "iso2022jp_2"
+   },
+   "result": {
+    "name": "iso2022_jp_2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso2022jp_2004",
+   "args": {
+    "name": "iso2022jp_2004"
+   },
+   "result": {
+    "name": "iso2022_jp_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso2022jp_3",
+   "args": {
+    "name": "iso2022jp_3"
+   },
+   "result": {
+    "name": "iso2022_jp_3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso2022jp_ext",
+   "args": {
+    "name": "iso2022jp_ext"
+   },
+   "result": {
+    "name": "iso2022_jp_ext",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso2022kr",
+   "args": {
+    "name": "iso2022kr"
+   },
+   "result": {
+    "name": "iso2022_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso646_us",
+   "args": {
+    "name": "iso646_us"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso8859",
+   "args": {
+    "name": "iso8859"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso8859_1",
+   "args": {
+    "name": "iso8859_1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_2022_jp",
+   "args": {
+    "name": "iso_2022_jp"
+   },
+   "result": {
+    "name": "iso2022_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_2022_jp_1",
+   "args": {
+    "name": "iso_2022_jp_1"
+   },
+   "result": {
+    "name": "iso2022_jp_1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_2022_jp_2",
+   "args": {
+    "name": "iso_2022_jp_2"
+   },
+   "result": {
+    "name": "iso2022_jp_2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_2022_jp_2004",
+   "args": {
+    "name": "iso_2022_jp_2004"
+   },
+   "result": {
+    "name": "iso2022_jp_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_2022_jp_3",
+   "args": {
+    "name": "iso_2022_jp_3"
+   },
+   "result": {
+    "name": "iso2022_jp_3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_2022_jp_ext",
+   "args": {
+    "name": "iso_2022_jp_ext"
+   },
+   "result": {
+    "name": "iso2022_jp_ext",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_2022_kr",
+   "args": {
+    "name": "iso_2022_kr"
+   },
+   "result": {
+    "name": "iso2022_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_646.irv_1991",
+   "args": {
+    "name": "iso_646.irv_1991"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_1",
+   "args": {
+    "name": "iso_8859_1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_10",
+   "args": {
+    "name": "iso_8859_10"
+   },
+   "result": {
+    "name": "iso8859-10",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_10_1992",
+   "args": {
+    "name": "iso_8859_10_1992"
+   },
+   "result": {
+    "name": "iso8859-10",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_11",
+   "args": {
+    "name": "iso_8859_11"
+   },
+   "result": {
+    "name": "iso8859-11",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_11_2001",
+   "args": {
+    "name": "iso_8859_11_2001"
+   },
+   "result": {
+    "name": "iso8859-11",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_13",
+   "args": {
+    "name": "iso_8859_13"
+   },
+   "result": {
+    "name": "iso8859-13",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_14",
+   "args": {
+    "name": "iso_8859_14"
+   },
+   "result": {
+    "name": "iso8859-14",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_14_1998",
+   "args": {
+    "name": "iso_8859_14_1998"
+   },
+   "result": {
+    "name": "iso8859-14",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_15",
+   "args": {
+    "name": "iso_8859_15"
+   },
+   "result": {
+    "name": "iso8859-15",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_16",
+   "args": {
+    "name": "iso_8859_16"
+   },
+   "result": {
+    "name": "iso8859-16",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_16_2001",
+   "args": {
+    "name": "iso_8859_16_2001"
+   },
+   "result": {
+    "name": "iso8859-16",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_1_1987",
+   "args": {
+    "name": "iso_8859_1_1987"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_2",
+   "args": {
+    "name": "iso_8859_2"
+   },
+   "result": {
+    "name": "iso8859-2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_2_1987",
+   "args": {
+    "name": "iso_8859_2_1987"
+   },
+   "result": {
+    "name": "iso8859-2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_3",
+   "args": {
+    "name": "iso_8859_3"
+   },
+   "result": {
+    "name": "iso8859-3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_3_1988",
+   "args": {
+    "name": "iso_8859_3_1988"
+   },
+   "result": {
+    "name": "iso8859-3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_4",
+   "args": {
+    "name": "iso_8859_4"
+   },
+   "result": {
+    "name": "iso8859-4",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_4_1988",
+   "args": {
+    "name": "iso_8859_4_1988"
+   },
+   "result": {
+    "name": "iso8859-4",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_5",
+   "args": {
+    "name": "iso_8859_5"
+   },
+   "result": {
+    "name": "iso8859-5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_5_1988",
+   "args": {
+    "name": "iso_8859_5_1988"
+   },
+   "result": {
+    "name": "iso8859-5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_6",
+   "args": {
+    "name": "iso_8859_6"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_6_1987",
+   "args": {
+    "name": "iso_8859_6_1987"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_7",
+   "args": {
+    "name": "iso_8859_7"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_7_1987",
+   "args": {
+    "name": "iso_8859_7_1987"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_8",
+   "args": {
+    "name": "iso_8859_8"
+   },
+   "result": {
+    "name": "iso8859-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_8_1988",
+   "args": {
+    "name": "iso_8859_8_1988"
+   },
+   "result": {
+    "name": "iso8859-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_9",
+   "args": {
+    "name": "iso_8859_9"
+   },
+   "result": {
+    "name": "iso8859-9",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_8859_9_1989",
+   "args": {
+    "name": "iso_8859_9_1989"
+   },
+   "result": {
+    "name": "iso8859-9",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_celtic",
+   "args": {
+    "name": "iso_celtic"
+   },
+   "result": {
+    "name": "iso8859-14",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_100",
+   "args": {
+    "name": "iso_ir_100"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_101",
+   "args": {
+    "name": "iso_ir_101"
+   },
+   "result": {
+    "name": "iso8859-2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_109",
+   "args": {
+    "name": "iso_ir_109"
+   },
+   "result": {
+    "name": "iso8859-3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_110",
+   "args": {
+    "name": "iso_ir_110"
+   },
+   "result": {
+    "name": "iso8859-4",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_126",
+   "args": {
+    "name": "iso_ir_126"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_127",
+   "args": {
+    "name": "iso_ir_127"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_138",
+   "args": {
+    "name": "iso_ir_138"
+   },
+   "result": {
+    "name": "iso8859-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_144",
+   "args": {
+    "name": "iso_ir_144"
+   },
+   "result": {
+    "name": "iso8859-5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_148",
+   "args": {
+    "name": "iso_ir_148"
+   },
+   "result": {
+    "name": "iso8859-9",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_157",
+   "args": {
+    "name": "iso_ir_157"
+   },
+   "result": {
+    "name": "iso8859-10",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_166",
+   "args": {
+    "name": "iso_ir_166"
+   },
+   "result": {
+    "name": "tis-620",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_199",
+   "args": {
+    "name": "iso_ir_199"
+   },
+   "result": {
+    "name": "iso8859-14",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_226",
+   "args": {
+    "name": "iso_ir_226"
+   },
+   "result": {
+    "name": "iso8859-16",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_58",
+   "args": {
+    "name": "iso_ir_58"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias iso_ir_6",
+   "args": {
+    "name": "iso_ir_6"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias jisx0213",
+   "args": {
+    "name": "jisx0213"
+   },
+   "result": {
+    "name": "euc_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias korean",
+   "args": {
+    "name": "korean"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ks_c_5601",
+   "args": {
+    "name": "ks_c_5601"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ks_c_5601_1987",
+   "args": {
+    "name": "ks_c_5601_1987"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ks_x_1001",
+   "args": {
+    "name": "ks_x_1001"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ksc5601",
+   "args": {
+    "name": "ksc5601"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ksx1001",
+   "args": {
+    "name": "ksx1001"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias kz_1048",
+   "args": {
+    "name": "kz_1048"
+   },
+   "result": {
+    "name": "kz1048",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l1",
+   "args": {
+    "name": "l1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l10",
+   "args": {
+    "name": "l10"
+   },
+   "result": {
+    "name": "iso8859-16",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l2",
+   "args": {
+    "name": "l2"
+   },
+   "result": {
+    "name": "iso8859-2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l3",
+   "args": {
+    "name": "l3"
+   },
+   "result": {
+    "name": "iso8859-3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l4",
+   "args": {
+    "name": "l4"
+   },
+   "result": {
+    "name": "iso8859-4",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l5",
+   "args": {
+    "name": "l5"
+   },
+   "result": {
+    "name": "iso8859-9",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l6",
+   "args": {
+    "name": "l6"
+   },
+   "result": {
+    "name": "iso8859-10",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l7",
+   "args": {
+    "name": "l7"
+   },
+   "result": {
+    "name": "iso8859-13",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l8",
+   "args": {
+    "name": "l8"
+   },
+   "result": {
+    "name": "iso8859-14",
+    "text": true
+   }
+  },
+  {
+   "label": "alias l9",
+   "args": {
+    "name": "l9"
+   },
+   "result": {
+    "name": "iso8859-15",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin",
+   "args": {
+    "name": "latin"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin1",
+   "args": {
+    "name": "latin1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin10",
+   "args": {
+    "name": "latin10"
+   },
+   "result": {
+    "name": "iso8859-16",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin2",
+   "args": {
+    "name": "latin2"
+   },
+   "result": {
+    "name": "iso8859-2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin3",
+   "args": {
+    "name": "latin3"
+   },
+   "result": {
+    "name": "iso8859-3",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin4",
+   "args": {
+    "name": "latin4"
+   },
+   "result": {
+    "name": "iso8859-4",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin5",
+   "args": {
+    "name": "latin5"
+   },
+   "result": {
+    "name": "iso8859-9",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin6",
+   "args": {
+    "name": "latin6"
+   },
+   "result": {
+    "name": "iso8859-10",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin7",
+   "args": {
+    "name": "latin7"
+   },
+   "result": {
+    "name": "iso8859-13",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin8",
+   "args": {
+    "name": "latin8"
+   },
+   "result": {
+    "name": "iso8859-14",
+    "text": true
+   }
+  },
+  {
+   "label": "alias latin9",
+   "args": {
+    "name": "latin9"
+   },
+   "result": {
+    "name": "iso8859-15",
+    "text": true
+   }
+  },
+  {
+   "label": "alias mac_centeuro",
+   "args": {
+    "name": "mac_centeuro"
+   },
+   "result": {
+    "name": "mac-latin2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias maccentraleurope",
+   "args": {
+    "name": "maccentraleurope"
+   },
+   "result": {
+    "name": "mac-latin2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias maccyrillic",
+   "args": {
+    "name": "maccyrillic"
+   },
+   "result": {
+    "name": "mac-cyrillic",
+    "text": true
+   }
+  },
+  {
+   "label": "alias macgreek",
+   "args": {
+    "name": "macgreek"
+   },
+   "result": {
+    "name": "mac-greek",
+    "text": true
+   }
+  },
+  {
+   "label": "alias maciceland",
+   "args": {
+    "name": "maciceland"
+   },
+   "result": {
+    "name": "mac-iceland",
+    "text": true
+   }
+  },
+  {
+   "label": "alias macintosh",
+   "args": {
+    "name": "macintosh"
+   },
+   "result": {
+    "name": "mac-roman",
+    "text": true
+   }
+  },
+  {
+   "label": "alias maclatin2",
+   "args": {
+    "name": "maclatin2"
+   },
+   "result": {
+    "name": "mac-latin2",
+    "text": true
+   }
+  },
+  {
+   "label": "alias macroman",
+   "args": {
+    "name": "macroman"
+   },
+   "result": {
+    "name": "mac-roman",
+    "text": true
+   }
+  },
+  {
+   "label": "alias macturkish",
+   "args": {
+    "name": "macturkish"
+   },
+   "result": {
+    "name": "mac-turkish",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ms1361",
+   "args": {
+    "name": "ms1361"
+   },
+   "result": {
+    "name": "johab",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ms932",
+   "args": {
+    "name": "ms932"
+   },
+   "result": {
+    "name": "cp932",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ms936",
+   "args": {
+    "name": "ms936"
+   },
+   "result": {
+    "name": "gbk",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ms949",
+   "args": {
+    "name": "ms949"
+   },
+   "result": {
+    "name": "cp949",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ms950",
+   "args": {
+    "name": "ms950"
+   },
+   "result": {
+    "name": "cp950",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ms_kanji",
+   "args": {
+    "name": "ms_kanji"
+   },
+   "result": {
+    "name": "cp932",
+    "text": true
+   }
+  },
+  {
+   "label": "alias mskanji",
+   "args": {
+    "name": "mskanji"
+   },
+   "result": {
+    "name": "cp932",
+    "text": true
+   }
+  },
+  {
+   "label": "alias pt154",
+   "args": {
+    "name": "pt154"
+   },
+   "result": {
+    "name": "ptcp154",
+    "text": true
+   }
+  },
+  {
+   "label": "alias quopri",
+   "args": {
+    "name": "quopri"
+   },
+   "result": {
+    "name": "quopri",
+    "text": false
+   }
+  },
+  {
+   "label": "alias quoted_printable",
+   "args": {
+    "name": "quoted_printable"
+   },
+   "result": {
+    "name": "quopri",
+    "text": false
+   }
+  },
+  {
+   "label": "alias quotedprintable",
+   "args": {
+    "name": "quotedprintable"
+   },
+   "result": {
+    "name": "quopri",
+    "text": false
+   }
+  },
+  {
+   "label": "alias r8",
+   "args": {
+    "name": "r8"
+   },
+   "result": {
+    "name": "hp-roman8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias rk1048",
+   "args": {
+    "name": "rk1048"
+   },
+   "result": {
+    "name": "kz1048",
+    "text": true
+   }
+  },
+  {
+   "label": "alias roman8",
+   "args": {
+    "name": "roman8"
+   },
+   "result": {
+    "name": "hp-roman8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias rot13",
+   "args": {
+    "name": "rot13"
+   },
+   "result": {
+    "name": "rot-13",
+    "text": false
+   }
+  },
+  {
+   "label": "alias ruscii",
+   "args": {
+    "name": "ruscii"
+   },
+   "result": {
+    "name": "cp1125",
+    "text": true
+   }
+  },
+  {
+   "label": "alias s_jis",
+   "args": {
+    "name": "s_jis"
+   },
+   "result": {
+    "name": "shift_jis",
+    "text": true
+   }
+  },
+  {
+   "label": "alias s_jis_2004",
+   "args": {
+    "name": "s_jis_2004"
+   },
+   "result": {
+    "name": "shift_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias s_jisx0213",
+   "args": {
+    "name": "s_jisx0213"
+   },
+   "result": {
+    "name": "shift_jisx0213",
+    "text": true
+   }
+  },
+  {
+   "label": "alias shiftjis",
+   "args": {
+    "name": "shiftjis"
+   },
+   "result": {
+    "name": "shift_jis",
+    "text": true
+   }
+  },
+  {
+   "label": "alias shiftjis2004",
+   "args": {
+    "name": "shiftjis2004"
+   },
+   "result": {
+    "name": "shift_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias shiftjisx0213",
+   "args": {
+    "name": "shiftjisx0213"
+   },
+   "result": {
+    "name": "shift_jisx0213",
+    "text": true
+   }
+  },
+  {
+   "label": "alias sjis",
+   "args": {
+    "name": "sjis"
+   },
+   "result": {
+    "name": "shift_jis",
+    "text": true
+   }
+  },
+  {
+   "label": "alias sjis_2004",
+   "args": {
+    "name": "sjis_2004"
+   },
+   "result": {
+    "name": "shift_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "alias sjisx0213",
+   "args": {
+    "name": "sjisx0213"
+   },
+   "result": {
+    "name": "shift_jisx0213",
+    "text": true
+   }
+  },
+  {
+   "label": "alias strk1048_2002",
+   "args": {
+    "name": "strk1048_2002"
+   },
+   "result": {
+    "name": "kz1048",
+    "text": true
+   }
+  },
+  {
+   "label": "alias thai",
+   "args": {
+    "name": "thai"
+   },
+   "result": {
+    "name": "iso8859-11",
+    "text": true
+   }
+  },
+  {
+   "label": "alias tis620",
+   "args": {
+    "name": "tis620"
+   },
+   "result": {
+    "name": "tis-620",
+    "text": true
+   }
+  },
+  {
+   "label": "alias tis_620_0",
+   "args": {
+    "name": "tis_620_0"
+   },
+   "result": {
+    "name": "tis-620",
+    "text": true
+   }
+  },
+  {
+   "label": "alias tis_620_2529_0",
+   "args": {
+    "name": "tis_620_2529_0"
+   },
+   "result": {
+    "name": "tis-620",
+    "text": true
+   }
+  },
+  {
+   "label": "alias tis_620_2529_1",
+   "args": {
+    "name": "tis_620_2529_1"
+   },
+   "result": {
+    "name": "tis-620",
+    "text": true
+   }
+  },
+  {
+   "label": "alias u16",
+   "args": {
+    "name": "u16"
+   },
+   "result": {
+    "name": "utf-16",
+    "text": true
+   }
+  },
+  {
+   "label": "alias u32",
+   "args": {
+    "name": "u32"
+   },
+   "result": {
+    "name": "utf-32",
+    "text": true
+   }
+  },
+  {
+   "label": "alias u7",
+   "args": {
+    "name": "u7"
+   },
+   "result": {
+    "name": "utf-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias u8",
+   "args": {
+    "name": "u8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias u_jis",
+   "args": {
+    "name": "u_jis"
+   },
+   "result": {
+    "name": "euc_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "alias uhc",
+   "args": {
+    "name": "uhc"
+   },
+   "result": {
+    "name": "cp949",
+    "text": true
+   }
+  },
+  {
+   "label": "alias ujis",
+   "args": {
+    "name": "ujis"
+   },
+   "result": {
+    "name": "euc_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "alias unicode_1_1_utf_7",
+   "args": {
+    "name": "unicode_1_1_utf_7"
+   },
+   "result": {
+    "name": "utf-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias unicodebigunmarked",
+   "args": {
+    "name": "unicodebigunmarked"
+   },
+   "result": {
+    "name": "utf-16-be",
+    "text": true
+   }
+  },
+  {
+   "label": "alias unicodelittleunmarked",
+   "args": {
+    "name": "unicodelittleunmarked"
+   },
+   "result": {
+    "name": "utf-16-le",
+    "text": true
+   }
+  },
+  {
+   "label": "alias us",
+   "args": {
+    "name": "us"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias us_ascii",
+   "args": {
+    "name": "us_ascii"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf",
+   "args": {
+    "name": "utf"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf16",
+   "args": {
+    "name": "utf16"
+   },
+   "result": {
+    "name": "utf-16",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf32",
+   "args": {
+    "name": "utf32"
+   },
+   "result": {
+    "name": "utf-32",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf7",
+   "args": {
+    "name": "utf7"
+   },
+   "result": {
+    "name": "utf-7",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf8",
+   "args": {
+    "name": "utf8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf8_ucs2",
+   "args": {
+    "name": "utf8_ucs2"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf8_ucs4",
+   "args": {
+    "name": "utf8_ucs4"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf_16be",
+   "args": {
+    "name": "utf_16be"
+   },
+   "result": {
+    "name": "utf-16-be",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf_16le",
+   "args": {
+    "name": "utf_16le"
+   },
+   "result": {
+    "name": "utf-16-le",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf_32be",
+   "args": {
+    "name": "utf_32be"
+   },
+   "result": {
+    "name": "utf-32-be",
+    "text": true
+   }
+  },
+  {
+   "label": "alias utf_32le",
+   "args": {
+    "name": "utf_32le"
+   },
+   "result": {
+    "name": "utf-32-le",
+    "text": true
+   }
+  },
+  {
+   "label": "alias uu",
+   "args": {
+    "name": "uu"
+   },
+   "result": {
+    "name": "uu",
+    "text": false
+   }
+  },
+  {
+   "label": "alias windows_1250",
+   "args": {
+    "name": "windows_1250"
+   },
+   "result": {
+    "name": "cp1250",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1251",
+   "args": {
+    "name": "windows_1251"
+   },
+   "result": {
+    "name": "cp1251",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1252",
+   "args": {
+    "name": "windows_1252"
+   },
+   "result": {
+    "name": "cp1252",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1253",
+   "args": {
+    "name": "windows_1253"
+   },
+   "result": {
+    "name": "cp1253",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1254",
+   "args": {
+    "name": "windows_1254"
+   },
+   "result": {
+    "name": "cp1254",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1255",
+   "args": {
+    "name": "windows_1255"
+   },
+   "result": {
+    "name": "cp1255",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1256",
+   "args": {
+    "name": "windows_1256"
+   },
+   "result": {
+    "name": "cp1256",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1257",
+   "args": {
+    "name": "windows_1257"
+   },
+   "result": {
+    "name": "cp1257",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_1258",
+   "args": {
+    "name": "windows_1258"
+   },
+   "result": {
+    "name": "cp1258",
+    "text": true
+   }
+  },
+  {
+   "label": "alias windows_31j",
+   "args": {
+    "name": "windows_31j"
+   },
+   "result": {
+    "name": "cp932",
+    "text": true
+   }
+  },
+  {
+   "label": "alias x_mac_japanese",
+   "args": {
+    "name": "x_mac_japanese"
+   },
+   "result": {
+    "name": "shift_jis",
+    "text": true
+   }
+  },
+  {
+   "label": "alias x_mac_korean",
+   "args": {
+    "name": "x_mac_korean"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "alias x_mac_simp_chinese",
+   "args": {
+    "name": "x_mac_simp_chinese"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "alias x_mac_trad_chinese",
+   "args": {
+    "name": "x_mac_trad_chinese"
+   },
+   "result": {
+    "name": "big5",
+    "text": true
+   }
+  },
+  {
+   "label": "alias zip",
+   "args": {
+    "name": "zip"
+   },
+   "result": {
+    "name": "zlib",
+    "text": false
+   }
+  },
+  {
+   "label": "alias zlib",
+   "args": {
+    "name": "zlib"
+   },
+   "result": {
+    "name": "zlib",
+    "text": false
+   }
+  },
+  {
+   "label": "module aliases",
+   "args": {
+    "name": "aliases"
+   },
+   "result": null
+  },
+  {
+   "label": "module ascii",
+   "args": {
+    "name": "ascii"
+   },
+   "result": {
+    "name": "ascii",
+    "text": true
+   }
+  },
+  {
+   "label": "module base64_codec",
+   "args": {
+    "name": "base64_codec"
+   },
+   "result": {
+    "name": "base64",
+    "text": false
+   }
+  },
+  {
+   "label": "module big5",
+   "args": {
+    "name": "big5"
+   },
+   "result": {
+    "name": "big5",
+    "text": true
+   }
+  },
+  {
+   "label": "module big5hkscs",
+   "args": {
+    "name": "big5hkscs"
+   },
+   "result": {
+    "name": "big5hkscs",
+    "text": true
+   }
+  },
+  {
+   "label": "module bz2_codec",
+   "args": {
+    "name": "bz2_codec"
+   },
+   "result": {
+    "name": "bz2",
+    "text": false
+   }
+  },
+  {
+   "label": "module charmap",
+   "args": {
+    "name": "charmap"
+   },
+   "result": {
+    "name": "charmap",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp037",
+   "args": {
+    "name": "cp037"
+   },
+   "result": {
+    "name": "cp037",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1006",
+   "args": {
+    "name": "cp1006"
+   },
+   "result": {
+    "name": "cp1006",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1026",
+   "args": {
+    "name": "cp1026"
+   },
+   "result": {
+    "name": "cp1026",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1125",
+   "args": {
+    "name": "cp1125"
+   },
+   "result": {
+    "name": "cp1125",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1140",
+   "args": {
+    "name": "cp1140"
+   },
+   "result": {
+    "name": "cp1140",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1250",
+   "args": {
+    "name": "cp1250"
+   },
+   "result": {
+    "name": "cp1250",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1251",
+   "args": {
+    "name": "cp1251"
+   },
+   "result": {
+    "name": "cp1251",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1252",
+   "args": {
+    "name": "cp1252"
+   },
+   "result": {
+    "name": "cp1252",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1253",
+   "args": {
+    "name": "cp1253"
+   },
+   "result": {
+    "name": "cp1253",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1254",
+   "args": {
+    "name": "cp1254"
+   },
+   "result": {
+    "name": "cp1254",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1255",
+   "args": {
+    "name": "cp1255"
+   },
+   "result": {
+    "name": "cp1255",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1256",
+   "args": {
+    "name": "cp1256"
+   },
+   "result": {
+    "name": "cp1256",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1257",
+   "args": {
+    "name": "cp1257"
+   },
+   "result": {
+    "name": "cp1257",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp1258",
+   "args": {
+    "name": "cp1258"
+   },
+   "result": {
+    "name": "cp1258",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp273",
+   "args": {
+    "name": "cp273"
+   },
+   "result": {
+    "name": "cp273",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp424",
+   "args": {
+    "name": "cp424"
+   },
+   "result": {
+    "name": "cp424",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp437",
+   "args": {
+    "name": "cp437"
+   },
+   "result": {
+    "name": "cp437",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp500",
+   "args": {
+    "name": "cp500"
+   },
+   "result": {
+    "name": "cp500",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp720",
+   "args": {
+    "name": "cp720"
+   },
+   "result": {
+    "name": "cp720",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp737",
+   "args": {
+    "name": "cp737"
+   },
+   "result": {
+    "name": "cp737",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp775",
+   "args": {
+    "name": "cp775"
+   },
+   "result": {
+    "name": "cp775",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp850",
+   "args": {
+    "name": "cp850"
+   },
+   "result": {
+    "name": "cp850",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp852",
+   "args": {
+    "name": "cp852"
+   },
+   "result": {
+    "name": "cp852",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp855",
+   "args": {
+    "name": "cp855"
+   },
+   "result": {
+    "name": "cp855",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp856",
+   "args": {
+    "name": "cp856"
+   },
+   "result": {
+    "name": "cp856",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp857",
+   "args": {
+    "name": "cp857"
+   },
+   "result": {
+    "name": "cp857",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp858",
+   "args": {
+    "name": "cp858"
+   },
+   "result": {
+    "name": "cp858",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp860",
+   "args": {
+    "name": "cp860"
+   },
+   "result": {
+    "name": "cp860",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp861",
+   "args": {
+    "name": "cp861"
+   },
+   "result": {
+    "name": "cp861",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp862",
+   "args": {
+    "name": "cp862"
+   },
+   "result": {
+    "name": "cp862",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp863",
+   "args": {
+    "name": "cp863"
+   },
+   "result": {
+    "name": "cp863",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp864",
+   "args": {
+    "name": "cp864"
+   },
+   "result": {
+    "name": "cp864",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp865",
+   "args": {
+    "name": "cp865"
+   },
+   "result": {
+    "name": "cp865",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp866",
+   "args": {
+    "name": "cp866"
+   },
+   "result": {
+    "name": "cp866",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp869",
+   "args": {
+    "name": "cp869"
+   },
+   "result": {
+    "name": "cp869",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp874",
+   "args": {
+    "name": "cp874"
+   },
+   "result": {
+    "name": "cp874",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp875",
+   "args": {
+    "name": "cp875"
+   },
+   "result": {
+    "name": "cp875",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp932",
+   "args": {
+    "name": "cp932"
+   },
+   "result": {
+    "name": "cp932",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp949",
+   "args": {
+    "name": "cp949"
+   },
+   "result": {
+    "name": "cp949",
+    "text": true
+   }
+  },
+  {
+   "label": "module cp950",
+   "args": {
+    "name": "cp950"
+   },
+   "result": {
+    "name": "cp950",
+    "text": true
+   }
+  },
+  {
+   "label": "module euc_jis_2004",
+   "args": {
+    "name": "euc_jis_2004"
+   },
+   "result": {
+    "name": "euc_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "module euc_jisx0213",
+   "args": {
+    "name": "euc_jisx0213"
+   },
+   "result": {
+    "name": "euc_jisx0213",
+    "text": true
+   }
+  },
+  {
+   "label": "module euc_jp",
+   "args": {
+    "name": "euc_jp"
+   },
+   "result": {
+    "name": "euc_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "module euc_kr",
+   "args": {
+    "name": "euc_kr"
+   },
+   "result": {
+    "name": "euc_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "module gb18030",
+   "args": {
+    "name": "gb18030"
+   },
+   "result": {
+    "name": "gb18030",
+    "text": true
+   }
+  },
+  {
+   "label": "module gb2312",
+   "args": {
+    "name": "gb2312"
+   },
+   "result": {
+    "name": "gb2312",
+    "text": true
+   }
+  },
+  {
+   "label": "module gbk",
+   "args": {
+    "name": "gbk"
+   },
+   "result": {
+    "name": "gbk",
+    "text": true
+   }
+  },
+  {
+   "label": "module hex_codec",
+   "args": {
+    "name": "hex_codec"
+   },
+   "result": {
+    "name": "hex",
+    "text": false
+   }
+  },
+  {
+   "label": "module hp_roman8",
+   "args": {
+    "name": "hp_roman8"
+   },
+   "result": {
+    "name": "hp-roman8",
+    "text": true
+   }
+  },
+  {
+   "label": "module hz",
+   "args": {
+    "name": "hz"
+   },
+   "result": {
+    "name": "hz",
+    "text": true
+   }
+  },
+  {
+   "label": "module idna",
+   "args": {
+    "name": "idna"
+   },
+   "result": {
+    "name": "idna",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso2022_jp",
+   "args": {
+    "name": "iso2022_jp"
+   },
+   "result": {
+    "name": "iso2022_jp",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso2022_jp_1",
+   "args": {
+    "name": "iso2022_jp_1"
+   },
+   "result": {
+    "name": "iso2022_jp_1",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso2022_jp_2",
+   "args": {
+    "name": "iso2022_jp_2"
+   },
+   "result": {
+    "name": "iso2022_jp_2",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso2022_jp_2004",
+   "args": {
+    "name": "iso2022_jp_2004"
+   },
+   "result": {
+    "name": "iso2022_jp_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso2022_jp_3",
+   "args": {
+    "name": "iso2022_jp_3"
+   },
+   "result": {
+    "name": "iso2022_jp_3",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso2022_jp_ext",
+   "args": {
+    "name": "iso2022_jp_ext"
+   },
+   "result": {
+    "name": "iso2022_jp_ext",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso2022_kr",
+   "args": {
+    "name": "iso2022_kr"
+   },
+   "result": {
+    "name": "iso2022_kr",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_1",
+   "args": {
+    "name": "iso8859_1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_10",
+   "args": {
+    "name": "iso8859_10"
+   },
+   "result": {
+    "name": "iso8859-10",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_11",
+   "args": {
+    "name": "iso8859_11"
+   },
+   "result": {
+    "name": "iso8859-11",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_13",
+   "args": {
+    "name": "iso8859_13"
+   },
+   "result": {
+    "name": "iso8859-13",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_14",
+   "args": {
+    "name": "iso8859_14"
+   },
+   "result": {
+    "name": "iso8859-14",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_15",
+   "args": {
+    "name": "iso8859_15"
+   },
+   "result": {
+    "name": "iso8859-15",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_16",
+   "args": {
+    "name": "iso8859_16"
+   },
+   "result": {
+    "name": "iso8859-16",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_2",
+   "args": {
+    "name": "iso8859_2"
+   },
+   "result": {
+    "name": "iso8859-2",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_3",
+   "args": {
+    "name": "iso8859_3"
+   },
+   "result": {
+    "name": "iso8859-3",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_4",
+   "args": {
+    "name": "iso8859_4"
+   },
+   "result": {
+    "name": "iso8859-4",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_5",
+   "args": {
+    "name": "iso8859_5"
+   },
+   "result": {
+    "name": "iso8859-5",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_6",
+   "args": {
+    "name": "iso8859_6"
+   },
+   "result": {
+    "name": "iso8859-6",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_7",
+   "args": {
+    "name": "iso8859_7"
+   },
+   "result": {
+    "name": "iso8859-7",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_8",
+   "args": {
+    "name": "iso8859_8"
+   },
+   "result": {
+    "name": "iso8859-8",
+    "text": true
+   }
+  },
+  {
+   "label": "module iso8859_9",
+   "args": {
+    "name": "iso8859_9"
+   },
+   "result": {
+    "name": "iso8859-9",
+    "text": true
+   }
+  },
+  {
+   "label": "module johab",
+   "args": {
+    "name": "johab"
+   },
+   "result": {
+    "name": "johab",
+    "text": true
+   }
+  },
+  {
+   "label": "module koi8_r",
+   "args": {
+    "name": "koi8_r"
+   },
+   "result": {
+    "name": "koi8-r",
+    "text": true
+   }
+  },
+  {
+   "label": "module koi8_t",
+   "args": {
+    "name": "koi8_t"
+   },
+   "result": {
+    "name": "koi8-t",
+    "text": true
+   }
+  },
+  {
+   "label": "module koi8_u",
+   "args": {
+    "name": "koi8_u"
+   },
+   "result": {
+    "name": "koi8-u",
+    "text": true
+   }
+  },
+  {
+   "label": "module kz1048",
+   "args": {
+    "name": "kz1048"
+   },
+   "result": {
+    "name": "kz1048",
+    "text": true
+   }
+  },
+  {
+   "label": "module latin_1",
+   "args": {
+    "name": "latin_1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_arabic",
+   "args": {
+    "name": "mac_arabic"
+   },
+   "result": {
+    "name": "mac-arabic",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_croatian",
+   "args": {
+    "name": "mac_croatian"
+   },
+   "result": {
+    "name": "mac-croatian",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_cyrillic",
+   "args": {
+    "name": "mac_cyrillic"
+   },
+   "result": {
+    "name": "mac-cyrillic",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_farsi",
+   "args": {
+    "name": "mac_farsi"
+   },
+   "result": {
+    "name": "mac-farsi",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_greek",
+   "args": {
+    "name": "mac_greek"
+   },
+   "result": {
+    "name": "mac-greek",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_iceland",
+   "args": {
+    "name": "mac_iceland"
+   },
+   "result": {
+    "name": "mac-iceland",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_latin2",
+   "args": {
+    "name": "mac_latin2"
+   },
+   "result": {
+    "name": "mac-latin2",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_roman",
+   "args": {
+    "name": "mac_roman"
+   },
+   "result": {
+    "name": "mac-roman",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_romanian",
+   "args": {
+    "name": "mac_romanian"
+   },
+   "result": {
+    "name": "mac-romanian",
+    "text": true
+   }
+  },
+  {
+   "label": "module mac_turkish",
+   "args": {
+    "name": "mac_turkish"
+   },
+   "result": {
+    "name": "mac-turkish",
+    "text": true
+   }
+  },
+  {
+   "label": "module mbcs",
+   "args": {
+    "name": "mbcs"
+   },
+   "result": null
+  },
+  {
+   "label": "module oem",
+   "args": {
+    "name": "oem"
+   },
+   "result": null
+  },
+  {
+   "label": "module palmos",
+   "args": {
+    "name": "palmos"
+   },
+   "result": {
+    "name": "palmos",
+    "text": true
+   }
+  },
+  {
+   "label": "module ptcp154",
+   "args": {
+    "name": "ptcp154"
+   },
+   "result": {
+    "name": "ptcp154",
+    "text": true
+   }
+  },
+  {
+   "label": "module punycode",
+   "args": {
+    "name": "punycode"
+   },
+   "result": {
+    "name": "punycode",
+    "text": true
+   }
+  },
+  {
+   "label": "module quopri_codec",
+   "args": {
+    "name": "quopri_codec"
+   },
+   "result": {
+    "name": "quopri",
+    "text": false
+   }
+  },
+  {
+   "label": "module raw_unicode_escape",
+   "args": {
+    "name": "raw_unicode_escape"
+   },
+   "result": {
+    "name": "raw-unicode-escape",
+    "text": true
+   }
+  },
+  {
+   "label": "module rot_13",
+   "args": {
+    "name": "rot_13"
+   },
+   "result": {
+    "name": "rot-13",
+    "text": false
+   }
+  },
+  {
+   "label": "module shift_jis",
+   "args": {
+    "name": "shift_jis"
+   },
+   "result": {
+    "name": "shift_jis",
+    "text": true
+   }
+  },
+  {
+   "label": "module shift_jis_2004",
+   "args": {
+    "name": "shift_jis_2004"
+   },
+   "result": {
+    "name": "shift_jis_2004",
+    "text": true
+   }
+  },
+  {
+   "label": "module shift_jisx0213",
+   "args": {
+    "name": "shift_jisx0213"
+   },
+   "result": {
+    "name": "shift_jisx0213",
+    "text": true
+   }
+  },
+  {
+   "label": "module tis_620",
+   "args": {
+    "name": "tis_620"
+   },
+   "result": {
+    "name": "tis-620",
+    "text": true
+   }
+  },
+  {
+   "label": "module undefined",
+   "args": {
+    "name": "undefined"
+   },
+   "result": {
+    "name": "undefined",
+    "text": true
+   }
+  },
+  {
+   "label": "module unicode_escape",
+   "args": {
+    "name": "unicode_escape"
+   },
+   "result": {
+    "name": "unicode-escape",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_16",
+   "args": {
+    "name": "utf_16"
+   },
+   "result": {
+    "name": "utf-16",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_16_be",
+   "args": {
+    "name": "utf_16_be"
+   },
+   "result": {
+    "name": "utf-16-be",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_16_le",
+   "args": {
+    "name": "utf_16_le"
+   },
+   "result": {
+    "name": "utf-16-le",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_32",
+   "args": {
+    "name": "utf_32"
+   },
+   "result": {
+    "name": "utf-32",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_32_be",
+   "args": {
+    "name": "utf_32_be"
+   },
+   "result": {
+    "name": "utf-32-be",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_32_le",
+   "args": {
+    "name": "utf_32_le"
+   },
+   "result": {
+    "name": "utf-32-le",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_7",
+   "args": {
+    "name": "utf_7"
+   },
+   "result": {
+    "name": "utf-7",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_8",
+   "args": {
+    "name": "utf_8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "module utf_8_sig",
+   "args": {
+    "name": "utf_8_sig"
+   },
+   "result": {
+    "name": "utf-8-sig",
+    "text": true
+   }
+  },
+  {
+   "label": "module uu_codec",
+   "args": {
+    "name": "uu_codec"
+   },
+   "result": {
+    "name": "uu",
+    "text": false
+   }
+  },
+  {
+   "label": "module zlib_codec",
+   "args": {
+    "name": "zlib_codec"
+   },
+   "result": {
+    "name": "zlib",
+    "text": false
+   }
+  },
+  {
+   "label": "variant 'UTF-8'",
+   "args": {
+    "name": "UTF-8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'Utf 8'",
+   "args": {
+    "name": "Utf 8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'utf--8'",
+   "args": {
+    "name": "utf--8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'utf_8_'",
+   "args": {
+    "name": "utf_8_"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "variant '_utf8'",
+   "args": {
+    "name": "_utf8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'utf.8'",
+   "args": {
+    "name": "utf.8"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'utf8.'",
+   "args": {
+    "name": "utf8."
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'latin-1 '",
+   "args": {
+    "name": "latin-1 "
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'ISO 8859-1'",
+   "args": {
+    "name": "ISO 8859-1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'iso8859-1'",
+   "args": {
+    "name": "iso8859-1"
+   },
+   "result": {
+    "name": "iso8859-1",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'cp-1252'",
+   "args": {
+    "name": "cp-1252"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'WINDOWS_1252'",
+   "args": {
+    "name": "WINDOWS_1252"
+   },
+   "result": {
+    "name": "cp1252",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'Shift-JIS'",
+   "args": {
+    "name": "Shift-JIS"
+   },
+   "result": {
+    "name": "shift_jis",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'x-mac-roman'",
+   "args": {
+    "name": "x-mac-roman"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'ascii.'",
+   "args": {
+    "name": "ascii."
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'a.s.c.i.i'",
+   "args": {
+    "name": "a.s.c.i.i"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'aliases'",
+   "args": {
+    "name": "aliases"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'encodings'",
+   "args": {
+    "name": "encodings"
+   },
+   "result": null
+  },
+  {
+   "label": "variant ''",
+   "args": {
+    "name": ""
+   },
+   "result": null
+  },
+  {
+   "label": "variant ' '",
+   "args": {
+    "name": " "
+   },
+   "result": null
+  },
+  {
+   "label": "variant '-'",
+   "args": {
+    "name": "-"
+   },
+   "result": null
+  },
+  {
+   "label": "variant '...'",
+   "args": {
+    "name": "..."
+   },
+   "result": null
+  },
+  {
+   "label": "variant '\u00fctf8'",
+   "args": {
+    "name": "\u00fctf8"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'utf8\u00fc'",
+   "args": {
+    "name": "utf8\u00fc"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "variant '\u0130'",
+   "args": {
+    "name": "\u0130"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'utf\\u200b8'",
+   "args": {
+    "name": "utf\u200b8"
+   },
+   "result": {
+    "name": "utf-8",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'mbcs'",
+   "args": {
+    "name": "mbcs"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'oem'",
+   "args": {
+    "name": "oem"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'tactis'",
+   "args": {
+    "name": "tactis"
+   },
+   "result": null
+  },
+  {
+   "label": "variant 'rot-13'",
+   "args": {
+    "name": "rot-13"
+   },
+   "result": {
+    "name": "rot-13",
+    "text": false
+   }
+  },
+  {
+   "label": "variant 'unicode-escape'",
+   "args": {
+    "name": "unicode-escape"
+   },
+   "result": {
+    "name": "unicode-escape",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'UNICODE_ESCAPE'",
+   "args": {
+    "name": "UNICODE_ESCAPE"
+   },
+   "result": {
+    "name": "unicode-escape",
+    "text": true
+   }
+  },
+  {
+   "label": "variant 'punycode'",
+   "args": {
+    "name": "punycode"
+   },
+   "result": {
+    "name": "punycode",
+    "text": true
+   }
+  }
+ ]
+}

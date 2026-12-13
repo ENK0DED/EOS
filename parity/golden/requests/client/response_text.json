@@ -1,0 +1,1356 @@
+{
+ "format": "eos-golden/3",
+ "case": "requests/client/response_text",
+ "function": "parity.targets.requestsclient:response_text",
+ "description": "Response.text and Response.json() for contents and encodings: codec names and aliases as the codec registry normalizes them, codecs that are not text codecs, unknown names, errors replaced, the JSON encodings guess_json_utf finds without an encoding, and the JSONDecodeError texts.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "text sample as 'utf-8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "utf-8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'UTF-8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "UTF-8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'utf8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "utf8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'UTF8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "UTF8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'utf_8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "utf_8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'U8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "U8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'utf 8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "utf 8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as ' utf-8 '",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": " utf-8 "
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'utf..8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "utf..8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'u-t-f-8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "u-t-f-8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'utf-8-sig'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "utf-8-sig"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'ISO-8859-1'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "ISO-8859-1"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'iso-8859-1'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "iso-8859-1"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'latin-1'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "latin-1"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'latin1'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "latin1"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'L1'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "L1"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'iso_8859_1'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "iso_8859_1"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'ISO_8859-1:1987'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "ISO_8859-1:1987"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'cp819'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "cp819"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u0082\u00ac \u00e2\u009c\u0093 \u00f0\u009f\u0098\u0080"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'ascii'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "ascii"
+   },
+   "result": {
+    "text": {
+     "value": "W\ufffd\ufffdrme \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'US-ASCII'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "US-ASCII"
+   },
+   "result": {
+    "text": {
+     "value": "W\ufffd\ufffdrme \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as '646'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "646"
+   },
+   "result": {
+    "text": {
+     "value": "W\ufffd\ufffdrme \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd \ufffd\ufffd\ufffd\ufffd"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'cp1252'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "cp1252"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u201a\u00ac \u00e2\u0153\u201c \u00f0\u0178\u02dc\u20ac"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'windows-1252'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "windows-1252"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00c3\u00a4rme \u00e2\u201a\u00ac \u00e2\u0153\u201c \u00f0\u0178\u02dc\u20ac"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'hex'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "hex"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'rot13'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "rot13"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'base64'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "base64"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'zlib'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "zlib"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'bogus'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "bogus"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as ''",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": ""
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as '\u00fctf8'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "\u00fctf8"
+   },
+   "result": {
+    "text": {
+     "value": "W\u00e4rme \u20ac \u2713 \ud83d\ude00"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text sample as 'utf-8\\x00'",
+   "args": {
+    "content": {"$bytes": "V8Okcm1lIOKCrCDinJMg8J+YgA=="},
+    "encoding": "utf-8\u0000"
+   },
+   "result": {
+    "text": {
+     "raised": {
+      "class": "ValueError",
+      "isinstance": ["ValueError"],
+      "message": "embedded null character",
+      "response_status": null
+     }
+    },
+    "json": {
+     "raised": {
+      "class": "ValueError",
+      "isinstance": ["ValueError"],
+      "message": "embedded null character",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text cp1252 high bytes",
+   "args": {
+    "content": {"$bytes": "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp8="},
+    "encoding": "cp1252"
+   },
+   "result": {
+    "text": {
+     "value": "\u20ac\ufffd\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\ufffd\u017d\ufffd\ufffd\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\ufffd\u017e\u0178"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text latin-1 every byte",
+   "args": {
+    "content": {"$bytes": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="},
+    "encoding": "latin-1"
+   },
+   "result": {
+    "text": {
+     "value": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u00a0\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a8\u00a9\u00aa\u00ab\u00ac\u00ad\u00ae\u00af\u00b0\u00b1\u00b2\u00b3\u00b4\u00b5\u00b6\u00b7\u00b8\u00b9\u00ba\u00bb\u00bc\u00bd\u00be\u00bf\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d0\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00de\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f7\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00fe\u00ff"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text ascii high bytes",
+   "args": {
+    "content": {"$bytes": "YYBi/2M="},
+    "encoding": "ascii"
+   },
+   "result": {
+    "text": {
+     "value": "a\ufffdb\ufffdc"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text invalid utf-8",
+   "args": {
+    "content": {"$bytes": "YcMoYuKC8J+YY+2ggGT/"},
+    "encoding": "utf-8"
+   },
+   "result": {
+    "text": {
+     "value": "a\ufffd(b\ufffd\ufffdc\ufffd\ufffd\ufffdd\ufffd"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text utf-8-sig with BOM",
+   "args": {
+    "content": {"$bytes": "77u/e30="},
+    "encoding": "utf-8-sig"
+   },
+   "result": {
+    "text": {
+     "value": "{}"
+    },
+    "json": {
+     "value": {}
+    }
+   }
+  },
+  {
+   "label": "text utf-8 with BOM",
+   "args": {
+    "content": {"$bytes": "77u/e30="},
+    "encoding": "utf-8"
+   },
+   "result": {
+    "text": {
+     "value": "\ufeff{}"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text empty content",
+   "args": {
+    "content": {"$bytes": ""},
+    "encoding": "utf-8"
+   },
+   "result": {
+    "text": {
+     "value": ""
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text empty content no encoding",
+   "args": {
+    "content": {"$bytes": ""},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": ""
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "text ascii no encoding",
+   "args": {
+    "content": {"$bytes": "eyJhIjogWzEsIDIuNSwgIngiXX0="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": [1, 2.5, \"x\"]}"
+    },
+    "json": {
+     "value": {
+      "a": [
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       "x"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "text ascii controls no encoding",
+   "args": {
+    "content": {"$bytes": "bGluZQ0KbGluZQl4Cg=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "line\r\nline\tx\n"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-8",
+   "args": {
+    "content": {"$bytes": "eyJhIjogMSwgImIiOiAiw6QifQ=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1, \"b\": \"\u00e4\"}"
+    },
+    "json": {
+     "value": {
+      "a": 1,
+      "b": "\u00e4"
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-8 BOM",
+   "args": {
+    "content": {"$bytes": "77u/eyJhIjogMX0="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-16 BOM",
+   "args": {
+    "content": {"$bytes": "//57ACIAYQAiADoAIAAxAH0A"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-16-le",
+   "args": {
+    "content": {"$bytes": "ewAiAGEAIgA6ACAAMQB9AA=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-16-be",
+   "args": {
+    "content": {"$bytes": "AHsAIgBhACIAOgAgADEAfQ=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-32 BOM",
+   "args": {
+    "content": {"$bytes": "//4AAHsAAAAiAAAAYQAAACIAAAA6AAAAIAAAADEAAAB9AAAA"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-32-le",
+   "args": {
+    "content": {"$bytes": "ewAAACIAAABhAAAAIgAAADoAAAAgAAAAMQAAAH0AAAA="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-32-be",
+   "args": {
+    "content": {"$bytes": "AAAAewAAACIAAABhAAAAIgAAADoAAAAgAAAAMQAAAH0="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json utf-16-le odd length",
+   "args": {
+    "content": {"$bytes": "ewAiAGEAIgA6ACAAMQB9AHg="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\u0000\"\u0000a\u0000\"\u0000:\u0000 \u00001\u0000}\u0000x"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json invalid utf-8 ascii rest",
+   "args": {
+    "content": {"$bytes": "eyJhIjogIv8ifQ=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": \"\ufe7d\"}"
+    },
+    "json": {
+     "value": {
+      "a": "\ufe7d"
+     }
+    }
+   }
+  },
+  {
+   "label": "json short",
+   "args": {
+    "content": {"$bytes": "WzFd"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "[1]"
+    },
+    "json": {
+     "value": [1]
+    }
+   }
+  },
+  {
+   "label": "json three bytes",
+   "args": {
+    "content": {"$bytes": "MTIz"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "123"
+    },
+    "json": {
+     "value": 123
+    }
+   }
+  },
+  {
+   "label": "json empty",
+   "args": {
+    "content": {"$bytes": ""},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": ""
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json whitespace",
+   "args": {
+    "content": {"$bytes": "ICAg"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "   "
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 4 (char 3)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json extra data",
+   "args": {
+    "content": {"$bytes": "eyJhIjogMX0geA=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1} x"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Extra data: line 1 column 10 (char 9)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json bad",
+   "args": {
+    "content": {"$bytes": "eyJhIjogfQ=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": }"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 7 (char 6)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json html",
+   "args": {
+    "content": {"$bytes": "PGh0bWw+QmFkIEdhdGV3YXk8L2h0bWw+"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "<html>Bad Gateway</html>"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json nan and infinity",
+   "args": {
+    "content": {"$bytes": "W05hTiwgSW5maW5pdHksIC1JbmZpbml0eV0="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "[NaN, Infinity, -Infinity]"
+    },
+    "json": {
+     "value": [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ]
+    }
+   }
+  },
+  {
+   "label": "json nested",
+   "args": {
+    "content": {"$bytes": "eyJhIjogeyJiIjogWzEsIHsiYyI6IG51bGx9XX0sICJkIjogZmFsc2V9"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": {\"b\": [1, {\"c\": null}]}, \"d\": false}"
+    },
+    "json": {
+     "value": {
+      "a": {
+       "b": [
+        1,
+        {
+         "c": null
+        }
+       ]
+      },
+      "d": false
+     }
+    }
+   }
+  },
+  {
+   "label": "json escapes",
+   "args": {
+    "content": {"$bytes": "WyJcdTAwZTRcblx0XCIiLCAiXHVkODNkXHVkZTAwIl0="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "[\"\\u00e4\\n\\t\\\"\", \"\\ud83d\\ude00\"]"
+    },
+    "json": {
+     "value": ["\u00e4\n\t\"", "\ud83d\ude00"]
+    }
+   }
+  },
+  {
+   "label": "json duplicate keys",
+   "args": {
+    "content": {"$bytes": "eyJhIjogMSwgImEiOiAyfQ=="},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1, \"a\": 2}"
+    },
+    "json": {
+     "value": {
+      "a": 2
+     }
+    }
+   }
+  },
+  {
+   "label": "json multi-line error",
+   "args": {
+    "content": {"$bytes": "ewogICJhIjogMSwKICAiYiI6IAp9"},
+    "encoding": null
+   },
+   "result": {
+    "text": {
+     "value": "{\n  \"a\": 1,\n  \"b\": \n}"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 4 column 1 (char 20)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "json with encoding utf-8",
+   "args": {
+    "content": {"$bytes": "eyJhIjogIsOkIn0="},
+    "encoding": "utf-8"
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": \"\u00e4\"}"
+    },
+    "json": {
+     "value": {
+      "a": "\u00e4"
+     }
+    }
+   }
+  },
+  {
+   "label": "json with encoding latin-1",
+   "args": {
+    "content": {"$bytes": "eyJhIjogIsOkIn0="},
+    "encoding": "ISO-8859-1"
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": \"\u00c3\u00a4\"}"
+    },
+    "json": {
+     "value": {
+      "a": "\u00c3\u00a4"
+     }
+    }
+   }
+  },
+  {
+   "label": "json with empty encoding",
+   "args": {
+    "content": {"$bytes": "eyJhIjogMX0="},
+    "encoding": ""
+   },
+   "result": {
+    "text": {
+     "value": "{\"a\": 1}"
+    },
+    "json": {
+     "value": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "json bad with encoding",
+   "args": {
+    "content": {"$bytes": "bm90IGpzb24="},
+    "encoding": "utf-8"
+   },
+   "result": {
+    "text": {
+     "value": "not json"
+    },
+    "json": {
+     "raised": {
+      "class": "JSONDecodeError",
+      "isinstance": ["RequestException", "InvalidJSONError", "JSONDecodeError", "ValueError", "OSError"],
+      "message": "Expecting value: line 1 column 1 (char 0)",
+      "response_status": null
+     }
+    }
+   }
+  }
+ ]
+}
