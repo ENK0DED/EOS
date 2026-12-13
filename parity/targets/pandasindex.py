@@ -1646,6 +1646,19 @@ def _to_datetime_case() -> Case:
                         {**extra, "unit": unit},
                     )
                 )
+    # A one-digit hour at the end: the C parser of ISO formats refuses it and the regex
+    # path of `array_strptime` reads it, which differs from the C parser for the years
+    # the regex path refuses (0 and negative years).
+    for text in ["0000-01-01 1", "-0001-01-01 1", "0000-01-01 01", "2024-01-01 1", "2024-01-01 01"]:
+        for extra in [{}, {"errors": "coerce"}]:
+            label = " ".join(f"{k}={v}" for k, v in extra.items())
+            calls.append(
+                (
+                    f"strings one-digit hour {text!r} format %Y-%m-%d %H {label}",
+                    _container("list", [text]),
+                    {**extra, "format": "%Y-%m-%d %H"},
+                )
+            )
     calls.append(
         (
             "numbers ints format and unit",

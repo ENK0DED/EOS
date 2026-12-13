@@ -3978,9 +3978,13 @@ and where the values come from) and the case of that form:
   equal values of different types); floats beyond int64 without unit (numpy's cast is
   undefined); `dayfirst`, `yearfirst`, `origin`, `cache=False`, a dict or `DataFrame`,
   pyarrow and extension dtypes, `np.datetime64` elements, Python ints beyond int64.
-- Sensitivity: of 20 breaks of `todatetime.rs`, 19 fail a test; the one that does not
-  (the C parser accepting a one-digit hour at the end) changes nothing, since the regex
-  fallback then reads the same value.
+- Sensitivity: of 20 breaks of `todatetime.rs`, 19 failed a test; the twentieth (the C
+  parser accepting a one-digit hour at the end) is observable: for a one-digit hour the
+  C parser gives up and the regex path of `array_strptime` reads the string, and that path
+  refuses year 0 ("year 0 is out of range", where the C parser reads `"0000-01-01 01"`)
+  and negative years ("doesn't match format"), so accepting the digit there gives a
+  timestamp instead of the error. The cases `strings one-digit hour '0000-01-01 1' format
+  %Y-%m-%d %H` and `'-0001-01-01 1'` now fail that break.
 
 ### Zones that come back
 

@@ -93748,6 +93748,245 @@
    }
   },
   {
+   "label": "strings one-digit hour '0000-01-01 1' format %Y-%m-%d %H ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["0000-01-01 1"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year 0 is out of range. You might want to try:\n    - passing `format` if your strings have a consistent format;\n    - passing `format='ISO8601'` if your strings are all ISO8601 but not necessarily in exactly the same format;\n    - passing `format='mixed'`, and the format will be inferred for each element individually. You might want to use `dayfirst` alongside this."
+   }
+  },
+  {
+   "label": "strings one-digit hour '0000-01-01 1' format %Y-%m-%d %H errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["0000-01-01 1"]
+    },
+    "kwargs": {
+     "errors": "coerce",
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "strings one-digit hour '-0001-01-01 1' format %Y-%m-%d %H ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["-0001-01-01 1"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "time data \"-0001-01-01 1\" doesn't match format \"%Y-%m-%d %H\". You might want to try:\n    - passing `format` if your strings have a consistent format;\n    - passing `format='ISO8601'` if your strings are all ISO8601 but not necessarily in exactly the same format;\n    - passing `format='mixed'`, and the format will be inferred for each element individually. You might want to use `dayfirst` alongside this."
+   }
+  },
+  {
+   "label": "strings one-digit hour '-0001-01-01 1' format %Y-%m-%d %H errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["-0001-01-01 1"]
+    },
+    "kwargs": {
+     "errors": "coerce",
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "strings one-digit hour '0000-01-01 01' format %Y-%m-%d %H ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["0000-01-01 01"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AKR8LT8jI/8="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "strings one-digit hour '0000-01-01 01' format %Y-%m-%d %H errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["0000-01-01 01"]
+    },
+    "kwargs": {
+     "errors": "coerce",
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AKR8LT8jI/8="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "strings one-digit hour '2024-01-01 1' format %Y-%m-%d %H ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01 1"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AMS05tcNBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "strings one-digit hour '2024-01-01 1' format %Y-%m-%d %H errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01 1"]
+    },
+    "kwargs": {
+     "errors": "coerce",
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AMS05tcNBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "strings one-digit hour '2024-01-01 01' format %Y-%m-%d %H ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01 01"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AMS05tcNBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "strings one-digit hour '2024-01-01 01' format %Y-%m-%d %H errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01 01"]
+    },
+    "kwargs": {
+     "errors": "coerce",
+     "format": "%Y-%m-%d %H"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AMS05tcNBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
    "label": "numbers ints format and unit",
    "args": {
     "ctx": {
