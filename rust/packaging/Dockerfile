@@ -9,11 +9,13 @@ RUN cargo build --locked --offline --release -p eos-server --bin wattwerk
 
 FROM ${BUILD_FROM}
 ARG BUILD_VERSION=dev
+ARG TARGETARCH
+ARG BUILD_ARCH=${TARGETARCH}
 # Supervisor binds a fresh, root-owned /data over the image directory.
 ARG START_USER=10001:10001
 LABEL io.hass.type="addon" \
       io.hass.version="${BUILD_VERSION}" \
-      io.hass.arch="amd64|aarch64" \
+      io.hass.arch="${BUILD_ARCH}" \
       org.opencontainers.image.source="https://github.com/ENK0DED/EOS" \
       org.opencontainers.image.licenses="Apache-2.0"
 

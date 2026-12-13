@@ -11,8 +11,8 @@ workspace Rust toolchain (1.99.1) and a populated Cargo cache for the entire
 lockfile, including other targets. The external Python 3.13 environment must
 already contain the locked project and dev dependencies, including pvlib
 0.16.1, h5py, PyYAML and pytest. Use Bun 1.4.5 with dependencies installed in
-`web/` from `bun.lock` using `bun install --frozen-lockfile`. No dependency
-installation takes place during preparation. Run from the repository root
+`web/` from `bun.lock` using `bun install --frozen-lockfile`. The build uses a temporary copy of tracked web files and resolves
+the frozen lockfile from the local Bun cache. Run from the repository root
 as an ordinary user.
 
 ```fish
@@ -76,7 +76,7 @@ The probe runs `wattwerk --healthcheck` using the port the server writes to
 
 ## Home Assistant local app
 
-Copy the **contents** of the prepared context, including hidden files such
+For a source installation, copy the **contents** of the prepared context, including hidden files such
 as `rust/.cargo/config.toml`, to `/addons/wattwerk/` on the target. Reload
 the app store, select **Wattwerk** under local apps, install and start it.
 Supervisor builds locally on amd64 or aarch64 and supplies its own private
@@ -90,3 +90,40 @@ After installation, verify **Web UI** opens under the ingress prefix, including
 a reload on a hash route. Save a setting, restart the app and verify it persists.
 Confirm the upstream app still answers separately. The app publishes no host
 port by default. Direct access bypasses ingress authentication.
+
+## Build installable archives
+
+With the prerequisites above and a local Docker builder, run this from a clean
+checkout. Use an empty destination on a disk with room for the compiler layers.
+Docker may download its base images. All compiler steps run without networking.
+
+```fish
+rust/packaging/release.sh /var/tmp/wattwerk-release
+cd /var/tmp/wattwerk-release
+sha256sum -c SHA256SUMS
+```
+
+The script verifies the context, compiles the native executable and packages
+a smaller app for the builder's CPU. It runs that app twice on an isolated
+Docker network with the same fresh volume and verifies ownership, health,
+dashboard delivery, settings persistence and clean shutdown. Checksum the
+three archives before copying. The CPU-specific and source app archives
+are alternatives. Install only one.
+
+1. Choose `wattwerk-app-<version>-amd64.tar.gz` for x86-64 or the matching
+   `aarch64` build for ARM64. Extract into `/addons` so the result includes
+   `/addons/wattwerk/config.yaml`. The source archive can build on either
+   platform, with the extra cost of compiling the solver and Rust on the host.
+   Allow Supervisor registry access for the base and builder images even when
+   the source dependencies are vendored.
+2. Reload the local app store. Install Wattwerk, start it and open **Web UI**.
+   Start with no device mappings. Verify settings and the plan before enabling
+   control. The original EOS app has its own files and storage.
+3. For entities and actions, extract `wattwerk-integration-<version>.tar.gz`
+   into the Home Assistant configuration folder. Follow the
+   [integration setup instructions](../../custom_components/wattwerk/README.md).
+4. For an update, back up Wattwerk and stop the app. Move the old build folder
+   outside `/addons` before extracting the new one. Reload the store and use
+   **Update** for a newer version or **Rebuild** for the same version. Keep the
+   installed app and its private data. Replace the integration folder separately
+   and restart Core. Roll back with the previous build folders and backup.

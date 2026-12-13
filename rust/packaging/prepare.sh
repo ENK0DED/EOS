@@ -27,11 +27,19 @@ cp rust/packaging/config.yaml.in "$out/config.yaml"
 
 uv run --frozen --no-sync python rust/crates/eos-solar/prepare.py "$out/solar"
 (
-    cd web
+    work=$(mktemp -d /var/tmp/wattwerk-web.XXXXXXXX)
+    trap 'rm -rf -- "$work"' EXIT
+    git ls-files -z -- web | tar --null -T - -cf - | tar -xf - -C "$work"
+    cd "$work/web"
+    bun install --offline --frozen-lockfile --ignore-scripts
     bun --no-install --bun ./node_modules/vite/bin/vite.js build --emptyOutDir --outDir "$out/web"
+    mkdir -p "$out/licenses"
+    cd "$work"
+    find web/node_modules -maxdepth 3 -type f \
+        \( -iname 'licen*' -o -iname 'notice*' -o -iname 'copying*' \) \
+        -exec cp --parents -t "$out/licenses/" {} +
 )
 
-mkdir "$out/licenses"
 cp --parents LICENSE NOTICE rust/crates/*/NOTICE \
     rust/crates/eos-linprog/vendor/highs/{LICENSE.txt,extern/LICENCE_1_0.txt,extern/*/[Ll][Ii][Cc]*} \
     "$out/licenses/"
@@ -42,6 +50,3 @@ cp --parents LICENSE NOTICE rust/crates/*/NOTICE \
         \( -iname 'licen*' -o -iname 'notice*' -o -iname 'copying*' \) \
         -exec cp --parents -t licenses/ {} +
 )
-find web/node_modules -maxdepth 3 -type f \
-    \( -iname 'licen*' -o -iname 'notice*' -o -iname 'copying*' \) \
-    -exec cp --parents -t "$out/licenses/" {} +
