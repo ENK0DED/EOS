@@ -115,6 +115,24 @@ fn logging_levels() -> Result<(), Error> {
 }
 
 #[test]
+fn validate_level_called_directly() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("commonsettings/logging/validate_level_observed")?.calls {
+        let value = common::decode(call.arg("value")?);
+        let outcome = match logsettings::validate_level(&value) {
+            Ok(level) => ("ok", common::encode(&level)),
+            Err(error) => (
+                "raised",
+                common::raised_entry(&common::fn_error_raised(error)),
+            ),
+        };
+        report.add(call.compare_result(Golden::map([outcome])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn enum_members() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("commonsettings/enum_members")?.calls {

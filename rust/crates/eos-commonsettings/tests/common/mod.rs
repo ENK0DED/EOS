@@ -28,6 +28,7 @@ use eos_pydantic::ext::PathObject;
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize::{self, DumpOptions};
+use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{
     Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, py_set,
 };
@@ -703,6 +704,25 @@ pub fn raised_entry(error: &PyErrorValue) -> Golden {
         Golden::Str(error.class.clone()),
         Golden::Str(error.message.clone()),
     ])
+}
+
+/// The exception a validator function raises when Python calls it directly.
+pub fn fn_error_raised(error: FnError) -> PyErrorValue {
+    match error {
+        FnError::Value(message) => PyErrorValue {
+            class: "ValueError".to_owned(),
+            message,
+        },
+        FnError::Other(error) => error,
+        // A `ValueError` raised inside the validator, converted to a `value_error`.
+        FnError::Known(kind) if kind.type_name == "value_error" => {
+            match kind.ctx.iter().find(|(key, _)| key == "error") {
+                Some((_, Value::Exception(error))) => error.clone(),
+                _ => panic!("a value_error without its exception"),
+            }
+        }
+        other => panic!("a validator of this crate raised {other:?}"),
+    }
 }
 
 /// Replays a case of `validate(model, data, kind, context)`.

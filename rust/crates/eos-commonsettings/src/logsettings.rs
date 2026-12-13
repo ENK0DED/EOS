@@ -12,7 +12,7 @@ use eos_pydantic::value::{PyErrorValue, Value};
 use eos_time::pystr;
 
 use crate::configabc::settings_model;
-use crate::{extra, runtime};
+use crate::{extra, raised_in_validator, runtime};
 
 /// The module of the class.
 pub const MODULE: &str = "akkudoktoreos.core.logsettings";
@@ -27,7 +27,9 @@ pub const LOGGING_LEVELS: [&str; 6] = ["TRACE", "DEBUG", "INFO", "WARNING", "ERR
 /// # Errors
 ///
 /// `ValueError("Logging level <value> not supported")` of another text; the `TypeError`
-/// of a value that is no str (which validation of `Optional[str]` never hands over).
+/// of a value that is no str (which validation of `Optional[str]` never hands over); the
+/// exception of formatting the value in either message (the `ValueError` of an int past
+/// 4300 digits).
 pub fn validate_level(value: &Value) -> Result<Value, FnError> {
     match value {
         Value::None => Ok(Value::None),
@@ -38,20 +40,23 @@ pub fn validate_level(value: &Value) -> Result<Value, FnError> {
                     return Ok(Value::None);
                 }
                 if !LOGGING_LEVELS.contains(&level.as_str()) {
+                    // The f-string formats the object: a member of a str mixin shows
+                    // `Class.NAME`.
+                    let shown = value.try_str().map_err(raised_in_validator)?;
                     return Err(FnError::Value(format!(
-                        "Logging level {text} not supported"
+                        "Logging level {shown} not supported"
                     )));
                 }
                 Ok(Value::from(level))
             }
-            None => Err(FnError::Other(PyErrorValue {
-                class: "TypeError".to_owned(),
-                message: format!(
-                    "Invalid {} of logging level {}",
-                    value.class_repr(),
-                    value.str()
-                ),
-            })),
+            None => {
+                // `format` of the value may raise (an int past 4300 digits).
+                let shown = value.try_str().map_err(raised_in_validator)?;
+                Err(FnError::Other(PyErrorValue {
+                    class: "TypeError".to_owned(),
+                    message: format!("Invalid {} of logging level {shown}", value.class_repr()),
+                }))
+            }
         },
     }
 }

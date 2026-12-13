@@ -357,6 +357,13 @@ def logging_levels() -> list[str]:
     return list(LOGGING_LEVELS)
 
 
+def validate_level_observed(value: Any) -> dict[str, Any]:
+    """Return ``LoggingCommonSettings.validate_level(value)`` or its exception."""
+    return _observed_call(
+        lambda: LoggingCommonSettings.validate_level(decode(value, ENUMS, MODELS)), None
+    )
+
+
 def enum_members(name: str) -> list[list[Any]]:
     """Return the names and values of the members of the enum class named ``name``."""
     return [[member.name, member.value] for member in ENUMS[name]]
@@ -666,7 +673,30 @@ def _ems_cases() -> list[Case]:
         ("unknown", 1),
     ]:
         assign_case.call(f"{field} {value!r}", model, {}, field, encode(value))
-    return [case, assign_case]
+    direct = Case(
+        "commonsettings/logging/validate_level_observed",
+        validate_level_observed,
+        "LoggingCommonSettings.validate_level called directly: values field validation "
+        "never hands over (members of a str mixin, a bool, an int past 4300 digits).",
+    )
+    for value in [
+        None,
+        "info",
+        "nOnE",
+        "notalevel",
+        HostText.LEVEL,
+        HostText.INFO,
+        SearchEffort.LOW,
+        True,
+        5,
+        1.5,
+        [1],
+        b"info",
+    ]:
+        direct.call(repr(value), encode(value))
+    # `repr` of the int raises: its `format` in the message does too.
+    direct.call("10**4300", encode(10**4300))
+    return [case, assign_case, direct]
 
 
 def _logging_cases() -> list[Case]:
