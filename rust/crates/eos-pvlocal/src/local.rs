@@ -2,7 +2,7 @@
 
 use crate::{
     AC, NO_PLANES, Settings, bounds,
-    calibration::{self, Measurements},
+    calibration::{self, Measurements, MeterSource},
     index,
     settings::number,
     snow,
@@ -32,7 +32,7 @@ pub fn enabled(provider: Option<&str>) -> bool {
 }
 
 /// Input of the local forecast model.
-pub struct LocalInputs<'a> {
+pub struct LocalInputs<'a, M = Measurements<'a>> {
     /// Selected provider.
     pub provider: Option<&'a str>,
     /// Validated local settings.
@@ -44,7 +44,7 @@ pub struct LocalInputs<'a> {
     /// Run start, UTC microseconds.
     pub start: i64,
     /// PV production readings and energy conversion.
-    pub measurements: Measurements<'a>,
+    pub measurements: M,
     /// Retry delay in seconds.
     pub delay: &'a dyn Fn(u64),
 }
@@ -107,7 +107,11 @@ pub fn capacities(planes: &[pv::Plane]) -> (f64, f64) {
 }
 
 /// Run the uncorrected plane chain and optionally apply calibration and snow feedback.
-pub fn forecast_frame(inputs: &LocalInputs<'_>, data: &Value, calibrate: bool) -> Result<Frame> {
+pub fn forecast_frame(
+    inputs: &LocalInputs<'_, impl MeterSource>,
+    data: &Value,
+    calibrate: bool,
+) -> Result<Frame> {
     let s = inputs.settings;
     let weather = weather::weather_frame(s, data)?;
     let n = weather.times.len();
@@ -238,7 +242,6 @@ fn usable(sequence: &mut DataSequence, start: i64) -> Result<bool> {
     Ok(false)
 }
 
-// WAITING (eos-data provider): caller owns request caching and the update timestamp.
 /// `_update_local_data`: retain a previous finite forecast only on request failure.
 /// Return the new update time, or None when no records changed.
 pub fn update(
@@ -246,18 +249,24 @@ pub fn update(
     inputs: &LocalInputs<'_>,
     transport: &dyn Transport,
 ) -> Result<Option<DateTime>> {
+    update_with_request(sequence, inputs, || {
+        weather::request_local_forecast(inputs.settings, inputs.site, transport, inputs.delay)
+    })
+}
+
+/// Run the local backend with the prediction registry's request cache and live meters.
+pub fn update_with_request(
+    sequence: &mut DataSequence,
+    inputs: &LocalInputs<'_, impl MeterSource>,
+    request: impl FnOnce() -> Result<Value>,
+) -> Result<Option<DateTime>> {
     if !enabled(inputs.provider) {
         return Ok(None);
     }
     if inputs.planes.is_empty() {
         return Err(DataError::value(NO_PLANES));
     }
-    let data = match weather::request_local_forecast(
-        inputs.settings,
-        inputs.site,
-        transport,
-        inputs.delay,
-    ) {
+    let data = match request() {
         Ok(data) => data,
         Err(_) if usable(sequence, inputs.start)? => return Ok(None),
         Err(e) => return Err(e),

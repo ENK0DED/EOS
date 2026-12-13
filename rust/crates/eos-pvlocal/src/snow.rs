@@ -2,7 +2,7 @@
 
 use crate::{
     HOUR, MAX_CELLS, Settings, bounds,
-    calibration::{Measurements, Period},
+    calibration::{MeterSource, Period, samples},
     local::Frame,
     weather::Snow,
 };
@@ -157,7 +157,7 @@ pub fn simulate_snow_coverage(
 pub(crate) fn observations(
     s: &Settings,
     frame: &Frame,
-    meters: &Measurements<'_>,
+    meters: &dyn MeterSource,
     period: Period,
     peak: f64,
     zone: &str,
@@ -166,7 +166,7 @@ pub(crate) fn observations(
         return Ok(Vec::new());
     }
     let starts = frame.starts(s)?;
-    let Some((grid, energy)) = meters.samples(s, period, starts[0], true, zone)? else {
+    let Some((grid, energy)) = samples(meters, s, period, starts[0], true, zone)? else {
         return Ok(Vec::new());
     };
     let ceiling = 1.1 * peak / 1000.0 * (grid.step as f64 / HOUR as f64);

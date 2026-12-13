@@ -830,6 +830,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-solar"
+version = "0.0.0"
+dependencies = [
+ "eos-cache",
+ "eos-commonsettings",
+ "eos-config",
+ "eos-coremodel",
+ "eos-data",
+ "eos-devsettings",
+ "eos-prediction",
+ "eos-profile",
+ "eos-providersettings",
+ "eos-pvlib",
+ "eos-pvlocal",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-time",
+ "eos-weather",
+ "miniz_oxide",
+ "sha2",
+]
+
+[[package]]
 name = "eos-tarifffeed"
 version = "0.0.0"
 dependencies = [

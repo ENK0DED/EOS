@@ -123,7 +123,20 @@ fn validate(meters: &[Meter]) -> Result<()> {
     Ok(())
 }
 
-pub(crate) type Period = Option<(i64, i64)>;
+/// First and last valid production readings shared by all meters (UTC microseconds).
+pub type Period = Option<(i64, i64)>;
+
+/// Store operations used by both calibration and snow feedback.
+pub trait MeterSource {
+    /// Common period, or None if any configured meter lacks coverage.
+    fn period(&self) -> Result<Period>;
+    /// Sorted valid timestamps per meter in a half-open range (UTC microseconds).
+    fn stamps(&self, start: i64, end: i64) -> Result<Vec<Vec<i64>>>;
+    /// Quality-aware sum per slot in kWh, with NaN for incomplete slots.
+    fn energy(&self, grid: Window) -> Result<Vec<f64>>;
+    /// Report a failure or clear the previous warning.
+    fn conversion(&self, consumer: &'static str, error: Option<String>);
+}
 
 // Measurement.keys_last_datetime returns a zoned timestamp. Subtract calendar
 // days there before snapping back to UTC slots, including on 23/25-hour days.
@@ -154,82 +167,103 @@ impl Measurements<'_> {
         }
         Ok((start < end).then_some((start, end)))
     }
+}
 
-    fn interval(&self, start: i64, end: i64, native: i64) -> i64 {
+impl MeterSource for Measurements<'_> {
+    fn period(&self) -> Result<Period> {
+        self.period()
+    }
+
+    fn stamps(&self, start: i64, end: i64) -> Result<Vec<Vec<i64>>> {
         (self.notify)(Event::Resolution(start, end));
-        for meter in self.meters {
-            let stamps = &meter.readings;
-            let from = stamps.partition_point(|(t, _)| *t < start);
-            let to = stamps.partition_point(|(t, _)| *t < end);
-            if to - from < 3 {
-                return 60;
-            }
-            let mut deltas: Vec<_> = stamps[from..to]
-                .windows(2)
-                .map(|p| p[1].0 - p[0].0)
-                .collect();
-            deltas.sort_unstable();
-            let n = deltas.len();
-            if deltas[n / 2] + deltas[(n - 1) / 2] > native * 3 * MINUTE {
-                return 60;
-            }
-        }
-        native
+        Ok(self
+            .meters
+            .iter()
+            .map(|meter| {
+                let stamps = &meter.readings;
+                let from = stamps.partition_point(|(t, _)| *t < start);
+                let to = stamps.partition_point(|(t, _)| *t < end);
+                stamps[from..to.max(from)].iter().map(|p| p.0).collect()
+            })
+            .collect())
     }
 
-    pub(crate) fn samples(
-        &self,
-        s: &Settings,
-        period: Period,
-        first: i64,
-        snow: bool,
-        zone: &str,
-    ) -> Result<Option<(Window, Vec<f64>)>> {
-        let Some((min, last)) = period else {
-            return Ok(None);
-        };
-        let (consumer, fallback, days) = if snow {
-            (
-                "PVForecastAkkudoktorLocal snow feedback",
-                "weather-only snow model",
-                s.lookback,
-            )
-        } else {
-            (
-                "PVForecastAkkudoktorLocal calibration",
-                "uncalibrated model",
-                s.history(),
-            )
-        };
-        let lower = lookback_start(last, days, zone)?;
-        let minutes = self.interval(min.max(lower), last, s.minutes);
-        let Some(grid) = slot_window(minutes, lower, last, &[first, min]) else {
-            return Ok(None);
-        };
+    fn energy(&self, grid: Window) -> Result<Vec<f64>> {
         (self.notify)(Event::Energy(grid));
-        let values = match (self.convert)(self.meters, grid) {
-            Ok(v) => v,
-            Err(e) if e.is_value_error() => {
-                (self.notify)(Event::Conversion(
-                    consumer,
-                    Some(format!(
-                        "{consumer}: PV meter energy conversion failed - using the {fallback}: {}",
-                        e.py_str()
-                    )),
-                ));
-                return Ok(None);
-            }
-            Err(e) => return Err(e),
-        };
-        (self.notify)(Event::Conversion(consumer, None));
-        if values.is_empty() {
+        (self.convert)(self.meters, grid)
+    }
+
+    fn conversion(&self, consumer: &'static str, error: Option<String>) {
+        (self.notify)(Event::Conversion(consumer, error));
+    }
+}
+
+fn interval(series: &[Vec<i64>], native: i64) -> i64 {
+    for stamps in series {
+        if stamps.len() < 3 {
+            return 60;
+        }
+        let mut deltas: Vec<_> = stamps.windows(2).map(|p| p[1].abs_diff(p[0])).collect();
+        deltas.sort_unstable();
+        let n = deltas.len();
+        if deltas[n / 2].saturating_add(deltas[(n - 1) / 2]) > (native * 3 * MINUTE) as u64 {
+            return 60;
+        }
+    }
+    native
+}
+
+pub(crate) fn samples(
+    meters: &dyn MeterSource,
+    s: &Settings,
+    period: Period,
+    first: i64,
+    snow: bool,
+    zone: &str,
+) -> Result<Option<(Window, Vec<f64>)>> {
+    let Some((min, last)) = period else {
+        return Ok(None);
+    };
+    let (consumer, fallback, days) = if snow {
+        (
+            "PVForecastAkkudoktorLocal snow feedback",
+            "weather-only snow model",
+            s.lookback,
+        )
+    } else {
+        (
+            "PVForecastAkkudoktorLocal calibration",
+            "uncalibrated model",
+            s.history(),
+        )
+    };
+    let lower = lookback_start(last, days, zone)?;
+    let minutes = interval(&meters.stamps(min.max(lower), last)?, s.minutes);
+    let Some(grid) = slot_window(minutes, lower, last, &[first, min]) else {
+        return Ok(None);
+    };
+    let values = match meters.energy(grid) {
+        Ok(v) => v,
+        Err(e) if e.is_value_error() => {
+            meters.conversion(
+                consumer,
+                Some(format!(
+                    "{consumer}: PV meter energy conversion failed - using the {fallback}: {}",
+                    e.py_str()
+                )),
+            );
             return Ok(None);
         }
-        if values.len() as i64 != (grid.end - grid.start) / grid.step {
-            return Err(DataError::value("Meter slot count mismatch"));
-        }
-        Ok(Some((grid, values)))
+        Err(e) => return Err(e),
+    };
+    meters.conversion(consumer, None);
+    if values.is_empty() {
+        return Ok(None);
     }
+    if values.len() as i64 != (grid.end - grid.start) / grid.step {
+        return Err(DataError::value("Meter slot count mismatch"));
+    }
+    Ok(Some((grid, values)))
 }
 
 /// Circular interpolation through bin centres, extended by one bin at each end.
@@ -396,7 +430,7 @@ pub struct Fit {
 pub(crate) fn fit(
     s: &Settings,
     frame: &Frame,
-    meters: &Measurements<'_>,
+    meters: &dyn MeterSource,
     period: Period,
     capacity: f64,
     zone: &str,
@@ -405,7 +439,7 @@ pub(crate) fn fit(
         return Ok(None);
     }
     let starts = frame.starts(s)?;
-    let Some((grid, energy)) = meters.samples(s, period, starts[0], false, zone)? else {
+    let Some((grid, energy)) = samples(meters, s, period, starts[0], false, zone)? else {
         return Ok(None);
     };
     let from = starts.partition_point(|&t| t < grid.start);
