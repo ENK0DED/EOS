@@ -1,0 +1,3 @@
+# The root .gitignore ignores every folder named cache/; the golden cases of
+# akkudoktoreos.core.cache live in one.
+!/golden/core/cache/

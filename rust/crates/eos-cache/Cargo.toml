@@ -12,6 +12,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+# Python objects with their hash, ==, repr and int (keys and values of the caches).
+eos-pydantic.workspace = true
+num-bigint.workspace = true
 # Exceptions, OSError texts, repr of str and float, date-times and durations.
 eos-time.workspace = true
 

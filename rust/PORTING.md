@@ -9967,3 +9967,53 @@ once both run its constructor (each then stores its handle: the later one wins).
 port keeps that. One thread per instance is a unit test (`threads_share_one_instance`).
 Not ported: `__init__` arguments other than the ones a crate's constructor takes (Rust
 types state the arguments; the `TypeError` of `object.__init__` is `object_init`).
+
+### The in-memory store (`cache.py`, `cachebox` 6.2.11)
+
+`CacheEnergyManagementStore` is a singleton of the registry without state of its own:
+its class variables (`cache`, `last_event`, `last_key`, `last_value`, `hit_count`,
+`miss_count`, `generation`) are `cache::StoreVars`, a class-variable entry of the
+registry (`Registry::class_vars`), so they survive `reset_instance` as in Python. The
+cache is `cachebox::LruCache` over `eos_pydantic::value::Value` keys and values. A
+decorated function is `cache_energy_management(registry, qualname) -> CachedFunction`;
+a call is `CachedFunction::call(registry, args, kwargs, body)`, where `body` is the
+function itself. Objects whose identity is part of a key (the function, `self` of a
+method, cachebox's `_KWDS_MARK`) are `cachebox::PyObject`: equal only to themselves,
+hashed by a number of their own.
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `cachebox.make_key(func, *args, **kwargs)` | `cachebox::make_key` | The key is `(func, *args)`, with keywords `(func, *args, _KWDS_MARK, k1, v1, ...)` in call order: `f(1, a=1)` and `f(1, "a", 1)`, `f(1)` and `f(x=1)`, `a=1, b=2` and `b=2, a=1` are different keys. `1`, `1.0` and `True` are one key, so are `0`, `-0.0` and `False`, `2**53` and `9007199254740992.0`; `None` is a key. | `core/cache/memory/run_memory_script` "same keys: ...", "keyword arguments: ..." |
+| unhashable arguments | `TypeError` | `TypeError: unhashable type: 'list'` (`dict`, ...) at the first lookup, before the function runs; also inside a tuple and as a keyword value. | "unhashable arguments raise before the function runs" |
+| NaN arguments | `PyObject` stand-in in the test | A new NaN object misses, the same object hits (tuples compare by identity first). The port's `Value::Float` has no identity: a NaN float is a new object in every call and always misses (`float_nan_is_a_new_object_every_time`); a Rust caller who needs the hit keeps the key object. | "NaN: a new object misses, the same object hits" |
+| a function that raises | the error of `body` | Nothing is stored and no event is counted; the next call runs the function again. | "errors of the function are not stored" |
+| `cachebox__ignore=` | keyword `cachebox__ignore` | Removed from the keywords first; if true (`1`, `True`) the function runs without the store and no event is counted; if false (`0`, `False`) the call is cached as without it. | "cachebox__ignore bypasses the store" |
+| methods | `PyObject` for `self` | Two methods on one instance, or one method on two instances, are different keys: the key starts with the undecorated function. | "methods: the function and self are part of the key" |
+| `LRUCache(maxsize=100)` | `LruCache::new(100)` | Every lookup (`[]`, `get`, `in`, the lookup of a call) and every write moves the key to the back; a new key into a full cache drops the least recently used one. A write of an existing key stores the *new* key object (`1.0` after `1`), unlike a `dict`. | "LRU order: 600 calls over 150 keys, 100 entries", "item access: ..." |
+| `store[key]`, `store[key] = v`, `len`, `repr` | `getitem`, `setitem`, `len`, `repr` | A missing key raises `KeyError` whose text is `repr(key)`; `repr` is `cachebox._core.LRUCache[maxsize=100]({k:v, ...})` in access order, without a space after the colon. | "item access: ..." |
+| `store.clear()` | `CacheEnergyManagementStore::clear` | Empties the cache, adds 1 to `generation` and sets `last_event`, `last_key`, `last_value` to `None` and both counters to 0. | "clear: counters, last values and the generation" |
+| `cache_energy_management_store_callback` | `store_callback` | Every hit and miss sets `last_event` (`EVENT_MISS = 1`, `EVENT_HIT = 2`), `last_key` and `last_value` and counts it. | every call |
+| decoration | `cache_energy_management` | Creates the store (`CacheEnergyManagementStore().cache`). `reset_instance` drops the instance and keeps the class variables; the next construction is a new object. | "the singleton: reset keeps the class variables" |
+
+Deliberate changes and the case that failed (`core/cache/memory/run_memory_script`
+unless named): a written key keeps its first key object; the newest entry evicted instead
+of the oldest; a lookup that does not move the key; a write that does not move the key;
+no `_KWDS_MARK`; `cachebox__ignore=0` taken as true; the function left out of the key;
+`clear()` without resetting `miss_count`; `KeyError` raised as `ValueError`; `last_key`
+set only on a miss; no pending error for the threads that waited
+(`concurrent_misses_share_the_error`); no second lookup under the key's lock
+(`concurrent_misses_run_the_body_once`).
+
+Threads: cachebox's `cached` takes a lock per key (`_Lock` with a count of waiters)
+around the second lookup and the call; threads that waited for a failing call raise its
+error (`pending_errors`) without calling the function, the lock is dropped when no thread
+waits. The port does the same (`concurrent_misses_*`, timing-based with 6 threads and a
+300 ms body). The GIL, which makes every operation of the `LRUCache` and of the class
+variables atomic, is the mutex of `StoreVars`; the callback runs after the key's lock is
+released, as in cachebox.
+
+Not ported or not proven: the shallow copy of a `list`, `dict` or `set` that cachebox
+returns on a hit (`postprocess_copy_mutables`) has nothing to protect in the port, whose
+values are not shared mutable objects. `make_key`'s fast path (a single `int` or `str`
+without keywords is the key itself) is ported but not recorded: through
+`cache_energy_management` the function is always the first argument.
