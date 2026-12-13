@@ -475,7 +475,7 @@ def _level_cases(rng: np.random.Generator) -> list[Case]:
         "search/basics/thin",
         thin,
         "actions.thin: lists of several lengths, counts of 0 and below, the halves of Python's "
-        "round (to even), unsorted levels and ties.",
+        "round (to even), unsorted levels and ties, NaN levels.",
     )
     ten = tuple(round(j / 10.0, 10) for j in range(1, 11))
     for number, (levels, count) in enumerate(
@@ -500,6 +500,21 @@ def _level_cases(rng: np.random.Generator) -> list[Case]:
         )
     ):
         thinned.call(f"{number}: {len(levels)} levels to {count}", levels, count)
+    # NaN levels: `sorted` leaves them where CPython's comparisons put them (binary insertion
+    # below 64 levels, the merges of timsort from 64 on). A generator of their own keeps the
+    # draws of the other cases.
+    nan_rng = np.random.default_rng(SEED + 5)
+    with_nan: list[tuple[str, tuple[float, ...], int]] = [
+        ("NaN inside", (2.0, 1.0, NAN, 0.0), 4),
+        ("NaN inside", (2.0, 1.0, NAN, 0.0), 2),
+        ("NaN first", (NAN, 2.0, 1.0), 2),
+    ]
+    for size, count in ((70, 7), (200, 9)):
+        values = nan_rng.random(size)
+        values[nan_rng.random(size) < 0.15] = NAN
+        with_nan.append(("random with NaN", tuple(float(value) for value in values), count))
+    for tag, levels, count in with_nan:
+        thinned.call(f"{tag}: {len(levels)} levels to {count}", levels, count)
     positive = Case(
         "search/basics/positive_levels",
         positive_levels,

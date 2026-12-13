@@ -10,6 +10,7 @@ use eos_kernel::PlanningProblem;
 use eos_numeric::py;
 
 use crate::error::{Error, tuple_item};
+use crate::pysort;
 
 /// Control levels and effort limits of the search.
 ///
@@ -150,12 +151,10 @@ pub(crate) fn str_repr(text: &str) -> String {
     written
 }
 
-/// Returns the floats in ascending order, like Python's `sorted` of floats without NaN:
-/// a stable sort, equal values keep their order.
+/// Returns `sorted(values)` of Python floats: CPython's `list.sort` with `<`, which leaves
+/// NaN where its comparisons put it ([`pysort`]).
 pub(crate) fn sorted_floats(values: &[f64]) -> Vec<f64> {
-    let mut sorted = values.to_vec();
-    sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-    sorted
+    pysort::sorted(values, |a, b| a < b)
 }
 
 impl SearchSettings {
