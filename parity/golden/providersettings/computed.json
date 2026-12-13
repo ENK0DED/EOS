@@ -1,0 +1,443 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/computed",
+ "function": "parity.targets.providersettings:computed",
+ "description": "Each computed field of a validated instance on its own: the provider lists of the common settings, the plane lists, the measurement keys, the adapter entity ids.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "ElecPriceCommonSettings #0",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #1",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #0",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "ElecFeeFixed", "ElecFeeImport"]
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #1",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "ElecFeeFixed", "ElecFeeImport"]
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #0",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #1",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #0",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #1",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #0",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #1",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+    }
+   }
+  },
+  {
+   "label": "PVForecastCommonSettings #0",
+   "args": {
+    "model": "PVForecastCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "PVForecastAkkudoktor", "PVForecastAdaptiveAkkudoktor", "PVForecastForecastSolar", "PVForecastHomeAssistant", "PVForecastImport", "PVForecastPVLib", "PVForecastPVNode", "PVForecastSolcast", "PVForecastVrm"]
+    },
+    "planes_peakpower": {
+     "ok": ["list"]
+    },
+    "planes_azimuth": {
+     "ok": ["list"]
+    },
+    "planes_tilt": {
+     "ok": ["list"]
+    },
+    "planes_userhorizon": {
+     "ok": ["list"]
+    },
+    "planes_inverter_paco": {
+     "ok": ["list"]
+    }
+   }
+  },
+  {
+   "label": "PVForecastCommonSettings #1",
+   "args": {
+    "model": "PVForecastCommonSettings",
+    "data": {
+     "provider": "PVForecastAkkudoktorLocal",
+     "planes": [
+      "list",
+      {
+       "peakpower": {"$f64": "4012000000000000", "repr": "4.5"},
+       "inverter_paco": 3000,
+       "userhorizon": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ]
+      },
+      {
+       "trackingtype": 2,
+       "surface_tilt": null
+      }
+     ]
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "PVForecastAkkudoktor", "PVForecastAdaptiveAkkudoktor", "PVForecastForecastSolar", "PVForecastHomeAssistant", "PVForecastImport", "PVForecastPVLib", "PVForecastPVNode", "PVForecastSolcast", "PVForecastVrm"]
+    },
+    "planes_peakpower": {
+     "ok": [
+      "list",
+      {"$f64": "4012000000000000", "repr": "4.5"},
+      {"$f64": "40b3880000000000", "repr": "5000.0"}
+     ]
+    },
+    "planes_azimuth": {
+     "ok": [
+      "list",
+      {"$f64": "4066800000000000", "repr": "180.0"},
+      {"$f64": "4066800000000000", "repr": "180.0"}
+     ]
+    },
+    "planes_tilt": {
+     "ok": [
+      "list",
+      {"$f64": "403e000000000000", "repr": "30.0"},
+      {"$f64": "403e000000000000", "repr": "30.0"}
+     ]
+    },
+    "planes_userhorizon": {
+     "ok": [
+      "list",
+      [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ]
+     ]
+    },
+    "planes_inverter_paco": {
+     "ok": [
+      "list",
+      {"$f64": "40a7700000000000", "repr": "3000.0"},
+      {"$f64": "40d86a0000000000", "repr": "25000.0"}
+     ]
+    }
+   }
+  },
+  {
+   "label": "PVForecastCommonSettings #2",
+   "args": {
+    "model": "PVForecastCommonSettings",
+    "data": {
+     "planes": [
+      "list",
+      {
+       "inverter_paco": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+      }
+     ]
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "PVForecastAkkudoktor", "PVForecastAdaptiveAkkudoktor", "PVForecastForecastSolar", "PVForecastHomeAssistant", "PVForecastImport", "PVForecastPVLib", "PVForecastPVNode", "PVForecastSolcast", "PVForecastVrm"]
+    },
+    "planes_peakpower": {
+     "ok": [
+      "list",
+      {"$f64": "40b3880000000000", "repr": "5000.0"}
+     ]
+    },
+    "planes_azimuth": {
+     "ok": [
+      "list",
+      {"$f64": "4066800000000000", "repr": "180.0"}
+     ]
+    },
+    "planes_tilt": {
+     "ok": [
+      "list",
+      {"$f64": "403e000000000000", "repr": "30.0"}
+     ]
+    },
+    "planes_userhorizon": {
+     "ok": [
+      "list",
+      [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ]
+     ]
+    },
+    "planes_inverter_paco": {
+     "raised": ["OverflowError", "int too large to convert to float"]
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #0",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "keys": {
+     "ok": ["list"]
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #1",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    }
+   },
+   "result": {
+    "keys": {
+     "ok": ["list", "a", "b", "site"]
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "homeassistant_entity_ids": {
+     "ok": ["list"]
+    },
+    "eos_solution_entity_ids": {
+     "ok": ["list"]
+    },
+    "eos_device_instruction_entity_ids": {
+     "ok": ["list"]
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    }
+   },
+   "result": {
+    "homeassistant_entity_ids": {
+     "ok": ["list"]
+    },
+    "eos_solution_entity_ids": {
+     "ok": ["list"]
+    },
+    "eos_device_instruction_entity_ids": {
+     "ok": ["list"]
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #0",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {}
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "HomeAssistant", "NodeRED"]
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #1",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    }
+   },
+   "result": {
+    "providers": {
+     "ok": ["list", "HomeAssistant", "NodeRED"]
+    }
+   }
+  }
+ ]
+}

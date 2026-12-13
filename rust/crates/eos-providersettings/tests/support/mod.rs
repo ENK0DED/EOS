@@ -326,6 +326,40 @@ const WAITING: &str = "DATE FIELDS WAITING: the instance holds a model without i
 const WAITING_INPUT: &str =
     "DATE FIELDS WAITING: the input reaches a date field or a model the port does not declare";
 
+/// The entry `key` of a recorded result that is a dict.
+fn recorded_entry<'a>(call: &'a Call, key: &str) -> Option<&'a Golden> {
+    call.result()
+        .and_then(|result| result.as_map().ok())
+        .and_then(|map| map.get(key))
+}
+
+/// Whether a recorded value (a golden value, or the JSON text of a dump) holds a key
+/// named as a field of `DATE_FIELDS_WAITING`.
+fn holds_waiting_field(value: &Golden) -> bool {
+    fn json_holds(json: &JsonValue) -> bool {
+        match json {
+            JsonValue::Array(items) => items.iter().any(json_holds),
+            JsonValue::Object(entries) => entries
+                .iter()
+                .any(|(key, value)| is_waiting_name(key) || json_holds(value)),
+            _ => false,
+        }
+    }
+    match value {
+        Golden::Map(map) => map
+            .iter()
+            .any(|(key, value)| is_waiting_name(key) || holds_waiting_field(value)),
+        Golden::List(items) => items.iter().any(holds_waiting_field),
+        Golden::Str(text) => pyjson::parse(text).is_ok_and(|json| json_holds(&json)),
+        _ => false,
+    }
+}
+
+/// Whether `name` is the name of a field of `DATE_FIELDS_WAITING`.
+fn is_waiting_name(name: &str) -> bool {
+    DATE_FIELDS_WAITING.iter().any(|(_, field)| *field == name)
+}
+
 /// Whether a recorded outcome is a success (`{"ok": ...}`).
 fn recorded_ok(call: &Call) -> bool {
     call.result()
@@ -404,11 +438,12 @@ fn validated(class: &Arc<ModelClass>, data: &Golden, kind: &str) -> Result<Value
 fn compare_validation(
     call: &Call,
     result: Result<Value, ModelError>,
+    waits: impl Fn(&Value) -> bool,
     ok: impl Fn(&Value) -> Golden,
 ) -> Result<(), eos_parity::Mismatch> {
     if recorded_ok(call)
         && let Ok(instance) = &result
-        && value_waits(instance)
+        && waits(instance)
     {
         call.skip(WAITING);
         return Ok(());
@@ -433,7 +468,7 @@ pub fn replay_validate(name: &str) -> Result<(), Error> {
             continue;
         }
         let result = validated(class, data, kind);
-        report.add(compare_validation(call, result, |instance| {
+        report.add(compare_validation(call, result, value_waits, |instance| {
             instance_outcome(instance, registry())
         }));
     }
@@ -472,12 +507,18 @@ pub fn replay_validate_field(name: &str) -> Result<(), Error> {
                 None,
             ),
         };
-        report.add(compare_validation(call, result, |instance| {
-            let Value::Model(model) = instance else {
-                panic!("not a model");
-            };
-            encode(model.get(field).expect("the field"))
-        }));
+        // Only the field is returned: the call waits when that value holds an instance
+        // without its date field, not when another field of the instance does.
+        let field_of = |instance: &Value| match instance {
+            Value::Model(model) => model.get(field).cloned().expect("the field"),
+            _ => panic!("not a model"),
+        };
+        report.add(compare_validation(
+            call,
+            result,
+            |instance| value_waits(&field_of(instance)),
+            |instance| encode(&field_of(instance)),
+        ));
     }
     report.finish();
     Ok(())
@@ -505,17 +546,24 @@ pub fn replay_assign(name: &str) -> Result<(), Error> {
         let mut instance = validated(class, data, "python").expect("valid data");
         let result = model::setattr(&mut instance, field, value);
         if value_waits(&instance) {
-            let recorded = call
-                .result()
-                .and_then(|result| result.as_map().ok())
-                .map(|map| map.contains_key("ok"));
-            let actual = match &result {
-                Ok(()) => Some(true),
-                Err(ModelError::Validation(_)) => Some(false),
-                Err(ModelError::Raised(_)) => None,
-            };
-            assert_eq!(recorded, actual, "{}: another outcome", call.label);
-            call.skip(WAITING);
+            // The state holds an instance without its date field; the outcome of the
+            // assignment itself (an exception, the errors) does not.
+            match result {
+                Err(ModelError::Raised(error)) => report.add(call.compare_raised(&raised(&error))),
+                Ok(()) => report.add(call.compare_result_entry("ok", Golden::Bool(true))),
+                // The errors of a model validator hold the instance as their input.
+                Err(ModelError::Validation(_))
+                    if recorded_entry(call, "error").is_some_and(holds_waiting_field) =>
+                {
+                    call.skip_result_entry("error", WAITING);
+                }
+                Err(ModelError::Validation(error)) => {
+                    report.add(call.compare_result_entry("error", error_outcome(&error)));
+                }
+            }
+            if call.raised().is_none() {
+                call.skip_result_entry("state", WAITING);
+            }
             continue;
         }
         let state = instance_outcome(&instance, registry());
@@ -548,10 +596,7 @@ pub fn replay_dump(name: &str) -> Result<(), Error> {
             continue;
         }
         let instance = validated(class, data, "python").expect("valid data");
-        if value_waits(&instance) {
-            call.skip(WAITING);
-            continue;
-        }
+        let waits = value_waits(&instance);
         let mut args = DumpArgs::default();
         let mut indent = None;
         for (key, value) in call.arg("options")?.as_map()? {
@@ -575,10 +620,23 @@ pub fn replay_dump(name: &str) -> Result<(), Error> {
         }
         let python = core::model_dump(&instance, &args).map(|value| encode(&value));
         let json = core::model_dump_json(&instance, &args, indent).map(Golden::Str);
-        report.add(call.compare_result(Golden::map([
-            ("python", attempt(python)),
-            ("json", attempt(json)),
-        ])));
+        if !waits {
+            report.add(call.compare_result(Golden::map([
+                ("python", attempt(python)),
+                ("json", attempt(json)),
+            ])));
+            continue;
+        }
+        // The instance lacks a date field: a dump is compared where the recorded one holds
+        // no such field (left out by `exclude_unset` or `exclude_defaults`, or an
+        // exception), skipped where it holds one.
+        for (key, actual) in [("python", attempt(python)), ("json", attempt(json))] {
+            if recorded_entry(call, key).is_some_and(holds_waiting_field) {
+                call.skip_result_entry(key, WAITING);
+            } else {
+                report.add(call.compare_result_entry(key, actual));
+            }
+        }
     }
     report.finish();
     Ok(())
@@ -626,6 +684,24 @@ fn plain_dump(
     Ok(())
 }
 
+/// The validator lists of the reference that name a validator the port leaves out with
+/// its date field: `PresenceZoneSettings._valid_windows`, `PresenceAbsence.validate_period`.
+const WAITING_VALIDATORS: [(&str, &str); 2] = [
+    ("PresenceZoneSettings", "field_validators"),
+    ("PresenceAbsence", "model_validators"),
+];
+
+/// Whether a factory of the model builds a value that holds an instance without its date
+/// field (the fixed price settings that `ElecPriceCommonSettings` nests).
+fn factory_waits(class: &ModelClass) -> bool {
+    class.fields.iter().any(|field| match &field.field.default {
+        eos_pydantic::schema::Default::Factory(factory, _) => {
+            factory().is_ok_and(|value| value_waits(&value))
+        }
+        _ => false,
+    })
+}
+
 /// Replays `describe(model)`: the field descriptions, the configuration, the validators
 /// and the docstring. The fields of a model that waits for date fields are compared
 /// without the values of their factories (a factory of a nested model builds an
@@ -652,20 +728,20 @@ pub fn replay_describe(name: &str) -> Result<(), Error> {
             .collect();
         description.insert("fields_without_factory_values", Golden::List(without));
         description.insert("doc", Golden::Str(class.doc.clone().unwrap_or_default()));
-        if !class_waits(class) {
-            report.add(call.compare_result(Golden::Map(description)));
-            continue;
-        }
         // The target leaves the fields of `DATE_FIELDS_WAITING` out of
-        // `fields_without_factory_values`; the validators of a model that declares one
-        // can name validators of that field (`// WAITING` at their place).
-        let skipped: &[&str] = if declares_waiting(class) {
-            &["fields", "field_validators", "model_validators"]
-        } else {
-            &["fields"]
-        };
+        // `fields_without_factory_values`. `fields` differs where the model leaves out such
+        // a field or a factory builds an instance without one; a validator list where it
+        // names a validator of the reference that waits (`// WAITING` at its place).
+        let fields_wait = declares_waiting(class) || factory_waits(class);
         for (key, value) in description.iter() {
-            if skipped.contains(&key.as_str()) {
+            let waits = match key.as_str() {
+                "fields" => fields_wait,
+                "field_validators" | "model_validators" => {
+                    WAITING_VALIDATORS.contains(&(class.name.as_str(), key.as_str()))
+                }
+                _ => false,
+            };
+            if waits {
                 call.skip_result_entry(key, WAITING);
             } else {
                 report.add(call.compare_result_entry(key, value.clone()));
@@ -725,7 +801,7 @@ pub fn replay_validate_power(name: &str) -> Result<(), Error> {
         let mut data = Dict::new();
         data.insert(Value::from(str_arg(call, "field")?), power_value(call)?);
         let result = model::model_validate(class, &Value::Dict(data), None);
-        report.add(compare_validation(call, result, |instance| {
+        report.add(compare_validation(call, result, value_waits, |instance| {
             instance_outcome(instance, registry())
         }));
     }
@@ -752,6 +828,37 @@ pub fn replay_assign_power(name: &str) -> Result<(), Error> {
             Err(ModelError::Raised(error)) => Err(raised(&error)),
         };
         report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `computed(model, data)`: each computed field of the validated instance on its
+/// own. The computed fields read no date field, so an instance that lacks one is compared.
+pub fn replay_computed(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry().model(str_arg(call, "model")?);
+        let data = call.arg("data")?;
+        if input_waits(
+            &Type::Model(Arc::clone(class)),
+            &input_value(data, "python"),
+        ) {
+            call.skip(WAITING_INPUT);
+            continue;
+        }
+        let Value::Model(instance) = validated(class, data, "python").expect("valid data") else {
+            panic!("not a model");
+        };
+        let entries: Vec<(String, Golden)> = class
+            .computed
+            .iter()
+            .map(|field| {
+                let value = (field.func)(&instance).map(|value| encode(&value));
+                (field.name.clone(), common::attempt_py(value))
+            })
+            .collect();
+        report.add(call.compare_result(Golden::map(entries)));
     }
     report.finish();
     Ok(())

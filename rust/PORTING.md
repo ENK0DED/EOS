@@ -9590,13 +9590,22 @@ validator `_valid_windows`, which needs `datetime.time.fromisoformat`, not publi
 `eos-time`); `PresenceAbsence.start` and `end` (`datetime`, `WAITING (eos-pydantic-time)`)
 with the model validator `validate_period`. `PresenceAbsence` lacks a required field, so no
 input validates as in the reference (`DATE_MODELS_WAITING`). The cases hold all of them as
-Python has them. The replays skip, with the reason: a call whose input reaches a waiting
-field or a dict for `PresenceAbsence` (`input_waits`), and a success whose instance holds an
-instance of a model that declares a waiting field (`value_waits`; such an instance lacks
-the field, an instance of the same outer class without one, such as `PresenceCommonSettings()`,
-is compared in full). Every other call is compared in
-full, errors of the waiting models included. `describe` records the fields again without
-the values of their factories and without the waiting fields
-(`fields_without_factory_values`), compared for every model; `fields` is skipped for a model
-whose factories build a waiting instance, and the validator lists of a model that declares
-a waiting field.
+Python has them. The replays skip, with the reason, only what holds a missing field: a
+call whose input reaches a waiting field or a dict for `PresenceAbsence` (`input_waits`);
+of `validate`, a success whose instance holds an instance of a model that declares a
+waiting field (`value_waits`; an instance of the same outer class without one, such as
+`PresenceCommonSettings()`, is compared in full); of `validate_field`, a success whose
+returned field holds one (the other fields of the instance do not count); of `assign` on
+such an instance, the entry `state` and an `error` whose input holds the instance (the
+errors of a model validator), the exception, `ok` and the other errors compared; of
+`dump`, the `python` or `json` entry whose recorded dump holds a key named as a waiting
+field (`exclude_unset` and `exclude_defaults` leave the fixed time windows out, so those
+dumps and every exception are compared). Errors are always compared. `describe` records
+the fields again without the values of their factories and without the waiting fields
+(`fields_without_factory_values`), compared for every model; `fields` is skipped for a
+model that declares a waiting field or whose factory builds an instance without one, and
+only the two validator lists that name a validator that waits
+(`PresenceZoneSettings.field_validators`, `PresenceAbsence.model_validators`). The case
+`computed` records every computed field on its own (the provider lists of the three outer
+price models, whose instances lack the fixed windows, among them): a provider list built
+from another kind fails it.

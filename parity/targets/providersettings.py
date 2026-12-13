@@ -272,6 +272,19 @@ def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     return outcome
 
 
+def computed(model: str, data: Any) -> dict[str, Any]:
+    """Return each computed field of the validated ``data`` on its own, or what it raises.
+
+    The dumps and ``repr`` hold the computed fields too, but where an instance lacks a
+    date field in the port those are not compared; this pins the computed values alone.
+    """
+    instance = MODELS[model].model_validate(_decode(data))
+    return {
+        name: attempt(lambda name=name: encode(getattr(instance, name)))  # type: ignore[misc]
+        for name in type(instance).model_computed_fields
+    }
+
+
 def validate_power(model: str, field: str, exponent: int, sign: int) -> dict[str, Any]:
     """Validate ``{field: sign * 10**exponent}`` (Python input) and return the outcome.
 
@@ -1667,6 +1680,31 @@ def _adapter_field_values(cls: type[BaseModel]) -> list[Any]:
     return [["sensor.eos_a"], ["b"], {"a": "sensor.b"}]
 
 
+def _computed_case() -> Case:
+    """``computed`` of every model with computed fields: the default and the dump data."""
+    case = Case(
+        "providersettings/computed",
+        computed,
+        "Each computed field of a validated instance on its own: the provider lists of the "
+        "common settings, the plane lists, the measurement keys, the adapter entity ids.",
+    )
+    dump_data = (
+        PRICE_DUMP_DATA
+        + LOAD_WEATHER_DUMP_DATA
+        + PV_DUMP_DATA
+        + PREDICTION_DUMP_DATA
+        + MEASUREMENT_DUMP_DATA
+        + ADAPTER_DUMP_DATA
+    )
+    for name, cls in MODELS.items():
+        if not cls.model_computed_fields:
+            continue
+        inputs = [{}] + [data for other, data in dump_data if other is cls and data]
+        for index, data in enumerate(inputs):
+            case.call(f"{name} #{index}", name, encode(data))
+    return case
+
+
 def _power_cases() -> list[Case]:
     """``resolution_minutes`` set to ints of more than 4300 digits, by their exponent.
 
@@ -1753,6 +1791,7 @@ def record() -> list[Case]:
             ADAPTER_DUMP_DATA,
             _adapter_field_values,
         )
+        computed_case = _computed_case()
     return [
         _provider_ids_case(),
         *_step_cases(
@@ -1799,4 +1838,5 @@ def record() -> list[Case]:
         _record_attribute_case(),
         _adapter_provider_ids_case(),
         *adapter_cases,
+        computed_case,
     ]
