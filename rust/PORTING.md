@@ -9953,7 +9953,10 @@ in one value, `coreabc::Registry`, so that a test is a process of its own:
   - `SingletonMixin._lock` (a `threading.Lock`) is held across `Singleton::blank`
     (`object.__new__`, which runs no code of the class): `blank` must not use the
     registry. Constructors (`Factory`), the EMS start, the configuration probe and the
-    `Default` of class variables run without a lock of the registry.
+    `Default` of class variables run without a lock of the registry, and a value the
+    registry lets go (a class variable that lost the race of two first calls, an
+    instance of `reset_instance`, a replaced factory, global or probe) drops after its
+    lock is released, as its `Drop` may use the registry.
 
   The orders of the reference are kept: `delete` computes its cutoff before it waits
   for the lock, `switch_context` reads the clock under the lock, and `get_config`
@@ -10275,5 +10278,7 @@ of cachebox's `KeyError`, the `OverflowError` texts of `FRAME`, `BINUNICODE8` an
 its own: a miss). Not done as test work only: start barriers and the timing of the
 thread tests, cases for surviving mutations (binary append display, the single-int key
 shortcut, a true `force_update` followed by a false one), the recorder's set displays
-and its `pendulum.datetime` call, and the wording corrections of the review.
+and its `pendulum.datetime` call, and the wording corrections of the review. Not handled: a
+cache path hook that itself creates the key a running `create` creates (both records are
+kept, the second wins); EOS's hook, `config.cache.path()`, creates no cache entry.
 

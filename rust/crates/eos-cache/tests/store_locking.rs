@@ -267,3 +267,55 @@ fn the_configuration_is_published_before_its_setup_ends() {
         assert_eq!(outcome, Ok(true));
     }
 }
+
+/// The registry of [`a_losing_class_variable_drops_after_the_lock`].
+static RACE_REGISTRY: std::sync::OnceLock<Registry> = std::sync::OnceLock::new();
+/// Both first calls of `class_vars::<Raced>()` build their value before either stores it.
+static RACE_START: std::sync::OnceLock<std::sync::Barrier> = std::sync::OnceLock::new();
+
+/// Class variables whose `Drop` asks the registry for other class variables.
+struct Raced;
+
+impl Default for Raced {
+    fn default() -> Self {
+        if let Some(barrier) = RACE_START.get() {
+            barrier.wait();
+        }
+        Self
+    }
+}
+
+impl Drop for Raced {
+    fn drop(&mut self) {
+        if let Some(registry) = RACE_REGISTRY.get() {
+            registry.class_vars::<u64>();
+        }
+    }
+}
+
+/// Two threads make the first call of `class_vars::<Raced>()` at once (a barrier in
+/// `Default`): one value is kept, the other drops, and its `Drop` uses the registry. It
+/// drops after the registry's lock is released; dropped under it, the thread hung.
+#[test]
+fn a_losing_class_variable_drops_after_the_lock() {
+    RACE_REGISTRY.get_or_init(Registry::new);
+    RACE_START.get_or_init(|| std::sync::Barrier::new(2));
+    let (done, finished) = std::sync::mpsc::channel();
+    for _ in 0..2 {
+        let done = done.clone();
+        std::thread::spawn(move || {
+            if let Some(registry) = RACE_REGISTRY.get() {
+                registry.class_vars::<Raced>();
+            }
+            let _ = done.send(());
+        });
+    }
+    for _ in 0..2 {
+        assert!(
+            finished
+                .recv_timeout(std::time::Duration::from_secs(20))
+                .is_ok(),
+            "a first call of class_vars hung"
+        );
+    }
+}

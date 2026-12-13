@@ -322,8 +322,11 @@ impl Registry {
 
     /// `cls.reset_instance()`: the next construction creates a new instance.
     pub fn reset_instance<T: Singleton>(&self) {
-        let _guard = lock(&self.singleton_lock);
-        let removed = lock(&self.instances).remove(&TypeId::of::<Instance<T>>());
+        // The instance drops after the locks: its `Drop` may use the registry.
+        let removed = {
+            let _guard = lock(&self.singleton_lock);
+            lock(&self.instances).remove(&TypeId::of::<Instance<T>>())
+        };
         if removed.is_some() {
             self.log(
                 Level::Debug,
@@ -341,9 +344,15 @@ impl Registry {
         let handle = match found {
             Some(handle) => handle,
             None => {
-                // `S::default()` runs without the lock: it may use the registry.
+                // `S::default()` runs without the lock, and a value that lost the race
+                // drops after it: both may use the registry.
                 let created: Handle = Arc::new(S::default());
-                lock(&self.class_vars).entry(key).or_insert(created).clone()
+                let won = lock(&self.class_vars)
+                    .entry(key)
+                    .or_insert_with(|| created.clone())
+                    .clone();
+                drop(created);
+                won
             }
         };
         // The entry of `TypeId::of::<S>()` holds an `S`.
@@ -356,7 +365,10 @@ impl Registry {
 
     /// Registers the constructor behind `global` (the class the accessor imports).
     pub fn register(&self, global: Global, factory: Factory) {
-        lock(&self.factories)[global.index()] = Some(factory);
+        // A replaced value drops after the lock (here and below): its `Drop` may use the
+        // registry.
+        let replaced = lock(&self.factories)[global.index()].replace(factory);
+        drop(replaced);
     }
 
     /// Registers the constructor of the configuration and its singleton class `T`, whose
@@ -370,12 +382,14 @@ impl Registry {
             let instance = handle.clone().downcast::<Instance<T>>().ok()?;
             instance.is_initialized().then_some(handle)
         });
-        *lock(&self.config_in_setup) = Some(probe);
+        let replaced = lock(&self.config_in_setup).replace(probe);
+        drop(replaced);
     }
 
     /// Registers `get_ems().start_datetime` for [`Registry::ems_start_datetime`].
     pub fn register_ems_start(&self, start: StartFn) {
-        *lock(&self.ems_start) = Some(start);
+        let replaced = lock(&self.ems_start).replace(start);
+        drop(replaced);
     }
 
     /// Sets `ConfigEOS._force_documentation_mode or sys._called_from_sphinx`.
@@ -437,7 +451,8 @@ impl Registry {
             ));
         }
         let handle = self.construct(global)?;
-        lock(&self.globals)[global.index()] = Some(handle.clone());
+        let replaced = lock(&self.globals)[global.index()].replace(handle.clone());
+        drop(replaced);
         Ok(handle)
     }
 
@@ -469,14 +484,16 @@ impl Registry {
             ));
         }
         if let ConfigInit::Dict(entries) = init {
-            *lock(&self.init_config_eos) = entries.clone();
+            let replaced = std::mem::replace(&mut *lock(&self.init_config_eos), entries.clone());
+            drop(replaced);
         }
         self.config_setup_running.store(true, Ordering::SeqCst);
         // `try: _config_eos = ConfigEOS() finally: _config_eos_setup_running = False`:
         // the configuration is published before the flag is cleared.
         let constructed = self.construct(Global::Config);
         if let Ok(handle) = &constructed {
-            lock(&self.globals)[Global::Config.index()] = Some(handle.clone());
+            let replaced = lock(&self.globals)[Global::Config.index()].replace(handle.clone());
+            drop(replaced);
         }
         self.config_setup_running.store(false, Ordering::SeqCst);
         constructed
