@@ -11185,3 +11185,33 @@ irregular grids are bounded at 32,768 slots. Seasonal fits take at most 10,000
 observations and a period of 672. Python can instead try to allocate a grid across
 decades. Service rows are written in stable whole-second order to avoid repeated
 front insertions. Python-only input types and library internals are outside this port.
+
+## Weather forecasts (`eos-weather`)
+
+`weather/weather_provider_ids` covers selection order. The three
+`weather/<provider>/update_data` cases exercise requests, the one-hour file cache,
+record writes (including partial writes on failure) and derived weather fields.
+
+- BrightSky merges hours, then recomputes irradiance over all stored cloud samples.
+  This replaces even a supplied solar value. Water uses the EMS grid.
+- Open-Meteo replaces records from the first returned hour and computes water on
+  the returned range. The fuzzy match for wind gusts overwrites wind speed even
+  when gusts are missing. Pressure is scaled by 0.01 even for the hPa fixture.
+- ClearOutside reads seven day tables in order. The header offset must be present,
+  but coordinates select the zone. Hours count elapsed time across DST. A title
+  attribute alone does not supply the text of a child `title` element.
+
+The three `update` functions take `WeatherInputs` pending the provider trait.
+BrightSky and ClearOutside need the caller's altitude and monthly Linke grid
+bytes for `eos-pvlib`, which has no HDF5 reader. The framework owns import.
+The cache stores response bytes with Rust keys and cannot reuse Python pickles.
+The reader handles the forecast's UTF-8 markup only. General HTML recovery,
+other encodings and BeautifulSoup's table dumps in errors are outside the port.
+
+Responses are limited to 2 MiB. JSON permits 16 levels, 256 fields per object,
+131072 container starts and commas combined, 4096 forecast rows and 128-byte
+timestamps. The page scan accepts up to 32 day blocks, 64 labels, 65 lists per
+day, 64 items per list and 4096 bytes per text field. Each detail has 24 hours
+except on the final day, which may be shorter. The horizon is capped at 8784
+hours, the water grid at 8808 hours and its interpolation span at 100000 hours.
+Irradiance accepts up to 100000 samples in the nanosecond timestamp range.

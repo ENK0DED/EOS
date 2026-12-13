@@ -710,6 +710,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-weather"
+version = "0.0.0"
+dependencies = [
+ "eos-cache",
+ "eos-coremodel",
+ "eos-data",
+ "eos-numeric",
+ "eos-parity",
+ "eos-providersettings",
+ "eos-pvlib",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-requests",
+ "eos-time",
+ "regex",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
