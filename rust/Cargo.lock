@@ -572,6 +572,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-residualload"
+version = "0.0.0"
+dependencies = [
+ "eos-coremodel",
+ "eos-data",
+ "eos-elecprice",
+ "eos-gbm",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pricefeed",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-time",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "eos-scipy"
 version = "0.0.0"
 dependencies = [

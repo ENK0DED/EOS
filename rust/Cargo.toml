@@ -55,6 +55,7 @@ eos-data = { path = "crates/eos-data" }
 eos-config = { path = "crates/eos-config" }
 eos-optimization = { path = "crates/eos-optimization" }
 eos-pricefeed = { path = "crates/eos-pricefeed" }
+eos-residualload = { path = "crates/eos-residualload" }
 
 base64 = "0.22"
 cc = "1"

@@ -1,0 +1,31 @@
+[package]
+name = "eos-residualload"
+description = "The residual-load electricity price forecast of EOS: inputs, model, engine and provider"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-data.workspace = true
+eos-pricefeed.workspace = true
+sha2.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# `json.loads` and `json.dumps` of CPython for the answers of SMARD and Open-Meteo.
+eos-coremodel.workspace = true
+# The calibration of the raw quantiles (`elecpricecalibration.py`), ported there.
+eos-elecprice.workspace = true
+eos-gbm.workspace = true
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+eos-requests.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-providersettings.workspace = true
+eos-parity.workspace = true
