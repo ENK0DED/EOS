@@ -2,6 +2,7 @@
 
 use eos_data::DataError;
 use eos_data::sequence::DataSequence;
+use eos_pricefeed::RequestCache;
 use eos_pricefeed::priceabc::resolution_seconds;
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
@@ -64,27 +65,47 @@ pub fn request_forecast(
     state: &mut ProviderState,
     transport: &dyn Transport,
 ) -> Result<TibberResponse> {
-    let token = inputs
-        .access_token
-        .as_deref()
-        .filter(|s| !s.is_empty())
-        .ok_or_else(|| DataError::value("Tibber access_token is required"))?;
-    let args = Arguments {
-        headers: Some(vec![
-            ("Authorization".into(), Some(format!("Bearer {token}"))),
-            ("Content-Type".into(), Some("application/json".into())),
-        ]),
-        json: Some(Value::Dict(Dict::from_str_pairs(vec![(
-            "query".into(),
-            Value::Str(QUERY.into()),
-        )]))),
-        timeout: Timeout::both(Seconds::Int(30)),
-        ..Arguments::default()
-    };
-    let response = eos_requests::post(transport, URL, &args).map_err(|e| request_error(&e))?;
-    response.raise_for_status().map_err(|e| request_error(&e))?;
-    let data = validate_tibber(&response.content)?;
-    state.update_datetime = Some(now_in(&inputs.horizon.zone_input())?);
+    request_cached(inputs, state, transport, RequestCache::default())
+}
+
+/// Apply the provider request cache before parsing market slots.
+pub fn request_cached(
+    inputs: &TibberInputs,
+    state: &mut ProviderState,
+    transport: &dyn Transport,
+    cache: RequestCache<'_>,
+) -> Result<TibberResponse> {
+    let (data, fresh) = cache.bytes(
+        PROVIDER_ID,
+        None,
+        || {
+            let token = inputs
+                .access_token
+                .as_deref()
+                .filter(|s| !s.is_empty())
+                .ok_or_else(|| DataError::value("Tibber access_token is required"))?;
+            let args = Arguments {
+                headers: Some(vec![
+                    ("Authorization".into(), Some(format!("Bearer {token}"))),
+                    ("Content-Type".into(), Some("application/json".into())),
+                ]),
+                json: Some(Value::Dict(Dict::from_str_pairs(vec![(
+                    "query".into(),
+                    Value::Str(QUERY.into()),
+                )]))),
+                timeout: Timeout::both(Seconds::Int(30)),
+                ..Arguments::default()
+            };
+            let response =
+                eos_requests::post(transport, URL, &args).map_err(|e| request_error(&e))?;
+            response.raise_for_status().map_err(|e| request_error(&e))?;
+            Ok(response.content)
+        },
+        validate_tibber,
+    )?;
+    if fresh {
+        state.update_datetime = Some(now_in(&inputs.horizon.zone_input())?);
+    }
     Ok(data)
 }
 
@@ -163,7 +184,6 @@ pub fn predict_missing_prices(history: &[f64], slots: i64) -> Result<Vec<f64>> {
 }
 
 /// Require native quarter-hours before storing and extrapolating the series.
-// WAITING (eos-data provider)
 pub fn update_tibber(
     sequence: &mut DataSequence,
     inputs: &TibberInputs,
@@ -171,8 +191,27 @@ pub fn update_tibber(
     transport: &dyn Transport,
     fees: Option<&mut DataSequence>,
 ) -> Result<()> {
+    update_cached(
+        sequence,
+        inputs,
+        state,
+        transport,
+        fees,
+        RequestCache::default(),
+    )
+}
+
+/// Update with the current request context and file cache.
+pub fn update_cached(
+    sequence: &mut DataSequence,
+    inputs: &TibberInputs,
+    state: &mut ProviderState,
+    transport: &dyn Transport,
+    fees: Option<&mut DataSequence>,
+    cache: RequestCache<'_>,
+) -> Result<()> {
     let start = forecast::start(&inputs.horizon)?;
-    let fetched = request_forecast(inputs, state, transport).and_then(|data| {
+    let fetched = request_cached(inputs, state, transport, cache).and_then(|data| {
         let series = parse_data(&data, inputs)?;
         let seconds = resolution_seconds(&series.index);
         if seconds != 900 {

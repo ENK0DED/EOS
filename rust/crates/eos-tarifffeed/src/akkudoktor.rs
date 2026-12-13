@@ -1,6 +1,7 @@
 //! `prediction/feedintariffakkudoktor.py`: hourly market prices in EUR/MWh.
 
 use eos_data::sequence::DataSequence;
+use eos_pricefeed::RequestCache;
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::datetimeutil::Input;
 
@@ -27,6 +28,17 @@ pub fn request_forecast(
     transport: &dyn Transport,
     sleep: Sleep<'_>,
 ) -> Result<Vec<AkkudoktorValue>> {
+    request_cached(inputs, state, transport, sleep, RequestCache::default())
+}
+
+/// Apply the provider request cache before parsing market slots.
+pub fn request_cached(
+    inputs: &AkkudoktorInputs,
+    state: &mut ProviderState,
+    transport: &dyn Transport,
+    sleep: Sleep<'_>,
+    cache: RequestCache<'_>,
+) -> Result<Vec<AkkudoktorValue>> {
     let start = forecast::start(inputs)?.minus_duration(&duration_text("35 days")?)?;
     let timezone = inputs.timezone.as_deref().unwrap_or("None");
     let url = format!(
@@ -38,10 +50,19 @@ pub fn request_forecast(
         timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(20))),
         ..Arguments::default()
     };
-    let values = get_with_retries(transport, &url, &arguments, sleep, |response| {
-        validate_akkudoktor(&response.content)
-    })?;
-    state.update_datetime = Some(now_in(&inputs.zone_input())?);
+    let (values, fresh) = cache.bytes(
+        PROVIDER_ID,
+        None,
+        || {
+            get_with_retries(transport, &url, &arguments, sleep, |response| {
+                Ok(response.content.clone())
+            })
+        },
+        validate_akkudoktor,
+    )?;
+    if fresh {
+        state.update_datetime = Some(now_in(&inputs.zone_input())?);
+    }
     Ok(values)
 }
 
@@ -57,7 +78,6 @@ pub fn parse_data(values: &[AkkudoktorValue], inputs: &Horizon) -> Result<PriceS
 }
 
 /// Store the published and extrapolated prices and subtract feed-in fees.
-// WAITING (eos-data provider)
 pub fn update_akkudoktor(
     sequence: &mut DataSequence,
     inputs: &AkkudoktorInputs,
@@ -66,8 +86,29 @@ pub fn update_akkudoktor(
     sleep: Sleep<'_>,
     fees: Option<&mut DataSequence>,
 ) -> Result<()> {
+    update_cached(
+        sequence,
+        inputs,
+        state,
+        transport,
+        sleep,
+        fees,
+        RequestCache::default(),
+    )
+}
+
+/// Update with the current request context and file cache.
+pub fn update_cached(
+    sequence: &mut DataSequence,
+    inputs: &AkkudoktorInputs,
+    state: &mut ProviderState,
+    transport: &dyn Transport,
+    sleep: Sleep<'_>,
+    fees: Option<&mut DataSequence>,
+    cache: RequestCache<'_>,
+) -> Result<()> {
     let start = forecast::start(inputs)?;
-    let fetched = request_forecast(inputs, state, transport, sleep)
+    let fetched = request_cached(inputs, state, transport, sleep, cache)
         .and_then(|values| parse_data(&values, inputs));
     let first = forecast::accept(sequence, state, start, fetched, false)?;
     forecast::finish(sequence, fees, inputs, state, &first, Market::Akkudoktor)

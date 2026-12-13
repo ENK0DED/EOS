@@ -11,7 +11,6 @@
 //!
 //! Providers update raw and fee-inclusive records in place. The caller supplies the
 //! active fee sequence (if any), the provider state and the request transport.
-// WAITING (eos-prediction): wrap requests in cache_request with each provider's config paths.
 
 pub mod akkudoktor;
 pub mod answers;

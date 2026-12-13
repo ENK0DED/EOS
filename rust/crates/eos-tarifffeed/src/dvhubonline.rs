@@ -3,6 +3,7 @@
 
 use eos_data::DataError;
 use eos_data::sequence::DataSequence;
+use eos_pricefeed::RequestCache;
 use eos_pydantic::value::{Int, Value};
 use eos_pydantic_time::value::to_input;
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
@@ -42,7 +43,7 @@ pub fn request_url(inputs: &DvhubOnlineInputs, start_date: &str, end_date: &str)
 }
 
 /// `_request_forecast(start_date, end_date)` without the cache of `cache_request`
-/// (WAITING eos-prediction): the JSON answer, a dict whose `data` is a list.
+/// returning a dictionary whose `data` is a list.
 ///
 /// # Errors
 ///
@@ -173,7 +174,6 @@ pub fn parse_data(data: &Value, horizon: &Horizon) -> Result<PriceSeries> {
 ///
 /// `ValueError("Start DateTime not set: None")`, the errors of the request and of the
 /// parse, `ValueError("No dvhub.online feed-in tariff data available")`.
-// WAITING (eos-data provider): `update(sequence, inputs, transport)` of the provider trait.
 pub fn update_dvhubonline(
     sequence: &mut DataSequence,
     inputs: &DvhubOnlineInputs,
@@ -182,12 +182,36 @@ pub fn update_dvhubonline(
     sleep: Sleep<'_>,
     fees: Option<&mut DataSequence>,
 ) -> Result<()> {
+    update_cached(
+        sequence,
+        inputs,
+        state,
+        transport,
+        sleep,
+        fees,
+        RequestCache::default(),
+    )
+}
+
+/// Update with the current request context and file cache.
+pub fn update_cached(
+    sequence: &mut DataSequence,
+    inputs: &DvhubOnlineInputs,
+    state: &mut ProviderState,
+    transport: &dyn Transport,
+    sleep: Sleep<'_>,
+    fees: Option<&mut DataSequence>,
+    cache: RequestCache<'_>,
+) -> Result<()> {
     let Some(start) = inputs.horizon.ems_start.as_ref() else {
         return Err(DataError::value("Start DateTime not set: None"));
     };
     let start_date = date_text(Some(&start.minus_duration(&duration_text("2 days")?)?))?;
     let end_date = date_text(inputs.horizon.end_datetime()?.as_ref())?;
-    let data = request_forecast(transport, inputs, &start_date, &end_date, sleep, state)?;
+    let arguments = format!("{start_date}:{end_date}");
+    let data = cache.value(PROVIDER_ID, Some(&arguments), || {
+        request_forecast(transport, inputs, &start_date, &end_date, sleep, state)
+    })?;
     let series = parse_data(&data, &inputs.horizon)?;
     let (Some(first), Some(last)) = (series.min_instant(), series.max_instant()) else {
         return Err(DataError::value(

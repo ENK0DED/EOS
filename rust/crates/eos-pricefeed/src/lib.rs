@@ -21,3 +21,5 @@ pub mod elecpricerevisionlive;
 pub mod elecpricesmard;
 pub mod elecpricetibber;
 mod service;
+
+pub use service::RequestCache;

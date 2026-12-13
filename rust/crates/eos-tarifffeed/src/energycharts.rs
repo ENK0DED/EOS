@@ -1,8 +1,9 @@
 //! `prediction/feedintariffenergycharts.py`: exchange prices and direct marketing.
 
 use eos_data::DataError;
-use eos_data::sequence::DataSequence;
 use eos_data::timestamp::{datetime_utc, instant_us, to_local};
+use eos_data::{sequence::DataSequence, series::Series};
+use eos_pricefeed::RequestCache;
 use eos_pricefeed::priceabc::{resolution_seconds, sorted_unique};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::datetime::{DateTime, Units};
@@ -118,6 +119,25 @@ pub fn request_forecast(
     transport: &dyn Transport,
     sleep: Sleep<'_>,
 ) -> Result<EnergyChartsElecPrice> {
+    request_cached(
+        inputs,
+        start,
+        state,
+        transport,
+        sleep,
+        RequestCache::default(),
+    )
+}
+
+/// Apply the provider request cache before parsing market slots.
+pub fn request_cached(
+    inputs: &EnergyChartsInputs,
+    start: &DateTime,
+    state: &mut ProviderState,
+    transport: &dyn Transport,
+    sleep: Sleep<'_>,
+    cache: RequestCache<'_>,
+) -> Result<EnergyChartsElecPrice> {
     let url = format!(
         "https://api.energy-charts.info/price?bzn={}&start={}&end={}",
         inputs.zone(),
@@ -128,10 +148,19 @@ pub fn request_forecast(
         timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(60))),
         ..Arguments::default()
     };
-    let values = get_with_retries(transport, &url, &arguments, sleep, |response| {
-        validate_energy_charts(&response.content)
-    })?;
-    state.update_datetime = Some(now_in(&inputs.horizon.zone_input())?);
+    let (values, fresh) = cache.bytes(
+        PROVIDER_ID,
+        Some(&date_text(Some(start))?),
+        || {
+            get_with_retries(transport, &url, &arguments, sleep, |response| {
+                Ok(response.content.clone())
+            })
+        },
+        validate_energy_charts,
+    )?;
+    if fresh {
+        state.update_datetime = Some(now_in(&inputs.horizon.zone_input())?);
+    }
     Ok(values)
 }
 
@@ -153,15 +182,13 @@ pub fn parse_data(values: &EnergyChartsElecPrice, horizon: &Horizon) -> Result<P
 }
 
 /// Mirror matching purchase prices only when their end is within two slots of the horizon.
-fn mirror(
-    sequence: &mut DataSequence,
+pub fn mirror_prices(
     inputs: &EnergyChartsInputs,
-    start: &DateTime,
     purchase: Option<&mut DataSequence>,
-    fees: Option<&mut DataSequence>,
-) -> Result<bool> {
+) -> Result<Option<Series>> {
+    let start = forecast::start(&inputs.horizon)?;
     if !inputs.direct_marketing_enabled || inputs.purchase_zone() != Some(inputs.zone()) {
-        return Ok(false);
+        return Ok(None);
     }
     let from = start.minus_duration(&duration_text("48 hours")?)?;
     let hours = inputs
@@ -170,7 +197,7 @@ fn mirror(
         .map_or_else(|| "None".to_owned(), |h| h.to_string());
     let end = start.plus_duration(&duration_text(&format!("{hours} hours"))?)?;
     let Some(purchase) = purchase else {
-        return Ok(false);
+        return Ok(None);
     };
     let raw = match purchase.key_to_raw_series(
         "elecprice_marketprice_raw_wh",
@@ -178,20 +205,18 @@ fn mirror(
         Some(&end),
         true,
     ) {
-        Err(err) if err.is_key_error() => return Ok(false),
+        Err(err) if err.is_key_error() => return Ok(None),
         result => result?,
     };
-    let (Some(&first), Some(&last)) = (raw.index.first(), raw.index.last()) else {
-        return Ok(false);
+    let Some(&last) = raw.index.last() else {
+        return Ok(None);
     };
     if raw.len() < 2
         || last < instant_us(&end)? - 2 * resolution_seconds(&raw.index) * US_PER_SECOND
     {
-        return Ok(false);
+        return Ok(None);
     }
-    sequence.key_from_series(RAW_KEY, &raw)?;
-    store_gross(sequence, fees, &datetime_utc(first)?, &datetime_utc(last)?)?;
-    Ok(true)
+    Ok(Some(raw))
 }
 
 /// Decide whether to request all history, just the horizon, or nothing.
@@ -227,20 +252,39 @@ fn fetch_start(
 }
 
 /// Mirror or fetch prices, backfill signed gaps, extrapolate and apply fees.
-// WAITING (eos-data provider)
 pub fn update_energycharts(
     sequence: &mut DataSequence,
     inputs: &EnergyChartsInputs,
     state: &mut ProviderState,
     transport: &dyn Transport,
     sleep: Sleep<'_>,
-    mut fees: Option<&mut DataSequence>,
+    fees: Option<&mut DataSequence>,
     purchase: Option<&mut DataSequence>,
+) -> Result<()> {
+    let mirror = mirror_prices(inputs, purchase)?;
+    update_from(sequence, inputs, state, fees, mirror, |from, state| {
+        let values = request_forecast(inputs, from, state, transport, sleep)?;
+        parse_data(&values, &inputs.horizon)
+    })
+}
+
+/// Shared update for Energy-Charts and its SMARD subclass. Read any mirrored
+/// purchase series before borrowing fees from the same prediction registry.
+pub fn update_from(
+    sequence: &mut DataSequence,
+    inputs: &EnergyChartsInputs,
+    state: &mut ProviderState,
+    fees: Option<&mut DataSequence>,
+    mirror: Option<Series>,
+    fetch: impl FnOnce(&DateTime, &mut ProviderState) -> Result<PriceSeries>,
 ) -> Result<()> {
     let now = now_in(&inputs.horizon.zone_input())?;
     let start = forecast::start(&inputs.horizon)?;
-    if mirror(sequence, inputs, start, purchase, fees.as_deref_mut())? {
-        return Ok(());
+    if let Some(raw) = mirror
+        && let (Some(&first), Some(&last)) = (raw.index.first(), raw.index.last())
+    {
+        eos_pricefeed::priceabc::write_series(sequence, RAW_KEY, &raw)?;
+        return store_gross(sequence, fees, &datetime_utc(first)?, &datetime_utc(last)?);
     }
     let index = if let Some(last) = &state.highest_orig_datetime {
         let until = last.plus_duration(&duration_seconds(1)?)?;
@@ -263,8 +307,7 @@ pub fn update_energycharts(
         state.highest_orig_datetime.as_ref(),
         &index,
     )? {
-        let fetched = request_forecast(inputs, &from, state, transport, sleep)
-            .and_then(|values| parse_data(&values, &inputs.horizon));
+        let fetched = fetch(&from, state);
         first = forecast::accept(sequence, state, start, fetched, true)?;
     }
     let last = state
