@@ -4849,7 +4849,11 @@ that was made to the port, and the first call that then failed.
   dump with `exclude_defaults`, which calls the factory of each field it keeps
   (`PydanticSerializationError` "Error serializing to JSON: OSError: ..." in
   `model_dump_json`). Cases `pydantic/features/factories/validate`, `construct` and `dump`
-  (`FactoryRaises`, `PrivateRaises`).
+  (`FactoryRaises`, `PrivateRaises`). `exclude_defaults` compares each value with its
+  default by `try_py_eq`: a comparison that raises ends the dump with its exception
+  (`ValueError` in both modes of `model_dump`, "Error serializing to JSON: ValueError: "
+  in `model_dump_json`). Case `pydantic/features/exclude_defaults_dump` (the exception
+  taken as unequal fails call 2).
 - **`setattr` of a computed field**: a computed field is a property without a setter, so
   `setattr` raises `AttributeError` "property 'doubled' of 'AssignComputed' object has no
   setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares

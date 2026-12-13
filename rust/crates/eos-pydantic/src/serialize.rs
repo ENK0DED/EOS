@@ -1070,8 +1070,13 @@ fn model_entries(
                     }
                 },
             };
-            if default.is_some_and(|d| py_eq(value, &d)) {
-                continue;
+            // `exclude_default`: `value == default`, whose exception ends the dump.
+            if let Some(default) = default {
+                match crate::value::try_py_eq(value, &default) {
+                    Ok(true) => continue,
+                    Ok(false) => {}
+                    Err(error) => return Err(raise(error)),
+                }
             }
         }
         let serialized_key = if options.by_alias {

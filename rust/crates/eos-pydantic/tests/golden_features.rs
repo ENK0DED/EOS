@@ -3007,6 +3007,55 @@ fn raising_comparisons() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn exclude_defaults_dumps() -> Result<(), Error> {
+    let class = ModelBuilder::new("CelsiusDefault")
+        .field(
+            "c",
+            Type::Ext(Arc::new(CelsiusType)),
+            Field::default(CelsiusObject::value(1.0)),
+        )
+        .build();
+    let options = eos_pydantic::serialize::DumpOptions {
+        exclude_defaults: true,
+        ..eos_pydantic::serialize::DumpOptions::default()
+    };
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/exclude_defaults_dump")?.calls {
+        let data = Value::Dict(Dict::from_str_pairs(vec![(
+            "c".to_owned(),
+            CelsiusObject::value(call.arg("degrees")?.as_f64()?),
+        )]));
+        let instance = model::model_validate(&class, &data, None).expect("a temperature");
+        let outcome = Golden::map([
+            (
+                "python",
+                common::attempt(
+                    eos_pydantic::serialize::model_dump(&instance, &options)
+                        .map(|v| common::encode(&v)),
+                ),
+            ),
+            (
+                "json_mode",
+                common::attempt(
+                    eos_pydantic::serialize::model_dump_json_mode(&instance, &options)
+                        .map(|v| common::encode(&v)),
+                ),
+            ),
+            (
+                "json",
+                common::attempt(
+                    eos_pydantic::serialize::model_dump_json(&instance, &options, None)
+                        .map(Golden::Str),
+                ),
+            ),
+        ]);
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// The calls of `Early.y` (only the test `early_dumps` uses the class).
 static EARLY_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 

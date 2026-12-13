@@ -2300,6 +2300,27 @@ def ext_equal(model: str, left: Any, right: Any) -> dict[str, Any]:
     return {"equal": attempt(lambda: first == second)}
 
 
+class CelsiusDefault(BaseModel):
+    """A ``Celsius`` default: ``exclude_defaults`` compares the value with it."""
+
+    c: Celsius = Celsius(1.0)
+
+
+def exclude_defaults_dump(degrees: float) -> dict[str, Any]:
+    """Return each dump of ``CelsiusDefault(c=Celsius(degrees))`` with ``exclude_defaults``.
+
+    A NaN compared with the default raises ``ValueError("NaN degrees")``.
+    """
+    instance = CelsiusDefault(c=Celsius(degrees))
+    return {
+        "python": attempt(lambda: encode(instance.model_dump(exclude_defaults=True))),
+        "json_mode": attempt(
+            lambda: encode(instance.model_dump(mode="json", exclude_defaults=True))
+        ),
+        "json": attempt(lambda: instance.model_dump_json(exclude_defaults=True)),
+    }
+
+
 EARLY_CALLS: list[str] = []
 
 
@@ -4531,6 +4552,15 @@ def record() -> list[Case]:
                        "validate set", "validate set list"):  # fmt: skip
         raising.call(raising_op, raising_op)
     cases.append(raising)
+    defaults = Case(
+        "pydantic/features/exclude_defaults_dump",
+        exclude_defaults_dump,
+        "exclude_defaults compares each value with its default; a comparison that raises ends "
+        "the dump.",
+    )
+    for default_degrees in (1.0, 2.0, math.nan):
+        defaults.call(f"CelsiusDefault c=Celsius({default_degrees!r})", default_degrees)
+    cases.append(defaults)
     early = Case(
         "pydantic/features/early_dump",
         early_dump,
