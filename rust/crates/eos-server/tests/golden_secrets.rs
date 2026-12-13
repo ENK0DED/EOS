@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use common::{Registry, decode, encode};
 use eos_parity::{Case, Error, Map, Report, Value as Golden};
-use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, PyErrorValue, Value};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, PyErrorValue, Value, try_py_eq};
 use eos_server::secrets;
 use num_bigint::BigInt;
 
@@ -507,18 +507,16 @@ fn copies_leave_the_input_alone() -> Result<(), Error> {
     Ok(())
 }
 
-/// A dict of two keys nested `depth` deep that agree down to the leaf, `kinds` the
+/// A dict of two keys nested `depth` deep that agree down to their leaves, `kinds` the
 /// containers of the keys, under a tuple if `in_leaf`.
-fn two_deep_keys(depth: usize, kinds: &str, in_leaf: bool) -> Value {
+fn two_deep_keys(depth: usize, kinds: &str, leaves: [Value; 2], in_leaf: bool) -> Value {
     let mut dict = Dict::new();
-    dict.insert(
-        deep(depth, "", kinds, &Value::from("k"), "a".into()),
-        1.into(),
-    );
-    dict.insert(
-        deep(depth, "", kinds, &Value::from("k"), "b".into()),
-        2.into(),
-    );
+    for (i, leaf) in leaves.into_iter().enumerate() {
+        dict.insert(
+            deep(depth, "", kinds, &Value::from("k"), leaf),
+            Value::from(i64::try_from(i).unwrap_or(0)),
+        );
+    }
     if in_leaf {
         Value::Tuple(vec![Value::Dict(dict)])
     } else {
@@ -526,38 +524,62 @@ fn two_deep_keys(depth: usize, kinds: &str, in_leaf: bool) -> Value {
     }
 }
 
-/// eos-pydantic's `Dict::insert` compares two keys by recursion: two keys that agree down
-/// to 500 levels are copied on a 2 MiB stack, deeper ones raise `NotImplementedError`,
-/// in a dict that is walked and in one inside a tuple, which is copied.
+const COMPARED: &str = "a dict of two keys compared deeper than 500 levels is not ported";
+
+/// Whether a walk returns a value equal to its input, or the error it raises.
+fn kept(function: Walk, input: Value) -> Result<bool, (&'static str, String)> {
+    let outcome = match function(&input) {
+        Ok(copy) => {
+            let equal = try_py_eq(&copy, &input) == Ok(true);
+            dismantle(copy);
+            Ok(equal)
+        }
+        Err(error) => Err((error.class, error.message)),
+    };
+    dismantle(input);
+    outcome
+}
+
+/// Python compares two keys of a dict only where their hashes are equal, as eos-pydantic's
+/// `Dict` does: two keys of 501 or 4000 nested tuples or frozensets around `"a"` and `"b"`
+/// are returned with both entries, on a 2 MiB stack. Keys the port compares are refused
+/// past 500 levels in a dict that is walked, and cloned in a dict inside a tuple, which
+/// Python returns as it is: tuples around -1 and -2, whose hashes are equal, and lists
+/// and dicts, which have no hash (no key of Python's).
 #[test]
-fn equal_keys_on_a_small_stack() {
+fn compared_keys_on_a_small_stack() {
     on_small_stack(|| {
+        let around = |a: i64, b: i64| [Value::from(a), Value::from(b)];
         for function in [secrets::redact as Walk, secrets::strip_masked] {
-            for kinds in ["t", "d", "f", "l"] {
+            for kinds in ["t", "f"] {
+                for depth in [500, 501, 4000] {
+                    for in_leaf in [false, true] {
+                        let leaves = [Value::from("a"), Value::from("b")];
+                        let input = two_deep_keys(depth, kinds, leaves, in_leaf);
+                        let got = kept(function, input);
+                        assert_eq!(got, Ok(true), "{kinds} {depth} {in_leaf}");
+                    }
+                }
+            }
+            for (kinds, leaves) in [
+                ("t", around(-1, -2)),
+                ("d", around(0, 1)),
+                ("l", around(0, 1)),
+            ] {
                 for in_leaf in [false, true] {
-                    let at_bound = outcome(function, two_deep_keys(500, kinds, in_leaf));
-                    assert!(at_bound.is_ok(), "{kinds} {in_leaf}: {at_bound:?}");
-                    let too_deep = outcome(function, two_deep_keys(501, kinds, in_leaf));
-                    let message = "a dict of two keys nested deeper than 500 levels is not ported";
-                    assert_eq!(
-                        too_deep,
-                        Err(("NotImplementedError", message.to_owned())),
-                        "{kinds} {in_leaf}"
-                    );
+                    let at_bound = two_deep_keys(500, kinds, leaves.clone(), in_leaf);
+                    assert_eq!(kept(function, at_bound), Ok(true), "{kinds} {in_leaf}");
+                    let too_deep = two_deep_keys(501, kinds, leaves.clone(), in_leaf);
+                    let expected = if in_leaf {
+                        Ok(true)
+                    } else {
+                        Err(("NotImplementedError", COMPARED.to_owned()))
+                    };
+                    assert_eq!(kept(function, too_deep), expected, "{kinds} {in_leaf}");
                 }
             }
         }
     });
-}
-
-/// Builds a value on a thread with a large stack: `Dict::insert` compares deep keys by
-/// recursion (eos-pydantic).
-fn built_on_a_large_stack(build: impl FnOnce() -> Value + Send + 'static) -> Value {
-    let worker = std::thread::Builder::new().stack_size(1 << 30).spawn(build);
-    worker
-        .map(std::thread::JoinHandle::join)
-        .expect("the builder starts")
-        .expect("the builder returns")
 }
 
 /// A frozen model `M(i)` with a private attribute `_priv`, as `class M(BaseModel,
@@ -585,26 +607,24 @@ fn frozen_model(i: i64, private: Value, shown: bool) -> Value {
 }
 
 /// Two model keys whose private attributes hold `depth` nested tuples around 0 and 1:
-/// Python returns both entries; `Dict::insert` would compare them by recursion as deep,
-/// so the walk refuses before it builds the dict, on a 2 MiB stack.
+/// Python returns both entries, its hashes of `M(i=0)` and `M(i=1)` differ. eos-pydantic
+/// computes no hash of a model, so its `Dict` compares the two keys, and the walk refuses
+/// before it builds the dict, on a 2 MiB stack.
 #[test]
 fn private_attributes_of_keys_on_a_small_stack() {
     for depth in [12_000, 50_000] {
-        let input = built_on_a_large_stack(move || {
-            let mut dict = Dict::new();
-            for i in [0, 1] {
-                let private = deep(depth, "", "t", &Value::None, i.into());
-                dict.insert(frozen_model(i, private, true), (i + 1).into());
-            }
-            Value::Dict(dict)
-        });
+        let mut dict = Dict::new();
+        for i in [0, 1] {
+            let private = deep(depth, "", "t", &Value::None, i.into());
+            dict.insert(frozen_model(i, private, true), (i + 1).into());
+        }
+        let input = Value::Dict(dict);
         on_small_stack(move || {
             for function in [secrets::redact as Walk, secrets::strip_masked] {
-                let message = "a dict of two keys nested deeper than 500 levels is not ported";
                 let got = function(&input).map(dismantle);
                 assert_eq!(
                     got.map_err(|error| (error.class, error.message)),
-                    Err(("NotImplementedError", message.to_owned())),
+                    Err(("NotImplementedError", COMPARED.to_owned())),
                     "{depth}"
                 );
             }

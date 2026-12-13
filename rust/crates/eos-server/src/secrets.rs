@@ -12,21 +12,22 @@
 //! counts the frames the reference would use, as called by the REST handlers of the
 //! reference server ([`REDACT_FRAMES`], [`STRIP_FRAMES`]). `str()` of a dict key that is a
 //! tuple walks `repr` in C, which CPython bounds separately ([`REPR_LEVELS`]). Leaves
-//! (tuples, sets, ...), which the reference returns as they are, are copied without
-//! recursion. Two limits remain from eos-pydantic: building a [`Dict`] compares each new
-//! key with the earlier ones by [`py_eq`], which recurses as deep as two keys agree, so a
-//! dict of two keys nested deeper than [`KEY_NESTING`] (the private attributes of a model
-//! key counted) is refused before it is built; and dropping a [`Value`] recurses, so the
-//! caller drops a result as deep as its input as it drops the input. The levels and frames
-//! of the `str` and `repr` of extension objects (dates, zones, paths) are not counted, so
-//! such a key near the limits is refused ([`EXT_LEVELS`]).
+//! (tuples, sets, ...), which the reference returns as they are, are cloned (eos-pydantic
+//! clones without recursion on this stack). Two limits remain: the dict built for a dict
+//! compares its keys as Python's does, but eos-pydantic counts the levels of a comparison
+//! from the top of a script, so a dict of two keys it compares that are nested deeper than
+//! [`KEY_NESTING`] is refused before it is built; and dropping
+//! a [`Value`] recurses in eos-pydantic, so the walk drops what it built without
+//! recursion and the caller drops a result as deep as its input as it drops the input.
+//! The levels and frames of the `str` and `repr` of extension objects (dates, zones,
+//! paths) are not counted, so such a key near the limits is refused ([`EXT_LEVELS`]).
 //!
 //! The three DSN patterns of the reference use look-around, which the `regex` crate (and
 //! so `eos_time::pyre`) cannot express. They are written out here as matchers with the
 //! semantics of Python's `re` (`sre` of CPython 3.13, backtracking included, see each
 //! matcher); `rust/PORTING.md` lists the cases that prove them.
 
-use eos_pydantic::value::{Dict, EnumKind, Int, ModelInstance, Value, py_eq};
+use eos_pydantic::value::{Dict, EnumKind, Int, ModelInstance, Value, py_eq, py_hash};
 
 use crate::error::{Error, Result};
 
@@ -75,14 +76,17 @@ const INT_MAX_STR_DIGITS: usize = 4300;
 
 /// The nesting of dict keys up to which two keys of one dict may be compared.
 ///
-/// [`Dict::insert`] compares each new key with the earlier ones by [`py_eq`], which
-/// recurses as deep as the two keys agree: about 500 bytes of stack a level unoptimized,
-/// so 2 MiB overflow between 3000 and 4500 levels. Python compares keys only where their
-/// hashes collide, and returns both entries of such a dict. A dict that would hold two keys
-/// nested deeper than this (counted over all that `py_eq` compares: items, keys and values,
-/// the value of an enum member, the fields, extra and private attributes of a model)
-/// raises `NotImplementedError` instead, not ported until eos-pydantic inserts unique keys
-/// without comparing them (`Dict::push_unique`, see `rust/PORTING.md`).
+/// [`Dict::insert`] compares a new key with the earlier keys of the same [`py_hash`] and
+/// with every key whose hash eos-pydantic does not compute (a model, an extension object);
+/// Python compares the keys of the same hash. A comparison counts its levels against
+/// CPython's C recursion limit, which inside the server's handlers leaves 9994 levels
+/// ([`REPR_LEVELS`]) where eos-pydantic counts 9999 from the top of a script. Two keys the
+/// port compares that are both nested deeper than this (counted over all that `py_eq`
+/// compares: items, keys and values, the value of an enum member, the fields, extra and
+/// private attributes of a model) raise `NotImplementedError` before the dict is built,
+/// far inside that limit; not ported until eos-pydantic takes the starting count of a
+/// comparison (see `rust/PORTING.md`). Keys of different hashes are never compared:
+/// `{t(501, 0): 1, t(501, 1): 2}` of 501 nested tuples is returned with both entries.
 pub const KEY_NESTING: usize = 500;
 
 /// `_SECRET_NAMES`.
@@ -580,7 +584,7 @@ fn mask_at(key: &Value, value: &Value, frame: usize, frames: usize) -> Result<Va
         enter_frame(frame + 1, frames)?;
     }
     if py_eq(value, &Value::from("")) {
-        return copy(value);
+        return Ok(value.clone());
     }
     if key_lower(key)? == "dsn"
         && let Some(text) = value.as_str_like()
@@ -730,7 +734,7 @@ impl<'a> Level<'a> {
                             if secret && !matches!(value, Value::Dict(_) | Value::List(_)) =>
                         {
                             let masked = mask_at(key, value, frame, frames)?;
-                            out.insert(copy(key)?, masked)?;
+                            out.insert(key.clone(), masked)?;
                             continue;
                         }
                         Walk::Strip if secret && masked_at(key, value, frame, frames)? => {
@@ -757,13 +761,7 @@ impl<'a> Level<'a> {
     fn put(&mut self, value: Value) -> Result<()> {
         match &mut self.items {
             Items::Dict { key, out, .. } => match key.take() {
-                Some(key) => match copy(key) {
-                    Ok(key) => out.insert(key, value),
-                    Err(error) => {
-                        discard(value);
-                        Err(error)
-                    }
-                },
+                Some(key) => out.insert(key.clone(), value),
                 None => {
                     discard(value);
                     Ok(())
@@ -788,7 +786,7 @@ impl<'a> Level<'a> {
 /// is dropped without recursion if the walk fails.
 fn walk(obj: &Value, walk: Walk, frames: usize) -> Result<Value> {
     let Some(top) = Level::open(obj, 1) else {
-        return copy(obj);
+        return Ok(obj.clone());
     };
     let mut levels = vec![top];
     let outcome = walk_levels(&mut levels, walk, frames);
@@ -803,7 +801,7 @@ fn walk_levels<'a>(levels: &mut Vec<Level<'a>>, walk: Walk, frames: usize) -> Re
         match level.step(walk, frames)? {
             Step::Descend(value, frame) => match Level::open(value, frame) {
                 Some(inner) => levels.push(inner),
-                None => level.put(copy(value)?)?,
+                None => level.put(value.clone())?,
             },
             Step::Done => {
                 let Some(done) = levels.pop() else {
@@ -821,39 +819,33 @@ fn walk_levels<'a>(levels: &mut Vec<Level<'a>>, walk: Walk, frames: usize) -> Re
     Ok(Value::None)
 }
 
-// ------------------------------------------------------------------ copies without recursion
-
-/// The kind of a container being copied by [`copy`].
-enum Shape<'a> {
-    List,
-    Tuple,
-    Set,
-    FrozenSet,
-    /// Keys and values in turn.
-    Dict,
-    /// The values of `__dict__`, the extra and the private attributes in turn.
-    Model(&'a ModelInstance),
-}
+// ------------------------------------------------------------------ the dicts built
 
 /// A dict being built: [`Dict::insert`] with the check of [`KEY_NESTING`].
 #[derive(Default)]
 struct Keyed {
     dict: Dict,
-    /// Whether a key nested deeper than [`KEY_NESTING`] is in.
-    deep_key: bool,
+    /// The hashes of the keys in that are nested deeper than [`KEY_NESTING`].
+    deep: Vec<Option<i64>>,
 }
 
 impl Keyed {
     fn insert(&mut self, key: Value, value: Value) -> Result<()> {
         if nesting(&key) > KEY_NESTING {
-            if self.deep_key {
+            let hash = py_hash(&key);
+            // `Dict::insert` compares keys of the same hash, and every key without one.
+            let compared = |earlier: Option<i64>| match (earlier, hash) {
+                (Some(x), Some(y)) => x == y,
+                _ => true,
+            };
+            if self.deep.iter().any(|&earlier| compared(earlier)) {
                 discard(key);
                 discard(value);
                 return Err(Error::not_ported(format!(
-                    "a dict of two keys nested deeper than {KEY_NESTING} levels is not ported"
+                    "a dict of two keys compared deeper than {KEY_NESTING} levels is not ported"
                 )));
             }
-            self.deep_key = true;
+            self.deep.push(hash);
         }
         self.dict.insert(key, value);
         Ok(())
@@ -894,118 +886,8 @@ fn nesting(value: &Value) -> usize {
     deepest
 }
 
-/// `value.clone()` without recursion; Python returns the same object.
-///
-/// # Errors
-///
-/// `NotImplementedError` for a dict inside that holds two keys nested deeper than
-/// [`KEY_NESTING`].
-fn copy(value: &Value) -> Result<Value> {
-    let Some(top) = copy_open(value) else {
-        return Ok(value.clone());
-    };
-    let mut todo = vec![top];
-    let outcome = copy_levels(&mut todo);
-    for (_, _, out) in todo {
-        out.into_iter().for_each(discard);
-    }
-    outcome
-}
-
-fn copy_levels(todo: &mut Vec<Open<'_>>) -> Result<Value> {
-    while let Some((_, items, out)) = todo.last_mut() {
-        match items.next() {
-            Some(item) => match copy_open(item) {
-                Some(inner) => todo.push(inner),
-                None => out.push(item.clone()),
-            },
-            None => {
-                let Some((shape, _, out)) = todo.pop() else {
-                    break;
-                };
-                let copied = copy_finish(shape, out)?;
-                match todo.last_mut() {
-                    Some((_, _, parent)) => parent.push(copied),
-                    None => return Ok(copied),
-                }
-            }
-        }
-    }
-    // Not reached: the outermost container returns its copy.
-    Ok(Value::None)
-}
-
-type Open<'a> = (Shape<'a>, std::vec::IntoIter<&'a Value>, Vec<Value>);
-
-/// A container to copy: its shape and the values it holds; `None` for a value whose
-/// `clone` does not recurse.
-fn copy_open(value: &Value) -> Option<Open<'_>> {
-    let (shape, items): (Shape<'_>, Vec<&Value>) = match value {
-        Value::List(items) => (Shape::List, items.iter().collect()),
-        Value::Tuple(items) => (Shape::Tuple, items.iter().collect()),
-        Value::Set(items) => (Shape::Set, items.iter().collect()),
-        Value::FrozenSet(items) => (Shape::FrozenSet, items.iter().collect()),
-        Value::Dict(dict) => (
-            Shape::Dict,
-            dict.iter().flat_map(|(key, item)| [key, item]).collect(),
-        ),
-        Value::Model(model) => (
-            Shape::Model(model),
-            model
-                .dict
-                .iter()
-                .chain(model.extra.iter().flatten())
-                .chain(model.private.iter().flatten())
-                .map(|(_, item)| item)
-                .collect(),
-        ),
-        _ => return None,
-    };
-    let count = items.len();
-    Some((shape, items.into_iter(), Vec::with_capacity(count)))
-}
-
-fn copy_finish(shape: Shape<'_>, out: Vec<Value>) -> Result<Value> {
-    Ok(match shape {
-        Shape::List => Value::List(out),
-        Shape::Tuple => Value::Tuple(out),
-        Shape::Set => Value::Set(out),
-        Shape::FrozenSet => Value::FrozenSet(out),
-        Shape::Dict => {
-            let mut dict = Keyed::default();
-            let mut items = out.into_iter();
-            while let (Some(key), Some(item)) = (items.next(), items.next()) {
-                if let Err(error) = dict.insert(key, item) {
-                    items.for_each(discard);
-                    discard(Value::Dict(dict.dict));
-                    return Err(error);
-                }
-            }
-            Value::Dict(dict.dict)
-        }
-        Shape::Model(model) => {
-            let mut items = out.into_iter();
-            let mut named = |pairs: &[(String, Value)]| -> Vec<(String, Value)> {
-                pairs
-                    .iter()
-                    .map(|(name, _)| (name.clone(), items.next().unwrap_or(Value::None)))
-                    .collect()
-            };
-            let dict = named(&model.dict);
-            let extra = model.extra.as_deref().map(&mut named);
-            let private = model.private.as_deref().map(&mut named);
-            Value::Model(Box::new(ModelInstance {
-                class: model.class.clone(),
-                dict,
-                fields_set: model.fields_set.clone(),
-                extra,
-                private,
-            }))
-        }
-    })
-}
-
-/// Drops a value without recursion.
+/// Drops a value without recursion: eos-pydantic's drop of a [`Value`] recurses (its
+/// last round makes it iterative; then this goes).
 fn discard(value: Value) {
     let mut todo = vec![value];
     while let Some(value) = todo.pop() {

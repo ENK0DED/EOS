@@ -7883,13 +7883,31 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   (`extension_keys_near_the_limits`; without either margin, or without the check of a
   key that is the object itself, it fails).
 - Leaves, which the reference returns as they are (tuples, sets, models, ...), are
-  copied with all they hold, the private attributes of a model too
-  (`private_attributes_of_a_model_leaf`; dropping them fails it), and without recursion,
-  so a chain of 100 000 tuples is copied under any key (`tuple leaf, depth 100000`,
-  `tuples under token, depth 100000`; a recursive `clone` overflows the stack). The
-  tests `containers_on_a_small_stack`, `tuples_on_a_small_stack` and
-  `equal_keys_on_a_small_stack` run on a thread with a 2 MiB stack and pass in the dev
-  and the test profile.
+  cloned with all they hold, the private attributes of a model too
+  (`private_attributes_of_a_model_leaf`; dropping them fails it); eos-pydantic clones
+  without recursion on this stack, so a chain of 100 000 tuples is copied under any key
+  (`tuple leaf, depth 100000`, `tuples under token, depth 100000`). The tests
+  `containers_on_a_small_stack`, `tuples_on_a_small_stack` and
+  `compared_keys_on_a_small_stack` run on a thread with a 2 MiB stack and pass in the
+  dev and the test profile.
+- The dict built for a dict that is walked compares its keys as eos-pydantic's `Dict`
+  does: a new key with the earlier keys of the same `py_hash` and with every key whose
+  hash eos-pydantic does not compute (a model, an extension object). Python compares the
+  keys of the same hash, so two keys of 501 or 4000 nested tuples or frozensets around
+  `"a"` and `"b"` are returned with both entries (`compared_keys_on_a_small_stack`).
+  CPython's C recursion leaves such a comparison 9994 levels inside the server's
+  handlers, where `try_py_eq` counts 9999 from the top of a script, so a dict of two keys
+  the port compares that are both nested deeper than `KEY_NESTING = 500`, counted over
+  all that `py_eq` compares (items, keys and values, the value of an enum member, the
+  fields, extra and private attributes of a model), raises `NotImplementedError("a dict
+  of two keys compared deeper than 500 levels is not ported")` before it is built. 500
+  is far inside the limit; tuples around -1 and -2, whose hashes are equal, are returned
+  at 500 levels and refused at 501, lists and dicts as keys (no key of Python's) too, and
+  the two frozen model keys of the review, whose private attributes hold 12 000 and
+  50 000 nested tuples around 0 and 1, are refused where Python returns both entries
+  (`private_attributes_of_keys_on_a_small_stack`: eos-pydantic computes no hash of a
+  model, Python's of `M(i=0)` and `M(i=1)` differ). Comparing every pair of deep keys
+  fails the first test, a bound one level lower too, no bound fails both.
 - A dict key that is an extension object takes its `str` from `ExtObject::try_str`, so
   an exception of that `str` is raised as Python raises it. No case records it: each
   object whose `str` raises (a date or time whose offset is a day or more) also fails
@@ -7901,40 +7919,44 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   look-around; the three patterns of this module need it (`(?=@)`, `(?<!\S)`), so they
   are written out as matchers in `secrets.rs`, with the reasoning why backtracking cannot
   change their matches.
-- `eos_pydantic::value::Dict::insert` looks for an equal key first, so building the copy
-  of a dict of `n` keys costs `n²/2` comparisons where Python's dict costs `n`. The
-  configuration dicts are small; the review measured 0.53 s for a dict of 10 000 keys in
-  a release build, so 100 000 would take about a minute. The comparison (`py_eq`)
-  recurses as deep as two keys agree, which a 2 MiB stack survives to between 3000 and
-  4500 levels unoptimized; Python compares keys only where their hashes collide and
-  returns both entries of such a dict (two keys of 501 nested tuples around 0 and 1, two
-  frozen model keys whose private attributes hold 12 000 nested tuples). The public API
-  of eos-pydantic has no way to build a `Dict` without comparing its keys but `Clone`,
-  which recurses as deep as the dict, so the rule stays: a dict that would hold two keys
-  nested deeper than `KEY_NESTING = 500` levels, counted over all that `py_eq` compares
-  (items, keys and values, the value of an enum member, the fields, extra and private
-  attributes of a model), raises `NotImplementedError("a dict of two keys nested deeper
-  than 500 levels is not ported")` before the dict is built
-  (`equal_keys_on_a_small_stack`, for dicts that are walked and dicts inside a tuple that are copied; without the check
-  it overflows the stack; `private_attributes_of_keys_on_a_small_stack`, the review's
-  input at 12 000 and 50 000 levels; without counting the private attributes 50 000
-  overflow the stack). It waits for `Dict::push_unique` (see the rebase round). Building
-  the input made the same comparisons, on a large stack in the tests.
-- Dropping, cloning and comparing a `Value` recurse (eos-pydantic). The functions here
-  walk, copy and drop without recursion; the tests build and take apart chains of
-  100 000 containers without it (`dismantle`), and a caller drops a result as deep as its
-  input as it drops the input.
+- eos-pydantic's drop of a `Value` recurses (its last round makes it iterative). The
+  walk drops what it built without recursion when it fails (`discard`), the tests build
+  and take apart chains of 100 000 containers without it (`dismantle`), and a caller
+  drops a result as deep as its input as it drops the input.
 
-### For the rebase round
+### Stopgaps gone with eos-pydantic part 2
 
-Requests for eos-pydantic, which this base does not let this crate change:
+- The copy of leaves without recursion (`copy` with its own stack of containers, which
+  rebuilt each dict by `Dict::insert`): `Clone` of a `Value`, which neither recurses on
+  this stack nor compares keys. With it the refusal of two deep keys in a dict inside a
+  leaf is gone, as is the build of deep inputs on a 1 GiB stack in the tests.
+- `KEY_NESTING` for every dict of two deep keys, which waited for a `Dict` that inserts
+  without comparing (`Dict::push_unique`): the `Dict` looks keys up by hash, as Python's
+  does, and `py_eq` does not recurse on this stack. The rule stays only for keys the
+  `Dict` compares (see the rules above). The copy of a dict of `n` `str` keys costs `n`
+  lookups: `redact` of 10 000 keys takes 3.4 ms in release on this machine and of 100
+  000 25 ms, where the review measured 0.53 s for 10 000 before.
+- `EnumKind::IntMixin` for both `IntEnum` and `class E(int, Enum)`: the port read every
+  `int` enum key as an `IntEnum`, and `{IntMixed.API_TOKEN: "test"}` returned where
+  Python raises `AttributeError` (see the rules above).
+- `str()` of an extension key that swallowed its exception: `ExtObject::try_str`.
+- `tests/common/mod.rs` is again a copy of `eos-thermal/tests/common/mod.rs` as
+  eos-thermal has it now.
 
-- A `Dict` built from keys known to be unique without comparing them (`Dict::push_unique`
-  or `Dict::from_unique_pairs`): the copies of `redact` and `strip_masked` keep the keys
-  of their input in order. It removes the `n²/2` comparisons and the recursion of
-  `py_eq` between keys, and with it `KEY_NESTING`.
-- `Drop`, `Clone` and `py_eq` of `Value` without recursion, so that a caller can drop a
-  deep result like any other.
+### What remains
+
+Requests for eos-pydantic:
+
+- A starting count for `try_py_eq` (being added in its last round), so that
+  `Dict::insert` can raise where Python's comparison of two keys raises: then the rest of
+  `KEY_NESTING` goes. A comparison that raises is false in `Dict::insert`, where Python's dict raises
+  it; the port refuses before that can happen.
+- `py_hash` of a frozen model (pydantic hashes the values of its fields): then two model
+  keys of different fields are not compared, and the review's keys with private
+  attributes of 12 000 nested tuples are returned with both entries.
+- A starting count for `try_str` and `try_repr`: `str()` of a dict key here walks `repr`
+  with the levels and frames of the server (`check_repr`), counted by this crate.
+- An iterative drop of `Value` (being added): then `discard` and `dismantle` go.
 
 ### Left out
 
