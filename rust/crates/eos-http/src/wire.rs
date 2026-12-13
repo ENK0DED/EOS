@@ -18,7 +18,7 @@
 //!   more bytes either (`HPE_PAUSED_UPGRADE`), with the warning `Unsupported upgrade
 //!   request.` for every chunk.
 //! - After an answer with an empty pipeline the keep-alive timer starts (5 s); any chunk
-//!   read stops it. A new connection has no timer.
+//!   read stops it. A separate head timer also covers a new connection.
 //! - The client closing the connection (end of stream or an error) ends reading. A
 //!   handler that runs is not cancelled (a thread of Python is not either): it finishes,
 //!   its answer is dropped, the pipeline is never started.
@@ -141,6 +141,9 @@ pub struct ServerConfig {
     /// Maximum decoded body bytes for a route that reads its body (32 MiB).
     /// Larger requests get 413 and close. `None` disables the limit.
     pub max_body: Option<usize>,
+    /// Time to finish open connections after shutdown begins (30 s).
+    /// `None` lets them finish without a deadline, as in the reference.
+    pub shutdown_timeout: Option<Duration>,
 }
 
 impl Default for ServerConfig {
@@ -154,6 +157,7 @@ impl Default for ServerConfig {
             head_timeout: Some(Duration::from_secs(120)),
             body_idle_timeout: Some(Duration::from_secs(120)),
             max_body: Some(32 << 20),
+            shutdown_timeout: Some(Duration::from_secs(30)),
         }
     }
 }
@@ -228,7 +232,7 @@ fn default_headers(config: &ServerConfig) -> Vec<(Vec<u8>, Vec<u8>)> {
 }
 
 /// Serve connections from `listener` until `shutdown` completes, then wait for the
-/// connections to end (`Server.shutdown` without `timeout_graceful_shutdown`).
+/// connections to end, dropping any still open at the shutdown deadline.
 ///
 /// A failed `accept` (out of file descriptors, `EMFILE`) is logged and the listener rests
 /// for [`ACCEPT_RETRY_DELAY`] before the next one, as asyncio's `_accept_connection` does;
@@ -283,7 +287,14 @@ pub async fn serve(
     }
     drop(listener);
     let _ = stop.send(true);
-    while connections.join_next().await.is_some() {}
+    let drain = async { while connections.join_next().await.is_some() {} };
+    if let Some(limit) = config.shutdown_timeout {
+        if tokio::time::timeout(limit, drain).await.is_err() {
+            connections.shutdown().await;
+        }
+    } else {
+        drain.await;
+    }
     Ok(())
 }
 

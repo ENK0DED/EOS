@@ -11382,8 +11382,57 @@ reply and answers what is raised.
 | A WebSocket upgrade (the last `connection` names `upgrade`, `upgrade: websocket`) goes to `websockets` 17.1: without `Sec-WebSocket-Key` 400 `Failed to open a WebSocket connection: missing Sec-WebSocket-Key header.`, with a valid handshake 403 with an empty body (the application has no WebSocket route); `Date`, `Connection: close`, `Content-Length`, `Content-Type` in this spelling, no `server`. Another upgrade (`h2c`) is served as HTTP, then the connection takes no more bytes. | probes `upgrade websocket`, `websocket with key`, `upgrade h2c`; `websocket::tests` for the base64 check |
 | The URL of a request: the scheme from the last `x-forwarded-proto` (stripped, if `http`, `https`, `ws`, `wss`), the client from the first entry of the `x-forwarded-for` values joined, with its port (`0` without one); the first `host` header if it is a valid host (a port of digits, `0` too, as Starlette's pattern accepts it; IPv6 in brackets), else the address the server listens on; `x-forwarded-host` is ignored. The path is decoded (UTF-8 with replacement) only if it holds `%`. | probes `forwarded proto`, `forwarded host`, `two hosts`, `invalid host`, `tab and spaces around value`, `http 1.0 without host`, `percent forms` |
 | Access log (`ServerConfig::access_log`, on by default as `eos.py` runs uvicorn, off in `eos-http-parity` as `parity/rest/serve.py`): an INFO line of `uvicorn.access` when an answer starts, `<client> - "<method> <quote(path)>[?<raw query>] HTTP/<version>" <status>`, the client after the proxy headers (`203.0.113.7:0`); none for a request the parser refuses; a pending answer that the server's close keeps from going out is logged too, not after the client closed. | `access::access_lines` (golden `http/access/access`, `parity/targets/httpaccess.py`: real uvicorn with `access_log=True`) |
-| Keep-alive: an idle connection closes 5 s after its last answer; a new connection without a request has no timer. | `wire::Connection` (no probe: the probes end after 0.6 s of silence) |
-| SIGTERM or SIGINT: the server stops accepting, idle connections close, a pending answer gets `connection: close`, the process ends with 0 when its connections have ended. | by hand |
+| Keep-alive: an idle connection closes 5 s after its last answer; the separate head timer covers a new connection. | `wire::Connection` (no probe: the probes end after 0.6 s of silence) |
+| SIGTERM or SIGINT: the server stops accepting, idle connections close, a pending answer gets `connection: close`, the server drains connections until the shutdown deadline. | `robust::shutdown_drops_a_connection_blocked_on_a_write` |
+
+### Server bounds
+
+| Resource | Rust | Python (uvicorn with httptools and uvloop) |
+|---|---|---|
+| Request target | 65,535 bytes, then 400 | Same |
+| Request line, individual fields and field count | Limited by the whole head | No separate limit |
+| Request head | Up to 8 MiB while incomplete, plus the final read. Scan new bytes only and parse once at completion. | Incremental, no limit |
+| Connection read buffer | Starts at 16 KiB, grows to 256 KiB for a read and shrinks again | Reads up to 256 KiB |
+| Unread body | Pause above 64 KiB plus one read, discard after the answer | Same |
+| Body read by a route | 32 MiB by default, see below | No limit |
+| Neither length nor transfer coding | No body | Same |
+| Chunk data | Streamed, unsigned 64-bit size with overflow check | Same |
+| Size digits and extension together | 64 KiB before CR LF, then 400 | Streamed without a limit |
+| Trailers together | 64 KiB including the final empty line, then 400 | Stored without a limit |
+| Pipelined requests | Parse through the current read, pause when another cycle is queued | Same |
+| Connections and listen backlog | 1,024 active by default, backlog 1,024 | No active limit, backlog 2,048 |
+| Failed accept at the descriptor limit | Log and wait one second | libuv reserves a descriptor to avoid spinning |
+| Idle after an answer | 5 s | Same |
+| New connection, incomplete head or stalled body | 120 s by default, see below | No timeout |
+| WebSocket handshake | HTTP head bounds, then close after answering | 128 fields, 8 KiB per line, then close or refuse |
+| WebSocket frames | Never read | Same |
+| Other upgrade | Stop parsing and warn on further reads | Same |
+| Blocked response write | No write timeout, bounded shutdown | Neither timeout |
+| Synchronous handlers | 40 blocking threads | 40 anyio tokens |
+
+The parser requires exactly one final `chunked` when transfer codings are present.
+It rejects a repeated `chunked` across or within fields and rejects `Content-Length`
+or `Transfer-Encoding` in trailers with 400. The tests in `tests/robust.rs` cover
+framing, incremental scans, chunk bounds, accept errors and the limits below.
+`wire::tests::the_read_buffer_grows_only_while_bytes_wait` checks the read buffer.
+
+### Limits the reference does not have
+
+Each field of `wire::ServerConfig` below takes `None` to disable that limit independently.
+
+| Field | Default | At the limit |
+|---|---|---|
+| `max_connections` | 1,024 | Stop polling the listener until a connection ends. The kernel queues arrivals. |
+| `head_timeout` | 120 s | Close silently if a new connection sends no byte in time or a head takes too long from its first byte. |
+| `body_idle_timeout` | 120 s | Close silently after this long without another byte during a body read. |
+| `max_body` | 32 MiB | On routes that read a body, reject a larger declared length or cumulative chunk size with 413 and close before buffering the excess. |
+| `shutdown_timeout` | 30 s | Drop connections still open after this grace period, including blocked writes. |
+
+The read timers restart when reading resumes after a server pause. The body limit
+counts payload bytes, excluding chunk framing. Parsed values can take much more
+memory. The HTTP layer moves the body and validated arguments into the handler and
+borrows UTF-8 input and validation text for stderr. The JSON scanner stores a vector
+of characters, and validation can still copy the input into a line error.
 
 ### Rules of the router
 
@@ -11671,8 +11720,6 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 
 ### Left out
 
-- A head larger than 8 MiB is refused with the 400; llhttp has no limit. Bounded on
-  purpose.
 - The WebSocket checks of `websockets` beyond the key, the version and `Origin`: the
   grammar of `Connection` and `Upgrade`, the extension and subprotocol headers, the
   request limits of its parser (128 fields, 8 KiB lines).
@@ -11738,3 +11785,10 @@ not answered with the 500 of Starlette's `UnicodeEncodeError` (EOS sets no such 
 (that needs a system call through `unsafe` or a new crate); take-back runs for every
 single fix (each fix has its test, take-backs were run where a wrong branch would pass
 unnoticed).
+
+Known differences for unusual input remain. Rust accepts a trailing tab after
+`chunked`, some malformed chunk extensions and absolute targets with an unmatched
+bracket or a port above 65,535. It rejects an empty HTTP/1.0 transfer coding.
+For a WebSocket handshake with a body or beyond the Python WebSocket field limits,
+Rust can send a response where Python sends none. An upgrade behind another
+request can also discard the earlier answer that Python sometimes sends first.

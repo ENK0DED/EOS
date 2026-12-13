@@ -407,3 +407,61 @@ fn trailers_cannot_frame_a_message() {
         assert_eq!(parse::read_body(&mut state, b":", &mut out), None);
     }
 }
+
+#[tokio::test]
+async fn shutdown_drops_a_connection_blocked_on_a_write() {
+    use eos_http::app::{App, Handler, Reply};
+    use eos_http::wire::{ServerConfig, serve};
+    use std::sync::Arc;
+    use std::time::Duration;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpSocket;
+    use tokio::time::{Instant, timeout};
+
+    // Keep both socket queues small so a single reply cannot fit.
+    let socket = TcpSocket::new_v4().unwrap();
+    socket.set_send_buffer_size(4096).unwrap();
+    socket.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+    let listener = socket.listen(1).unwrap();
+    let addr = listener.local_addr().unwrap();
+    let mut app = App::new(Arc::new(eos_http::log::MemoryLog::default()));
+    const REPLY: usize = 256 << 10;
+    let handler = Handler::asynchronous(|_| async {
+        Ok(Reply::Response(eos_http::response::Response::new(
+            200,
+            vec![b'x'; REPLY],
+            None,
+            &[],
+        )))
+    });
+    app.route("GET", "/nowhere", "large", handler).unwrap();
+    let (stop, stopped) = tokio::sync::oneshot::channel();
+    let limit = Duration::from_millis(50);
+    let config = ServerConfig {
+        shutdown_timeout: Some(limit),
+        ..ServerConfig::default()
+    };
+    let server = tokio::spawn(serve(Arc::new(app), listener, config, async move {
+        stopped.await.unwrap();
+    }));
+    let socket = TcpSocket::new_v4().unwrap();
+    socket.set_recv_buffer_size(4096).unwrap();
+    let mut client = socket.connect(addr).await.unwrap();
+    client.write_all(GET).await.unwrap();
+    // The connection is serving the request. Stop reading until serve returns.
+    let wait = Duration::from_secs(2);
+    assert_eq!(
+        timeout(wait, client.read_u8()).await.unwrap().unwrap(),
+        b'H'
+    );
+    let start = Instant::now();
+    stop.send(()).unwrap();
+    timeout(wait, server).await.unwrap().unwrap().unwrap();
+    assert!(start.elapsed() >= limit);
+    let mut rest = Vec::new();
+    timeout(wait, client.read_to_end(&mut rest))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(rest.len() < REPLY);
+}
