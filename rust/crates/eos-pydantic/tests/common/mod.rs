@@ -1118,6 +1118,15 @@ pub fn replay_deep_value(name: &str, registry: &Registry) -> Result<(), Error> {
         let outcome = match op {
             "repr" => first.try_repr().map(text),
             "str" => first.try_str().map(text),
+            "<" => {
+                let second = nest_kinds(levels, decode(call.arg("other")?, registry), kind);
+                eos_pydantic::value::try_py_compare(
+                    &first,
+                    &second,
+                    eos_pydantic::value::CompareOp::Lt,
+                )
+                .map(Golden::Bool)
+            }
             _ => {
                 let second = nest_kinds(levels, decode(call.arg("other")?, registry), kind);
                 eos_pydantic::value::try_py_eq(&first, &second).map(Golden::Bool)

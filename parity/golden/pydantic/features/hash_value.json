@@ -1,0 +1,481 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/hash_value",
+ "function": "parity.targets.pydanticfeatures:hash_value",
+ "description": "hash() of ints (-1 hashes to -2, the modulus 2**61 - 1), floats, bools, None, strs and bytes under PYTHONHASHSEED=0, tuples, frozensets and enum members.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "hash(0)",
+   "args": {
+    "value": 0
+   },
+   "result": 0
+  },
+  {
+   "label": "hash(1)",
+   "args": {
+    "value": 1
+   },
+   "result": 1
+  },
+  {
+   "label": "hash(-1)",
+   "args": {
+    "value": -1
+   },
+   "result": -2
+  },
+  {
+   "label": "hash(-2)",
+   "args": {
+    "value": -2
+   },
+   "result": -2
+  },
+  {
+   "label": "hash(2)",
+   "args": {
+    "value": 2
+   },
+   "result": 2
+  },
+  {
+   "label": "hash(2305843009213693950)",
+   "args": {
+    "value": 2305843009213693950
+   },
+   "result": 2305843009213693950
+  },
+  {
+   "label": "hash(2305843009213693951)",
+   "args": {
+    "value": 2305843009213693951
+   },
+   "result": 0
+  },
+  {
+   "label": "hash(2305843009213693952)",
+   "args": {
+    "value": 2305843009213693952
+   },
+   "result": 1
+  },
+  {
+   "label": "hash(-2305843009213693951)",
+   "args": {
+    "value": -2305843009213693951
+   },
+   "result": 0
+  },
+  {
+   "label": "hash(-2305843009213693952)",
+   "args": {
+    "value": -2305843009213693952
+   },
+   "result": -2
+  },
+  {
+   "label": "hash(4611686018427387901)",
+   "args": {
+    "value": 4611686018427387901
+   },
+   "result": 2305843009213693950
+  },
+  {
+   "label": "hash(9223372036854775808)",
+   "args": {
+    "value": ["int", "9223372036854775808"]
+   },
+   "result": 4
+  },
+  {
+   "label": "hash(-9223372036854775808)",
+   "args": {
+    "value": -9223372036854775808
+   },
+   "result": -4
+  },
+  {
+   "label": "hash(18446744073709551621)",
+   "args": {
+    "value": ["int", "18446744073709551621"]
+   },
+   "result": 13
+  },
+  {
+   "label": "hash(10000000000000000000000000000000000000000)",
+   "args": {
+    "value": ["int", "10000000000000000000000000000000000000000"]
+   },
+   "result": 1388497483929617590
+  },
+  {
+   "label": "hash(-10000000000000000000000000000000000000000)",
+   "args": {
+    "value": ["int", "-10000000000000000000000000000000000000000"]
+   },
+   "result": -1388497483929617590
+  },
+  {
+   "label": "hash(True)",
+   "args": {
+    "value": true
+   },
+   "result": 1
+  },
+  {
+   "label": "hash(False)",
+   "args": {
+    "value": false
+   },
+   "result": 0
+  },
+  {
+   "label": "hash(None)",
+   "args": {
+    "value": null
+   },
+   "result": 4238894112
+  },
+  {
+   "label": "hash(0.0)",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": 0
+  },
+  {
+   "label": "hash(-0.0)",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": 0
+  },
+  {
+   "label": "hash(1.0)",
+   "args": {
+    "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": 1
+  },
+  {
+   "label": "hash(-1.0)",
+   "args": {
+    "value": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": -2
+  },
+  {
+   "label": "hash(0.5)",
+   "args": {
+    "value": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": 1152921504606846976
+  },
+  {
+   "label": "hash(-0.5)",
+   "args": {
+    "value": {"$f64": "bfe0000000000000", "repr": "-0.5"}
+   },
+   "result": -1152921504606846976
+  },
+  {
+   "label": "hash(1.5)",
+   "args": {
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   },
+   "result": 1152921504606846977
+  },
+  {
+   "label": "hash(1e-300)",
+   "args": {
+    "value": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"}
+   },
+   "result": 482449582752280463
+  },
+  {
+   "label": "hash(1e+308)",
+   "args": {
+    "value": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+   },
+   "result": 156575653125701
+  },
+  {
+   "label": "hash(2.305843009213694e+18)",
+   "args": {
+    "value": {"$f64": "43c0000000000000", "repr": "2.305843009213694e+18"}
+   },
+   "result": 1
+  },
+  {
+   "label": "hash(1.1805916207174113e+21)",
+   "args": {
+    "value": {"$f64": "4450000000000000", "repr": "1.1805916207174113e+21"}
+   },
+   "result": 512
+  },
+  {
+   "label": "hash(-1.1805916207174113e+21)",
+   "args": {
+    "value": {"$f64": "c450000000000000", "repr": "-1.1805916207174113e+21"}
+   },
+   "result": -512
+  },
+  {
+   "label": "hash(inf)",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": 314159
+  },
+  {
+   "label": "hash(-inf)",
+   "args": {
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": -314159
+  },
+  {
+   "label": "hash(5e-324)",
+   "args": {
+    "value": {"$f64": "0000000000000001", "repr": "5e-324"}
+   },
+   "result": 16777216
+  },
+  {
+   "label": "hash('')",
+   "args": {
+    "value": ""
+   },
+   "result": 0
+  },
+  {
+   "label": "hash('a')",
+   "args": {
+    "value": "a"
+   },
+   "result": 4644417185603328019
+  },
+  {
+   "label": "hash('ab')",
+   "args": {
+    "value": "ab"
+   },
+   "result": 6148830537548944441
+  },
+  {
+   "label": "hash('\u00e9')",
+   "args": {
+    "value": "\u00e9"
+   },
+   "result": 6047309291227476195
+  },
+  {
+   "label": "hash('\u65e5\u672c')",
+   "args": {
+    "value": "\u65e5\u672c"
+   },
+   "result": 6243316497235261705
+  },
+  {
+   "label": "hash('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')",
+   "args": {
+    "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "result": 1359644457043326220
+  },
+  {
+   "label": "hash(b'')",
+   "args": {
+    "value": {"$bytes": ""}
+   },
+   "result": 0
+  },
+  {
+   "label": "hash(b'a')",
+   "args": {
+    "value": {"$bytes": "YQ=="}
+   },
+   "result": 4644417185603328019
+  },
+  {
+   "label": "hash(b'\\x00\\xff')",
+   "args": {
+    "value": {"$bytes": "AP8="}
+   },
+   "result": -2713640983873221217
+  },
+  {
+   "label": "hash(())",
+   "args": {
+    "value": ["tuple"]
+   },
+   "result": 5740354900026072187
+  },
+  {
+   "label": "hash((1,))",
+   "args": {
+    "value": ["tuple", 1]
+   },
+   "result": -6644214454873602895
+  },
+  {
+   "label": "hash((-1,))",
+   "args": {
+    "value": ["tuple", -1]
+   },
+   "result": 8078679518589016365
+  },
+  {
+   "label": "hash((1, 2))",
+   "args": {
+    "value": ["tuple", 1, 2]
+   },
+   "result": -3550055125485641917
+  },
+  {
+   "label": "hash((-1, -2))",
+   "args": {
+    "value": ["tuple", -1, -2]
+   },
+   "result": 960947337673586213
+  },
+  {
+   "label": "hash(((1,),))",
+   "args": {
+    "value": [
+     "tuple",
+     ["tuple", 1]
+    ]
+   },
+   "result": -3783793495140269749
+  },
+  {
+   "label": "hash((1.5, 'a', None))",
+   "args": {
+    "value": [
+     "tuple",
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "a",
+     null
+    ]
+   },
+   "result": 7072216604351599232
+  },
+  {
+   "label": "hash((True, 1, 1.0))",
+   "args": {
+    "value": [
+     "tuple",
+     true,
+     1,
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   },
+   "result": 5750192569890809213
+  },
+  {
+   "label": "hash(frozenset())",
+   "args": {
+    "value": ["frozenset"]
+   },
+   "result": 133146708735736
+  },
+  {
+   "label": "hash(frozenset({1}))",
+   "args": {
+    "value": ["frozenset", 1]
+   },
+   "result": -558064481276695278
+  },
+  {
+   "label": "hash(frozenset({-1}))",
+   "args": {
+    "value": ["frozenset", -1]
+   },
+   "result": 6776983852052281967
+  },
+  {
+   "label": "hash(frozenset({1, 2, 3}))",
+   "args": {
+    "value": ["frozenset", 1, 2, 3]
+   },
+   "result": -272375401224217160
+  },
+  {
+   "label": "hash(frozenset({(1,), 'a'}))",
+   "args": {
+    "value": [
+     "frozenset",
+     ["tuple", 1],
+     "a"
+    ]
+   },
+   "result": 8073425133131121213
+  },
+  {
+   "label": "hash(<Color.RED: 'red'>)",
+   "args": {
+    "value": ["enum", "Color", "RED"]
+   },
+   "result": -6268442434690306256
+  },
+  {
+   "label": "hash(<Mode.AUTO: 'auto'>)",
+   "args": {
+    "value": ["enum", "Mode", "AUTO"]
+   },
+   "result": 1007493607915759712
+  },
+  {
+   "label": "hash(<Priority.LOW: 1>)",
+   "args": {
+    "value": ["enum", "Priority", "LOW"]
+   },
+   "result": 1
+  },
+  {
+   "label": "hash(<Level.LOW: 1>)",
+   "args": {
+    "value": ["enum", "Level", "LOW"]
+   },
+   "result": -959257033329592265
+  }
+ ]
+}

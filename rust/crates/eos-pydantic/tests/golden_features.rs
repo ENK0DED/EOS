@@ -3560,7 +3560,8 @@ fn copy() -> Result<(), Error> {
 }
 
 /// Replays `dict_ops(steps)`: `insert` or `replace`, `remove` and `get_mut` of [`Dict`]
-/// for the steps of the recorder, then the items and what each lookup returned.
+/// for the steps of the recorder, then the items and what each lookup returned; a `swap`
+/// is [`Dict::replace`] and its returned value.
 #[test]
 fn dict_operations() -> Result<(), Error> {
     let registry = registry();
@@ -3583,6 +3584,9 @@ fn dict_operations() -> Result<(), Error> {
                     dict.replace(&key, step.remove(1));
                 }
                 Some("set") => dict.insert(key, step.remove(1)),
+                Some("swap") => {
+                    found.push(dict.replace(&key, step.remove(1)).unwrap_or_else(missing))
+                }
                 Some("pop") => found.push(dict.remove(&key).unwrap_or_else(missing)),
                 _ => found.push(
                     dict.get_mut(&key)
@@ -3594,6 +3598,20 @@ fn dict_operations() -> Result<(), Error> {
             ("items", common::encode(&Value::Dict(dict))),
             ("found", common::encode(&Value::List(found))),
         ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `hash_value(value)`: [`py_hash`](eos_pydantic::value::py_hash) of each value.
+#[test]
+fn hashes() -> Result<(), Error> {
+    let registry = registry();
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/hash_value")?.calls {
+        let value = common::decode(call.arg("value")?, registry);
+        let hash = eos_pydantic::value::py_hash(&value).expect("a hash of the crate");
+        report.add(call.compare_result(Golden::Int(hash)));
     }
     report.finish();
     Ok(())

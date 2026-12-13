@@ -4899,7 +4899,10 @@ that was made to the port, and the first call that then failed.
   default random seed, the order of a set of strings changes from run to run, so a caller
   that compares with Python must run Python with `PYTHONHASHSEED=0`. Case
   `pydantic/features/containers/validate` (`anyset` and `bare_frozenset` calls with strs of
-  each width, bytes, enum members and frozensets).
+  each width, bytes, enum members and frozensets), and `pydantic/features/hash_value`, the
+  hash itself of 60 values: ints around the modulus `2**61 - 1` and past 64 bits, `-1`
+  (which hashes to `-2`, as `-2` does), floats, bools, `None`, strs, bytes, tuples,
+  frozensets and enum members.
 - **`Dict`**: the keys are found by their hash ([`py_hash`]) and Python's `==`, as
   CPython's `dict` compares only keys of the same hash; a key whose hash the crate does
   not compute (a frozen model, an extension value without `ExtObject::py_hash`) is
@@ -4910,7 +4913,8 @@ that was made to the port, and the first call that then failed.
   also reaches a key that is not equal to itself (a NaN float), which Python finds again
   by identity. `remove` costs time linear in the entries. Case
   `pydantic/features/dict_ops` (`1`, `1.0` and `True` one key holding the first key
-  object, distinct NaN keys, str enum members and their str, positions after `pop`).
+  object, distinct NaN keys, str enum members and their str, positions after `pop`; the
+  `swap` call checks the old value `Dict::replace` returns, and `None` for a missing key).
 - **Class reprs** (`Value::class_repr`, `ModelClass::repr`, `ExtType::class_repr`,
   `ExtObject::class_repr`): `repr(type(value))` is `<class 'int'>` for the builtins,
   `<enum 'Color'>` for every enum (also a `StrEnum` or an `IntEnum`), `<class
@@ -4957,7 +4961,10 @@ that was made to the port, and the first call that then failed.
   lists pass); the repr of a set or frozenset counts twice a level (`set_repr` takes the
   repr of a list of its items); `str` of a container is its `tp_repr`, one level fewer. An
   exception counts a level for itself and one for its argument (`BaseException_repr` writes
-  it with `%R`), so 9,996 lists around `ValueError('x')` pass and 9,997 raise.
+  it with `%R`), so 9,996 lists around `ValueError('x')` pass and 9,997 raise. An order
+  of lists compares its items for equality first by `PyObject_RichCompareBool`, which
+  counts no level for an item identical to the other: 9,998 lists around `[1]` are less
+  than 9,998 around `[1, 2]`, and at 9,999 the comparison raises.
   `==` counts each pair it compares, but `PyObject_RichCompareBool` takes an object as
   equal to itself without a comparison: the port takes as one object the values Python
   shares (None, bools, enum members, ints from -5 to 256, the empty str and strs of one

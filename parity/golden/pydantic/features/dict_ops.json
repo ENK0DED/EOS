@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pydantic/features/dict_ops",
  "function": "parity.targets.pydanticfeatures:dict_ops",
- "description": "Set, pop and get on a dict: equal keys of other types, NaN keys, positions after a pop.",
+ "description": "Set, pop and get on a dict: equal keys of other types, NaN keys, positions after a pop, and the value an assignment replaces.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -433,6 +433,57 @@
      "k36": -36
     },
     "found": ["list", 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, "missing", 1, 2, "missing", 4, 5, "missing", 7, 8, "missing", 10, 11, "missing", 13, 14, "missing", 16, 17, "missing", 19, 20, "missing", 22, 23, "missing", 25, 26, "missing", 28, 29, "missing", 31, 32, "missing", 34, 35, "missing", 37, 38, "missing"]
+   }
+  },
+  {
+   "label": "swap",
+   "args": {
+    "steps": [
+     "list",
+     ["list", "set", "a", 1],
+     ["list", "swap", "a", 2],
+     ["list", "swap", "b", 3],
+     ["list", "get", "a"],
+     ["list", "set", 1, "int"],
+     ["list", "swap", true, "bool"],
+     [
+      "list",
+      "swap",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      null
+     ],
+     ["list", "swap", null, 4],
+     ["list", "get", 1],
+     [
+      "list",
+      "swap",
+      "a",
+      ["list", 5]
+     ],
+     ["list", "get", "a"]
+    ]
+   },
+   "result": {
+    "items": [
+     "dict",
+     [
+      "a",
+      ["list", 5]
+     ],
+     [1, null]
+    ],
+    "found": [
+     "list",
+     1,
+     "missing",
+     2,
+     "int",
+     "bool",
+     "missing",
+     null,
+     2,
+     ["list", 5]
+    ]
    }
   }
  ]

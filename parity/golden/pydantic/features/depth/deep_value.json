@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pydantic/features/depth/deep_value",
  "function": "parity.targets.pydanticfeatures:deep_value",
- "description": "repr, str and == of values nested to the depth where Python raises RecursionError.",
+ "description": "repr, str, == and < of values nested to the depth where Python raises RecursionError.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -967,6 +967,31 @@
     "other": ["exception", "ValueError", "x"]
    },
    "result": false
+  },
+  {
+   "label": "< list*9998 ['list', 1] ['list', 1, 2]",
+   "args": {
+    "op": "<",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": ["list", 1],
+    "other": ["list", 1, 2]
+   },
+   "result": true
+  },
+  {
+   "label": "< list*9999 ['list', 1] ['list', 1, 2]",
+   "args": {
+    "op": "<",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": ["list", 1],
+    "other": ["list", 1, 2]
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
   }
  ]
 }

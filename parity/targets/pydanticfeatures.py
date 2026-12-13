@@ -3226,10 +3226,13 @@ def nest(levels, leaf, kind):
             value = frozenset([value])
     return value
 def leaf_of(encoded):
-    # ["exception", class, message]: an instance of a builtin exception class.
+    # ["exception", class, message]: an instance of a builtin exception class; ["list",
+    # *items]: a list of the items.
     value = json.loads(json.dumps(encoded))
     if isinstance(value, list) and value[0] == "exception":
         return getattr(__builtins__, value[1])(value[2])
+    if isinstance(value, list) and value[0] == "list":
+        return value[1:]
     return value
 first = nest(levels, leaf_of(leaf), kind)
 second = nest(levels, leaf_of(other), kind)
@@ -3238,6 +3241,8 @@ try:
         text = repr(first)
     elif op == "str":
         text = str(first)
+    elif op == "<":
+        result = first < second
     else:
         result = first == second
 except RecursionError as error:
@@ -3250,13 +3255,14 @@ print(json.dumps({"result": result}))
 
 
 def deep_value(op: str, levels: int, kind: str, leaf: Any, other: Any) -> Any:
-    """Return ``repr``, ``str`` or ``==`` of values nested ``levels`` deep, from a script.
+    """Return ``repr``, ``str``, ``==`` or ``<`` of values nested ``levels`` deep, from a script.
 
     ``kind`` is ``list``, ``tuple``, ``dict`` (``{"k": ...}``), ``frozenset`` or ``mix`` (a
     list, a tuple and a dict in turn, from the inside); the leaves ``leaf`` and ``other``
     (of the second value of ``==``) are new objects made by ``json.loads``, shared only
     where Python shares them (small ints, one-character strings); ``["exception", class,
-    message]`` is a new instance of a builtin exception class. ``repr`` and ``str``
+    message]`` is a new instance of a builtin exception class and ``["list", *items]`` a
+    new list of the items. ``repr`` and ``str``
     return the length and the first and last 30 characters. The operation runs at the top
     of a new interpreter (``python -I -c``), where CPython 3.13 allows the most nesting.
     """
@@ -3315,17 +3321,28 @@ def equal(model: str, first: Any, second: Any) -> bool:
     )
 
 
+def hash_value(value: Any) -> int:
+    """Return ``hash`` of the decoded value."""
+    return hash(decode(value, ENUMS, MODELS))
+
+
 def dict_ops(steps: Any) -> dict[str, Any]:
     """Apply ``steps`` to an empty dict and return its items and what each lookup returned.
 
     A step is ``["set", key, value]`` (``d[key] = value``), ``["pop", key]``
-    (``d.pop(key, "missing")``) or ``["get", key]`` (``d.get(key, "missing")``).
+    (``d.pop(key, "missing")``), ``["get", key]`` (``d.get(key, "missing")``) or ``["swap",
+    key, value]``: the value of a key that is there, which ``d[key] = value`` then replaces,
+    and ``"missing"`` without a change for a key that is not.
     """
     items: dict[Any, Any] = {}
     found: list[Any] = []
     for step in decode(steps, ENUMS, MODELS):
         if step[0] == "set":
             items[step[1]] = step[2]
+        elif step[0] == "swap":
+            found.append(items.get(step[1], "missing"))
+            if step[1] in items:
+                items[step[1]] = step[2]
         elif step[0] == "pop":
             found.append(items.pop(step[1], "missing"))
         else:
@@ -3352,7 +3369,11 @@ def _dict_steps() -> list[tuple[str, list[Any]]]:
                         ["get", Level.LOW], ["pop", "a"], ["get", b"a"]]  # fmt: skip
     order: list[Any] = [["set", "a", 1], ["set", "b", 2], ["set", "a", 3], ["pop", "a"],
                         ["set", "a", 4], ["pop", "c"], ["get", "a"], ["get", "b"]]  # fmt: skip
-    return [("order", order), ("numbers", numbers), ("nan", nans), ("kinds", kinds), ("many", many)]
+    swaps: list[Any] = [["set", "a", 1], ["swap", "a", 2], ["swap", "b", 3], ["get", "a"],
+                        ["set", 1, "int"], ["swap", True, "bool"], ["swap", 1.0, None],
+                        ["swap", None, 4], ["get", 1], ["swap", "a", [5]], ["get", "a"]]  # fmt: skip
+    return [("order", order), ("numbers", numbers), ("nan", nans), ("kinds", kinds), ("many", many),
+            ("swap", swaps)]  # fmt: skip
 
 
 # --------------------------------------------------------------------------------------
@@ -5209,7 +5230,7 @@ def record() -> list[Case]:
     deep_values = Case(
         "pydantic/features/depth/deep_value",
         deep_value,
-        "repr, str and == of values nested to the depth where Python raises RecursionError.",
+        "repr, str, == and < of values nested to the depth where Python raises RecursionError.",
     )
 
     def value_error() -> list[str]:
@@ -5241,6 +5262,7 @@ def record() -> list[Case]:
         ("repr", 4999, "frozenset", value_error(), value_error()),
         *[("==", depth, kind, value_error(), value_error()) for kind in ("list", "frozenset")
           for depth in (9998, 9999, 10000)],
+        *[("<", depth, "list", ["list", 1], ["list", 1, 2]) for depth in (9998, 9999)],
     ]  # fmt: skip
     for op, nesting, kind, leaf, other in deep_calls:
         deep_values.call(
@@ -5352,9 +5374,30 @@ def record() -> list[Case]:
     dicts = Case(
         "pydantic/features/dict_ops",
         dict_ops,
-        "Set, pop and get on a dict: equal keys of other types, NaN keys, positions after a pop.",
+        "Set, pop and get on a dict: equal keys of other types, NaN keys, positions after a pop, "
+        "and the value an assignment replaces.",
     )
     for label, steps in _dict_steps():
         dicts.call(label, encode(steps))
     cases.append(dicts)
+    hashes = Case(
+        "pydantic/features/hash_value",
+        hash_value,
+        "hash() of ints (-1 hashes to -2, the modulus 2**61 - 1), floats, bools, None, strs and "
+        "bytes under PYTHONHASHSEED=0, tuples, frozensets and enum members.",
+    )
+    modulus = 2**61 - 1
+    hashed: list[Any] = [
+        0, 1, -1, -2, 2, modulus - 1, modulus, modulus + 1, -modulus, -modulus - 1, 2 * modulus - 1,
+        2**63, -(2**63), 2**64 + 5, 10**40, -(10**40),
+        True, False, None, 0.0, -0.0, 1.0, -1.0, 0.5, -0.5, 1.5, 1e-300, 1e308, 2.0**61,
+        2.0**70, -(2.0**70), math.inf, -math.inf, 5e-324,
+        "", "a", "ab", "é", "日本", "x" * 100, b"", b"a", b"\x00\xff",
+        (), (1,), (-1,), (1, 2), (-1, -2), ((1,),), (1.5, "a", None), (True, 1, 1.0),
+        frozenset(), frozenset({1}), frozenset({-1}), frozenset({1, 2, 3}), frozenset({"a", (1,)}),
+        Color.RED, Mode.AUTO, Priority.LOW, Level.LOW,
+    ]  # fmt: skip
+    for hashed_value in hashed:
+        hashes.call(f"hash({hashed_value!r})", encode(hashed_value))
+    cases.append(hashes)
     return cases
