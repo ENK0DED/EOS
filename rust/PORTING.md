@@ -10615,3 +10615,52 @@ for NaN and infinities, `struct.pack("<L")` for times before 1970 and after 2106
 ("mtime -1.0"). `gzip.decompress` is ported with its loop over members, the skipped
 zero padding, `BadGzipFile` (caught by `deserialize_data`, which then returns the data
 as it is) and `EOFError` and `zlib.error` (not caught; `deserialize_data`).
+
+**Backends (`src/backend.rs`).** `DatabaseBackendABC` is the trait `DatabaseBackend`;
+`NoDB` is `NoDb` (`database/records/nodb/nodb_calls`). The base class reads
+`config.general.data_folder_path` and `config.database.compression_level` through
+`ConfigMixin`; until `eos-cache` gives the configuration (`// WAITING (eos-cache)`), a
+backend holds a `BackendConfig` and the mixin gets a `DatabaseConfig` from its object.
+`serialize_data` takes the gzip `mtime` from the clock of `eos-time` (`time.time()`).
+`iterate_records` and `count_records` take a `KeyBound`: the mixin passes the sentinel
+strings themselves in `_extend_boundaries`, which a backend compares as Python does
+(`bytes < UNBOUND_START` is the reflected method of the sentinel). `NoDB()` is a
+singleton in Python whose `__init__` runs at every call (it resets
+`default_namespace`); that belongs to `Database` (the next step).
+
+**The record mixin (`src/records.rs`).** `DatabaseRecordProtocolMixin` is the trait
+`DatabaseRecordProtocol` with provided methods; the derived class gives the state
+(`RecordState`: `records`, the index, the sorted timestamps, the load phase and range,
+the dirty, new and deleted timestamps, the metadata), `database` (a `Storage`, the
+asynchronous `Database` as the mixin awaits it), the configuration, `db_namespace`,
+`record_keys_writable` and `key_to_array`; a record class implements `Record`. Golden
+cases: `parity/targets/databaserecords.py` (`database/records/mixin/...`), scripts of
+operations over a database in memory (open, closed as over `NoDB`, opening on the
+configured provider), compared after each step with the outcome, the state, the stored
+keys and values (the pickles byte for byte), the metadata (described) and the calls the
+mixin made to the database.
+- Python awaits, but nothing else runs between the steps of one call: the port is
+  synchronous. `db_iterate_records` and `db_generate_timestamps` return lists; Python
+  yields the records before a failing one first.
+- The `set`s iterate in the order of the string hashes (a seed per process); the port
+  iterates sorted. Seen only in the order of the items a save hands to the database
+  and in which of several re-timed records the `RuntimeError` names; the golden
+  database logs them sorted.
+- A record is a `Shared` (`Rc<RefCell<_>>`): Python shares the object between
+  `records`, the index and the caller. `records.remove` takes the first record that is
+  it or equals it (`Record::py_eq`).
+- The log messages are not ported; their f-strings call `db_namespace()`, whose
+  exception goes on (vacuum without a namespace raises after deleting, "no namespace").
+  An exception of `database.open` is logged and not retried; a refusal of the port goes
+  on.
+- `DateTime.fromtimestamp` of compaction is that of the `DateTime` of `datetimeutil`:
+  the pydantic class ("compaction resamples dense data"). The metadata dict holds the
+  interned keys, `provider_id` and the class name of the database as interned strings
+  (literals and a class name in Python).
+- The internal methods read attributes that only the first `_db_ensure_initialized`
+  sets: Python raises `AttributeError` before it, the port has the state from the start
+  (the scripts initialize first).
+- The clock: the target freezes `to_datetime` of `databaseabc` at
+  2024-06-15T10:20:30.123456Z, the replay runs with that frozen clock of `eos-time`.
+  `to_duration` of a text is an `Interval` from the real clock in Python; only its
+  seconds enter the results.

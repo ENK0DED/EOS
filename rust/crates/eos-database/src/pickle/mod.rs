@@ -5,6 +5,7 @@
 //! The project has no other pickle writer, and the reader of `eos-scipy` is private to
 //! that crate and knows only the pickle of a grid interpolator: both live here.
 
+pub mod convert;
 mod reader;
 mod value;
 mod writer;

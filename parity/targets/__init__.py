@@ -444,6 +444,12 @@ TARGETS = {
             "pickle, DatabaseTimestamp and gzip compression of core/databaseabc.py",
         ),
         Target(
+            "database_records",
+            "database/records",
+            "parity.targets.databaserecords",
+            "the record mixin DatabaseRecordProtocolMixin of core/databaseabc.py",
+        ),
+        Target(
             "pydantic_models",
             "pydantic/models",
             "parity.targets.pydanticmodels",
