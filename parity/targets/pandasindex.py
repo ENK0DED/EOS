@@ -1681,6 +1681,66 @@ def _datetime_elements() -> dict[str, list[Any]]:
     }
 
 
+def _cache_patterns() -> dict[str, list[Any]]:
+    """Patterns repeated to 50, 51 and 52 values for the cache of ``to_datetime``.
+
+    Two equal timestamps with unequal hashes are left out: where pandas' hash table takes
+    them for one depends on its slots (``rust/PORTING.md``).
+    """
+    fold0 = dtu_target_dt("2024-10-27 02:30", BERLIN, "stdlib")
+    fold1 = dict(fold0, fold=1)
+    pendulum0 = dtu_target_dt("2024-10-27 02:30", _PENDULUM_BERLIN, "pendulum")
+    pendulum1 = dict(pendulum0, fold=1)
+    utc_same = dtu_target_dt("2024-10-27 00:30", _fixed(0), "stdlib")
+    naive = pt_target._dt(2024, 1, 1, 10, 0, 0, 0)
+    ts_fold1 = _raw_ts(_ts_value("2024-10-27 01:30", "us", "UTC"), "us", "Europe/Berlin")
+    return {
+        "int and string": [1, "2024-01-01"],
+        "bool and string": [True, "2024-01-01"],
+        "int and float": [1, 1.0],
+        "bool and int": [True, 1],
+        "bools": [True, False],
+        "float nan and string": [float("nan"), "2024-01-01"],
+        "berlin fold datetimes": [fold0, fold1],
+        "pendulum fold datetimes": [pendulum0, pendulum1],
+        "timestamp fold and datetime": [ts_fold1, fold0],
+        "berlin and utc same instant": [fold0, utc_same],
+        "units": [_raw_ts(0, "s"), _raw_ts(0, "ns")],
+        "one instant in two units": [_raw_ts(1, "s"), _raw_ts(10**9, "ns")],
+        "nan and now": [float("nan"), "now"],
+        "two ints": [1, 2],
+        "int and float values": [1, 2.5],
+        "naive none nat": [naive, None, NAT],
+        "strings none nan": ["2024-01-01 10:00", None, float("nan")],
+        "now": ["now", "2024-01-01 10:00"],
+        "one string": ["14 March 2024"],
+        "offset strings": ["2024-01-01T10:15+01:00", "2024-01-01T10:15Z"],
+        "date and string": [{"kind": "date", "class": "stdlib", "fields": [2024, 1, 1]}, "x"],
+    }
+
+
+def _cache_shares() -> dict[str, list[Any]]:
+    """Lists around the share of distinct values ``should_cache`` allows.
+
+    ``"now"`` reads the clock once per value converted: once with the cache.
+    """
+
+    def minutes(start: int, count: int) -> list[Any]:
+        return [f"2024-01-01 {m // 60:02d}:{m % 60:02d}" for m in range(start, start + count)]
+
+    return {
+        # 51 values: the first 5 hold 3 distinct (at most 3.5), then 4.
+        "three of five": ["now", *minutes(0, 2), "now", "now", *["now"] * 46],
+        "four of five": ["now", *minutes(0, 3), "now", *["now"] * 46],
+        # `set` takes 1 and 1.0 for one value: 3 distinct.
+        "ints and floats of one value": [1, 1.0, 2.0, 2, "now", *["now"] * 46],
+        # 6,000 values: the first 500 are read, 350 distinct, at most 70 %; the first
+        # 600 hold 450.
+        "first 500 of 6000": ["now", *minutes(0, 349), *["now"] * 150, *minutes(349, 100)]
+        + ["now"] * 5400,
+    }
+
+
 def _kwargs_list(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return items
 
@@ -1756,6 +1816,35 @@ def _to_datetime_case() -> Case:
         for kwargs in _kwargs_list([{}, {"utc": True}]):
             text = " ".join(f"{k}={v}" for k, v in kwargs.items())
             calls.append((f"objects {name} {text}", _container("list", values), kwargs))
+    # The cache of unique values: above 50 values, at most 70 % distinct in the first
+    # tenth. The clock advances, so the reads of "now" show the values converted.
+    cache_calls: list[tuple[str, dict[str, Any], dict[str, Any]]] = []
+    for name, pattern in _cache_patterns().items():
+        for size in (50, 51, 52):
+            values = (pattern * (size // len(pattern) + 1))[:size]
+            for container in ("list", "array", "index", "series"):
+                for kwargs in _kwargs_list([{}, {"utc": True}, {"errors": "coerce"}]):
+                    text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                    label = f"cache {name} {size} {container} {text}"
+                    cache_calls.append((label, _container(container, values), kwargs))
+            if _infers_str(values):
+                for kwargs in _kwargs_list([{}, {"utc": True}]):
+                    text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                    label = f"cache {name} {size} str series {text}"
+                    cache_calls.append((label, _str_series(values), kwargs))
+    # `unit=` and an ISO format leave the cache out: "now" is read once per value.
+    now = (_cache_patterns()["now"] * 26)[:51]
+    for name in ("now", "int and string"):
+        values = (_cache_patterns()[name] * 26)[:51]
+        for container in ("list", "series"):
+            label = f"cache unit {name} 51 {container} unit=s"
+            cache_calls.append((label, _container(container, values), {"unit": "s"}))
+    for fmt in ("%Y-%m-%d %H:%M", "%H:%M %Y-%m-%d", "ISO8601", "mixed"):
+        cache_calls.append(
+            (f"cache format now 51 list format={fmt}", _container("list", now), {"format": fmt})
+        )
+    for name, values in _cache_shares().items():
+        cache_calls.append((f"cache share {name}", _container("list", values), {}))
     # Numeric arrays and Series, with and without unit.
     presence = [1711843200.0 + 900 * k + 450.0 for k in range(6)]
     smard = [1711843200000 + 3600000 * k for k in range(4)]
@@ -1954,6 +2043,9 @@ def _to_datetime_case() -> Case:
     calls.append(("format and unit", dates, {"format": "%Y-%m-%d", "unit": "s"}))
     for label, arg, kwargs in calls:
         case.call(label, CTX, arg, kwargs, [])
+    advancing = dtu_target._ctx("Europe/Berlin", tz="Europe/Berlin", step=1_234_567)
+    for label, arg, kwargs in cache_calls:
+        case.call(label, advancing, arg, kwargs, [])
     # "now" and "today" read the clock (`parse_today_now`): `Timestamp.now(timezone.utc)`
     # for "now" with `utc=True`, else the local wall time; once per value and again when
     # a finer resolution makes pandas parse the values a second time.

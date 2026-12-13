@@ -7,6 +7,7 @@
 //!
 //! Zones come from `eos-time`. See `PORTING.md` for the rules and what is left out.
 
+mod cache;
 pub mod construct;
 pub mod dts;
 pub mod error;

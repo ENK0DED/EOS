@@ -3897,13 +3897,15 @@ The calls in `src/akkudoktoreos` and the case that holds their form:
 `parse_iso_8601_datetime` of `np_datetime_strings.c` and the regex fallback
 `_parse_with_format` with `TimeRE`; `conversion.cast_from_unit_vectorized`). An input is
 `Input::Scalar`, `List`, `Array`, `Index` or `Series` of `Values` (`Objects` of
-`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 3,371 calls [to_datetime] of
-50 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
+`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 6,793 calls [to_datetime] of
+76 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
 `errors="coerce"`) as a list and a `Series`, by 9 ISO formats with `exact` and
-`errors`, 32 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
+`errors`, 83 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
 `bool` values, int64, float64 and bool arrays and Series with each unit, `datetime64`
-values of 5 zones and units in an `Index`, a `Series` and an array, 16 scalars, and the
-argument errors; and 88 calls [guess_datetime_format].
+values of 5 zones and units in an `Index`, a `Series` and an array, 16 scalars, the
+argument errors, and 786 calls of the cache (21 patterns repeated to 50, 51 and 52
+values as a list, an array, an `Index` and a `Series`, 4 with `unit=`, 4 with a format,
+4 lists around the share of distinct values); and 152 calls [guess_datetime_format].
 
 Every call in `src/akkudoktoreos` (30, by `grep "pd.to_datetime("`; the match at
 `prediction/elecpricetibber.py:326` is a comment), with what it is fed (read at the call
@@ -4026,13 +4028,48 @@ and where the values come from) and the case of that form:
   clock pandas' compiled code reads by replacing `datetime.datetime.now` in the type
   itself for the call (`_frozen_type_clock`), and the replay compares the number of clock
   reads (`ctx.reads`).
-- Not ported (`NotImplementedError`, tests `to_datetime_cache_of_mixed_types_is_not_ported`):
-  a format that names one directive twice (`re.error` in Python: `"%H %H"`, `"%c %a"`);
-  more than 50 values that mix `int`,
-  `float` and `bool`, or `datetime` and `Timestamp` (the cache of unique values merges
-  equal values of different types); floats beyond int64 without unit (numpy's cast is
-  undefined); `dayfirst`, `yearfirst`, `origin`, `cache=False`, a dict or `DataFrame`,
-  pyarrow and extension dtypes, `np.datetime64` elements, Python ints beyond int64.
+- The cache of unique values (`cache.rs`: `should_cache`, `_maybe_cache`,
+  `_convert_and_box_cache`, `Series.map`): above 50 values, without `unit=` and an ISO
+  format, where the first tenth (the first 500 above 5,000 values) holds at most 70 %
+  distinct values by Python's `set`, pandas converts the unique values once and looks
+  each value up among them. A list becomes `np.array(list)` first: objects next to
+  `None`, `NaT` or a date-time, `<U` strings next to a string (numbers as `str()` writes
+  them: `'1'`, `'True'`, `'nan'`), else one numeric dtype (`bool` as 0 and 1). So 51
+  values of `[1, "2024-01-01"]` raise 'Given date string "1" not likely a datetime'
+  where 50 convert `1` as nanoseconds, and `[True, 1]` gives 1 ns for both [`cache int
+  and string 51 list `, `cache bool and int 51 list `]. The unique values go by `==`
+  and `hash()` (`NaN` one value, `1` and `1.0` one, a timestamp in seconds and the same
+  instant in nanoseconds one, so the result is in seconds) [`cache one instant in two
+  units 51 list `]; the index of the cache takes the dtype pandas infers for them (an
+  `Index` stays object), drops its repeated values, and a list or an array is converted
+  to that dtype (`Series(arg, dtype=...)`) before the lookup, a `Series` looked up by
+  `get_indexer` on its inferred values; a value not found is `NaT`. A `datetime` with
+  `fold=1` equals the one with `fold=0` (`datetime.__eq__` ignores the fold within one
+  zone object) and is no unique value of its own: a list, an array and a `Series`
+  convert it to the dtype of the cache index, 01:30 UTC, which the index (00:30 UTC) does
+  not hold, so it is `NaT`; an `Index` finds it by `==` and gives 00:30 UTC for both
+  [`cache berlin fold datetimes 51 ...`]. The clock is read once per unique `"now"` [`cache now 51 list `, `cache share
+  three of five`, `four of five`, `first 500 of 6000`, `cache unit now 51 list unit=s`].
+  `unit=` and an ISO format leave the cache out [`cache format now 51 list
+  format=%Y-%m-%d %H:%M`]. An `OutOfBoundsDatetime` of the cache of a list or an array
+  with `errors="coerce"` leaves the cache out. Sensitivity: of 23 breaks of `cache.rs`
+  and its call, 17 fail a case; 6 are not observable: keeping the repeated values of a
+  `DatetimeIndex` (the lookup finds the first), a default for a string not found (every
+  value's string is in the index), the nanoseconds of a `Timestamp` compared with a
+  `datetime` (their hashes never meet), the `OutOfBoundsDatetime` catch (no input of a
+  probe of 7 forms raises it with `errors="coerce"`), a `Series` of datetimes looked up
+  as objects and in the coarser unit (equal instants convert exactly).
+- Not ported (`NotImplementedError`): a format that names one directive twice
+  (`re.error` in Python: `"%H %H"`, `"%c %a"`); more than 50 values with two equal
+  timestamps whose hashes differ (two beyond `datetime` in two units, which hash their
+  value; an aware one with `fold=1` next to the same instant in another zone, which
+  hashes as `fold=0`): pandas' object hash table (khash) keeps no hashes and takes them
+  for one only where the probe of the second meets the slot of the first, which depends
+  on the table's size and on the other keys' hashes, those of strings on the process's
+  hash seed (test `to_datetime_cache_of_equal_timestamps_with_unequal_hashes_is_not_ported`);
+  floats beyond int64 without unit (numpy's cast is undefined); `dayfirst`, `yearfirst`,
+  `origin`, `cache=False`, a dict or `DataFrame`, pyarrow and extension dtypes,
+  `np.datetime64` elements, Python ints beyond int64.
 - Sensitivity: of 20 breaks of `todatetime.rs`, 19 failed a test; the twentieth (the C
   parser accepting a one-digit hour at the end) is observable: for a one-digit hour the
   C parser gives up and the regex path of `array_strptime` reads the string, and that path

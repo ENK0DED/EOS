@@ -8,9 +8,9 @@
 //! format is guessed, `strptime.array_strptime` with the format-checking ISO parser of
 //! `np_datetime_strings.c` for an ISO 8601 format and the regex of `TimeRE`
 //! (`strptime.rs`) for the strings it refuses and every other format,
-//! `_to_datetime_with_unit` for `unit=`. The cache of `to_datetime`, where it would merge
-//! equal values of different types, is a typed `NotImplementedError`. The strings
-//! `"now"` and `"today"` read the clock of the `eos-time` context.
+//! `_to_datetime_with_unit` for `unit=`; above 50 repeating objects the cache of unique
+//! values (`cache.rs`). The strings `"now"` and `"today"` read the clock of the `eos-time`
+//! context.
 //! `array_to_datetime_with_tz` serves `pd.DatetimeIndex(list, tz=...)` (`construct.rs`).
 
 use eos_time::datetime::{Date, Naive};
@@ -20,6 +20,7 @@ use eos_time::timedelta::TimeDelta;
 use eos_time::tz;
 use regex::Regex;
 
+use crate::cache::{Container, convert_cached};
 use crate::dts::{Dts, days_in_month, is_leapyear};
 use crate::error::{PdError, PdResult};
 use crate::index::DatetimeIndex;
@@ -171,60 +172,40 @@ pub fn to_datetime(input: &Input, opts: &Options) -> PdResult<Output> {
             Ok(Output::Scalar(index.get(0)?))
         }
         Input::List(elements) => {
-            check_cache(elements, opts)?;
+            if let Some(index) = convert_cached(Container::List, elements, opts)? {
+                return Ok(Output::Index(index));
+            }
             Ok(Output::Index(convert_listlike(
                 &Values::Objects(elements.clone()),
                 opts,
             )?))
         }
         Input::Array(values) | Input::Index(values) => {
-            if let Values::Objects(elements) = values {
-                check_cache(elements, opts)?;
+            let container = if matches!(input, Input::Array(_)) {
+                Container::Array
+            } else {
+                Container::Index
+            };
+            if let Values::Objects(elements) = values
+                && let Some(index) = convert_cached(container, elements, opts)?
+            {
+                return Ok(Output::Index(index));
             }
             Ok(Output::Index(convert_listlike(values, opts)?))
         }
         Input::Series(values) => {
-            if let Values::Objects(elements) = values {
-                check_cache(elements, opts)?;
+            if let Values::Objects(elements) = values
+                && let Some(index) = convert_cached(Container::Series, elements, opts)?
+            {
+                return Ok(Output::Series(index));
             }
             Ok(Output::Series(convert_listlike(values, opts)?))
         }
     }
 }
 
-/// `should_cache` with `_maybe_cache`: converting the unique values instead of all of
-/// them gives the same result unless equal values of different types (`1` and `1.0`, a
-/// `Timestamp` and an equal `datetime`) fall together; those inputs are refused.
-fn check_cache(elements: &[Element], opts: &Options) -> PdResult<()> {
-    if opts.unit.is_some()
-        || opts.format.as_deref().is_some_and(format_is_iso)
-        || elements.len() <= 50
-    {
-        return Ok(());
-    }
-    let numbers = [
-        elements.iter().any(|e| matches!(e, Element::Int(_))),
-        elements
-            .iter()
-            .any(|e| matches!(e, Element::Float(f) if !f.is_nan())),
-        elements.iter().any(|e| matches!(e, Element::Bool(_))),
-    ];
-    let datetimes = [
-        elements.iter().any(|e| matches!(e, Element::DateTime(_))),
-        elements.iter().any(|e| matches!(e, Element::Timestamp(_))),
-    ];
-    let count = |kinds: &[bool]| kinds.iter().filter(|&&k| k).count();
-    if count(&numbers) > 1 || count(&datetimes) > 1 {
-        return Err(not_ported(
-            "more than 50 values that mix numbers or datetimes of different types (the \
-             cache merges equal values of different types)",
-        ));
-    }
-    Ok(())
-}
-
 /// `_convert_listlike_datetimes(arg, format, utc=..., unit=..., errors=..., exact=...)`.
-fn convert_listlike(values: &Values, opts: &Options) -> PdResult<DatetimeIndex> {
+pub(crate) fn convert_listlike(values: &Values, opts: &Options) -> PdResult<DatetimeIndex> {
     let coerce = opts.errors == "coerce";
     match values {
         Values::Datetimes(index) => {

@@ -701,17 +701,53 @@ fn guess_datetime_format() -> Result<(), Error> {
 }
 
 #[test]
-fn to_datetime_cache_of_mixed_types_is_not_ported() {
-    // More than 50 values go through the cache of unique values, which merges `1` with
-    // `1.0` (and a `Timestamp` with an equal `datetime`); the recorder has no such case.
-    let mut mixed: Vec<Element> = (0..30).map(Element::Int).collect();
-    #[allow(clippy::cast_precision_loss)]
-    mixed.extend((0..30).map(|i| Element::Float(i as f64)));
-    let refused = todatetime::to_datetime(&Input::List(mixed), &Options::default());
-    assert_eq!(refused.err().map(|e| e.class), Some("NotImplementedError"));
-    let ints: Vec<Element> = (0..60).map(Element::Int).collect();
-    let converted = todatetime::to_datetime(&Input::List(ints), &Options::default());
-    assert!(matches!(converted, Ok(Output::Index(i)) if i.len() == 60));
+fn to_datetime_cache_of_equal_timestamps_with_unequal_hashes_is_not_ported() -> PdResult<()> {
+    // pandas' object hash table keeps no hashes: whether it takes two equal values with
+    // unequal hashes for one depends on its slots, so the recorder has no such case.
+    let ts = |value: i64, reso: Reso, zone: Option<&Zone>| -> PdResult<Element> {
+        Ok(Timestamp::from_value_and_reso(value, reso, zone)?
+            .map_or(Element::NaT, Element::Timestamp))
+    };
+    let repeat = |a: Element, b: Element| -> Vec<Element> {
+        let mut values = vec![a; 50];
+        values.push(b);
+        values
+    };
+    // `utc=True`: the zones of the second pair are mixed.
+    let opts = Options {
+        utc: true,
+        ..Options::default()
+    };
+    // Year 10000 in seconds and in milliseconds: `hash(self._value)`.
+    let far = repeat(
+        ts(253_402_300_800, Reso::S, None)?,
+        ts(253_402_300_800_000, Reso::Ms, None)?,
+    );
+    // 2024-10-27 01:30 UTC, in Berlin with `fold=1` (hashed as the first 02:30) and in UTC.
+    let berlin = zone::maybe_get_tz(&TzArg::Str("Europe/Berlin".to_owned()))?;
+    let utc = zone::maybe_get_tz(&TzArg::Str("UTC".to_owned()))?;
+    let instant = 1_729_992_600;
+    let fold = repeat(
+        ts(instant, Reso::S, berlin.as_ref())?,
+        ts(instant, Reso::S, utc.as_ref())?,
+    );
+    for values in [far, fold] {
+        for input in [
+            Input::List(values.clone()),
+            Input::Array(Values::Objects(values.clone())),
+            Input::Index(Values::Objects(values.clone())),
+            Input::Series(Values::Objects(values.clone())),
+        ] {
+            let refused = todatetime::to_datetime(&input, &opts)
+                .err()
+                .map(|e| e.class);
+            assert_eq!(refused, Some("NotImplementedError"));
+        }
+        // Up to 50 values go without the cache.
+        let uncached = todatetime::to_datetime(&Input::List(values[1..].to_vec()), &opts);
+        assert!(uncached.is_ok());
+    }
+    Ok(())
 }
 
 // ---------------------------------------------------------------- constructors
