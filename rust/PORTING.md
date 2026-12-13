@@ -11328,8 +11328,11 @@ reply and answers what is raised.
   `macros`): one current-thread runtime is the event loop (asyncio): `async def`
   handlers run on it one at a time between their awaits; `def` handlers run on its
   blocking pool of 40 threads (anyio's thread limiter of `run_in_threadpool`). A panic
-  of either is caught at the join of its task and answered as an unexpected exception
-  (500 problem document, log lines, connection closed); the process goes on.
+  of either (of an `async def` handler also one of its closure before the future exists:
+  the closure is called inside the task) is caught at the join of its task, a panic of a
+  default factory where the parameters are solved; each is answered as an unexpected
+  exception `PanicException` (500 problem document, log lines, connection closed); the
+  process goes on (`framework::panicking_code_on_the_real_server_is_an_unexpected_exception`).
 - **No HTTP library.** The request head and body are parsed by `eos_http::parse`, a
   port of what llhttp accepts as uvicorn configures it, and the connection is the state
   machine of uvicorn's `HttpToolsProtocol` and `RequestResponseCycle`
@@ -11616,6 +11619,8 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | `HTTPException` detail by `repr` | `responses::raised_exceptions` (`http`) |
 | `ERROR_TITLE` replaced before `STATUS_CODE` | `responses::error_page` (`status name in the title`) |
 | An instance of a subclass dumped with its own fields | `responses::content_with_response_model` (`subclass`) |
+| The closure of an `async def` handler called before its task is spawned | `framework::panicking_code_on_the_real_server_is_an_unexpected_exception` (`/before`) |
+| A panic of a default factory not caught | `framework::panicking_code_on_the_real_server_is_an_unexpected_exception` (`/factory`) |
 | `location` before `content-length` | `responses::response_classes`, `wire::wire_probes_answer_as_the_reference` |
 | A falsy `int` interval not replaced by the fallback | `retention::retention_manager_scenarios` (`registration`) |
 | The warning `failed: <exc>` instead of `failed with <exc>` | `retention::retention_manager_scenarios` (`registration`) |

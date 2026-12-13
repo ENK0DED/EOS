@@ -7,7 +7,8 @@
 //! The application routes, runs the handler where FastAPI runs it (an `async def` on the
 //! event loop, a `def` in the thread pool), serializes the reply as the route declares
 //! and answers a raised exception with the handler registered for its class
-//! (`problem::handle`). A panic of a handler is an exception like any other: the 500
+//! (`problem::handle`). A panic of a handler (also of its closure before the future
+//! exists) or of a default factory is an exception like any other: the 500
 //! problem document and a log line, the process goes on.
 
 use std::future::Future;
@@ -300,7 +301,7 @@ impl App {
                     return self.raised(&StarletteHttpException::new(404).into(), &request);
                 };
                 if let Some(signature) = &route.signature {
-                    match signature.solve(&request) {
+                    match contained(|| signature.solve(&request)) {
                         Ok(arguments) => request.arguments = arguments,
                         Err(raised) => return self.raised(&raised, &request),
                     }
@@ -355,8 +356,10 @@ fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
 pub async fn run_handler(handler: &Handler, request: Request) -> HandlerResult {
     match handler {
         Handler::Async(function) => {
-            let future = function(request);
-            match tokio::spawn(future).await {
+            // The closure is called inside the task: code before its future exists
+            // panics there as well.
+            let function = Arc::clone(function);
+            match tokio::spawn(async move { function(request).await }).await {
                 Ok(result) => result,
                 Err(error) => Err(join_error(error)),
             }
@@ -369,6 +372,17 @@ pub async fn run_handler(handler: &Handler, request: Request) -> HandlerResult {
             }
         }
     }
+}
+
+/// Run `step`, a panic of it turned into the exception `PanicException` (the parameters
+/// and their default factories are solved on the connection's task).
+fn contained<T>(step: impl FnOnce() -> Result<T, Raised>) -> Result<T, Raised> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(step)).unwrap_or_else(|payload| {
+        Err(Raised::other(
+            "PanicException",
+            &panic_text(payload.as_ref()),
+        ))
+    })
 }
 
 /// The exception of a task that panicked or was cancelled.

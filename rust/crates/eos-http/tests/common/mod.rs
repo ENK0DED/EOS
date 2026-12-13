@@ -71,10 +71,14 @@ impl Server {
         let settings: SettingsSource =
             Arc::new(move || ServerSettings::defaults(Arc::clone(&host_ip)));
         let sink: Arc<dyn LogSink> = log.clone();
-        let app = Arc::new(
-            eos_http::parity::stub_app(&settings, pins.as_ref(), sink)
-                .unwrap_or_else(|error| panic!("{error}")),
-        );
+        let app = eos_http::parity::stub_app(&settings, pins.as_ref(), sink)
+            .unwrap_or_else(|error| panic!("{error}"));
+        Self::serve(app, log)
+    }
+
+    /// Serve `app`, which logs to `log`.
+    pub fn serve(app: eos_http::app::App, log: Arc<MemoryLog>) -> Self {
+        let app = Arc::new(app);
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap_or_else(|e| panic!("{e}"));
         listener
             .set_nonblocking(true)

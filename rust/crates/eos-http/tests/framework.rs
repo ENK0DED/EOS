@@ -9,11 +9,13 @@ mod common;
 
 use std::sync::Arc;
 
-use eos_http::app::{App, Handler, Reply};
+use eos_http::app::{App, Handler, HandlerResult, Reply};
 use eos_http::log::{Level, MemoryLog};
+use eos_http::params::{Default, Location, Param, Signature};
 use eos_http::parse::{self, Parsed};
 use eos_http::request::Request;
 use eos_http::response::Response;
+use eos_pydantic::schema::Type;
 use eos_pydantic::value::Value;
 
 /// A request as the server builds it from raw bytes.
@@ -234,4 +236,90 @@ fn a_running_handler_survives_the_server() {
         second.starts_with(b"HTTP/1.1 307 Temporary Redirect\r\n"),
         "{second:?}"
     );
+}
+
+#[test]
+fn panicking_code_on_the_real_server_is_an_unexpected_exception() {
+    // Python raises in each of these places; ServerErrorMiddleware answers the 500
+    // problem, `unexpected_exception_handler` logs it, the next request is served.
+    let log = Arc::new(MemoryLog::default());
+    let mut app = App::new(log.clone());
+    let routes: Vec<(&str, Handler)> = vec![
+        (
+            "/before",
+            Handler::asynchronous(|_request: Request| -> std::future::Ready<HandlerResult> {
+                panic!("before the future")
+            }),
+        ),
+        (
+            "/inside",
+            Handler::asynchronous(|_request| async { panic!("inside the future") }),
+        ),
+        (
+            "/sync",
+            Handler::synchronous(|_request| panic!("in the sync handler")),
+        ),
+        (
+            "/ok",
+            Handler::asynchronous(|_request| async { Ok(Reply::Content(Value::Str("ok".into()))) }),
+        ),
+    ];
+    for (path, handler) in routes {
+        app.route("GET", path, path, handler)
+            .unwrap_or_else(|error| panic!("{error}"));
+    }
+    let factory: Arc<dyn Fn() -> Value + Send + Sync> =
+        Arc::new(|| panic!("in the default factory"));
+    let route = App::api_route(
+        "GET",
+        "/factory",
+        "factory",
+        Handler::asynchronous(|_request| async { Ok(Reply::Content(Value::None)) }),
+    )
+    .unwrap_or_else(|error| panic!("{error}"))
+    .with_signature(
+        Signature::new("/factory").param(
+            Param::new(Location::Query, "q", &Type::Str, Default::Factory(factory))
+                .unwrap_or_else(|error| panic!("{error:?}")),
+        ),
+    );
+    app.push(route);
+    let server = common::Server::serve(app, Arc::clone(&log));
+    for (path, message) in [
+        ("/before", "before the future"),
+        ("/inside", "inside the future"),
+        ("/sync", "in the sync handler"),
+        ("/factory", "in the default factory"),
+    ] {
+        let answer = server.exchange(
+            format!("GET {path} HTTP/1.1\r\nHost: localhost:8503\r\n\r\n").as_bytes(),
+            std::time::Duration::from_millis(600),
+        );
+        let text = String::from_utf8_lossy(&answer);
+        assert!(
+            text.starts_with("HTTP/1.1 500 Internal Server Error\r\n"),
+            "{path}: {text:?}"
+        );
+        assert!(
+            text.ends_with(&format!(
+                r#"{{"type":"/problems/internal-server-error","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred.","instance":"{path}"}}<closed>"#
+            )),
+            "{path}: {text:?}"
+        );
+        let records = log.take();
+        assert!(
+            records.iter().any(|record| record.level == Level::Error
+                && record
+                    .exception
+                    .as_ref()
+                    .is_some_and(|(class, text)| { class == "PanicException" && text == message })),
+            "{path}: {records:?}"
+        );
+        let next = server.exchange(
+            b"GET /ok HTTP/1.1\r\nHost: localhost:8503\r\n\r\n",
+            std::time::Duration::from_millis(300),
+        );
+        assert!(next.starts_with(b"HTTP/1.1 200 OK\r\n"), "{path}: {next:?}");
+        assert!(next.ends_with(br#""ok""#), "{path}: {next:?}");
+    }
 }
