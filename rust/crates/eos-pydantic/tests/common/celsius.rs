@@ -1,13 +1,15 @@
 //! `Celsius` of `parity/targets/pydanticfeatures.py`: a type of another package with a plain
 //! validator, a serializer function that sees the dump mode, a JSON Schema and an `__eq__`
-//! that raises.
+//! that raises; `Stamp`, whose comparisons raise; `Left`, `Right` and `Partial`, objects
+//! with the order comparisons of the target.
 
 use std::any::Any;
+use std::cmp::Ordering;
 use std::sync::Arc;
 
 use eos_pydantic::schema::{ExtSerializer, ExtType, JsonSchemaMode, SerMode};
 use eos_pydantic::validate::{CoreSchema, FnError};
-use eos_pydantic::value::{Dict, ExtObject, ExtValue, PyErrorValue, Value, py_hash};
+use eos_pydantic::value::{CompareOp, Dict, ExtObject, ExtValue, PyErrorValue, Value, py_hash};
 
 /// A `Celsius` object.
 #[derive(Debug)]
@@ -221,5 +223,94 @@ impl ExtObject for StampObject {
 
     fn py_hash(&self) -> Option<i64> {
         Some(0)
+    }
+
+    fn try_order(&self, other: &dyn ExtObject) -> Option<Result<Ordering, PyErrorValue>> {
+        // Two stamps of distinct zones compare their offsets, which `BadZone` refuses.
+        other.as_any().is::<Self>().then(|| Err(no_offset()))
+    }
+}
+
+/// An object of the target without comparisons of its own.
+macro_rules! plain_object {
+    ($object:ident, $name:literal) => {
+        #[doc = concat!("`", $name, "` of the target.")]
+        #[derive(Debug)]
+        pub struct $object;
+
+        impl $object {
+            /// The object as a value.
+            #[must_use]
+            pub fn value() -> Value {
+                Value::Ext(ExtValue(Arc::new(Self)))
+            }
+        }
+    };
+}
+
+plain_object!(LeftObject, "Left");
+plain_object!(RightObject, "Right");
+plain_object!(PartialObject, "Partial");
+
+/// The methods of `Left`, `Right` and `Partial` besides their order: `repr` `Name()`,
+/// `==` by identity (two objects are distinct), no hash of the crate.
+macro_rules! plain_methods {
+    ($name:literal) => {
+        fn type_name(&self) -> &str {
+            $name
+        }
+
+        fn repr(&self) -> String {
+            concat!($name, "()").into()
+        }
+
+        fn str(&self) -> String {
+            self.repr()
+        }
+
+        fn equals(&self, _other: &dyn ExtObject) -> bool {
+            false
+        }
+
+        fn is_instance_of(&self, class: &str) -> bool {
+            class == $name
+        }
+
+        fn as_any(&self) -> &dyn Any {
+            self
+        }
+    };
+}
+
+impl ExtObject for LeftObject {
+    plain_methods!("Left");
+}
+
+impl ExtObject for RightObject {
+    plain_methods!("Right");
+
+    fn try_compare(
+        &self,
+        other: &dyn ExtObject,
+        op: CompareOp,
+    ) -> Option<Result<bool, PyErrorValue>> {
+        // Greater than a `Left`, `NotImplemented` for anything else.
+        other
+            .as_any()
+            .is::<LeftObject>()
+            .then_some(Ok(matches!(op, CompareOp::Gt | CompareOp::Ge)))
+    }
+}
+
+impl ExtObject for PartialObject {
+    plain_methods!("Partial");
+
+    fn try_compare(
+        &self,
+        other: &dyn ExtObject,
+        _op: CompareOp,
+    ) -> Option<Result<bool, PyErrorValue>> {
+        // All four comparisons with a `Partial` are false.
+        other.as_any().is::<Self>().then_some(Ok(false))
     }
 }

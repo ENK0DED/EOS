@@ -410,6 +410,23 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
         let _ = other;
         None
     }
+    /// `object <op> other` as the rich comparison of the class returns it, or the exception it
+    /// raises; `None` for `NotImplemented`. Python then asks `other` for the reflected
+    /// operation (`>` for `<`, `>=` for `<=`), and raises `TypeError` where both decline. The
+    /// default answers from [`ExtObject::try_order`]; a class whose four comparisons can all
+    /// be false (a partial order) answers here.
+    ///
+    /// # Errors
+    ///
+    /// What the comparison of the class raises.
+    fn try_compare(
+        &self,
+        other: &dyn ExtObject,
+        op: CompareOp,
+    ) -> Option<Result<bool, PyErrorValue>> {
+        self.try_order(other)
+            .map(|ordering| ordering.map(|ordering| op.holds(Some(ordering))))
+    }
     /// The items `iter(object)` yields, for an object that pydantic-core's lax validation of
     /// a list, tuple, set or frozenset iterates (`extract_sequence_iterable`: an iterable that
     /// is no str, bytes or mapping, such as a numpy array); `None`, the default, for an
@@ -1038,6 +1055,18 @@ impl CompareOp {
         }
     }
 
+    /// The operator of the reflected operation, `b <reflected> a` for `a <op> b` (`>` for
+    /// `<`, `>=` for `<=`).
+    #[must_use]
+    pub fn reflected(self) -> Self {
+        match self {
+            Self::Lt => Self::Gt,
+            Self::Le => Self::Ge,
+            Self::Gt => Self::Lt,
+            Self::Ge => Self::Le,
+        }
+    }
+
     /// Whether the operator holds for an ordering; never for `None` (NaN).
     #[must_use]
     pub fn holds(self, ordering: Option<Ordering>) -> bool {
@@ -1054,7 +1083,8 @@ impl CompareOp {
 /// numbers with numbers, strs (and members of str enums) with strs, bytes with bytes,
 /// tuples with tuples and lists with lists by their first items that are not equal (then by
 /// their lengths), sets and frozensets by inclusion, extension objects by
-/// [`ExtObject::try_order`].
+/// [`ExtObject::try_compare`] of the left one, else of the right one with the reflected
+/// operator.
 ///
 /// # Errors
 ///
@@ -1084,10 +1114,16 @@ fn rich_order(a: &Value, b: &Value, op: CompareOp) -> Result<bool, PyErrorValue>
         (Value::Set(x) | Value::FrozenSet(x), Value::Set(y) | Value::FrozenSet(y)) => {
             deep(|| set_order(x, y, op))
         }
-        (Value::Ext(x), Value::Ext(y)) => match x.0.try_order(y.0.as_ref()) {
-            Some(ordering) => Ok(op.holds(Some(ordering?))),
-            None => Err(not_supported(a, b, op)),
-        },
+        (Value::Ext(x), Value::Ext(y)) => {
+            // `do_richcompare`: the left operand, then the reflected operation of the right one.
+            match x.0.try_compare(y.0.as_ref(), op) {
+                Some(holds) => holds,
+                None => match y.0.try_compare(x.0.as_ref(), op.reflected()) {
+                    Some(holds) => holds,
+                    None => Err(not_supported(a, b, op)),
+                },
+            }
+        }
         _ => Err(not_supported(a, b, op)),
     }
 }

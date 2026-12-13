@@ -161,6 +161,9 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
                     })
                 }
                 "stamp" => celsius::StampObject::value(),
+                "left" => celsius::LeftObject::value(),
+                "right" => celsius::RightObject::value(),
+                "partial" => celsius::PartialObject::value(),
                 "exception" => Value::Exception(PyErrorValue {
                     class: items[0].as_str().expect("class").to_owned(),
                     message: items[1].as_str().expect("message").to_owned(),

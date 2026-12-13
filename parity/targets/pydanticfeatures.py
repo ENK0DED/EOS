@@ -1909,6 +1909,67 @@ def _stamp() -> Stamp:
 register_ext(Stamp, "stamp", lambda value: [], _stamp)
 
 
+class Left:
+    """An object without an order: its comparisons return ``NotImplemented``."""
+
+    def __repr__(self) -> str:
+        """Return ``Left()``."""
+        return "Left()"
+
+
+class Right:
+    """An object greater than every ``Left``: Python takes its answer as the reflected one."""
+
+    def __repr__(self) -> str:
+        """Return ``Right()``."""
+        return "Right()"
+
+    def __lt__(self, other: Any) -> Any:
+        """Return ``False`` for a ``Left``, else ``NotImplemented``."""
+        return False if isinstance(other, Left) else NotImplemented
+
+    def __le__(self, other: Any) -> Any:
+        """Return ``False`` for a ``Left``, else ``NotImplemented``."""
+        return False if isinstance(other, Left) else NotImplemented
+
+    def __gt__(self, other: Any) -> Any:
+        """Return ``True`` for a ``Left``, else ``NotImplemented``."""
+        return True if isinstance(other, Left) else NotImplemented
+
+    def __ge__(self, other: Any) -> Any:
+        """Return ``True`` for a ``Left``, else ``NotImplemented``."""
+        return True if isinstance(other, Left) else NotImplemented
+
+
+class Partial:
+    """An object of which all four order comparisons with another ``Partial`` are false."""
+
+    def __repr__(self) -> str:
+        """Return ``Partial()``."""
+        return "Partial()"
+
+    def __lt__(self, other: Any) -> Any:
+        """Return ``False`` for a ``Partial``, else ``NotImplemented``."""
+        return False if isinstance(other, Partial) else NotImplemented
+
+    def __le__(self, other: Any) -> Any:
+        """Return ``False`` for a ``Partial``, else ``NotImplemented``."""
+        return False if isinstance(other, Partial) else NotImplemented
+
+    def __gt__(self, other: Any) -> Any:
+        """Return ``False`` for a ``Partial``, else ``NotImplemented``."""
+        return False if isinstance(other, Partial) else NotImplemented
+
+    def __ge__(self, other: Any) -> Any:
+        """Return ``False`` for a ``Partial``, else ``NotImplemented``."""
+        return False if isinstance(other, Partial) else NotImplemented
+
+
+register_ext(Left, "left", lambda value: [], Left)
+register_ext(Right, "right", lambda value: [], Right)
+register_ext(Partial, "partial", lambda value: [], Partial)
+
+
 def raising_eq(op: str) -> dict[str, Any]:
     """Return the outcome of ``op`` on two new ``Stamp`` objects, whose ``==`` raises.
 
@@ -4358,7 +4419,9 @@ def record() -> list[Case]:
         "pydantic/features/order",
         order,
         "a < b, a <= b, a > b and a >= b of numbers, str, bytes, tuples, lists, sets, enums, "
-        "UUID and Path, and the TypeError or other exception where Python raises.",
+        "UUID and Path, extension objects (the reflected operation, an order of which all "
+        "four comparisons are false, a comparison that raises), and the TypeError or other "
+        "exception where Python raises.",
     )
     # Two NaN objects where both sides hold one: the recorder passes the objects as they
     # are, and a tuple compares an object equal to itself.
@@ -4378,6 +4441,9 @@ def record() -> list[Case]:
         (UUID(int=1), UUID(int=2)), (UUID(int=2), UUID(int=2)), (UUID(int=1), "a"),
         (Path("a/b"), Path("a/c")), (Path("a/b"), Path("a-b")), (Path("a"), Path("a/b")), (Path("/x"), Path("x")),
         (Path("b"), PurePosixPath("a")), (Path("a"), "a"), (Celsius(1.0), Celsius(2.0)),
+        (Left(), Right()), (Right(), Left()), (Right(), Right()), (Left(), Left()),
+        (Partial(), Partial()), (Partial(), Left()), ([Left()], [Right()]), (_stamp(), _stamp()),
+        ([_stamp()], [_stamp()]),
     ]  # fmt: skip
     for left, right in ordered_pairs:
         for op in _ORDER_OPS:

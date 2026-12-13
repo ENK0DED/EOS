@@ -4925,18 +4925,28 @@ that was made to the port, and the first call that then failed.
   and `pydantic_core`, so the case names each of them. Cases `pydantic/features/class_repr`
   and `class_attributes`.
 - **Order comparisons** (`value::try_py_compare`, `CompareOp`, `py_compare`,
-  `ExtObject::try_order`): `a < b`, `<=`, `>`, `>=` as Python evaluates them: numbers with
+  `ExtObject::try_order`, `ExtObject::try_compare`, `CompareOp::reflected`): `a < b`, `<=`, `>`, `>=` as Python evaluates them: numbers with
   numbers (an int and a float exactly), strs with strs (a member of a str enum is a str,
   of an int enum an int), bytes with bytes, tuples with tuples and lists with lists by the
   first items that are not equal and then by the lengths, sets and frozensets by inclusion
   (the sizes first), UUIDs by their ints and paths by their parts split at `/`. Any other
   pair raises `TypeError` "'<' not supported between instances of 'int' and 'str'" with
   the types of the first pair that does not order (an item inside a list), and what an
-  `==` of items raises comes out as it is. `py_compare` gives `Less`, `Greater` or `Equal`
+  `==` of items raises comes out as it is. Two extension objects compare as
+  `do_richcompare` does: `try_compare` of the left one with the operator, and where it
+  declines (`NotImplemented`) `try_compare` of the right one with the reflected operator
+  (`Left() < Right()` is `Right() > Left()`); where both decline, the `TypeError`.
+  `try_compare` answers from `try_order` by default, and a class whose four comparisons
+  are all false answers in it (`Partial`); an exception of the comparison comes out as it
+  is (`Stamp() < Stamp()` raises `ValueError("no offset")`). Not ported: Python asks the
+  right operand first where its class is a subclass of the left one's that overrides the
+  reflected method; `ExtObject` states no class hierarchy, and no extension type of EOS
+  orders with another one. `py_compare` gives `Less`, `Greater` or `Equal`
   from the operators (`None` where none holds: NaN, sets of which neither holds the
   other). The validators of `_validators.py` compare by it: a `TypeError` becomes
   "Unable to apply constraint". Cases `pydantic/features/order` (every pair with each
-  operator; the test `py_compare_follows_the_operators` derives `py_compare` from them)
+  operator, calls 236–271 of `Left`, `Right`, `Partial` and `Stamp`; the test
+  `py_compare_follows_the_operators` derives `py_compare` from them)
   and `order/validate` (bounds of tuples, bytes, lists and frozensets).
 - **`RecursionError` of `repr`, `str` and `==`** (`Value::try_repr`, `try_str`,
   `try_py_eq`; `stack::C_RECURSION_REMAINING`): CPython counts `PyObject_Repr`,

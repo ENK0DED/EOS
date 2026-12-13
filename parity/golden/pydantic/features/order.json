@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pydantic/features/order",
  "function": "parity.targets.pydanticfeatures:order",
- "description": "a < b, a <= b, a > b and a >= b of numbers, str, bytes, tuples, lists, sets, enums, UUID and Path, and the TypeError or other exception where Python raises.",
+ "description": "a < b, a <= b, a > b and a >= b of numbers, str, bytes, tuples, lists, sets, enums, UUID and Path, extension objects (the reflected operation, an order of which all four comparisons are false, a comparison that raises), and the TypeError or other exception where Python raises.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -2866,6 +2866,450 @@
    },
    "result": {
     "raised": ["TypeError", "'>=' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "Left() < Right()",
+   "args": {
+    "a": ["left"],
+    "b": ["right"],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "Left() <= Right()",
+   "args": {
+    "a": ["left"],
+    "b": ["right"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "Left() > Right()",
+   "args": {
+    "a": ["left"],
+    "b": ["right"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Left() >= Right()",
+   "args": {
+    "a": ["left"],
+    "b": ["right"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Right() < Left()",
+   "args": {
+    "a": ["right"],
+    "b": ["left"],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Right() <= Left()",
+   "args": {
+    "a": ["right"],
+    "b": ["left"],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Right() > Left()",
+   "args": {
+    "a": ["right"],
+    "b": ["left"],
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "Right() >= Left()",
+   "args": {
+    "a": ["right"],
+    "b": ["left"],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "Right() < Right()",
+   "args": {
+    "a": ["right"],
+    "b": ["right"],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'Right' and 'Right'"]
+   }
+  },
+  {
+   "label": "Right() <= Right()",
+   "args": {
+    "a": ["right"],
+    "b": ["right"],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'Right' and 'Right'"]
+   }
+  },
+  {
+   "label": "Right() > Right()",
+   "args": {
+    "a": ["right"],
+    "b": ["right"],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'Right' and 'Right'"]
+   }
+  },
+  {
+   "label": "Right() >= Right()",
+   "args": {
+    "a": ["right"],
+    "b": ["right"],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'Right' and 'Right'"]
+   }
+  },
+  {
+   "label": "Left() < Left()",
+   "args": {
+    "a": ["left"],
+    "b": ["left"],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'Left' and 'Left'"]
+   }
+  },
+  {
+   "label": "Left() <= Left()",
+   "args": {
+    "a": ["left"],
+    "b": ["left"],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'Left' and 'Left'"]
+   }
+  },
+  {
+   "label": "Left() > Left()",
+   "args": {
+    "a": ["left"],
+    "b": ["left"],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'Left' and 'Left'"]
+   }
+  },
+  {
+   "label": "Left() >= Left()",
+   "args": {
+    "a": ["left"],
+    "b": ["left"],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'Left' and 'Left'"]
+   }
+  },
+  {
+   "label": "Partial() < Partial()",
+   "args": {
+    "a": ["partial"],
+    "b": ["partial"],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Partial() <= Partial()",
+   "args": {
+    "a": ["partial"],
+    "b": ["partial"],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Partial() > Partial()",
+   "args": {
+    "a": ["partial"],
+    "b": ["partial"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Partial() >= Partial()",
+   "args": {
+    "a": ["partial"],
+    "b": ["partial"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Partial() < Left()",
+   "args": {
+    "a": ["partial"],
+    "b": ["left"],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'Partial' and 'Left'"]
+   }
+  },
+  {
+   "label": "Partial() <= Left()",
+   "args": {
+    "a": ["partial"],
+    "b": ["left"],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'Partial' and 'Left'"]
+   }
+  },
+  {
+   "label": "Partial() > Left()",
+   "args": {
+    "a": ["partial"],
+    "b": ["left"],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'Partial' and 'Left'"]
+   }
+  },
+  {
+   "label": "Partial() >= Left()",
+   "args": {
+    "a": ["partial"],
+    "b": ["left"],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'Partial' and 'Left'"]
+   }
+  },
+  {
+   "label": "[Left()] < [Right()]",
+   "args": {
+    "a": [
+     "list",
+     ["left"]
+    ],
+    "b": [
+     "list",
+     ["right"]
+    ],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[Left()] <= [Right()]",
+   "args": {
+    "a": [
+     "list",
+     ["left"]
+    ],
+    "b": [
+     "list",
+     ["right"]
+    ],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[Left()] > [Right()]",
+   "args": {
+    "a": [
+     "list",
+     ["left"]
+    ],
+    "b": [
+     "list",
+     ["right"]
+    ],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[Left()] >= [Right()]",
+   "args": {
+    "a": [
+     "list",
+     ["left"]
+    ],
+    "b": [
+     "list",
+     ["right"]
+    ],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "Stamp() < Stamp()",
+   "args": {
+    "a": ["stamp"],
+    "b": ["stamp"],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
+   }
+  },
+  {
+   "label": "Stamp() <= Stamp()",
+   "args": {
+    "a": ["stamp"],
+    "b": ["stamp"],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
+   }
+  },
+  {
+   "label": "Stamp() > Stamp()",
+   "args": {
+    "a": ["stamp"],
+    "b": ["stamp"],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
+   }
+  },
+  {
+   "label": "Stamp() >= Stamp()",
+   "args": {
+    "a": ["stamp"],
+    "b": ["stamp"],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
+   }
+  },
+  {
+   "label": "[Stamp()] < [Stamp()]",
+   "args": {
+    "a": [
+     "list",
+     ["stamp"]
+    ],
+    "b": [
+     "list",
+     ["stamp"]
+    ],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
+   }
+  },
+  {
+   "label": "[Stamp()] <= [Stamp()]",
+   "args": {
+    "a": [
+     "list",
+     ["stamp"]
+    ],
+    "b": [
+     "list",
+     ["stamp"]
+    ],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
+   }
+  },
+  {
+   "label": "[Stamp()] > [Stamp()]",
+   "args": {
+    "a": [
+     "list",
+     ["stamp"]
+    ],
+    "b": [
+     "list",
+     ["stamp"]
+    ],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
+   }
+  },
+  {
+   "label": "[Stamp()] >= [Stamp()]",
+   "args": {
+    "a": [
+     "list",
+     ["stamp"]
+    ],
+    "b": [
+     "list",
+     ["stamp"]
+    ],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["ValueError", "no offset"]
    }
   }
  ]
