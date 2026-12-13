@@ -3666,7 +3666,8 @@ fn dict_operations() -> Result<(), Error> {
     Ok(())
 }
 
-/// Replays `hash_value(value)`: [`py_hash`](eos_pydantic::value::py_hash) of each value.
+/// Replays `hash_value(value)`: [`py_hash`](eos_pydantic::value::py_hash) of each value,
+/// and [`tuple_hash`](eos_pydantic::value::tuple_hash) of the item hashes of a tuple.
 #[test]
 fn hashes() -> Result<(), Error> {
     let registry = registry();
@@ -3674,6 +3675,19 @@ fn hashes() -> Result<(), Error> {
     for call in &eos_parity::Case::load("pydantic/features/hash_value")?.calls {
         let value = common::decode(call.arg("value")?, registry);
         let hash = eos_pydantic::value::py_hash(&value).expect("a hash of the crate");
+        if let Value::Tuple(items) = &value {
+            // The public tuple hash over the hashes of the items gives the same.
+            let lanes: Vec<i64> = items
+                .iter()
+                .map(|item| eos_pydantic::value::py_hash(item).expect("a hash of the crate"))
+                .collect();
+            assert_eq!(
+                eos_pydantic::value::tuple_hash(&lanes),
+                call.result().expect("a recorded result").as_i64()?,
+                "{}",
+                call.label
+            );
+        }
         report.add(call.compare_result(Golden::Int(hash)));
     }
     report.finish();

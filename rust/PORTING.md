@@ -4902,7 +4902,9 @@ that was made to the port, and the first call that then failed.
   each width, bytes, enum members and frozensets), and `pydantic/features/hash_value`, the
   hash itself of 60 values: ints around the modulus `2**61 - 1` and past 64 bits, `-1`
   (which hashes to `-2`, as `-2` does), floats, bools, `None`, strs, bytes, tuples,
-  frozensets and enum members.
+  frozensets and enum members. `value::tuple_hash` gives `hash(tuple)` from the hashes of
+  the items, for a caller that hashes its items itself; the test `hashes` checks it on the
+  tuples of the case.
 - **`Dict`**: the keys are found by their hash ([`py_hash`]) and Python's `==`, as
   CPython's `dict` compares only keys of the same hash; a key whose hash the crate does
   not compute (a frozen model, an extension value without `ExtObject::py_hash`) is

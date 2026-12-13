@@ -1812,7 +1812,7 @@ pub fn py_hash(value: &Value) -> Option<i64> {
         Value::Float(float) => Some(float_hash(*float)),
         Value::Str(text) => Some(str_hash(text)),
         Value::Bytes(bytes) => Some(bytes_hash(bytes)),
-        Value::Tuple(items) => deep(|| tuple_hash(items)),
+        Value::Tuple(items) => deep(|| items_tuple_hash(items)),
         Value::Enum(member) if member.class.kind == EnumKind::Plain => {
             Some(str_hash(member.name()))
         }
@@ -2067,25 +2067,46 @@ impl PowiExact for f64 {
     }
 }
 
-/// `tuplehash` of CPython 3.13 (xxHash-based).
-fn tuple_hash(items: &[Value]) -> Option<i64> {
-    const PRIME_1: u64 = 11_400_714_785_074_694_791;
-    const PRIME_2: u64 = 14_029_467_366_897_019_727;
-    const PRIME_5: u64 = 2_870_177_450_012_600_261;
-    let mut acc: u64 = PRIME_5;
-    for item in items {
-        #[allow(clippy::cast_sign_loss, reason = "CPython's cast to Py_uhash_t")]
-        let lane = py_hash(item)? as u64;
-        acc = acc.wrapping_add(lane.wrapping_mul(PRIME_2));
-        acc = acc.rotate_left(31);
-        acc = acc.wrapping_mul(PRIME_1);
-    }
-    acc = acc.wrapping_add((items.len() as u64) ^ (PRIME_5 ^ 3_527_539));
+/// The primes of xxHash that `tuplehash` of CPython 3.13 uses.
+const XXPRIME_1: u64 = 11_400_714_785_074_694_791;
+const XXPRIME_2: u64 = 14_029_467_366_897_019_727;
+const XXPRIME_5: u64 = 2_870_177_450_012_600_261;
+
+/// One item of `tuplehash`: the accumulator after the item of hash `lane`.
+fn tuple_lane(acc: u64, lane: i64) -> u64 {
+    let acc = acc.wrapping_add(lane.cast_unsigned().wrapping_mul(XXPRIME_2));
+    acc.rotate_left(31).wrapping_mul(XXPRIME_1)
+}
+
+/// The end of `tuplehash`: the length mixed in, and `-1` (an error in CPython) replaced.
+fn tuple_finish(acc: u64, len: usize) -> i64 {
+    let acc = acc.wrapping_add((len as u64) ^ (XXPRIME_5 ^ 3_527_539));
     if acc == u64::MAX {
-        return Some(1_546_275_796);
+        return 1_546_275_796;
     }
-    #[allow(clippy::cast_possible_wrap, reason = "CPython's cast to Py_hash_t")]
-    Some(acc as i64)
+    acc.cast_signed()
+}
+
+/// Returns `hash(tuple)` of CPython 3.13 for a tuple whose items hash to `hashes`, in
+/// order (`tuplehash` of `Objects/tupleobject.c`, xxHash-based): what [`py_hash`] gives
+/// for a tuple of values of these hashes, for a caller that hashes the items itself.
+#[must_use]
+pub fn tuple_hash(hashes: &[i64]) -> i64 {
+    tuple_finish(
+        hashes
+            .iter()
+            .fold(XXPRIME_5, |acc, &lane| tuple_lane(acc, lane)),
+        hashes.len(),
+    )
+}
+
+/// `tuplehash` of the items, `None` where the crate does not compute the hash of an item.
+fn items_tuple_hash(items: &[Value]) -> Option<i64> {
+    let mut acc = XXPRIME_5;
+    for item in items {
+        acc = tuple_lane(acc, py_hash(item)?);
+    }
+    Some(tuple_finish(acc, items.len()))
 }
 
 /// Returns the items of a new Python `set` built by adding `items` in order: equal items
