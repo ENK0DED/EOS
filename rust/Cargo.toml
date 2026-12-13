@@ -45,6 +45,7 @@ eos-server = { path = "crates/eos-server" }
 eos-emplan = { path = "crates/eos-emplan" }
 eos-search = { path = "crates/eos-search" }
 eos-heatpump = { path = "crates/eos-heatpump" }
+eos-commonsettings = { path = "crates/eos-commonsettings" }
 
 base64 = "0.22"
 cc = "1"

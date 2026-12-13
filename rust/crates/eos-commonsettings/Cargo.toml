@@ -1,0 +1,24 @@
+[package]
+name = "eos-commonsettings"
+description = "The settings models of core, optimization, utils, server and dash of Akkudoktor-EOS, on eos-pydantic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-coremodel.workspace = true
+eos-pydantic.workspace = true
+# Python's `str` methods, `int(str)`, `float(str)` and `repr(str)`.
+eos-time.workspace = true
+num-bigint.workspace = true
+num-traits.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+eos-numeric.workspace = true

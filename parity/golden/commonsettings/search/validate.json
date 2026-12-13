@@ -1,0 +1,4968 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/search/validate",
+ "function": "parity.targets.commonsettings:validate",
+ "description": "SearchCommonSettings.model_validate and model_validate_json: the defaults, every field with values of every JSON type, the strings an environment variable gives and Python values beyond JSON, extra keys and the input types of a model.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "defaults",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "defaults json",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "extra key",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "unknown": 1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "not a dict",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": ["list", 1],
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of SearchCommonSettings",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "SearchCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\n  Input should be a valid dictionary or instance of SearchCommonSettings [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of SearchCommonSettings\",\"input\":[1],\"ctx\":{\"class_name\":\"SearchCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "str input",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "abc",
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of SearchCommonSettings",
+       "input": "abc",
+       "ctx": {
+        "class_name": "SearchCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\n  Input should be a valid dictionary or instance of SearchCommonSettings [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of SearchCommonSettings\",\"input\":\"abc\",\"ctx\":{\"class_name\":\"SearchCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "None input",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": null,
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of SearchCommonSettings",
+       "input": null,
+       "ctx": {
+        "class_name": "SearchCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\n  Input should be a valid dictionary or instance of SearchCommonSettings [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of SearchCommonSettings\",\"input\":null,\"ctx\":{\"class_name\":\"SearchCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "json array",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "[]",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "SearchCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"SearchCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "json invalid",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 1",
+       "input": "{",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value='{', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python None",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": null
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python True",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": true
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python False",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": false
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": false,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":false,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": 0
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": 1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python -1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": -1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": -1,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":-1,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 59",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": 59
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=59.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "404d800000000000", "repr": "59.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404d800000000000", "repr": "59.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404d800000000000", "repr": "59.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":59.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 60",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": 60
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=60.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":60.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 2**63",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": ["int", "9223372036854775808"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=9.223372036854776e+18, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":9.223372036854776e+18,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python -2**63-1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": ["int", "-9223372036854775809"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": ["int", "-9223372036854775809"],
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":-9223372036854775809,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 10**400",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value=1000000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 0.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "0000000000000000", "repr": "0.0"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python -0.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":-0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 1.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 0.95",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fee666666666666", "repr": "0.95"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=0.95, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3fee666666666666", "repr": "0.95"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3fee666666666666", "repr": "0.95"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3fee666666666666", "repr": "0.95"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":0.95,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 59.999999999999996",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=59.99999999999999, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":59.99999999999999,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 60.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "404e000000000000", "repr": "60.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=60.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":60.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python 1e308",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1e+308, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1e+308,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python nan",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python inf",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python -inf",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str empty",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": ""
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str 1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "1"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str 0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "0"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": "0",
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value='0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":\"0\",\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str 1.5",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "1.5"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.5, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.5,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str true",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "true"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "true",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"true\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str True",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "True"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "True",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='True', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"True\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str off",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "off"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "off",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"off\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str ' 5 '",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": " 5 "
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=5.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":5.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str null",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "null"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "null",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"null\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str None",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "None"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "None",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"None\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str nan",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "nan"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": "nan",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str inf",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "inf"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": "inf",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str 1_000",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "1_000"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1000.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1000.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str \u0663",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "\u0663"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "\u0663",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='\u0663', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"\u0663\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python str abc",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "abc"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "abc",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python list empty",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": ["list"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python list [1]",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": ["list", 1]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python dict empty",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python dict {a: 1}",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {
+      "a": 1
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python bytes",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$bytes": "MQ=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds python tuple",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": ["tuple", 1]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": ["tuple", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value=(1,), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json null",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": null}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json true",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": true}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json 0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": 0}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json 1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": 1}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json -1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": -1}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": -1,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be greater than 0 [type=greater_than, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":-1,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json 1.5",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": 1.5}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.5, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.5,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json 1e400",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": 1e400}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json NaN",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": NaN}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json -Infinity",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": -Infinity}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a finite number [type=finite_number, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a finite number\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json 9223372036854775808",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": 9223372036854775808}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=9.223372036854776e+18, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":9.223372036854776e+18,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json \"\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": \"\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json \"1\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": \"1\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json \" 5 \"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": \" 5 \"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=5.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":5.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json \"true\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": \"true\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "true",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"true\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json \"null\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": \"null\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "null",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"null\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json \"abc\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": \"abc\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "abc",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json []",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": []}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds json {}",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"time_budget_seconds\": {}}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "time_budget_seconds"],
+       "msg": "Input should be a valid number",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\ntime_budget_seconds\n  Input should be a valid number [type=float_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"time_budget_seconds\"],\"msg\":\"Input should be a valid number\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python None",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": null
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": null,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":null,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python True",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": true
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": true,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":true,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python False",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": false
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": false,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":false,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": 0
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": 0,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":0,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": 1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": 1,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":1,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python -1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": -1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": -1,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":-1,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 59",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": 59
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": 59,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=59, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":59,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 60",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": 60
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": 60,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=60, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":60,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 2**63",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ["int", "9223372036854775808"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["int", "9223372036854775808"],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":9223372036854775808,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python -2**63-1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ["int", "-9223372036854775809"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["int", "-9223372036854775809"],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":-9223372036854775809,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 10**400",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=1000000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 0.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "0000000000000000", "repr": "0.0"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":0.0,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python -0.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":-0.0,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 1.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":1.0,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 0.95",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "3fee666666666666", "repr": "0.95"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "3fee666666666666", "repr": "0.95"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=0.95, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":0.95,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 59.999999999999996",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=59.99999999999999, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":59.99999999999999,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 60.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "404e000000000000", "repr": "60.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "404e000000000000", "repr": "60.0"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=60.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":60.0,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python 1e308",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":1e+308,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python nan",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":NaN,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python inf",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":Infinity,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python -inf",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":-Infinity,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str empty",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ""
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str 1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "1"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "1",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str 0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "0"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "0",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"0\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str 1.5",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "1.5"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "1.5",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"1.5\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str true",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "true"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "true",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"true\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str True",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "True"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "True",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='True', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"True\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str off",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "off"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "off",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str ' 5 '",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": " 5 "
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": " 5 ",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=' 5 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\" 5 \",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str null",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "null"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "null",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"null\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str None",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "None"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "None",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"None\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str nan",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "nan"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "nan",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"nan\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str inf",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "inf"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "inf",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"inf\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str 1_000",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "1_000"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "1_000",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='1_000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"1_000\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str \u0663",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "\u0663"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "\u0663",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='\u0663', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"\u0663\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python str abc",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "abc"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "abc",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"abc\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python list empty",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ["list"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["list"],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":[],\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python list [1]",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ["list", 1]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["list", 1],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":[1],\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python dict empty",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":{},\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python dict {a: 1}",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {
+      "a": 1
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {
+        "a": 1
+       },
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":{\"a\":1},\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python bytes",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": {"$bytes": "MQ=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$bytes": "MQ=="},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort python tuple",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ["tuple", 1]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["tuple", 1],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=(1,), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":[1],\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json null",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": null}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": null,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":null,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json true",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": true}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": true,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":true,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json 0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": 0}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": 0,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":0,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json 1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": 1}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": 1,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":1,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json -1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": -1}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": -1,
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":-1,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json 1.5",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": 1.5}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":1.5,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json 1e400",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": 1e400}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":Infinity,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json NaN",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": NaN}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":NaN,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json -Infinity",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": -Infinity}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":-Infinity,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json 9223372036854775808",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": 9223372036854775808}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["int", "9223372036854775808"],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":9223372036854775808,\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json \"\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": \"\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json \"1\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": \"1\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "1",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json \" 5 \"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": \" 5 \"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": " 5 ",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=' 5 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\" 5 \",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json \"true\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": \"true\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "true",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"true\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json \"null\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": \"null\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "null",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"null\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json \"abc\"",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": \"abc\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "abc",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"abc\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json []",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": []}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": ["list"],
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":[],\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort json {}",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": "{\"effort\": {}}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": {},
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":{},\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds 5e-324",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=5e-324, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "0000000000000001", "repr": "5e-324"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "0000000000000001", "repr": "5e-324"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "0000000000000001", "repr": "5e-324"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":5e-324,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds 1e-300",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1e-300, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1e-300,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds 30.0",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=30.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":30.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds 1e+308",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1e+308, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1e+308,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds '30'",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "30"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=30.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":30.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds ' 30 '",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": " 30 "
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=30.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":30.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "time_budget_seconds '1e3'",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": "1e3"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=1000.0, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": ["time_budget_seconds"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      ["time_budget_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":1000.0,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort 'LOW'",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "LOW"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort='LOW')"
+     },
+     "fields_set": ["effort"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": "LOW"
+      },
+      ["effort"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "LOW"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "LOW"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"LOW\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort 'low'",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "low"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "SearchCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "effort"],
+       "msg": "Input should be 'LOW', 'NORMAL' or 'HIGH'",
+       "input": "low",
+       "ctx": {
+        "expected": "'LOW', 'NORMAL' or 'HIGH'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for SearchCommonSettings\neffort\n  Input should be 'LOW', 'NORMAL' or 'HIGH' [type=enum, input_value='low', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"effort\"],\"msg\":\"Input should be 'LOW', 'NORMAL' or 'HIGH'\",\"input\":\"low\",\"ctx\":{\"expected\":\"'LOW', 'NORMAL' or 'HIGH'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort 'HIGH'",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": "HIGH"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort='HIGH')"
+     },
+     "fields_set": ["effort"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      ["effort"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"HIGH\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "effort ['enum', 'SearchEffort', 'HIGH']",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "effort": ["enum", "SearchEffort", "HIGH"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort='HIGH')"
+     },
+     "fields_set": ["effort"],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      ["effort"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"HIGH\"}"
+     }
+    }
+   }
+  }
+ ]
+}

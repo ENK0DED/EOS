@@ -1,0 +1,162 @@
+//! What the settings models read from outside the model: the process environment, the
+//! configuration (`SettingsBaseModel.config`), the energy management (`get_ems()`), the user
+//! database, the host lookup and the log.
+//!
+//! In Python these are module globals and class variables that every model reads at the
+//! moment it validates or computes a field. The port keeps one process-wide [`Runtime`] with
+//! a trait object for each, read by the validators and computed fields of the classes of
+//! this crate. [`Runtime::system`] is what a plain EOS process reads; [`install`] replaces it
+//! (the configuration sets `SettingsBaseModel.config`), [`scoped`] replaces it for the length
+//! of a closure, one closure at a time (the replays of the golden cases).
+
+use std::ffi::OsString;
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
+
+use eos_pydantic::value::{PyErrorValue, Value};
+
+/// `os.environ`: the variables of the process.
+pub trait Environment: Send + Sync {
+    /// `os.environ.get(name)`: the value of a variable, `None` where it is not set.
+    fn get(&self, name: &str) -> Option<OsString>;
+
+    /// `name in os.environ`.
+    fn contains(&self, name: &str) -> bool {
+        self.get(name).is_some()
+    }
+}
+
+/// The environment of the process (`std::env::var_os`).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ProcessEnvironment;
+
+impl Environment for ProcessEnvironment {
+    fn get(&self, name: &str) -> Option<OsString> {
+        std::env::var_os(name)
+    }
+}
+
+/// A fixed set of variables, for a caller that runs the models with another environment.
+#[derive(Debug, Clone, Default)]
+pub struct FixedEnvironment(pub Vec<(String, OsString)>);
+
+impl Environment for FixedEnvironment {
+    fn get(&self, name: &str) -> Option<OsString> {
+        self.0
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.clone())
+    }
+}
+
+/// `SettingsBaseModel.config`: what the settings models read of the configuration EOS
+/// (`ConfigEOS`, `config/config.py`).
+///
+/// WAITING (eos-cache): the configuration and the registry of `core/coreabc.py` are ported
+/// in other packages; until they are, the caller that owns the configuration implements this.
+pub trait SettingsConfig: Send + Sync {
+    /// `config.general.data_output_path`: a `pathlib.Path` value
+    /// (`eos_pydantic::ext::PathObject`), `None`, or the exception the access raises.
+    ///
+    /// # Errors
+    ///
+    /// The exception of the attribute access (an `AttributeError` of a configuration that
+    /// is not set up).
+    fn data_output_path(&self) -> Result<Value, PyErrorValue>;
+}
+
+/// loguru's `logger`: where the log records of the models go.
+pub trait LogSink: Send + Sync {
+    /// One record: the level name (`WARNING`) and the formatted message.
+    fn log(&self, level: &str, message: &str);
+}
+
+/// A sink that drops every record (the default: the logging set-up of EOS is another
+/// package, which installs its sink).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DiscardLog;
+
+impl LogSink for DiscardLog {
+    fn log(&self, _level: &str, _message: &str) {}
+}
+
+/// What the settings models read from outside the model.
+#[derive(Clone)]
+pub struct Runtime {
+    /// `os.environ`.
+    pub environment: Arc<dyn Environment>,
+    /// `SettingsBaseModel.config`; `None` is the class variable's default `None`.
+    pub config: Option<Arc<dyn SettingsConfig>>,
+    /// loguru's `logger`.
+    pub log: Arc<dyn LogSink>,
+}
+
+impl Runtime {
+    /// The runtime of a plain process: its environment, no configuration, no log sink.
+    #[must_use]
+    pub fn system() -> Self {
+        Self {
+            environment: Arc::new(ProcessEnvironment),
+            config: None,
+            log: Arc::new(DiscardLog),
+        }
+    }
+}
+
+impl std::fmt::Debug for Runtime {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Runtime")
+            .field("config", &self.config.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
+/// The runtime of the process; `None` until one is installed.
+static CURRENT: RwLock<Option<Arc<Runtime>>> = RwLock::new(None);
+
+/// Held by [`scoped`] while its closure runs.
+static SCOPE: Mutex<()> = Mutex::new(());
+
+/// Returns the runtime the models read now.
+#[must_use]
+pub fn current() -> Arc<Runtime> {
+    let guard = CURRENT.read().unwrap_or_else(PoisonError::into_inner);
+    match &*guard {
+        Some(runtime) => Arc::clone(runtime),
+        None => Arc::new(Runtime::system()),
+    }
+}
+
+/// Makes `runtime` the runtime of the process and returns the one it replaces.
+pub fn install(runtime: Runtime) -> Arc<Runtime> {
+    let mut guard = CURRENT.write().unwrap_or_else(PoisonError::into_inner);
+    let previous = guard.take().unwrap_or_else(|| Arc::new(Runtime::system()));
+    *guard = Some(Arc::new(runtime));
+    previous
+}
+
+/// Puts the runtime back when the closure of [`scoped`] ends, also by a panic.
+struct Restore(Option<Arc<Runtime>>);
+
+impl Drop for Restore {
+    fn drop(&mut self) {
+        let mut guard = CURRENT.write().unwrap_or_else(PoisonError::into_inner);
+        *guard = self.0.take();
+    }
+}
+
+/// Runs `f` with `runtime` installed and puts the previous runtime back afterwards. Calls
+/// of `scoped` on several threads run one after the other.
+pub fn scoped<T>(runtime: Runtime, f: impl FnOnce() -> T) -> T {
+    let _scope = SCOPE.lock().unwrap_or_else(PoisonError::into_inner);
+    let previous = {
+        let mut guard = CURRENT.write().unwrap_or_else(PoisonError::into_inner);
+        guard.replace(Arc::new(runtime))
+    };
+    let _restore = Restore(previous);
+    f()
+}
+
+/// `logger.<level>(message)` on the sink of the current runtime.
+pub fn log(level: &str, message: &str) {
+    current().log.log(level, message);
+}

@@ -390,6 +390,12 @@ TARGETS = {
             "the models of akkudoktoreos.devices.heatpump: validation, validators, frozen, dumps",
         ),
         Target(
+            "commonsettings",
+            "commonsettings",
+            "parity.targets.commonsettings",
+            "settings models of core, optimization, utils, server and dash",
+        ),
+        Target(
             "pydantic_models",
             "pydantic/models",
             "parity.targets.pydanticmodels",

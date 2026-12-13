@@ -9322,3 +9322,45 @@ identifiers (`read_catalog`, `list_heat_pump_presets`).
     indices must be integers, not 'str'")`, and a profile whose `profile_id` is `"\ud800"`
     its `ValidationError`. The port raises the typed error `LoneSurrogate` for each
     (list, get and read).
+## Settings models of core, optimization, utils, server and dash (`eos-commonsettings`)
+
+The settings models that belong to no device and no forecast provider, each with its
+fields (type, default, constraints, `json_schema_extra`), validators, computed fields,
+error texts and dumps, and the functions of their modules: `config/configabc.py` without
+the time windows, `core/emsettings.py`, `core/logsettings.py` with `core/logabc.py`,
+`UtilsCommonSettings` of `utils/utils.py` and `optimization/searchsettings.py`. Built on
+`eos-pydantic` (validation, dumps) and `eos-coremodel` (`PydanticBaseModel`: config,
+`_uuid`, the overridden `model_dump` and `model_dump_json`).
+
+Recorded by `parity/targets/commonsettings.py` (golden `parity/golden/commonsettings`),
+replayed by `crates/eos-commonsettings/tests/golden_*.rs`. Each model has a `validate`
+case (Python values of every JSON type, the strings an environment variable gives —
+`"1"`, `"true"`, `" 5 "`, `""`, `"null"`, `"٣"` —, big ints, NaN and infinities, lists,
+dicts, bytes, tuples, and JSON texts of every kind, per field), an `assign` case
+(`validate_assignment` of the base model) and the shared cases `dump` (the overridden
+dumps with `exclude_unset`, `exclude_defaults`, `exclude_none`, `by_alias`, `mode="json"`,
+`include`, `exclude`, `include_computed_fields`, `exclude_computed_fields` and an indent)
+and `describe` (`model_fields`, computed fields, config and validators of each class,
+compared with the declaration). No case uses a tolerance.
+
+**What a model reads from outside** is one process-wide `runtime::Runtime`: the
+environment (`os.environ`), the configuration (`SettingsBaseModel.config`, a class
+variable that `ConfigEOS` sets), the log sink (loguru), and from the optimization and
+server settings on the energy management, the host lookup and the user database. Python
+reads these globals at the moment a validator or computed field runs; the port reads the
+installed runtime at the same moment (`runtime::install`, `runtime::scoped` for one
+closure at a time). The target sets them per call (`_runtime`) and records what the
+call did with them: log records (level and message), the names given to
+`socket.gethostbyname` and `pwd.getpwnam` with their answers. The configuration and the
+energy management are traits of this crate, marked `WAITING (eos-cache)`, until the
+registry of `core/coreabc.py` is ported.
+
+| Python | Rust | What to know | Case |
+|---|---|---|---|
+| `ems_default_mode()` as `default_factory` of `mode` | `emsettings::ems_default_mode` | Reads the environment at each new instance: `OPTIMIZATION` where `HASSIO_TOKEN` or `SUPERVISOR_TOKEN` is set (also empty), else `DISABLED`. The description of the field names the default of the environment when the class is built (Python: at import). | `ems/validate` "defaults add-on", "defaults supervisor" (a wrong member fails calls 248, 249); `ems/ems_default_mode_env` |
+| `Field(default=5, ge=1)` and `default=300.0` on `float` | `Field::default(5)`, `Field::default(300.0)` | Defaults are not validated: `startup_delay` stays the int `5` (`5` in Python mode, `5.0` in JSON), `interval` the float. | `dump` (`300` for `300.0` fails call 24) |
+| `_validate_notify_url` | `emsettings::validate_notify_url` | `str.strip()` with Python's white space (`\x85`, `　`); empty after stripping is `None`; the stripped text must start with `http://` or `https://` (case matters: `HTTP://a` is refused). | `ems/validate` "notify_url '\\t'", "' '", "'\\x85'" (`is_empty` without strip fails calls 257, 262, 263) |
+| `validate_level` (after, `console_level`, `file_level`) | `logsettings::validate_level` | `str.upper()` of Python (`ﬁ` is `FI`, `straße` `STRASSE`, neither a level); `NONE` in any case is `None`; the message shows the value as given. `api_level` has no validator. | `logging/validate` (`NONE` dropped fails calls 98, 158, 197) |
+| `file_path`: `SettingsBaseModel.config.general.data_output_path / "eos.log"` in `try/except Exception` | `logsettings::file_path`, `join_path` | `None` without a configuration and for a path of `None`; the join normalizes as `PosixPath` (`a//b/./c/` gives `a/b/c/eos.log`, `''` gives `eos.log`, `/` gives `/eos.log`, `//net` keeps two slashes). | `logging/validate` "file_path config ..." (a second slash after a root fails call 229) |
+| `SearchCommonSettings.time_budget_seconds: Optional[float] = Field(None, gt=0, allow_inf_nan=False)` | `Field::default(None).gt(0).allow_inf_nan(false)` | NaN and both infinities are refused before `gt`; `5e-324` passes. | `search/validate` (without `allow_inf_nan` calls 26 to 28 fail) |
+| `runtime_environment()` | `configabc::runtime_environment(python_version)` | The Python version is an argument (`REFERENCE_PYTHON_VERSION`, `3.13.13`). `os.getenv("HOMEASSISTANT_VERSION", "unknown")` keeps an empty value. `/.dockerenv` is looked up with `Path::exists`, which takes every error for "no" as `os.path.exists` does; the machine of the recording has none, so that branch has no case. A value that is not UTF-8 is the typed `Unported` error (Python keeps lone surrogates). | `configabc/runtime_environment_env` |

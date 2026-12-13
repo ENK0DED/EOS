@@ -1,0 +1,389 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/logging/assign",
+ "function": "parity.targets.commonsettings:assign",
+ "description": "Assignment to the levels of LoggingCommonSettings, valid and refused, and to the computed field.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "console_level 'info'",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "console_level",
+    "value": "info",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level='INFO', file_level=None, file_path=None)"
+     },
+     "fields_set": ["console_level"],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": "INFO",
+       "file_level": null
+      },
+      ["console_level"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": "INFO",
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": "INFO",
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":\"INFO\",\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "console_level 'none'",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "console_level",
+    "value": "none",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": ["console_level"],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null
+      },
+      ["console_level"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "console_level 'bad'",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "console_level",
+    "value": "bad",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "LoggingCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "console_level"],
+       "msg": "Value error, Logging level bad not supported",
+       "input": "bad",
+       "ctx": {
+        "error": ["exception", "ValueError", "Logging level bad not supported"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for LoggingCommonSettings\nconsole_level\n  Value error, Logging level bad not supported [type=value_error, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"console_level\"],\"msg\":\"Value error, Logging level bad not supported\",\"input\":\"bad\",\"ctx\":{\"error\":\"Logging level bad not supported\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "file_level None",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "file_level",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": ["file_level"],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null
+      },
+      ["file_level"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "file_level 1",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "file_level",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "LoggingCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "file_level"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for LoggingCommonSettings\nfile_level\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"file_level\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "api_level 'anything'",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "api_level",
+    "value": "anything",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level='anything', console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": ["api_level"],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": "anything",
+       "console_level": null,
+       "file_level": null
+      },
+      ["api_level"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": "anything",
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": "anything",
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":\"anything\",\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "file_path '/x'",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "file_path",
+    "value": "/x",
+    "context": null
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property 'file_path' of 'LoggingCommonSettings' object has no setter"
+   }
+  }
+ ]
+}

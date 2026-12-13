@@ -1,0 +1,675 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/ems/assign",
+ "function": "parity.targets.commonsettings:assign",
+ "description": "Assignment to each field of EnergyManagementCommonSettings with validation (validate_assignment of PydanticBaseModel), valid and refused values, and the computed field.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "startup_delay 2",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "startup_delay",
+    "value": 2,
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=2.0, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": ["startup_delay"],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": {"$f64": "4000000000000000", "repr": "2.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      ["startup_delay"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": {"$f64": "4000000000000000", "repr": "2.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4000000000000000", "repr": "2.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":2.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "startup_delay 0.5",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "startup_delay",
+    "value": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EnergyManagementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "startup_delay"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "ctx": {
+        "ge": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for EnergyManagementCommonSettings\nstartup_delay\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"startup_delay\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0.5,\"ctx\":{\"ge\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "interval '120'",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "interval",
+    "value": "120",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=120.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": ["interval"],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "405e000000000000", "repr": "120.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      ["interval"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "405e000000000000", "repr": "120.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "405e000000000000", "repr": "120.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":120.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "interval None",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "interval",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EnergyManagementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "interval"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for EnergyManagementCommonSettings\ninterval\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"interval\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "mode 'PREDICTION'",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "mode",
+    "value": "PREDICTION",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode='PREDICTION', notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": ["mode"],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "PREDICTION",
+       "notify_url": null
+      },
+      ["mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "PREDICTION",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "PREDICTION",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"PREDICTION\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "mode 'WRONG'",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "mode",
+    "value": "WRONG",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EnergyManagementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "mode"],
+       "msg": "Input should be 'DISABLED', 'PREDICTION' or 'OPTIMIZATION'",
+       "input": "WRONG",
+       "ctx": {
+        "expected": "'DISABLED', 'PREDICTION' or 'OPTIMIZATION'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for EnergyManagementCommonSettings\nmode\n  Input should be 'DISABLED', 'PREDICTION' or 'OPTIMIZATION' [type=enum, input_value='WRONG', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'DISABLED', 'PREDICTION' or 'OPTIMIZATION'\",\"input\":\"WRONG\",\"ctx\":{\"expected\":\"'DISABLED', 'PREDICTION' or 'OPTIMIZATION'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "notify_url ' https://n '",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "notify_url",
+    "value": " https://n ",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url='https://n', modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": ["notify_url"],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": "https://n"
+      },
+      ["notify_url"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": "https://n",
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": "https://n",
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":\"https://n\",\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "notify_url ''",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "notify_url",
+    "value": "",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": ["notify_url"],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      ["notify_url"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "notify_url 'x'",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "notify_url",
+    "value": "x",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EnergyManagementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "notify_url"],
+       "msg": "Value error, notify_url must be an http:// or https:// URL",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "notify_url must be an http:// or https:// URL"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for EnergyManagementCommonSettings\nnotify_url\n  Value error, notify_url must be an http:// or https:// URL [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"notify_url\"],\"msg\":\"Value error, notify_url must be an http:// or https:// URL\",\"input\":\"x\",\"ctx\":{\"error\":\"notify_url must be an http:// or https:// URL\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "modes ['list']",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "modes",
+    "value": ["list", "list"],
+    "context": null
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property 'modes' of 'EnergyManagementCommonSettings' object has no setter"
+   }
+  },
+  {
+   "label": "unknown 1",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "unknown",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EnergyManagementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "no_such_attribute",
+       "loc": ["tuple", "unknown"],
+       "msg": "Object has no attribute 'unknown'",
+       "input": 1,
+       "ctx": {
+        "attribute": "unknown"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/no_such_attribute"
+      }
+     ],
+     "str": "1 validation error for EnergyManagementCommonSettings\nunknown\n  Object has no attribute 'unknown' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,414 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/describe",
+ "function": "parity.targets.commonsettings:describe",
+ "description": "model_fields, model_computed_fields, the config and the validators of each model, as the Rust declarations state them.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "SettingsBaseModel",
+   "args": {
+    "model": "SettingsBaseModel"
+   },
+   "result": {
+    "fields": [],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings",
+   "args": {
+    "model": "EnergyManagementCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "startup_delay",
+      "required": false,
+      "default": 5,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Startup delay in seconds for EOS energy management runs."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=1)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "interval",
+      "required": false,
+      "default": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Intervall between EOS energy management runs [seconds].",
+       "examples": ["list", "300"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=60.0)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "mode",
+      "required": false,
+      "default": null,
+      "factory": ["enum", "EnergyManagementMode", "DISABLED"],
+      "factory_name": "ems_default_mode",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Energy management mode [DISABLED | PREDICTION | OPTIMIZATION]. Defaults to DISABLED.",
+       "examples": ["list", "OPTIMIZATION"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "EnergyManagementMode",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "notify_url",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "URL that receives an HTTP POST with a small JSON event after every completed optimization, so a client can fetch the new solution right away instead of polling for it. None = off.",
+       "examples": ["list", null, "http://127.0.0.1:8080/api/eos/solution-ready"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "modes",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Available energy management modes.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "_validate_notify_url",
+      "fields": ["notify_url"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
+   "label": "LoggingCommonSettings",
+   "args": {
+    "model": "LoggingCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "api_level",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Logging level for API response.",
+       "examples": ["list", "TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "console_level",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Logging level for logging to console.",
+       "examples": ["list", "TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "file_level",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Logging level for logging to file.",
+       "examples": ["list", "TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "file_path",
+      "return_type": "Optional[Path]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Computed log file path based on data output path.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_level",
+      "fields": ["console_level", "file_level"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
+   "label": "UtilsCommonSettings",
+   "args": {
+    "model": "UtilsCommonSettings"
+   },
+   "result": {
+    "fields": [],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
+   "label": "SearchCommonSettings",
+   "args": {
+    "model": "SearchCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "time_budget_seconds",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Time after which the optimizer stops starting new search moves [s]. A move in progress finishes, and the planner may still try a bounded heat fallback for sources with no heat scheduled. The result is never worse than the start plan. None means no time limit.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "403e000000000000", "repr": "30.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "effort",
+      "required": false,
+      "default": ["enum", "SearchEffort", "NORMAL"],
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Search effort [LOW | NORMAL | HIGH]. Sets the resolution of the state grid and the number of passes over the devices.",
+       "examples": ["list", "NORMAL", "LOW"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "SearchEffort",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  }
+ ]
+}

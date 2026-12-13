@@ -1,0 +1,2698 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/dump",
+ "function": "parity.targets.commonsettings:dump",
+ "description": "The overridden model_dump and model_dump_json of PydanticBaseModel on each model, with the defaults and with values, by keyword.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "SettingsBaseModel empty plain",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty json mode",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty exclude_unset",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty exclude_defaults",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty exclude_none",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty by_alias",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty json exclude_unset",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty no computed",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty exclude computed false",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty include",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty exclude",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel empty indent 2",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty plain",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty json mode",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty exclude_unset",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty exclude_defaults",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty exclude_none",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty by_alias",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty json exclude_unset",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty no computed",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty exclude computed false",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty include",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty exclude",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings empty indent 2",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults plain",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": 5,
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults json mode",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": "DISABLED",
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults exclude_unset",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults exclude_defaults",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults exclude_none",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": 5,
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5, \"interval\": 300.0, \"mode\": \"DISABLED\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults by_alias",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": 5,
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults json exclude_unset",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults no computed",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": 5,
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults exclude computed false",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": 5,
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults include",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null
+     }
+    },
+    "json": {
+     "ok": "{\"mode\": \"DISABLED\", \"notify_url\": null}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults exclude",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": 5,
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "notify_url": null
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5, \"interval\": 300.0, \"notify_url\": null}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings defaults indent 2",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": 5,
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"startup_delay\": 5,\n  \"interval\": 300.0,\n  \"mode\": \"DISABLED\",\n  \"notify_url\": null,\n  \"modes\": [\n    \"DISABLED\",\n    \"PREDICTION\",\n    \"OPTIMIZATION\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values plain",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values json mode",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values exclude_unset",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values exclude_defaults",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values exclude_none",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values by_alias",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values json exclude_unset",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values no computed",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n"
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\"}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values exclude computed false",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"mode\": \"PREDICTION\", \"notify_url\": \"https://n\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values include",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "mode": "PREDICTION",
+      "notify_url": "https://n"
+     }
+    },
+    "json": {
+     "ok": "{\"mode\": \"PREDICTION\", \"notify_url\": \"https://n\"}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values exclude",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "notify_url": "https://n"
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 7.25, \"interval\": 600.0, \"notify_url\": \"https://n\"}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings values indent 2",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+     "interval": 600,
+     "mode": "PREDICTION",
+     "notify_url": "https://n"
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "401d000000000000", "repr": "7.25"},
+      "interval": {"$f64": "4082c00000000000", "repr": "600.0"},
+      "mode": "PREDICTION",
+      "notify_url": "https://n",
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"startup_delay\": 7.25,\n  \"interval\": 600.0,\n  \"mode\": \"PREDICTION\",\n  \"notify_url\": \"https://n\",\n  \"modes\": [\n    \"DISABLED\",\n    \"PREDICTION\",\n    \"OPTIMIZATION\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given plain",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given json mode",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": "DISABLED",
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given exclude_unset",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given exclude_defaults",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given exclude_none",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"mode\": \"DISABLED\", \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given by_alias",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given json exclude_unset",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given no computed",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given exclude computed false",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given include",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null
+     }
+    },
+    "json": {
+     "ok": "{\"mode\": \"DISABLED\", \"notify_url\": null}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given exclude",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "notify_url": null
+     }
+    },
+    "json": {
+     "ok": "{\"startup_delay\": 5.0, \"interval\": 300.0, \"notify_url\": null}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings default values given indent 2",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {
+     "startup_delay": 5,
+     "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "notify_url": null
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+      "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+      "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+      "notify_url": null,
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"startup_delay\": 5.0,\n  \"interval\": 300.0,\n  \"mode\": \"DISABLED\",\n  \"notify_url\": null,\n  \"modes\": [\n    \"DISABLED\",\n    \"PREDICTION\",\n    \"OPTIMIZATION\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults plain",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults json mode",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults exclude_unset",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults exclude_defaults",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults exclude_none",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults by_alias",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults json exclude_unset",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults no computed",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults exclude computed false",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults include",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "console_level": null
+     }
+    },
+    "json": {
+     "ok": "{\"console_level\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults exclude",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings defaults indent 2",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"api_level\": null,\n  \"console_level\": null,\n  \"file_level\": null,\n  \"file_path\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values plain",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values json mode",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values exclude_unset",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values exclude_defaults",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values exclude_none",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG"
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\"}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values by_alias",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values json exclude_unset",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values no computed",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values exclude computed false",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null, \"file_path\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values include",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "console_level": "DEBUG"
+     }
+    },
+    "json": {
+     "ok": "{\"console_level\": \"DEBUG\"}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values exclude",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": \"x\", \"console_level\": \"DEBUG\", \"file_level\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings values indent 2",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {
+     "console_level": "debug",
+     "file_level": "none",
+     "api_level": "x"
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": "x",
+      "console_level": "DEBUG",
+      "file_level": null,
+      "file_path": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"api_level\": \"x\",\n  \"console_level\": \"DEBUG\",\n  \"file_level\": null,\n  \"file_path\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults plain",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": null,
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults json mode",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": null,
+      "effort": "NORMAL"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults exclude_unset",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults exclude_defaults",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults exclude_none",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults by_alias",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": null,
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults json exclude_unset",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults no computed",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": null,
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults exclude computed false",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": null,
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults include",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults exclude",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": null,
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings defaults indent 2",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": null,
+      "effort": ["enum", "SearchEffort", "NORMAL"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"time_budget_seconds\": null,\n  \"effort\": \"NORMAL\"\n}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values plain",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values json mode",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values exclude_unset",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values exclude_defaults",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values exclude_none",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values by_alias",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values json exclude_unset",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values no computed",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values exclude computed false",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values include",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values exclude",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\"time_budget_seconds\": 0.1, \"effort\": \"HIGH\"}"
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings values indent 2",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {
+     "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "effort": "HIGH"
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "time_budget_seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "effort": "HIGH"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"time_budget_seconds\": 0.1,\n  \"effort\": \"HIGH\"\n}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings with path",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {},
+    "context": {
+     "config": {
+      "data_output_path": "/data/out"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null,
+      "file_path": ["path", "PosixPath", "/data/out/eos.log"]
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null, \"file_path\": \"/data/out/eos.log\"}"
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings with path json mode",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": {
+     "config": {
+      "data_output_path": "/data/out"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "api_level": null,
+      "console_level": null,
+      "file_level": null,
+      "file_path": "/data/out/eos.log"
+     }
+    },
+    "json": {
+     "ok": "{\"api_level\": null, \"console_level\": null, \"file_level\": null, \"file_path\": \"/data/out/eos.log\"}"
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings add-on default",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": {
+     "env": {
+      "HASSIO_TOKEN": "t"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+     }
+    },
+    "json": {
+     "ok": "{\"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  }
+ ]
+}
