@@ -14,8 +14,8 @@ use std::ffi::OsString;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_commonsettings::runtime::{
-    self, EnergyManagement, FixedEnvironment, HostLookup, LogSink, Runtime, SettingsConfig,
-    UserDatabase,
+    self, EnergyManagement, FileSystem, FixedEnvironment, HostLookup, LogSink, Runtime,
+    SettingsConfig, UserDatabase,
 };
 use eos_commonsettings::{
     configabc, dashsettings, emsettings, logsettings, optimization, searchsettings, server, utils,
@@ -504,6 +504,11 @@ pub fn runtime_of(context: Option<&Golden>) -> (Runtime, Arc<Observed>) {
             config = Some(Arc::new(StubConfig(path)));
         }
     }
+    // The machine of the recording has no `/.dockerenv`; a call may answer it.
+    let docker = matches!(
+        context,
+        Some(Golden::Map(context)) if matches!(context.get("docker"), Some(Golden::Bool(true)))
+    );
     let mut documentation_mode = false;
     let mut ems: Option<Arc<dyn EnergyManagement>> = None;
     if let Some(Golden::Map(context)) = context {
@@ -533,6 +538,7 @@ pub fn runtime_of(context: Option<&Golden>) -> (Runtime, Arc<Observed>) {
         hosts: Arc::new(StubHosts(Arc::clone(&observed))),
         users: Arc::new(StubUsers(Arc::clone(&observed))),
         log: Arc::new(RecordingLog(Arc::clone(&observed))),
+        files: Arc::new(StubFiles { docker }),
     };
     (runtime, observed)
 }
@@ -622,6 +628,17 @@ impl UserDatabase for StubUsers {
             .unwrap_or_else(PoisonError::into_inner)
             .push(Golden::List(vec![Golden::Str(name.to_owned()), answer]));
         result
+    }
+}
+
+/// The answers of `os.path.exists`: `/.dockerenv` as the call gives it, no other file.
+struct StubFiles {
+    docker: bool,
+}
+
+impl FileSystem for StubFiles {
+    fn exists(&self, path: &str) -> bool {
+        self.docker && path == "/.dockerenv"
     }
 }
 

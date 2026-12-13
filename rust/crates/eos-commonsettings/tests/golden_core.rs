@@ -65,8 +65,11 @@ fn replay_env<T: Into<Golden>>(name: &str, f: impl Fn() -> Result<T, Raised>) ->
     common::registry();
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        let (runtime, _) =
-            common::runtime_of(Some(&Golden::map([("env", call.arg("env")?.clone())])));
+        let mut context = vec![("env", call.arg("env")?.clone())];
+        if let Some(docker) = call.args().get("docker") {
+            context.push(("docker", docker.clone()));
+        }
+        let (runtime, _) = common::runtime_of(Some(&Golden::map(context)));
         let outcome = eos_commonsettings::runtime::scoped(runtime, &f);
         report.add(call.compare_outcome(outcome));
     }

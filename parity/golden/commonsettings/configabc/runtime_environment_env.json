@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "commonsettings/configabc/runtime_environment_env",
  "function": "parity.targets.commonsettings:runtime_environment_env",
- "description": "runtime_environment with the variables of an add-on, of Home Assistant Core and none; Python 3.13.13 on a machine without /.dockerenv.",
+ "description": "runtime_environment with the variables of an add-on, of Home Assistant Core and none; Python 3.13.13 on a machine without /.dockerenv, and with /.dockerenv answered present and absent.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -43,7 +43,8 @@
   {
    "label": "none",
    "args": {
-    "env": {}
+    "env": {},
+    "docker": null
    },
    "result": "Standalone Python (Python 3.13.13)"
   },
@@ -52,7 +53,8 @@
    "args": {
     "env": {
      "HASSIO_TOKEN": "abc"
-    }
+    },
+    "docker": null
    },
    "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
   },
@@ -61,7 +63,8 @@
    "args": {
     "env": {
      "HASSIO_TOKEN": ""
-    }
+    },
+    "docker": null
    },
    "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
   },
@@ -70,7 +73,8 @@
    "args": {
     "env": {
      "SUPERVISOR_TOKEN": "s"
-    }
+    },
+    "docker": null
    },
    "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
   },
@@ -80,7 +84,8 @@
     "env": {
      "HASSIO_TOKEN": "a",
      "SUPERVISOR_TOKEN": "b"
-    }
+    },
+    "docker": null
    },
    "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
   },
@@ -90,7 +95,8 @@
     "env": {
      "HASSIO_TOKEN": "a",
      "HOMEASSISTANT_VERSION": "2026.12.1"
-    }
+    },
+    "docker": null
    },
    "result": "Home Assistant add-on (HA 2026.12.1, Python 3.13.13)"
   },
@@ -99,7 +105,8 @@
    "args": {
     "env": {
      "HOMEASSISTANT_CONFIG": "/config"
-    }
+    },
+    "docker": null
    },
    "result": "Home Assistant Core (HA unknown, Python 3.13.13)"
   },
@@ -109,7 +116,8 @@
     "env": {
      "HOMEASSISTANT_CONFIG": "",
      "HOMEASSISTANT_VERSION": ""
-    }
+    },
+    "docker": null
    },
    "result": "Home Assistant Core (HA , Python 3.13.13)"
   },
@@ -118,7 +126,190 @@
    "args": {
     "env": {
      "HOMEASSISTANT_VERSION": "1"
-    }
+    },
+    "docker": null
+   },
+   "result": "Standalone Python (Python 3.13.13)"
+  },
+  {
+   "label": "none docker True",
+   "args": {
+    "env": {},
+    "docker": true
+   },
+   "result": "Docker container (Python 3.13.13)"
+  },
+  {
+   "label": "none docker False",
+   "args": {
+    "env": {},
+    "docker": false
+   },
+   "result": "Standalone Python (Python 3.13.13)"
+  },
+  {
+   "label": "HASSIO_TOKEN docker True",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": "abc"
+    },
+    "docker": true
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "HASSIO_TOKEN docker False",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": "abc"
+    },
+    "docker": false
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "HASSIO_TOKEN empty docker True",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": ""
+    },
+    "docker": true
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "HASSIO_TOKEN empty docker False",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": ""
+    },
+    "docker": false
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "SUPERVISOR_TOKEN docker True",
+   "args": {
+    "env": {
+     "SUPERVISOR_TOKEN": "s"
+    },
+    "docker": true
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "SUPERVISOR_TOKEN docker False",
+   "args": {
+    "env": {
+     "SUPERVISOR_TOKEN": "s"
+    },
+    "docker": false
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "both docker True",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": "a",
+     "SUPERVISOR_TOKEN": "b"
+    },
+    "docker": true
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "both docker False",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": "a",
+     "SUPERVISOR_TOKEN": "b"
+    },
+    "docker": false
+   },
+   "result": "Home Assistant add-on (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "add-on with version docker True",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": "a",
+     "HOMEASSISTANT_VERSION": "2026.12.1"
+    },
+    "docker": true
+   },
+   "result": "Home Assistant add-on (HA 2026.12.1, Python 3.13.13)"
+  },
+  {
+   "label": "add-on with version docker False",
+   "args": {
+    "env": {
+     "HASSIO_TOKEN": "a",
+     "HOMEASSISTANT_VERSION": "2026.12.1"
+    },
+    "docker": false
+   },
+   "result": "Home Assistant add-on (HA 2026.12.1, Python 3.13.13)"
+  },
+  {
+   "label": "core docker True",
+   "args": {
+    "env": {
+     "HOMEASSISTANT_CONFIG": "/config"
+    },
+    "docker": true
+   },
+   "result": "Home Assistant Core (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "core docker False",
+   "args": {
+    "env": {
+     "HOMEASSISTANT_CONFIG": "/config"
+    },
+    "docker": false
+   },
+   "result": "Home Assistant Core (HA unknown, Python 3.13.13)"
+  },
+  {
+   "label": "core with version docker True",
+   "args": {
+    "env": {
+     "HOMEASSISTANT_CONFIG": "",
+     "HOMEASSISTANT_VERSION": ""
+    },
+    "docker": true
+   },
+   "result": "Home Assistant Core (HA , Python 3.13.13)"
+  },
+  {
+   "label": "core with version docker False",
+   "args": {
+    "env": {
+     "HOMEASSISTANT_CONFIG": "",
+     "HOMEASSISTANT_VERSION": ""
+    },
+    "docker": false
+   },
+   "result": "Home Assistant Core (HA , Python 3.13.13)"
+  },
+  {
+   "label": "version only docker True",
+   "args": {
+    "env": {
+     "HOMEASSISTANT_VERSION": "1"
+    },
+    "docker": true
+   },
+   "result": "Docker container (Python 3.13.13)"
+  },
+  {
+   "label": "version only docker False",
+   "args": {
+    "env": {
+     "HOMEASSISTANT_VERSION": "1"
+    },
+    "docker": false
    },
    "result": "Standalone Python (Python 3.13.13)"
   }

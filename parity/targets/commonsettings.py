@@ -335,13 +335,20 @@ def is_home_assistant_addon_env(env: dict[str, str]) -> bool:
         return configabc.is_home_assistant_addon()
 
 
-def runtime_environment_env(env: dict[str, str]) -> str:
+def runtime_environment_env(env: dict[str, str], docker: bool | None = None) -> str:
     """Return ``runtime_environment()`` with the variables ``env`` set.
 
-    The machine of the recording has no ``/.dockerenv``.
+    ``docker`` is the answer of ``os.path.exists("/.dockerenv")``; ``None`` asks the
+    machine of the recording, which has no ``/.dockerenv``.
     """
-    with _runtime({"env": env}):
-        return configabc.runtime_environment()
+    exists = os.path.exists
+    if docker is not None:
+        os.path.exists = lambda path: docker if path == "/.dockerenv" else exists(path)
+    try:
+        with _runtime({"env": env}):
+            return configabc.runtime_environment()
+    finally:
+        os.path.exists = exists
 
 
 def ems_default_mode_env(env: dict[str, str]) -> Any:
@@ -1841,7 +1848,8 @@ def _module_cases() -> list[Case]:
         "commonsettings/configabc/runtime_environment_env",
         runtime_environment_env,
         "runtime_environment with the variables of an add-on, of Home Assistant Core and "
-        "none; Python 3.13.13 on a machine without /.dockerenv.",
+        "none; Python 3.13.13 on a machine without /.dockerenv, and with /.dockerenv "
+        "answered present and absent.",
     )
     mode = Case(
         "commonsettings/ems/ems_default_mode_env",
@@ -1852,6 +1860,9 @@ def _module_cases() -> list[Case]:
         addon.call(label, env)
         runtime.call(label, env)
         mode.call(label, env)
+    for label, env in envs:
+        for docker in (True, False):
+            runtime.call(f"{label} docker {docker}", env, docker)
     levels = Case(
         "commonsettings/logging/logging_levels",
         logging_levels,

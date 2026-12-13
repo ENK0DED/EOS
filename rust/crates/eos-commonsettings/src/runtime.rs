@@ -1,6 +1,6 @@
 //! What the settings models read from outside the model: the process environment, the
 //! configuration (`SettingsBaseModel.config`), the energy management (`get_ems()`), the user
-//! database, the host lookup and the log.
+//! database, the host lookup, the file system and the log.
 //!
 //! In Python these are module globals and class variables that every model reads at the
 //! moment it validates or computes a field. The port keeps one process-wide [`Runtime`] with
@@ -66,6 +66,24 @@ pub trait SettingsConfig: Send + Sync {
     fn data_output_path(&self) -> Result<Value, PyErrorValue>;
 }
 
+/// What the models ask the file system: `os.path.exists("/.dockerenv")` of
+/// `runtime_environment`.
+pub trait FileSystem: Send + Sync {
+    /// `os.path.exists(path)`: `false` also where `stat` fails for another reason.
+    fn exists(&self, path: &str) -> bool;
+}
+
+/// The file system of the process (`Path::exists`, which takes every error of `stat` for
+/// "no", as `os.path.exists` does).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct SystemFileSystem;
+
+impl FileSystem for SystemFileSystem {
+    fn exists(&self, path: &str) -> bool {
+        std::path::Path::new(path).exists()
+    }
+}
+
 /// loguru's `logger`: where the log records of the models go.
 pub trait LogSink: Send + Sync {
     /// One record: the level name (`WARNING`) and the formatted message.
@@ -99,6 +117,8 @@ pub struct Runtime {
     pub users: Arc<dyn UserDatabase>,
     /// loguru's `logger`.
     pub log: Arc<dyn LogSink>,
+    /// `os.path.exists`.
+    pub files: Arc<dyn FileSystem>,
 }
 
 impl Runtime {
@@ -113,6 +133,7 @@ impl Runtime {
             hosts: Arc::new(SystemHostLookup),
             users: Arc::new(SystemUserDatabase),
             log: Arc::new(DiscardLog),
+            files: Arc::new(SystemFileSystem),
         }
     }
 }

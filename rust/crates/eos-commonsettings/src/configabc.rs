@@ -20,7 +20,6 @@
 //!   list[ValueTimeWindow]` (factory `list`).
 //! - `CycleTimeWindowSequence(ValueTimeWindowSequence)`: no fields of its own.
 
-use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
 use eos_coremodel::error::{PyError, PyResult};
@@ -92,8 +91,7 @@ pub fn runtime_environment(python_version: &str) -> PyResult<String> {
             "Home Assistant Core (HA {ha_version}, Python {python_version})"
         ));
     }
-    // `os.path.exists` takes every error of `stat` for "no", as `Path::exists` does.
-    if Path::new("/.dockerenv").exists() {
+    if runtime::current().files.exists("/.dockerenv") {
         return Ok(format!("Docker container (Python {python_version})"));
     }
     Ok(format!("Standalone Python (Python {python_version})"))
