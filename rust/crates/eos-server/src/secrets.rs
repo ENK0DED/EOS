@@ -13,10 +13,10 @@
 //! reference server ([`REDACT_FRAMES`], [`STRIP_FRAMES`]). `str()` of a dict key that is a
 //! tuple walks `repr` in C, which CPython bounds separately ([`REPR_LEVELS`]). Leaves
 //! (tuples, sets, ...), which the reference returns as they are, are copied without
-//! recursion, so no depth of input exhausts the stack of the walk. Two limits remain from
-//! eos-pydantic: building a [`Dict`] compares each new key with the earlier ones by
-//! [`py_eq`], which recurses as deep as two keys agree, so a dict of two keys nested
-//! deeper than [`KEY_NESTING`] is refused; and dropping a [`Value`] recurses, so the
+//! recursion. Two limits remain from eos-pydantic: building a [`Dict`] compares each new
+//! key with the earlier ones by [`py_eq`], which recurses as deep as two keys agree, so a
+//! dict of two keys nested deeper than [`KEY_NESTING`] (the private attributes of a model
+//! key counted) is refused before it is built; and dropping a [`Value`] recurses, so the
 //! caller drops a result as deep as its input as it drops the input.
 //!
 //! The three DSN patterns of the reference use look-around, which the `regex` crate (and
@@ -60,9 +60,11 @@ const INT_MAX_STR_DIGITS: usize = 4300;
 /// [`Dict::insert`] compares each new key with the earlier ones by [`py_eq`], which
 /// recurses as deep as the two keys agree: about 500 bytes of stack a level unoptimized,
 /// so 2 MiB overflow between 3000 and 4500 levels. Python compares keys only where their
-/// hashes collide. A dict that would hold two keys nested deeper than this raises
-/// `NotImplementedError` instead (not ported until eos-pydantic inserts unique keys
-/// without comparing them).
+/// hashes collide, and returns both entries of such a dict. A dict that would hold two keys
+/// nested deeper than this (counted over all that `py_eq` compares: items, keys and values,
+/// the value of an enum member, the fields, extra and private attributes of a model)
+/// raises `NotImplementedError` instead, not ported until eos-pydantic inserts unique keys
+/// without comparing them (`Dict::push_unique`, see `rust/PORTING.md`).
 pub const KEY_NESTING: usize = 500;
 
 /// `_SECRET_NAMES`.
@@ -799,8 +801,9 @@ impl Keyed {
     }
 }
 
-/// The nesting of containers in a value (a member of an enum holds its value), counted
-/// without recursion.
+/// The nesting of containers in a value, counted without recursion, over all that
+/// [`py_eq`] compares: a member of an enum holds its value, a model its fields, its extra
+/// and its private attributes (`model_eq`).
 fn nesting(value: &Value) -> usize {
     let mut deepest = 0;
     let mut todo = vec![(value, 0)];
@@ -817,7 +820,14 @@ fn nesting(value: &Value) -> usize {
                         .flat_map(|(k, v)| [(k, depth + 1), (v, depth + 1)]),
                 );
             }
-            Value::Model(model) => todo.extend(model_values(model).map(|v| (v, depth + 1))),
+            Value::Model(model) => todo.extend(
+                model
+                    .dict
+                    .iter()
+                    .chain(model.extra.iter().flatten())
+                    .chain(model.private.iter().flatten())
+                    .map(|(_, v)| (v, depth + 1)),
+            ),
             Value::Enum(member) => todo.push((member.value(), depth + 1)),
             _ => {}
         }

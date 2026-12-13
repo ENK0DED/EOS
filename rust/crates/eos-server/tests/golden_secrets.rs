@@ -99,6 +99,15 @@ fn dismantle(value: Value) {
                     todo.push(item);
                 }
             }
+            Value::Model(model) => {
+                let model = *model;
+                let pairs = model
+                    .dict
+                    .into_iter()
+                    .chain(model.extra.into_iter().flatten())
+                    .chain(model.private.into_iter().flatten());
+                todo.extend(pairs.map(|(_, item)| item));
+            }
             _ => {}
         }
     }
@@ -496,4 +505,67 @@ fn equal_keys_on_a_small_stack() {
             }
         }
     });
+}
+
+/// Builds a value on a thread with a large stack: `Dict::insert` compares deep keys by
+/// recursion (eos-pydantic).
+fn built_on_a_large_stack(build: impl FnOnce() -> Value + Send + 'static) -> Value {
+    let worker = std::thread::Builder::new().stack_size(1 << 30).spawn(build);
+    worker
+        .map(std::thread::JoinHandle::join)
+        .expect("the builder starts")
+        .expect("the builder returns")
+}
+
+/// A frozen model `M(i)` with a private attribute `_priv`, as `class M(BaseModel,
+/// frozen=True)` with `i: int` and `_priv` of the reviewer's input.
+fn frozen_model(i: i64, private: Value, shown: bool) -> Value {
+    use eos_pydantic::schema::{Config, Field, ModelBuilder, Type};
+    use eos_pydantic::value::ModelInstance;
+    let mut field = Field::required();
+    field.repr = shown;
+    let class = ModelBuilder::new("M")
+        .config(Config {
+            frozen: true,
+            ..Config::default()
+        })
+        .field("i", Type::Int, field)
+        .private_attr("_priv", || Value::None)
+        .build();
+    Value::Model(Box::new(ModelInstance {
+        class,
+        dict: vec![("i".into(), i.into())],
+        fields_set: vec!["i".into()],
+        extra: None,
+        private: Some(vec![("_priv".into(), private)]),
+    }))
+}
+
+/// Two model keys whose private attributes hold `depth` nested tuples around 0 and 1:
+/// Python returns both entries; `Dict::insert` would compare them by recursion as deep,
+/// so the walk refuses before it builds the dict, on a 2 MiB stack.
+#[test]
+fn private_attributes_of_keys_on_a_small_stack() {
+    for depth in [12_000, 50_000] {
+        let input = built_on_a_large_stack(move || {
+            let mut dict = Dict::new();
+            for i in [0, 1] {
+                let private = deep(depth, "", "t", &Value::None, i.into());
+                dict.insert(frozen_model(i, private, true), (i + 1).into());
+            }
+            Value::Dict(dict)
+        });
+        on_small_stack(move || {
+            for function in [secrets::redact as Walk, secrets::strip_masked] {
+                let message = "a dict of two keys nested deeper than 500 levels is not ported";
+                let got = function(&input).map(dismantle);
+                assert_eq!(
+                    got.map_err(|error| (error.class, error.message)),
+                    Err(("NotImplementedError", message.to_owned())),
+                    "{depth}"
+                );
+            }
+            dismantle(input);
+        });
+    }
 }

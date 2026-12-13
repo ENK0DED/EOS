@@ -7829,12 +7829,20 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   configuration dicts are small; the review measured 0.53 s for a dict of 10 000 keys in
   a release build, so 100 000 would take about a minute. The comparison (`py_eq`)
   recurses as deep as two keys agree, which a 2 MiB stack survives to between 3000 and
-  4500 levels unoptimized; Python compares keys only where their hashes collide. A dict
-  that would hold two keys nested deeper than `KEY_NESTING = 500` levels raises
-  `NotImplementedError("a dict of two keys nested deeper than 500 levels is not ported")`
-  (`equal_keys_on_a_small_stack`, for dicts that are walked and dicts inside a tuple that
-  are copied; without the check it overflows the stack). Building the input made the
-  same comparisons.
+  4500 levels unoptimized; Python compares keys only where their hashes collide and
+  returns both entries of such a dict (two keys of 501 nested tuples around 0 and 1, two
+  frozen model keys whose private attributes hold 12 000 nested tuples). The public API
+  of eos-pydantic has no way to build a `Dict` without comparing its keys but `Clone`,
+  which recurses as deep as the dict, so the rule stays: a dict that would hold two keys
+  nested deeper than `KEY_NESTING = 500` levels, counted over all that `py_eq` compares
+  (items, keys and values, the value of an enum member, the fields, extra and private
+  attributes of a model), raises `NotImplementedError("a dict of two keys nested deeper
+  than 500 levels is not ported")` before the dict is built
+  (`equal_keys_on_a_small_stack`, for dicts that are walked and dicts inside a tuple that are copied; without the check
+  it overflows the stack; `private_attributes_of_keys_on_a_small_stack`, the review's
+  input at 12 000 and 50 000 levels; without counting the private attributes 50 000
+  overflow the stack). It waits for `Dict::push_unique` (see the rebase round). Building
+  the input made the same comparisons, on a large stack in the tests.
 - Dropping, cloning and comparing a `Value` recurse (eos-pydantic). The functions here
   walk, copy and drop without recursion; the tests build and take apart chains of
   100 000 containers without it (`dismantle`), and a caller drops a result as deep as its
