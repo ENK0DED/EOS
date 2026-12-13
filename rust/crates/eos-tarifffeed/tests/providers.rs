@@ -1,0 +1,198 @@
+//! Parser, coverage, forecast and resource bounds independent of the recorded updates.
+
+use eos_data::sequence::DataSequence;
+use eos_data::timestamp::instant_us;
+use eos_pydantic::value::Value;
+use eos_requests::{Fixture, Fixtures};
+use eos_tarifffeed::common::{Horizon, datetime_of};
+use eos_tarifffeed::feedintariff::{ProviderState, RAW_KEY};
+use eos_tarifffeed::records::{elec_fee_record, feed_in_tariff_record};
+use eos_tarifffeed::{Result, akkudoktor, answers, dvhubonline, energycharts, tibber};
+use eos_time::datetime::DateTime;
+use eos_time::datetimeutil::Input;
+
+fn berlin(text: &str) -> Result<DateTime> {
+    datetime_of(
+        &Input::Str(text.into()),
+        &Input::Str("Europe/Berlin".into()),
+    )
+}
+
+fn horizon() -> Result<Horizon> {
+    Ok(Horizon {
+        ems_start: Some(berlin("2024-12-10T00:00:00")?),
+        hours: Some(3),
+        timezone: Some("Europe/Berlin".into()),
+    })
+}
+
+#[test]
+fn recent_quarters_override_hourly_median_despite_one_gap() {
+    let mut dates: Vec<i64> = (0..=12).map(|i| i * 3_600_000_000).collect();
+    dates.extend([1, 2, 4, 5, 6].map(|i| 43_200_000_000 + i * 900_000_000));
+    dates.reverse();
+    dates.push(0);
+    assert_eq!(energycharts::coverage_resolution_seconds(&dates), 900);
+    assert_eq!(energycharts::coverage_resolution_seconds(&[]), 3600);
+    assert_eq!(
+        energycharts::coverage_resolution_seconds(&[0, 7_000_000]),
+        3600
+    );
+}
+
+#[test]
+fn publication_uses_local_midnight_on_short_and_long_days() -> Result<()> {
+    for day in ["2024-03-31", "2024-10-27"] {
+        let early = berlin(&format!("{day}T13:59:59"))?;
+        let late = berlin(&format!("{day}T14:00:00"))?;
+        let last = berlin(&format!("{day}T23:45:00"))?;
+        assert!(energycharts::has_complete_published_horizon(
+            &early,
+            Some(&last),
+            900
+        )?);
+        assert!(!energycharts::has_complete_published_horizon(
+            &late,
+            Some(&last),
+            900
+        )?);
+        assert!(!energycharts::has_complete_published_horizon(
+            &early, None, 900
+        )?);
+    }
+    Ok(())
+}
+
+#[test]
+fn market_parsers_keep_the_last_assignment_and_the_first_position() -> Result<()> {
+    let prices = answers::validate_energy_charts(br#"{"license_info":"","unit":"EUR/MWh","deprecated":false,"price":[1,2,-3],"unix_seconds":[3600,0,3600,7200]}"#)?;
+    let series = energycharts::parse_data(&prices, &horizon()?)?;
+    assert_eq!(series.index, [3_600_000_000, 0]);
+    assert_eq!(series.values, [-0.000003, 0.000002]);
+    let points = [answers::AkkudoktorValue {
+        start: "2024-12-10T00:00:00+01:00".into(),
+        marketprice: 91.25,
+    }];
+    let series = akkudoktor::parse_data(&points, &horizon()?)?;
+    assert_eq!(series.index, [1_733_785_200_000_000]);
+    assert_eq!(series.values, [0.00009125]);
+    Ok(())
+}
+
+#[test]
+fn tibber_normalizes_offsets_and_uses_energy() -> Result<()> {
+    let inputs = tibber::TibberInputs {
+        access_token: None,
+        home_id: None,
+        horizon: horizon()?,
+    };
+    let data = answers::validate_tibber(br#"{"data":{"viewer":{"homes":[{"id":"a","currentSubscription":{"priceInfoRange":{"nodes":[{"startsAt":"2024-10-27T02:00:00+01:00","total":1,"energy":0.1}]},"priceInfo":{"today":[{"startsAt":"2024-10-27T02:00:00+02:00","total":1,"energy":0.2},{"startsAt":"2024-10-27T01:00:00Z","total":1,"energy":0.3}]}}}]}}}"#)?;
+    let series = tibber::parse_data(&data, &inputs)?;
+    assert_eq!(series.index, [1_729_987_200_000_000, 1_729_990_800_000_000]);
+    assert_eq!(series.values, [0.0002, 0.0003]);
+    assert_eq!(
+        tibber::predict_missing_prices(&[f64::NAN, 1.0, f64::INFINITY, 3.0], 2)?,
+        [2.0, 2.0]
+    );
+    assert!(tibber::predict_missing_prices(&[f64::NAN], 1).is_err());
+    Ok(())
+}
+
+#[test]
+fn bounded_json_before_schema_validation() {
+    for input in [
+        "[".repeat(25),
+        format!("[{}0]", "0,".repeat(8192)),
+        "9".repeat(4301),
+        format!("{{\"id\":\"{}\"}}", "x".repeat(8193)),
+    ] {
+        let error =
+            answers::validate_tibber(input.as_bytes()).expect_err("outside response bounds");
+        assert_eq!(error.class, "NotSupported");
+    }
+    assert!(answers::validate_akkudoktor(&[0xff]).is_err());
+}
+
+fn dvhub(body: &[u8], fees: Option<&mut DataSequence>) -> Result<()> {
+    let inputs = dvhubonline::DvhubOnlineInputs {
+        horizon: horizon()?,
+        base_url: "https://dvhub.online".into(),
+        zone: "DE-LU".into(),
+    };
+    let transport = Fixtures::new(vec![Fixture::reply(
+        "GET",
+        "https://dvhub.online/api/prices",
+        200,
+        body,
+    )]);
+    let mut state = ProviderState::default();
+    let mut seq = DataSequence::new(feed_in_tariff_record(), "test");
+    let result =
+        dvhubonline::update_dvhubonline(&mut seq, &inputs, &mut state, &transport, &|_| {}, fees);
+    assert!(state.highest_orig_datetime.is_none());
+    assert_eq!(
+        seq.key_to_raw_series(RAW_KEY, None, None, true)?.len(),
+        seq.len()
+    );
+    result
+}
+
+#[test]
+fn sparse_twenty_eight_year_span_does_not_expand() {
+    let err = dvhub(
+        br#"{"data":[{"ts":0,"price":2},{"ts":900,"price":3},{"ts":883612800,"price":4}]}"#,
+        None,
+    )
+    .expect_err("sparse grid");
+    assert_eq!(err.class, "NotSupported");
+}
+
+#[test]
+fn sparse_fee_context_cannot_expand_a_short_price_window() -> Result<()> {
+    let mut fees = DataSequence::new(elec_fee_record(), "fees");
+    let old = berlin("1996-12-10T00:00:00")?;
+    assert!(instant_us(&old)? < 1_000_000_000_000_000);
+    fees.update_value(
+        &old,
+        vec![("elecfee_feedin_amt_wh".into(), Value::Float(0.0))],
+    )?;
+    let err = dvhub(
+        br#"{"data":[{"ts":1733785200,"price":2},{"ts":1733786100,"price":3}]}"#,
+        Some(&mut fees),
+    )
+    .expect_err("sparse fee grid");
+    assert_eq!(err.class, "NotSupported");
+    Ok(())
+}
+
+#[test]
+fn distant_history_is_refused_before_resampling() -> Result<()> {
+    let mut seq = DataSequence::new(feed_in_tariff_record(), "test");
+    let mut state = ProviderState::default();
+    let transport = Fixtures::new(vec![Fixture::reply(
+        "GET", "https://api.energy-charts.info/price", 200,
+        br#"{"license_info":"","unit":"EUR/MWh","deprecated":false,"price":[1,2,3,4],"unix_seconds":[0,1733785200,1733786100,1733787000]}"#,
+    )]);
+    let inputs = energycharts::EnergyChartsInputs {
+        horizon: horizon()?,
+        bidding_zone: None,
+        direct_marketing_enabled: false,
+        elecprice_provider: None,
+        elecprice_zone: "DE-LU".into(),
+        smard_region: "DE".into(),
+        force_update: false,
+    };
+    let err = energycharts::update_energycharts(
+        &mut seq,
+        &inputs,
+        &mut state,
+        &transport,
+        &|_| {},
+        None,
+        None,
+    )
+    .expect_err("history must not become a grid");
+    assert_eq!(err.class, "NotSupported");
+    assert_eq!(seq.len(), 4);
+    Ok(())
+}
