@@ -1902,7 +1902,7 @@
      "blocks": [
       {
        "columns": [0, 1],
-       "strides": [9, 1]
+       "strides": [1, 2]
       }
      ]
     },
@@ -1927,7 +1927,7 @@
     "data": [
      {
       "dtype": "float64",
-      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
      },
      {
       "dtype": "float64",
@@ -1973,7 +1973,7 @@
      "blocks": [
       {
        "columns": [0, 1],
-       "strides": [9, 1]
+       "strides": [1, 2]
       }
      ]
     },
@@ -2044,7 +2044,7 @@
      "blocks": [
       {
        "columns": [0, 1],
-       "strides": [9, 1]
+       "strides": [1, 2]
       }
      ]
     },
@@ -2115,7 +2115,7 @@
      "blocks": [
       {
        "columns": [0, 1],
-       "strides": [9, 1]
+       "strides": [1, 2]
       }
      ]
     },

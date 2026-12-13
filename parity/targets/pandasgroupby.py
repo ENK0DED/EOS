@@ -182,8 +182,12 @@ def _record_groupby() -> list[Case]:
     zeros = frame({"x": [-0.0, 0.0, 0.0], "y": [nan, 1.0, 2.0]}, index=[0, 0, 0])
     for how in ("max", "min"):
         case.call(f"zeros, a NaN in a sibling column, {how}", zeros, None, how)
-    # A 2-D array taken without a copy: its block holds the rows with a step of 2.
-    view = encode(pd.DataFrame(np.array([_ZEROS, [1.0] * 9]).T, index=[1] * 9, copy=False))
+    # A 2-D array in C order taken without a copy: its block (the transposed array)
+    # holds the rows with a step of 2.
+    stepped = np.array([_ZEROS, [1.0] * 9]).T.copy()
+    view = encode(pd.DataFrame(stepped, index=[1] * 9, copy=False))
+    if view["blocks"] != [{"columns": [0, 1], "strides": [1, 2]}]:
+        raise ValueError(f"the block of rows with a step of 2 is {view['blocks']}")
     for how in ("max", "min", "sum", "count"):
         case.call(f"zeros of both signs, a block of rows with a step of 2, {how}", view, None, how)
     days = frame(
