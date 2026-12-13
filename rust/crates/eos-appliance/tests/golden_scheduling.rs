@@ -38,7 +38,8 @@ fn replay(
 ) -> Result<(), eos_parity::Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        let outcome = with_context(context(call)?, || run(call))?;
+        let (ctx, _files) = context(call)?;
+        let outcome = with_context(ctx, || run(call))?;
         report.add(compare(call, outcome));
     }
     report.finish();

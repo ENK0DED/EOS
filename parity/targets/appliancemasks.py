@@ -379,6 +379,15 @@ def _edge_case() -> Case:
                 5400.0,
                 [["of_run", start], ["whole", start], ["days"]],
             )
+    for zone in ("Europe/Berlin", "America/New_York"):
+        case.call(
+            f"naive start, process zone {zone}",
+            _ctx("Europe/Berlin", tz=zone),
+            shared,
+            cycles,
+            5400.0,
+            [["of_run", _at(None, (2024, 6, 15, 6, 0, 0))], ["days"]],
+        )
     case.call(
         "stdlib without windows",
         ctx,
@@ -603,6 +612,13 @@ def _part_cases() -> list[Case]:
         ("before epoch", _at(UTC, (1969, 12, 31, 23, 59, 59, 999999))),
     ):
         usc.call(label, _ctx("Europe/Berlin"), moment)
+    # A naive date-time is read in the zone of the process (TZ).
+    for zone in ("Europe/Berlin", "America/New_York", "Australia/Lord_Howe"):
+        usc.call(
+            f"naive, process zone {zone}",
+            _ctx("Europe/Berlin", tz=zone),
+            _at(None, (2024, 1, 1, 0, 0, 0)),
+        )
     allowsc = Case(
         "appliance/masks/allows",
         allows,

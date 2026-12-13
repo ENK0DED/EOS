@@ -505,6 +505,14 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     valid.call("unsorted", ctx, [[at(9.0), 0.1], [at(1.0), 2**53 + 1], [at(4.5), -0.0]], now)
     valid.call("none", ctx, [], now)
     valid.call("naive and aware", ctx, [[_dt((2024, 6, 14, 1, 0, 0)), 1.0], [at(1.0), 0.5]], now)
+    # A naive time is read in the zone of the process (TZ), not in pendulum's local zone.
+    for zone in ("Europe/Berlin", "America/New_York"):
+        valid.call(
+            f"naive, process zone {zone}",
+            _ctx("Europe/Berlin", tz=zone),
+            [[_dt((2024, 1, 1, 0, 0, 0)), 1.0]],
+            _dt((2023, 12, 31, 23, 30, 0), UTC),
+        )
     counter = dtu_target._case(
         "objective/reserve/completion_counter_deadline",
         completion_counter_deadline,

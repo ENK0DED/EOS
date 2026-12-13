@@ -438,17 +438,81 @@ pub fn tuple(items: Vec<Value>) -> Value {
 /// `START` of the recorder: the clock when the modelled process started.
 const START: i64 = 1_718_446_830_123_456;
 
-/// The context of a call (`ctx`: pendulum's local zone and the frozen clock).
-pub fn context(call: &Call) -> Result<Context, Error> {
+/// The files of `ctx["files"]`, written into a new directory for one call and removed
+/// when the call is done (as in the replay of `datetimeutil`).
+pub struct Files(Option<std::path::PathBuf>);
+
+impl Drop for Files {
+    fn drop(&mut self) {
+        if let Some(dir) = &self.0 {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+}
+
+impl Files {
+    fn write(files: Option<&Value>) -> Result<Files, Error> {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let Some(files) = files else {
+            return Ok(Files(None));
+        };
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("golden-files-{}-{n}", std::process::id()));
+        std::fs::create_dir_all(&dir).map_err(|e| err(e.to_string()))?;
+        let guard = Files(Some(dir.clone()));
+        for (name, hex) in files.as_map()? {
+            let hex = hex.as_str()?.as_bytes();
+            let bytes = hex
+                .chunks(2)
+                .map(|pair| {
+                    std::str::from_utf8(pair)
+                        .ok()
+                        .and_then(|p| u8::from_str_radix(p, 16).ok())
+                        .ok_or_else(|| err("files: not hex"))
+                })
+                .collect::<Result<Vec<u8>, Error>>()?;
+            std::fs::write(dir.join(name), bytes).map_err(|e| err(e.to_string()))?;
+        }
+        Ok(guard)
+    }
+}
+
+/// The context of a call, decoded as the replay of `datetimeutil` does: `now` (the frozen
+/// clock), pendulum's `local` zone (`None`: detected), and the optional `start`
+/// (dateutil's parser year), `tz` (`TZ` of the C library, `{files}` the directory of
+/// `files`) and `files`. An advancing clock (`step`) changes `ctx` itself, which these
+/// replays do not compare: it and any other key are refused. Keep the returned files
+/// until the call is done.
+pub fn context(call: &Call) -> Result<(Context, Files), Error> {
     let ctx = call.arg("ctx")?;
+    let keys = ctx.as_map()?;
+    if let Some(key) = keys
+        .keys()
+        .find(|key| !matches!(key.as_str(), "local" | "now" | "start" | "tz" | "files"))
+    {
+        return Err(err(format!("ctx: the key {key:?} is not replayed here")));
+    }
     let now = ctx.get("now")?.as_i64()?;
-    let mut context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
-    context.start_us = START;
+    let files = Files::write(opt(keys, "files"))?;
+    let mut tz = opt(keys, "tz")
+        .map(Value::as_str)
+        .transpose()?
+        .unwrap_or("UTC")
+        .to_owned();
+    if let Some(dir) = &files.0 {
+        tz = tz.replace("{files}", &dir.to_string_lossy());
+    }
+    let mut context = Context::new(TzSource::Bundled, Environ::tz(&tz), Clock::Frozen(now));
+    context.start_us = opt(keys, "start")
+        .map(Value::as_i64)
+        .transpose()?
+        .unwrap_or(START);
     context.pendulum_local = match ctx.get("local")? {
         Value::Null => None,
         local => Some(local.as_str()?.to_owned()),
     };
-    Ok(context)
+    Ok((context, files))
 }
 
 /// A windows descriptor list as windows with their values.
