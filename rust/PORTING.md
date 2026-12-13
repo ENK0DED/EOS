@@ -10787,3 +10787,29 @@ Typed error `Unported`:
 
 Not offered: `data`, `files`, `cookies`, `auth`, hooks, `stream`, a session that lives
 over several calls (every call has pools of its own, as `requests.get` has).
+
+### Outside the parity bar
+
+Under the lowered bar (behaviour of the call sites, not a rebuild of `requests`), these
+stay refused or absent for good rather than waiting for a port: `apparent_encoding`
+(charset_normalizer) of content that is not printable ASCII and every text codec beyond
+UTF-8, UTF-8 with BOM, ISO-8859-1, ASCII and cp1252 (the call sites read `content`, or
+`json()` and `text` of JSON, which `application/json` makes UTF-8); hosts that are not ASCII (IDNA) and bracketed IPv6 hosts;
+percent escapes of non-ASCII characters in a host; nested lists in `params`; the cookie
+jar of the session and so redirects after `Set-Cookie`; the raw read of a redirect body
+that fails to decode; proxies, `.netrc` and CA bundles from the environment (refused
+before anything is sent); lone surrogates in JSON; the `history` of the responses in
+`history`; `data`, `files`, `cookies`, `auth`, hooks, `stream` and long-lived sessions;
+and the exact texts of failures that no call site distinguishes beyond those recorded
+already. TLS is not among them, see below.
+
+### Still to port
+
+- https: `https://` URLs are refused (`Unported: https (TLS) is not ported yet`). Every
+  provider but Home Assistant, Node-RED and a local PVNode server needs it. No HTTP
+  client or TLS library is in the lock file or vendored; rustls 0.23 (with ring 0.17 and
+  webpki-roots 1.0 or rustls-native-certs 0.8) and ureq 3.4 are in the local cargo cache,
+  and taking one in is a decision about dependencies.
+- The fixture transport of the REST cases (`EOS_PARITY_FIXTURES`, `parity/rest/harness.py`)
+  as a second `Transport`.
+- `urllib.request` of `core/ems.py` (the notification POST).
