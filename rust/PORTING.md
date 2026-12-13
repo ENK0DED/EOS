@@ -9703,3 +9703,20 @@ changed here):
   value and warns `PydanticSerializationUnexpectedValue` in Python; `eos_pydantic::serialize`
   writes the same value and warns nothing. `measurement/dump` holds that household; its
   dumps are compared, the warning is not recorded.
+**Outside the parity bar** (`/var/tmp/eos-common/BAR2.md`, from 2026-12-13): left as
+they are, because only Python code builds their inputs, or no EOS model, schema or dump
+shows them. A failing JSON key conversion (an int key past 4,300 digits, a key property
+that raises) writes a text where Python raises. `RootModel` equality compares the
+annotation with its metadata and `Literal` members by `==`, so `RootModel[Literal[True]]`
+equals `RootModel[Literal[1]]`, where Python compares the stripped annotation and the
+literal types. A before validator of a root gets no field name `root` and no outer data,
+and assignment to a root does not run it (EOS's one root model, `PydanticDateTimeData`,
+has an after validator only). `Dict::try_insert` compares a new key with an equal-hash key
+twice, which only a key with its own `__eq__` notices. `ModelField::metadata` of
+`StrictBool` (and the other `Strict*` aliases) lists no `Strict(strict=True)`; EOS reads no
+field metadata and the JSON schema shows none. Two discriminated-union choices built from
+one function with different titles are accepted where pydantic refuses the declaration as
+"mapped to multiple choices". `model_validate_strings` and `TypeAdapter.validate_strings`
+are not ported (no EOS call site). A serializer function tried as a union choice runs
+again for the dump. The recorder's stability test does not look into folded tuple
+constants of a set display.
