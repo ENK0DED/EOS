@@ -25,7 +25,9 @@ use eos_time::error::Kind;
 use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 use eos_timewindow::Error;
-use eos_timewindow::configabc::{C_DAY_NAMES, DayOfWeek, TimeWindow, zero_duration};
+use eos_timewindow::configabc::{
+    AsWindow, C_DAY_NAMES, DayOfWeek, TimeWindow, TimeWindowSequence, context_grid, zero_duration,
+};
 
 /// `__module__` of every class.
 pub const MODULE: &str = "akkudoktoreos.config.configabc";
@@ -947,4 +949,650 @@ fn today() -> Result<DateTime, PyErrorValue> {
     DateTime::now(&TzArg::Local)
         .and_then(|now| now.start_of("day"))
         .map_err(py)
+}
+
+// ---------------------------------------------------------------- sequences
+
+/// Whether a class is `TimeWindow` of this module or derives from it.
+fn is_window_class(class: &ModelClass) -> bool {
+    (class.name == TIME_WINDOW && class.module.as_deref() == Some(MODULE))
+        || class.bases.iter().any(|base| is_window_class(base))
+}
+
+/// An item of `windows`: a window, or a value that `model_construct` or `add_window`
+/// (which validates nothing) put there.
+#[derive(Clone, Debug)]
+pub enum Item {
+    /// An instance of `TimeWindow` or of a subclass: its fields and its `value` (`None`
+    /// for a `TimeWindow`).
+    Window {
+        /// The fields.
+        fields: Box<WindowFields>,
+        /// `value`.
+        value: Value,
+    },
+    /// Any other value: each method of a window is an `AttributeError` on it.
+    Other(Value),
+}
+
+impl Item {
+    /// The item of a value of `windows`.
+    pub fn of(value: &Value) -> Self {
+        match value {
+            Value::Model(model) if is_window_class(&model.class) => Self::Window {
+                fields: Box::new(WindowFields::of(model)),
+                value: model.get("value").cloned().unwrap_or(Value::None),
+            },
+            other => Self::Other(other.clone()),
+        }
+    }
+
+    /// The plain window, for a window none of whose fields is foreign.
+    pub fn plain(&self) -> Option<&TimeWindow> {
+        match self {
+            Self::Window { fields, .. } => fields.window(),
+            Self::Other(_) => None,
+        }
+    }
+
+    fn fields(&self, method: &str) -> Result<&WindowFields, PyErrorValue> {
+        match self {
+            Self::Window { fields, .. } => Ok(fields),
+            Self::Other(value) => Err(no_attribute(value, method)),
+        }
+    }
+
+    fn contains(
+        &self,
+        date_time: &DateTime,
+        duration: Option<&Duration>,
+    ) -> Result<bool, PyErrorValue> {
+        self.fields("contains")?.contains(date_time, duration)
+    }
+}
+
+/// A window of the plain sequence, with its place in `windows`.
+#[derive(Clone, Debug)]
+struct Slot {
+    window: TimeWindow,
+    index: usize,
+}
+
+impl AsWindow for Slot {
+    fn window(&self) -> &TimeWindow {
+        &self.window
+    }
+}
+
+/// A window that never matches a start date (`month` equals no month) and reads no field
+/// that a date-time may lack: what a foreign item is to the plain sequence once its own
+/// calls have not raised.
+fn never_window() -> TimeWindow {
+    TimeWindow {
+        start_time: midnight(),
+        duration: zero_duration(),
+        end_time: None,
+        day_of_week: None,
+        date: None,
+        month: Some(NEVER),
+        locale: None,
+    }
+}
+
+/// What a step of the grid raised: the error of an item, carried through the grid of
+/// `eos-timewindow`.
+#[derive(Default)]
+struct Carried(Option<PyErrorValue>);
+
+impl Carried {
+    /// The error for the grid, keeping the item's.
+    fn carry(&mut self, error: PyErrorValue) -> Error {
+        self.0 = Some(error);
+        Error::new(Kind::RuntimeError, "an error of an item of the sequence")
+    }
+
+    /// The item's error if one was carried, else the grid's.
+    fn error(self, error: &Error) -> PyErrorValue {
+        self.0.unwrap_or_else(|| exception(error))
+    }
+}
+
+/// The windows of a sequence instance as its methods read them.
+///
+/// A sequence whose items are all windows without foreign fields is the plain
+/// [`TimeWindowSequence`] of `eos-timewindow`, whose methods are called. Otherwise each
+/// method first makes the calls of the reference on the items in its order and raises the
+/// first error; when none raises, a foreign item has returned `None` or `False` as a window
+/// that does not apply, and the plain sequence with such a window in its place gives the
+/// result.
+#[derive(Clone, Debug)]
+pub struct SequenceFields {
+    /// The items of `windows`, in order.
+    pub items: Vec<Item>,
+}
+
+impl SequenceFields {
+    /// The items of `instance.windows`.
+    ///
+    /// # Errors
+    ///
+    /// The `AttributeError` of a missing `windows`; `NotImplementedError` for a value of
+    /// `windows` that is no list or tuple (only `model_construct` puts one there).
+    pub fn of(instance: &ModelInstance) -> Result<Self, PyErrorValue> {
+        match instance.getattr("windows")? {
+            Value::List(items) | Value::Tuple(items) => Ok(Self {
+                items: items.iter().map(Item::of).collect(),
+            }),
+            other => Err(PyErrorValue {
+                class: "NotImplementedError".into(),
+                message: format!("windows of type {} have no Rust form", other.type_name()),
+            }),
+        }
+    }
+
+    /// The plain sequence, if every item is a plain window.
+    fn plain(&self) -> Option<TimeWindowSequence<Slot>> {
+        self.items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| {
+                item.plain().map(|window| Slot {
+                    window: window.clone(),
+                    index,
+                })
+            })
+            .collect::<Option<Vec<_>>>()
+            .map(TimeWindowSequence::new)
+    }
+
+    /// The plain sequence with [`never_window`] in place of each foreign item.
+    fn slots(&self) -> TimeWindowSequence<Slot> {
+        TimeWindowSequence::new(
+            self.items
+                .iter()
+                .enumerate()
+                .map(|(index, item)| Slot {
+                    window: item.plain().cloned().unwrap_or_else(never_window),
+                    index,
+                })
+                .collect(),
+        )
+    }
+
+    /// `len(sequence)`.
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+
+    /// `not sequence.windows`.
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
+    /// `sequence[index]`: the place of the item in `windows`.
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("list index out of range")`.
+    pub fn get(&self, index: i64) -> Result<usize, PyErrorValue> {
+        self.slots()
+            .get(index)
+            .map(|slot| slot.index)
+            .map_err(|e| exception(&e))
+    }
+
+    /// `contains(date_time, duration)`: any window contains it.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows, in their order.
+    pub fn contains(
+        &self,
+        date_time: &DateTime,
+        duration: Option<&Duration>,
+    ) -> Result<bool, PyErrorValue> {
+        if let Some(plain) = self.plain() {
+            return plain
+                .contains(date_time, duration)
+                .map_err(|e| exception(&e));
+        }
+        for item in &self.items {
+            if item.contains(date_time, duration)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// The reference date of a method that defaults it once for all windows.
+    fn reference(reference_date: Option<&DateTime>) -> Result<DateTime, PyErrorValue> {
+        match reference_date {
+            Some(d) => Ok(d.clone()),
+            None => today(),
+        }
+    }
+
+    /// The calls of `earliest_start_time` (or `latest_start_time`) on every item.
+    fn starts(
+        &self,
+        latest: bool,
+        duration: &Duration,
+        reference: &DateTime,
+    ) -> Result<(), PyErrorValue> {
+        let method = if latest {
+            "latest_start_time"
+        } else {
+            "earliest_start_time"
+        };
+        for item in &self.items {
+            let fields = item.fields(method)?;
+            if latest {
+                fields.latest_start_time(duration, Some(reference))?;
+            } else {
+                fields.earliest_start_time(duration, Some(reference))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// `earliest_start_time(duration, reference_date)`: the smallest of the windows.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows and of the comparison.
+    pub fn earliest_start_time(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Option<DateTime>, PyErrorValue> {
+        if let Some(plain) = self.plain() {
+            return plain
+                .earliest_start_time(duration, reference_date)
+                .map_err(|e| exception(&e));
+        }
+        let reference = Self::reference(reference_date)?;
+        self.starts(false, duration, &reference)?;
+        self.slots()
+            .earliest_start_time(duration, Some(&reference))
+            .map_err(|e| exception(&e))
+    }
+
+    /// `latest_start_time(duration, reference_date)`: the largest of the windows.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows and of the comparison.
+    pub fn latest_start_time(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Option<DateTime>, PyErrorValue> {
+        if let Some(plain) = self.plain() {
+            return plain
+                .latest_start_time(duration, reference_date)
+                .map_err(|e| exception(&e));
+        }
+        let reference = Self::reference(reference_date)?;
+        self.starts(true, duration, &reference)?;
+        self.slots()
+            .latest_start_time(duration, Some(&reference))
+            .map_err(|e| exception(&e))
+    }
+
+    /// `can_fit_duration(duration, reference_date)`: any window fits it.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows, in their order.
+    pub fn can_fit_duration(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<bool, PyErrorValue> {
+        if let Some(plain) = self.plain() {
+            return plain
+                .can_fit_duration(duration, reference_date)
+                .map_err(|e| exception(&e));
+        }
+        for item in &self.items {
+            if item
+                .fields("can_fit_duration")?
+                .can_fit_duration(duration, reference_date)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// The calls of `available_duration` on every item.
+    fn availables(&self, reference: &DateTime) -> Result<(), PyErrorValue> {
+        for item in &self.items {
+            item.fields("available_duration")?
+                .available_duration(Some(reference))?;
+        }
+        Ok(())
+    }
+
+    /// `available_duration(reference_date)`: the sum of the windows that apply.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows and of the sum.
+    pub fn available_duration(
+        &self,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Option<Duration>, PyErrorValue> {
+        if let Some(plain) = self.plain() {
+            return plain
+                .available_duration(reference_date)
+                .map_err(|e| exception(&e));
+        }
+        let reference = Self::reference(reference_date)?;
+        self.availables(&reference)?;
+        self.slots()
+            .available_duration(Some(&reference))
+            .map_err(|e| exception(&e))
+    }
+
+    /// `get_applicable_windows(reference_date)`: the places of the windows that apply.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows.
+    pub fn get_applicable_windows(
+        &self,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Vec<usize>, PyErrorValue> {
+        let places = |found: Vec<&Slot>| found.into_iter().map(|slot| slot.index).collect();
+        if let Some(plain) = self.plain() {
+            return plain
+                .get_applicable_windows(reference_date)
+                .map(places)
+                .map_err(|e| exception(&e));
+        }
+        let reference = Self::reference(reference_date)?;
+        self.availables(&reference)?;
+        self.slots()
+            .get_applicable_windows(Some(&reference))
+            .map(places)
+            .map_err(|e| exception(&e))
+    }
+
+    /// `find_windows_for_duration(duration, reference_date)`: the places of the windows
+    /// that fit it.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows.
+    pub fn find_windows_for_duration(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Vec<usize>, PyErrorValue> {
+        let places = |found: Vec<&Slot>| found.into_iter().map(|slot| slot.index).collect();
+        if let Some(plain) = self.plain() {
+            return plain
+                .find_windows_for_duration(duration, reference_date)
+                .map(places)
+                .map_err(|e| exception(&e));
+        }
+        let reference = Self::reference(reference_date)?;
+        for item in &self.items {
+            item.fields("can_fit_duration")?
+                .can_fit_duration(duration, Some(&reference))?;
+        }
+        self.slots()
+            .find_windows_for_duration(duration, Some(&reference))
+            .map(places)
+            .map_err(|e| exception(&e))
+    }
+
+    /// `get_all_possible_start_times(duration, reference_date)`: `(earliest, latest,
+    /// place)` of each window that has both.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows.
+    pub fn get_all_possible_start_times(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Vec<(DateTime, DateTime, usize)>, PyErrorValue> {
+        let places = |found: Vec<(DateTime, DateTime, &Slot)>| {
+            found
+                .into_iter()
+                .map(|(earliest, latest, slot)| (earliest, latest, slot.index))
+                .collect()
+        };
+        if let Some(plain) = self.plain() {
+            return plain
+                .get_all_possible_start_times(duration, reference_date)
+                .map(places)
+                .map_err(|e| exception(&e));
+        }
+        let reference = Self::reference(reference_date)?;
+        for item in &self.items {
+            item.fields("earliest_start_time")?
+                .earliest_start_time(duration, Some(&reference))?;
+            item.fields("latest_start_time")?
+                .latest_start_time(duration, Some(&reference))?;
+        }
+        self.slots()
+            .get_all_possible_start_times(duration, Some(&reference))
+            .map(places)
+            .map_err(|e| exception(&e))
+    }
+
+    /// The grid of `to_array` and `to_series` of a sequence with a foreign item: 1.0 where
+    /// an item contains the step, the items called in order.
+    fn foreign_grid(&self, grid: &GridArgs<'_>) -> Result<(Vec<DateTime>, Vec<f64>), PyErrorValue> {
+        let mut carried = Carried::default();
+        let walked = context_grid(
+            grid.start_datetime,
+            grid.end_datetime,
+            grid.interval,
+            grid.boundary,
+            grid.align_to_interval,
+            |current| {
+                for item in &self.items {
+                    match item.contains(current, None) {
+                        Ok(true) => return Ok(Some(1.0)),
+                        Ok(false) => {}
+                        Err(error) => return Err(carried.carry(error)),
+                    }
+                }
+                Ok(Some(0.0))
+            },
+        );
+        walked.map_err(|e| carried.error(&e))
+    }
+
+    /// `to_array(start_datetime, end_datetime, interval, dropna, boundary,
+    /// align_to_interval)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`TimeWindowSequence::to_array`] and of the windows.
+    pub fn to_array(&self, grid: &GridArgs<'_>) -> Result<Vec<f64>, PyErrorValue> {
+        if let Some(plain) = self.plain() {
+            return plain
+                .to_array(
+                    grid.start_datetime,
+                    grid.end_datetime,
+                    grid.interval,
+                    grid.dropna,
+                    grid.boundary,
+                    grid.align_to_interval,
+                )
+                .map_err(|e| exception(&e));
+        }
+        self.foreign_grid(grid).map(|(_, values)| values)
+    }
+
+    /// `to_series(...)` up to the `pd.Series`: its `timestamps` and `values`.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::to_array`].
+    // WAITING (eos-pandas-time): `pd.Series(values, index=pd.DatetimeIndex(timestamps),
+    // dtype=np.float64)`.
+    pub fn to_series(
+        &self,
+        grid: &GridArgs<'_>,
+    ) -> Result<(Vec<DateTime>, Vec<f64>), PyErrorValue> {
+        if let Some(plain) = self.plain() {
+            return plain
+                .to_series(
+                    grid.start_datetime,
+                    grid.end_datetime,
+                    grid.interval,
+                    grid.dropna,
+                    grid.boundary,
+                    grid.align_to_interval,
+                )
+                .map_err(|e| exception(&e));
+        }
+        self.foreign_grid(grid)
+    }
+
+    /// The order of `sort_windows_by_start_time(reference_date)`: the places of the items
+    /// in their new order.
+    ///
+    /// # Errors
+    ///
+    /// Those of the windows and of the comparison of their keys.
+    pub fn sort_order(
+        &self,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Vec<usize>, PyErrorValue> {
+        let order =
+            |plain: TimeWindowSequence<Slot>| plain.windows.iter().map(|s| s.index).collect();
+        if let Some(mut plain) = self.plain() {
+            plain
+                .sort_windows_by_start_time(reference_date)
+                .map_err(|e| exception(&e))?;
+            return Ok(order(plain));
+        }
+        let reference = Self::reference(reference_date)?;
+        let zero = zero_duration();
+        for item in &self.items {
+            item.fields("earliest_start_time")?
+                .earliest_start_time(&zero, Some(&reference))?;
+        }
+        let mut slots = self.slots();
+        slots
+            .sort_windows_by_start_time(Some(&reference))
+            .map_err(|e| exception(&e))?;
+        Ok(order(slots))
+    }
+
+    /// The place `remove_window(index)` pops.
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("pop from empty list")`, `IndexError("pop index out of range")`.
+    pub fn remove_place(&self, index: i64) -> Result<usize, PyErrorValue> {
+        self.slots()
+            .remove_window(index)
+            .map(|slot| slot.index)
+            .map_err(|e| exception(&e))
+    }
+}
+
+/// The grid arguments of `to_array` and `to_series`.
+#[derive(Clone, Copy, Debug)]
+pub struct GridArgs<'a> {
+    /// `start_datetime`.
+    pub start_datetime: &'a DateTime,
+    /// `end_datetime`.
+    pub end_datetime: &'a DateTime,
+    /// `interval`.
+    pub interval: &'a Duration,
+    /// `dropna`.
+    pub dropna: bool,
+    /// `boundary`.
+    pub boundary: &'a str,
+    /// `align_to_interval`.
+    pub align_to_interval: bool,
+}
+
+/// The items of `windows` of a sequence instance, mutable.
+fn windows_mut(instance: &mut Value) -> Result<&mut Vec<Value>, PyErrorValue> {
+    let Value::Model(model) = instance else {
+        return Err(no_attribute(instance, "windows"));
+    };
+    let class = model.class.name.clone();
+    match model.dict.iter_mut().find(|(name, _)| name == "windows") {
+        Some((_, Value::List(items))) => Ok(items),
+        Some((_, other)) => Err(PyErrorValue {
+            class: "NotImplementedError".into(),
+            message: format!("windows of type {} have no Rust form", other.type_name()),
+        }),
+        None => Err(PyErrorValue {
+            class: "AttributeError".into(),
+            message: format!("'{class}' object has no attribute 'windows'"),
+        }),
+    }
+}
+
+/// `sequence.add_window(window)`: `windows.append(window)`, unvalidated.
+///
+/// # Errors
+///
+/// That `windows` is missing or no list.
+pub fn add_window(instance: &mut Value, window: Value) -> Result<(), PyErrorValue> {
+    windows_mut(instance)?.push(window);
+    Ok(())
+}
+
+/// `sequence.remove_window(index)`: `windows.pop(index)`.
+///
+/// # Errors
+///
+/// The `IndexError`s of `pop`; that `windows` is missing or no list.
+pub fn remove_window(instance: &mut Value, index: i64) -> Result<Value, PyErrorValue> {
+    let place = {
+        let Value::Model(model) = &*instance else {
+            return Err(no_attribute(instance, "remove_window"));
+        };
+        SequenceFields::of(model)?.remove_place(index)?
+    };
+    Ok(windows_mut(instance)?.remove(place))
+}
+
+/// `sequence.clear_windows()`.
+///
+/// # Errors
+///
+/// That `windows` is missing or no list.
+pub fn clear_windows(instance: &mut Value) -> Result<(), PyErrorValue> {
+    windows_mut(instance)?.clear();
+    Ok(())
+}
+
+/// `sequence.sort_windows_by_start_time(reference_date)`: a stable sort in place; an
+/// error leaves the order as it is.
+///
+/// # Errors
+///
+/// Those of [`SequenceFields::sort_order`].
+pub fn sort_windows_by_start_time(
+    instance: &mut Value,
+    reference_date: Option<&DateTime>,
+) -> Result<(), PyErrorValue> {
+    let order = {
+        let Value::Model(model) = &*instance else {
+            return Err(no_attribute(instance, "sort_windows_by_start_time"));
+        };
+        SequenceFields::of(model)?.sort_order(reference_date)?
+    };
+    let items = windows_mut(instance)?;
+    let mut slots: Vec<Option<Value>> = items.drain(..).map(Some).collect();
+    items.extend(
+        order
+            .into_iter()
+            .filter_map(|i| slots.get_mut(i).and_then(Option::take)),
+    );
+    Ok(())
 }

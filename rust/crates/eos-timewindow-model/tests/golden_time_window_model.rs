@@ -24,7 +24,9 @@ use eos_pydantic_time::objects::{
 use eos_time::context::with_context;
 use eos_time::datetime::DateTime;
 use eos_time::duration::{Duration, IntervalEnd};
-use eos_timewindow_model::configabc::{self, DayNames, Models, WindowFields};
+use eos_timewindow_model::configabc::{
+    self, DayNames, GridArgs, Models, SequenceFields, WindowFields,
+};
 
 // ---------------------------------------------------------------- helpers
 
@@ -475,5 +477,204 @@ fn method() -> Result<(), Error> {
             call_method(&WindowFields::of(model), name, &args).map_err(|e| raised(&e))
         });
         Ok(call.compare_outcome(outcome))
+    })
+}
+
+fn window_ref(place: usize) -> Golden {
+    Golden::map([(
+        "window",
+        Golden::Int(i64::try_from(place).unwrap_or(i64::MAX)),
+    )])
+}
+
+fn tagged(tag: &str, items: Vec<Golden>) -> Golden {
+    Golden::map([(tag, Golden::List(items))])
+}
+
+/// What a sequence method gives the target: its result, or the parts of `to_series`.
+enum SequenceResult {
+    Value(Golden),
+    Series(Vec<DateTime>, Vec<f64>),
+}
+
+/// `getattr(sequence, name)(*args)` on the instance; `places` are the places in the
+/// original `windows` of the items, kept up to date by the mutating methods.
+fn call_sequence_method(
+    instance: &mut Value,
+    places: &mut Vec<usize>,
+    name: &str,
+    args: &[Value],
+) -> Result<SequenceResult, PyErrorValue> {
+    let datetime = |i: usize| args.get(i).and_then(as_datetime);
+    let duration = |i: usize| args.get(i).and_then(as_duration);
+    let unknown = || PyErrorValue {
+        class: "TypeError".into(),
+        message: format!("no Rust form of the arguments of {name}"),
+    };
+    let int = |i: usize| match args.get(i) {
+        Some(Value::Int(eos_pydantic::value::Int::Small(n))) => Ok(*n),
+        _ => Err(unknown()),
+    };
+    let fields = {
+        let Value::Model(model) = &*instance else {
+            return Err(unknown());
+        };
+        SequenceFields::of(model)?
+    };
+    let place = |i: usize| window_ref(places[i]);
+    let list = |found: Vec<usize>| tagged("list", found.into_iter().map(place).collect());
+    let grid = || -> Result<GridArgs<'_>, PyErrorValue> {
+        let flag = |i: usize| match args.get(i) {
+            Some(Value::Bool(b)) => Ok(*b),
+            _ => Err(unknown()),
+        };
+        let boundary = match args.get(4) {
+            Some(Value::Str(s)) => s.as_str(),
+            _ => return Err(unknown()),
+        };
+        Ok(GridArgs {
+            start_datetime: datetime(0).ok_or_else(unknown)?,
+            end_datetime: datetime(1).ok_or_else(unknown)?,
+            interval: duration(2).ok_or_else(unknown)?,
+            dropna: flag(3)?,
+            boundary,
+            align_to_interval: flag(5)?,
+        })
+    };
+    let value = match name {
+        "contains" => Golden::Bool(fields.contains(datetime(0).ok_or_else(unknown)?, duration(1))?),
+        "earliest_start_time" => optional_datetime(
+            fields.earliest_start_time(duration(0).ok_or_else(unknown)?, datetime(1))?,
+        ),
+        "latest_start_time" => optional_datetime(
+            fields.latest_start_time(duration(0).ok_or_else(unknown)?, datetime(1))?,
+        ),
+        "can_fit_duration" => {
+            Golden::Bool(fields.can_fit_duration(duration(0).ok_or_else(unknown)?, datetime(1))?)
+        }
+        "available_duration" => fields
+            .available_duration(datetime(0))?
+            .map_or(Golden::Null, |d| method_result(&d)),
+        "get_applicable_windows" => list(fields.get_applicable_windows(datetime(0))?),
+        "find_windows_for_duration" => {
+            list(fields.find_windows_for_duration(duration(0).ok_or_else(unknown)?, datetime(1))?)
+        }
+        "get_all_possible_start_times" => tagged(
+            "list",
+            fields
+                .get_all_possible_start_times(duration(0).ok_or_else(unknown)?, datetime(1))?
+                .into_iter()
+                .map(|(earliest, latest, i)| {
+                    tagged(
+                        "tuple",
+                        vec![
+                            encode(&from_datetime(earliest)),
+                            encode(&from_datetime(latest)),
+                            place(i),
+                        ],
+                    )
+                })
+                .collect(),
+        ),
+        "to_array" => Golden::from(fields.to_array(&grid()?)?),
+        "to_series" => {
+            let (timestamps, values) = fields.to_series(&grid()?)?;
+            return Ok(SequenceResult::Series(timestamps, values));
+        }
+        "__len__" => Golden::Int(i64::try_from(fields.len()).unwrap_or(i64::MAX)),
+        "__iter__" => list((0..fields.len()).collect()),
+        "__getitem__" => place(fields.get(int(0)?)?),
+        "remove_window" => {
+            configabc::remove_window(instance, int(0)?)?;
+            let removed = fields.remove_place(int(0)?)?;
+            let golden = window_ref(places.remove(removed));
+            return Ok(SequenceResult::Value(golden));
+        }
+        "clear_windows" => {
+            configabc::clear_windows(instance)?;
+            places.clear();
+            Golden::Null
+        }
+        "add_window" => {
+            configabc::add_window(instance, args.first().cloned().ok_or_else(unknown)?)?;
+            places.push(places.len());
+            Golden::Null
+        }
+        "sort_windows_by_start_time" => {
+            let order = fields.sort_order(datetime(0))?;
+            configabc::sort_windows_by_start_time(instance, datetime(0))?;
+            *places = order.into_iter().map(|i| places[i]).collect();
+            Golden::Null
+        }
+        _ => return Err(unknown()),
+    };
+    Ok(SequenceResult::Value(value))
+}
+
+#[test]
+fn sequence_method() -> Result<(), Error> {
+    let registry = registry(configabc::models());
+    replay("timewindow_model/sequence/sequence_method", |call| {
+        let class = registry.model(str_arg(call, "model")?);
+        let data = decoded(call.arg("data")?, &registry);
+        let construct = call.arg("construct")?.as_bool()?;
+        let name = str_arg(call, "name")?;
+        let args = call
+            .arg("args")?
+            .as_list()?
+            .iter()
+            .map(|arg| decoded(arg, &registry))
+            .collect::<Vec<_>>();
+        let outcome = with_context(context(call)?, || -> Result<_, PyError> {
+            let mut instance = if construct {
+                let Value::Dict(dict) = &data else {
+                    return Err(PyError::new("TypeError", "no dict"));
+                };
+                let values = dict.iter().map(|(k, v)| (k.str(), v.clone())).collect();
+                model::model_construct(class, values).map_err(|e| raised(&e))?
+            } else {
+                model::model_validate(class, &data, None).map_err(|e| match e {
+                    ModelError::Raised(error) => raised(&error),
+                    ModelError::Validation(error) => {
+                        PyError::new("ValidationError", error.to_string())
+                    }
+                })?
+            };
+            let count = match &instance {
+                Value::Model(model) => match model.get("windows") {
+                    Some(Value::List(items)) => items.len(),
+                    _ => 0,
+                },
+                _ => 0,
+            };
+            let mut places: Vec<usize> = (0..count).collect();
+            let result = call_sequence_method(&mut instance, &mut places, name, &args)
+                .map_err(|e| raised(&e))?;
+            let windows = Golden::List(places.iter().map(|&p| window_ref(p)).collect());
+            Ok((result, windows))
+        });
+        Ok(match outcome {
+            Ok((SequenceResult::Value(result), windows)) => {
+                call.compare_result(Golden::map([("result", result), ("windows", windows)]))
+            }
+            Ok((SequenceResult::Series(timestamps, values), windows)) => {
+                let stamps = timestamps
+                    .into_iter()
+                    .map(|t| encode(&from_datetime(t)))
+                    .collect();
+                // WAITING (eos-pandas-time): the Series pandas builds from them.
+                call.skip_result_entry("series", "pd.Series has no Rust port yet");
+                let windows = call.compare_result_entry("windows", windows);
+                call.compare_result_entry(
+                    "result",
+                    Golden::map([
+                        ("timestamps", Golden::List(stamps)),
+                        ("values", Golden::from(values)),
+                    ]),
+                )
+                .and(windows)
+            }
+            Err(error) => call.compare_raised(&error),
+        })
     })
 }

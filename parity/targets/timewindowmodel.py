@@ -25,6 +25,8 @@ from contextlib import contextmanager
 from typing import Any, Optional
 from unittest import mock
 
+import numpy as np
+import pandas as pd
 import pendulum
 from loguru import logger
 from pydantic import BaseModel, ValidationError
@@ -246,6 +248,92 @@ def method(
         return _result(getattr(instance, name)(*[decode(arg, MODELS) for arg in args]))
 
 
+class _CapturedPandas:
+    """``pd`` of ``configabc`` for ``to_series``: hands back what the Series is built from."""
+
+    @staticmethod
+    def DatetimeIndex(data: Any) -> list[Any]:  # noqa: N802 - the name of pandas
+        return list(data)
+
+    @staticmethod
+    def Series(values: Any, index: Any, dtype: Any) -> tuple[list[Any], Any]:  # noqa: N802
+        return list(values), index
+
+
+def _to_series(instance: Any, args: list[Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """``to_series`` up to the ``pd.Series``, as ``timewindow.to_series`` records it.
+
+    Returns the ``timestamps`` and ``values`` the method hands to pandas, and the Series
+    pandas builds from them.
+    """
+    with mock.patch.object(configabc, "pd", _CapturedPandas):
+        values, timestamps = instance.to_series(*args)
+    try:
+        series = pd.Series(values, index=pd.DatetimeIndex(timestamps), dtype=np.float64)
+        built: dict[str, Any] = {
+            "ok": {
+                "index": [str(stamp) for stamp in series.index],
+                "dtype": str(series.index.dtype),
+                "values": series.to_numpy(),
+            }
+        }
+    except Exception as error:  # noqa: BLE001 - every exception is an observation
+        built = {"raised": [type(error).__name__, str(error)]}
+    given = {
+        "timestamps": [encode(stamp) for stamp in timestamps],
+        "values": np.array(values, dtype=np.float64),
+    }
+    return given, built
+
+
+def sequence_method(
+    ctx: dict[str, Any], model: str, data: Any, construct: bool, name: str, args: list[Any]
+) -> Any:
+    """Call a method of a sequence and return its result and the windows after it.
+
+    The sequence is ``model_validate(data)`` or, with ``construct``,
+    ``model_construct(**data)``. A window in the result or in the sequence after the call
+    is ``{"window": i}``, the place of the object in ``windows`` before the call
+    (``add_window`` adds the place ``len(windows)``); a tuple is ``{"tuple": [...]}``, a
+    list ``{"list": [...]}``, an array stays an array and any other value is
+    :func:`_result`. ``to_series`` gives the parts of :func:`_to_series`, the Series as the
+    entry ``series``.
+    """
+    with _context(ctx):
+        cls = MODELS[model]
+        given = decode(data, MODELS)
+        instance: Any = cls.model_construct(**given) if construct else cls.model_validate(given)
+        objects = list(instance.windows)
+        call_args = [decode(arg, MODELS) for arg in args]
+        if name == "add_window":
+            objects.append(call_args[0])
+
+        def node(value: Any) -> Any:
+            for i, item in enumerate(objects):
+                if value is item:
+                    return {"window": i}
+            if isinstance(value, tuple):
+                return {"tuple": [node(item) for item in value]}
+            if isinstance(value, list):
+                return {"list": [node(item) for item in value]}
+            if isinstance(value, np.ndarray):
+                return value
+            return _result(value)
+
+        series = None
+        if name == "to_series":
+            result, series = _to_series(instance, call_args)
+        else:
+            returned = getattr(instance, name)(*call_args)
+            if name == "__iter__":
+                returned = list(returned)
+            result = node(returned)
+        outcome = {"result": result, "windows": [node(item) for item in instance.windows]}
+        if series is not None:
+            outcome["series"] = series
+        return outcome
+
+
 # ---------------------------------------------------------------- inputs
 
 
@@ -370,6 +458,25 @@ def _value_inputs() -> list[tuple[str, dict[str, Any]]]:
     ]  # fmt: skip
 
 
+def _sequence_inputs() -> list[tuple[str, dict[str, Any]]]:
+    window = configabc.TimeWindow.model_validate({"start_time": "08:00", "duration": "1 hour"})
+    valued = configabc.ValueTimeWindow.model_validate({"start_time": "09:00", "value": 1.0})
+    return [
+        ("empty", {}),
+        ("windows", {"windows": [{"start_time": "08:00"},
+                                 {"start_time": "22:00", "duration": "2 hours", "value": 1}]}),
+        ("bad window", {"windows": [{"start_time": "x", "duration": "soon"}]}),
+        ("not a list", {"windows": "x"}),
+        ("none", {"windows": None}),
+        ("tuple", {"windows": ({"start_time": "08:00"},)}),
+        ("window instance", {"windows": [window]}),
+        ("value window instance", {"windows": [valued]}),
+        ("negative value", {"windows": [{"start_time": "08:00", "value": -1}]}),
+        ("day name", {"windows": [{"start_time": "08:00", "day_of_week": "Friday"}]}),
+        ("extra", {"windows": [], "colour": "red"}),
+    ]  # fmt: skip
+
+
 def _json_text(data: dict[str, Any]) -> Optional[str]:
     import json
 
@@ -389,6 +496,9 @@ def _validate_case() -> Case:
     )
     inputs = [("TimeWindow", label, data) for label, data in _window_inputs()]
     inputs += [("ValueTimeWindow", label, data) for label, data in _value_inputs()]
+    for model in MODELS:
+        if "Sequence" in model:
+            inputs += [(model, label, data) for label, data in _sequence_inputs()]
     for model, label, data in inputs:
         for ctx in (UTC_CTX, BERLIN_CTX):
             zone = "UTC" if ctx is UTC_CTX else "Berlin"
@@ -532,6 +642,11 @@ def _equal_case() -> Case:
          {"duration": pendulum_dt.Duration(hours=2)}),
         ("ValueTimeWindow", "update value", {"start_time": "08:00", "value": 1.0},
          {"value": 1.0}),
+        ("TimeWindowSequence", "sequence", {"windows": [{"start_time": "08:00"}]}, {}),
+        (GENERIC.__name__, "generic", {"windows": [{"start_time": "08:00"}]},
+         {"windows": []}),
+        ("CycleTimeWindowSequence", "cycles", {"windows": [{"start_time": "08:00",
+                                                            "value": 1}]}, {}),
     ):  # fmt: skip
         case.call(f"{model} {label}", UTC_CTX, model, encode(data), encode(update))
     return case
@@ -686,6 +801,121 @@ def _method_case() -> Case:
     return case
 
 
+def _sequences() -> list[tuple[str, str, bool, dict[str, Any]]]:
+    """Sequences of the method cases: (label, model, constructed, data)."""
+    hours = pendulum_dt.Duration
+    day = {"start_time": "08:00", "duration": "2 hours"}
+    night = {"start_time": "22:00", "duration": "4 hours"}
+    monday = {"start_time": "10:00", "duration": "1 hour", "day_of_week": 0}
+    late = {"start_time": "18:00", "end_time": "20:00"}
+
+    def built(model: type[BaseModel], **fields: Any) -> BaseModel:
+        return model.model_validate(fields)
+
+    def raw(**fields: Any) -> BaseModel:
+        return configabc.TimeWindow.model_construct(**fields)
+
+    t8 = dtu.Time(8)
+    valid = built(configabc.TimeWindow, **day)
+    valued = built(configabc.ValueTimeWindow, **night, value=2.5)
+    return [
+        ("empty", "TimeWindowSequence", False, {"windows": []}),
+        ("three", "TimeWindowSequence", False, {"windows": [day, night, monday]}),
+        ("four", "TimeWindowSequence", False, {"windows": [late, monday, day, night]}),
+        ("value windows in the generic class", GENERIC.__name__, False,
+         {"windows": [{**day, "value": 1.5}, {**night, "value": 0.5}]}),
+        ("a value window in the base class", "TimeWindowSequence", False,
+         {"windows": [valued, day]}),
+        ("text start second", "TimeWindowSequence", True,
+         {"windows": [valid, raw(start_time="x", duration=hours(hours=1))]}),
+        ("text start first", "TimeWindowSequence", True,
+         {"windows": [raw(start_time="x", duration=hours(hours=1)), valid]}),
+        ("text duration second", "TimeWindowSequence", True,
+         {"windows": [valid, raw(start_time=t8, duration="x")]}),
+        ("never reached", "TimeWindowSequence", True,
+         {"windows": [valid, raw(start_time="x", duration=hours(hours=1), date="x")]}),
+        ("a str and an int", "TimeWindowSequence", True, {"windows": [valid, "x", 5]}),
+        ("a str first", "TimeWindowSequence", True, {"windows": ["x", valid]}),
+    ]  # fmt: skip
+
+
+def _sequence_case() -> Case:
+    case = Case(
+        "timewindow_model/sequence/sequence_method",
+        sequence_method,
+        "The methods of TimeWindowSequence and TimeWindowSequence[ValueTimeWindow] on"
+        " validated sequences and on sequences of model_construct that hold windows of"
+        " model_construct or values that are no windows: the result, the windows it names"
+        " and the windows after the call.",
+    )
+    berlin = "Europe/Berlin"
+    one = pendulum_dt.Duration(hours=1)
+    times = [
+        ("morning", pendulum.datetime(2024, 6, 15, 8, 30, tz=berlin)),
+        ("night", pendulum.datetime(2024, 6, 16, 0, 30, tz=berlin)),
+        ("monday", pendulum.datetime(2024, 6, 17, 10, 30, tz=berlin)),
+        ("evening", pendulum.datetime(2024, 6, 15, 19, 0, tz=berlin)),
+        ("stdlib", datetime.datetime(2024, 6, 15, 8, 30)),
+    ]
+    references: list[tuple[str, Any]] = [
+        ("today", None),
+        ("berlin noon", pendulum.datetime(2024, 6, 15, 12, tz=berlin)),
+        ("monday", pendulum.datetime(2024, 6, 17, tz=berlin)),
+        ("naive", pendulum.naive(2024, 6, 15, 12)),
+        ("stdlib", datetime.datetime(2024, 6, 15, 12)),
+    ]
+    grids = [
+        ("day", pendulum.datetime(2024, 6, 15, tz=berlin), pendulum.datetime(2024, 6, 16, 2,
+         tz=berlin), pendulum_dt.Duration(hours=2)),
+        ("unaligned", pendulum.datetime(2024, 6, 15, 7, 50, tz=berlin),
+         pendulum.datetime(2024, 6, 15, 9, tz=berlin), pendulum_dt.Duration(minutes=25)),
+    ]  # fmt: skip
+    for label, model, construct, data in _sequences():
+        calls: list[tuple[str, str, list[Any]]] = []
+        for name, moment in times:
+            calls.append((f"contains {name}", "contains", [moment]))
+        calls.append(("contains morning for 1 hour", "contains", [times[0][1], one]))
+        for name, reference in references:
+            refs = [] if reference is None else [reference]
+            calls += [
+                (f"earliest {name}", "earliest_start_time", [one, *refs]),
+                (f"latest {name}", "latest_start_time", [one, *refs]),
+                (f"can fit {name}", "can_fit_duration", [one, *refs]),
+                (f"available {name}", "available_duration", refs),
+                (f"applicable {name}", "get_applicable_windows", refs),
+                (f"for duration {name}", "find_windows_for_duration", [one, *refs]),
+                (f"start times {name}", "get_all_possible_start_times", [one, *refs]),
+                (f"sort {name}", "sort_windows_by_start_time", refs),
+            ]
+        for name, start, end, interval in grids:
+            for method in ("to_array", "to_series"):
+                for align in (True, False):
+                    calls.append((f"{method} {name} {align}", method,
+                                  [start, end, interval, True, "context", align]))  # fmt: skip
+        calls.append(("to_array boundary", "to_array", [*grids[0][1:], True, "x", True]))
+        calls += [
+            ("len", "__len__", []),
+            ("iter", "__iter__", []),
+            ("clear", "clear_windows", []),
+            (
+                "add a window",
+                "add_window",
+                [configabc.TimeWindow.model_validate({"start_time": "06:00"})],
+            ),
+            ("add a str", "add_window", ["y"]),
+        ]
+        for index in (0, 1, -1, -3, 5, -9):
+            calls.append((f"getitem {index}", "__getitem__", [index]))
+            calls.append((f"remove {index}", "remove_window", [index]))
+        for call_label, name, args in calls:
+            zones = ["Berlin", "UTC"] if "today" in call_label else ["Berlin"]
+            for zone in zones:
+                ctx = BERLIN_CTX if zone == "Berlin" else UTC_CTX
+                case.call(f"{label}: {call_label} ({zone})", ctx, model, encode(data),
+                          construct, name, [encode(arg) for arg in args])  # fmt: skip
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the time window models."""
     logger.disable("akkudoktoreos")
@@ -699,6 +929,7 @@ def record() -> list[Case]:
                 _assign_case(),
                 _equal_case(),
                 _method_case(),
+                _sequence_case(),
             ]
     finally:
         logger.enable("akkudoktoreos")

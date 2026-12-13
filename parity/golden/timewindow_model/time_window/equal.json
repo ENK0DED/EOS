@@ -350,6 +350,270 @@
     },
     "updated_equal": true
    }
+  },
+  {
+   "label": "TimeWindowSequence sequence",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00"
+      }
+     ]
+    },
+    "update": {}
+   },
+   "result": {
+    "copy": true,
+    "deep": true,
+    "other": false,
+    "updated": {
+     "repr": {
+      "ok": "TimeWindowSequence(windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    },
+    "updated_equal": true
+   }
+  },
+  {
+   "label": "TimeWindowSequence[ValueTimeWindow] generic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[ValueTimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00"
+      }
+     ]
+    },
+    "update": {
+     "windows": ["list"]
+    }
+   },
+   "result": {
+    "copy": true,
+    "deep": true,
+    "other": false,
+    "updated": {
+     "repr": {
+      "ok": "TimeWindowSequence[ValueTimeWindow](windows=[])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[ValueTimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    },
+    "updated_equal": false
+   }
+  },
+  {
+   "label": "CycleTimeWindowSequence cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CycleTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00",
+       "value": 1
+      }
+     ]
+    },
+    "update": {}
+   },
+   "result": {
+    "copy": true,
+    "deep": true,
+    "other": false,
+    "updated": {
+     "repr": {
+      "ok": "CycleTimeWindowSequence(windows=[ValueTimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None, value=1.0)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "CycleTimeWindowSequence",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "ValueTimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null,
+          "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+         },
+         ["start_time", "value"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null,
+         "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null,
+         "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null,\"value\":1.0}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null, \"value\": 1.0}]}"
+     }
+    },
+    "updated_equal": true
+   }
   }
  ]
 }
