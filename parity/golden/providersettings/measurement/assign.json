@@ -1120,6 +1120,93 @@
      }
     }
    }
+  },
+  {
+   "label": "HouseholdInput config='a' on {'key': 'site', 'branch': 'main', 'role': 'site'}",
+   "args": {
+    "model": "HouseholdInput",
+    "data": {
+     "key": "site",
+     "branch": "main",
+     "role": "site"
+    },
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "\"HouseholdInput\" object has no field \"config\""
+   }
+  },
+  {
+   "label": "HouseholdSettings config='a' on {'topology': 'direct', 'inputs': [{'key': 'site', 'branch': 'main', 'role': 'site'}]}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "\"HouseholdSettings\" object has no field \"config\""
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings config='a' on {'quantity': 'power', 'unit': 'W', 'integration_method': 'hold', 'max_gap_seconds': 60}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `MeasurementChannelSettings` and cannot be set on an instance. If you want to set a value on the class, use `MeasurementChannelSettings.config = value`."
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings config='a'",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `MeasurementCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `MeasurementCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings config='a' on {'power_key': 'bat_p', 'positive_power': 'charging'}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "bat_p",
+     "positive_power": "charging"
+    },
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `BatteryCapacityEstimationSettings` and cannot be set on an instance. If you want to set a value on the class, use `BatteryCapacityEstimationSettings.config = value`."
+   }
   }
  ]
 }

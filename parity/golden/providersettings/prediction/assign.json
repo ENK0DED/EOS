@@ -1129,6 +1129,63 @@
      }
     }
    }
+  },
+  {
+   "label": "PredictionCommonSettings config='a'",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PredictionCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PredictionCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PresenceZoneSettings config='a' on {'measurement_key': 'pir'}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PresenceZoneSettings` and cannot be set on an instance. If you want to set a value on the class, use `PresenceZoneSettings.config = value`."
+   }
+  },
+  {
+   "label": "PresenceAbsence config='a' on {'start': '2026-12-24T08:00:00+01:00', 'end': '2026-12-28T18:00:00+01:00'}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PresenceAbsence` and cannot be set on an instance. If you want to set a value on the class, use `PresenceAbsence.config = value`."
+   }
+  },
+  {
+   "label": "PresenceCommonSettings config='a'",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PresenceCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PresenceCommonSettings.config = value`."
+   }
   }
  ]
 }

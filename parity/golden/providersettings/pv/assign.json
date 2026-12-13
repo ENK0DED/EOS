@@ -4978,6 +4978,149 @@
      }
     }
    }
+  },
+  {
+   "label": "PVForecastAkkudoktorLocalCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastAkkudoktorLocalCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastAkkudoktorLocalCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastAkkudoktorLocalCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastAdaptiveAkkudoktorCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastAdaptiveAkkudoktorCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastAdaptiveAkkudoktorCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastAdaptiveAkkudoktorCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastForecastSolarCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastForecastSolarCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastForecastSolarCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastForecastSolarCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastHomeAssistantCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastHomeAssistantCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastImportCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastImportCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastImportCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastImportCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastPVLibCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastPVLibCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastPVLibCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastPVLibCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastPVNodeCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastPVNodeCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastPVNodeCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastPVNodeCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastSolcastCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastSolcastCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastSolcastCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastSolcastCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastVrmCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastVrmCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastVrmCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastVrmCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastPlaneSetting config='a'",
+   "args": {
+    "model": "PVForecastPlaneSetting",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastPlaneSetting` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastPlaneSetting.config = value`."
+   }
+  },
+  {
+   "label": "PVForecastCommonSettings config='a'",
+   "args": {
+    "model": "PVForecastCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `PVForecastCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `PVForecastCommonSettings.config = value`."
+   }
   }
  ]
 }

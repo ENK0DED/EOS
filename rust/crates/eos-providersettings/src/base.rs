@@ -16,6 +16,10 @@ use crate::seams::{PredictionProviderIds, ProviderKind};
 // WAITING (eos-commonsettings): `config/configabc.py:SettingsBaseModel` is ported there;
 // this stand-in has what that class adds to `PydanticBaseModel`: nothing but the class
 // variable `config: ClassVar[Any] = None`, which is no field.
+// WAITING (eos-pydantic): ClassVar metadata. Python answers `instance.config = x` on every
+// settings model with AttributeError "'config' is a ClassVar of `<name>` and cannot be set
+// on an instance. ..." (recorded in each `*/assign` case); a `ModelClass` holds no
+// ClassVar, so the port treats `config` as a name the model does not declare.
 /// `class <name>(SettingsBaseModel):` in the module `module`, with the docstring `doc`:
 /// the config and the private `_uuid` of `PydanticBaseModel`.
 #[must_use]

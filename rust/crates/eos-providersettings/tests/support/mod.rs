@@ -383,6 +383,10 @@ const WAITING: &str = "DATE FIELDS WAITING: the instance holds a model without i
 const WAITING_INPUT: &str =
     "DATE FIELDS WAITING: the input reaches a date field or a model the port does not declare";
 
+/// The reason of a skipped assignment to the ClassVar `config` of a settings model.
+const WAITING_CLASSVAR: &str = "WAITING (eos-pydantic): ClassVar metadata, the AttributeError \
+     of an assignment to the ClassVar `config` of a settings model";
+
 /// The entry `key` of a recorded result that is a dict.
 fn recorded_entry<'a>(call: &'a Call, key: &str) -> Option<&'a Golden> {
     call.result()
@@ -598,6 +602,14 @@ pub fn replay_assign(name: &str) -> Result<(), Error> {
             || class.field(field).is_some_and(reaches)
         {
             call.skip(WAITING_INPUT);
+            continue;
+        }
+        if field == "config" && !PLAIN_MODELS.contains(&class.name.as_str()) {
+            // WAITING (eos-pydantic): ClassVar metadata. `SettingsBaseModel.config` is a
+            // ClassVar; Python raises AttributeError "'config' is a ClassVar of `X` and
+            // cannot be set on an instance. ..." (recorded for every settings model), the
+            // port has no ClassVar to name and answers as for any undeclared name.
+            call.skip(WAITING_CLASSVAR);
             continue;
         }
         let mut instance = validated(class, data, "python").expect("valid data");

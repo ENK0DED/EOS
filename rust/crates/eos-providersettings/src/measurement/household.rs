@@ -26,6 +26,10 @@ pub(crate) fn str_literal(items: &[&str]) -> Type {
     Type::Literal(items.iter().map(|item| Value::from(*item)).collect())
 }
 
+// WAITING (eos-pydantic): serializer warnings. A dump of an input whose `key` was set to a
+// non-str (no `validate_assignment`) writes the value and warns
+// `PydanticSerializationUnexpectedValue` in Python; `eos_pydantic::serialize` writes the
+// same value without the warning (`measurement/dump`, the household with key 17).
 /// `household.py:HouseholdInput`.
 #[must_use]
 pub fn household_input() -> Arc<ModelClass> {

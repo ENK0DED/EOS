@@ -638,6 +638,45 @@
     "type": "AttributeError",
     "message": "property 'homeassistant_entity_ids' of 'HomeAssistantAdapterCommonSettings' object has no setter"
    }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings config='a'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `HomeAssistantAdapterCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `HomeAssistantAdapterCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings config='a'",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `NodeREDAdapterCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `NodeREDAdapterCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "AdapterCommonSettings config='a'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `AdapterCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `AdapterCommonSettings.config = value`."
+   }
   }
  ]
 }

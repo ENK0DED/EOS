@@ -881,6 +881,84 @@
      }
     }
    }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings config='a'",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `LoadAkkudoktorCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `LoadAkkudoktorCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings config='a'",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `LoadImportCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `LoadImportCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings config='a'",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `LoadVrmCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `LoadVrmCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "LoadCommonSettings config='a'",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `LoadCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `LoadCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings config='a'",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `WeatherImportCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `WeatherImportCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "WeatherCommonSettings config='a'",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `WeatherCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `WeatherCommonSettings.config = value`."
+   }
   }
  ]
 }

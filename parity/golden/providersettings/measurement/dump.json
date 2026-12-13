@@ -407,7 +407,503 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {}",
+   "label": "HouseholdSettings #1 {}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":17,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'mode': 'json'}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'mode'"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'by_alias': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":17,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'exclude_unset': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":17,\"branch\":\"main\",\"role\":\"site\"}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'exclude_defaults': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":17,\"branch\":\"main\",\"role\":\"site\"}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'exclude_none': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":17,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'include_computed_fields': False}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "BaseModel.model_dump() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "BaseModel.model_dump() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'mode'"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #1 {'indent': 2}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": 17,
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"topology\": \"direct\",\n  \"inputs\": [\n    {\n      \"key\": 17,\n      \"branch\": \"main\",\n      \"role\": \"site\",\n      \"polarity\": 1\n    }\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #2 {}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -435,7 +931,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'mode': 'json'}",
+   "label": "MeasurementChannelSettings #2 {'mode': 'json'}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -465,7 +961,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'by_alias': True}",
+   "label": "MeasurementChannelSettings #2 {'by_alias': True}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -495,7 +991,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'exclude_unset': True}",
+   "label": "MeasurementChannelSettings #2 {'exclude_unset': True}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -523,7 +1019,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'exclude_defaults': True}",
+   "label": "MeasurementChannelSettings #2 {'exclude_defaults': True}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -551,7 +1047,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'exclude_none': True}",
+   "label": "MeasurementChannelSettings #2 {'exclude_none': True}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -579,7 +1075,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'include_computed_fields': False}",
+   "label": "MeasurementChannelSettings #2 {'include_computed_fields': False}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -609,7 +1105,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "label": "MeasurementChannelSettings #2 {'exclude_computed_fields': False, 'include_computed_fields': False}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -640,7 +1136,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "label": "MeasurementChannelSettings #2 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -670,7 +1166,7 @@
    }
   },
   {
-   "label": "MeasurementChannelSettings #1 {'indent': 2}",
+   "label": "MeasurementChannelSettings #2 {'indent': 2}",
    "args": {
     "model": "MeasurementChannelSettings",
     "data": {
@@ -700,7 +1196,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {}",
+   "label": "MeasurementCommonSettings #3 {}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -727,7 +1223,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'mode': 'json'}",
+   "label": "MeasurementCommonSettings #3 {'mode': 'json'}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -756,7 +1252,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'by_alias': True}",
+   "label": "MeasurementCommonSettings #3 {'by_alias': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -785,7 +1281,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'exclude_unset': True}",
+   "label": "MeasurementCommonSettings #3 {'exclude_unset': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -805,7 +1301,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'exclude_defaults': True}",
+   "label": "MeasurementCommonSettings #3 {'exclude_defaults': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -825,7 +1321,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'exclude_none': True}",
+   "label": "MeasurementCommonSettings #3 {'exclude_none': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -849,7 +1345,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'include_computed_fields': False}",
+   "label": "MeasurementCommonSettings #3 {'include_computed_fields': False}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -877,7 +1373,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "label": "MeasurementCommonSettings #3 {'exclude_computed_fields': False, 'include_computed_fields': False}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -907,7 +1403,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "label": "MeasurementCommonSettings #3 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -929,7 +1425,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #2 {'indent': 2}",
+   "label": "MeasurementCommonSettings #3 {'indent': 2}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {},
@@ -958,7 +1454,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {}",
+   "label": "MeasurementCommonSettings #4 {}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1038,7 +1534,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'mode': 'json'}",
+   "label": "MeasurementCommonSettings #4 {'mode': 'json'}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1120,7 +1616,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'by_alias': True}",
+   "label": "MeasurementCommonSettings #4 {'by_alias': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1202,7 +1698,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'exclude_unset': True}",
+   "label": "MeasurementCommonSettings #4 {'exclude_unset': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1271,7 +1767,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'exclude_defaults': True}",
+   "label": "MeasurementCommonSettings #4 {'exclude_defaults': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1340,7 +1836,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'exclude_none': True}",
+   "label": "MeasurementCommonSettings #4 {'exclude_none': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1413,7 +1909,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'include_computed_fields': False}",
+   "label": "MeasurementCommonSettings #4 {'include_computed_fields': False}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1494,7 +1990,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "label": "MeasurementCommonSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1577,7 +2073,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "label": "MeasurementCommonSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1648,7 +2144,7 @@
    }
   },
   {
-   "label": "MeasurementCommonSettings #3 {'indent': 2}",
+   "label": "MeasurementCommonSettings #4 {'indent': 2}",
    "args": {
     "model": "MeasurementCommonSettings",
     "data": {
@@ -1730,7 +2226,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {}",
+   "label": "BatteryCapacityEstimationSettings #5 {}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1755,7 +2251,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'mode': 'json'}",
+   "label": "BatteryCapacityEstimationSettings #5 {'mode': 'json'}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1782,7 +2278,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'by_alias': True}",
+   "label": "BatteryCapacityEstimationSettings #5 {'by_alias': True}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1809,7 +2305,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'exclude_unset': True}",
+   "label": "BatteryCapacityEstimationSettings #5 {'exclude_unset': True}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1833,7 +2329,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'exclude_defaults': True}",
+   "label": "BatteryCapacityEstimationSettings #5 {'exclude_defaults': True}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1857,7 +2353,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'exclude_none': True}",
+   "label": "BatteryCapacityEstimationSettings #5 {'exclude_none': True}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1884,7 +2380,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'include_computed_fields': False}",
+   "label": "BatteryCapacityEstimationSettings #5 {'include_computed_fields': False}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1911,7 +2407,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "label": "BatteryCapacityEstimationSettings #5 {'exclude_computed_fields': False, 'include_computed_fields': False}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1939,7 +2435,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "label": "BatteryCapacityEstimationSettings #5 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {
@@ -1965,7 +2461,7 @@
    }
   },
   {
-   "label": "BatteryCapacityEstimationSettings #4 {'indent': 2}",
+   "label": "BatteryCapacityEstimationSettings #5 {'indent': 2}",
    "args": {
     "model": "BatteryCapacityEstimationSettings",
     "data": {

@@ -9539,8 +9539,8 @@ keyword the plain method does not take (`include_computed_fields`, `mode` of
 | Trait | Python | Implemented by |
 |---|---|---|
 | `PredictionProviderIds::prediction_provider_ids(&self, kind: ProviderKind) -> Vec<String>` | `prediction/prediction.py:prediction_provider_ids(provider_type)`: the `provider_id()` of the classes of `PredictionProviderType` derived from the base class, in the order of the union; `elecprice_provider_ids()`, `elecfee_provider_ids()`, `feedintariff_provider_ids()`, `load_providers()`, `weather_provider_ids()`, `pvforecast_provider_ids()` | `WAITING (eos-prediction)`, the provider classes |
-| `RecordAttributes::record_attribute(&self, key: &str) -> Result<bool, PyErrorValue>` | `hasattr(DataRecord, key) or key in DataRecord.model_fields` of `MeasurementCommonSettings.validate_channels`; `hasattr` lets through what a class property raises (`RuntimeError("Config access before init.")` of `config`, `"EMS access before init."` of `ems`) | `WAITING (eos-dataabc)`, `core/dataabc.py` |
-| `HostResolver::gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue>` | `socket.gethostbyname` in `server/server.py:validate_ip_or_hostname` | `WAITING (eos-server)` |
+| `RecordAttributes::record_attribute(&self, key: &str) -> Result<bool, PyErrorValue>` | `hasattr(DataRecord, key) or key in DataRecord.model_fields` of `MeasurementCommonSettings.validate_channels`; `hasattr` lets through what a class property raises (`RuntimeError("Config access before init.")` of `config`, `"EMS access before init."` of `ems`). Once `get_config()` and `get_ems()` are initialized, `config` and `ems` are attributes like `ems_start_datetime`, `date_time` and `keys`: a channel with one of these keys gets the value_error "Invalid or reserved measurement channel key", no RuntimeError; `pv` is none and validates. The second stand-in `InitializedAttributes` answers that way; `initialized_record_attributes` records it in a child process. | `WAITING (eos-dataabc)`, `core/dataabc.py` |
+| `HostResolver::gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue>` | `socket.gethostbyname` in `server/server.py:validate_ip_or_hostname`. The recorder patches `socket.gethostbyname` with the stand-in that `StandInResolver` repeats: `localhost` in any case is `127.0.0.1`, every other name it is asked (one `ipaddress` does not take) raises `gaierror(-2, "Name or service not known")`. The real resolver differs there: it accepts `127.1`, `127.000.0.1` and `2130706433` (each `127.0.0.1`, measured on this machine), so `validate_ip_or_hostname` returns them, where the stand-in raises. | `WAITING (eos-server)` |
 | `AdapterProviderIds::adapter_provider_ids(&self) -> Vec<String>` | `[p.provider_id() for p in adapter_providers()]` of `adapter/adapter.py` (`["HomeAssistant", "NodeRED"]`) | `WAITING (eos-adapter)` |
 | `HomeAssistantRuntime::{homeassistant_entity_ids, eos_solution_entity_ids, eos_device_instruction_entity_ids}(&self) -> Result<Vec<String>, PyErrorValue>` | the three computed fields of `HomeAssistantAdapterCommonSettings` in whole: `[]` in documentation mode and where `get_adapter()` or the adapter call raises, `TypeError` for a provider that is no `HomeAssistantAdapter` | `WAITING (eos-adapter)` |
 
@@ -9618,3 +9618,20 @@ only the two validator lists that name a validator that waits
 `computed` records every computed field on its own (the provider lists of the three outer
 price models, whose instances lack the fixed windows, among them): a provider list built
 from another kind fails it.
+
+**Waiting for eos-pydantic** (`// WAITING (eos-pydantic)` at each place; no other crate is
+changed here):
+
+- ClassVar metadata. `SettingsBaseModel.config` is a ClassVar: `instance.config = x`
+  raises AttributeError "'config' is a ClassVar of `<name>` and cannot be set on an
+  instance. If you want to set a value on the class, use `<name>.config = value`." on every
+  settings model. A `ModelClass` holds no ClassVar, so the port takes `config` as a name
+  the model does not declare. Every `*/assign` case records `config = "a"` on each of its
+  models; `replay_assign` skips the settings models with the reason `WAITING_CLASSVAR` and
+  compares the plain household models, which have no ClassVar (`ValueError
+  '"HouseholdSettings" object has no field "config"'`).
+- Serializer warnings. A dump of an instance whose field holds a value of another type (an
+  input `key` set to 17, which `HouseholdInput` does not validate on assignment) writes the
+  value and warns `PydanticSerializationUnexpectedValue` in Python; `eos_pydantic::serialize`
+  writes the same value and warns nothing. `measurement/dump` holds that household; its
+  dumps are compared, the warning is not recorded.

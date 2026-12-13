@@ -1609,8 +1609,21 @@ ADAPTER_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
     (HomeAssistantAdapterCommonSettings, {}, "homeassistant_entity_ids", []),
 ]
 
-MEASUREMENT_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
+
+def _reused_dump_data() -> HouseholdSettings:
+    """Return a household whose input key was set to an int.
+
+    The dumps of the reference write the int and warn
+    (``PydanticSerializationUnexpectedValue``).
+    """
+    household = HouseholdSettings.model_validate({"topology": "direct", "inputs": [_SITE]})
+    household.inputs[0].key = 17  # type: ignore[assignment]
+    return household
+
+
+MEASUREMENT_DUMP_DATA: list[tuple[type[BaseModel], Any]] = [
     (HouseholdSettings, {"topology": "direct", "inputs": [_SITE]}),
+    (HouseholdSettings, _reused_dump_data()),
     (MeasurementChannelSettings, _POWER),
     (MeasurementCommonSettings, {}),
     (
@@ -1647,6 +1660,36 @@ DUMP_OPTIONS: list[dict[str, Any]] = [
 ]
 
 
+def _valid_data(cls: type[BaseModel], inputs: list[tuple[str, Any]]) -> dict[str, Any] | None:
+    """Return ``{}`` or the first labelled dict input that validates, ``None`` without one."""
+    candidates: list[dict[str, Any]] = [{}]
+    candidates += [data for _, data in inputs if isinstance(data, dict)]
+    for data in candidates:
+        try:
+            cls.model_validate(data)
+        except ValidationError:
+            continue
+        return data
+    return None
+
+
+def _config_assignments(
+    models: list[type[BaseModel]], inputs: dict[type[BaseModel], list[tuple[str, Any]]]
+) -> list[tuple[type[BaseModel], dict[str, Any], str, Any]]:
+    """Assignment of ``"a"`` to ``config`` of an instance of every model.
+
+    ``config`` is the class variable ``ClassVar[Any]`` of ``SettingsBaseModel``: pydantic
+    raises ``AttributeError`` ("'config' is a ClassVar of ..."); of the plain household
+    models it is an unknown attribute.
+    """
+    assignments = []
+    for cls in models:
+        data = _valid_data(cls, inputs[cls])
+        if data is not None:
+            assignments.append((cls, data, "config", "a"))
+    return assignments
+
+
 def _step_cases(
     group: str,
     models: list[type[BaseModel]],
@@ -1678,7 +1721,7 @@ def _step_cases(
         "Assignment with validate_assignment: validators, nested models, computed fields "
         "and unknown attributes.",
     )
-    for cls, data, field, value in assignments:
+    for cls, data, field, value in assignments + _config_assignments(models, inputs):
         assign_case.call(
             f"{cls.__name__} {field}={value!r}" + (f" on {data!r}" if data else ""),
             cls.__name__,

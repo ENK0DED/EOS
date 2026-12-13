@@ -2070,6 +2070,240 @@
      }
     }
    }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings config='a'",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecPriceAkkudoktorCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecPriceAkkudoktorCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings config='a'",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecPriceEnergyChartsCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecPriceEnergyChartsCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecPriceFixedCommonSettings config='a'",
+   "args": {
+    "model": "ElecPriceFixedCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecPriceFixedCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecPriceFixedCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings config='a'",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecPriceImportCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecPriceImportCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings config='a'",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecPriceSMARDCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecPriceSMARDCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings config='a'",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecPriceTibberCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecPriceTibberCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings config='a'",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecPriceCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecPriceCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecFeeFixedCommonSettings config='a'",
+   "args": {
+    "model": "ElecFeeFixedCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecFeeFixedCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecFeeFixedCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings config='a'",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecFeeImportCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecFeeImportCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings config='a'",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ElecFeeCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ElecFeeCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffAkkudoktorCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffAkkudoktorCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffAkkudoktorCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffAkkudoktorCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffDvhubOnlineCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffDvhubOnlineCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffEnergyChartsCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffEnergyChartsCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffFixedCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffFixedCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffFixedCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffFixedCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffImportCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffImportCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffImportCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffImportCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffSMARDCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffSMARDCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffSMARDCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffSMARDCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffTibberCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffTibberCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffTibberCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffTibberCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings config='a'",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `FeedInTariffCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `FeedInTariffCommonSettings.config = value`."
+   }
   }
  ]
 }
