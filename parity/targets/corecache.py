@@ -585,7 +585,13 @@ def _file_operation(script: _FileScript, op: list[Any]) -> Any:
             if path.is_file()
         )
     if kind == "blksize":
-        return os.fstat(script.files[op[1]].fileno()).st_blksize
+        blksize = os.fstat(script.files[op[1]].fileno()).st_blksize
+        if blksize != RECORDED_BLKSIZE:
+            raise RuntimeError(
+                f"The write buffer cases need st_blksize {RECORDED_BLKSIZE}, this "
+                f"filesystem has {blksize}: record them on another one."
+            )
+        return blksize
     if kind == "write_disk":
         path = script.folder / op[1]
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -609,9 +615,19 @@ def _file_operation(script: _FileScript, op: list[Any]) -> Any:
             path.unlink()
         return None
     if kind == "chmod_disk":
+        if os.geteuid() == 0:
+            raise RuntimeError(
+                "The permission cases need an unprivileged user: root writes into a "
+                "read-only folder."
+            )
         (script.folder / op[1]).chmod(op[2])
         return None
     raise KeyError(kind)
+
+
+RECORDED_BLKSIZE = 4096
+"""The ``st_blksize`` the write buffer cases are recorded with (the buffer size of
+``BufferedWriter``); the recorder refuses another one and the replay skips them."""
 
 
 def run_file_script(config: str, ops: list[list[Any]]) -> list[Any]:
@@ -932,6 +948,30 @@ def _file_case() -> Case:
             ["write", 2, "v" * 9000],
             ["sizes"],
             ["reset"],
+            ["sizes"],
+        ],
+    )
+    case.call(
+        "write buffers at the block size: a write of a full block goes to the disk",
+        "path",
+        [
+            ["create", "b", {}],
+            ["blksize", 0],
+            ["write", 0, {"hex": "61" * 4096}],
+            ["sizes"],
+            ["write", 0, {"hex": "62"}],
+            ["sizes"],
+            ["write", 0, {"hex": "63" * 4096}],
+            ["sizes"],
+            ["write", 0, {"hex": "64" * 4095}],
+            ["sizes"],
+            ["write", 0, {"hex": "65"}],
+            ["sizes"],
+            ["write", 0, {"hex": "66"}],
+            ["sizes"],
+            ["write", 0, {"hex": "67" * 4095}],
+            ["sizes"],
+            ["write", 0, {"hex": "68" * 4097}],
             ["sizes"],
         ],
     )

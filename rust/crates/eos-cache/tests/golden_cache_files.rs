@@ -956,10 +956,61 @@ fn cached_script() -> Result<(), Error> {
     Ok(())
 }
 
+/// `RECORDED_BLKSIZE` of the recorder.
+const RECORDED_BLKSIZE: u64 = 4096;
+
+/// Why this host cannot replay the script, if it cannot: the write buffer cases need the
+/// block size they were recorded with, the permission cases a user that a read-only
+/// folder stops (the recorder refuses to record them otherwise).
+fn host_differs(ops: &[Value]) -> Result<Option<String>, Error> {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    let uses = |kind: &str| {
+        ops.iter().any(|op| {
+            op.as_list()
+                .ok()
+                .and_then(|o| o.first())
+                .and_then(|k| k.as_str().ok())
+                == Some(kind)
+        })
+    };
+    let folder = Folder::new()?;
+    if uses("blksize") {
+        let probe = folder.0.join("probe");
+        std::fs::write(&probe, b"").map_err(|e| bad(e.to_string()))?;
+        let blksize = std::fs::metadata(&probe)
+            .map_err(|e| bad(e.to_string()))?
+            .blksize();
+        if blksize != RECORDED_BLKSIZE {
+            return Ok(Some(format!(
+                "st_blksize of the temporary folder is {blksize}; the write buffer cases \
+                 were recorded with {RECORDED_BLKSIZE}"
+            )));
+        }
+    }
+    if uses("chmod_disk") {
+        let locked = folder.0.join("locked");
+        std::fs::create_dir(&locked).map_err(|e| bad(e.to_string()))?;
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o500))
+            .map_err(|e| bad(e.to_string()))?;
+        if std::fs::write(locked.join("probe"), b"").is_ok() {
+            return Ok(Some(
+                "this user writes into a read-only folder (root): the permission cases need \
+                 an unprivileged user"
+                    .to_owned(),
+            ));
+        }
+    }
+    Ok(None)
+}
+
 #[test]
 fn file_script() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("core/cache/files/run_file_script")?.calls {
+        if let Some(reason) = host_differs(call.arg("ops")?.as_list()?)? {
+            call.skip(&reason);
+            continue;
+        }
         let outcomes = run_script(call.arg("config")?.as_str()?, call.arg("ops")?.as_list()?)?;
         report.add(call.compare_result(outcomes));
     }

@@ -393,7 +393,9 @@ impl DiskFile {
             return Ok(());
         }
         self.flush_buffer()?;
-        if data.len() > self.size {
+        // Python 3.13 writes a block or more past the buffer (`>=`: a write of exactly
+        // `st_blksize` bytes reaches the disk at once).
+        if data.len() >= self.size {
             self.file.write_all(data)
         } else {
             self.buffer.extend_from_slice(data);
