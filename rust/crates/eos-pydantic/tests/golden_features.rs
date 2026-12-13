@@ -1879,6 +1879,29 @@ fn registry() -> &'static Registry {
             validate_assignment: true,
             ..Config::default()
         };
+        let self_after_nan = ModelBuilder::new("SelfAfterNan")
+            .config(assigning.clone())
+            .field("n", Type::Float, Field::default(0.0))
+            .field("z", Type::Int, Field::default(0))
+            .model_validator(
+                "keep",
+                ModelValidatorFn::After(Arc::new(|instance, _| Ok(instance.clone()))),
+            )
+            .model_validator(
+                "count",
+                ModelValidatorFn::AfterInPlace(Arc::new(|instance, _| {
+                    if let Value::Model(model) = instance {
+                        let z = match model.get("z") {
+                            Some(Value::Int(z)) => z.as_i64().unwrap_or(0),
+                            _ => 0,
+                        };
+                        model.set_dict("z", Value::from(z + 1));
+                    }
+                    Ok(())
+                })),
+            )
+            .build();
+        registry.add(&[&self_after_nan]);
         let grow_after = ModelBuilder::new("GrowAfter")
             .config(assigning.clone())
             .field(

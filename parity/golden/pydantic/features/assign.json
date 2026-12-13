@@ -672,6 +672,94 @@
    }
   },
   {
+   "label": "SelfAfterNan n=nan",
+   "args": {
+    "model": "SelfAfterNan",
+    "data": {},
+    "field": "n",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "SelfAfterNan(n=nan, z=2)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "SelfAfterNan",
+      {
+       "n": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "z": 2
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "z": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "z": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":null,\"z\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SelfAfterNan n=1.5",
+   "args": {
+    "model": "SelfAfterNan",
+    "data": {},
+    "field": "n",
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "SelfAfterNan(n=1.5, z=2)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "SelfAfterNan",
+      {
+       "n": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "z": 2
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "z": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "z": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":1.5,\"z\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "IntField x='not validated'",
    "args": {
     "model": "IntField",

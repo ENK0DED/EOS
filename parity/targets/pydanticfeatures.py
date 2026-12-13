@@ -839,6 +839,29 @@ class GrowAfter(BaseModel):
         return self
 
 
+class SelfAfterNan(BaseModel):
+    """An after validator that returns ``self``, inside one that counts in ``z`` in place.
+
+    Assigning a NaN keeps ``self`` the target: the count reaches the target.
+    """
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    n: float = 0.0
+    z: int = 0
+
+    @model_validator(mode="after")
+    def keep(self) -> "SelfAfterNan":
+        """Return ``self``."""
+        return self
+
+    @model_validator(mode="after")
+    def count(self) -> "SelfAfterNan":
+        """Add 1 to ``z`` in ``__dict__`` and return ``self``."""
+        self.__dict__["z"] = self.z + 1
+        return self
+
+
 class ReturnsOther(BaseModel):
     """A model validator after that returns another instance: assignment discards it."""
 
@@ -2023,6 +2046,7 @@ class OrderedBounds(BaseModel):
 
 
 MODELS["OrderedBounds"] = OrderedBounds
+MODELS["SelfAfterNan"] = SelfAfterNan
 MODELS["SampledRates"] = SampledRates
 
 
@@ -4086,6 +4110,8 @@ def record() -> list[Case]:
     for field, value in (("shown", "2"), ("shown", "x"), ("hidden", "yes"), ("fixed", "g")):
         assignment.call(f"Excluded {field}={value!r}", "Excluded", {}, field, encode(value))
     assignment.call("Frozen a=1", "Frozen", {}, "a", 1)
+    for nan_value in (math.nan, 1.5):
+        assignment.call(f"SelfAfterNan n={nan_value!r}", "SelfAfterNan", {}, "n", encode(nan_value))
     assignment.call("IntField x='not validated'", "IntField", {"x": 1}, "x", "not validated")
     assignment.call("IntField y=1", "IntField", {"x": 1}, "y", 1)
     assignment.call("ExtraAllow c=1", "ExtraAllow", {}, "c", 1)

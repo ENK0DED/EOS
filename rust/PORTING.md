@@ -4831,6 +4831,9 @@ that was made to the port, and the first call that then failed.
   after validator gets the inner result (a replacement another one returned, or the
   target); a function that returns a model in the target's state (class, `__dict__`,
   fields set, extra, private) returns `self`, since values here are no shared objects.
+  The state is compared as the identity of its parts, not by `==`: floats by their bits,
+  extension objects by `Arc::ptr_eq`, so a NaN field keeps `self` the target (case
+  `assign`, `SelfAfterNan`: floats compared by `==` fail call 11).
   A wrap validator's handler assigns to the value it is given: the target where it is
   given the reference it got, else that value (`handler(data.model_copy())` leaves the
   target as it was). The input of a validator's error is the target in its state then,
@@ -5270,6 +5273,13 @@ that was made to the port, and the first call that then failed.
   plain or wrap validator (`git grep -nE 'PlainValidator|WrapValidator|mode=.plain|mode=.wrap'
   src/akkudoktoreos` finds nothing); its field validators are before and after
   validators.
+- What a wrap model validator reads of its data after the handler returned, on
+  assignment. Python's handler assigns to the object the function holds, so
+  `handler(data)` followed by `if data.n == 5: raise ValueError("five")`, assigning
+  `n=5` from `n=0`, raises a `ValidationError` whose input is `B(n=5)`; the port hands
+  the function an immutable `&Value` snapshot, which still reads `n=0` after the handler.
+  Exposing the state after the handler would change the signature of `WrapFn`. EOS
+  declares no wrap validator (the grep of the item above).
 - Dict keys of JSON input with types other than str, int, float, bool, enums and
   literals.
 

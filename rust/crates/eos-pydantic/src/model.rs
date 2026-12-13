@@ -1142,7 +1142,9 @@ impl Assigned {
 
 /// Whether `output` is `target` as a function returns `self`: a model of the same class
 /// with the same `__dict__`, fields set, extra and private attributes (this crate's values
-/// are not shared objects, so the state stands in for the identity).
+/// are not shared objects, so the state stands in for the identity). The state is compared
+/// as the identity of its parts ([`same_state`]), not by Python's `==`: a NaN field is the
+/// same object as itself.
 fn same_object(output: &Value, target: &Value) -> bool {
     let (Value::Model(x), Value::Model(y)) = (output, target) else {
         return false;
@@ -1151,7 +1153,7 @@ fn same_object(output: &Value, target: &Value) -> bool {
         p.len() == q.len()
             && p.iter()
                 .zip(q)
-                .all(|((a, u), (b, v))| a == b && crate::value::py_eq(u, v))
+                .all(|((a, u), (b, v))| a == b && same_state(u, v))
     };
     Arc::ptr_eq(&x.class, &y.class)
         && x.fields_set == y.fields_set
@@ -1166,6 +1168,40 @@ fn same_object(output: &Value, target: &Value) -> bool {
             (None, None) => true,
             _ => false,
         }
+}
+
+/// Whether two values are the state of one object: the same variant with equal parts,
+/// floats of equal bits, the same enum member, the same extension object (`Arc::ptr_eq`),
+/// containers with such items in the same order. No `__eq__` runs, so nothing raises.
+fn same_state(a: &Value, b: &Value) -> bool {
+    let all = |x: &[Value], y: &[Value]| {
+        x.len() == y.len() && crate::stack::deep(|| x.iter().zip(y).all(|(p, q)| same_state(p, q)))
+    };
+    match (a, b) {
+        (Value::None, Value::None) => true,
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Int(x), Value::Int(y)) => x == y,
+        (Value::Float(x), Value::Float(y)) => x.to_bits() == y.to_bits(),
+        (Value::Str(x), Value::Str(y)) => x == y,
+        (Value::Bytes(x), Value::Bytes(y)) => x == y,
+        (Value::List(x), Value::List(y))
+        | (Value::Tuple(x), Value::Tuple(y))
+        | (Value::Set(x), Value::Set(y))
+        | (Value::FrozenSet(x), Value::FrozenSet(y)) => all(x, y),
+        (Value::Dict(x), Value::Dict(y)) => {
+            x.len() == y.len()
+                && crate::stack::deep(|| {
+                    x.iter()
+                        .zip(y.iter())
+                        .all(|((k, v), (l, w))| same_state(k, l) && same_state(v, w))
+                })
+        }
+        (Value::Enum(x), Value::Enum(y)) => x.is(y),
+        (Value::Model(_), Value::Model(_)) => crate::stack::deep(|| same_object(a, b)),
+        (Value::Exception(x), Value::Exception(y)) => x == y,
+        (Value::Ext(x), Value::Ext(y)) => Arc::ptr_eq(&x.0, &y.0),
+        _ => false,
+    }
 }
 
 /// The validators of an assignment from the outside in (`outer`, after and wrap model
