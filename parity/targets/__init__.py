@@ -462,6 +462,12 @@ TARGETS = {
             "the backend LMDBDatabase of core/database.py and its files",
         ),
         Target(
+            "database_wrapper",
+            "database/wrapper",
+            "parity.targets.databasewrapper",
+            "Database and DatabaseCommonSettings of core/database.py",
+        ),
+        Target(
             "pydantic_models",
             "pydantic/models",
             "parity.targets.pydanticmodels",

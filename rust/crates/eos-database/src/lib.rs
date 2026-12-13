@@ -6,11 +6,13 @@
 
 pub mod backend;
 pub mod compression;
+pub mod database;
 pub mod error;
 pub mod lmdb;
 pub mod lmdbdb;
 pub mod pickle;
 pub mod records;
+pub mod settings;
 pub mod sqlite3;
 pub mod sqlitedb;
 pub mod timestamp;

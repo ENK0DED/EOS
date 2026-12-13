@@ -32,7 +32,11 @@ unimplemented = "deny"
 [dependencies]
 # PurePosixPath on bytes, `is_dir()` and the OSError texts of `Path.mkdir`.
 eos-core.workspace = true
+# `DatabaseCommonSettings` on `PydanticBaseModel` (`pydantic_base_model`).
+eos-coremodel.workspace = true
 eos-numeric.workspace = true
+# The model class of `DatabaseCommonSettings`, its validator and computed field.
+eos-pydantic.workspace = true
 eos-time.workspace = true
 num-bigint.workspace = true
 num-traits.workspace = true

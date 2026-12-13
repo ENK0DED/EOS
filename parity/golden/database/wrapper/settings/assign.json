@@ -1,0 +1,1150 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/wrapper/settings/assign",
+ "function": "parity.targets.databasewrapper:assign",
+ "description": "DatabaseCommonSettings: validate_assignment of each field",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "provider = 'LMDB'",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "provider",
+    "value": "LMDB"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='LMDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "LMDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "LMDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "LMDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"LMDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "provider = 'SQLite'",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "provider",
+    "value": "SQLite"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='SQLite', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "SQLite",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "SQLite",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "SQLite",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"SQLite\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "provider = None",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "provider",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider=None, compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": null,
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "provider = 'Invalid'",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "provider",
+    "value": "Invalid"
+   },
+   "result": {
+    "error": {
+     "title": "DatabaseCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Value error, Provider 'Invalid' is not a valid database provider: ['LMDB', 'SQLite', 'NoDB'].",
+       "input": "Invalid",
+       "ctx": {
+        "error": ["exception", "ValueError", "Provider 'Invalid' is not a valid database provider: ['LMDB', 'SQLite', 'NoDB']."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for DatabaseCommonSettings\nprovider\n  Value error, Provider 'Invalid' is not a valid database provider: ['LMDB', 'SQLite', 'NoDB']. [type=value_error, input_value='Invalid', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider 'Invalid' is not a valid database provider: ['LMDB', 'SQLite', 'NoDB'].\",\"input\":\"Invalid\",\"ctx\":{\"error\":\"Provider 'Invalid' is not a valid database provider: ['LMDB', 'SQLite', 'NoDB'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "provider = 1",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "provider",
+    "value": 1
+   },
+   "result": {
+    "error": {
+     "title": "DatabaseCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "provider"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DatabaseCommonSettings\nprovider\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"provider\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "compression_level = 0",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "compression_level",
+    "value": 0
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=0, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["compression_level", "provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 0,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["compression_level", "provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 0,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 0,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":0,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "compression_level = 10",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "compression_level",
+    "value": 10
+   },
+   "result": {
+    "error": {
+     "title": "DatabaseCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "compression_level"],
+       "msg": "Input should be less than or equal to 9",
+       "input": 10,
+       "ctx": {
+        "le": 9
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for DatabaseCommonSettings\ncompression_level\n  Input should be less than or equal to 9 [type=less_than_equal, input_value=10, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"compression_level\"],\"msg\":\"Input should be less than or equal to 9\",\"input\":10,\"ctx\":{\"le\":9},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "compression_level = '5'",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "compression_level",
+    "value": "5"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=5, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["compression_level", "provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 5,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["compression_level", "provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 5,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 5,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":5,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "initial_load_window_h = 12",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "initial_load_window_h",
+    "value": 12
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=12, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["initial_load_window_h", "provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": 12,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["initial_load_window_h", "provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": 12,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": 12,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":12,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "initial_load_window_h = -12",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "initial_load_window_h",
+    "value": -12
+   },
+   "result": {
+    "error": {
+     "title": "DatabaseCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "initial_load_window_h"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -12,
+       "ctx": {
+        "ge": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for DatabaseCommonSettings\ninitial_load_window_h\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-12, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"initial_load_window_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-12,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "keep_duration_h = None",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "keep_duration_h",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["keep_duration_h", "provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["keep_duration_h", "provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "autosave_interval_sec = 5",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "autosave_interval_sec",
+    "value": 5
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=5, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["autosave_interval_sec", "provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 5,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["autosave_interval_sec", "provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 5,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 5,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":5,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "autosave_interval_sec = 0",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "autosave_interval_sec",
+    "value": 0
+   },
+   "result": {
+    "error": {
+     "title": "DatabaseCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "autosave_interval_sec"],
+       "msg": "Input should be greater than or equal to 5",
+       "input": 0,
+       "ctx": {
+        "ge": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for DatabaseCommonSettings\nautosave_interval_sec\n  Input should be greater than or equal to 5 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"autosave_interval_sec\"],\"msg\":\"Input should be greater than or equal to 5\",\"input\":0,\"ctx\":{\"ge\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "compaction_interval_sec = None",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "compaction_interval_sec",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=None, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["compaction_interval_sec", "provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": null,
+       "batch_size": 100
+      },
+      ["compaction_interval_sec", "provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": null,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": null,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":null,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "batch_size = 1",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "batch_size",
+    "value": 1
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=1, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["batch_size", "provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 1
+      },
+      ["batch_size", "provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 1,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 1,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":1,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "batch_size = 'many'",
+   "args": {
+    "model": "DatabaseCommonSettings",
+    "data": {
+     "provider": "NoDB"
+    },
+    "field": "batch_size",
+    "value": "many"
+   },
+   "result": {
+    "error": {
+     "title": "DatabaseCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "batch_size"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "many",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for DatabaseCommonSettings\nbatch_size\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='many', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"batch_size\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"many\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "DatabaseCommonSettings(provider='NoDB', compression_level=9, initial_load_window_h=None, keep_duration_h=None, autosave_interval_sec=10, compaction_interval_sec=3600, batch_size=100, providers=['LMDB', 'SQLite', 'NoDB'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "DatabaseCommonSettings",
+      {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "NoDB",
+       "compression_level": 9,
+       "initial_load_window_h": null,
+       "keep_duration_h": null,
+       "autosave_interval_sec": 10,
+       "compaction_interval_sec": 3600,
+       "batch_size": 100,
+       "providers": ["list", "LMDB", "SQLite", "NoDB"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"NoDB\",\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]}"
+     }
+    }
+   }
+  }
+ ]
+}

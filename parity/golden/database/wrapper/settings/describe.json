@@ -1,0 +1,264 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/wrapper/settings/describe",
+ "function": "parity.targets.databasewrapper:describe",
+ "description": "DatabaseCommonSettings: fields, computed fields, configuration and validators",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "DatabaseCommonSettings",
+   "args": {
+    "model": "DatabaseCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "provider",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Database provider id of provider to be used.",
+       "examples": ["list", "LMDB"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "compression_level",
+      "required": false,
+      "default": 9,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Compression level for database record data.",
+       "examples": ["list", 0, 9]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Ge(ge=0)", "Le(le=9)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "initial_load_window_h",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Specifies the default duration of the initial load window when loading records from the database, in hours. If set to None, the full available range is loaded. The window is centered around the current time by default, unless a different center time is specified. Different database namespaces may define their own default windows.",
+       "examples": ["list", "48", "None"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "keep_duration_h",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Default maximum duration records shall be kept in database [hours, none].\nNone indicates forever. Database namespaces may have diverging definitions.",
+       "examples": ["list", 48, "none"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "autosave_interval_sec",
+      "required": false,
+      "default": 10,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Automatic saving interval [seconds].\nSet to None to disable automatic saving.",
+       "examples": ["list", 5]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": ["Ge(ge=5)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "compaction_interval_sec",
+      "required": false,
+      "default": 3600,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Interval in between automatic tiered compaction runs [seconds].\nCompaction downsamples old records to reduce storage while retaining coverage. Set to None to disable automatic compaction.",
+       "examples": ["list", 3600]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "batch_size",
+      "required": false,
+      "default": 100,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Number of records to process in batch operations.",
+       "examples": ["list", 100]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "providers",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Return available database provider ids.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_provider",
+      "fields": ["provider"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  }
+ ]
+}

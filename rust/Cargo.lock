@@ -148,8 +148,10 @@ name = "eos-database"
 version = "0.0.0"
 dependencies = [
  "eos-core",
+ "eos-coremodel",
  "eos-numeric",
  "eos-parity",
+ "eos-pydantic",
  "eos-time",
  "libsqlite3-sys",
  "libz-sys",

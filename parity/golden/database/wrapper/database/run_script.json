@@ -1,0 +1,2324 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/wrapper/database/run_script",
+ "function": "parity.targets.databasewrapper:run_script",
+ "description": "Database over each backend: scripts written by hand",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////"},
+  "s1": {"$bytes": "YSBwaWNrbGVkIHJlY29yZGEgcGlja2xlZCByZWNvcmRhIHBpY2tsZWQgcmVjb3JkYSBwaWNrbGVkIHJlY29yZA=="},
+  "s2": {"$bytes": "H4sIAO5qbWYC/0tUKMhMzs5JTVEoSk3OL0pJJJEPAJU5MRlAAAAA"}
+ },
+ "calls": [
+  {
+   "label": "every provider in turn, and the records each keeps",
+   "args": {
+    "ops": [
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+       ]
+      ],
+      null
+     ],
+     ["stats", null],
+     ["provider", "LMDB"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ]
+      ],
+      null
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "bG1kYiBtZXRhZGF0YQ=="},
+      null
+     ],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["stats", null],
+     ["provider", "SQLite"],
+     ["is_open"],
+     ["provider_id"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "ucTP2uXw+wYRHCcyPUhTXml0f4qVoKu2"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+        {"$bytes": "3un0/woVICs2QUxXYm14g46ZpK+6xdDb"}
+       ]
+      ],
+      null
+     ],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["stats", null],
+     ["provider", "LMDB"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["provider", "NoDB"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["provider", null],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["tree"]
+    ]
+   },
+   "result": [
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", null],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 4
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": "<root>/data/db/lmdbdatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+       {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+      ]
+     ]
+    },
+    {
+     "value": 4
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "bG1kYiBtZXRhZGF0YQ=="}
+    },
+    {
+     "value": [
+      ["backend", "lmdb"],
+      ["entries", 5],
+      ["page_size", 4096],
+      ["depth", 1],
+      ["branch_pages", 0],
+      ["leaf_pages", 1],
+      ["overflow_pages", 0],
+      ["map_size", 10737418240],
+      ["last_pgno", 4],
+      ["last_txnid", 2],
+      ["namespace", null]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": 4
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": "<root>/data/db/sqlitedatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+       {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+       {"$bytes": "ucTP2uXw+wYRHCcyPUhTXml0f4qVoKu2"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+       {"$bytes": "3un0/woVICs2QUxXYm14g46ZpK+6xdDb"}
+      ]
+     ]
+    },
+    {
+     "value": 4
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "sqlite"],
+      ["page_count", 6],
+      ["page_size", 4096],
+      ["database_size", 24576],
+      ["file_path", "<root>/data/db/sqlitedatabase/data.db"],
+      ["namespace", ""],
+      ["namespace_count", 4]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": "<root>/data/db/sqlitedatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+       {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+      ]
+     ]
+    },
+    {
+     "value": 4
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "bG1kYiBtZXRhZGF0YQ=="}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": "<root>/data/db/lmdbdatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+    }
+   ]
+  },
+  {
+   "label": "namespaces passed on to each backend, open and close",
+   "args": {
+    "ops": [
+     ["provider", "LMDB"],
+     ["open", "first"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ]
+      ],
+      null
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "ucTP2uXw+wYRHCcyPUhTXml0f4qVoKu2"}
+       ]
+      ],
+      "second"
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "b2Ygc2Vjb25k"},
+      "second"
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "b2YgdGhlIGRlZmF1bHQ="},
+      null
+     ],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, "second", false],
+     ["count", null, null, "second"],
+     ["range", "second"],
+     ["get_metadata", "second"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, "first", false],
+     ["count", null, null, "first"],
+     ["range", "first"],
+     ["get_metadata", "first"],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwOTowMDowMCswMDowMA=="}
+      ],
+      "second"
+     ],
+     ["count", "UNBOUND_START", "UNBOUND_END", "second"],
+     [
+      "count",
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      null,
+      null
+     ],
+     [
+      "iterate",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      "second",
+      true
+     ],
+     ["flush", "third"],
+     ["stats", "second"],
+     ["stats", null],
+     ["ensure_open", "fourth"],
+     ["close"],
+     ["is_open"],
+     ["close"],
+     ["get_metadata", null],
+     ["ensure_open", null],
+     ["iterate", null, null, null, true],
+     ["close"],
+     ["provider", "SQLite"],
+     ["open", "first"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ]
+      ],
+      null
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "ucTP2uXw+wYRHCcyPUhTXml0f4qVoKu2"}
+       ]
+      ],
+      "second"
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "b2Ygc2Vjb25k"},
+      "second"
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "b2YgdGhlIGRlZmF1bHQ="},
+      null
+     ],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, "second", false],
+     ["count", null, null, "second"],
+     ["range", "second"],
+     ["get_metadata", "second"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, "first", false],
+     ["count", null, null, "first"],
+     ["range", "first"],
+     ["get_metadata", "first"],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwOTowMDowMCswMDowMA=="}
+      ],
+      "second"
+     ],
+     ["count", "UNBOUND_START", "UNBOUND_END", "second"],
+     [
+      "count",
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      null,
+      null
+     ],
+     [
+      "iterate",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      "second",
+      true
+     ],
+     ["flush", "third"],
+     ["stats", "second"],
+     ["stats", null],
+     ["ensure_open", "fourth"],
+     ["close"],
+     ["is_open"],
+     ["close"],
+     ["get_metadata", null],
+     ["ensure_open", null],
+     ["iterate", null, null, null, true],
+     ["close"],
+     ["provider", null],
+     ["open", "first"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ]
+      ],
+      null
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "ucTP2uXw+wYRHCcyPUhTXml0f4qVoKu2"}
+       ]
+      ],
+      "second"
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "b2Ygc2Vjb25k"},
+      "second"
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "b2YgdGhlIGRlZmF1bHQ="},
+      null
+     ],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, null, false],
+     ["count", null, null, null],
+     ["range", null],
+     ["get_metadata", null],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, "second", false],
+     ["count", null, null, "second"],
+     ["range", "second"],
+     ["get_metadata", "second"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["compression_level"],
+     ["compression"],
+     ["iterate", null, null, "first", false],
+     ["count", null, null, "first"],
+     ["range", "first"],
+     ["get_metadata", "first"],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwOTowMDowMCswMDowMA=="}
+      ],
+      "second"
+     ],
+     ["count", "UNBOUND_START", "UNBOUND_END", "second"],
+     [
+      "count",
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      null,
+      null
+     ],
+     [
+      "iterate",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      "second",
+      true
+     ],
+     ["flush", "third"],
+     ["stats", "second"],
+     ["stats", null],
+     ["ensure_open", "fourth"],
+     ["close"],
+     ["is_open"],
+     ["close"],
+     ["get_metadata", null],
+     ["ensure_open", null],
+     ["iterate", null, null, null, true],
+     ["close"]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": 3
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": "<root>/data/db/lmdbdatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ]
+     ]
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "b2YgdGhlIGRlZmF1bHQ="}
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": "<root>/data/db/lmdbdatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+       {"$bytes": "ucTP2uXw+wYRHCcyPUhTXml0f4qVoKu2"}
+      ]
+     ]
+    },
+    {
+     "value": 3
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "b2Ygc2Vjb25k"}
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": "<root>/data/db/lmdbdatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ]
+     ]
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "b2YgdGhlIGRlZmF1bHQ="}
+    },
+    {
+     "value": 1
+    },
+    {
+     "error": ["TypeError", "a bytes-like object is required, not '_DatabaseTimestampUnbound'"]
+    },
+    {
+     "value": 1
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "lmdb"],
+      ["entries", 3],
+      ["page_size", 4096],
+      ["depth", 1],
+      ["branch_pages", 0],
+      ["leaf_pages", 1],
+      ["overflow_pages", 0],
+      ["map_size", 10737418240],
+      ["last_pgno", 11],
+      ["last_txnid", 8],
+      ["namespace", "second"]
+     ]
+    },
+    {
+     "value": [
+      ["backend", "lmdb"],
+      ["entries", 3],
+      ["page_size", 4096],
+      ["depth", 1],
+      ["branch_pages", 0],
+      ["leaf_pages", 1],
+      ["overflow_pages", 0],
+      ["map_size", 10737418240],
+      ["last_pgno", 11],
+      ["last_txnid", 8],
+      ["namespace", "first"]
+     ]
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "dGhpcmQ="},
+       {"$shared": "s0"}
+      ],
+      [
+       {"$bytes": "c2Vjb25k"},
+       {"$bytes": "AAAAAAAAAQAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAgAAAAAAAAA"}
+      ],
+      [
+       {"$bytes": "Zm91cnRo"},
+       {"$shared": "s0"}
+      ],
+      [
+       {"$bytes": "Zmlyc3Q="},
+       {"$bytes": "AAAAAAAAAQAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAcAAAAAAAAA"}
+      ]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": 3
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": "<root>/data/db/sqlitedatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ]
+     ]
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "b2YgdGhlIGRlZmF1bHQ="}
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": "<root>/data/db/sqlitedatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+       {"$bytes": "ucTP2uXw+wYRHCcyPUhTXml0f4qVoKu2"}
+      ]
+     ]
+    },
+    {
+     "value": 3
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "b2Ygc2Vjb25k"}
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": "<root>/data/db/sqlitedatabase"
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ]
+     ]
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": [
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
+     ]
+    },
+    {
+     "value": {"$bytes": "b2YgdGhlIGRlZmF1bHQ="}
+    },
+    {
+     "value": 1
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 1
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "sqlite"],
+      ["page_count", 6],
+      ["page_size", 4096],
+      ["database_size", 24576],
+      ["file_path", "<root>/data/db/sqlitedatabase/data.db"],
+      ["namespace", "second"],
+      ["namespace_count", 2]
+     ]
+    },
+    {
+     "value": [
+      ["backend", "sqlite"],
+      ["page_count", 6],
+      ["page_size", 4096],
+      ["database_size", 24576],
+      ["file_path", "<root>/data/db/sqlitedatabase/data.db"],
+      ["namespace", "first"],
+      ["namespace_count", 2]
+     ]
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", "second"],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", null],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    }
+   ]
+  },
+  {
+   "label": "providers Database does not know",
+   "args": {
+    "ops": [
+     ["provider", "Postgres"],
+     ["open", null],
+     ["is_open"],
+     ["provider_id"],
+     ["provider", "LMDB"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ]
+      ],
+      null
+     ],
+     ["provider", "lmdb"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ]
+      ],
+      null
+     ],
+     ["count", null, null, null],
+     ["close"],
+     ["is_open"],
+     ["provider_id"],
+     ["provider", "LMDB"],
+     ["count", null, null, null],
+     ["provider", ""],
+     ["ensure_open", null],
+     ["is_open"]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "error": ["RuntimeError", "Invalid database provider 'Postgres'"]
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": null
+    },
+    {
+     "error": ["RuntimeError", "Invalid database provider 'lmdb'"]
+    },
+    {
+     "error": ["RuntimeError", "Invalid database provider 'lmdb'"]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": null
+    },
+    {
+     "error": ["RuntimeError", "Invalid database provider ''"]
+    },
+    {
+     "value": true
+    }
+   ]
+  },
+  {
+   "label": "compression level and serialization of each backend",
+   "args": {
+    "ops": [
+     ["provider", null],
+     ["open", null],
+     ["level", 9],
+     ["compression_level"],
+     ["compression"],
+     [
+      "serialize",
+      {"$shared": "s1"},
+      {"$f64": "41d99b5abba00000", "repr": "1718446830.5"}
+     ],
+     ["level", 0],
+     ["compression_level"],
+     ["compression"],
+     [
+      "serialize",
+      {"$bytes": "YSBwaWNrbGVkIHJlY29yZA=="},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     ["level", 4],
+     [
+      "serialize",
+      {"$bytes": ""},
+      {"$f64": "41cdcd6500000000", "repr": "1000000000.0"}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "cGxhaW4="}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "H4s="}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "H4tub3QgZ3ppcA=="}
+     ],
+     ["provider", "LMDB"],
+     ["open", null],
+     ["level", 9],
+     ["compression_level"],
+     ["compression"],
+     [
+      "serialize",
+      {"$shared": "s1"},
+      {"$f64": "41d99b5abba00000", "repr": "1718446830.5"}
+     ],
+     ["level", 0],
+     ["compression_level"],
+     ["compression"],
+     [
+      "serialize",
+      {"$bytes": "YSBwaWNrbGVkIHJlY29yZA=="},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     ["level", 4],
+     [
+      "serialize",
+      {"$bytes": ""},
+      {"$f64": "41cdcd6500000000", "repr": "1000000000.0"}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "cGxhaW4="}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "H4s="}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "H4tub3QgZ3ppcA=="}
+     ],
+     ["provider", "SQLite"],
+     ["open", null],
+     ["level", 9],
+     ["compression_level"],
+     ["compression"],
+     [
+      "serialize",
+      {"$shared": "s1"},
+      {"$f64": "41d99b5abba00000", "repr": "1718446830.5"}
+     ],
+     ["level", 0],
+     ["compression_level"],
+     ["compression"],
+     [
+      "serialize",
+      {"$bytes": "YSBwaWNrbGVkIHJlY29yZA=="},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     ["level", 4],
+     [
+      "serialize",
+      {"$bytes": ""},
+      {"$f64": "41cdcd6500000000", "repr": "1000000000.0"}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "cGxhaW4="}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "H4s="}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "H4tub3QgZ3ppcA=="}
+     ],
+     ["level", 6],
+     ["provider", "LMDB"],
+     ["compression_level"],
+     [
+      "serialize",
+      {"$bytes": "eA=="},
+      {"$f64": "4014000000000000", "repr": "5.0"}
+     ],
+     [
+      "deserialize",
+      {"$bytes": "H4sIAAUAAAAC/6sAAIMW3IwBAAAA"}
+     ]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": {"$shared": "s1"}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": {"$bytes": "YSBwaWNrbGVkIHJlY29yZA=="}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": {"$bytes": ""}
+    },
+    {
+     "value": {"$bytes": "cGxhaW4="}
+    },
+    {
+     "error": ["EOFError", "Compressed file ended before the end-of-stream marker was reached"]
+    },
+    {
+     "value": {"$bytes": "H4tub3QgZ3ppcA=="}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": {"$shared": "s2"}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": {"$bytes": "YSBwaWNrbGVkIHJlY29yZA=="}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": {"$bytes": "H4sIAADKmjsA/wMAAAAAAAAAAAA="}
+    },
+    {
+     "value": {"$bytes": "cGxhaW4="}
+    },
+    {
+     "error": ["EOFError", "Compressed file ended before the end-of-stream marker was reached"]
+    },
+    {
+     "value": {"$bytes": "H4tub3QgZ3ppcA=="}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 9
+    },
+    {
+     "value": true
+    },
+    {
+     "value": {"$shared": "s2"}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": {"$bytes": "YSBwaWNrbGVkIHJlY29yZA=="}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": {"$bytes": "H4sIAADKmjsA/wMAAAAAAAAAAAA="}
+    },
+    {
+     "value": {"$bytes": "cGxhaW4="}
+    },
+    {
+     "error": ["EOFError", "Compressed file ended before the end-of-stream marker was reached"]
+    },
+    {
+     "value": {"$bytes": "H4tub3QgZ3ppcA=="}
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 6
+    },
+    {
+     "value": {"$bytes": "H4sIAAUAAAAA/6sAAIMW3IwBAAAA"}
+    },
+    {
+     "value": {"$bytes": "eA=="}
+    }
+   ]
+  },
+  {
+   "label": "reset_instance while a backend is open",
+   "args": {
+    "ops": [
+     ["provider", "LMDB"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+       ]
+      ],
+      "kept"
+     ],
+     ["reset"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["iterate", null, null, "kept", false],
+     ["is_open"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+       ]
+      ],
+      "kept"
+     ],
+     ["reset"],
+     ["reset"],
+     ["close"],
+     ["count", null, null, "kept"],
+     ["close"],
+     ["provider", "SQLite"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+       ]
+      ],
+      "kept"
+     ],
+     ["reset"],
+     ["is_open"],
+     ["provider_id"],
+     ["storage_path"],
+     ["iterate", null, null, "kept", false],
+     ["is_open"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "b3qFkJumsbzH0t3o8/4JFB8qNUBLVmFs"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "lJ+qtcDL1uHs9wINGCMuOURPWmVwe4aR"}
+       ]
+      ],
+      "kept"
+     ],
+     ["reset"],
+     ["reset"],
+     ["close"],
+     ["count", null, null, "kept"],
+     ["close"]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "value": 3
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+      ]
+     ]
+    },
+    {
+     "value": true
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 5
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 3
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "NoDB"
+    },
+    {
+     "value": "/dev/null"
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+      ]
+     ]
+    },
+    {
+     "value": true
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 5
+    },
+    {
+     "value": null
+    }
+   ]
+  },
+  {
+   "label": "the data folder changes while a backend is open",
+   "args": {
+    "ops": [
+     ["provider", "LMDB"],
+     ["folder", "first"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ]
+      ],
+      null
+     ],
+     ["folder", "second"],
+     ["storage_path"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+       ]
+      ],
+      null
+     ],
+     ["iterate", null, null, null, false],
+     ["stats", null],
+     ["close"],
+     ["iterate", null, null, null, false],
+     ["tree"],
+     ["close"],
+     ["provider", "NoDB"],
+     ["storage_path"],
+     ["provider", "SQLite"],
+     ["folder", "first"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+       ]
+      ],
+      null
+     ],
+     ["folder", "second"],
+     ["storage_path"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+       ]
+      ],
+      null
+     ],
+     ["iterate", null, null, null, false],
+     ["stats", null],
+     ["close"],
+     ["iterate", null, null, null, false],
+     ["tree"],
+     ["close"],
+     ["provider", "NoDB"],
+     ["storage_path"]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": null
+    },
+    {
+     "value": "<root>/second/db/lmdbdatabase"
+    },
+    {
+     "value": 1
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+      ]
+     ]
+    },
+    {
+     "value": [
+      ["backend", "lmdb"],
+      ["entries", 3],
+      ["page_size", 4096],
+      ["depth", 1],
+      ["branch_pages", 0],
+      ["leaf_pages", 1],
+      ["overflow_pages", 0],
+      ["map_size", 10737418240],
+      ["last_pgno", 4],
+      ["last_txnid", 2],
+      ["namespace", null]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": ["first/", "first/db/", "first/db/lmdbdatabase/", "first/db/lmdbdatabase/data.mdb", "first/db/lmdbdatabase/lock.mdb", "second/", "second/db/", "second/db/lmdbdatabase/", "second/db/lmdbdatabase/data.mdb", "second/db/lmdbdatabase/lock.mdb"]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": "<root>/second/db/lmdbdatabase"
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 2
+    },
+    {
+     "value": null
+    },
+    {
+     "value": "<root>/second/db/sqlitedatabase"
+    },
+    {
+     "value": 1
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "JTA7RlFcZ3J9iJOeqbS/ytXg6/YBDBci"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "SlVga3aBjJeirbjDztnk7/oFEBsmMTxH"}
+      ]
+     ]
+    },
+    {
+     "value": [
+      ["backend", "sqlite"],
+      ["page_count", 4],
+      ["page_size", 4096],
+      ["database_size", 16384],
+      ["file_path", "<root>/first/db/sqlitedatabase/data.db"],
+      ["namespace", ""],
+      ["namespace_count", 3]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": ["first/", "first/db/", "first/db/lmdbdatabase/", "first/db/lmdbdatabase/data.mdb", "first/db/lmdbdatabase/lock.mdb", "first/db/sqlitedatabase/", "first/db/sqlitedatabase/data.db", "second/", "second/db/", "second/db/lmdbdatabase/", "second/db/lmdbdatabase/data.mdb", "second/db/lmdbdatabase/lock.mdb", "second/db/sqlitedatabase/", "second/db/sqlitedatabase/data.db"]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": "<root>/second/db/sqlitedatabase"
+    }
+   ]
+  },
+  {
+   "label": "a file in the way of the storage folder",
+   "args": {
+    "ops": [
+     [
+      "write",
+      "file",
+      {"$bytes": "YSBmaWxl"}
+     ],
+     ["folder", "file/data"],
+     ["provider", "LMDB"],
+     ["open", null],
+     ["is_open"],
+     ["provider_id"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "AAsWISw3Qk1YY255hI+apbC7xtHc5/L9"}
+       ]
+      ],
+      null
+     ],
+     ["provider", "SQLite"],
+     ["open", null],
+     ["is_open"],
+     ["provider_id"],
+     ["folder", "data"],
+     ["open", null],
+     ["is_open"],
+     ["provider", "LMDB"],
+     ["is_open"],
+     ["provider_id"],
+     ["folder", "file/data"],
+     ["count", null, null, null],
+     ["is_open"],
+     ["tree"]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "error": ["NotADirectoryError", "[Errno 20] Not a directory: '<root>/file/data/db/lmdbdatabase'"]
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "LMDB"
+    },
+    {
+     "error": ["NotADirectoryError", "[Errno 20] Not a directory: '<root>/file/data/db/lmdbdatabase'"]
+    },
+    {
+     "value": null
+    },
+    {
+     "error": ["NotADirectoryError", "[Errno 20] Not a directory: '<root>/file/data/db/sqlitedatabase'"]
+    },
+    {
+     "value": false
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": null
+    },
+    {
+     "value": true
+    },
+    {
+     "value": "SQLite"
+    },
+    {
+     "value": null
+    },
+    {
+     "error": ["NotADirectoryError", "[Errno 20] Not a directory: '<root>/file/data/db/lmdbdatabase'"]
+    },
+    {
+     "value": false
+    },
+    {
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "file"]
+    }
+   ]
+  }
+ ]
+}

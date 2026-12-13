@@ -10755,3 +10755,49 @@ records its size and its pages up to the last page the two meta pages name
 - `LMDBDatabase` is a `SingletonMixin` singleton, as `SQLiteDatabase` is
   (`WAITING (eos-cache)`). Python's `threading.Lock` of the backend is not ported: the
   port is synchronous and `&mut self` serializes the calls.
+
+**`Database` (`src/database.rs`) and `DatabaseCommonSettings` (`src/settings.rs`).**
+Golden cases: `parity/targets/databasewrapper.py` (`database/wrapper/...`). The database
+scripts run the real `Database` in temporary folders. They change the provider, the
+compression level and the data folder between calls, and use a provider Python does
+not know (the configuration is patched without validation). The settings cases cover
+`model_validate`, assignments, dumps and the field descriptions of pydantic.
+- **`asyncio`.** Every method of Python's `Database` takes a per-loop `asyncio.Lock`
+  and runs `open` and the backend method in worker threads (`asyncio.to_thread`); the
+  records of `iterate_records` are listed in that thread. That only moves blocking
+  work out of the event loop. The port is synchronous; `&mut self` serializes the calls
+  as the lock does. The order of effects within a call is kept:
+  1. The new backend is made, so an unknown provider raises `RuntimeError` before
+     anything is closed.
+  2. The old backend is closed, if it is open.
+  3. `open(namespace)` runs if the backend is not open or a namespace is given.
+  4. The method runs.
+- **Configuration.** The backends read `config.general.data_folder_path` and
+  `config.database.compression_level` on every access, so `Database` gives them the
+  configuration of now before every call (`DatabaseEnv`, `WAITING (eos-cache)`).
+  `storage_path`, `compression_level` and `compression` belong to the backend in use
+  and do not switch it: after the provider changes to `NoDB`, `storage_path` still
+  names the folder of the backend before.
+- **Singletons.**
+  - The backends are `SingletonMixin` singletons. Their `__init__` runs on every
+    `LMDBDatabase()` and resets them without closing anything. `Database` closes a
+    backend before it switches away from it, so the port makes a new one.
+  - `Database.reset_instance()` closes the class attribute `Database._db`, a `NoDB`,
+    and not the backend of the instance. In Python that backend stays open until the
+    next switch to its provider re-initializes the singleton; the environment or
+    connection is then freed and closed, without `sync` or `commit`. The port drops it
+    at `reset_instance`, also without `close`. Both leave the same files.
+  - `Database.reset_instance()` calls `NoDB()` while it holds `SingletonMixin._lock`,
+    one lock shared by every singleton class. `NoDB()` takes the same lock to make a
+    new instance. After `NoDB.reset_instance()`, Python therefore deadlocks there.
+    The port has no singletons; the recorder never resets `NoDB`.
+- **Settings.**
+  - `SettingsBaseModel` is `PydanticBaseModel` with the class variable `config`; until
+    `config/configabc.py` is ported, the model derives from `pydantic_base_model` of
+    `eos-coremodel` (`WAITING (configabc)`).
+  - `model_config = {"validate_assignment": True}` merges into the configuration of
+    `PydanticBaseModel`, which has it already.
+  - The provider validator's message has `repr(database_providers)` in it.
+  - `database_config` reads an instance into the `DatabaseConfig` of the backends.
+    That is glue of the port: Python reads the attributes. An int the `i64` fields
+    cannot hold (`batch_size=10**30` is valid) raises `OverflowError` there.
