@@ -20,6 +20,7 @@ use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::{aware_datetime, objects::as_datetime};
 use eos_time::datetime::DateTime;
 
+pub use eos_devsettings::batterysettings::battery_capacity_estimate;
 pub use eos_providersettings::measurement::batterycapacity::battery_capacity_estimation_settings;
 
 fn capacity_model(name: &str) -> ModelBuilder {
@@ -72,41 +73,6 @@ pub fn battery_capacity_request() -> &'static Arc<ModelClass> {
                     Ok(v.clone())
                 })),
             )
-            .build()
-    })
-}
-
-/// BatteryCapacityEstimate. All output fields are required, including warnings.
-pub fn battery_capacity_estimate() -> &'static Arc<ModelClass> {
-    static MODEL: OnceLock<Arc<ModelClass>> = OnceLock::new();
-    MODEL.get_or_init(|| {
-        let mut b = capacity_model("BatteryCapacityEstimate")
-            .field("battery_id", Type::Str, Field::required())
-            .field("start", aware_datetime(), Field::required())
-            .field("end", aware_datetime(), Field::required())
-            .field("soc_reference", Type::Str, Field::required());
-        for key in [
-            "start_soc_percentage",
-            "end_soc_percentage",
-            "estimated_capacity_wh",
-            "configured_capacity_wh",
-            "capacity_change_percentage",
-            "model_end_soc_percentage_unclipped",
-            "model_soc_error_percentage_points",
-            "charge_energy_wh",
-            "discharge_energy_wh",
-            "stored_energy_change_wh",
-            "charging_efficiency",
-            "discharging_efficiency",
-        ] {
-            b = b.field(key, Type::Float, Field::required());
-        }
-        for key in ["power_key", "positive_power", "integration_method"] {
-            b = b.field(key, Type::Str, Field::required());
-        }
-        b.field("coverage_seconds", Type::Float, Field::required())
-            .field("samples_used", Type::Int, Field::required())
-            .field("warnings", Type::list(Type::Str), Field::required())
             .build()
     })
 }

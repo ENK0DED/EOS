@@ -6,6 +6,7 @@
 //! The rules of the port and the golden cases that prove them are in `rust/PORTING.md`.
 
 pub mod admin;
+pub mod configrest;
 pub mod error;
 pub mod secrets;
 pub mod startup;

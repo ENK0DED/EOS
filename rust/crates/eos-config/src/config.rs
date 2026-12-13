@@ -979,6 +979,31 @@ impl ConfigEos {
         }
     }
 
+    /// Convert legacy client devices before the REST model drops unknown fields.
+    /// Returns only changed devices so a current partial update keeps its field set.
+    ///
+    /// # Errors
+    ///
+    /// Returns the conversion error for incompatible former settings.
+    pub fn converted_devices(&self, body: &Value) -> Result<Option<Dict>, Error> {
+        let Some(Value::Dict(devices)) = crate::base::attr(body, "devices") else {
+            return Ok(None);
+        };
+        let direct = self
+            .section("feedintariff")
+            .and_then(|f| crate::base::attr(f, "direct_marketing_enabled"));
+        let current = self.section("devices").unwrap_or(&Value::None);
+        let converted = convert_client_devices(
+            devices,
+            &Devices(current),
+            false,
+            is_former_version(body),
+            uses_direct_marketing(body, direct),
+        )
+        .map_err(from_former)?;
+        Ok(converted.changed.then_some(converted.devices))
+    }
+
     /// `merge_settings_from_dict(data)`: the data merged into the runtime settings, which
     /// have priority over the environment and the configuration file; the settings are
     /// built again. The former device fields are converted.
@@ -988,26 +1013,14 @@ impl ConfigEos {
     /// The `ValidationError` of the settings, the `ValueError` of a former value that can
     /// not be converted; the runtime settings stay as they were.
     pub fn merge_settings_from_dict(&mut self, data: &Dict) -> Result<(), Error> {
-        let mut data = data.clone();
-        if let Some(Value::Dict(devices)) = data.get_str("devices") {
-            let whole = Value::Dict(data.clone());
-            let direct = self
-                .section("feedintariff")
-                .and_then(|f| crate::base::attr(f, "direct_marketing_enabled"));
-            let current = self.section("devices").cloned().unwrap_or(Value::None);
-            let converted = convert_client_devices(
-                devices,
-                &Devices(&current),
-                false,
-                is_former_version(&whole),
-                uses_direct_marketing(&whole, direct),
-            )
-            .map_err(from_former)?;
-            data.insert(Value::from("devices"), Value::Dict(converted.devices));
+        let mut data = Value::Dict(data.clone());
+        if let Some(converted) = self.converted_devices(&data)?
+            && let Value::Dict(fields) = &mut data
+        {
+            fields.insert(Value::from("devices"), Value::Dict(converted));
         }
         let previous = self.runtime_settings.clone();
-        self.runtime_settings =
-            self.scoped(|| merge_runtime_settings(&previous, &Value::Dict(data)))?;
+        self.runtime_settings = self.scoped(|| merge_runtime_settings(&previous, &data))?;
         if let Err(error) = self.setup(&Dict::new()) {
             self.runtime_settings = previous;
             return Err(error);

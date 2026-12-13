@@ -18,42 +18,30 @@ use eos_data::{
     timestamp::{DbTimestamp, datetime_in, datetime_utc, instant_us, parse_datetime},
 };
 use eos_prediction::{
-    Inputs, Prediction, ProviderIds, Window, cache_request, historic_hours_min,
-    prediction_provider_ids, request_config_context,
+    Inputs, Prediction, Window, cache_request, historic_hours_min, prediction_provider_ids,
+    request_config_context,
 };
 
 use eos_pricefeed::elecpriceabc::{KEYS, KWH};
-use eos_providersettings::seams::{PredictionProviderIds, ProviderKind};
+use eos_providersettings::seams::ProviderKind;
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::Fixtures;
 use eos_tarifffeed::common::duration_seconds;
 use eos_time::context::{Clock, Context, Environ, with_context};
 use eos_time::tzdb::TzSource;
-use std::{cell::Cell, sync::Arc};
+use std::cell::Cell;
 use support::World;
 
 const HOUR: i64 = 3_600_000_000;
 const START: i64 = 1_767_225_600_000_000;
 
 fn config(w: &World) -> ConfigEos {
-    let mut sections = support::sections(&w.root);
-    sections.providers.prediction_provider_ids = Arc::new(ProviderIds);
-    sections.providers.record_attributes = Arc::new(eos_data::settings::DataRecordAttributes);
-    let inputs = w.inputs(
+    w.config(
         vec![
             ("EOS_DIR".into(), w.text.clone()),
             ("EOS_CONFIG_DIR".into(), w.text.clone()),
         ],
         Dict::new(),
-    );
-    let host = Arc::new(support::FixedClock {
-        temporary: format!("{}/temporary", w.text),
-    });
-    ConfigEos::new(
-        inputs,
-        sections,
-        host,
-        eos_commonsettings::runtime::Runtime::system(),
         &Dict::new(),
     )
     .unwrap()
@@ -119,7 +107,10 @@ fn providers_match_rest_and_settings_and_dynamic_presence() -> Result<()> {
     ] {
         assert_eq!(
             prediction_provider_ids(kind),
-            support::ReferenceIds.prediction_provider_ids(kind)
+            c.sections()
+                .providers
+                .prediction_provider_ids
+                .prediction_provider_ids(kind)
         );
     }
     assert!(p.enabled_provider_ids(&c).is_empty());
