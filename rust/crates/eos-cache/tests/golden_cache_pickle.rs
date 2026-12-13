@@ -2,7 +2,7 @@
 //! uses it (`parity/targets/corecache.py`, `run_func_code_hash` and `run_pickle`).
 
 use eos_cache::digest::{Code, CodeValue, FuncDescription, func_code_hash};
-use eos_cache::pickle::{dumps, loads};
+use eos_cache::pickle::{Limits, MAX_LOAD_DEPTH, dumps, loads, loads_with};
 use eos_parity::{Case, Error, Report, Value};
 use eos_pydantic::value::{Dict, Int, Value as Py, py_set};
 use num_bigint::BigInt;
@@ -113,10 +113,76 @@ fn func_code_hash_of_python_functions() -> Result<(), Error> {
         let result = call.result().ok_or_else(|| bad("no result"))?;
         let func = description(result.get("description")?)?;
         call.skip_result_entry("description", "the input of the port, read from Python");
-        report.add(call.compare_result_entry("hash", func_code_hash(&func)));
+        // The recorder calls `_get_func_code_hash` with ten frames active (as
+        // `run_digest_recursion` records); these functions are far from the limit.
+        let hash = func_code_hash(&func, 10).map_err(|e| bad(e.message))?;
+        report.add(call.compare_result_entry("hash", hash));
     }
     report.finish();
     Ok(())
+}
+
+/// `depth` tuples around the int 1, built without recursion.
+fn nested_tuples(depth: usize) -> CodeValue {
+    let mut value = CodeValue::Repr("1".to_owned());
+    for _ in 0..depth {
+        value = CodeValue::Tuple(vec![value]);
+    }
+    value
+}
+
+#[test]
+fn func_code_hash_raises_at_the_recursion_limit() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/cache/digest/run_digest_recursion")?.calls {
+        let result = call.result().ok_or_else(|| bad("no result"))?;
+        let frames =
+            usize::try_from(result.get("frames")?.as_i64()?).map_err(|e| bad(e.to_string()))?;
+        let depth =
+            usize::try_from(result.get("depth")?.as_i64()?).map_err(|e| bad(e.to_string()))?;
+        let mut func = description(result.get("description")?)?;
+        func.defaults = Some(vec![nested_tuples(depth)]);
+        call.skip_result_entry("frames", "an input of the port");
+        call.skip_result_entry("depth", "an input of the port");
+        call.skip_result_entry("description", "the input of the port, read from Python");
+        match func_code_hash(&func, frames) {
+            Ok(hash) => report.add(call.compare_result_entry("hash", hash)),
+            Err(error) => {
+                assert_eq!(error.class, "RecursionError");
+                report.add(call.compare_result_entry("error", error.message));
+            }
+        }
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Defaults nested far past the limit raise and drop on a 2 MiB stack.
+#[test]
+fn deep_defaults_need_no_stack() -> Result<(), Error> {
+    let worker = std::thread::Builder::new()
+        .stack_size(2 << 20)
+        .spawn(|| -> Result<(), String> {
+            let mut dict = CodeValue::Repr("1".to_owned());
+            for _ in 0..100_000 {
+                dict = CodeValue::Dict(vec![("'k'".to_owned(), dict)]);
+            }
+            let func = FuncDescription {
+                defaults: Some(vec![nested_tuples(100_000)]),
+                kwdefaults: Some(vec![("'k'".to_owned(), dict)]),
+                ..FuncDescription::default()
+            };
+            let error = func_code_hash(&func, 0).err().ok_or("no error")?;
+            drop(func);
+            (error.class == "RecursionError")
+                .then_some(())
+                .ok_or(error.message)
+        })
+        .map_err(|e| bad(e.to_string()))?;
+    worker
+        .join()
+        .map_err(|_| bad("thread panicked"))?
+        .map_err(bad)
 }
 
 // ------------------------------------------------------------------------------ pickle
@@ -372,4 +438,103 @@ fn shared_objects_that_explode_raise() {
     data.push(b'.');
     let error = loads(&data).err();
     assert_eq!(error.map(|e| e.class), Some("Unported"));
+}
+
+/// The bytes of one object in the budget of `loads_with`.
+const V: u64 = std::mem::size_of::<eos_pydantic::value::Value>() as u64;
+
+fn within(data: &[u8], max_size: u64, max_depth: u64) -> Result<(), String> {
+    loads_with(
+        data,
+        Limits {
+            max_size,
+            max_depth,
+        },
+    )
+    .map(drop)
+    .map_err(|e| format!("{}: {}", e.class, e.message))
+}
+
+/// Ten references to one memoized 200-byte object build ten copies (Python shares one):
+/// every copy counts before it is made, so the budget is exactly the ten copies and the
+/// list, and one byte less refuses.
+#[test]
+fn every_copy_of_a_shared_object_counts() {
+    let mut data = vec![0x80, 4, b']', b'(', b'C', 200];
+    data.extend([b'x'; 200]);
+    data.push(0x94);
+    for _ in 0..9 {
+        data.extend([b'h', 0]);
+    }
+    data.extend(*b"e.");
+    let total = 10 * (V + 200) + V;
+    assert_eq!(within(&data, total, 100), Ok(()));
+    let refused = within(&data, total - 1, 100).expect_err("over the budget");
+    assert!(
+        refused.starts_with("Unported: a pickle that builds more than"),
+        "{refused}"
+    );
+}
+
+/// A key is built when it is set and copied into its dict: both count, and its depth
+/// counts for the dict's.
+#[test]
+fn keys_count_for_size_and_depth() {
+    // {b'x' * 200: None}
+    let mut data = vec![0x80, 4, b'}', b'(', b'C', 200];
+    data.extend([b'x'; 200]);
+    data.extend(*b"Nu.");
+    let total = 2 * (V + 200) + V + V;
+    assert_eq!(within(&data, total, 100), Ok(()));
+    assert!(within(&data, total - 1, 100).is_err());
+    // {(((((1,),),),),): None}: the key is 6 levels deep, the dict 7.
+    let mut data = vec![0x80, 4, b'}', b'(', b'K', 1];
+    data.extend([0x85; 5]);
+    data.extend(*b"Nu.");
+    assert_eq!(within(&data, 1 << 20, 7), Ok(()));
+    let refused = within(&data, 1 << 20, 6).expect_err("too deep");
+    assert_eq!(
+        refused,
+        "Unported: a pickle nested deeper than 6 levels is not ported"
+    );
+    // frozenset({(((((1,),),),),)}): the same for a set item.
+    let mut data = vec![0x80, 4, b'(', b'K', 1];
+    data.extend([0x85; 5]);
+    data.extend([0x91, b'.']);
+    assert_eq!(within(&data, 1 << 20, 7), Ok(()));
+    assert!(within(&data, 1 << 20, 6).is_err());
+}
+
+/// Keys and set items nested almost as deep as the limit load on a 2 MiB stack, and an
+/// unhashable item at their bottom raises `TypeError` as in Python.
+#[test]
+fn deep_keys_need_no_stack() -> Result<(), Error> {
+    let worker = std::thread::Builder::new()
+        .stack_size(2 << 20)
+        .spawn(|| -> Result<(), String> {
+            let levels = usize::try_from(MAX_LOAD_DEPTH).unwrap_or(0) - 10;
+            let key = |bottom: &[u8]| {
+                let mut data = vec![0x80, 4, b'}', b'('];
+                data.extend(bottom);
+                data.extend(std::iter::repeat_n(0x85, levels));
+                data.extend(*b"Nu.");
+                data
+            };
+            loads(&key(&[b'K', 1])).map(drop).map_err(|e| e.message)?;
+            let unhashable = loads(&key(b"]")).err().ok_or("no error")?;
+            if (unhashable.class, unhashable.message.as_str())
+                != ("TypeError", "unhashable type: 'list'")
+            {
+                return Err(unhashable.message);
+            }
+            let mut data = vec![0x80, 4, b'(', b'K', 1];
+            data.extend(std::iter::repeat_n(0x85, levels));
+            data.extend([0x91, b'.']);
+            loads(&data).map(drop).map_err(|e| e.message)
+        })
+        .map_err(|e| bad(e.to_string()))?;
+    worker
+        .join()
+        .map_err(|_| bad("thread panicked"))?
+        .map_err(bad)
 }

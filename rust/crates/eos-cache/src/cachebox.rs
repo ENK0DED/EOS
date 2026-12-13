@@ -12,9 +12,7 @@ use std::any::Any;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use eos_pydantic::value::{
-    ExtObject, ExtValue, PyErrorValue, Value, py_hash, try_py_eq, unhashable_type,
-};
+use eos_pydantic::value::{ExtObject, ExtValue, PyErrorValue, Value, py_hash, try_py_eq};
 use eos_time::error::{Kind, PyError, PyResult};
 
 /// `cachebox.EVENT_MISS`.
@@ -143,6 +141,35 @@ pub fn py_error(e: PyErrorValue) -> PyError {
         }
     };
     PyError::new(kind, e.message)
+}
+
+/// The type in `TypeError: unhashable type: '{type}'` that `hash(value)` raises, `None`
+/// for a hashable value: `eos_pydantic::value::unhashable_type` (a list, a dict, a set, a
+/// model that is not frozen, or the first such value in a tuple or among the field values
+/// of a frozen model) with a stack of its own, as nested tuples may be deeper than the
+/// thread's stack allows for a recursion.
+#[must_use]
+pub fn unhashable_type(value: &Value) -> Option<String> {
+    let mut todo = vec![value];
+    while let Some(value) = todo.pop() {
+        match value {
+            Value::List(_) | Value::Dict(_) | Value::Set(_) => return Some(value.type_name()),
+            Value::Tuple(items) => todo.extend(items.iter().rev()),
+            Value::Model(model) if !model.class.config.frozen => {
+                return Some(model.class.name.clone());
+            }
+            Value::Model(model) => todo.extend(
+                model
+                    .dict
+                    .iter()
+                    .filter(|(key, _)| model.class.field(key).is_some())
+                    .map(|(_, value)| value)
+                    .rev(),
+            ),
+            _ => {}
+        }
+    }
+    None
 }
 
 /// `hash(key)`.

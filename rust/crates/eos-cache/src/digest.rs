@@ -10,6 +10,7 @@
 
 use sha2::{Digest, Sha256};
 
+use eos_coremodel::error::{PyError, PyResult};
 use eos_time::pystr;
 
 /// `hashlib.sha256(data).hexdigest()`.
@@ -247,32 +248,83 @@ fn names_repr(names: &[String]) -> String {
     }
 }
 
+/// `sys.getrecursionlimit()`: the most Python frames a thread may have active.
+pub const RECURSION_LIMIT: usize = 1000;
+
 enum Work<'a> {
-    Value(&'a CodeValue),
-    Code(&'a Code),
-    Bytes(Vec<u8>),
+    /// `_update_value_digest(digest, value)` as the frame at this depth.
+    Value(&'a CodeValue, usize),
+    /// `_update_code_digest(digest, code)` as the frame at this depth.
+    Code(&'a Code, usize),
+    /// The tuple of `__defaults__`, fed as `_update_value_digest` feeds a tuple.
+    Defaults(&'a [CodeValue], usize),
+    /// The dict of `__kwdefaults__`.
+    KwDefaults(&'a [(String, CodeValue)], usize),
+    Bytes(&'static [u8]),
+    Key(&'a str),
 }
 
-/// `_update_code_digest` and `_update_value_digest`, with a stack of their own.
-fn feed(digest: &mut Md5, first: Work<'_>) {
+fn recursion_error() -> PyError {
+    PyError::new("RecursionError", "maximum recursion depth exceeded")
+}
+
+fn push_dict<'a>(
+    stack: &mut Vec<Work<'a>>,
+    digest: &mut Md5,
+    entries: &'a [(String, CodeValue)],
+    depth: usize,
+) {
+    let mut sorted: Vec<&(String, CodeValue)> = entries.iter().collect();
+    sorted.sort_by(|a, b| a.0.cmp(&b.0));
+    digest.update(b"{");
+    stack.push(Work::Bytes(b"}"));
+    for (key, item) in sorted.into_iter().rev() {
+        stack.push(Work::Value(item, depth + 1));
+        stack.push(Work::Key(key));
+    }
+}
+
+/// `_update_code_digest` and `_update_value_digest`, with a stack of their own; each
+/// work item carries the depth of the Python frame the reference runs it in.
+fn feed(digest: &mut Md5, first: Work<'_>) -> PyResult<()> {
     let mut stack = vec![first];
     while let Some(work) = stack.pop() {
         match work {
-            Work::Bytes(bytes) => digest.update(&bytes),
-            Work::Code(code) => {
+            Work::Bytes(bytes) => digest.update(bytes),
+            Work::Key(key) => digest.update(key.as_bytes()),
+            Work::Code(_, depth)
+            | Work::Value(_, depth)
+            | Work::Defaults(_, depth)
+            | Work::KwDefaults(_, depth)
+                if depth > RECURSION_LIMIT =>
+            {
+                return Err(recursion_error());
+            }
+            Work::Code(code, depth) => {
                 digest.update(&code.co_code);
                 digest.update(names_repr(&code.co_names).as_bytes());
-                stack.extend(code.co_consts.iter().rev().map(Work::Value));
+                stack.extend(
+                    code.co_consts
+                        .iter()
+                        .rev()
+                        .map(|c| Work::Value(c, depth + 1)),
+                );
             }
-            Work::Value(value) => match value {
-                CodeValue::Code(code) => stack.push(Work::Code(code)),
+            Work::Defaults(items, depth) => {
+                digest.update(b"(");
+                stack.push(Work::Bytes(b")"));
+                stack.extend(items.iter().rev().map(|item| Work::Value(item, depth + 1)));
+            }
+            Work::KwDefaults(entries, depth) => push_dict(&mut stack, digest, entries, depth),
+            Work::Value(value, depth) => match value {
+                CodeValue::Code(code) => stack.push(Work::Code(code, depth + 1)),
                 CodeValue::Function {
                     module,
                     qualname,
                     code,
                 } => {
                     digest.update(format!("{module}.{qualname}").as_bytes());
-                    stack.push(Work::Code(code));
+                    stack.push(Work::Code(code, depth + 1));
                 }
                 CodeValue::Set(reprs) => {
                     let mut sorted = reprs.clone();
@@ -282,47 +334,67 @@ fn feed(digest: &mut Md5, first: Work<'_>) {
                 }
                 CodeValue::Tuple(items) => {
                     digest.update(b"(");
-                    stack.push(Work::Bytes(b")".to_vec()));
-                    stack.extend(items.iter().rev().map(Work::Value));
+                    stack.push(Work::Bytes(b")"));
+                    stack.extend(items.iter().rev().map(|item| Work::Value(item, depth + 1)));
                 }
-                CodeValue::Dict(entries) => {
-                    let mut sorted: Vec<&(String, CodeValue)> = entries.iter().collect();
-                    sorted.sort_by(|a, b| a.0.cmp(&b.0));
-                    digest.update(b"{");
-                    stack.push(Work::Bytes(b"}".to_vec()));
-                    for (key, item) in sorted.into_iter().rev() {
-                        stack.push(Work::Value(item));
-                        stack.push(Work::Bytes(key.as_bytes().to_vec()));
-                    }
-                }
+                CodeValue::Dict(entries) => push_dict(&mut stack, digest, entries, depth),
                 CodeValue::Repr(text) => digest.update(text.as_bytes()),
             },
         }
     }
+    Ok(())
 }
 
-/// `_get_func_code_hash(func)` of the described function.
-#[must_use]
-pub fn func_code_hash(func: &FuncDescription) -> String {
+/// `_get_func_code_hash(func)` of the described function, called where `frames` Python
+/// frames are active (the caller's own included; the reference's frames start at
+/// `frames + 1`).
+///
+/// # Errors
+///
+/// `RecursionError: maximum recursion depth exceeded` where a frame of
+/// `_update_value_digest` or `_update_code_digest` would be past [`RECURSION_LIMIT`]: a
+/// default nested `RECURSION_LIMIT - frames - 3` tuples deep around a scalar still hashes.
+pub fn func_code_hash(func: &FuncDescription, frames: usize) -> PyResult<String> {
+    let top = frames.saturating_add(2);
     let mut digest = Md5::new();
     digest.update(format!("{}.{}", func.module, func.qualname).as_bytes());
     let none = CodeValue::Repr("None".to_owned());
-    let defaults = func
-        .defaults
-        .as_ref()
-        .map_or(none.clone(), |d| CodeValue::Tuple(d.clone()));
-    feed(&mut digest, Work::Value(&defaults));
-    let kwdefaults = func
-        .kwdefaults
-        .as_ref()
-        .map_or(none, |d| CodeValue::Dict(d.clone()));
-    feed(&mut digest, Work::Value(&kwdefaults));
+    match &func.defaults {
+        Some(items) => feed(&mut digest, Work::Defaults(items, top))?,
+        None => feed(&mut digest, Work::Value(&none, top))?,
+    }
+    match &func.kwdefaults {
+        Some(entries) => feed(&mut digest, Work::KwDefaults(entries, top))?,
+        None => feed(&mut digest, Work::Value(&none, top))?,
+    }
     let empty = CodeValue::Repr("'<empty cell>'".to_owned());
     for cell in &func.closure {
-        feed(&mut digest, Work::Value(cell.as_ref().unwrap_or(&empty)));
+        feed(
+            &mut digest,
+            Work::Value(cell.as_ref().unwrap_or(&empty), top),
+        )?;
     }
-    feed(&mut digest, Work::Code(&func.code));
-    digest.hexdigest()
+    feed(&mut digest, Work::Code(&func.code, top))?;
+    Ok(digest.hexdigest())
+}
+
+impl Drop for CodeValue {
+    /// Drops nested values with a stack of their own instead of a recursion.
+    fn drop(&mut self) {
+        let mut todo: Vec<CodeValue> = Vec::new();
+        let take = |value: &mut CodeValue, todo: &mut Vec<CodeValue>| match value {
+            CodeValue::Tuple(items) => todo.append(items),
+            CodeValue::Dict(entries) => todo.extend(entries.drain(..).map(|(_, v)| v)),
+            CodeValue::Code(code) | CodeValue::Function { code, .. } => {
+                todo.append(&mut code.co_consts);
+            }
+            CodeValue::Set(_) | CodeValue::Repr(_) => {}
+        };
+        take(self, &mut todo);
+        while let Some(mut value) = todo.pop() {
+            take(&mut value, &mut todo);
+        }
+    }
 }
 
 #[cfg(test)]

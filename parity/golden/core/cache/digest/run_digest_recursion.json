@@ -1,0 +1,233 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/cache/digest/run_digest_recursion",
+ "function": "parity.targets.corecache:run_digest_recursion",
+ "description": "_get_func_code_hash of defaults nested around the recursion limit: the frames in use, the nesting, the description without its defaults, and the hash or the RecursionError.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "offset -1",
+   "args": {
+    "offset": -1
+   },
+   "result": {
+    "frames": 10,
+    "depth": 991,
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "run_digest_recursion.<locals>.func",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950055002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "error": "maximum recursion depth exceeded"
+   }
+  },
+  {
+   "label": "offset 0",
+   "args": {
+    "offset": 0
+   },
+   "result": {
+    "frames": 10,
+    "depth": 990,
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "run_digest_recursion.<locals>.func",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950055002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "error": "maximum recursion depth exceeded"
+   }
+  },
+  {
+   "label": "offset 1",
+   "args": {
+    "offset": 1
+   },
+   "result": {
+    "frames": 10,
+    "depth": 989,
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "run_digest_recursion.<locals>.func",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950055002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "error": "maximum recursion depth exceeded"
+   }
+  },
+  {
+   "label": "offset 2",
+   "args": {
+    "offset": 2
+   },
+   "result": {
+    "frames": 10,
+    "depth": 988,
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "run_digest_recursion.<locals>.func",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950055002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "error": "maximum recursion depth exceeded"
+   }
+  },
+  {
+   "label": "offset 3",
+   "args": {
+    "offset": 3
+   },
+   "result": {
+    "frames": 10,
+    "depth": 987,
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "run_digest_recursion.<locals>.func",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950055002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "hash": "0885f6e4245d318f3ae25644860fc8b3"
+   }
+  },
+  {
+   "label": "offset 4",
+   "args": {
+    "offset": 4
+   },
+   "result": {
+    "frames": 10,
+    "depth": 986,
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "run_digest_recursion.<locals>.func",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950055002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "hash": "60228928b543ac9846c06501db089358"
+   }
+  },
+  {
+   "label": "offset 5",
+   "args": {
+    "offset": 5
+   },
+   "result": {
+    "frames": 10,
+    "depth": 985,
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "run_digest_recursion.<locals>.func",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950055002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "hash": "ee47d4eec6c2eceb93e17cf9275f2742"
+   }
+  }
+ ]
+}

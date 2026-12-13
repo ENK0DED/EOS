@@ -10129,7 +10129,8 @@ meet, and that is the point: a file that one wrote is never the cache of the oth
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
-| `_get_func_code_hash`, `_update_code_digest`, `_update_value_digest` | `digest::func_code_hash` | Sets as `repr(sorted(map(repr, s)))`, dict keys sorted by `repr`, `'<empty cell>'` for a cell not assigned yet, `repr` of a one-name tuple with its comma. | `core/cache/digest/run_func_code_hash` "plain", "defaults", "nested", "closure", "wrapped", "lambda" |
+| `_get_func_code_hash`, `_update_code_digest`, `_update_value_digest` | `digest::func_code_hash(func, frames)` | Sets as `repr(sorted(map(repr, s)))`, dict keys sorted by `repr`, `'<empty cell>'` for a cell not assigned yet, `repr` of a one-name tuple with its comma. | `core/cache/digest/run_func_code_hash` "plain", "defaults", "nested", "closure", "wrapped", "lambda" |
+| the recursion of `_update_value_digest` | `frames`, `RECURSION_LIMIT` | Each tuple, dict and code object is a Python frame; `RecursionError: maximum recursion depth exceeded` when one would be the 1001st frame of the thread. `frames` are the frames active where the reference calls `_get_func_code_hash` (the recorder has ten): with `frames` active, a default of `1000 - frames - 3` tuples around a scalar hashes, one more raises. The port walks with a stack of its own and drops a `CodeValue` without recursion (test `deep_defaults_need_no_stack`, 2 MiB). | `core/cache/digest/run_digest_recursion` "offset -1" to "offset 5" |
 | `save_long` | `Pickler::write_int` | `BININT1` 0..=255, `BININT2` to 65535, `BININT` for 32 bits, else `LONG1`/`LONG4` with the redundant sign byte of a negative int dropped. | `core/cache/pickle/run_pickle` "leaves", "int limits", "long ints", "byte boundaries" |
 | `save_str`, `save_bytes` | `Pickler::write_data` | `SHORT_*` below 256 bytes; from 64 KiB on outside of frames. | "strs", "bytes", "long bytes and str", "a long str last" |
 | the memo | `Pickler::memoize` | Every `str`, `bytes`, non-empty tuple, list, dict, set and frozenset gets a `MEMOIZE`; `()` none. The Rust values have no identity: only the objects CPython keeps once (`""`, one character to U+00FF, `bytes` of at most one byte) get a `BINGET` the second time. A Python value holding one object twice pickles shorter in Python; both load the other's pickle. | "one-character strs share a memo entry", "a shared list", "a shared str", "a shared dict", "a shared tuple" |
@@ -10158,7 +10159,16 @@ container than list, dict, set (Python calls its methods: `IndexError`,
 `AttributeError`), a `str` with a lone surrogate (no Rust `String`), recursive objects
 (Python builds them), sets of `frozenset`s or other items whose hash eos-pydantic does
 not compute (their order), values nested deeper than 20,000 levels (Python has no limit;
-a `Value` drops recursively) and shared objects that expand to more than 2**24 objects.
+a `Value` drops recursively) and pickles that build more than 1 GiB
+(`pickle::Limits`, `loads_with`; `weight` counts the `Value` of each object and the
+bytes of its str, bytes or long int). Python shares an object a pickle references
+twice; a `Value` owns its data, so the port builds a copy for every reference but the
+last. Each copy, each key (built when it is set and copied into its dict) and each set
+item counts against the budget before it is made, and keys and set items count for the
+depth of their container (tests `every_copy_of_a_shared_object_counts`,
+`keys_count_for_size_and_depth`, `deep_keys_need_no_stack`). Whether a key or set item
+is hashable is checked with a stack of its own (`cachebox::unhashable_type`), not with
+the recursion of `eos_pydantic::value::unhashable_type`.
 Python's `pickle.dump` into a file writes the frames up to the error before it raises;
 the port checks the depth first and writes nothing (`cache_in_file` deletes such a file).
 

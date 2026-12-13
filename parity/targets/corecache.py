@@ -21,6 +21,7 @@ import os
 import pickle
 import re
 import shutil
+import sys
 import tempfile
 import types
 from pathlib import Path
@@ -1126,6 +1127,57 @@ def _digest_case() -> Case:
     return case
 
 
+def _frames() -> int:
+    """The Python frames active in the caller, the caller's own included."""
+    frame: Optional[types.FrameType] = sys._getframe(1)
+    count = 0
+    while frame is not None:
+        count += 1
+        frame = frame.f_back
+    return count
+
+
+def run_digest_recursion(offset: int) -> dict[str, Any]:
+    """``_get_func_code_hash`` of a default of ``1000 - frames - offset`` nested tuples.
+
+    The tuples are around an int; ``frames`` are the Python frames active here.
+
+    ``_update_value_digest`` recurses once per tuple, and Python raises ``RecursionError``
+    when a call would be the 1001st frame of the thread (``sys.getrecursionlimit()``).
+    """
+
+    def func(x: Any = None) -> Any:
+        return x
+
+    frames = _frames()
+    depth = sys.getrecursionlimit() - frames - offset
+    value: Any = 1
+    for _ in range(depth):
+        value = (value,)
+    description = _describe_function(func)
+    description["defaults"] = None
+    func.__defaults__ = (value,)
+    outcome: dict[str, Any] = {"frames": frames, "depth": depth, "description": description}
+    try:
+        outcome["hash"] = cache_module._get_func_code_hash(func)
+    except RecursionError as error:
+        outcome["error"] = str(error)
+    return outcome
+
+
+def _digest_recursion_case() -> Case:
+    case = Case(
+        "core/cache/digest/run_digest_recursion",
+        run_digest_recursion,
+        "_get_func_code_hash of defaults nested around the recursion limit: the frames in "
+        "use, the nesting, the description without its defaults, and the hash or the "
+        "RecursionError.",
+    )
+    for offset in range(-1, 6):
+        case.call(f"offset {offset}", offset)
+    return case
+
+
 # ---------------------------------------------------------------------------- pickle
 
 
@@ -1684,6 +1736,7 @@ def record() -> list[Case]:
         _memory_case(),
         _file_case(),
         _digest_case(),
+        _digest_recursion_case(),
         _pickle_case(),
         _cached_case(),
         _settings_case(),

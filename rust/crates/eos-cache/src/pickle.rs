@@ -18,7 +18,9 @@
 use std::collections::HashMap;
 
 use eos_coremodel::error::PyError;
-use eos_pydantic::value::{Dict, Int, Value, py_hash, py_set, unhashable_type};
+use eos_pydantic::value::{Dict, Int, Value, py_hash, py_set};
+
+use crate::cachebox::unhashable_type;
 use num_bigint::{BigInt, Sign};
 
 /// `pickle.DEFAULT_PROTOCOL` of Python 3.13.
@@ -458,12 +460,60 @@ enum Node {
     FrozenSet(Vec<Value>),
 }
 
-/// The largest number of objects a shared structure may expand to.
-const MAX_EXPANDED: u64 = 1 << 24;
+/// The most [`loads`] materializes, in bytes as [`weight`] counts them (1 GiB).
+pub const MAX_LOAD_SIZE: u64 = 1 << 30;
 
 /// The deepest value [`loads`] builds (a `Value` drops recursively, see `stack::deep` of
 /// eos-pydantic); Python has no limit.
 pub const MAX_LOAD_DEPTH: u64 = 20_000;
+
+/// The budget of [`loads_with`]: what the port refuses where Python, which shares the
+/// objects a pickle references more than once, builds them once.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Limits {
+    /// The most bytes (as [`weight`] counts them) the values built may take together:
+    /// every copy of a shared object counts, and so do keys and set items.
+    pub max_size: u64,
+    /// The deepest value, keys and set items included.
+    pub max_depth: u64,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            max_size: MAX_LOAD_SIZE,
+            max_depth: MAX_LOAD_DEPTH,
+        }
+    }
+}
+
+/// What a value of one object takes: the `Value` and the bytes of its str, bytes or int.
+#[must_use]
+pub fn weight(value: &Value) -> u64 {
+    let payload = match value {
+        Value::Str(text) => text.len() as u64,
+        Value::Bytes(bytes) => bytes.len() as u64,
+        Value::Int(Int::Big(big)) => big.bits().div_ceil(8),
+        _ => 0,
+    };
+    (std::mem::size_of::<Value>() as u64).saturating_add(payload)
+}
+
+/// The size and depth of a built value (see [`Limits`]).
+#[derive(Debug, Clone, Copy, Default)]
+struct Extent {
+    size: u64,
+    depth: u64,
+}
+
+impl Extent {
+    fn add(self, other: Extent) -> Extent {
+        Extent {
+            size: self.size.saturating_add(other.size),
+            depth: self.depth.max(other.depth),
+        }
+    }
+}
 
 struct Unpickler<'a> {
     data: &'a [u8],
@@ -472,6 +522,11 @@ struct Unpickler<'a> {
     stack: Vec<usize>,
     marks: Vec<usize>,
     memo: HashMap<u64, usize>,
+    limits: Limits,
+    /// The bytes built so far (never less: a moved value is counted once).
+    spent: u64,
+    /// The keys of a dict node, the items of a set node: their size and depth.
+    held: HashMap<usize, Extent>,
 }
 
 fn index_value(node: usize) -> Value {
@@ -622,8 +677,8 @@ impl Unpickler<'_> {
     }
 
     /// A key or a set item: its value, which must be hashable.
-    fn hashable(&mut self, node: usize, for_set: bool) -> Result<Value, PyError> {
-        let value = self.resolve(node)?;
+    fn hashable(&mut self, node: usize, for_set: bool) -> Result<(Value, Extent), PyError> {
+        let (value, extent) = self.resolve(node)?;
         if let Some(type_name) = unhashable_type(&value) {
             return Err(PyError::type_error(format!(
                 "unhashable type: '{type_name}'"
@@ -635,7 +690,13 @@ impl Unpickler<'_> {
                 value.type_name()
             )));
         }
-        Ok(value)
+        Ok((value, extent))
+    }
+
+    /// Counts a key or set item `extent` into the container `target`.
+    fn hold(&mut self, target: usize, extent: Extent) {
+        let held = self.held.entry(target).or_default();
+        *held = held.add(extent);
     }
 
     /// `do_setitems(x)`.
@@ -658,7 +719,8 @@ impl Unpickler<'_> {
         }
         let items = self.stack.split_off(x);
         for pair in items.as_chunks::<2>().0 {
-            let key = self.hashable(pair[0], false)?;
+            let (key, extent) = self.hashable(pair[0], false)?;
+            self.hold(target, extent);
             if let Node::Dict(dict) = &mut self.nodes[target] {
                 dict.insert(key, index_value(pair[1]));
             }
@@ -684,7 +746,9 @@ impl Unpickler<'_> {
         let items = self.stack.split_off(mark);
         let mut values = Vec::with_capacity(items.len());
         for item in items {
-            values.push(self.hashable(item, true)?);
+            let (value, extent) = self.hashable(item, true)?;
+            self.hold(target, extent);
+            values.push(value);
         }
         if let Node::Set(set) = &mut self.nodes[target] {
             set.extend(values);
@@ -710,18 +774,44 @@ impl Unpickler<'_> {
         }
     }
 
-    /// The value of a node, its shared nodes copied, without recursion.
-    fn resolve(&self, root: usize) -> Result<Value, PyError> {
+    /// Adds `size` to the bytes built, refusing past the budget.
+    fn spend(&mut self, size: u64) -> Result<(), PyError> {
+        self.spent = self.spent.saturating_add(size);
+        if self.spent > self.limits.max_size {
+            return Err(PyError::unported(format!(
+                "a pickle that builds more than {} bytes (shared objects are copied) is not \
+                 ported",
+                self.limits.max_size
+            )));
+        }
+        Ok(())
+    }
+
+    /// The value of a node with its size and depth, its shared nodes copied, without
+    /// recursion. Every copy is counted against the budget before it is made.
+    fn resolve(&mut self, root: usize) -> Result<(Value, Extent), PyError> {
+        if root >= self.nodes.len() {
+            return Err(PyError::unported("a pickle the port cannot follow"));
+        }
+        if let Node::Leaf(value) = &self.nodes[root] {
+            let value = value.clone();
+            let extent = Extent {
+                size: weight(&value),
+                depth: 1,
+            };
+            self.spend(extent.size)?;
+            return Ok((value, extent));
+        }
         let recursive = || PyError::unported("a pickle of a recursive object is not ported");
         // The references to each node below the root: a value moves into its last user.
         let mut refs: HashMap<usize, usize> = HashMap::new();
-        let mut seen = vec![false; self.nodes.len()];
+        let mut seen: std::collections::HashSet<usize> = std::collections::HashSet::new();
         let mut todo = vec![root];
         while let Some(node) = todo.pop() {
             if node >= self.nodes.len() {
                 return Err(PyError::unported("a pickle the port cannot follow"));
             }
-            if std::mem::replace(&mut seen[node], true) {
+            if !seen.insert(node) {
                 continue;
             }
             for kid in self.children(node) {
@@ -729,9 +819,8 @@ impl Unpickler<'_> {
                 todo.push(kid);
             }
         }
-        let mut done: HashMap<usize, Value> = HashMap::new();
-        let mut size: HashMap<usize, (u64, u64)> = HashMap::new();
-        let mut on_path = vec![false; self.nodes.len()];
+        let mut done: HashMap<usize, (Value, Extent)> = HashMap::new();
+        let mut on_path: std::collections::HashSet<usize> = std::collections::HashSet::new();
         let mut stack: Vec<(usize, bool)> = vec![(root, false)];
         while let Some((node, expanded)) = stack.pop() {
             if done.contains_key(&node) {
@@ -739,14 +828,13 @@ impl Unpickler<'_> {
             }
             let kids = self.children(node);
             if !expanded {
-                if on_path[node] {
+                if !on_path.insert(node) {
                     return Err(recursive());
                 }
-                on_path[node] = true;
                 stack.push((node, true));
                 for kid in kids.iter().rev() {
                     if !done.contains_key(kid) {
-                        if on_path[*kid] {
+                        if on_path.contains(kid) {
                             return Err(recursive());
                         }
                         stack.push((*kid, false));
@@ -754,29 +842,48 @@ impl Unpickler<'_> {
                 }
                 continue;
             }
-            on_path[node] = false;
-            let (total, depth) = kids.iter().fold((1u64, 1u64), |(total, depth), kid| {
-                let (kid_total, kid_depth) = size.get(kid).copied().unwrap_or((1, 1));
-                (total.saturating_add(kid_total), depth.max(kid_depth + 1))
-            });
-            if total > MAX_EXPANDED {
-                return Err(PyError::unported(
-                    "a pickle of shared objects that expand to more than 2**24 objects",
-                ));
-            }
-            if depth > MAX_LOAD_DEPTH {
-                return Err(PyError::unported(
-                    "a pickle nested deeper than 20000 levels is not ported",
-                ));
-            }
-            size.insert(node, (total, depth));
-            let mut take = |kid: usize| -> Value {
-                let left = refs.entry(kid).or_insert(1);
+            on_path.remove(&node);
+            let held = self.held.get(&node).copied().unwrap_or_default();
+            // The node itself, its keys or set items (cloned out of the node), and a copy
+            // of every kid that another user still needs.
+            let own = match &self.nodes[node] {
+                Node::Leaf(value) => weight(value),
+                _ => std::mem::size_of::<Value>() as u64,
+            };
+            let mut cost = own.saturating_add(held.size);
+            let mut extent = Extent {
+                size: cost,
+                depth: held.depth.saturating_add(1),
+            };
+            let mut last_use = Vec::with_capacity(kids.len());
+            for kid in &kids {
+                let kid_extent = done.get(kid).map(|(_, e)| *e).unwrap_or_default();
+                extent = extent.add(Extent {
+                    size: kid_extent.size,
+                    depth: kid_extent.depth.saturating_add(1),
+                });
+                let left = refs.entry(*kid).or_insert(1);
                 *left = left.saturating_sub(1);
-                if *left == 0 {
-                    done.remove(&kid).unwrap_or(Value::None)
+                last_use.push(*left == 0);
+                if *left > 0 {
+                    cost = cost.saturating_add(kid_extent.size);
+                }
+            }
+            if extent.depth > self.limits.max_depth {
+                return Err(PyError::unported(format!(
+                    "a pickle nested deeper than {} levels is not ported",
+                    self.limits.max_depth
+                )));
+            }
+            self.spend(cost)?;
+            let mut last_use = last_use.into_iter();
+            let mut take = |kid: usize| -> Value {
+                if last_use.next().unwrap_or(false) {
+                    done.remove(&kid).map(|(v, _)| v).unwrap_or(Value::None)
                 } else {
-                    done.get(&kid).cloned().unwrap_or(Value::None)
+                    done.get(&kid)
+                        .map(|(v, _)| v.clone())
+                        .unwrap_or(Value::None)
                 }
             };
             let value = match &self.nodes[node] {
@@ -793,7 +900,7 @@ impl Unpickler<'_> {
                 Node::Set(items) => Value::Set(py_set(items.clone())),
                 Node::FrozenSet(items) => Value::FrozenSet(py_set(items.clone())),
             };
-            done.insert(node, value);
+            done.insert(node, (value, extent));
         }
         done.remove(&root)
             .ok_or_else(|| PyError::unported("a pickle the port cannot follow"))
@@ -841,7 +948,7 @@ impl Unpickler<'_> {
                 }
                 STOP => {
                     let top = self.pop()?;
-                    return self.resolve(top);
+                    return self.resolve(top).map(|(value, _)| value);
                 }
                 NONE => self.push_leaf(Value::None),
                 NEWTRUE => self.push_leaf(Value::Bool(true)),
@@ -930,11 +1037,15 @@ impl Unpickler<'_> {
                     }
                     let items = self.take_from(mark)?;
                     let mut dict = Dict::new();
+                    let mut held = Extent::default();
                     for pair in items.as_chunks::<2>().0 {
-                        let key = self.hashable(pair[0], false)?;
+                        let (key, extent) = self.hashable(pair[0], false)?;
+                        held = held.add(extent);
                         dict.insert(key, index_value(pair[1]));
                     }
                     self.push(Node::Dict(dict));
+                    let node = self.nodes.len() - 1;
+                    self.hold(node, held);
                 }
                 SETITEM => {
                     let x = self.stack.len().saturating_sub(2);
@@ -949,10 +1060,15 @@ impl Unpickler<'_> {
                     let mark = self.marker()?;
                     let items = self.take_from(mark)?;
                     let mut values = Vec::with_capacity(items.len());
+                    let mut held = Extent::default();
                     for item in items {
-                        values.push(self.hashable(item, true)?);
+                        let (value, extent) = self.hashable(item, true)?;
+                        held = held.add(extent);
+                        values.push(value);
                     }
                     self.push(Node::FrozenSet(values));
+                    let node = self.nodes.len() - 1;
+                    self.hold(node, held);
                 }
                 MARK => self.marks.push(self.stack.len()),
                 POP => {
@@ -1018,6 +1134,15 @@ impl Unpickler<'_> {
 /// or set item, `UnicodeDecodeError`, and `Unported` for the opcodes of other objects and
 /// recursive objects.
 pub fn loads(data: &[u8]) -> Result<Value, PyError> {
+    loads_with(data, Limits::default())
+}
+
+/// [`loads`] within `limits`.
+///
+/// # Errors
+///
+/// Those of [`loads`]; `Unported` for a value past `limits`.
+pub fn loads_with(data: &[u8], limits: Limits) -> Result<Value, PyError> {
     Unpickler {
         data,
         pos: 0,
@@ -1025,6 +1150,9 @@ pub fn loads(data: &[u8]) -> Result<Value, PyError> {
         stack: Vec::new(),
         marks: Vec::new(),
         memo: HashMap::new(),
+        limits,
+        spent: 0,
+        held: HashMap::new(),
     }
     .load()
 }
