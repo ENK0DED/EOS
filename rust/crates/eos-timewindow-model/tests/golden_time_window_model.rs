@@ -18,8 +18,13 @@ use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
 use eos_pydantic::value::{PyErrorValue, Value, try_py_eq};
+use eos_pydantic_time::objects::{
+    as_datetime, as_duration, from_date, from_datetime, from_duration,
+};
 use eos_time::context::with_context;
-use eos_timewindow_model::configabc::{self, DayNames, Models};
+use eos_time::datetime::DateTime;
+use eos_time::duration::{Duration, IntervalEnd};
+use eos_timewindow_model::configabc::{self, DayNames, Models, WindowFields};
 
 // ---------------------------------------------------------------- helpers
 
@@ -371,6 +376,103 @@ fn equal() -> Result<(), Error> {
                 ("updated", outcome(&updated)),
                 ("updated_equal", Golden::Bool(eq(&updated, &first)?)),
             ]))
+        });
+        Ok(call.compare_outcome(outcome))
+    })
+}
+
+/// `_result` of the target: an `Interval` with its ends and the fields of its `timedelta`.
+fn method_result(duration: &Duration) -> Golden {
+    let Some(interval) = &duration.interval else {
+        return encode(&from_duration(duration.clone()));
+    };
+    let end = |end: &IntervalEnd| match end {
+        IntervalEnd::DateTime(dt) => encode(&from_datetime(dt.clone())),
+        IntervalEnd::Date(date) => encode(&from_date(*date)),
+    };
+    Golden::List(vec![
+        Golden::Str("interval".into()),
+        end(&interval.start),
+        end(&interval.end),
+        Golden::Int(duration.td.days()),
+        Golden::Int(duration.td.seconds()),
+        Golden::Int(duration.td.microseconds()),
+    ])
+}
+
+fn optional_datetime(value: Option<DateTime>) -> Golden {
+    value.map_or(Golden::Null, |dt| encode(&from_datetime(dt)))
+}
+
+/// `getattr(window, name)(*args)` of a validated or constructed window.
+fn call_method(fields: &WindowFields, name: &str, args: &[Value]) -> Result<Golden, PyErrorValue> {
+    let datetime = |i: usize| args.get(i).and_then(as_datetime);
+    let duration = |i: usize| args.get(i).and_then(as_duration);
+    let unknown = || PyErrorValue {
+        class: "TypeError".into(),
+        message: format!("no Rust form of the arguments of {name}"),
+    };
+    Ok(match name {
+        "contains" => Golden::Bool(fields.contains(datetime(0).ok_or_else(unknown)?, duration(1))?),
+        "earliest_start_time" => optional_datetime(
+            fields.earliest_start_time(duration(0).ok_or_else(unknown)?, datetime(1))?,
+        ),
+        "latest_start_time" => optional_datetime(
+            fields.latest_start_time(duration(0).ok_or_else(unknown)?, datetime(1))?,
+        ),
+        "can_fit_duration" => {
+            Golden::Bool(fields.can_fit_duration(duration(0).ok_or_else(unknown)?, datetime(1))?)
+        }
+        "available_duration" => fields
+            .available_duration(datetime(0))?
+            .map_or(Golden::Null, |d| method_result(&d)),
+        "_window_start_end" => {
+            let (start, end) = fields.window_start_end(datetime(0).ok_or_else(unknown)?)?;
+            Golden::List(vec![
+                encode(&from_datetime(start)),
+                encode(&from_datetime(end)),
+            ])
+        }
+        "_matches_start_date" => {
+            Golden::Bool(fields.matches_start_date(datetime(0).ok_or_else(unknown)?)?)
+        }
+        _ => return Err(unknown()),
+    })
+}
+
+#[test]
+fn method() -> Result<(), Error> {
+    let registry = registry(configabc::models());
+    replay("timewindow_model/time_window/method", |call| {
+        let class = registry.model(str_arg(call, "model")?);
+        let data = decoded(call.arg("data")?, &registry);
+        let construct = call.arg("construct")?.as_bool()?;
+        let name = str_arg(call, "name")?;
+        let args = call
+            .arg("args")?
+            .as_list()?
+            .iter()
+            .map(|arg| decoded(arg, &registry))
+            .collect::<Vec<_>>();
+        let outcome = with_context(context(call)?, || -> Result<Golden, PyError> {
+            let instance = if construct {
+                let Value::Dict(dict) = &data else {
+                    return Ok(Golden::Str("no dict".into()));
+                };
+                let values = dict.iter().map(|(k, v)| (k.str(), v.clone())).collect();
+                model::model_construct(class, values).map_err(|e| raised(&e))?
+            } else {
+                model::model_validate(class, &data, None).map_err(|e| match e {
+                    ModelError::Raised(error) => raised(&error),
+                    ModelError::Validation(error) => {
+                        PyError::new("ValidationError", error.to_string())
+                    }
+                })?
+            };
+            let Value::Model(model) = &instance else {
+                return Ok(Golden::Str("not a model".into()));
+            };
+            call_method(&WindowFields::of(model), name, &args).map_err(|e| raised(&e))
         });
         Ok(call.compare_outcome(outcome))
     })

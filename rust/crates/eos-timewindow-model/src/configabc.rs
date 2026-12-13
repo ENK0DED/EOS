@@ -18,10 +18,12 @@ use eos_pydantic::validate::{FnError, Info};
 use eos_pydantic::value::{Dict, EnumKind, Int, ModelInstance, PyErrorValue, Value};
 use eos_pydantic_time as pt;
 use eos_pydantic_time::objects::{as_duration, as_time, from_duration, from_time, tp_name};
-use eos_time::datetime::{Time, TimeClass};
+use eos_time::datetime::{DateTime, DtClass, Time, TimeClass, Units};
 use eos_time::datetimeutil::Input;
 use eos_time::duration::Duration;
 use eos_time::error::Kind;
+use eos_time::timedelta::Num;
+use eos_time::tz::TzArg;
 use eos_timewindow::Error;
 use eos_timewindow::configabc::{C_DAY_NAMES, DayOfWeek, TimeWindow, zero_duration};
 
@@ -585,4 +587,364 @@ pub fn instance(value: &Value) -> Option<&ModelInstance> {
         Value::Model(model) => Some(model),
         _ => None,
     }
+}
+
+// ---------------------------------------------------------------- methods
+
+/// The fields of a window instance as its methods read them.
+///
+/// A validated instance holds what the plain window of `eos-timewindow` holds, and the
+/// methods are those of [`TimeWindow`]. An instance of `model_construct`, of an assignment
+/// that failed halfway or of `model_copy(update=...)` can hold other values: those that
+/// behave alike in the methods are converted (a date-time as `start_time` gives its
+/// clock, a float weekday or month equal to an int is that int, a weekday or month that
+/// equals no int never matches), the others are foreign. A foreign field is read where
+/// Python reads it, and raises there what Python raises.
+#[derive(Clone, Debug)]
+pub struct WindowFields {
+    /// The fields, with `00:00`, `Duration(0)` and `None` in place of foreign values.
+    pub plain: TimeWindow,
+    /// What reading `start_time.hour` raises, for a foreign `start_time` (or the
+    /// `AttributeError` of a missing one).
+    pub start_time: Option<PyErrorValue>,
+    /// What reading `end_time.hour` raises, for a foreign `end_time`.
+    pub end_time: Option<PyErrorValue>,
+    /// A foreign `duration`.
+    pub duration: Option<Value>,
+    /// `date` holds a value no `Date` equals (a str, a date-time).
+    pub never_date: bool,
+}
+
+/// A weekday or a month that equals no int: it never matches.
+const NEVER: i64 = i64::MIN;
+
+/// The int a value equals, if any (`5.0 == 5`, `True == 1`), [`NEVER`] for one equal to
+/// no int of `i64` (a bigger int, `5.5`, a str, a list).
+fn equal_int(value: &Value) -> i64 {
+    match value {
+        Value::Bool(b) => i64::from(*b),
+        Value::Int(Int::Small(i)) => *i,
+        Value::Float(f) if f.fract() == 0.0 && f.abs() < 9.0e18 => *f as i64,
+        Value::Enum(member)
+            if matches!(member.class.kind, EnumKind::IntMixin | EnumKind::IntEnum) =>
+        {
+            equal_int(member.value())
+        }
+        _ => NEVER,
+    }
+}
+
+/// `start_time` or `end_time`: the clock a method reads (`.hour`, `.minute`, `.second`,
+/// `.microsecond`), or what reading `.hour` raises.
+fn clock_of(value: &Value) -> Result<Time, PyErrorValue> {
+    if let Some(time) = as_time(value) {
+        return Ok(time.clone());
+    }
+    if let Some(dt) = pt::objects::as_datetime(value) {
+        return Ok(Time {
+            hour: dt.n.hour,
+            minute: dt.n.minute,
+            second: dt.n.second,
+            microsecond: dt.n.microsecond,
+            fold: 0,
+            tz: None,
+            class: TimeClass::Eos,
+        });
+    }
+    Err(no_attribute(value, "hour"))
+}
+
+fn midnight() -> Time {
+    Time {
+        hour: 0,
+        minute: 0,
+        second: 0,
+        microsecond: 0,
+        fold: 0,
+        tz: None,
+        class: TimeClass::Eos,
+    }
+}
+
+impl WindowFields {
+    /// The fields of an instance of `TimeWindow` or `ValueTimeWindow`.
+    pub fn of(instance: &ModelInstance) -> Self {
+        let field = |name: &str| instance.get(name).cloned().unwrap_or(Value::None);
+        let (start, start_error) = match instance.getattr("start_time").map(clock_of) {
+            Ok(Ok(time)) => (time, None),
+            Ok(Err(error)) | Err(error) => (midnight(), Some(error)),
+        };
+        let (end, end_error) = match field("end_time") {
+            Value::None => (None, None),
+            value => match clock_of(&value) {
+                Ok(time) => (Some(time), None),
+                Err(error) => (None, Some(error)),
+            },
+        };
+        let duration_value = field("duration");
+        let (duration, foreign_duration) = match as_duration(&duration_value) {
+            Some(d) => (d.clone(), None),
+            None => (zero_duration(), Some(duration_value)),
+        };
+        let (date, never_date) = match field("date") {
+            Value::None => (None, false),
+            value => match pt::objects::as_date(&value) {
+                Some(date) => (Some(*date), false),
+                None => (None, true),
+            },
+        };
+        let day_of_week = match field("day_of_week") {
+            Value::None => None,
+            value => match equal_int(&value) {
+                NEVER => Some(DayOfWeek::Str(String::new())),
+                i => Some(DayOfWeek::Int(i)),
+            },
+        };
+        let month = match field("month") {
+            Value::None => None,
+            value => Some(equal_int(&value)),
+        };
+        let locale = match field("locale") {
+            Value::Str(locale) => Some(locale),
+            _ => None,
+        };
+        Self {
+            plain: TimeWindow {
+                start_time: start,
+                duration,
+                end_time: end,
+                day_of_week,
+                date,
+                month,
+                locale,
+            },
+            start_time: start_error,
+            end_time: end_error,
+            duration: foreign_duration,
+            never_date,
+        }
+    }
+
+    /// The plain window, if no field is foreign.
+    pub fn window(&self) -> Option<&TimeWindow> {
+        let foreign = self.start_time.is_some()
+            || self.end_time.is_some()
+            || self.duration.is_some()
+            || self.never_date;
+        (!foreign).then_some(&self.plain)
+    }
+
+    /// `_matches_start_date(start_date)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`TimeWindow::matches_start_date`].
+    pub fn matches_start_date(&self, start_date: &DateTime) -> Result<bool, PyErrorValue> {
+        if self.never_date {
+            return Ok(false);
+        }
+        self.plain
+            .matches_start_date(start_date)
+            .map_err(|e| exception(&e))
+    }
+
+    /// `_window_start_end(reference_date)`: with a foreign `start_time` the error of
+    /// `start_time.hour`, with a foreign `duration` the `TypeError` of `start +
+    /// self.duration`, with a foreign `end_time` the error of `end_time.hour`.
+    ///
+    /// # Errors
+    ///
+    /// Those and the errors of [`TimeWindow::window_start_end`].
+    pub fn window_start_end(
+        &self,
+        reference_date: &DateTime,
+    ) -> Result<(DateTime, DateTime), PyErrorValue> {
+        if let Some(error) = &self.start_time {
+            return Err(error.clone());
+        }
+        if let Some(duration) = &self.duration {
+            let probe = TimeWindow {
+                end_time: None,
+                ..self.plain.clone()
+            };
+            let (start, _) = probe
+                .window_start_end(reference_date)
+                .map_err(|e| exception(&e))?;
+            return Err(PyErrorValue {
+                class: "TypeError".into(),
+                message: format!(
+                    "unsupported operand type(s) for +: '{}' and '{}'",
+                    type_name(&pt::objects::from_datetime(start)),
+                    type_name(duration)
+                ),
+            });
+        }
+        if let Some(error) = &self.end_time {
+            return Err(error.clone());
+        }
+        self.plain
+            .window_start_end(reference_date)
+            .map_err(|e| exception(&e))
+    }
+
+    /// `contains(date_time, duration)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`TimeWindow::contains`]; for a foreign field the error where Python reads
+    /// it: `self.duration.total_seconds()` first, the clock of the window once a start day
+    /// matches.
+    pub fn contains(
+        &self,
+        date_time: &DateTime,
+        duration: Option<&Duration>,
+    ) -> Result<bool, PyErrorValue> {
+        if let Some(window) = self.window() {
+            return window
+                .contains(date_time, duration)
+                .map_err(|e| exception(&e));
+        }
+        if let Some(foreign) = &self.duration {
+            return Err(no_attribute(foreign, "total_seconds"));
+        }
+        let days = (self.plain.duration.total_seconds() / 86400.0).ceil() + 1.0;
+        let days_back = if days > 1.0 { days as i64 } else { 1 };
+        for offset in 0..=days_back {
+            let start_day = start_day(date_time, offset)?;
+            if self.matches_start_date(&start_day)? {
+                self.window_start_end(&start_day)?;
+            }
+        }
+        Ok(false)
+    }
+
+    /// `reference_date`, or `pendulum.today()` for `None`; `None` where the date does not
+    /// match; else the window on it (which raises for a foreign field).
+    fn reached(&self, reference_date: Option<&DateTime>) -> Result<Option<DateTime>, PyErrorValue> {
+        let reference = match reference_date {
+            Some(d) => d.clone(),
+            None => today()?,
+        };
+        if !self.matches_start_date(&reference)? {
+            return Ok(None);
+        }
+        self.window_start_end(&reference)?;
+        Ok(Some(reference))
+    }
+
+    /// `earliest_start_time(duration, reference_date)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`TimeWindow::earliest_start_time`] and of a foreign field.
+    pub fn earliest_start_time(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Option<DateTime>, PyErrorValue> {
+        if let Some(window) = self.window() {
+            return window
+                .earliest_start_time(duration, reference_date)
+                .map_err(|e| exception(&e));
+        }
+        let Some(reference) = self.reached(reference_date)? else {
+            return Ok(None);
+        };
+        self.plain
+            .earliest_start_time(duration, Some(&reference))
+            .map_err(|e| exception(&e))
+    }
+
+    /// `latest_start_time(duration, reference_date)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`TimeWindow::latest_start_time`] and of a foreign field.
+    pub fn latest_start_time(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Option<DateTime>, PyErrorValue> {
+        if let Some(window) = self.window() {
+            return window
+                .latest_start_time(duration, reference_date)
+                .map_err(|e| exception(&e));
+        }
+        let Some(reference) = self.reached(reference_date)? else {
+            return Ok(None);
+        };
+        self.plain
+            .latest_start_time(duration, Some(&reference))
+            .map_err(|e| exception(&e))
+    }
+
+    /// `can_fit_duration(duration, reference_date)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::earliest_start_time`].
+    pub fn can_fit_duration(
+        &self,
+        duration: &Duration,
+        reference_date: Option<&DateTime>,
+    ) -> Result<bool, PyErrorValue> {
+        Ok(self
+            .earliest_start_time(duration, reference_date)?
+            .is_some())
+    }
+
+    /// `available_duration(reference_date)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`TimeWindow::available_duration`] and of a foreign field.
+    pub fn available_duration(
+        &self,
+        reference_date: Option<&DateTime>,
+    ) -> Result<Option<Duration>, PyErrorValue> {
+        if let Some(window) = self.window() {
+            return window
+                .available_duration(reference_date)
+                .map_err(|e| exception(&e));
+        }
+        let Some(reference) = self.reached(reference_date)? else {
+            return Ok(None);
+        };
+        self.plain
+            .available_duration(Some(&reference))
+            .map_err(|e| exception(&e))
+    }
+}
+
+/// `type(value).__name__` as an operator's `TypeError` writes it (`tp_name`).
+fn type_name(value: &Value) -> String {
+    match value {
+        Value::Ext(ext) => tp_name(ext.0.as_ref()),
+        other => other.type_name(),
+    }
+}
+
+/// `start_of_day(date_time).subtract(days=offset)` of `contains`.
+fn start_day(date_time: &DateTime, offset: i64) -> Result<DateTime, PyErrorValue> {
+    if date_time.class == DtClass::Stdlib {
+        return Err(PyErrorValue {
+            class: "AttributeError".into(),
+            message: "'datetime.datetime' object has no attribute 'subtract'".into(),
+        });
+    }
+    let py = |e: eos_time::error::PyError| pt::value::exception(&e);
+    let day = eos_time::datetimeutil::start_of_day(date_time).map_err(py)?;
+    day.subtract(&Units {
+        days: Num::Int(offset),
+        ..Units::default()
+    })
+    .map_err(py)
+}
+
+/// `pendulum.today()`: `now("local").start_of("day")`.
+fn today() -> Result<DateTime, PyErrorValue> {
+    let py = |e: eos_time::error::PyError| pt::value::exception(&e);
+    DateTime::now(&TzArg::Local)
+        .and_then(|now| now.start_of("day"))
+        .map_err(py)
 }

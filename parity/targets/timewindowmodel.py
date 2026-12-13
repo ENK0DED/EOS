@@ -204,6 +204,43 @@ def equal(ctx: dict[str, Any], model: str, data: Any, update: Any) -> dict[str, 
         }
 
 
+def _result(value: Any) -> Any:
+    """Return a method's result in the golden form.
+
+    pendulum's ``Interval`` is ``["interval", start, end, days, seconds, microseconds]``
+    (the fields of the ``timedelta``), a tuple a list, any other value in the form of
+    ``parity/pydantictimecodec.py``.
+    """
+    if isinstance(value, pendulum.Interval):
+        delta = datetime.timedelta
+        return [
+            "interval",
+            encode(value.start),
+            encode(value.end),
+            delta.days.__get__(value),
+            delta.seconds.__get__(value),
+            delta.microseconds.__get__(value),
+        ]
+    if isinstance(value, tuple):
+        return [_result(item) for item in value]
+    return encode(value)
+
+
+def method(
+    ctx: dict[str, Any], model: str, data: Any, construct: bool, name: str, args: list[Any]
+) -> Any:
+    """Call ``getattr(instance, name)(*args)`` and return the result of :func:`_result`.
+
+    The instance is ``model_validate(data)`` or, with ``construct``,
+    ``model_construct(**data)``.
+    """
+    with _context(ctx):
+        cls = MODELS[model]
+        given = decode(data, MODELS)
+        instance = cls.model_construct(**given) if construct else cls.model_validate(given)
+        return _result(getattr(instance, name)(*[decode(arg, MODELS) for arg in args]))
+
+
 # ---------------------------------------------------------------- inputs
 
 
@@ -507,6 +544,137 @@ def _describe_case() -> Case:
     return case
 
 
+def _method_windows() -> list[tuple[str, bool, dict[str, Any]]]:
+    """Windows of the method cases: validated (``False``) and constructed (``True``)."""
+    berlin = pendulum.timezone("Europe/Berlin")
+    hours = pendulum_dt.Duration
+    t = dtu.Time(8)
+    h1 = {"start_time": t, "duration": hours(hours=1)}
+    validated: list[tuple[str, dict[str, Any]]] = [
+        ("day", {"start_time": "08:00", "duration": "2 hours"}),
+        ("overnight", {"start_time": "22:00", "duration": "4 hours"}),
+        ("end time", {"start_time": "22:00", "end_time": "01:00"}),
+        ("end before duration end", {"start_time": "08:00", "duration": "3 hours",
+                                     "end_time": "09:00"}),
+        ("two days", {"start_time": "08:00", "duration": "2 days 3 hours"}),
+        ("zero", {"start_time": "08:00"}),
+        ("monday", {"start_time": "08:00", "duration": "2 hours", "day_of_week": "monday"}),
+        ("sunday", {"start_time": "23:00", "duration": "2 hours", "day_of_week": 6}),
+        ("date", {"start_time": "01:00", "duration": "3 hours", "date": "2024-03-31"}),
+        ("month", {"start_time": "01:30", "duration": "2 hours", "month": 10}),
+        ("gap", {"start_time": "02:30", "duration": "1 hour"}),
+        ("aware start", {"start_time": "08:00+05:00", "duration": "1 hour"}),
+        ("german saturday", {"start_time": "10:00", "duration": "1 hour",
+                             "day_of_week": "Samstag", "locale": "de"}),
+    ]  # fmt: skip
+    constructed: list[tuple[str, dict[str, Any]]] = [
+        ("text start", {"start_time": "08:00", "duration": hours(hours=2)}),
+        ("no start", {"duration": hours(hours=2)}),
+        ("none start", {"start_time": None, "duration": hours(hours=2)}),
+        ("text duration", {"start_time": t, "duration": "x"}),
+        ("none duration", {"start_time": t, "duration": None}),
+        ("int duration", {"start_time": t, "duration": 5}),
+        ("negative", {"start_time": t, "duration": hours(hours=-2)}),
+        ("zoned start", {"start_time": dtu.Time(8, 30, tzinfo=berlin),
+                         "duration": hours(hours=1)}),
+        ("zoned end", {"start_time": dtu.Time(22), "end_time": dtu.Time(1, tzinfo=berlin)}),
+        ("text end", {**h1, "end_time": "x"}),
+        ("text end and duration", {"start_time": t, "duration": "x", "end_time": "x"}),
+        ("text start and duration", {"start_time": "x", "duration": "x"}),
+        ("french day", {**h1, "day_of_week": "lundi"}),
+        ("float day", {**h1, "day_of_week": 5.0}),
+        ("fraction day", {**h1, "day_of_week": 5.5}),
+        ("true day", {**h1, "day_of_week": True}),
+        ("big day", {**h1, "day_of_week": 2**70}),
+        ("list day", {**h1, "day_of_week": [5]}),
+        ("text date", {**h1, "date": "2024-06-15"}),
+        ("datetime date", {**h1, "date": pendulum.datetime(2024, 6, 15)}),
+        ("stdlib date", {**h1, "date": datetime.date(2024, 6, 15)}),
+        ("month 13", {**h1, "month": 13}),
+        ("float month", {**h1, "month": 6.0}),
+        ("text month", {**h1, "month": "6"}),
+        ("datetime start", {"start_time": pendulum.datetime(2024, 1, 1, 8, 15, tz="UTC"),
+                            "duration": hours(hours=1)}),
+        ("stdlib start", {"start_time": datetime.time(8, 0, fold=1),
+                          "duration": datetime.timedelta(hours=1)}),
+        ("pendulum duration", {"start_time": t,
+                               "duration": pendulum.Duration(days=1, hours=1)}),
+        ("text start, date never", {"start_time": "x", "duration": hours(hours=1),
+                                    "date": "x"}),
+        ("text start, monday", {"start_time": "x", "duration": hours(hours=1),
+                                "day_of_week": 0}),
+        ("text start, long", {"start_time": "x", "duration": hours(days=3),
+                              "day_of_week": 3}),
+    ]  # fmt: skip
+    return [(label, False, data) for label, data in validated] + [
+        (label, True, data) for label, data in constructed
+    ]
+
+
+def _method_case() -> Case:
+    case = Case(
+        "timewindow_model/time_window/method",
+        method,
+        "The methods of TimeWindow on validated windows (DST days, midnight, zero and"
+        " multi-day durations, today of the frozen clock) and on windows of model_construct"
+        " holding what no validator lets through: zoned times, negative and foreign"
+        " durations, day names of another locale, strings where a time belongs.",
+    )
+    berlin = "Europe/Berlin"
+    times = [
+        ("berlin morning", pendulum.datetime(2024, 6, 15, 8, 30, tz=berlin)),
+        ("berlin night", pendulum.datetime(2024, 6, 15, 23, 30, tz=berlin)),
+        ("after midnight", pendulum.datetime(2024, 6, 16, 0, 30, tz=berlin)),
+        ("gap day", pendulum.datetime(2024, 3, 31, 3, 15, tz=berlin)),
+        ("fold", pendulum.datetime(2024, 10, 27, 2, 30, tz=berlin, fold=1)),
+        ("utc monday", pendulum.datetime(2024, 6, 17, 9, 0, tz="UTC")),
+        ("naive", pendulum.naive(2024, 6, 15, 8, 30)),
+        ("stdlib", datetime.datetime(2024, 6, 15, 8, 30)),
+    ]
+    references: list[tuple[str, Any]] = [
+        ("today", None),
+        ("berlin noon", pendulum.datetime(2024, 6, 15, 12, tz=berlin)),
+        ("spring day", pendulum.datetime(2024, 3, 31, tz=berlin)),
+        ("autumn day", pendulum.datetime(2024, 10, 27, tz=berlin)),
+        ("utc monday", pendulum.datetime(2024, 6, 17, tz="UTC")),
+        ("stdlib", datetime.datetime(2024, 6, 15, 12)),
+    ]
+    one = pendulum_dt.Duration(hours=1)
+    three = pendulum_dt.Duration(hours=3)
+    for label, construct, data in _method_windows():
+        model = "ValueTimeWindow" if label == "day" else "TimeWindow"
+        if label == "day":
+            data = {**data, "value": 2.5}
+        calls: list[tuple[str, str, list[Any]]] = []
+        for name, moment in times:
+            calls.append((f"contains {name}", "contains", [moment]))
+        for name, moment in times[:4]:
+            calls.append((f"contains {name} for 1 hour", "contains", [moment, one]))
+        calls.append(("contains for 3 hours (timedelta)", "contains",
+                      [times[0][1], datetime.timedelta(hours=3)]))  # fmt: skip
+        for name, reference in references:
+            refs = [] if reference is None else [reference]
+            calls.append((f"earliest 1 hour {name}", "earliest_start_time", [one, *refs]))
+            calls.append((f"latest 1 hour {name}", "latest_start_time", [one, *refs]))
+            calls.append((f"available {name}", "available_duration", refs))
+            if reference is not None:
+                calls.append((f"window {name}", "_window_start_end", refs))
+                calls.append((f"matches {name}", "_matches_start_date", refs))
+        for name, reference in references[:2]:
+            refs = [] if reference is None else [reference]
+            calls.append((f"earliest 3 hours {name}", "earliest_start_time", [three, *refs]))
+            calls.append((f"latest 3 hours {name}", "latest_start_time", [three, *refs]))
+            calls.append((f"can fit 1 hour {name}", "can_fit_duration", [one, *refs]))
+            calls.append((f"can fit 3 hours {name}", "can_fit_duration", [three, *refs]))
+        kind = "constructed" if construct else "validated"
+        for call_label, name, args in calls:
+            for ctx in (BERLIN_CTX, UTC_CTX) if "today" in call_label else (BERLIN_CTX,):
+                zone = "Berlin" if ctx is BERLIN_CTX else "UTC"
+                case.call(f"{kind} {label}: {call_label} ({zone})", ctx, model, encode(data),
+                          construct, name, [encode(arg) for arg in args])  # fmt: skip
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the time window models."""
     logger.disable("akkudoktoreos")
@@ -519,6 +687,7 @@ def record() -> list[Case]:
                 _day_validator_case(),
                 _assign_case(),
                 _equal_case(),
+                _method_case(),
             ]
     finally:
         logger.enable("akkudoktoreos")
