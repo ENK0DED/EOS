@@ -11,6 +11,7 @@
 pub mod difflib;
 pub mod error;
 pub mod import;
+pub mod provider;
 pub mod record;
 pub mod resample;
 pub mod sequence;
