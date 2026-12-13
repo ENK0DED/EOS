@@ -7810,22 +7810,28 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   9994 nested tuples is read. A script that calls the reference directly has fewer frames
   below and returns three levels deeper; a caller with more frames below raises earlier.
   Between, the outcome is the caller's, and this port answers as the server.
-- Keys that are tuples: `str(key)` writes `repr` in C, and CPython 3.13 bounds the nesting
-  of those calls by its C recursion (10000 levels; 9994 are left below the server's
-  handlers, however deep the dicts around are). `REPR_LEVELS = 9994` levels: a tuple,
-  list or dict takes one for what it holds, a set or frozenset two (its `repr` writes a
-  list), an exception one for its message, an enum member four for the value of a plain
-  enum and three for the others, a model six; `Enum.__repr__` runs one Python frame, a
-  model's `repr` three. Each check that fails raises with the message of what CPython
-  was doing: `... while getting the repr of an object`, `... while calling a Python
-  object` or the plain one (`key of tuples, depth 9994` is read, `9995` raises; `key of
-  tuples of a plain enum, depth 9990` to `9995`, `... frozensets, depth 4997`, `4998`,
-  `... an exception`, `... a str enum`; 9995 levels fail 30 comparisons, the call check
-  taken as a plain one 8, the recursive `repr` of eos-pydantic 48 in the test profile and
-  overflows the stack in the dev profile). The text of such a key is not needed: the
-  `repr` of a tuple, set, list, dict or model never reads as a secret name. Models as keys
-  (frozen pydantic models) have no golden form: their levels are measured with Python,
-  not recorded.
+- Keys that are tuples: `str(key)` writes `repr` in C, and CPython 3.13 bounds the
+  nesting of those calls by its C recursion (10000 levels; 9994 are left below the
+  server's handlers, however deep the dicts around are). `REPR_LEVELS = 9994` levels: a
+  tuple, list or dict takes one for what it holds, a set or frozenset two (its `repr`
+  writes a list), an exception one for its message, an enum member four for the value of
+  a plain enum and three for the others, a model six; `Enum.__repr__` runs one Python
+  frame, a model's `repr` three. Each check that fails raises with the message of what
+  CPython was doing: `... while getting the repr of an object`, `... while calling a
+  Python object` or the plain one (`key of tuples, depth 9994` is read, `9995` raises;
+  `key of tuples of a plain enum, depth 9990` to `9995`, `... frozensets, depth 4997`,
+  `4998`, `... an exception`, `... a str enum`; 9995 levels fail 30 comparisons, the
+  call check taken as a plain one 8, the recursive `repr` of eos-pydantic 48 in the test
+  profile and overflows the stack in the dev profile). The text of such a key is not
+  needed: the `repr` of a tuple, set, list, dict or model never reads as a secret name.
+  Models as keys (frozen pydantic models) have no golden form: their levels are measured
+  with Python, not recorded. `repr(model)` walks what `BaseModel.__repr_args__` yields:
+  the entries of `__dict__` that are fields with `repr`, then the extra, so the value of
+  a `Field(repr=False)` field is never read (`{M(i=10**4300): "ok"}` is returned, the
+  int kept; `fields_left_out_of_the_repr`, walking every field raises the `ValueError`
+  of the 4300 digits). Computed fields, which it yields last by calling their property,
+  are not walked; a model key with a computed field of `repr=True` can differ where its
+  value's `repr` raises.
 - Leaves, which the reference returns as they are (tuples, sets, models, ...), are copied
   without recursion, so a chain of 100 000 tuples is copied under any key (`tuple leaf,
   depth 100000`, `tuples under token, depth 100000`; a recursive `clone` overflows the

@@ -183,11 +183,19 @@ fn enter_model_repr(level: usize, frame: usize, frames: usize) -> Result<()> {
     enter_level(level + 6, Doing::Call)
 }
 
-/// The values whose repr `repr(model)` shows: the fields and the extra.
+/// The values whose repr `repr(model)` shows (`BaseModel.__repr_args__`): the entries of
+/// `__dict__` that are fields with `repr` (not `Field(repr=False)`), then the extra. The
+/// computed fields, which it shows last, are not walked (see `rust/PORTING.md`).
 fn model_values(model: &ModelInstance) -> impl Iterator<Item = &Value> {
     model
         .dict
         .iter()
+        .filter(|(name, _)| {
+            model
+                .class
+                .field(name)
+                .is_some_and(|field| field.field.repr)
+        })
         .chain(model.extra.iter().flatten())
         .map(|(_, value)| value)
 }

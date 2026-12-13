@@ -569,3 +569,42 @@ fn private_attributes_of_keys_on_a_small_stack() {
         });
     }
 }
+
+/// `{M(i=10**4300): "ok"}` with `i: int = Field(repr=False)`: `str(key)` writes no field,
+/// so Python returns the dict, the int kept; with the field shown its `repr` raises.
+#[test]
+fn fields_left_out_of_the_repr() {
+    let big = Int::from_big(format!("1{}", "0".repeat(4300)).parse().expect("an int"));
+    for function in [secrets::redact as Walk, secrets::strip_masked] {
+        for (shown, expected) in [(false, None), (true, Some("ValueError"))] {
+            let mut dict = Dict::new();
+            let key = frozen_model(0, Value::None, shown);
+            let Value::Model(mut model) = key else {
+                panic!("a model")
+            };
+            model.dict = vec![("i".into(), Value::Int(big.clone()))];
+            dict.insert(Value::Model(model.clone()), "ok".into());
+            let got = function(&Value::Dict(dict));
+            match expected {
+                None => {
+                    let Ok(Value::Dict(copy)) = &got else {
+                        panic!("{shown}: {got:?}")
+                    };
+                    let pairs: Vec<_> = copy.iter().collect();
+                    assert_eq!(pairs.len(), 1);
+                    let (Value::Model(kept), Value::Str(item)) = pairs[0] else {
+                        panic!("{shown}: {got:?}")
+                    };
+                    assert_eq!(item, "ok");
+                    assert!(
+                        eos_pydantic::value::model_eq(kept, &model),
+                        "the field is copied"
+                    );
+                }
+                Some(class) => {
+                    assert_eq!(got.map(|_| ()).map_err(|error| error.class), Err(class));
+                }
+            }
+        }
+    }
+}
