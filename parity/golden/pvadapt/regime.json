@@ -1,0 +1,86 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvadapt/regime",
+ "function": "akkudoktoreos.prediction.pvakkuadaptresponse:regime",
+ "description": "Use only forecast irradiance to identify a weather regime.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "(0.0,)",
+   "args": {
+    "clearness": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": "cloudy"
+  },
+  {
+   "label": "(0.299,)",
+   "args": {
+    "clearness": {"$f64": "3fd322d0e5604189", "repr": "0.299"}
+   },
+   "result": "cloudy"
+  },
+  {
+   "label": "(0.3,)",
+   "args": {
+    "clearness": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": "mixed"
+  },
+  {
+   "label": "(0.69,)",
+   "args": {
+    "clearness": {"$f64": "3fe6147ae147ae14", "repr": "0.69"}
+   },
+   "result": "mixed"
+  },
+  {
+   "label": "(0.7,)",
+   "args": {
+    "clearness": {"$f64": "3fe6666666666666", "repr": "0.7"}
+   },
+   "result": "clear"
+  },
+  {
+   "label": "(1.0,)",
+   "args": {
+    "clearness": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": "clear"
+  }
+ ]
+}

@@ -715,5 +715,11 @@ TARGETS = {
         Target(
             "pvlocal", "pvlocal", "parity.targets.pvlocal", "PVLib and local Akkudoktor forecasts"
         ),
+        Target(
+            "pvadapt",
+            "pvadapt",
+            "parity.targets.pvadapt",
+            "Adaptive PV correction and issued forecast archive",
+        ),
     )
 }

@@ -1,0 +1,216 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvadapt/train_trend",
+ "function": "parity.targets.pvadapt:train_trend",
+ "description": "A fitted, robust lead model with late and censored labels.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "(False, False, 0)",
+   "args": {
+    "scaled": false,
+    "enabled": false,
+    "size": 0
+   },
+   "result": {
+    "structure": "[{},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(False, False, 50)",
+   "args": {
+    "scaled": false,
+    "enabled": false,
+    "size": 50
+   },
+   "result": {
+    "structure": "[{\"15\":45},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(False, False, 144)",
+   "args": {
+    "scaled": false,
+    "enabled": false,
+    "size": 144
+   },
+   "result": {
+    "structure": "[{\"15\":130},{\"15\":[\"#\",\"#\",\"#\",\"#\"]}]",
+    "numbers": [
+     {"$f64": "3fee2f1983266cab", "repr": "0.9432494699025445"},
+     {"$f64": "3f6f4eb7b000d806", "repr": "0.0038217151304946765"},
+     {"$f64": "bf6f98d3e891b4c3", "repr": "-0.0038570536458367457"},
+     {"$f64": "bf7139d3219417f0", "repr": "-0.0042055365859194754"}
+    ]
+   }
+  },
+  {
+   "label": "(False, True, 0)",
+   "args": {
+    "scaled": false,
+    "enabled": true,
+    "size": 0
+   },
+   "result": {
+    "structure": "[{},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(False, True, 50)",
+   "args": {
+    "scaled": false,
+    "enabled": true,
+    "size": 50
+   },
+   "result": {
+    "structure": "[{\"15\":45},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(False, True, 144)",
+   "args": {
+    "scaled": false,
+    "enabled": true,
+    "size": 144
+   },
+   "result": {
+    "structure": "[{\"15\":130},{\"15\":[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"]}]",
+    "numbers": [
+     {"$f64": "3fee2ce059c81591", "repr": "0.9429780725046603"},
+     {"$f64": "3f6eedee09affe38", "repr": "0.0037755631615252992"},
+     {"$f64": "bf6eed1e791ab3a2", "repr": "-0.0037751765419983966"},
+     {"$f64": "bf718ecb8d4e270a", "repr": "-0.0042865706681227776"},
+     {"$f64": "3f4de201dfd958d7", "repr": "0.0009119519379037444"},
+     {"$f64": "bf76259f6eba9317", "repr": "-0.005406973632180698"},
+     {"$f64": "3f7d9508a978160d", "repr": "0.007222207866566699"},
+     {"$f64": "bf9381352531155c", "repr": "-0.019047575373652634"}
+    ]
+   }
+  },
+  {
+   "label": "(True, False, 0)",
+   "args": {
+    "scaled": true,
+    "enabled": false,
+    "size": 0
+   },
+   "result": {
+    "structure": "[{},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(True, False, 50)",
+   "args": {
+    "scaled": true,
+    "enabled": false,
+    "size": 50
+   },
+   "result": {
+    "structure": "[{\"15\":45},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(True, False, 144)",
+   "args": {
+    "scaled": true,
+    "enabled": false,
+    "size": 144
+   },
+   "result": {
+    "structure": "[{\"15\":130},{\"15\":[\"#\",\"#\",\"#\",\"#\"]}]",
+    "numbers": [
+     {"$f64": "3fe0f78607c24a71", "repr": "0.5302152778188668"},
+     {"$f64": "3fadb754a7e67c28", "repr": "0.0580393271404705"},
+     {"$f64": "bf9552cf3108f389", "repr": "-0.020823705070359053"},
+     {"$f64": "bf9823ee0fd65f47", "repr": "-0.023574561802518514"}
+    ]
+   }
+  },
+  {
+   "label": "(True, True, 0)",
+   "args": {
+    "scaled": true,
+    "enabled": true,
+    "size": 0
+   },
+   "result": {
+    "structure": "[{},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(True, True, 50)",
+   "args": {
+    "scaled": true,
+    "enabled": true,
+    "size": 50
+   },
+   "result": {
+    "structure": "[{\"15\":45},{}]",
+    "numbers": []
+   }
+  },
+  {
+   "label": "(True, True, 144)",
+   "args": {
+    "scaled": true,
+    "enabled": true,
+    "size": 144
+   },
+   "result": {
+    "structure": "[{\"15\":130},{\"15\":[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"]}]",
+    "numbers": [
+     {"$f64": "3fe10c61761d1579", "repr": "0.5327613169580864"},
+     {"$f64": "3fabf5d1e8ad8bf3", "repr": "0.054609832432809834"},
+     {"$f64": "bf8b27034fe2633d", "repr": "-0.01325800502336138"},
+     {"$f64": "bf9d91aa6d43a08b", "repr": "-0.028875983160930246"},
+     {"$f64": "3fa9cf865b0067d0", "repr": "0.050411413773147395"},
+     {"$f64": "3f6c91aead907f2a", "repr": "0.0034874355010429308"},
+     {"$f64": "3fbb8a1573e44f85", "repr": "0.1075757415713366"},
+     {"$f64": "bfc8911ce47e9394", "repr": "-0.1919284930892472"}
+    ]
+   }
+  }
+ ]
+}
