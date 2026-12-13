@@ -1128,6 +1128,10 @@ fn operation(value: &Input, op: &str, args: &[Input]) -> Result<PyResult<Value>,
                 .map(|o| Value::Bool(o == std::cmp::Ordering::Less)),
             other => return Err(err(format!("time lt {other:?}"))),
         },
+        (Input::Duration(d), "plus") => match first()? {
+            Input::Duration(o) => dur(d.plus(o)),
+            other => return Err(err(format!("duration plus {other:?}"))),
+        },
         (Input::Duration(d), "mul") => dur(d.mul(number(first()?)?)),
         (Input::Duration(d), "truediv") => match first()? {
             Input::Duration(o) => d.truediv_duration(o).map(Value::Float),

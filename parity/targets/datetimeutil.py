@@ -3406,6 +3406,9 @@ def _operations_case() -> Case:
             "in_seconds",
         ):
             call(f"duration {name} {method}", desc, method, [])
+        # Duration + Duration (pendulum's __add__ and __radd__) with every other duration.
+        for other_name, other in durations.items():
+            call(f"duration {name} plus {other_name}", desc, "plus", [other])
     # Fields at 64 bits: the signature of milliseconds=10**16 holds 10**19 microseconds,
     # and years nearly cancel months of -2**63 (the timedelta part is 0 days). Results
     # beyond 64 bits (d // -1, d * -(2**63)) cannot be recorded: unit tests of the port.
@@ -3428,6 +3431,11 @@ def _operations_case() -> Case:
             call(f"duration {name} {op} {number!r}", desc, op, [number])
         for method in ("in_words", "total_seconds", "in_days", "in_months", "in_years"):
             call(f"duration {name} {method}", desc, method, [])
+    # 10**8 days and a microsecond: a timedelta adds exactly, pendulum's __add__ adds the
+    # floats of total_seconds() and loses the microseconds.
+    for cls in ("timedelta", "pendulum"):
+        fine = duration(cls, days=10**8, microseconds=1)
+        call(f"duration {cls} 10**8 days 1 us plus itself", fine, "plus", [fine])
     return case
 
 

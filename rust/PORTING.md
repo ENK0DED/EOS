@@ -1680,6 +1680,15 @@ the bullet says how it was checked.
   `isoweekday`, `toordinal`, `strftime` (CPython's `wrap_strftime` and glibc 2.43's
   `strftime` in the C locale), the `to_*_string` methods of dates and date-times and the
   `in_*` methods of durations and intervals.
+- `Duration + Duration` (`Duration::plus`, `operation` "duration ... plus ..."): two
+  `timedelta`s add exactly; otherwise pendulum's `__add__` is
+  `self.__class__(seconds=self.total_seconds() + other.total_seconds())`, a sum of
+  floats that loses a microsecond next to 10**8 days (`duration pendulum 10**8 days 1 us
+  plus itself`, while the `timedelta` keeps it) and normalizes years and months into
+  weeks and days. The class is the left side's, the right side's for a `timedelta` on the
+  left (Python calls the subclass's `__radd__ = __add__` first), and an `Interval` on
+  either side of `__add__` it runs becomes `as_duration()`, a pendulum `Duration`;
+  beyond 999999999 days the `OverflowError` of `timedelta`.
 - Regexes: Python's `\d`, `\s`, `$` and IGNORECASE differ from the `regex` crate's; build
   patterns with `pyre` (`parse_time_string`). String predicates, case mappings and
   `int()`/`float()` of strings follow Python's Unicode tables in `pystr`

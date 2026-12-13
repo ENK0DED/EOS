@@ -216748,6 +216748,460 @@
    "result": 120
   },
   {
+   "label": "duration 120 s plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 240,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "4 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 428,
+    "seconds": 14520,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 1 day 4 hours 2 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -3,
+    "seconds": -86287,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-2 days -23 hours -58 minutes -7 seconds"
+   }
+  },
+  {
+   "label": "duration 120 s plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 21,
+    "seconds": 60,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 weeks 1 minute"
+   }
+  },
+  {
+   "label": "duration 120 s plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 127,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 minutes 7 seconds"
+   }
+  },
+  {
+   "label": "duration 120 s plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": -86280,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-23 hours -58 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999999,
+    "seconds": 120,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 5 days 2 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 120,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 3720,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days 1 hour 2 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -155,
+    "seconds": -1680,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -28 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 154,
+    "seconds": 1920,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 32 minutes"
+   }
+  },
+  {
+   "label": "duration 120 s plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "seconds": 120
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1460,
+    "seconds": 120,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 4 days 2 minutes"
+   }
+  },
+  {
    "label": "duration mixed mul 2",
    "args": {
     "ctx": {
@@ -218347,6 +218801,502 @@
    "result": 36993600
   },
   {
+   "label": "duration mixed plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 428,
+    "seconds": 14520,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 1 day 4 hours 2 minutes"
+   }
+  },
+  {
+   "label": "duration mixed plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 856,
+    "seconds": 28800,
+    "microseconds": 14,
+    "years": 0,
+    "months": 0,
+    "words": "122 weeks 2 days 8 hours"
+   }
+  },
+  {
+   "label": "duration mixed plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 425,
+    "seconds": 14393,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "60 weeks 5 days 3 hours 59 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration mixed plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 449,
+    "seconds": 14340,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "64 weeks 1 day 3 hours 59 minutes"
+   }
+  },
+  {
+   "label": "duration mixed plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 428,
+    "seconds": 14407,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 1 day 4 hours 7 seconds"
+   }
+  },
+  {
+   "label": "duration mixed plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 427,
+    "seconds": 14400,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 4 hours"
+   }
+  },
+  {
+   "label": "duration mixed plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000427; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration mixed plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 428,
+    "seconds": 14400,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 1 day 4 hours"
+   }
+  },
+  {
+   "label": "duration mixed plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 430,
+    "seconds": 18000,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 3 days 5 hours"
+   }
+  },
+  {
+   "label": "duration mixed plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 274,
+    "seconds": 12600,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "39 weeks 1 day 3 hours 30 minutes"
+   }
+  },
+  {
+   "label": "duration mixed plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 582,
+    "seconds": 16200,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "83 weeks 1 day 4 hours 30 minutes"
+   }
+  },
+  {
+   "label": "duration mixed plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1,
+     "months": 2,
+     "days": 3,
+     "hours": 4,
+     "microseconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1888,
+    "seconds": 14400,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "269 weeks 5 days 4 hours"
+   }
+  },
+  {
    "label": "duration negative mul 2",
    "args": {
     "ctx": {
@@ -219776,6 +220726,472 @@
     "args": []
    },
    "result": -259207
+  },
+  {
+   "label": "duration negative plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -3,
+    "seconds": -86287,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-2 days -23 hours -58 minutes -7 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 425,
+    "seconds": 14393,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "60 weeks 5 days 3 hours 59 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -7,
+    "seconds": -14,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-6 days -14 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 17,
+    "seconds": 86333,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 3 days 23 hours 58 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-3 days"
+   }
+  },
+  {
+   "label": "duration negative plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -5,
+    "seconds": -7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-4 days -7 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999995,
+    "seconds": 86393,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 1 day 23 hours 59 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -4,
+    "seconds": -7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-3 days -7 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": -82807,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-23 hours -7 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -158,
+    "seconds": -1807,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -3 days -30 minutes -7 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 151,
+    "seconds": 1793,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "21 weeks 4 days 29 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration negative plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": -3,
+     "seconds": -7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1456,
+    "seconds": 86393,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 23 hours 59 minutes 53 seconds"
+   }
   },
   {
    "label": "duration pydantic mul 2",
@@ -221209,6 +222625,466 @@
    "result": 1814340
   },
   {
+   "label": "duration pydantic plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 21,
+    "seconds": 60,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 weeks 1 minute"
+   }
+  },
+  {
+   "label": "duration pydantic plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 449,
+    "seconds": 14340,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "64 weeks 1 day 3 hours 59 minutes"
+   }
+  },
+  {
+   "label": "duration pydantic plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 17,
+    "seconds": 86333,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 3 days 23 hours 58 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration pydantic plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 41,
+    "seconds": 86280,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "5 weeks 6 days 23 hours 58 minutes"
+   }
+  },
+  {
+   "label": "duration pydantic plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 20,
+    "seconds": 86347,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 6 days 23 hours 59 minutes 7 seconds"
+   }
+  },
+  {
+   "label": "duration pydantic plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 19,
+    "seconds": 86340,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 5 days 23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "duration pydantic plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000019; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration pydantic plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 20,
+    "seconds": 86340,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 6 days 23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "duration pydantic plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 23,
+    "seconds": 3540,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 weeks 2 days 59 minutes"
+   }
+  },
+  {
+   "label": "duration pydantic plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": -134,
+    "seconds": -1860,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-19 weeks -31 minutes"
+   }
+  },
+  {
+   "label": "duration pydantic plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 175,
+    "seconds": 1740,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "25 weeks 29 minutes"
+   }
+  },
+  {
+   "label": "duration pydantic plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "weeks": 3,
+     "minutes": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 1480,
+    "seconds": 86340,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "211 weeks 3 days 23 hours 59 minutes"
+   }
+  },
+  {
    "label": "duration timedelta 7 s mul 2",
    "args": {
     "ctx": {
@@ -222506,6 +224382,454 @@
    }
   },
   {
+   "label": "duration timedelta 7 s plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 127,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 minutes 7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 428,
+    "seconds": 14407,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 1 day 4 hours 7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -3,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-3 days"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 20,
+    "seconds": 86347,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 6 days 23 hours 59 minutes 7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "timedelta",
+    "days": 0,
+    "seconds": 14,
+    "microseconds": 0
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "timedelta",
+    "days": -1,
+    "seconds": 7,
+    "microseconds": 0
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999999,
+    "seconds": 7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 5 days 7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 3607,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days 1 hour 7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -155,
+    "seconds": -1793,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -29 minutes -53 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 154,
+    "seconds": 1807,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 30 minutes 7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta 7 s plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": 7
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1460,
+    "seconds": 7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 4 days 7 seconds"
+   }
+  },
+  {
    "label": "duration timedelta -1 day mul 2",
    "args": {
     "ctx": {
@@ -223800,6 +226124,454 @@
    "result": {
     "kind": "no_attribute",
     "message": "'datetime.timedelta' object has no attribute 'in_seconds'"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": -86280,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-23 hours -58 minutes"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 427,
+    "seconds": 14400,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 4 hours"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -5,
+    "seconds": -7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-4 days -7 seconds"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pydantic",
+    "days": 19,
+    "seconds": 86340,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 5 days 23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "timedelta",
+    "days": -1,
+    "seconds": 7,
+    "microseconds": 0
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "timedelta",
+    "days": -2,
+    "seconds": 0,
+    "microseconds": 0
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999998,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 4 days"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-1 day"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day 1 hour"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -156,
+    "seconds": -1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -1 day -30 minutes"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 153,
+    "seconds": 1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "21 weeks 6 days 30 minutes"
+   }
+  },
+  {
+   "label": "duration timedelta -1 day plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1459,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 3 days"
    }
   },
   {
@@ -225140,6 +227912,424 @@
     "args": []
    },
    "result": 86399999913600
+  },
+  {
+   "label": "duration largest plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999999,
+    "seconds": 120,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 5 days 2 minutes"
+   }
+  },
+  {
+   "label": "duration largest plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000427; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration largest plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999995,
+    "seconds": 86393,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 1 day 23 hours 59 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration largest plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000019; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration largest plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999999,
+    "seconds": 7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 5 days 7 seconds"
+   }
+  },
+  {
+   "label": "duration largest plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999998,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 4 days"
+   }
+  },
+  {
+   "label": "duration largest plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1999999998; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration largest plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999999,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 5 days"
+   }
+  },
+  {
+   "label": "duration largest plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000001; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration largest plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999844,
+    "seconds": 84600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857120 weeks 4 days 23 hours 30 minutes"
+   }
+  },
+  {
+   "label": "duration largest plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000153; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration largest plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 999999999
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000001459; must have magnitude <= 999999999"
+   }
   },
   {
    "label": "duration cancelled years mul 2",
@@ -226514,6 +229704,472 @@
     "args": []
    },
    "result": 0
+  },
+  {
+   "label": "duration cancelled years plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 120,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 minutes"
+   }
+  },
+  {
+   "label": "duration cancelled years plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 428,
+    "seconds": 14400,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 1 day 4 hours"
+   }
+  },
+  {
+   "label": "duration cancelled years plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -4,
+    "seconds": -7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-3 days -7 seconds"
+   }
+  },
+  {
+   "label": "duration cancelled years plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 20,
+    "seconds": 86340,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 6 days 23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "duration cancelled years plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "7 seconds"
+   }
+  },
+  {
+   "label": "duration cancelled years plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-1 day"
+   }
+  },
+  {
+   "label": "duration cancelled years plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999999,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857142 weeks 5 days"
+   }
+  },
+  {
+   "label": "duration cancelled years plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "0 microseconds"
+   }
+  },
+  {
+   "label": "duration cancelled years plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days 1 hour"
+   }
+  },
+  {
+   "label": "duration cancelled years plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -155,
+    "seconds": -1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -30 minutes"
+   }
+  },
+  {
+   "label": "duration cancelled years plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 154,
+    "seconds": 1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 30 minutes"
+   }
+  },
+  {
+   "label": "duration cancelled years plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "years": 1000000000000000,
+     "days": -365000000000000000
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1460,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 4 days"
+   }
   },
   {
    "label": "duration interval mul 2",
@@ -228893,6 +232549,670 @@
    "result": 176400
   },
   {
+   "label": "duration interval plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 3720,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days 1 hour 2 minutes"
+   }
+  },
+  {
+   "label": "duration interval plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 430,
+    "seconds": 18000,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "61 weeks 3 days 5 hours"
+   }
+  },
+  {
+   "label": "duration interval plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": -82807,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-23 hours -7 seconds"
+   }
+  },
+  {
+   "label": "duration interval plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 23,
+    "seconds": 3540,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 weeks 2 days 59 minutes"
+   }
+  },
+  {
+   "label": "duration interval plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 3607,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days 1 hour 7 seconds"
+   }
+  },
+  {
+   "label": "duration interval plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day 1 hour"
+   }
+  },
+  {
+   "label": "duration interval plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000001; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration interval plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 days 1 hour"
+   }
+  },
+  {
+   "label": "duration interval plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 4,
+    "seconds": 7200,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "4 days 2 hours"
+   }
+  },
+  {
+   "label": "duration interval plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -152,
+    "seconds": -84600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-21 weeks -4 days -23 hours -30 minutes"
+   }
+  },
+  {
+   "label": "duration interval plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 156,
+    "seconds": 5400,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 2 days 1 hour 30 minutes"
+   }
+  },
+  {
+   "label": "duration interval plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 3, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1462,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 6 days 1 hour"
+   }
+  },
+  {
    "label": "duration interval inverted mul 2",
    "args": {
     "ctx": {
@@ -231268,6 +235588,676 @@
     "args": []
    },
    "result": -13307400
+  },
+  {
+   "label": "duration interval inverted plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -155,
+    "seconds": -1680,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -28 minutes"
+   }
+  },
+  {
+   "label": "duration interval inverted plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 274,
+    "seconds": 12600,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "39 weeks 1 day 3 hours 30 minutes"
+   }
+  },
+  {
+   "label": "duration interval inverted plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -158,
+    "seconds": -1807,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -3 days -30 minutes -7 seconds"
+   }
+  },
+  {
+   "label": "duration interval inverted plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -134,
+    "seconds": -1860,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-19 weeks -31 minutes"
+   }
+  },
+  {
+   "label": "duration interval inverted plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -155,
+    "seconds": -1793,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -29 minutes -53 seconds"
+   }
+  },
+  {
+   "label": "duration interval inverted plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -156,
+    "seconds": -1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -1 day -30 minutes"
+   }
+  },
+  {
+   "label": "duration interval inverted plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 999999844,
+    "seconds": 84600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "142857120 weeks 4 days 23 hours 30 minutes"
+   }
+  },
+  {
+   "label": "duration interval inverted plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -155,
+    "seconds": -1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-22 weeks -30 minutes"
+   }
+  },
+  {
+   "label": "duration interval inverted plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -152,
+    "seconds": -84600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-21 weeks -4 days -23 hours -30 minutes"
+   }
+  },
+  {
+   "label": "duration interval inverted plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -309,
+    "seconds": -3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-44 weeks -1 hour"
+   }
+  },
+  {
+   "label": "duration interval inverted plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "0 microseconds"
+   }
+  },
+  {
+   "label": "duration interval inverted plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1305,
+    "seconds": 84600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "186 weeks 3 days 23 hours 30 minutes"
+   }
   },
   {
    "label": "duration interval absolute mul 2",
@@ -233703,6 +238693,682 @@
    "result": 13307400
   },
   {
+   "label": "duration interval absolute plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 154,
+    "seconds": 1920,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 32 minutes"
+   }
+  },
+  {
+   "label": "duration interval absolute plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 582,
+    "seconds": 16200,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "83 weeks 1 day 4 hours 30 minutes"
+   }
+  },
+  {
+   "label": "duration interval absolute plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 151,
+    "seconds": 1793,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "21 weeks 4 days 29 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration interval absolute plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 175,
+    "seconds": 1740,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "25 weeks 29 minutes"
+   }
+  },
+  {
+   "label": "duration interval absolute plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 154,
+    "seconds": 1807,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 30 minutes 7 seconds"
+   }
+  },
+  {
+   "label": "duration interval absolute plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 153,
+    "seconds": 1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "21 weeks 6 days 30 minutes"
+   }
+  },
+  {
+   "label": "duration interval absolute plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000153; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration interval absolute plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 154,
+    "seconds": 1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 30 minutes"
+   }
+  },
+  {
+   "label": "duration interval absolute plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 156,
+    "seconds": 5400,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "22 weeks 2 days 1 hour 30 minutes"
+   }
+  },
+  {
+   "label": "duration interval absolute plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "0 microseconds"
+   }
+  },
+  {
+   "label": "duration interval absolute plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 308,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "44 weeks 1 hour"
+   }
+  },
+  {
+   "label": "duration interval absolute plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2023, 10, 29, 2, 30],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "absolute": true
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1614,
+    "seconds": 1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "230 weeks 4 days 30 minutes"
+   }
+  },
+  {
    "label": "duration date interval mul 2",
    "args": {
     "ctx": {
@@ -235520,6 +241186,550 @@
    "result": 126144000
   },
   {
+   "label": "duration date interval plus 120 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "seconds": 120
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1460,
+    "seconds": 120,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 4 days 2 minutes"
+   }
+  },
+  {
+   "label": "duration date interval plus mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3,
+      "hours": 4,
+      "microseconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1888,
+    "seconds": 14400,
+    "microseconds": 7,
+    "years": 0,
+    "months": 0,
+    "words": "269 weeks 5 days 4 hours"
+   }
+  },
+  {
+   "label": "duration date interval plus negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": -3,
+      "seconds": -7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1456,
+    "seconds": 86393,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 23 hours 59 minutes 53 seconds"
+   }
+  },
+  {
+   "label": "duration date interval plus pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 3,
+      "minutes": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1480,
+    "seconds": 86340,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "211 weeks 3 days 23 hours 59 minutes"
+   }
+  },
+  {
+   "label": "duration date interval plus timedelta 7 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 7
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1460,
+    "seconds": 7,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 4 days 7 seconds"
+   }
+  },
+  {
+   "label": "duration date interval plus timedelta -1 day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": -1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1459,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 3 days"
+   }
+  },
+  {
+   "label": "duration date interval plus largest",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 999999999
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000001459; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "duration date interval plus cancelled years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1000000000000000,
+      "days": -365000000000000000
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1460,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 4 days"
+   }
+  },
+  {
+   "label": "duration date interval plus interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 3, 1],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1462,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "208 weeks 6 days 1 hour"
+   }
+  },
+  {
+   "label": "duration date interval plus interval inverted",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1305,
+    "seconds": 84600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "186 weeks 3 days 23 hours 30 minutes"
+   }
+  },
+  {
+   "label": "duration date interval plus interval absolute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 31, 3],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 10, 29, 2, 30],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "absolute": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1614,
+    "seconds": 1800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "230 weeks 4 days 30 minutes"
+   }
+  },
+  {
+   "label": "duration date interval plus date interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2020, 2, 29]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 28]
+     }
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "interval",
+      "start": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2020, 2, 29]
+      },
+      "end": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 2, 28]
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 2920,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "417 weeks 1 day"
+   }
+  },
+  {
    "label": "duration milliseconds 10**16 mul 1",
    "args": {
     "ctx": {
@@ -236199,6 +242409,71 @@
    "result": {
     "kind": "no_attribute",
     "message": "'Duration' object has no attribute 'in_years'"
+   }
+  },
+  {
+   "label": "duration timedelta 10**8 days 1 us plus itself",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 100000000,
+     "microseconds": 1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 100000000,
+      "microseconds": 1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "timedelta",
+    "days": 200000000,
+    "seconds": 0,
+    "microseconds": 2
+   }
+  },
+  {
+   "label": "duration pendulum 10**8 days 1 us plus itself",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 100000000,
+     "microseconds": 1
+    },
+    "op": "plus",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "days": 100000000,
+      "microseconds": 1
+     }
+    ]
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 200000000,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "28571428 weeks 4 days"
    }
   }
  ]

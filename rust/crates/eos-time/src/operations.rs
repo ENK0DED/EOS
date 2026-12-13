@@ -967,6 +967,32 @@ impl Duration {
         Duration::from_timedelta(td, years, months, Some(signature), self.class)
     }
 
+    /// `self + other` of two durations: `timedelta.__add__` of two `timedelta`s, else
+    /// pendulum's `Duration.__add__`, `self.__class__(seconds=self.total_seconds() +
+    /// other.total_seconds())`, whose `total_seconds()` round-trips through a float. The
+    /// class is that of the left side; for a `timedelta` on the left Python calls the
+    /// right side's `__radd__` (`= __add__`) first, so it is that of the right side. An
+    /// `Interval` that adds is first `as_duration()`, a pendulum `Duration`; an `Interval`
+    /// that is added keeps its own `total_seconds()`.
+    ///
+    /// # Errors
+    ///
+    /// The `OverflowError` of the result range (`days=1000000000; must have magnitude <=
+    /// 999999999`).
+    pub fn plus(&self, other: &Duration) -> PyResult<Duration> {
+        let (left, right) = match (self.class, other.class) {
+            (DurClass::Timedelta, DurClass::Timedelta) => {
+                return Ok(Duration::timedelta(self.td.add(&other.td)?));
+            }
+            // `other.__radd__(self)`.
+            (DurClass::Timedelta, _) => (other.operand()?, self),
+            _ => (self.operand()?, other),
+        };
+        let z = Num::ZERO;
+        let seconds = Num::Float(left.total_seconds() + right.total_seconds());
+        Duration::new(z, seconds, z, z, z, z, z, 0, 0, left.class)
+    }
+
     /// `self * other` (`timedelta.__mul__`, pendulum's `Duration.__mul__`; an `Interval`
     /// first becomes a `Duration`).
     ///
