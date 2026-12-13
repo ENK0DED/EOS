@@ -500,6 +500,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-prediction"
+version = "0.0.0"
+dependencies = [
+ "eos-cache",
+ "eos-config",
+ "eos-core",
+ "eos-coremodel",
+ "eos-data",
+ "eos-loadfeed",
+ "eos-pricefeed",
+ "eos-providersettings",
+ "eos-pvadapt",
+ "eos-pvfeed",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-tarifffeed",
+ "eos-thermal",
+ "eos-time",
+ "eos-timewindow",
+ "eos-timewindow-model",
+ "eos-weather",
+]
+
+[[package]]
 name = "eos-pricefeed"
 version = "0.0.0"
 dependencies = [
