@@ -1,12 +1,12 @@
 //! Values the crate owns and lets go of, taken apart without recursion.
 //!
-//! `eos-pydantic` drops a [`Value`] by recursion, and so ends the process with a stack
-//! overflow for a value nested more deeply than its thread's stack allows (on a 2 MiB
-//! stack without optimization: about 2,600 nested lists, 1,900 dicts, 1,600 models). The
-//! helpers of this crate refuse inputs deeper than [`crate::pydantic::DEPTH_LIMIT`]
-//! before they copy them, but they also own values whose depth nothing bounds: what a
-//! `default` of [`crate::pyjson::dumps`] returns, the value of a computed field, a private
-//! attribute or a default given to [`crate::pydantic::PrivateStore`]. Each of those is
+//! `eos-pydantic` drops a [`Value`] by recursion (it clones, compares and prints without),
+//! and so ends the process with a stack overflow for a value nested more deeply than its
+//! thread's stack allows (about 30,000 levels on a 2 MiB stack). The helpers of this crate
+//! refuse inputs deeper than [`crate::pydantic::DEPTH_LIMIT`], but they also own values
+//! whose depth nothing bounds: what a `default` of [`crate::pyjson::dumps`] returns, the
+//! value of a computed field, a private attribute or a default given to
+//! [`crate::pydantic::PrivateStore`]. Each of those is
 //! held as an `Owned`, which [`dispose`]s it when the crate lets go of it: on success,
 //! on an error, for a skipped entry, at a depth exit, for a default that was not used,
 //! for a replaced snapshot.
@@ -71,10 +71,9 @@ impl Drop for Owned {
     }
 }
 
-/// The type of the value, not the value: `Debug` of `eos-pydantic` recurses.
 impl fmt::Debug for Owned {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Owned(<{}>)", self.0.type_name())
+        f.debug_tuple("Owned").field(&self.0).finish()
     }
 }
 

@@ -9,7 +9,7 @@
 //!   `PydanticBaseModel` and `set_private_attr` / `get_private_attr` / `del_private_attr`.
 //! - [`hint`][]: the type hints the mixin walks, as Python holds them.
 //! - [`pyjson`][]: Python's `json.dumps` and `json.loads`, which the base model's JSON uses.
-//! - [`pyhash`][]: Python's `hash(str)`, which the base model's hash is.
+//! - [`pyhash`][]: Python's `hash(tuple)` over item hashes, for tuples holding a model.
 //! - [`pysort`][]: Python's `list.sort`, with which `json.dumps(sort_keys=True)` orders keys.
 //! - [`owned`][]: the values the crate owns, taken apart without recursion.
 //! - [`types`][]: `core/types.py`.

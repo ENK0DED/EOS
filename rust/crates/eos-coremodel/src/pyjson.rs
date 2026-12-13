@@ -22,7 +22,9 @@
 
 use std::sync::Arc;
 
-use eos_pydantic::value::{Dict, EnumKind, ExtObject, ExtValue, Int, Value, py_compare, py_eq};
+use eos_pydantic::value::{
+    CompareOp, Dict, ExtObject, ExtValue, Int, Value, py_eq, try_py_compare, try_py_eq,
+};
 use num_bigint::BigInt;
 
 use crate::error::{PyError, PyResult};
@@ -127,12 +129,13 @@ impl Default for DumpsOptions<'_> {
     }
 }
 
-/// `str(object)`, which `eos-pydantic` builds by recursion.
+/// `str(object)`, or the exception it raises (the `RecursionError` of `eos-pydantic`,
+/// counted from the top of a script, not from the levels the encoder holds).
 fn str_of(value: &Value) -> PyResult<Value> {
-    if crate::pydantic::depth(value, crate::pydantic::DEPTH_LIMIT) > crate::pydantic::DEPTH_LIMIT {
-        return Err(str_recursion());
-    }
-    Ok(Value::Str(value.str()))
+    value
+        .try_str()
+        .map(Value::Str)
+        .map_err(|error| PyError::from(&error))
 }
 
 fn str_recursion() -> PyError {
@@ -302,16 +305,15 @@ struct Encoder<'a, 'o> {
 /// without recursion.
 ///
 /// Python's `check_circular` finds an object by its identity, which the values of
-/// `eos-pydantic` do not have. The port finds an object `default` is still working on:
+/// `eos-pydantic` do not have (WAITING (eos-pydantic): a value with an identity). The port finds an object `default` is still working on:
 ///
 /// - where the value of that `default` holds an [`argument`] token, by the token only (and
 ///   an extension object by its `Arc`): exactly as Python;
-/// - else also in a value of the same type equal to it (within
-///   [`crate::pydantic::DEPTH_LIMIT`]). A `default` that returns a copy of its argument
-///   then raises `ValueError: Circular reference detected` as Python does with the
-///   argument itself, unless the copy is not equal to it (an exception, a float NaN in
-///   it, a value deeper than the bound): then `default` is called again with the copy
-///   (false negative). One that returns a new object equal to its argument raises it
+/// - else also in a value of the same type equal to it. A `default` that returns a copy of
+///   its argument then raises `ValueError: Circular reference detected` as Python does
+///   with the argument itself, unless the copy is not equal to it (an exception, a float
+///   NaN in it, a value nested so deep that `==` raises `RecursionError`): then `default`
+///   is called again with the copy (false negative). One that returns a new object equal to its argument raises it
 ///   where Python calls `default` again with that object (false positive).
 ///
 /// Without `check_circular`, a token hands the object to `default` again, as Python does.
@@ -416,11 +418,7 @@ fn push_string(out: &mut String, text: &str, ascii: bool) {
 fn str_like(value: &Value) -> Option<&str> {
     match value {
         Value::Str(text) => Some(text),
-        Value::Enum(member)
-            if matches!(member.class.kind, EnumKind::StrEnum | EnumKind::StrMixin) =>
-        {
-            member.value().as_str_like()
-        }
+        Value::Enum(member) if member.class.kind.is_str() => member.value().as_str_like(),
         _ => None,
     }
 }
@@ -429,7 +427,7 @@ fn str_like(value: &Value) -> Option<&str> {
 fn int_like(value: &Value) -> Option<&Int> {
     match value {
         Value::Int(int) => Some(int),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => match member.value() {
+        Value::Enum(member) if member.class.kind.is_int() => match member.value() {
             Value::Int(int) => Some(int),
             _ => None,
         },
@@ -878,20 +876,15 @@ impl Encoder<'_, '_> {
 /// Whether `found` stands for the object `marker` that a `default` is still working on:
 /// the same numpy or other extension object, or (with `equal`, when the value of that
 /// `default` holds no [`argument`] token) a value of the same type equal to it (see
-/// [`dumps`]). Values deeper than [`crate::pydantic::DEPTH_LIMIT`], which `py_eq` would
-/// compare by recursion, are taken to differ.
+/// [`dumps`]). Values nested past Python's limit, whose `==` raises `RecursionError`, are
+/// taken to differ (`py_eq`).
 fn same_object(marker: &Value, found: &Value, equal: bool) -> bool {
     if let (Value::Ext(marker), Value::Ext(found)) = (marker, found)
         && Arc::ptr_eq(&marker.0, &found.0)
     {
         return true;
     }
-    let limit = crate::pydantic::DEPTH_LIMIT;
-    equal
-        && marker.type_name() == found.type_name()
-        && crate::pydantic::depth(marker, limit) <= limit
-        && crate::pydantic::depth(found, limit) <= limit
-        && py_eq(marker, found)
+    equal && marker.type_name() == found.type_name() && py_eq(marker, found)
 }
 
 /// The scanner lost the container it was in: cannot happen.
@@ -1082,14 +1075,15 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// `a == b` of two values that are no tuples or lists of the same kind. `py_eq` compares by
-/// recursion: values deeper than [`crate::pydantic::DEPTH_LIMIT`] raise `RecursionError`.
+/// `a == b` of two values that are no tuples or lists of the same kind, or the exception
+/// it raises (`try_py_eq`).
+///
+/// WAITING (eos-pydantic): `try_py_eq`, `try_py_compare` and `Value::try_str` count the
+/// levels of their `RecursionError` from the top of a script and take no starting count,
+/// so a value that fits there but not below the `level` levels of the encoder compares
+/// here where Python raises.
 fn scalar_eq(a: &Value, b: &Value) -> PyResult<bool> {
-    let limit = crate::pydantic::DEPTH_LIMIT;
-    if crate::pydantic::depth(a, limit) > limit || crate::pydantic::depth(b, limit) > limit {
-        return Err(comparison_recursion());
-    }
-    Ok(py_eq(a, b))
+    try_py_eq(a, b).map_err(|error| PyError::from(&error))
 }
 
 /// `a < b` at `level` of two values that are no tuples or lists of the same kind: numbers,
@@ -1104,28 +1098,10 @@ fn scalar_lt(a: &Value, b: &Value, level: usize) -> PyResult<bool> {
             tp_name(b)
         )));
     }
-    match (a, b) {
-        (Value::Bytes(a), Value::Bytes(b)) => return Ok(a < b),
-        (Value::Set(x) | Value::FrozenSet(x), Value::Set(y) | Value::FrozenSet(y)) => {
-            let limit = crate::pydantic::DEPTH_LIMIT;
-            if crate::pydantic::depth(a, limit) > limit || crate::pydantic::depth(b, limit) > limit
-            {
-                return Err(comparison_recursion());
-            }
-            return Ok(x.len() < y.len() && x.iter().all(|p| y.iter().any(|q| py_eq(p, q))));
-        }
-        _ => {}
-    }
-    match py_compare(a, b) {
-        Ok(order) => Ok(order == Some(std::cmp::Ordering::Less)),
-        Err(_) => Err(raised(
-            level,
-            PyError::type_error(format!(
-                "'<' not supported between instances of '{}' and '{}'",
-                tp_name(a),
-                tp_name(b)
-            )),
-        )),
+    match try_py_compare(a, b, CompareOp::Lt) {
+        Ok(less) => Ok(less),
+        Err(error) if error.class == "TypeError" => Err(raised(level, PyError::from(&error))),
+        Err(error) => Err(PyError::from(&error)),
     }
 }
 

@@ -19,7 +19,8 @@ use eos_parity::{Map, Value as Golden};
 use eos_pydantic::errors::ValidationError;
 use eos_pydantic::model;
 use eos_pydantic::schema::{
-    Config, Extra, Field, FieldValidatorFn, Meta, ModelBuilder, ModelClass, ModelValidatorFn, Type,
+    Config, Extra, Field, FieldValidatorFn, Meta, ModelBuilder, ModelClass, ModelValidatorFn,
+    StringConstraints, Type, TypeVar,
 };
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{
@@ -116,11 +117,12 @@ fn empty_dict() -> Value {
     Value::Dict(Dict::new())
 }
 
+/// Registers the hints of a class declared in `module` (which the class states).
 fn register(class: &Arc<ModelClass>, module: &str, hints: Vec<(&str, Hint)>) {
+    assert_eq!(class.module.as_deref(), Some(module), "{}", class.name);
     hint::register_model(
         class,
         ClassInfo {
-            module: module.to_owned(),
             hints: hints
                 .into_iter()
                 .map(|(name, hint)| (name.to_owned(), hint))
@@ -132,10 +134,10 @@ fn register(class: &Arc<ModelClass>, module: &str, hints: Vec<(&str, Hint)>) {
 
 /// [`register`] of a class with `PydanticModelNestedValueMixin` among its bases.
 fn register_mixin(class: &Arc<ModelClass>, module: &str) {
+    assert_eq!(class.module.as_deref(), Some(module), "{}", class.name);
     hint::register_model(
         class,
         ClassInfo {
-            module: module.to_owned(),
             hints: Vec::new(),
             mixin: true,
         },
@@ -222,6 +224,7 @@ fn build_registry() -> Registry {
 
     // -- the small models ---------------------------------------------------------------
     let address = pydantic_base_model("Address")
+        .module(SMALL)
         .field("city", Type::Str, Field::required())
         .field(
             "zip_code",
@@ -233,6 +236,7 @@ fn build_registry() -> Registry {
     add(&address);
 
     let item = pydantic_base_model("Item")
+        .module(SMALL)
         .field("name", Type::Str, Field::default("item"))
         .field("value", Type::Int, Field::default(0))
         .field(
@@ -245,6 +249,7 @@ fn build_registry() -> Registry {
     add(&item);
 
     let frozen = pydantic_base_model("Frozen")
+        .module(SMALL)
         .config(Config {
             frozen: true,
             ..pydantic_base_config()
@@ -255,6 +260,7 @@ fn build_registry() -> Registry {
     add(&frozen);
 
     let plain = ModelBuilder::new("Plain")
+        .module(SMALL)
         .field("x", Type::Int, Field::default(0))
         .field(
             "y",
@@ -266,6 +272,7 @@ fn build_registry() -> Registry {
     add(&plain);
 
     let plain_mixin = ModelBuilder::new("PlainMixin")
+        .module(SMALL)
         .field("x", Type::Int, Field::default(0))
         .field(
             "items",
@@ -277,6 +284,7 @@ fn build_registry() -> Registry {
     add(&plain_mixin);
 
     let open = pydantic_base_model("Open")
+        .module(SMALL)
         .config(Config {
             extra: Extra::Allow,
             ..pydantic_base_config()
@@ -286,11 +294,14 @@ fn build_registry() -> Registry {
     register(&open, SMALL, vec![]);
     add(&open);
 
-    let tags = ModelBuilder::root("Tags", Type::list(Type::Str), Field::required()).build();
+    let tags = ModelBuilder::root("Tags", Type::list(Type::Str), Field::required())
+        .module(SMALL)
+        .build();
     register(&tags, SMALL, vec![]);
     add(&tags);
 
     let settings = pydantic_base_model("Settings")
+        .module(SMALL)
         .field(
             "name",
             Type::Str,
@@ -421,18 +432,18 @@ fn build_registry() -> Registry {
             "nonempty",
             Type::optional(Type::annotated(
                 Type::list(Type::Int),
-                vec![Meta::MinLen(1)],
+                vec![Meta::FieldInfo(vec![Meta::MinLen(1)])],
             )),
             Field::default(Value::None),
         )
         .field(
             "bare_list",
-            Type::list(Type::Any),
+            Type::bare_list(),
             Field::factory("list", empty_list),
         )
         .field(
             "bare_dict",
-            Type::dict(Type::Any, Type::Any),
+            Type::bare_dict(),
             Field::factory("dict", empty_dict),
         )
         .field(
@@ -511,36 +522,33 @@ fn build_registry() -> Registry {
         &settings,
         SMALL,
         vec![
-            ("home", Hint::Pep604(vec![class_hint(&address), none_type()])),
+            (
+                "home",
+                Hint::Pep604(vec![class_hint(&address), none_type()]),
+            ),
             (
                 "typing_items",
-                Hint::Union(vec![typing_generic(Builtin::List, vec![item_hint]), none_type()]),
+                Hint::Union(vec![
+                    typing_generic(Builtin::List, vec![item_hint]),
+                    none_type(),
+                ]),
             ),
             (
                 "pep_map",
                 Hint::Pep604(vec![
-                    generic(Builtin::Dict, vec![builtin(Builtin::Str), builtin(Builtin::Int)]),
-                    none_type(),
-                ]),
-            ),
-            (
-                "nonempty",
-                Hint::Union(vec![
-                    Hint::Annotated(
-                        Box::new(generic(Builtin::List, vec![builtin(Builtin::Int)])),
-                        "FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1)])"
-                            .to_owned(),
+                    generic(
+                        Builtin::Dict,
+                        vec![builtin(Builtin::Str), builtin(Builtin::Int)],
                     ),
                     none_type(),
                 ]),
             ),
-            ("bare_list", builtin(Builtin::List)),
-            ("bare_dict", builtin(Builtin::Dict)),
         ],
     );
     add(&settings);
 
     let defaults = pydantic_base_model("Defaults")
+        .module(SMALL)
         .field("required", Type::Int, Field::required())
         .field("required_any", Type::Any, Field::required())
         .field("with_default", Type::Int, Field::default(5))
@@ -590,6 +598,7 @@ fn build_registry() -> Registry {
     add(&defaults);
 
     let frozen_defaults = pydantic_base_model("FrozenDefaults")
+        .module(SMALL)
         .config(Config {
             frozen: true,
             ..pydantic_base_config()
@@ -618,6 +627,7 @@ fn build_registry() -> Registry {
         })
     };
     let type_error_defaults = pydantic_base_model("TypeErrorDefaults")
+        .module(SMALL)
         .field("a", Type::Int, Field::default(1))
         .field("b", Type::Int, Field::default(2))
         .field_validator(
@@ -630,6 +640,7 @@ fn build_registry() -> Registry {
     add(&type_error_defaults);
 
     let key_error_defaults = pydantic_base_model("KeyErrorDefaults")
+        .module(SMALL)
         .field("a", Type::Int, Field::default(1))
         .field_validator(&["a"], "refuse_one", raise_for_one("KeyError", "'one'"))
         .build();
@@ -637,6 +648,7 @@ fn build_registry() -> Registry {
     add(&key_error_defaults);
 
     let dumped = pydantic_base_model("Dumped")
+        .module(SMALL)
         .field("number", Type::Int, Field::default(1))
         .field("ratio", Type::Float, Field::default(0.25))
         .field(
@@ -694,6 +706,7 @@ fn build_registry() -> Registry {
     add(&dumped);
 
     let blocked = pydantic_base_model("Blocked")
+        .module(SMALL)
         .field("x", Type::Int, Field::default(1))
         .field_validator(
             &["x"],
@@ -710,6 +723,7 @@ fn build_registry() -> Registry {
     add(&blocked);
 
     let aliased = pydantic_base_model("Aliased")
+        .module(SMALL)
         .config(Config {
             populate_by_name: true,
             ..pydantic_base_config()
@@ -721,6 +735,7 @@ fn build_registry() -> Registry {
     add(&aliased);
 
     let any_items = pydantic_base_model("AnyItems")
+        .module(SMALL)
         .field(
             "a",
             Type::list(Type::Any),
@@ -749,6 +764,7 @@ fn build_registry() -> Registry {
     add(&any_items);
 
     let counted = pydantic_base_model("Counted")
+        .module(SMALL)
         .field("flag", Type::Int, Field::default(0))
         .computed_field("total", Type::Int, None, |_| {
             COUNTED_READS.fetch_add(1, Ordering::SeqCst);
@@ -770,8 +786,42 @@ fn build_registry() -> Registry {
     register(&counted, SMALL, vec![]);
     add(&counted);
 
+    let open_t = TypeVar::unbound("Open_T");
+    let item_t = TypeVar::bound("Item_T", model_type(&item));
+    let boxed = pydantic_base_model("Boxed")
+        .module(SMALL)
+        .field(
+            "item",
+            Type::optional(open_t.clone()),
+            Field::default(Value::None),
+        )
+        .field(
+            "items",
+            Type::list(open_t),
+            Field::factory("list", empty_list),
+        )
+        .field(
+            "bound",
+            Type::optional(item_t.clone()),
+            Field::default(Value::None),
+        )
+        .field(
+            "bounds",
+            Type::dict(Type::Str, item_t),
+            Field::factory("dict", empty_dict),
+        )
+        .field(
+            "tags",
+            Type::frozenset(Type::Str),
+            Field::default(Value::FrozenSet(Vec::new())),
+        )
+        .build();
+    register(&boxed, SMALL, vec![]);
+    add(&boxed);
+
     // -- prediction/elecpricetibber.py ---------------------------------------------------
     let price_point = pydantic_base_model("TibberPricePoint")
+        .module(TIBBER)
         .field("startsAt", Type::Str, Field::required())
         .field("total", Type::Float, Field::required())
         .field(
@@ -781,6 +831,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let price_connection = pydantic_base_model("TibberPriceConnection")
+        .module(TIBBER)
         .field(
             "nodes",
             Type::list(model_type(&price_point)),
@@ -788,6 +839,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let price_info = pydantic_base_model("TibberPriceInfo")
+        .module(TIBBER)
         .field(
             "today",
             Type::list(model_type(&price_point)),
@@ -800,6 +852,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let subscription = pydantic_base_model("TibberSubscription")
+        .module(TIBBER)
         .field(
             "priceInfo",
             Type::optional(model_type(&price_info)),
@@ -812,6 +865,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let home = pydantic_base_model("TibberHome")
+        .module(TIBBER)
         .field("id", Type::Str, Field::required())
         .field(
             "currentSubscription",
@@ -820,6 +874,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let viewer = pydantic_base_model("TibberViewer")
+        .module(TIBBER)
         .field(
             "homes",
             Type::list(model_type(&home)),
@@ -827,12 +882,15 @@ fn build_registry() -> Registry {
         )
         .build();
     let data = pydantic_base_model("TibberData")
+        .module(TIBBER)
         .field("viewer", model_type(&viewer), Field::required())
         .build();
     let graphql_error = pydantic_base_model("TibberGraphQLError")
+        .module(TIBBER)
         .field("message", Type::Str, Field::required())
         .build();
     let response = pydantic_base_model("TibberGraphQLResponse")
+        .module(TIBBER)
         .field(
             "data",
             Type::optional(model_type(&data)),
@@ -890,6 +948,7 @@ fn build_registry() -> Registry {
     // -- core/emplan.py ---------------------------------------------------------------------
     let required = |description: &str| Field::required().json_schema_extra(described(description));
     let number_range = pydantic_base_model("NumberRange")
+        .module(EMPLAN)
         .field(
             "start_of_range",
             Type::Float,
@@ -902,6 +961,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let power_range = pydantic_base_model("PowerRange")
+        .module(EMPLAN)
         .field(
             "start_of_range",
             Type::Float,
@@ -919,6 +979,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let element = pydantic_base_model("FRBCOperationModeElement")
+        .module(EMPLAN)
         .field(
             "fill_level_range",
             model_type(&number_range),
@@ -943,6 +1004,7 @@ fn build_registry() -> Registry {
         )
         .build();
     let operation_mode = pydantic_base_model("FRBCOperationMode")
+        .module(EMPLAN)
         .field(
             "id",
             Type::Str,
@@ -972,12 +1034,14 @@ fn build_registry() -> Registry {
 
     // -- prediction/pvforecastakkudoktor.py ------------------------------------------------
     let horizon = pydantic_base_model("AkkudoktorForecastHorizon")
+        .module(FORECAST)
         .field("altitude", Type::Int, Field::required())
         .field("azimuthFrom", Type::Float, Field::required())
         .field("azimuthTo", Type::Float, Field::required())
         .build();
     let ints = || Type::list(Type::Int);
     let meta = pydantic_base_model("AkkudoktorForecastMeta")
+        .module(FORECAST)
         .field("lat", Type::Float, Field::required())
         .field("lon", Type::Float, Field::required())
         .field("power", ints(), Field::required())
@@ -1037,6 +1101,7 @@ fn build_registry() -> Registry {
         .build();
     let floats_optional = || Type::optional(Type::Float);
     let forecast_value = pydantic_base_model("AkkudoktorForecastValue")
+        .module(FORECAST)
         .field("datetime", Type::Str, Field::required())
         .field("dcPower", Type::Float, Field::required())
         .field("power", Type::Float, Field::required())
@@ -1047,6 +1112,7 @@ fn build_registry() -> Registry {
         .field("windspeed_10m", floats_optional(), Field::required())
         .build();
     let forecast = pydantic_base_model("AkkudoktorForecast")
+        .module(FORECAST)
         .field("meta", model_type(&meta), Field::required())
         .field(
             "values",
@@ -1098,6 +1164,7 @@ fn build_registry() -> Registry {
 
     // -- optimization/solutionmodel.py -----------------------------------------------------
     let mut slot = pydantic_base_model("TailPlanSlot")
+        .module(SOLUTION)
         .field("slot", Type::Int, Field::required())
         .field("hour_from_start", Type::Float, Field::required())
         .field("action", Type::Str, Field::required())
@@ -1126,6 +1193,7 @@ fn build_registry() -> Registry {
         .field("battery_grid_export_factor", Type::Float, Field::required())
         .build();
     let diagnostics = pydantic_base_model("TailDiagnostics")
+        .module(SOLUTION)
         .field("slots", Type::Int, Field::default(0))
         .field("slot_hours", Type::Float, Field::default(0.0))
         .field("soc_grid_points", Type::Int, Field::default(0))
@@ -1158,6 +1226,7 @@ fn build_registry() -> Registry {
         .build();
     let floats = || Type::list(Type::Float);
     let curve = pydantic_base_model("TerminalValueCurveReport")
+        .module(SOLUTION)
         .field("energy_wh", floats(), Field::required())
         .field("value_euro", floats(), Field::required())
         .field("operating_value_euro", floats(), Field::required())
@@ -1166,7 +1235,7 @@ fn build_registry() -> Registry {
         .field("residual_energy_wh", Type::Float, Field::required())
         .field("window_slots", Type::Int, Field::required())
         .build();
-    let mut report = pydantic_base_model("TerminalValueReport");
+    let mut report = pydantic_base_model("TerminalValueReport").module(SOLUTION);
     for name in [
         "control_horizon_hours",
         "requested_tail_hours",
@@ -1211,41 +1280,7 @@ fn build_registry() -> Registry {
 
     // -- server/dash/dashsettings.py -------------------------------------------------------
     let dash = eosdash_plan_settings();
-    let alias_hint = || {
-        Hint::Annotated(
-            Box::new(builtin(Builtin::Str)),
-            "StringConstraints(strip_whitespace=True, to_upper=None, to_lower=None, strict=None, \
-             min_length=1, max_length=32, pattern=None, ascii_only=None)"
-                .to_owned(),
-        )
-    };
-    let dict_of = |value: Hint| generic(Builtin::Dict, vec![builtin(Builtin::Str), value]);
-    register(
-        &dash,
-        DASH,
-        vec![
-            ("alias", dict_of(alias_hint())),
-            (
-                "color",
-                dict_of(Hint::Annotated(
-                    Box::new(builtin(Builtin::Str)),
-                    "StringConstraints(strip_whitespace=None, to_upper=None, to_lower=None, \
-                     strict=None, min_length=None, max_length=None, \
-                     pattern='^#[0-9A-Fa-f]{6}$', ascii_only=None)"
-                        .to_owned(),
-                )),
-            ),
-            (
-                "width",
-                dict_of(Hint::Annotated(
-                    Box::new(builtin(Builtin::Int)),
-                    "FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=1), Le(le=5)])"
-                        .to_owned(),
-                )),
-            ),
-            ("device_alias", dict_of(alias_hint())),
-        ],
-    );
+    register(&dash, DASH, vec![]);
     add(&dash);
 
     Registry { models, enums }
@@ -1256,18 +1291,29 @@ fn eosdash_plan_settings() -> Arc<ModelClass> {
     let hex_color = || {
         Type::annotated(
             Type::Str,
-            Meta::string_constraints(None, None, None, Some("^#[0-9A-Fa-f]{6}$"), None),
+            vec![Meta::StringConstraints(StringConstraints {
+                pattern: Some("^#[0-9A-Fa-f]{6}$".to_owned()),
+                ..StringConstraints::default()
+            })],
         )
     };
     let alias = || {
         Type::annotated(
             Type::Str,
-            Meta::string_constraints(None, Some(1), Some(32), None, Some(true)),
+            vec![Meta::StringConstraints(StringConstraints {
+                strip_whitespace: Some(true),
+                min_length: Some(1),
+                max_length: Some(32),
+                ..StringConstraints::default()
+            })],
         )
     };
     let line_width = Type::annotated(
         Type::Int,
-        vec![Meta::Ge(Value::from(1)), Meta::Le(Value::from(5))],
+        vec![Meta::FieldInfo(vec![
+            Meta::Ge(Value::from(1)),
+            Meta::Le(Value::from(5)),
+        ])],
     );
     let extra = |description: &str, example: Option<Value>| {
         let mut pairs = vec![("description".to_owned(), Value::from(description))];
@@ -1280,6 +1326,7 @@ fn eosdash_plan_settings() -> Arc<ModelClass> {
         Field::factory("dict", empty_dict).json_schema_extra(extra(description, Some(example)))
     };
     pydantic_base_model("EOSdashPlanSettings")
+        .module(DASH)
         .field(
             "visible",
             Type::dict(Type::Str, Type::Bool),
@@ -1387,7 +1434,12 @@ fn new_private(class: &ModelClass) -> Option<Vec<(String, Value)>> {
             class
                 .private
                 .iter()
-                .map(|(name, factory)| (name.clone(), factory()))
+                .map(|(name, factory)| {
+                    (
+                        name.clone(),
+                        factory().expect("the private factories do not raise"),
+                    )
+                })
                 .collect(),
         )
     }
@@ -1593,9 +1645,19 @@ pub fn exception(error: &PyError) -> Golden {
     Golden::Map(map)
 }
 
-/// `parity/pydanticcodec.py:error_outcome`: what a caller sees of a `ValidationError`.
+/// `parity/pydanticcodec.py:error_outcome`: what a caller sees of a `ValidationError`;
+/// `json` is `{"ok": text}` or `{"raised": [class, message]}` (`attempt`).
 pub fn error_outcome(error: &ValidationError) -> Golden {
-    let json = error.json().expect("the errors write as JSON");
+    let json = match error.json() {
+        Ok(text) => Golden::map([("ok", Golden::Str(text))]),
+        Err(raised) => Golden::map([(
+            "raised",
+            Golden::List(vec![
+                Golden::Str(eos_numeric::PyException::class_name(&raised).to_owned()),
+                Golden::Str(raised.to_string()),
+            ]),
+        )]),
+    };
     Golden::map([
         ("title", Golden::Str(error.title.clone())),
         (
@@ -1604,7 +1666,7 @@ pub fn error_outcome(error: &ValidationError) -> Golden {
         ),
         ("errors", encode(&error.errors())),
         ("str", Golden::Str(error.to_string())),
-        ("json", Golden::Str(json)),
+        ("json", json),
     ])
 }
 

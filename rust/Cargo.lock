@@ -108,6 +108,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-coremodel"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-time",
+ "num-bigint",
+]
+
+[[package]]
 name = "eos-devsettings"
 version = "0.0.0"
 dependencies = [

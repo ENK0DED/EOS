@@ -8,15 +8,16 @@
 //! how Python spells it: `Optional[X]` and `X | None`, `list[X]` and `typing.List[X]`, a
 //! bare `list` and `list[Any]` are one [`Type`] each but different objects to the mixin.
 //! [`Hint`] is the Python object; [`from_type`] reads the common spelling from a [`Type`],
-//! and [`register_model`] records the module of a class and the hints of the fields whose
-//! spelling differs (see `rust/PORTING.md`).
+//! and [`register_model`] records the hints of the fields whose spelling differs (see
+//! `rust/PORTING.md`) and [`register_enum`] the module of an enum class. A model class
+//! states its module itself (`ModelClass::module`).
 //!
 //! The registry is global, as Python's classes are: it holds weak references to the
 //! classes, so a class that is dropped leaves the registry.
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::schema::{ExtType, ModelClass, Type};
 use eos_pydantic::value::{EnumClass, EnumKind, Value};
 
 use crate::error::{PyError, PyResult};
@@ -89,8 +90,8 @@ pub enum ClassRef {
     Model(Arc<ModelClass>),
     /// An enum class.
     Enum(Arc<EnumClass>),
-    /// A class of another crate (`pathlib.Path`), by its name.
-    Ext(String),
+    /// A class of another crate (`pathlib.Path`, `uuid.UUID`).
+    Ext(Arc<dyn ExtType>),
 }
 
 /// A type hint as Python holds it.
@@ -121,14 +122,20 @@ pub enum Hint {
     Annotated(Box<Hint>, String),
     /// `...` in `tuple[X, ...]`.
     Ellipsis,
+    /// A type variable a generic class leaves open (`T`): no class, and `get_origin` of it
+    /// is `None`. `_get_key_types` takes it as its bound (`__bound__`), or as `Any`.
+    TypeVar {
+        /// `__name__`.
+        name: String,
+        /// `__bound__`.
+        bound: Option<Box<Hint>>,
+    },
 }
 
-/// The module of a model class and the hints of fields whose Python spelling
-/// [`from_type`] does not read from their [`Type`].
+/// The hints of fields of a model class whose Python spelling [`from_type`] does not read
+/// from their [`Type`].
 #[derive(Clone, Default)]
 pub struct ClassInfo {
-    /// `__module__`.
-    pub module: String,
     /// `(field, hint)`: the annotation of the field as pydantic holds it.
     pub hints: Vec<(String, Hint)>,
     /// The class has `PydanticModelNestedValueMixin` among its bases without being a
@@ -142,12 +149,14 @@ type EnumEntry = (Weak<EnumClass>, String);
 static MODELS: Mutex<Vec<ModelEntry>> = Mutex::new(Vec::new());
 static ENUMS: Mutex<Vec<EnumEntry>> = Mutex::new(Vec::new());
 
-/// The module of a class that is not registered: a class of the main script.
+/// The module of an enum class that is not registered: a class of the main script.
 const UNREGISTERED_MODULE: &str = "__main__";
 
-/// Records the module of a model class and the hints of fields that [`from_type`] does
-/// not spell as Python does (`X | None`, `typing.List[X]`, a bare `list`, the metadata of
-/// a nested `Annotated`).
+/// Records the hints of fields that [`from_type`] does not spell as Python does
+/// (`X | None`, `typing.List[X]`), and whether the class has the mixin.
+///
+/// WAITING (eos-pydantic): `Type` has one form for `X | None` and `Optional[X]`, and one
+/// for `typing.List[X]` and `list[X]`.
 pub fn register_model(class: &Arc<ModelClass>, info: ClassInfo) {
     let mut models = MODELS.lock().unwrap_or_else(PoisonError::into_inner);
     models.retain(|(weak, _)| {
@@ -157,6 +166,9 @@ pub fn register_model(class: &Arc<ModelClass>, info: ClassInfo) {
 }
 
 /// Records the module of an enum class.
+///
+/// WAITING (eos-pydantic): `EnumClass` has no `__module__`, which the `repr` of a hint
+/// that names the class writes (`typing.Optional[module.Color]`).
 pub fn register_enum(class: &Arc<EnumClass>, module: &str) {
     let mut enums = ENUMS.lock().unwrap_or_else(PoisonError::into_inner);
     enums.retain(|(weak, _)| {
@@ -177,12 +189,6 @@ fn model_info(class: &ModelClass) -> Option<ClassInfo> {
 #[must_use]
 pub fn is_mixin(class: &ModelClass) -> bool {
     model_info(class).is_some_and(|info| info.mixin)
-}
-
-/// `__module__` of a model class.
-#[must_use]
-pub fn model_module(class: &ModelClass) -> String {
-    model_info(class).map_or_else(|| UNREGISTERED_MODULE.to_owned(), |info| info.module)
 }
 
 /// `__module__` of an enum class.
@@ -241,6 +247,18 @@ pub fn from_type(annotation: &Type, top: bool) -> Hint {
         Type::Tuple(items) => generic(Builtin::Tuple, items.iter().map(nested).collect()),
         Type::TupleOf(inner) => generic(Builtin::Tuple, vec![nested(inner), Hint::Ellipsis]),
         Type::Set(inner) => generic(Builtin::Set, vec![nested(inner)]),
+        Type::FrozenSet(inner) => generic(Builtin::FrozenSet, vec![nested(inner)]),
+        Type::Bare(form) => Hint::Class(ClassRef::Builtin(match form.as_ref() {
+            Type::Dict(..) => Builtin::Dict,
+            Type::Set(_) => Builtin::Set,
+            Type::FrozenSet(_) => Builtin::FrozenSet,
+            Type::TupleOf(_) | Type::Tuple(_) => Builtin::Tuple,
+            _ => Builtin::List,
+        })),
+        Type::TypeVar(variable) => Hint::TypeVar {
+            name: variable.name.clone(),
+            bound: variable.bound.as_ref().map(|bound| Box::new(nested(bound))),
+        },
         Type::Dict(key, value) => generic(Builtin::Dict, vec![nested(key), nested(value)]),
         Type::Model(class) => Hint::Class(ClassRef::Model(Arc::clone(class))),
         Type::Annotated(inner, _) if top => from_type(inner, true),
@@ -252,7 +270,7 @@ pub fn from_type(annotation: &Type, top: bool) -> Hint {
                 .collect::<Vec<_>>()
                 .join(", "),
         ),
-        Type::Ext(ext) => Hint::Class(ClassRef::Ext(ext.name().to_owned())),
+        Type::Ext(ext) => Hint::Class(ClassRef::Ext(Arc::clone(ext))),
     }
 }
 
@@ -300,11 +318,9 @@ impl Hint {
     pub fn repr(&self) -> String {
         match self {
             Self::Class(ClassRef::Builtin(builtin)) => format!("<class '{}'>", builtin.name()),
-            Self::Class(ClassRef::Model(class)) => {
-                format!("<class '{}.{}'>", model_module(class), class.name)
-            }
+            Self::Class(ClassRef::Model(class)) => class.repr(),
             Self::Class(ClassRef::Enum(class)) => format!("<enum '{}'>", class.name),
-            Self::Class(ClassRef::Ext(name)) => format!("<class '{name}'>"),
+            Self::Class(ClassRef::Ext(ext)) => ext.class_repr(),
             other => other.arg_repr(),
         }
     }
@@ -320,11 +336,19 @@ impl Hint {
         };
         match self {
             Self::Class(ClassRef::Builtin(builtin)) => builtin.name().to_owned(),
-            Self::Class(ClassRef::Model(class)) => {
-                format!("{}.{}", model_module(class), class.name)
-            }
+            Self::Class(ClassRef::Model(class)) => format!(
+                "{}.{}",
+                class.module.as_deref().unwrap_or(UNREGISTERED_MODULE),
+                class.qualified_name()
+            ),
             Self::Class(ClassRef::Enum(class)) => format!("{}.{}", enum_module(class), class.name),
-            Self::Class(ClassRef::Ext(name)) => name.clone(),
+            // `module.Qualname`, as the class `repr` writes it inside `<class '...'>`.
+            Self::Class(ClassRef::Ext(ext)) => {
+                let repr = ext.class_repr();
+                repr.strip_prefix("<class '")
+                    .and_then(|inner| inner.strip_suffix("'>"))
+                    .map_or_else(|| ext.name().to_owned(), str::to_owned)
+            }
             Self::Any => "typing.Any".to_owned(),
             Self::Union(members) => {
                 if members.len() == 2 {
@@ -378,6 +402,7 @@ impl Hint {
                 format!("typing.Annotated[{}, {metadata}]", inner.arg_repr())
             }
             Self::Ellipsis => "...".to_owned(),
+            Self::TypeVar { name, .. } => format!("~{name}"),
         }
     }
 
@@ -399,13 +424,13 @@ impl Hint {
         Ok(match class {
             ClassRef::Builtin(builtin) => builtin_instance(*builtin, value),
             ClassRef::Model(class) => {
-                matches!(value, Value::Model(model) if Arc::ptr_eq(&model.class, class))
+                matches!(value, Value::Model(model) if model.class.inherits(class))
             }
             ClassRef::Enum(class) => {
                 matches!(value, Value::Enum(member) if Arc::ptr_eq(&member.class, class))
             }
-            ClassRef::Ext(name) => match value {
-                Value::Ext(ext) => ext.0.is_instance_of(name),
+            ClassRef::Ext(class) => match value {
+                Value::Ext(ext) => ext.0.is_instance_of(class.name()),
                 _ => false,
             },
         })
@@ -423,45 +448,15 @@ fn builtin_instance(builtin: Builtin, value: &Value) -> bool {
         Builtin::NoneType => matches!(value, Value::None),
         Builtin::Bool => matches!(value, Value::Bool(_)),
         Builtin::Int => {
-            matches!(value, Value::Int(_) | Value::Bool(_)) || kind == Some(EnumKind::IntMixin)
+            matches!(value, Value::Int(_) | Value::Bool(_)) || kind.is_some_and(EnumKind::is_int)
         }
         Builtin::Float => matches!(value, Value::Float(_)),
-        Builtin::Str => {
-            matches!(value, Value::Str(_))
-                || matches!(kind, Some(EnumKind::StrEnum | EnumKind::StrMixin))
-        }
+        Builtin::Str => matches!(value, Value::Str(_)) || kind.is_some_and(EnumKind::is_str),
         Builtin::Bytes => matches!(value, Value::Bytes(_)),
         Builtin::List => matches!(value, Value::List(_)),
         Builtin::Dict => matches!(value, Value::Dict(_)),
         Builtin::Tuple => matches!(value, Value::Tuple(_)),
         Builtin::Set => matches!(value, Value::Set(_)),
         Builtin::FrozenSet => matches!(value, Value::FrozenSet(_)),
-    }
-}
-
-/// `repr(type(value))`: `<class 'int'>`, `<class 'module.Model'>`, `<enum 'Color'>`.
-#[must_use]
-pub fn type_repr(value: &Value) -> String {
-    let builtin = |builtin: Builtin| format!("<class '{}'>", builtin.name());
-    match value {
-        Value::None => builtin(Builtin::NoneType),
-        Value::Bool(_) => builtin(Builtin::Bool),
-        Value::Int(_) => builtin(Builtin::Int),
-        Value::Float(_) => builtin(Builtin::Float),
-        Value::Str(_) => builtin(Builtin::Str),
-        Value::Bytes(_) => builtin(Builtin::Bytes),
-        Value::List(_) => builtin(Builtin::List),
-        Value::Tuple(_) => builtin(Builtin::Tuple),
-        Value::Dict(_) => builtin(Builtin::Dict),
-        Value::Set(_) => builtin(Builtin::Set),
-        Value::FrozenSet(_) => builtin(Builtin::FrozenSet),
-        Value::Enum(member) => format!("<enum '{}'>", member.class.name),
-        Value::Model(model) => format!(
-            "<class '{}.{}'>",
-            model_module(&model.class),
-            model.class.name
-        ),
-        Value::Exception(error) => format!("<class '{}'>", error.class),
-        Value::Ext(ext) => ext.0.class_repr(),
     }
 }

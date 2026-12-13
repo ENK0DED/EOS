@@ -12,38 +12,6 @@ use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::model;
 use eos_pydantic::value::Value;
 
-/// `eos-pydantic` writes bytes that are not UTF-8 in `mode="json"` with the error of
-/// `model_dump_json` (`PydanticSerializationError: Error serializing to JSON: invalid utf-8
-/// sequence of 1 bytes from index 1`), where pydantic raises `UnicodeDecodeError: 'utf-8'
-/// codec can't decode byte 0xff in position 1: invalid utf-8`: a gap of `eos-pydantic`,
-/// listed in `PORTING.md`. The calls of the cases that dump such bytes are skipped.
-const BYTES_GAP: &str = "eos-pydantic raises PydanticSerializationError for bytes that \
-                         are not UTF-8 in mode=\"json\", pydantic UnicodeDecodeError";
-
-/// The calls that meet [`BYTES_GAP`]: (case, label).
-const BYTES_GAP_CALLS: [(&str, &str); 2] = [
-    ("coremodel/base/model_dump", "dumped json"),
-    ("coremodel/base/model_dump_json", "mode json"),
-];
-
-/// Compares a dump, skipping the two calls of [`BYTES_GAP_CALLS`] while they meet
-/// [`BYTES_GAP`].
-fn compare_dump<V: Into<Golden>>(
-    case: &str,
-    call: &Call,
-    result: PyResult<V>,
-) -> Option<Result<(), eos_parity::Mismatch>> {
-    if BYTES_GAP_CALLS.contains(&(case, call.label.as_str()))
-        && let Err(error) = &result
-        && error.class == "PydanticSerializationError"
-        && error.message.contains("invalid utf-8")
-    {
-        call.skip(BYTES_GAP);
-        return None;
-    }
-    Some(call.compare_outcome(result))
-}
-
 fn ok_or_error(result: Result<Value, model::Error>) -> PyResult<Golden> {
     match result {
         Ok(instance) => Ok(Golden::map([("ok", encode(&instance))])),
@@ -161,9 +129,7 @@ fn model_dump_with_and_without_computed_fields() -> Result<(), Error> {
         let instance = build(str_arg(call, "model"), call.arg("data")?);
         let (args, _) = dump_args(call)?;
         let dumped = core::model_dump(&instance, &args);
-        if let Some(outcome) = compare_dump(case, call, dumped.map(|value| encode(&value))) {
-            report.add(outcome);
-        }
+        report.add(call.compare_outcome(dumped.map(|value| encode(&value))));
     }
     report.finish();
     Ok(())
@@ -176,11 +142,7 @@ fn model_dump_json_through_json_dumps() -> Result<(), Error> {
     for call in &Case::load(case)?.calls {
         let instance = build(str_arg(call, "model"), call.arg("data")?);
         let (args, indent) = dump_args(call)?;
-        if let Some(outcome) =
-            compare_dump(case, call, core::model_dump_json(&instance, &args, indent))
-        {
-            report.add(outcome);
-        }
+        report.add(call.compare_outcome(core::model_dump_json(&instance, &args, indent)));
     }
     report.finish();
     Ok(())

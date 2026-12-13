@@ -18,9 +18,9 @@
 //!   [`Value::Ext`] made by [`function`], so the registry of callbacks is a plain dict of
 //!   lists as in Python, and `id(callback)` is the address of the shared object.
 //! - `hash(instance)` is `hash(instance._uuid)`, the SipHash of Python's `str` hash under
-//!   `PYTHONHASHSEED=0` ([`crate::pyhash`]); with another seed Python's value differs.
+//!   `PYTHONHASHSEED=0` (`eos_pydantic::value::py_hash`); with another seed Python's value
+//!   differs.
 
-use std::collections::HashMap;
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 use std::sync::Arc;
@@ -37,9 +37,8 @@ use eos_pydantic::value::{
 use eos_time::pystr;
 
 use crate::error::{PyError, PyResult};
-use crate::hint::{Builtin, ClassRef, Hint, field_hint, type_repr};
+use crate::hint::{Builtin, ClassRef, Hint, field_hint};
 use crate::owned::{Owned, dispose};
-use crate::pyhash::str_hash;
 use crate::pyjson;
 
 // --------------------------------------------------------------------------------------
@@ -53,10 +52,15 @@ use crate::pyjson;
 /// Python has no such count: its helpers recurse until the interpreter's limits stop them,
 /// at a depth that depends on the stack of the caller (`deep_merge` at about 1,000 nested
 /// dicts, `merge_models` at about 500 levels of the update, which `copy.deepcopy` copies).
-/// `eos-pydantic` clones, compares, drops and dumps values by recursion; on a thread with a
-/// 2 MiB stack and without optimization its first operation to overflow does so at about
-/// 930 nested models. 600 leaves room above every value [`pyjson::loads`] returns
-/// ([`pyjson::LOADS_DEPTH_LIMIT`]) for the models that hold it.
+/// The bound was set when `eos-pydantic` cloned, compared, printed and dumped values by
+/// recursion (overflowing a 2 MiB stack at about 930 nested models); it no longer does,
+/// but it still drops them by recursion (about 30,000 levels on a 2 MiB stack), also
+/// inside the assignments and validations the helpers run, where this crate cannot take a
+/// replaced or rejected value apart itself.
+///
+/// WAITING (eos-pydantic): a drop of `Value` without recursion; then the helpers can let
+/// Python's own limits decide. 600 leaves room above every value [`pyjson::loads`]
+/// returns ([`pyjson::LOADS_DEPTH_LIMIT`]) for the models that hold it.
 pub const DEPTH_LIMIT: usize = 600;
 
 /// `RecursionError: maximum recursion depth exceeded`.
@@ -134,7 +138,8 @@ fn checked_str(value: &Value) -> PyResult<String> {
 /// The reference returns objects of its inputs (a value of the update is the same object
 /// in the result, so a list the update holds twice is one list in the result); the port
 /// returns copies, each value of the inputs copied at most once, and merges without
-/// recursion.
+/// recursion. WAITING (eos-pydantic): a value with an identity, which a list held twice
+/// needs to stay one list.
 ///
 /// # Errors
 ///
@@ -201,32 +206,13 @@ struct MergeFrame<'a> {
 }
 
 impl<'a> MergeFrame<'a> {
-    fn new(source: &'a Dict, update: &'a Dict, key: Option<Value>) -> Self {
-        let source: Vec<(&Value, &Value)> = source.iter().collect();
+    fn new(source_dict: &'a Dict, update: &'a Dict, key: Option<Value>) -> Self {
+        let source: Vec<(&Value, &Value)> = source_dict.iter().collect();
         let update: Vec<(&Value, &Value)> = update.iter().collect();
         let mut matched = vec![None; source.len()];
         let mut added = Vec::new();
-        let all_str = source
-            .iter()
-            .chain(&update)
-            .all(|(key, _)| matches!(key, Value::Str(_)));
-        let by_text: HashMap<&str, usize> = if all_str {
-            source
-                .iter()
-                .enumerate()
-                .filter_map(|(position, (key, _))| key.as_str_like().map(|text| (text, position)))
-                .collect()
-        } else {
-            HashMap::new()
-        };
         for (position, (key, _)) in update.iter().enumerate() {
-            let found = if all_str {
-                key.as_str_like()
-                    .and_then(|text| by_text.get(text).copied())
-            } else {
-                source.iter().position(|(existing, _)| py_eq(existing, key))
-            };
-            match found {
+            match source_dict.position(key) {
                 Some(source_position) => matched[source_position] = Some(position),
                 None => added.push(position),
             }
@@ -417,19 +403,16 @@ fn private_value<'a>(model: &'a ModelInstance, name: &str) -> Option<&'a Value> 
         .map(|(_, value)| value)
 }
 
-/// `hash(value)` of a value that a hash of the port covers: str, tuples of hashable
-/// items (through this function), and the hashes of `eos-pydantic`.
+/// `hash(value)` of a value that a hash of the port covers: the hashes of `eos-pydantic`,
+/// a `PydanticBaseModel` and tuples that hold one (through this function).
 fn value_hash(value: &Value) -> PyResult<i64> {
-    if let Value::Str(text) = value {
-        return Ok(str_hash(text));
+    if let Some(hash) = py_hash(value) {
+        return Ok(hash);
     }
     if let Value::Tuple(items) = value {
         // Iterative over nested tuples: the hashes of the items are computed from the
         // innermost tuple outwards.
         return tuple_value_hash(items);
-    }
-    if let Some(hash) = py_hash(value) {
-        return Ok(hash);
     }
     match value {
         Value::List(_) | Value::Dict(_) | Value::Set(_) => Err(PyError::type_error(format!(
@@ -528,14 +511,15 @@ pub fn model_hash(instance: &Value) -> PyResult<i64> {
 ///   calls [`PrivateStore::forget`] for the owner first. A new instance at the address of a
 ///   dropped owner, with the same `_uuid`, counts as the owner.
 ///
-/// The exact behaviour would need a model instance behind a shared handle (an `Arc` with
-/// interior mutability in `eos-pydantic`'s `Value`), so that an entry could hold a `Weak`
-/// reference to its owner, compare with the owner's current state and end with it.
+/// WAITING (eos-pydantic): the exact behaviour needs a model instance behind a shared
+/// handle (an `Arc` with interior mutability in `eos-pydantic`'s `Value`), so that an entry
+/// could hold a `Weak` reference to its owner, compare with the owner's current state and
+/// end with it.
 ///
 /// The store owns the attributes it is given, of any depth, and takes them apart without
 /// recursion when it lets go of them (replaced, deleted, forgotten, the store dropped); a
 /// default of [`PrivateStore::get`] that is not returned too. It has no `Clone`: a copy of
-/// a deep attribute would recurse.
+/// a deep attribute would be dropped by recursion.
 #[derive(Debug, Default)]
 pub struct PrivateStore {
     entries: Vec<Entry>,
@@ -903,7 +887,9 @@ enum Attribute<'a> {
 fn attribute<'a>(model: &'a ModelInstance, name: &str) -> PyResult<Attribute<'a>> {
     let class = &model.class;
     if let Some(computed) = class.computed.iter().find(|c| c.name == name) {
-        return Ok(Attribute::Computed((computed.func)(model)));
+        return (computed.func)(model)
+            .map(Attribute::Computed)
+            .map_err(|error| PyError::from(&error));
     }
     if name == "__dict__" {
         return Ok(Attribute::Fields(model));
@@ -997,6 +983,11 @@ pub fn get_key_types(class: &ModelClass, key: &str) -> PyResult<Vec<Hint>> {
     let mut nested = Vec::new();
     let mut queue = std::collections::VecDeque::from([annotation]);
     while let Some(hint) = queue.pop_front() {
+        // `annotation.__bound__ or Any` of a type variable.
+        let hint = match hint {
+            Hint::TypeVar { bound, .. } => bound.map_or(Hint::Any, |bound| *bound),
+            other => other,
+        };
         match hint {
             Hint::Union(members) => {
                 queue.extend(members.into_iter().filter(|member| !member.is_none_type()));
@@ -1046,16 +1037,14 @@ pub fn initialize_value(type_hint: &Hint) -> PyResult<Option<Value>> {
             origin: Builtin::Dict,
             ..
         } => Ok(Some(Value::Dict(Dict::new()))),
-        Hint::Class(ClassRef::Model(class)) => {
-            if class.root {
-                return Err(PyError::type_error(format!(
-                    "Failed to initialize model '{}': RootModel.model_construct() missing 1 \
-                     required positional argument: 'root'",
-                    class.name
-                )));
-            }
-            Ok(Some(model::model_construct(class, Vec::new())))
-        }
+        Hint::Class(ClassRef::Model(class)) => model::model_construct(class, Vec::new())
+            .map(Some)
+            .map_err(|error| {
+                PyError::type_error(format!(
+                    "Failed to initialize model '{}': {}",
+                    class.name, error.message
+                ))
+            }),
         Hint::Class(ClassRef::Builtin(builtin)) => Ok(match builtin {
             Builtin::NoneType => None,
             Builtin::Bool => Some(Value::Bool(false)),
@@ -1074,8 +1063,9 @@ pub fn initialize_value(type_hint: &Hint) -> PyResult<Option<Value>> {
              positional argument: 'value'",
             class.name
         ))),
-        Hint::Class(ClassRef::Ext(name)) => Err(PyError::unported(format!(
-            "{name}() of _initialize_value is not ported"
+        Hint::Class(ClassRef::Ext(class)) => Err(PyError::unported(format!(
+            "{}() of _initialize_value is not ported",
+            class.name()
         ))),
         Hint::Any => Err(PyError::type_error(
             "Failed to initialize instance of 'Any': Any cannot be instantiated",
@@ -1390,11 +1380,11 @@ fn take_step(made: Owned, key: &str, path: &str) -> PyResult<Owned> {
             (Some(found), Value::List(items))
         }
         (Taken::Key, Value::Dict(dict)) => {
-            let wanted = Value::Str(key.to_owned());
+            let wanted = dict.position(&Value::Str(key.to_owned()));
             let mut found = None;
             let mut rest = Vec::new();
-            for (item_key, item) in dict.into_pairs() {
-                if found.is_none() && py_eq(&item_key, &wanted) {
+            for (position, (item_key, item)) in dict.into_pairs().into_iter().enumerate() {
+                if Some(position) == wanted {
                     found = Some(item);
                 } else {
                     rest.push(item);
@@ -1624,7 +1614,7 @@ fn resolve<'a>(value: &'a Value, steps: &[Step]) -> Option<&'a Value> {
     Some(current)
 }
 
-/// One step down from a value, by a step that is no dict key, for a change.
+/// One step down from a value, for a change.
 fn step_mut<'a>(value: &'a mut Value, step: &Step) -> Option<&'a mut Value> {
     match (step, value) {
         (Step::Attr(name), Value::Model(model)) => model
@@ -1638,11 +1628,12 @@ fn step_mut<'a>(value: &'a mut Value, step: &Step) -> Option<&'a mut Value> {
             .find(|(key, _)| key == "root")
             .map(|(_, v)| v),
         (Step::Index(index), Value::List(items)) => items.get_mut(*index),
+        (Step::Key(key), Value::Dict(dict)) => dict.get_mut(&Value::Str(key.clone())),
         _ => None,
     }
 }
 
-/// Follows `steps`, none of them a dict key, for a change.
+/// Follows `steps` for a change.
 fn resolve_mut<'a>(value: &'a mut Value, steps: &[Step]) -> Option<&'a mut Value> {
     let mut current = value;
     for step in steps {
@@ -1652,79 +1643,8 @@ fn resolve_mut<'a>(value: &'a mut Value, steps: &[Step]) -> Option<&'a mut Value
 }
 
 /// Runs `f` on the value at `steps`, without recursion.
-///
-/// `eos-pydantic`'s dict lends no entry mutably: the entries of each dict on the way are
-/// taken out of it (the dict is left empty in its place), and the dict is built again from
-/// them in their order once `f` is done.
 fn with_mut<R>(root: &mut Value, steps: &[Step], f: impl FnOnce(&mut Value) -> R) -> Option<R> {
-    // The positions of the dict keys among the steps.
-    let keys: Vec<usize> = steps
-        .iter()
-        .enumerate()
-        .filter(|(_, step)| matches!(step, Step::Key(_)))
-        .map(|(position, _)| position)
-        .collect();
-    // For each dict on the way: its entries and the position of the key's entry.
-    let mut taken: Vec<(Vec<(Value, Value)>, usize)> = Vec::new();
-    let mut lost = false;
-    for (n, &position) in keys.iter().enumerate() {
-        let from = if n == 0 { 0 } else { keys[n - 1] + 1 };
-        let base = match taken.last_mut() {
-            None => Some(&mut *root),
-            Some((pairs, entry)) => Some(&mut pairs[*entry].1),
-        };
-        let Some(Value::Dict(dict)) =
-            base.and_then(|base| resolve_mut(base, &steps[from..position]))
-        else {
-            lost = true;
-            break;
-        };
-        let Step::Key(key) = &steps[position] else {
-            lost = true;
-            break;
-        };
-        let wanted = Value::Str(key.clone());
-        let pairs = std::mem::take(dict).into_pairs();
-        match pairs.iter().position(|(k, _)| py_eq(k, &wanted)) {
-            Some(entry) => taken.push((pairs, entry)),
-            None => {
-                *dict = rebuild(pairs);
-                lost = true;
-                break;
-            }
-        }
-    }
-    let mut result = None;
-    if !lost {
-        let from = keys.last().map_or(0, |last| last + 1);
-        let base = match taken.last_mut() {
-            None => &mut *root,
-            Some((pairs, entry)) => &mut pairs[*entry].1,
-        };
-        result = resolve_mut(base, &steps[from..]).map(f);
-    }
-    // Put the dicts back, the innermost first.
-    while let Some((pairs, _)) = taken.pop() {
-        let n = taken.len();
-        let from = if n == 0 { 0 } else { keys[n - 1] + 1 };
-        let base = match taken.last_mut() {
-            None => &mut *root,
-            Some((outer, entry)) => &mut outer[*entry].1,
-        };
-        if let Some(Value::Dict(dict)) = resolve_mut(base, &steps[from..keys[n]]) {
-            *dict = rebuild(pairs);
-        }
-    }
-    result
-}
-
-/// A dict of entries in their order.
-fn rebuild(pairs: Vec<(Value, Value)>) -> Dict {
-    let mut dict = Dict::new();
-    for (key, value) in pairs {
-        dict.insert(key, value);
-    }
-    dict
+    resolve_mut(root, steps).map(f)
 }
 
 /// The walk lost the value it was at: cannot happen, the steps were just resolved.
@@ -1738,40 +1658,10 @@ fn lost() -> PyError {
 /// `model.__pydantic_validator__.validate_assignment(model, key, value)`: assignment with
 /// validation whatever `validate_assignment` of the model's config says, and into a
 /// frozen model too (pydantic checks `frozen=True` of the model in `BaseModel.__setattr__`,
-/// not in the validator; a frozen field still fails with `frozen_field`).
-///
-/// `eos-pydantic` validates an assignment only through `setattr`, only with
-/// `validate_assignment=True` and refuses it with `frozen=True`; for such a model the
-/// assignment runs on the class with `validate_assignment` set and `frozen` unset, and the
-/// instance gets its class back afterwards.
+/// not in the validator; a frozen field still fails with `frozen_field`). The value the
+/// core entry returns is discarded, as `_set_nested_value` does.
 fn validate_assignment(target: &mut Value, key: &str, value: Value) -> Result<(), ModelError> {
-    let Value::Model(instance) = target else {
-        return model::setattr(target, key, value);
-    };
-    if instance.class.config.validate_assignment && !instance.class.config.frozen {
-        return model::setattr(target, key, value);
-    }
-    let original = Arc::clone(&instance.class);
-    instance.class = Arc::new(ModelClass {
-        name: original.name.clone(),
-        config: Config {
-            validate_assignment: true,
-            frozen: false,
-            ..original.config.clone()
-        },
-        root: original.root,
-        fields: original.fields.clone(),
-        field_validators: original.field_validators.clone(),
-        model_validators: original.model_validators.clone(),
-        computed: original.computed.clone(),
-        field_serializers: original.field_serializers.clone(),
-        private: original.private.clone(),
-    });
-    let result = model::setattr(target, key, value);
-    if let Value::Model(instance) = target {
-        instance.class = original;
-    }
-    result
+    model::validate_assignment(target, key, value).map(drop)
 }
 
 fn unable(
@@ -1796,7 +1686,7 @@ fn check_type(next_type: &Hint, key: &str, path: &str, value: &Value) -> PyResul
         return Err(PyError::type_error(format!(
             "Expected type {} for key '{key}' in path '{path}', but got {}: {}",
             next_type.repr(),
-            type_repr(value),
+            value.class_repr(),
             checked_str(value)?
         )));
     }
@@ -2190,7 +2080,10 @@ pub fn reset_to_defaults(instance: &mut Value) -> PyResult<()> {
     let fields: Vec<ModelField> = model.class.fields.clone();
     for field in &fields {
         let default = match &field.field.default {
-            FieldDefault::Factory(factory, _) => factory(),
+            // `field_info.get_default(call_default_factory=True)` runs outside the `try`.
+            FieldDefault::Factory(factory, _) => {
+                factory().map_err(|error| PyError::from(&error))?
+            }
             FieldDefault::Value(value) => value.clone(),
             FieldDefault::Required => undefined(),
         };
@@ -2232,9 +2125,6 @@ impl Default for DumpArgs {
 /// `PydanticBaseModel.model_dump(...)`: the computed fields included unless
 /// `include_computed_fields=False` or `exclude_computed_fields=True`.
 ///
-/// `eos-pydantic` has no `exclude_computed_fields`; its `round_trip`, which only leaves
-/// out the computed fields there, stands in for it.
-///
 /// # Errors
 ///
 /// The `PydanticSerializationError` and `ValueError` of pydantic's dump; `RecursionError`
@@ -2246,7 +2136,7 @@ pub fn model_dump(instance: &Value, args: &DumpArgs) -> PyResult<Value> {
         .unwrap_or(!args.include_computed_fields);
     let mut options = args.options.clone();
     if exclude {
-        options.round_trip = true;
+        options.exclude_computed_fields = true;
     }
     let dumped = if args.json_mode {
         serialize::model_dump_json_mode(instance, &options)

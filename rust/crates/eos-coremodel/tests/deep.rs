@@ -101,6 +101,7 @@ fn class_d() -> Arc<ModelClass> {
 /// `D.model_construct(payload=payload)`.
 fn d_with(payload: Value) -> Value {
     model::model_construct(&class_d(), vec![("payload".to_owned(), payload)])
+        .expect("D has no root")
 }
 
 fn is_int(value: &Value, expected: i64) -> bool {
@@ -270,7 +271,8 @@ fn deeper_values_raise_recursion_error() {
                     Value::Dict(Dict::new()),
                 )])),
             )],
-        );
+        )
+        .expect("K has no root");
         recursion_error(core::set_nested_value(
             &mut keyed,
             &mut store,
@@ -291,7 +293,8 @@ fn deeper_values_raise_recursion_error() {
         let mut empty_grid = model::model_construct(
             &class_d(),
             vec![("grid".to_owned(), Value::List(Vec::new()))],
-        );
+        )
+        .expect("D has no root");
         recursion_error(core::set_nested_value(
             &mut empty_grid,
             &mut store,
@@ -1541,7 +1544,8 @@ fn deep_values_of_computed_fields_are_read_without_copies() {
     in_child(
         "deep_values_of_computed_fields_are_read_without_copies",
         || {
-            let mut instance = model::model_construct(&class_t(), Vec::new());
+            let mut instance =
+                model::model_construct(&class_t(), Vec::new()).expect("T has no root");
             // Python: 0.
             let path = format!("tree{}", "/0".repeat(OWNED));
             let found = core::get_nested_value(&instance, &path).expect("the innermost item");
@@ -1575,4 +1579,118 @@ fn deep_values_of_computed_fields_are_read_without_copies() {
             ));
         },
     );
+}
+
+/// The depth of a computed field's value below the drop limit of `eos-pydantic` (30,000
+/// levels on a 2 MiB stack).
+const COMPUTED: usize = 20_000;
+
+#[test]
+fn a_deep_computed_field_dumps_as_python_does() {
+    // Python, for a `PydanticBaseModel` whose computed field returns 20,000 nested lists:
+    // `model_dump()` and `to_dict()` return them, `model_dump(mode="json")` raises
+    // `ValueError: Maximum serialization depth exceeded`, `model_dump_json()` raises
+    // `RecursionError: maximum recursion depth exceeded while encoding a JSON object`.
+    in_child("a_deep_computed_field_dumps_as_python_does", || {
+        let class = core::pydantic_base_model("P")
+            .computed_field("tree", Type::Any, None, |_| lists(COMPUTED))
+            .build();
+        let instance = model::model_construct(&class, Vec::new()).expect("P has no root");
+        for dumped in [
+            core::model_dump(&instance, &DumpArgs::default()),
+            core::to_dict(&instance),
+        ] {
+            let dumped = dumped.expect("dumped");
+            let Value::Dict(fields) = &dumped else {
+                panic!("a dict");
+            };
+            let tree = fields.get(&Value::from("tree")).expect("the tree");
+            assert_eq!(core::depth(tree, 2 * COMPUTED), COMPUTED);
+            dismantle(dumped);
+        }
+        let json = DumpArgs {
+            json_mode: true,
+            ..DumpArgs::default()
+        };
+        let error = core::model_dump(&instance, &json).expect_err("too deep");
+        assert_eq!(
+            (error.class, error.message.as_str()),
+            ("ValueError", "Maximum serialization depth exceeded")
+        );
+        let error =
+            core::model_dump_json(&instance, &DumpArgs::default(), None).expect_err("too deep");
+        assert_eq!(
+            (error.class, error.message.as_str()),
+            (
+                "RecursionError",
+                "maximum recursion depth exceeded while encoding a JSON object"
+            )
+        );
+        dismantle(instance);
+    });
+}
+
+/// `depth` nested frozensets around the empty one.
+fn frozensets(depth: usize) -> Value {
+    let mut value = Value::FrozenSet(Vec::new());
+    for _ in 0..depth {
+        value = Value::FrozenSet(vec![value]);
+    }
+    value
+}
+
+#[test]
+fn dumps_compares_and_prints_deep_frozensets_as_python_does() {
+    // Python, with two frozensets built apart, nested 700 and 3,000 levels:
+    // `json.dumps({(f, 1): 1, (g, "a"): 2}, sort_keys=True, skipkeys=True)` compares the
+    // equal frozensets, then `1` and `"a"`; with `g` one level deeper the frozensets
+    // decide and every key is left out; `json.dumps([f], default=str)` writes `str(f)`.
+    for depth in [700, 3_000] {
+        let sorted = DumpsOptions {
+            sort_keys: true,
+            skipkeys: true,
+            ..DumpsOptions::default()
+        };
+        let keyed = |deeper: usize| {
+            let mut dict = Dict::new();
+            dict.insert(
+                Value::Tuple(vec![frozensets(depth), Value::from(1)]),
+                Value::from(1),
+            );
+            dict.insert(
+                Value::Tuple(vec![frozensets(depth + deeper), Value::from("a")]),
+                Value::from(2),
+            );
+            Value::Dict(dict)
+        };
+        assert_eq!(
+            encoding_outcome(pyjson::dumps(&keyed(0), &sorted)),
+            "TypeError: '<' not supported between instances of 'str' and 'int'"
+        );
+        assert_eq!(encoding_outcome(pyjson::dumps(&keyed(1), &sorted)), "ok {}");
+        let printed = DumpsOptions {
+            default: JsonDefault::Str,
+            ..DumpsOptions::default()
+        };
+        let expected = format!(
+            "ok [\"{}frozenset(){}\"]",
+            "frozenset({".repeat(depth),
+            "})".repeat(depth)
+        );
+        assert_eq!(
+            encoding_outcome(pyjson::dumps(
+                &Value::List(vec![frozensets(depth)]),
+                &printed
+            )),
+            expected
+        );
+    }
+}
+
+/// `ok <text>` or `<class>: <message>`.
+fn encoding_outcome(result: Result<String, eos_coremodel::error::PyError>) -> String {
+    match result {
+        Ok(text) => format!("ok {text}"),
+        Err(error) => format!("{}: {}", error.class, error.message),
+    }
 }
