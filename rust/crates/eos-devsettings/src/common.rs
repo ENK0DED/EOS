@@ -257,7 +257,8 @@ pub fn static_class(class: &str) -> &'static str {
 
 /// Drops a value container by container, without a stack frame per level of nesting (the
 /// derived drop recurses into lists, tuples, sets and dicts). The values of `json.loads`
-/// nest up to 10 000 levels, a value from a caller without limit.
+/// nest up to [`crate::pyjson::LOADS_DEPTH_LIMIT`] levels, a value from a caller without
+/// limit.
 pub fn drop_deep(value: Value) {
     let mut stack = vec![value];
     while let Some(value) = stack.pop() {
@@ -354,21 +355,29 @@ pub fn clone_dict_deep(dict: &Dict) -> Dict {
     copy
 }
 
-/// A copy of a value, list by list, without a stack frame per level of nesting (the
-/// derived `clone` recurses into lists, tuples and dicts). The values of `json.loads` nest
-/// up to 10 000 levels.
+/// A copy of a value, container by container, without a stack frame per level of nesting
+/// (the derived `clone` recurses into lists, tuples, sets and dicts). The values of
+/// `json.loads` nest up to [`crate::pyjson::LOADS_DEPTH_LIMIT`] levels, a value from a
+/// caller without limit.
 #[must_use]
 pub fn clone_deep(value: &Value) -> Value {
     /// A container being copied: its kind, the copied items, the items still to copy.
     enum Open<'a> {
         List(Vec<Value>, std::slice::Iter<'a, Value>),
         Tuple(Vec<Value>, std::slice::Iter<'a, Value>),
+        Set(Vec<Value>, std::slice::Iter<'a, Value>),
+        FrozenSet(Vec<Value>, std::slice::Iter<'a, Value>),
         Dict(Dict, Vec<(&'a Value, &'a Value)>, Option<Value>),
     }
     fn open(value: &Value) -> Result<Open<'_>, Value> {
         match value {
             Value::List(items) => Ok(Open::List(Vec::with_capacity(items.len()), items.iter())),
             Value::Tuple(items) => Ok(Open::Tuple(Vec::with_capacity(items.len()), items.iter())),
+            Value::Set(items) => Ok(Open::Set(Vec::with_capacity(items.len()), items.iter())),
+            Value::FrozenSet(items) => Ok(Open::FrozenSet(
+                Vec::with_capacity(items.len()),
+                items.iter(),
+            )),
             Value::Dict(dict) => {
                 let mut pairs: Vec<(&Value, &Value)> = dict.iter().collect();
                 pairs.reverse();
@@ -388,7 +397,10 @@ pub fn clone_deep(value: &Value) -> Value {
         };
         if let Some(copied) = done.take() {
             match top {
-                Open::List(items, _) | Open::Tuple(items, _) => items.push(copied),
+                Open::List(items, _)
+                | Open::Tuple(items, _)
+                | Open::Set(items, _)
+                | Open::FrozenSet(items, _) => items.push(copied),
                 Open::Dict(dict, _, key) => {
                     if let Some(key) = key.take() {
                         dict.insert(key, copied);
@@ -397,7 +409,10 @@ pub fn clone_deep(value: &Value) -> Value {
             }
         }
         let next = match top {
-            Open::List(_, rest) | Open::Tuple(_, rest) => rest.next(),
+            Open::List(_, rest)
+            | Open::Tuple(_, rest)
+            | Open::Set(_, rest)
+            | Open::FrozenSet(_, rest) => rest.next(),
             Open::Dict(_, pairs, key) => pairs.pop().map(|(item_key, item)| {
                 // A key holds no dict, so this copy nests one level at most.
                 *key = Some(clone_deep(item_key));
@@ -413,6 +428,8 @@ pub fn clone_deep(value: &Value) -> Value {
                 done = match stack.pop() {
                     Some(Open::List(items, _)) => Some(Value::List(items)),
                     Some(Open::Tuple(items, _)) => Some(Value::Tuple(items)),
+                    Some(Open::Set(items, _)) => Some(Value::Set(items)),
+                    Some(Open::FrozenSet(items, _)) => Some(Value::FrozenSet(items)),
                     Some(Open::Dict(dict, _, _)) => Some(Value::Dict(dict)),
                     None => None,
                 };

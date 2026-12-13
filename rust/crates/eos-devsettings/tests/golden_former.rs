@@ -517,3 +517,49 @@ fn convert_former_source_curve_depth_boundary() {
         "the conversion overflowed its stack or failed"
     );
 }
+
+/// `common::clone_deep` copies sets and frozensets of deeply nested tuples (hashable, so a
+/// caller can hand them) without a stack frame per level, on a 2 MiB thread, in a child
+/// process, because a stack overflow aborts the process.
+#[test]
+fn clone_deep_of_deep_sets() {
+    if std::env::var_os(DEEP_CURVE_CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().expect("the test binary"))
+            .args(["clone_deep_of_deep_sets", "--exact", "--nocapture"])
+            .env(DEEP_CURVE_CHILD, "1")
+            .output()
+            .expect("the child process");
+        assert!(
+            output.status.success(),
+            "the child failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+        return;
+    }
+    let worker = std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(|| {
+            for set in [Value::Set as fn(Vec<Value>) -> Value, Value::FrozenSet] {
+                let mut value = Value::from(0_i64);
+                for _ in 0..DEEP_CURVE_LEVELS {
+                    value = set(vec![Value::Tuple(vec![value])]);
+                }
+                let copy = eos_devsettings::common::clone_deep(&value);
+                let mut levels = 0;
+                let mut level = &copy;
+                while let Value::Set(items) | Value::FrozenSet(items) = level {
+                    let Some(Value::Tuple(inner)) = items.first() else {
+                        break;
+                    };
+                    levels += 1;
+                    level = inner.first().unwrap_or(&Value::None);
+                }
+                assert_eq!(levels, DEEP_CURVE_LEVELS);
+                eos_devsettings::common::drop_deep(copy);
+                eos_devsettings::common::drop_deep(value);
+            }
+        })
+        .expect("a thread");
+    assert!(worker.join().is_ok(), "the copy failed");
+}
