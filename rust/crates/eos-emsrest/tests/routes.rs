@@ -29,7 +29,6 @@ use eos_time::{
     tz::TzArg,
 };
 use serde_json::Value as Json;
-use sha2::{Digest, Sha256};
 use std::{collections::HashMap, sync::Arc};
 use support::World;
 
@@ -271,55 +270,37 @@ fn replay(text: &str, count: usize) {
     let trace: Json = serde_json::from_str(text).unwrap();
     let pins = Pins::new(instant_us(trace["setup"]["now"].as_str().unwrap()).unwrap());
     let mut server = with_context(pins.context(), || Server::new(&trace));
-    let mut n = 0;
     let mut checked = 0;
-    eos_emplan::emplan::ids::with_uuid_source(
-        Box::new(move || {
-            n += 1;
-            let mut digest = Sha256::digest(format!("eos-parity/plan-instruction/{n}").as_bytes());
-            digest[6] = (digest[6] & 15) | 64;
-            digest[8] = (digest[8] & 63) | 128;
-            let hex = format!("{digest:x}");
-            format!(
-                "{}-{}-{}-{}-{}",
-                &hex[..8],
-                &hex[8..12],
-                &hex[12..16],
-                &hex[16..20],
-                &hex[20..32]
-            )
-        }),
-        || {
-            for exchange in trace["exchanges"].as_array().unwrap() {
-                with_context(pins.context(), || {
-                    let req = request(&exchange["request"]);
-                    let label = exchange["label"].as_str().unwrap();
-                    match req.path.as_str() {
-                        "/__parity/clock" => {
-                            let time: Json = serde_json::from_slice(&req.body).unwrap();
-                            pins.set_clock(instant_us(time["now"].as_str().unwrap()).unwrap());
-                        }
-                        t if t.starts_with("/v1/prediction/import/") => server.import(&req),
-                        "/v1/measurement/value" if trace["case"] == "e/configured" => {
-                            server.measure(&req)
-                        }
-                        "/v1/resource/status"
-                        | "/optimize"
-                        | "/v1/optimize"
-                        | "/visualization_results.pdf" => {
-                            compare(server.answer(req), &exchange["response"], label);
-                            checked += 1;
-                        }
-                        t if t.starts_with("/v1/energy-management/") && !t.ends_with('/') => {
-                            compare(server.answer(req), &exchange["response"], label);
-                            checked += 1;
-                        }
-                        _ => {}
+    eos_emplan::emplan::ids::with_rest_uuids(|| {
+        for exchange in trace["exchanges"].as_array().unwrap() {
+            with_context(pins.context(), || {
+                let req = request(&exchange["request"]);
+                let label = exchange["label"].as_str().unwrap();
+                match req.path.as_str() {
+                    "/__parity/clock" => {
+                        let time: Json = serde_json::from_slice(&req.body).unwrap();
+                        pins.set_clock(instant_us(time["now"].as_str().unwrap()).unwrap());
                     }
-                });
-            }
-        },
-    );
+                    t if t.starts_with("/v1/prediction/import/") => server.import(&req),
+                    "/v1/measurement/value" if trace["case"] == "e/configured" => {
+                        server.measure(&req)
+                    }
+                    "/v1/resource/status"
+                    | "/optimize"
+                    | "/v1/optimize"
+                    | "/visualization_results.pdf" => {
+                        compare(server.answer(req), &exchange["response"], label);
+                        checked += 1;
+                    }
+                    t if t.starts_with("/v1/energy-management/") && !t.ends_with('/') => {
+                        compare(server.answer(req), &exchange["response"], label);
+                        checked += 1;
+                    }
+                    _ => {}
+                }
+            });
+        }
+    });
     assert_eq!(checked, count, "{}", trace["case"]);
 }
 

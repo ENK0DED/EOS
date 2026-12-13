@@ -31,7 +31,6 @@ use eos_time::{
     tzdb::TzSource,
 };
 use serde_json::Value as Json;
-use sha2::{Digest, Sha256};
 use support::World;
 fn date(iso: &str) -> DateTime {
     let Formatted::Value(observation) = to_datetime(
@@ -279,25 +278,7 @@ fn run(trace: &Json) {
     assert!(ems.planning_outcome().is_some());
 }
 fn replay(text: &str) {
-    let mut n = 0;
-    eos_emplan::emplan::ids::with_uuid_source(
-        Box::new(move || {
-            n += 1;
-            let mut digest = Sha256::digest(format!("eos-parity/plan-instruction/{n}").as_bytes());
-            digest[6] = (digest[6] & 15) | 64;
-            digest[8] = (digest[8] & 63) | 128;
-            let hex = format!("{digest:x}");
-            format!(
-                "{}-{}-{}-{}-{}",
-                &hex[..8],
-                &hex[8..12],
-                &hex[12..16],
-                &hex[16..20],
-                &hex[20..32]
-            )
-        }),
-        || run(&serde_json::from_str(text).unwrap()),
-    );
+    eos_emplan::emplan::ids::with_rest_uuids(|| run(&serde_json::from_str(text).unwrap()));
 }
 #[test]
 fn hourly() {

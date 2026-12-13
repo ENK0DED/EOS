@@ -145,7 +145,6 @@ impl Application {
         ems.package_root = root.into();
         ems.frozen_search = offline;
         ems.cache = data.cache.clone();
-        ems.ensure_start_datetime(&config).map_err(io_error)?;
         let p = &mut data.prediction;
         eos_liveprices::register(p, (!offline).then(|| transport.clone())).map_err(io_error)?;
         eos_solar::register(p).map_err(io_error)?;
@@ -348,11 +347,13 @@ impl Application {
 
 impl Service for Application {
     fn health(&self) -> Probe {
+        let settings = self.settings.subscribe();
         admin::probe(
             self.ems.run_times(),
             self.started.clone(),
             crate::startup::EOS_VERSION.into(),
             self.pins.clone(),
+            move || settings.borrow().slot_seconds,
         )
     }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
@@ -408,4 +409,42 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
             self.database.sequence_settings(text(c, "general/timezone")),
         )
     }
+}
+
+#[cfg(test)]
+#[path = "../../eos-config/tests/support/mod.rs"]
+mod support;
+
+#[test]
+fn first_forecast_uses_the_interval_configured_after_startup() {
+    use eos_http::parity::instant_us;
+    let world = support::World::new("first-slot");
+    let inputs = world.inputs(
+        vec![
+            ("EOS_DIR".into(), world.text.clone()),
+            ("EOS_CONFIG_DIR".into(), world.text.clone()),
+        ],
+        Dict::new(),
+    );
+    let pins = Pins::new(instant_us("2026-09-16T08:20:30.123456Z").unwrap());
+    eos_time::context::with_context(pins.context(), || {
+        let mut app = Application::open(
+            inputs,
+            None,
+            Arc::new(Logger::new(None)),
+            watch::channel(Settings::initial()).0,
+            watch::channel(None).0,
+        )
+        .unwrap();
+        let generation = app.config.settings_generation();
+        app.config
+            .set_nested_value("optimization/interval_sec", &Value::from(900))
+            .unwrap();
+        app.finish(generation).unwrap();
+        let slot = app.ems.ensure_start_datetime(&app.config).unwrap();
+        assert_eq!(
+            slot.int_timestamp().unwrap(),
+            instant_us("2026-09-16T08:15:00Z").unwrap() / 1_000_000
+        );
+    });
 }

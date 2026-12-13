@@ -207,17 +207,54 @@ impl PredictionSource for Prediction<'_, '_> {
 }
 
 /// Health probes must observe a new start even while the run is waiting on
-/// forecasts. Only these two timestamps are shared outside the owning worker.
+/// forecasts. Only timestamps are shared outside the owning worker.
 #[derive(Clone, Default)]
 pub struct RunTimes(Arc<std::sync::Mutex<Timestamps>>);
 
 #[derive(Default)]
 struct Timestamps {
     start: Option<DateTime>,
+    observation: Option<DateTime>,
     last_run: Option<DateTime>,
 }
 
+fn slot_start(observation: &DateTime, interval: i64) -> Result<DateTime> {
+    if !matches!(interval, 900 | 3600) {
+        return Err(Error::value(
+            "Optimization slots must be 900 or 3600 seconds.",
+        ));
+    }
+    let midnight = observation.start_of("day")?.int_timestamp()?;
+    let elapsed = observation.int_timestamp()? - midnight;
+    let zone = observation
+        .timezone()
+        .cloned()
+        .map_or(TzArg::Local, TzArg::Tz);
+    let slot = eos_numeric::py::floor_div_int(elapsed, interval)
+        .map_err(|e| Error::value(e.to_string()))?;
+    Ok(from_timestamp(Num::Int(midnight + slot * interval), &zone)?)
+}
+
 impl RunTimes {
+    /// Initialize the first slot on demand, including when health is read first.
+    ///
+    /// # Errors
+    /// Invalid clock or configured slot duration.
+    pub fn first_slot(&self, interval: i64) -> Result<(DateTime, DateTime)> {
+        let mut times = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let (Some(start), Some(observation)) = (&times.start, &times.observation) {
+            return Ok((start.clone(), observation.clone()));
+        }
+        let observation = DateTime::now(&TzArg::Local)?;
+        let start = slot_start(&observation, interval)?;
+        times.start = Some(start.clone());
+        times.observation = Some(observation.clone());
+        Ok((start, observation))
+    }
+
     /// Start of the current slot and completion of the last successful run.
     pub fn snapshot(&self) -> (Option<DateTime>, Option<DateTime>) {
         let times = self
@@ -252,7 +289,7 @@ pub struct EnergyManagement {
 }
 
 impl EnergyManagement {
-    /// Share a read-only health view without sharing the planner.
+    /// Share the health timestamps without sharing the planner.
     pub fn run_times(&self) -> RunTimes {
         self.times.clone()
     }
@@ -273,10 +310,12 @@ impl EnergyManagement {
         if let Some(start) = &self.start {
             return Ok(start.clone());
         }
-        self.set_start_datetime(
-            DateTime::now(&TzArg::Local)?,
-            integer(section(config, "optimization")?, "interval_sec")?,
-        )
+        let (start, observation) = self
+            .times
+            .first_slot(integer(section(config, "optimization")?, "interval_sec")?)?;
+        self.start = Some(start.clone());
+        self.observation = Some(observation);
+        Ok(start)
     }
     /// Unrounded observation timestamp.
     pub fn observation_datetime(&self) -> Option<&DateTime> {
@@ -312,28 +351,16 @@ impl EnergyManagement {
     /// # Errors
     /// An invalid interval or timestamp.
     pub fn set_start_datetime(&mut self, observation: DateTime, interval: i64) -> Result<DateTime> {
-        if !matches!(interval, 900 | 3600) {
-            return Err(Error::value(
-                "Optimization slots must be 900 or 3600 seconds.",
-            ));
-        }
-        let midnight = observation.start_of("day")?.int_timestamp()?;
-        let elapsed = observation.int_timestamp()? - midnight;
-        let zone = observation
-            .timezone()
-            .cloned()
-            .map_or(TzArg::Local, TzArg::Tz);
-        let slot = eos_numeric::py::floor_div_int(elapsed, interval)
-            .map_err(|e| Error::value(e.to_string()))?;
-        let start = from_timestamp(Num::Int(midnight + slot * interval), &zone)?;
+        let start = slot_start(&observation, interval)?;
         self.start = Some(start.clone());
-        self.times
+        self.observation = Some(observation);
+        let mut times = self
+            .times
             .0
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .start
-            .clone_from(&self.start);
-        self.observation = Some(observation);
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        times.start.clone_from(&self.start);
+        times.observation.clone_from(&self.observation);
         Ok(start)
     }
 

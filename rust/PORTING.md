@@ -11774,7 +11774,12 @@ redirects.
 `eos_server::worker` constructs the state shared by the handlers and maintenance
 jobs on one blocking thread. The API routes enqueue work there. Documentation
 and dashboard files remain available on the event loop. Health probes read the
-most recently published snapshot without waiting for ongoing work. There is
+latest run timestamps without waiting for ongoing work. The first read by health
+or a forecast import sets the slot using the interval configured at that moment.
+In `e/configured` the first PUT changes it to 900 seconds before importing
+forecasts. Rounding at application startup would move them back 15 minutes.
+Only the offline replay process uses the reference sequence of instruction UUIDs,
+once per worker across requests and scheduled runs. There is
 room for eight queued calls in addition to the active one. Other callers wait
 asynchronously for space. A stopped service returns 503. Once accepted, an
 operation runs to completion even if its caller disconnects.

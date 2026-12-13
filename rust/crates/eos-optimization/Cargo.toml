@@ -38,7 +38,6 @@ num-traits.workspace = true
 [dev-dependencies]
 base64.workspace = true
 miniz_oxide.workspace = true
-sha2.workspace = true
 eos-parity.workspace = true
 eos-profile.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }

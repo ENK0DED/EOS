@@ -353,6 +353,7 @@ dependencies = [
  "eos-pydantic-time",
  "eos-time",
  "num-bigint",
+ "sha2",
 ]
 
 [[package]]
@@ -377,7 +378,6 @@ dependencies = [
  "eos-time",
  "miniz_oxide",
  "serde_json",
- "sha2",
 ]
 
 [[package]]
@@ -398,7 +398,6 @@ dependencies = [
  "eos-time",
  "miniz_oxide",
  "serde_json",
- "sha2",
 ]
 
 [[package]]
@@ -650,7 +649,6 @@ dependencies = [
  "num-bigint",
  "num-traits",
  "serde_json",
- "sha2",
 ]
 
 [[package]]
@@ -979,6 +977,7 @@ dependencies = [
  "eos-core",
  "eos-data",
  "eos-devsettings",
+ "eos-emplan",
  "eos-ems",
  "eos-emsrest",
  "eos-http",

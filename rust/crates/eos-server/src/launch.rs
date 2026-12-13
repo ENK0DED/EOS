@@ -106,12 +106,15 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     let log = Arc::new(Logger::new(env::var("EOS_LOGGING__LEVEL").ok()));
     let init_log = log.clone();
     let frozen = pins.clone();
-    let owner = Worker::start(move || {
-        let context = frozen.as_ref().map(Pins::context).unwrap_or_default();
-        eos_time::context::with_context(context, || {
-            Application::open(inputs, frozen, init_log, publish, stop)
-        })
-    })
+    let owner = Worker::start_inner(
+        move || {
+            let context = frozen.as_ref().map(Pins::context).unwrap_or_default();
+            eos_time::context::with_context(context, || {
+                Application::open(inputs, frozen, init_log, publish, stop)
+            })
+        },
+        offline,
+    )
     .await?;
     let initial = settings.borrow().clone();
     let host = if offline {

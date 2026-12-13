@@ -33,4 +33,3 @@ eos-emplan.workspace = true
 eos-providersettings.workspace = true
 miniz_oxide.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
-sha2.workspace = true

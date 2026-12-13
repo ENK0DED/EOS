@@ -58,3 +58,28 @@ pub fn with_counted_uuids<T>(f: impl FnOnce() -> T) -> T {
         f,
     )
 }
+
+/// Run a REST recording with the reference harness's per-process instruction
+/// sequence. The production server continues to draw random UUIDs.
+pub fn with_rest_uuids<T>(f: impl FnOnce() -> T) -> T {
+    use sha2::{Digest, Sha256};
+    let mut n = 0_u64;
+    with_uuid_source(
+        Box::new(move || {
+            n += 1;
+            let mut digest = Sha256::digest(format!("eos-parity/plan-instruction/{n}").as_bytes());
+            digest[6] = (digest[6] & 15) | 64;
+            digest[8] = (digest[8] & 63) | 128;
+            let hex = format!("{digest:x}");
+            format!(
+                "{}-{}-{}-{}-{}",
+                &hex[..8],
+                &hex[8..12],
+                &hex[12..16],
+                &hex[16..20],
+                &hex[20..32]
+            )
+        }),
+        f,
+    )
+}

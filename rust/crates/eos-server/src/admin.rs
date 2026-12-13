@@ -196,10 +196,14 @@ pub fn probe(
     started: String,
     version: String,
     pins: Option<eos_http::parity::Pins>,
+    interval: impl Fn() -> i64 + Send + Sync + 'static,
 ) -> crate::worker::Probe {
     std::sync::Arc::new(move || {
-        let (start, last) = times.snapshot();
         let reply = || {
+            times
+                .first_slot(interval())
+                .map_err(|_| Raised::other("RuntimeError", "Cannot initialize the EMS slot"))?;
+            let (start, last) = times.snapshot();
             health(
                 std::process::id(),
                 &started,

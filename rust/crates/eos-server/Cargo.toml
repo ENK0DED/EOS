@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-emplan.workspace = true
 eos-adapter.workspace = true
 eos-ems.workspace = true
 eos-emsrest.workspace = true

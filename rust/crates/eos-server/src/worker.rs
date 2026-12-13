@@ -65,6 +65,13 @@ impl<S: Service + 'static> Worker<S> {
     ///
     /// Propagates initialization errors and failure to start the thread.
     pub async fn start(init: impl FnOnce() -> io::Result<S> + Send + 'static) -> io::Result<Self> {
+        Self::start_inner(init, false).await
+    }
+
+    pub(crate) async fn start_inner(
+        init: impl FnOnce() -> io::Result<S> + Send + 'static,
+        offline: bool,
+    ) -> io::Result<Self> {
         let (queue, mut receiver) = mpsc::channel::<Job<S>>(QUEUE_SIZE);
         let (ready, started) = oneshot::channel();
         thread::Builder::new()
@@ -82,8 +89,15 @@ impl<S: Service + 'static> Worker<S> {
                 if ready.send(Ok(health)).is_err() {
                     return;
                 }
-                while let Some(job) = receiver.blocking_recv() {
-                    job(&mut service);
+                let mut serve = || {
+                    while let Some(job) = receiver.blocking_recv() {
+                        job(&mut service);
+                    }
+                };
+                if offline {
+                    eos_emplan::emplan::ids::with_rest_uuids(serve);
+                } else {
+                    serve();
                 }
             })?;
         let health = started

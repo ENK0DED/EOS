@@ -98,6 +98,7 @@ fn health_uses_the_probe_clock_and_the_current_run_start() {
         support::STAMP.into(),
         support::VERSION.into(),
         Some(pins.clone()),
+        || 3600,
     );
     let read = || {
         let response = render_reply(probe().unwrap(), &ResponseModel::None, "health").unwrap();
@@ -106,6 +107,10 @@ fn health_uses_the_probe_clock_and_the_current_run_start() {
     let initial = read();
     pins.set_clock(pins.now_us() + 7_200_000_000);
     let next = read();
+    assert_eq!(
+        initial["energy-management"]["start_datetime"],
+        next["energy-management"]["start_datetime"]
+    );
     assert_eq!(initial["started_at"], next["started_at"]);
     assert_ne!(
         initial["energy-management"]["last_run_datetime"],
