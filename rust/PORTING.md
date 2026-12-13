@@ -2386,6 +2386,7 @@ recording), and the installation folder of the package in front of
 `/data/profile/battery` in the answer for an unknown profile (any absolute path; the
 rest of the folder is compared). The excluded parts are still checked for their
 form and, within a case, for the same value (`parity/README.md`).
+
 ## Small core modules (`eos-core`)
 
 Rules found while porting `core/version.py`, `core/logging.py`, `core/logabc.py` and the
@@ -2536,6 +2537,7 @@ a path given as str, the same way.
   the `regex` crate after `pyre::translate`; a pattern nested deeper than the `regex`
   crate takes is refused with the typed error (test
   `deep_regex_is_refused_without_overflow`, on a thread with 2 MiB of stack).
+
 ## pandas (`eos-pandas`)
 
 The containers of pandas 3.1.1 (numpy 2.4.6, no bottleneck, numexpr or pyarrow) as the
@@ -3146,6 +3148,7 @@ columns from JSON (`day`, `bucket` labels, `members`).
 | `pd.read_csv` | 1 | `index_col=0` | `prediction/elecpriceresidualloaddata.py:164` |
 | `.to_json`, `read_json` | 0 | | |
 | `.to_csv` | 1 | `compression={"method": "gzip", "mtime": 0}` | `prediction/elecpriceresidualloaddata.py:171` |
+
 ## The home appliances (`eos-appliance`)
 
 Port of `devices/appliancemasks.py`, `devices/appliancehistory.py` and
@@ -4514,6 +4517,7 @@ missing: `pd.Timedelta(milliseconds=step_ms)` and `milliseconds=step_ms / 2`
 (`prediction/pvforecastakkudoktorlocal.py:169-171`) [timestamp_method `0 ceil 7min`], and
 `pd.date_range(..., freq=diff0)` with a `Timedelta` as the frequency
 (`prediction/priceabc.py:232`) [date_range `eos uniform 2024-06-15 tz=Europe/Berlin`].
+
 ## pydantic (`eos-pydantic`)
 
 pydantic 2.14.4 with pydantic-core 2.50.5 and annotated-types 0.8.0, on Python 3.13.13:
@@ -5828,6 +5832,7 @@ Kept: one NaN object in two places (above): `Value` has no object identity. `dro
   `waiting`), and the inputs never set them.
 - **`devices/heatpump.py` beyond its configuration models**: the evaluation functions,
   the result models and the preset catalog.
+
 ## pydantic-settings and the settings of EOS (`eos-settings`)
 
 pydantic-settings 2.16.3 on top of `eos-pydantic`, on Python 3.13.13, as the three settings
@@ -6161,6 +6166,7 @@ at any depth (`deep_merges`, `deepest_json`). `json.loads` keeps its own limit (
   `convert_former_source` and `move_former_import_limit`, `merge_settings`, nested values,
   backups, `to_config_json`, `to_config_file`), `_merge_settings` into a model (needs
   `core/pydantic.py:merge_models`, `NotPorted`), and `configmigrate.py` entirely.
+
 ## Model helpers of `core/pydantic.py` (`eos-coremodel`)
 
 The parts of `akkudoktoreos/core/pydantic.py` that do not hold dates (lines 1–955 and
@@ -6637,6 +6643,7 @@ What remains, each marked `WAITING (eos-pydantic)` in the code:
 - Callbacks that change the instance or register callbacks while they run: a callback
   gets the instance as `&Value` and cannot. The error of a callback that raises is passed
   on, as in Python (`set_nested_value` "callback raises").
+
 ## JSON Schema of pydantic (`eos-pydantic-schema`)
 
 The JSON Schema pydantic 2.14.4 generates for a model declared with `eos-pydantic`, byte
@@ -7092,6 +7099,7 @@ be told apart, and the metadata of a top-level `Annotated` applied before the as
   (`Test-Input` and `Test-Output`) where Python writes one `Test`.
 - A default nested deeper than the stack of the calling thread holds (only a caller can
   build one) is outside parity, as for the values of `eos-pydantic`.
+
 ## pydantic's date, time, duration and zone fields (`eos-pydantic-time`)
 
 `rust/crates/eos-pydantic-time` gives the `eos_pydantic::schema::Type` of every date, time,
@@ -8349,6 +8357,7 @@ Requests for eos-pydantic:
 
 - The routes of `server/eos.py` that call these functions: the server is not on this
   base.
+
 ## The energy management plan (`eos-emplan`)
 
 `akkudoktoreos/core/emplan.py`, module `eos_emplan::emplan` (one submodule per part:

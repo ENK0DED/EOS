@@ -20,6 +20,7 @@ cache goes to ``NUMBA_CACHE_DIR`` (default ``~/.cache/eos-numba-parity``).
 
 import argparse
 import importlib
+import io
 import os
 import sys
 import time
@@ -256,11 +257,15 @@ def main(arguments: Optional[list[str]] = None) -> int:
         os.chdir(GOLDEN.parent.parent)  # the module is found from the repository root
         os.execve(  # noqa: S606 - starts this module again with the pinned settings
             sys.executable,
-            [sys.executable, "-m", "parity.record", *arguments],
+            # faulthandler: a crash of the reference writes the Python stack to stderr.
+            [sys.executable, "-X", "faulthandler", "-m", "parity.record", *arguments],
             pinned_environment(os.environ),
         )
     # The mark alone proves nothing: it can be set from outside.
     check_pinned()
+    # A line per target as it finishes, also into a file or a pipe.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(line_buffering=True)
 
     from parity import reference
     from parity.targets import TARGETS

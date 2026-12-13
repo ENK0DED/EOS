@@ -2200,7 +2200,6 @@ fn set_unique_choice(
     Ok(())
 }
 
-/// `wrap_default`: a field with a default (or a default factory).
 /// The default of each `Field(...)` (`Meta::FieldInfo`) of `metadata` around the schema in
 /// order (`wrap_default` in `_annotated_schema`).
 fn wrap_field_info_defaults(schema: Node, metadata: &[Meta]) -> Node {
@@ -2210,6 +2209,7 @@ fn wrap_field_info_defaults(schema: Node, metadata: &[Meta]) -> Node {
     })
 }
 
+/// `wrap_default`: a field with a default (or a default factory).
 fn wrap_default(schema: Node, default: &FieldDefault) -> Node {
     match default {
         FieldDefault::Required => schema,
