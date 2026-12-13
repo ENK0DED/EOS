@@ -554,6 +554,11 @@ def _archive_raw_case() -> Case:  # noqa: PLR0915
     extra = {"note": 1.0, "schema_version": 1, "entries": {"x": [1, 2.0]}, "basis_version": "b1",
              "tail": {"1": 1, "1.0": 1.0}}  # fmt: skip
     call("keys before and after the entries", archive=encode(extra))
+    # A NaN key equals nothing, not even itself: it keeps its place after the entries.
+    nan_key = encode({**cal.new_archive("b1"), float("nan"): 3})
+    call("a NaN key after the entries", archive=nan_key)
+    call("a NaN key before the entries",
+         archive=encode({float("nan"): 3, **cal.new_archive("b1")}))  # fmt: skip
     # The day.
     call("model day a date-time", model_day=encode(datetime.datetime(2026, 6, 10, tzinfo=UTC)))
     call("model day out of range", model_day="2026-02-29")

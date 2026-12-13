@@ -572,28 +572,22 @@ pub fn archive_raw(
     Ok(true)
 }
 
-/// `archive["entries"][key] = entry`, the other keys of the archive in their places.
+/// `archive["entries"][key] = entry`, every key of the archive in its place.
 ///
-/// `Dict` has no mutable lookup, so the entries and the keys after them are taken out and
-/// put back in order; the archive `new_archive` makes has no key after them.
+/// `Dict` has no mutable lookup, so the pairs are taken out, the entries changed among
+/// them and the pairs put back in their order. The keys of a dict are pairwise unequal
+/// (a NaN key equals no other key), so each goes back to the end, where it was.
 fn insert_entry(archive: &mut Value, key: Value, entry: Value) {
     let Value::Dict(dict) = archive else {
         return;
     };
     let entries_key = Value::from("entries");
-    let pairs: Vec<Value> = dict
-        .iter()
-        .map(|(k, _)| k.clone())
-        .skip_while(|k| !py_eq(k, &entries_key))
-        .collect();
-    let mut taken: Vec<(Value, Value)> = pairs
-        .into_iter()
-        .filter_map(|k| dict.remove(&k).map(|v| (k, v)))
-        .collect();
-    if let Some((_, Value::Dict(entries))) = taken.first_mut() {
+    let mut pairs = std::mem::take(dict).into_pairs();
+    if let Some((_, Value::Dict(entries))) = pairs.iter_mut().find(|(k, _)| py_eq(k, &entries_key))
+    {
         entries.insert(key, entry);
     }
-    for (k, v) in taken {
+    for (k, v) in pairs {
         dict.insert(k, v);
     }
 }

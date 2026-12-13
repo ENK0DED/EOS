@@ -7503,7 +7503,10 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   `shape error before origin`, `hours error before shape`; parsing `issued_at` first
   fails `existing day, bad issued_at`, checking the origin first fails `shape error
   before origin`). The new entry goes into `entries`, whose place among the archive's
-  keys stays (`keys before and after the entries`; re-inserting the entries fails it).
+  keys stays, and so does every other key, a NaN key too (`keys before and after the
+  entries`, `a NaN key after the entries`, `a NaN key before the entries`; moving the
+  entries to the end makes 2 comparisons differ, putting back the keys after the entries
+  by `py_eq`, as before, makes `a NaN key after the entries` differ).
 - The raw quantiles must have five rows of one value per hour, finite, each row at most
   the next: equal rows and signed zeros pass (`four rows`, `six rows`, `a short row`, `a
   NaN`, `an infinity`, `rows not ordered`, `equal rows`, `signed zeros`; `>=` fails `equal
@@ -7617,13 +7620,23 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   `an hour a date`, `an hour a time`, `an hour an aware date-time`, `an hour a naive
   date-time`, `an entry key a date`, `an entry key a date-time`; reading them as values
   without `.replace` fails all six).
-- `eos_pydantic::value::Dict` has no mutable lookup, so `archive_raw` takes the entries
-  and the keys after them out of the archive and puts them back in order (`insert_entry`):
-  linear in the number of keys after `entries`, which the archives of `new_archive` and
-  of the engine do not have.
+- `eos_pydantic::value::Dict` has no mutable lookup and no way to append a key without
+  comparing it, so `archive_raw` takes all pairs out of the archive, adds the entry to
+  `entries` among them and inserts them back in order (`insert_entry`): the keys are
+  pairwise unequal, so each goes back to the end. That costs one `py_eq` for each pair of
+  top-level keys, quadratic in their number. Measured in release on this machine with the
+  `plain day` call: 2.3 ms for the archive of `new_archive`, 2.2 ms with 10 000 entries,
+  8.7 ms with 1 000 int keys after `entries`, 0.67 s with 10 000; Python takes 1.1 ms in
+  all four. The archives of `new_archive` and of the engine have three top-level keys.
 - Dropping, cloning and comparing a `Value` recurse (eos-pydantic): an archive nested
   deeper than the stack allows would overflow it. JSON archives of the engine are four
   levels deep; the functions here recurse into no value themselves.
+
+### For the rebase round
+
+- eos-pydantic: a mutable lookup on `Dict` (`get_mut`, or a replace of a value in place
+  by key), so `insert_entry` changes `archive["entries"]` without taking the archive apart
+  and costs what Python's does, one lookup.
 
 ### Left out
 
