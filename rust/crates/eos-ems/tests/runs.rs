@@ -341,6 +341,10 @@ impl Services for Hooks {
         self.events.push("update");
         Err(Error::value("provider offline"))
     }
+    fn before_planning(&mut self, _: &eos_optimization::task::PlanningTask<'_>) -> Result<()> {
+        self.events.push("resolved");
+        Ok(())
+    }
     fn before_publish(&mut self, _: &PlanningOutcome<'_>) -> Result<()> {
         self.events.push("prepare");
         if self.reject {
@@ -392,6 +396,7 @@ fn acquisition_publication_and_dispatch() {
                 [
                     "DATA_AQUISITION",
                     "update",
+                    "resolved",
                     "prepare",
                     "notify",
                     "CONTROL_DISPATCH"
@@ -410,7 +415,10 @@ fn acquisition_publication_and_dispatch() {
                 .message,
             "translation failed"
         );
-        assert_eq!(hooks.events, ["DATA_AQUISITION", "update", "prepare"]);
+        assert_eq!(
+            hooks.events,
+            ["DATA_AQUISITION", "update", "resolved", "prepare"]
+        );
         assert_eq!(ems.stage(), Stage::Idle);
         assert_eq!(old, json(&json_dump(ems.plan().unwrap()).unwrap()));
         hooks.reject = false;

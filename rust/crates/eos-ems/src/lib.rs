@@ -13,10 +13,11 @@ use eos_optimization::forecast::{PredictionSource, RawSeries};
 use eos_optimization::grid::seconds_between;
 use eos_optimization::live::{LiveMeasurements, Settings, integer, section};
 use eos_optimization::live_thermal::{LiveThermal, ThermalSettings};
-use eos_optimization::planner::{PlanningRun, WarmStart, warm_start_of};
-use eos_optimization::request::{PlanningRequest, plan_request};
+use eos_optimization::planner::{PlanningRun, WarmStart, run_planning, warm_start_of};
+use eos_optimization::request::PlanningRequest;
 use eos_optimization::requestdevices::Devices;
 use eos_optimization::solution::{OptimizationSolution, PlanningOutcome};
+use eos_optimization::task::PlanningTask;
 use eos_optimization::thermal::ThermalResolver;
 pub use eos_optimization::{Error, Result, requestmodel::RunInputs, solution::Published};
 use eos_profile::profilestore::ProfileStore;
@@ -159,6 +160,10 @@ pub trait Services {
         _force_enable: bool,
         _published: Option<&Published>,
     ) -> Result<()> {
+        Ok(())
+    }
+    /// Validate the fully resolved task before search spends the run budget.
+    fn before_planning(&mut self, _task: &PlanningTask<'_>) -> Result<()> {
         Ok(())
     }
     /// Prepare a compatibility response. An error aborts publication and dispatch.
@@ -554,7 +559,9 @@ impl EnergyManagement {
                 None
             },
         };
-        let outcome = plan_request(&request, &mut prediction, run, &mut self.log)?;
+        let task = request.resolve(&mut prediction, &mut self.log)?;
+        services.before_planning(&task)?;
+        let outcome = run_planning(task, run)?;
         self.log.extend(
             outcome
                 .task

@@ -84,7 +84,11 @@ impl Compatibility {
         };
         Ok((inputs, Self { temperatures }))
     }
-    pub(crate) fn check(task: &PlanningTask<'_>) -> Result<()> {
+    /// Reject unsupported device counts and unresolved appliance requests.
+    ///
+    /// # Errors
+    /// Returns the same validation error as the configured compatibility resolver.
+    pub fn check(task: &PlanningTask<'_>) -> Result<()> {
         for (group, n) in [
             ("batteries", task.battery_ids.len()),
             ("electric_vehicles", task.vehicle_ids.len()),

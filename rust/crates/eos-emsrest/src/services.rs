@@ -100,6 +100,14 @@ impl Services for Publishing<'_> {
         self.services.raw_series(key)
     }
 
+    fn before_planning(&mut self, task: &eos_optimization::task::PlanningTask<'_>) -> Result<()> {
+        self.services.before_planning(task)?;
+        if self.compatibility.is_some() {
+            Compatibility::check(task)?;
+        }
+        Ok(())
+    }
+
     fn before_publish(&mut self, outcome: &PlanningOutcome<'_>) -> Result<()> {
         // A veto must leave the previous HTTP snapshots intact.
         self.services.before_publish(outcome)?;
