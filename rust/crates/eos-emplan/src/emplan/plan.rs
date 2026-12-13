@@ -362,17 +362,25 @@ pub fn add_instruction(plan: &mut Value, instruction: Value) -> PyResult<()> {
 
 /// `plan.clear()`: removes the instructions; the plan is valid from now without end.
 /// `instructions.clear()` empties a list, a dict or a set (after `model_construct`), in
-/// its place.
+/// its place, and is the `clear()` of a plan held there, which changes that plan first.
 ///
 /// # Errors
 ///
 /// `AttributeError` for `instructions` without a method `clear` (before anything changes),
-/// the `ValidationError` of an assignment.
+/// the `ValidationError` of an assignment; the `RecursionError` of `getattr` for plans
+/// nested deeper than its limit.
 pub fn clear(plan: &mut Value) -> PyResult<()> {
     let emptied = match attribute(plan, "instructions")? {
         Value::List(_) => Value::List(Vec::new()),
         Value::Dict(_) => Value::Dict(Dict::new()),
         Value::Set(_) => Value::Set(Vec::new()),
+        // `getattr` copies the value only within its depth limit, which bounds this
+        // recursion.
+        Value::Model(inner) if Arc::ptr_eq(&inner.class, energy_management_plan()) => {
+            let mut inner = Value::Model(inner);
+            clear(&mut inner)?;
+            inner
+        }
         other => {
             return Err(PyError::attribute(format!(
                 "'{}' object has no attribute 'clear'",

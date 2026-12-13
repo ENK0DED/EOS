@@ -3921,6 +3921,1926 @@
    }
   },
   {
+   "label": "plan get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 10, 20, 30, 123456],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "valid_until": null,
+       "instructions": ["list"],
+       "comment": null
+      },
+      ["instructions", "valid_from", "valid_until"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'EnergyManagementPlan' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "list",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a plan get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a plan clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 10, 20, 30, 123456],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": [
+          "datetime",
+          "pydantic",
+          [2024, 6, 15, 10, 20, 30, 123456],
+          0,
+          ["Timezone", "UTC"]
+         ],
+         "valid_until": null,
+         "instructions": {},
+         "comment": null
+        },
+        ["instructions", "valid_from", "valid_until"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions", "valid_from", "valid_until"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a plan add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'EnergyManagementPlan' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a plan get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a plan get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a plan get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a plan _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "model",
+        "EnergyManagementPlan",
+        {
+         "valid_from": null,
+         "valid_until": null,
+         "instructions": {
+          "a": 1
+         },
+         "comment": null
+        },
+        ["instructions"],
+        null
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a tuple get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a tuple clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a tuple add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'EnergyManagementPlan' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a tuple get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a tuple get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a tuple get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "plan of a tuple _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "EnergyManagementPlan",
+      {
+       "valid_from": null,
+       "valid_until": null,
+       "instructions": [
+        "tuple",
+        [
+         "model",
+         "FRBCInstruction",
+         {
+          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "execution_time": [
+           "datetime",
+           "pydantic",
+           [2024, 6, 15, 12, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "abnormal_condition": false,
+          "type": "FRBCInstruction",
+          "actuator_id": "inverter",
+          "operation_mode_id": "charge",
+          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "peak_shaving_threshold_w": null
+         },
+         ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+         null
+        ]
+       ],
+       "comment": null
+      },
+      ["instructions"],
+      null
+     ]
+    }
+   }
+  },
+  {
    "label": "instruction with an int id get_resources",
    "args": {
     "ctx": {

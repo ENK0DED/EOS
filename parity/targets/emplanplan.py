@@ -295,6 +295,16 @@ def _constructed_method_case() -> Case:
         ("int", 0),
         ("model", power),
         ("model with a hidden attribute", hidden),
+        # instructions.clear() of a plan is EnergyManagementPlan.clear().
+        ("plan", construct(emplan.EnergyManagementPlan, instructions=[one])),
+        (
+            "plan of a plan",
+            construct(
+                emplan.EnergyManagementPlan,
+                instructions=construct(emplan.EnergyManagementPlan, instructions={"a": 1}),
+            ),
+        ),
+        ("plan of a tuple", construct(emplan.EnergyManagementPlan, instructions=(one,))),
         # resource_id is self.id.rsplit("@", 1)[0] if self.id else "".
         (
             "instruction with an int id",
