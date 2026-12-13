@@ -136,8 +136,13 @@ pub async fn startup(
     } else {
         let running = manager.clone();
         let condition = lifespan.config_eos_ready.clone();
+        let cancelled = stopped.clone();
         let sleeper = tokio_sleeper(stopped);
         Some(tokio::spawn(async move {
+            // A task cancelled before it first runs never enters `manager.run`.
+            if *cancelled.borrow() {
+                return Ok(RunEnd::Cancelled);
+            }
             running
                 .run(
                     TICK_INTERVAL,
@@ -156,7 +161,7 @@ pub async fn startup(
 }
 
 /// The shutdown of `lifespan` (after its `yield`). The cancellation reaches the tick
-/// loop at its next sleep.
+/// loop at its next sleep; a loop whose task has not run yet does not start.
 ///
 /// # Errors
 ///

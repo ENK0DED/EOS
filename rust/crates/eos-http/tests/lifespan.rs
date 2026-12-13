@@ -189,3 +189,48 @@ fn order_of_the_lifespan() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+#[test]
+fn an_immediate_shutdown_starts_no_job() {
+    // `retention_manager_task.cancel()` before the task first runs: `manager.run` never
+    // starts, neither the condition nor a job is called (0 calls in the reference, with
+    // the configuration ready, the clock at 500 and every interval 1).
+    let calls: Events = Arc::new(Mutex::new(Vec::new()));
+    let counting = |name: &'static str| {
+        let calls = calls.clone();
+        JobFn::Sync(Arc::new(move || {
+            push(&calls, name.to_owned());
+            Ok(())
+        }))
+    };
+    let noop = || JobFn::Sync(Arc::new(|| Ok(())));
+    let condition_calls = calls.clone();
+    let lifespan = Lifespan {
+        config_initialized: Arc::new(|| true),
+        setup_config: noop(),
+        set_cache_folder: noop(),
+        singletons_init: noop(),
+        load_eos_state: noop(),
+        config_getter: Arc::new(|_key: &str| Ok(Value::Float(1.0))),
+        jobs: FUNCTIONS.map(counting),
+        config_eos_ready: Condition::Sync(Arc::new(move || {
+            push(&condition_calls, "config_eos_ready".to_owned());
+            Ok(true)
+        })),
+        save_eos_state: noop(),
+        stop_eosdash: noop(),
+    };
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let sink: Arc<dyn LogSink> = Arc::new(Sink(calls.clone()));
+    runtime
+        .block_on(async {
+            let started = startup(&lifespan, Arc::new(|| 500.0), sink, None).await?;
+            shutdown(started, &lifespan).await
+        })
+        .unwrap_or_else(|error| panic!("{error:?}"));
+    let calls = calls.lock().unwrap_or_else(PoisonError::into_inner).clone();
+    assert_eq!(calls, Vec::<String>::new());
+}

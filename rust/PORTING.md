@@ -11597,7 +11597,7 @@ matches.
 | Rule | Proof |
 |---|---|
 | Startup: `setup_eos_config` only when `config_initialized()` is false, then `set_cache_folder` (its argument is computed by the hook: `None` or `<cache path>/numba`), `singletons_init`, `load_eos_state`; the manager with `shutdown_timeout=10`; the six jobs in the order `supervise_eosdash` (`server/eosdash_supervise_interval_sec`, fallback 5.0), `autosave_config`, `cache_clear`, `save_eos_database`, `compact_eos_database`, `manage_energy` (function `ems_manage_energy`), fallback 300.0, no hooks; the tick loop with `tick_interval=5.0`, `activation_check_interval=5.0`, `activation_condition=config_eos_ready`, started when the startup yields. | `configuration made by run_eos`, `configuration made here` |
-| Shutdown: the tick loop cancelled and awaited (`tick loop cancelled, shutting down...`), then `save_eos_state`, then `stop_eosdash`. A failing step ends the startup or the shutdown there with its exception. | every call, `* fails` |
+| Shutdown: the tick loop cancelled and awaited (`tick loop cancelled, shutting down...`), then `save_eos_state`, then `stop_eosdash`. A failing step ends the startup or the shutdown there with its exception. A loop whose task has not run when the shutdown begins never starts: no condition, no job, no line (`asyncio` cancels a task before its first step). | every call, `* fails`; `lifespan::an_immediate_shutdown_starts_no_job` |
 | uvicorn around it (`serve_with_lifespan`): `Waiting for application startup.`, `Application startup complete.` or the exception and `Application startup failed. Exiting.` with exit status 3 (`STARTUP_FAILURE`) before the server starts; after the server `Waiting for application shutdown.` and `Application shutdown complete.` or `Application shutdown failed. Exiting.`. With `Pins` the manager goes to the control routes and its loop does not run. | `lifespan::serve_with_lifespan` (from `uvicorn/lifespan/on.py` and `server.py`, not recorded) |
 
 ### Deliberate changes and the case that catches them
@@ -11649,6 +11649,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | 100 columns without a terminal instead of 80 | `cli::command_line` (`help unset columns`) |
 | The repr of an invalid port file not cut at 200 characters | `healthcheck::probe` (`long text`) |
 | 204 counted healthy | `healthcheck::probe` (`another success`) |
+| The tick loop started although the shutdown began before its task ran | `lifespan::an_immediate_shutdown_starts_no_job` |
 | `save_eos_state` before the tick loop is cancelled | `lifespan::order_of_the_lifespan` |
 | Fallback of `supervise_eosdash` 300.0 | `lifespan::order_of_the_lifespan` |
 | `setup_eos_config` also when the configuration exists | `lifespan::order_of_the_lifespan` (`configuration made by run_eos`) |
@@ -11700,7 +11701,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
   timeout (`timed out`) and connect timeout (`<urlopen error timed out>`) are not
   recorded (3 s each). The temporary file of `publish_port` is named `tmp` and 8
   characters as `tempfile` names it, from another random source.
-- The lifespan: a cancellation reaches the tick loop at its next sleep (the reference
+- The lifespan: a cancellation reaches a running tick loop at its next sleep (the reference
   can also cancel inside an `async` activation condition, which `config_eos_ready` is
   not); the traceback that Starlette's `lifespan.startup.failed` carries is logged as
   `<class>: <text>`. The server binary of EOS that puts the lifespan, the handlers and
