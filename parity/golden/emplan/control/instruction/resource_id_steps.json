@@ -733,6 +733,275 @@
    }
   },
   {
+   "label": "set of numbers",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": ["set", 1, 2, 100, 5, 36, -10]
+      }
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id='{1, 2, 100, 5, 36, -10}@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='{1, 2, 100, 5, 36, -10}')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "{1, 2, 100, 5, 36, -10}@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "{1, 2, 100, 5, 36, -10}@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "{1, 2, 100, 5, 36, -10}"
+     },
+     "dump_python_json": {
+      "id": "{1, 2, 100, 5, 36, -10}@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "{1, 2, 100, 5, 36, -10}"
+     },
+     "dump_json": "{\"id\":\"{1, 2, 100, 5, 36, -10}@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"{1, 2, 100, 5, 36, -10}\"}",
+     "eos_dump_json": "{\"id\": \"{1, 2, 100, 5, 36, -10}@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"{1, 2, 100, 5, 36, -10}\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
+   "label": "frozenset of numbers in a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "steps": [
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": [
+        "list",
+        ["frozenset", 0, 2305843009213693952, 2, 16, 8, -1]
+       ]
+      }
+     ],
+     [
+      "validate",
+      "OMBCInstruction",
+      {
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "resource_id": "next"
+      }
+     ]
+    ]
+   },
+   "result": {
+    "0 ok": {
+     "repr": "OMBCInstruction(id='[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]@00000000-0000-4000-8000-000000000001",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]"
+     },
+     "dump_python_json": {
+      "id": "[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]@00000000-0000-4000-8000-000000000001",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]"
+     },
+     "dump_json": "{\"id\":\"[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]\"}",
+     "eos_dump_json": "{\"id\": \"[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"[frozenset({0, 2305843009213693952, 2, 8, 16, -1})]\"}"
+    },
+    "1 ok": {
+     "repr": "OMBCInstruction(id='next@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 10, 27, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), abnormal_condition=False, type='OMBCInstruction', operation_mode_id='heat', operation_mode_factor=0.5, resource_id='next')",
+     "fields_set": ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+     "value": [
+      "model",
+      "OMBCInstruction",
+      {
+       "id": "next@00000000-0000-4000-8000-000000000002",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "OMBCInstruction",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+      },
+      ["execution_time", "id", "operation_mode_factor", "operation_mode_id"],
+      null
+     ],
+     "dump": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_python_json": {
+      "id": "next@00000000-0000-4000-8000-000000000002",
+      "execution_time": "2024-10-27T00:00:00+02:00",
+      "abnormal_condition": false,
+      "type": "OMBCInstruction",
+      "operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "resource_id": "next"
+     },
+     "dump_json": "{\"id\":\"next@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-10-27T00:00:00+02:00\",\"abnormal_condition\":false,\"type\":\"OMBCInstruction\",\"operation_mode_id\":\"heat\",\"operation_mode_factor\":0.5,\"resource_id\":\"next\"}",
+     "eos_dump_json": "{\"id\": \"next@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-10-27 00:00:00+02:00\", \"abnormal_condition\": false, \"type\": \"OMBCInstruction\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.5, \"resource_id\": \"next\"}"
+    }
+   }
+  },
+  {
    "label": "scalars in a list",
    "args": {
     "ctx": {

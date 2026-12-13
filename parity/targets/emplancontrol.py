@@ -898,6 +898,9 @@ def _resource_id_case() -> Case:
             "containers",
             {"a": [1, (2,), {3}, frozenset({4}), set(), frozenset(), (), [], {}], (1, 2): "b"},
         ),
+        # A set writes its items in the order it iterates them (by their hashes).
+        ("set of numbers", {5, 1, 2, -10, 100, 36}),
+        ("frozenset of numbers in a list", [frozenset({16, 8, 2, 0, -1, 2**61})]),
         ("scalars in a list", ["it's", 'say "x"', "\n\t\u00e9", b"x'", 1.5, 1e16, None, True]),
         ("non-finite floats", [float("nan"), float("inf"), -float("inf")]),
         ("objects in a tuple", (emplan.CommodityQuantity.ELECTRIC_POWER_L1, day_after, power)),
