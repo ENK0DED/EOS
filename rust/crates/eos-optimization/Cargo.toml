@@ -14,7 +14,9 @@ workspace = true
 [dependencies]
 eos-appliance.workspace = true
 eos-coremodel.workspace = true
+eos-devsettings.workspace = true
 eos-emplan.workspace = true
+eos-heatpump.workspace = true
 eos-kernel.workspace = true
 eos-models.workspace = true
 eos-numeric.workspace = true
@@ -30,3 +32,5 @@ num-traits.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true
+eos-profile.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }

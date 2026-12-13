@@ -544,3 +544,75 @@ pub fn forecasts(
         &read(&supplied.feed_in_tariff_per_wh, "feed_in_tariff_wh", false)?,
     )
 }
+
+/// Inputs of `PlanningRequest.resolve` and `run_planning` for one EMS run.
+/// Application time is the caller's eos-time context, including generated IDs.
+pub struct PlanningRequest<'a, 'r> {
+    /// Optimization, grid and tariff settings.
+    pub settings: &'r RequestSettings,
+    /// Control and tail horizons.
+    pub sizes: &'r crate::grid::GridSizes,
+    /// First control slot.
+    pub start: &'r eos_time::datetime::DateTime,
+    /// Time of the run.
+    pub observation: &'r eos_time::datetime::DateTime,
+    /// Forecast series from midnight.
+    pub supplied: &'r RuntimeForecasts,
+    /// Configured devices in declaration order.
+    pub devices: &'r crate::requestdevices::Devices<'a>,
+    /// Runtime SoC and plug-in data.
+    pub observations: &'r crate::requestdevices::Observations,
+    /// Age limit for a measured SoC.
+    pub max_age_seconds: i64,
+    /// Measurements bound to the observation.
+    pub measurements: &'r dyn crate::requestdevices::Measurements,
+    /// Configured sources, blocks and presence data.
+    pub thermal: crate::thermal::ThermalResolver<'r>,
+}
+
+impl<'a> PlanningRequest<'a, '_> {
+    /// `PlanningRequest.resolve`, in the same order as the reference.
+    ///
+    /// # Errors
+    /// A blocked configuration, unusable forecast or invalid device input.
+    pub fn resolve(
+        &self,
+        prediction: &mut dyn crate::forecast::PredictionSource,
+        log: &mut Vec<String>,
+    ) -> Result<PlanningTask<'a>> {
+        self.settings.check_block()?;
+        let grid = crate::grid::build_time_grid(self.sizes, self.start, self.observation)?;
+        let series = forecasts(&grid, prediction, self.supplied)?;
+        let ids = self
+            .thermal
+            .sources
+            .iter()
+            .map(|s| s.id.as_str())
+            .collect::<Vec<_>>();
+        let mut resolver = crate::requestdevices::DeviceResolver {
+            grid: &grid,
+            runtime: self.observations,
+            measurements: self.measurements,
+            max_age_seconds: self.max_age_seconds,
+            prices: Some(&series.price_per_wh),
+            log,
+        };
+        let devices = resolver.resolve(self.devices, &ids)?;
+        let (thermal, warnings) = self.thermal.resolve(&grid, prediction, true)?;
+        planning_task(grid, series, devices, thermal, warnings, self.settings)
+    }
+}
+
+/// EMS entry point. Returns all representations together so the caller can retain
+/// the last successful outcome if a later request fails.
+///
+/// # Errors
+/// A request or search failure.
+pub fn plan_request<'a>(
+    request: &PlanningRequest<'a, '_>,
+    prediction: &mut dyn crate::forecast::PredictionSource,
+    run: crate::planner::PlanningRun<'_>,
+    log: &mut Vec<String>,
+) -> Result<crate::solution::PlanningOutcome<'a>> {
+    crate::planner::run_planning(request.resolve(prediction, log)?, run)
+}

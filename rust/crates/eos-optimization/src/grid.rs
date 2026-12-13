@@ -190,6 +190,12 @@ pub fn build_time_grid(
         .tail_horizon_hours
         .checked_mul(per_hour)
         .ok_or_else(too_large)?;
+    if control > crate::forecast::MAX_FORECAST_SLOTS as i64
+        || configured_tail < 0
+        || prediction_hours > crate::forecast::MAX_FORECAST_SLOTS as i64
+    {
+        return Err(Error::undefined("forecast grid outside supported size"));
+    }
     let origin = start.start_of("day")?;
     let first = trunc_int(seconds_between(start, &origin)? / interval_seconds as f64)
         .ok_or_else(too_large)?;

@@ -410,12 +410,15 @@ version = "0.0.0"
 dependencies = [
  "eos-appliance",
  "eos-coremodel",
+ "eos-devsettings",
  "eos-emplan",
+ "eos-heatpump",
  "eos-kernel",
  "eos-models",
  "eos-numeric",
  "eos-objective",
  "eos-parity",
+ "eos-profile",
  "eos-pydantic",
  "eos-pydantic-time",
  "eos-search",
@@ -424,6 +427,7 @@ dependencies = [
  "eos-timewindow",
  "num-bigint",
  "num-traits",
+ "serde_json",
 ]
 
 [[package]]

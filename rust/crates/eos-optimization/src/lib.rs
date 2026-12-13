@@ -10,6 +10,7 @@
 //! an input. `rust/PORTING.md` (section `eos-optimization`) lists what is ported and what
 //! differs.
 
+pub mod devices;
 pub mod devicesabc;
 pub mod error;
 pub mod forecast;
@@ -21,5 +22,6 @@ pub mod requestdevices;
 pub mod solution;
 pub mod solutionmodel;
 pub mod task;
+pub mod thermal;
 
 pub use error::{Error, Result};

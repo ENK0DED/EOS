@@ -517,3 +517,4 @@ fn request_cases() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+mod devices;

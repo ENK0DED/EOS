@@ -668,5 +668,11 @@ TARGETS = {
             "parity.targets.optimizationrequest",
             "the planning task and forecasts of optimization.request.request",
         ),
+        Target(
+            "optimization_devices",
+            "optimization/devices",
+            "parity.targets.optimizationdevices",
+            "configured devices, measurements, thermal inputs and resource history",
+        ),
     )
 }
