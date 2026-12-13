@@ -12,6 +12,14 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-adapter.workspace = true
+eos-ems.workspace = true
+eos-optimization.workspace = true
+eos-requests.workspace = true
+eos-solar.workspace = true
+eos-liveprices.workspace = true
+eos-legacy.workspace = true
+serde_json.workspace = true
 eos-cache.workspace = true
 eos-core.workspace = true
 eos-data.workspace = true
@@ -28,7 +36,6 @@ eos-pydantic.workspace = true
 eos-providersettings.workspace = true
 eos-devsettings.workspace = true
 eos-profile.workspace = true
-serde_json.workspace = true
 eos-parity.workspace = true
 eos-pydantic-time.workspace = true
 num-bigint.workspace = true
