@@ -254,3 +254,57 @@ fn validation_lends_its_fields_at_30000_levels() {
         }
     });
 }
+
+/// A tuple nested 15,000 and 30,000 levels deep is a dict key and a set member on a 2 MiB
+/// stack: the hash check walks it with a stack of its own (`unhashable_type`, `py_hash`),
+/// and finds the list at the bottom of the same tuple. The test releases what it holds with
+/// `drop_deep`.
+#[test]
+fn a_deep_tuple_is_a_key_and_a_set_member() {
+    use eos_pydantic::stack::drop_deep;
+    use eos_pydantic::value::{py_hash, try_py_set, unhashable_type};
+    on_small_stack(|| {
+        for levels in [15_000, 30_000] {
+            for (leaf, unhashable) in [
+                (Value::from(1), None),
+                (Value::List(Vec::new()), Some("list")),
+            ] {
+                let mut key = leaf;
+                for _ in 0..levels {
+                    key = Value::Tuple(vec![key]);
+                }
+                assert_eq!(unhashable_type(&key).as_deref(), unhashable, "{levels}");
+                assert_eq!(py_hash(&key).is_some(), unhashable.is_none(), "{levels}");
+                let mut dict = Dict::new();
+                let inserted = dict.try_insert(key.clone(), Value::from(1));
+                let set = try_py_set(vec![key.clone(), Value::from(2)]);
+                match unhashable {
+                    None => {
+                        assert!(inserted.is_ok(), "{levels}");
+                        assert_eq!(dict.len(), 1);
+                        let set = set.expect("a set");
+                        assert_eq!(set.len(), 2);
+                        for member in set {
+                            drop_deep(member);
+                        }
+                    }
+                    Some(type_name) => {
+                        let message = format!("unhashable type: '{type_name}'");
+                        let error = inserted.expect_err("an unhashable key");
+                        assert_eq!(
+                            (error.class.as_str(), error.message.as_str()),
+                            ("TypeError", message.as_str())
+                        );
+                        let error = set.expect_err("an unhashable member");
+                        assert_eq!(
+                            (error.class.as_str(), error.message.as_str()),
+                            ("TypeError", message.as_str())
+                        );
+                    }
+                }
+                drop_deep(Value::Dict(dict));
+                drop_deep(key);
+            }
+        }
+    });
+}
