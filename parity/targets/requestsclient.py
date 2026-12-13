@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import codecs
 import encodings.aliases
+import json
 import pkgutil
 import random
 import re
@@ -1989,6 +1990,144 @@ def _record_redirects() -> Case:
     return case
 
 
+def urlopen_exchange(
+    answers: list[dict[str, Any]], url: str, event: dict[str, Any], timeout: float
+) -> dict[str, Any]:
+    """The notification POST of ``core/ems.py`` (``_post_notification``) to the server.
+
+    Args:
+        answers: The script of the server, as for ``exchange``.
+        url: The ``notify_url``, with ``{port}``, ``{closed}`` and ``{stuck}`` as for
+            ``exchange``.
+        event: The event, written with ``json.dumps``.
+        timeout: The timeout of ``urlopen`` (``NOTIFY_TIMEOUT_SECONDS`` is 5.0).
+
+    Returns:
+        ``seen`` as for ``exchange``; ``outcome``: ``response`` (``status``, ``reason``,
+        ``url`` and the body ``read()`` returns) or ``raised``, whose text the call site
+        logs.
+    """
+    closed = _closed_port()
+    stuck = _Stuck() if "{stuck}" in url else None
+    stuck_port = stuck.port if stuck is not None else 0
+    server = _Server(answers)
+    server.answers = [_with_ports(answer, server.port, closed) for answer in answers]
+    norm = _Normalize(server.port, closed, stuck_port)
+    try:
+        try:
+            request = urllib.request.Request(  # noqa: S310 - the URL of the case
+                norm.url(url, server.port, closed, stuck_port),
+                data=json.dumps(event).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
+                body = response.read()
+                outcome: dict[str, Any] = {
+                    "response": {
+                        "status": response.status,
+                        "reason": response.reason,
+                        "url": norm.text(response.url),
+                        "body": body,
+                    }
+                }
+        except Exception as error:  # noqa: BLE001 - every exception is a result here
+            outcome = {"raised": _exception(error, norm)}
+    finally:
+        server.close()
+        if stuck is not None:
+            stuck.close()
+    seen = [
+        {
+            "connection": item["connection"],
+            "head": [norm.data(line) for line in item["head"]],
+            "body": item["body"],
+        }
+        for item in server.seen
+    ]
+    return {"seen": seen, "outcome": outcome}
+
+
+def _record_urlopen() -> Case:
+    case = Case(
+        "requests/client/urlopen_exchange",
+        urlopen_exchange,
+        "The notification POST of core/ems.py with urllib.request against the scripted "
+        "server: what the server reads, and the answer or the exception whose text the "
+        "call site logs.",
+    )
+    event = {
+        "event": "optimization_completed",
+        "algorithm": "ohmrakel42",
+        "completed_at": "2026-09-16T08:20:30+00:00",
+        "duration_s": 12.3,
+    }
+    url = "http://127.0.0.1:{port}/hook"
+    ok = _reply(200, "OK", [("Content-Type", "application/json")], b'{"ok": true}')
+    calls: list[tuple[str, list[dict[str, Any]], str, float]] = [
+        ("200", [ok], url, 5.0),
+        ("204 no body", [_reply(204, "No Content")], url, 5.0),
+        (
+            "200 chunked",
+            [_answer(_status(200) + b"Transfer-Encoding: chunked\r\n\r\n2\r\nok\r\n0\r\n\r\n")],
+            url,
+            5.0,
+        ),
+        ("200 until close", [_answer(_status(200) + b"\r\nbody to the end", close=True)], url, 5.0),
+        ("path and query", [ok], "http://127.0.0.1:{port}/api/webhook/eos?token=a%20b", 5.0),
+        ("no path", [ok], "http://127.0.0.1:{port}", 5.0),
+        ("host name", [ok], "http://localhost:{port}/hook", 5.0),
+        ("400", [_reply(400, "Bad Request", body=b"no")], url, 5.0),
+        ("404", [_reply(404, "Not Found")], url, 5.0),
+        ("500", [_reply(500, "Internal Server Error", body=b"{}")], url, 5.0),
+        ("302 to GET", [_reply(302, "Found", [("Location", "/other")]), ok], url, 5.0),
+        (
+            "303 absolute",
+            [_reply(303, "See Other", [("Location", "http://127.0.0.1:{port}/x")]), ok],
+            url,
+            5.0,
+        ),
+        (
+            "307 not followed",
+            [_reply(307, "Temporary Redirect", [("Location", "/other")])],
+            url,
+            5.0,
+        ),
+        ("refused", [], "http://127.0.0.1:{closed}/hook", 5.0),
+        ("connect timeout", [], "http://127.0.0.1:{stuck}/hook", 0.3),
+        (
+            "read timeout",
+            [{"pieces": [[1.5, _status(200) + b"Content-Length: 0\r\n\r\n"]], "close": True}],
+            url,
+            0.3,
+        ),
+        (
+            "read timeout in body",
+            [
+                {
+                    "pieces": [[0.0, _status(200) + b"Content-Length: 4\r\n\r\nok"], [1.5, b"ok"]],
+                    "close": True,
+                }
+            ],
+            url,
+            0.3,
+        ),
+        ("closed without answer", [{"pieces": [], "close": True}], url, 5.0),
+        ("garbage status line", [_answer(b"garbage\r\n\r\n", close=True)], url, 5.0),
+        (
+            "short body",
+            [_answer(_status(200) + b"Content-Length: 10\r\n\r\nabc", close=True)],
+            url,
+            5.0,
+        ),
+        ("no host", [], "http:///hook", 5.0),
+    ]
+    # ``notify_url`` takes only http:// and https:// URLs (``EnergyManagementCommonSettings``).
+    for label, answers, target, timeout in calls:
+        case.call(label, answers, target, event, timeout)
+    return case
+
+
 class _Unchanged:
     """The normalization of the fixture cases: nothing depends on the run."""
 
@@ -2270,7 +2409,7 @@ def record() -> list[Case]:
     """Record the cases."""
     cases = [_record_prepare(), _record_inflate(), *_record_text(), _record_codec_lookup()]
     cases += [_record_responses(), _record_encodings(), _record_redirects(), _record_failures()]
-    cases += [_record_fixtures()]
+    cases += [_record_fixtures(), _record_urlopen()]
     case = Case(
         "requests/client/hierarchy",
         hierarchy,

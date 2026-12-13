@@ -43,7 +43,7 @@ impl Seconds {
         }
     }
 
-    fn duration(self) -> Result<Duration> {
+    pub(crate) fn duration(self) -> Result<Duration> {
         let secs = match self {
             Seconds::Int(n) => n as f64,
             Seconds::Float(f) => f,
@@ -193,7 +193,7 @@ fn strerror(errno: i32) -> String {
 
 /// A failed socket operation as Python sees it.
 #[derive(Clone, Debug)]
-enum SockError {
+pub(crate) enum SockError {
     /// `TimeoutError('timed out')` of a socket timeout.
     Timeout,
     /// `OSError(errno, strerror)`.
@@ -207,7 +207,7 @@ enum SockError {
 }
 
 impl SockError {
-    fn from_io(error: &io::Error) -> SockError {
+    pub(crate) fn from_io(error: &io::Error) -> SockError {
         if let Some(tls) = error
             .get_ref()
             .and_then(|inner| inner.downcast_ref::<rustls::Error>())
@@ -242,7 +242,7 @@ impl SockError {
     }
 
     /// `str(error)`.
-    fn text(&self) -> Result<String> {
+    pub(crate) fn text(&self) -> Result<String> {
         match self {
             SockError::Timeout => Ok("timed out".to_owned()),
             SockError::Os(errno) => Ok(format!("[Errno {errno}] {}", strerror(*errno))),
@@ -281,7 +281,19 @@ impl Stream {
         }
     }
 
-    fn write_all(&mut self, bytes: &[u8]) -> io::Result<()> {
+    /// A new plain connection.
+    pub(crate) fn plain(tcp: TcpStream) -> Self {
+        Stream { tcp, tls: None }
+    }
+
+    /// The read and write timeouts of the socket; `None`: [`MAX_ANSWER_TIME`].
+    pub(crate) fn set_timeouts(&self, timeout: Option<Duration>) {
+        let wait = Some(timeout.unwrap_or(MAX_ANSWER_TIME));
+        let _ = self.tcp.set_read_timeout(wait);
+        let _ = self.tcp.set_write_timeout(wait);
+    }
+
+    pub(crate) fn write_all(&mut self, bytes: &[u8]) -> io::Result<()> {
         match self.tls.as_mut() {
             Some(session) => rustls::Stream::new(session.as_mut(), &mut self.tcp).write_all(bytes),
             None => self.tcp.write_all(bytes),
@@ -290,7 +302,7 @@ impl Stream {
 
     /// The TLS handshake of a new https connection, under the connect timeout as
     /// urllib3 does it.
-    fn handshake(
+    pub(crate) fn handshake(
         &mut self,
         config: Arc<ClientConfig>,
         host: &str,
@@ -400,9 +412,9 @@ impl Pools {
 
 /// The message of the response headers: `(name, value)` as `email` parses them
 /// (`compat32`), in order.
-type Message = Vec<(String, String)>;
+pub(crate) type Message = Vec<(String, String)>;
 
-fn message_get<'a>(message: &'a Message, name: &str) -> Option<&'a str> {
+pub(crate) fn message_get<'a>(message: &'a Message, name: &str) -> Option<&'a str> {
     let name = pystr::lower(name);
     message
         .iter()
@@ -563,14 +575,14 @@ pub const MAX_ANSWER_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_ANSWER_TIME: Duration = Duration::from_secs(600);
 
 /// The `ConnectionError` of an answer beyond [`MAX_ANSWER_BYTES`].
-fn too_large() -> String {
+pub(crate) fn too_large() -> String {
     format!("EOS: the answer exceeds the limit of {MAX_ANSWER_BYTES} bytes")
 }
 
 /// The buffered reader of a response (`sock.makefile("rb")`): each response has its own;
 /// what it read ahead is lost with it.
 #[derive(Debug)]
-struct Buffer {
+pub(crate) struct Buffer {
     data: Vec<u8>,
     pos: usize,
     eof: bool,
@@ -581,7 +593,7 @@ struct Buffer {
 }
 
 impl Buffer {
-    fn new(read_timeout: Option<Duration>) -> Self {
+    pub(crate) fn new(read_timeout: Option<Duration>) -> Self {
         Buffer {
             data: Vec::new(),
             pos: 0,
@@ -646,7 +658,7 @@ impl Buffer {
     }
 
     /// `readline(limit)`.
-    fn readline(
+    pub(crate) fn readline(
         &mut self,
         stream: &mut Stream,
         limit: usize,
@@ -669,7 +681,11 @@ impl Buffer {
     }
 
     /// `read(n)`: `n` bytes, or fewer at the end of the stream.
-    fn read(&mut self, stream: &mut Stream, n: usize) -> std::result::Result<Vec<u8>, SockError> {
+    pub(crate) fn read(
+        &mut self,
+        stream: &mut Stream,
+        n: usize,
+    ) -> std::result::Result<Vec<u8>, SockError> {
         while self.available().len() < n {
             if !self.fill(stream)? {
                 break;
@@ -680,23 +696,31 @@ impl Buffer {
     }
 }
 
-const MAXLINE: usize = 65536;
+pub(crate) const MAXLINE: usize = 65536;
 const MAXHEADERS: usize = 100;
 const MAX_CHUNK_LINE: usize = 65536;
 const READ_CHUNK: usize = 10240;
 
 /// An exception of `http.client` while reading the response head: its `repr`.
-enum HeadError {
+pub(crate) enum HeadError {
     Sock(SockError),
-    Http(String),
+    /// An exception of `http.client`: its class and `str()` (its one argument).
+    Http(&'static str, String),
+}
+
+impl HeadError {
+    /// `repr()` of the exception of `http.client`.
+    fn http_repr(class: &str, message: &str) -> String {
+        format!("{class}({})", pystr::repr(message))
+    }
 }
 
 /// The head of a response as `http.client` reads it.
-struct Head {
-    status: u16,
-    reason: String,
+pub(crate) struct Head {
+    pub(crate) status: u16,
+    pub(crate) reason: String,
     version: u8,
-    message: Message,
+    pub(crate) message: Message,
 }
 
 /// `str.split(None, n)` of Python.
@@ -734,15 +758,17 @@ fn read_status(
     let line = latin1(&raw);
     if raw.len() > MAXLINE {
         return Err(HeadError::Http(
-            "LineTooLong('got more than 65536 bytes when reading status line')".to_owned(),
+            "LineTooLong",
+            "got more than 65536 bytes when reading status line".to_owned(),
         ));
     }
     if raw.is_empty() {
         return Err(HeadError::Http(
-            "RemoteDisconnected('Remote end closed connection without response')".to_owned(),
+            "RemoteDisconnected",
+            "Remote end closed connection without response".to_owned(),
         ));
     }
-    let bad = || HeadError::Http(format!("BadStatusLine({})", pystr::repr(&line)));
+    let bad = || HeadError::Http("BadStatusLine", line.clone());
     let parts = split_whitespace(&line, 2);
     let (version, status, reason) = match parts.as_slice() {
         [v, s, r] => (*v, *s, *r),
@@ -784,13 +810,15 @@ fn read_header_lines(
             .map_err(HeadError::Sock)?;
         if line.len() > MAXLINE {
             return Err(HeadError::Http(
-                "LineTooLong('got more than 65536 bytes when reading header line')".to_owned(),
+                "LineTooLong",
+                "got more than 65536 bytes when reading header line".to_owned(),
             ));
         }
         lines += 1;
         if lines > MAXHEADERS {
             return Err(HeadError::Http(
-                "HTTPException('got more than 100 headers')".to_owned(),
+                "HTTPException",
+                "got more than 100 headers".to_owned(),
             ));
         }
         let end = line.as_slice() == b"\r\n" || line.as_slice() == b"\n" || line.is_empty();
@@ -802,7 +830,10 @@ fn read_header_lines(
 }
 
 /// `HTTPResponse.begin` of `http.client` up to the headers.
-fn read_head(buffer: &mut Buffer, stream: &mut Stream) -> std::result::Result<Head, HeadError> {
+pub(crate) fn read_head(
+    buffer: &mut Buffer,
+    stream: &mut Stream,
+) -> std::result::Result<Head, HeadError> {
     let (version, status, reason) = loop {
         let (version, status, reason) = read_status(buffer, stream)?;
         if status != 100 {
@@ -816,10 +847,7 @@ fn read_head(buffer: &mut Buffer, stream: &mut Stream) -> std::result::Result<He
     } else if version.starts_with("HTTP/1.") {
         11
     } else {
-        return Err(HeadError::Http(format!(
-            "UnknownProtocol({})",
-            pystr::repr(&version)
-        )));
+        return Err(HeadError::Http("UnknownProtocol", version));
     };
     let raw = read_header_lines(buffer, stream)?;
     Ok(Head {
@@ -1266,7 +1294,7 @@ fn extend_limited(content: &mut Vec<u8>, data: Vec<u8>) -> std::result::Result<(
 /// `ValueError` of `int`. A negative size makes `http.client` read a negative length,
 /// whose `ValueError` passes urllib3 and requests unchanged. A size beyond 2**64 is
 /// `u64::MAX`: no server sends as much, and the read fails as for any short chunk.
-fn int_base16(raw: &[u8]) -> Option<Result<u64>> {
+pub(crate) fn int_base16(raw: &[u8]) -> Option<Result<u64>> {
     let text: String = raw.iter().map(|&b| char::from(b)).collect();
     if !raw.is_ascii() {
         return None;
@@ -1394,15 +1422,42 @@ fn write_request(
     Ok(out)
 }
 
+/// `str(socket.gaierror)` of a failed lookup, from the text of the standard library
+/// (`failed to lookup address information: <gai_strerror>`): `[Errno <n>] <text>` with the
+/// numbers of glibc.
+pub(crate) fn gai_text(rust: &str) -> String {
+    const GAI: [(i32, &str); 12] = [
+        (-1, "Bad value for ai_flags"),
+        (-2, "Name or service not known"),
+        (-3, "Temporary failure in name resolution"),
+        (-4, "Non-recoverable failure in name resolution"),
+        (-5, "No address associated with hostname"),
+        (-6, "ai_family not supported"),
+        (-7, "ai_socktype not supported"),
+        (-8, "Servname not supported for ai_socktype"),
+        (-9, "Address family for hostname not supported"),
+        (-10, "Memory allocation failure"),
+        (-11, "System error"),
+        (-12, "Argument buffer overflow"),
+    ];
+    let text = rust
+        .strip_prefix("failed to lookup address information: ")
+        .unwrap_or(rust);
+    match GAI.iter().find(|(_, known)| *known == text) {
+        Some((errno, known)) => format!("[Errno {errno}] {known}"),
+        None => text.to_owned(),
+    }
+}
+
 /// `create_connection` of urllib3: every address of the host, the error of the last.
-fn connect(
+pub(crate) fn connect(
     host: &str,
     port: u16,
     timeout: Option<Duration>,
 ) -> std::result::Result<TcpStream, ConnectError> {
     let addresses: Vec<SocketAddr> = match (host, port).to_socket_addrs() {
         Ok(found) => found.collect(),
-        Err(error) => return Err(ConnectError::Resolve(error.to_string())),
+        Err(error) => return Err(ConnectError::Resolve(gai_text(&error.to_string()))),
     };
     let mut last = None;
     for address in addresses {
@@ -1421,13 +1476,16 @@ fn connect(
     }
     Err(match last {
         Some(error) => ConnectError::Sock(error),
-        None => ConnectError::Resolve("getaddrinfo returns an empty list".to_owned()),
+        None => ConnectError::NoAddress,
     })
 }
 
-enum ConnectError {
+pub(crate) enum ConnectError {
     Sock(SockError),
+    /// `socket.gaierror`: its `str()`.
     Resolve(String),
+    /// `OSError("getaddrinfo returns an empty list")`.
+    NoAddress,
 }
 
 /// `HTTPAdapter.send(request, timeout=timeout)` of requests without redirects: the
@@ -1554,10 +1612,26 @@ pub(crate) fn send(
                     ));
                 }
                 Err(ConnectError::Resolve(text)) => {
-                    return Err(Error::unported(format!(
-                        "a failed name resolution of {}: {text}",
-                        pystr::repr(&key.host)
-                    )));
+                    let message = format!(
+                        "{}: Failed to resolve '{}' ({text})",
+                        key.connection_str(),
+                        key.host
+                    );
+                    return Err(Error::new(
+                        Class::ConnectionError,
+                        max_retries(format!("NameResolutionError({})", pystr::repr(&message))),
+                    ));
+                }
+                Err(ConnectError::NoAddress) => {
+                    let message = format!(
+                        "{}: Failed to establish a new connection: getaddrinfo returns an \
+                         empty list",
+                        key.connection_str()
+                    );
+                    return Err(Error::new(
+                        Class::ConnectionError,
+                        max_retries(format!("NewConnectionError({})", pystr::repr(&message))),
+                    ));
                 }
             }
         }
@@ -1594,7 +1668,9 @@ pub(crate) fn send(
             ));
         }
         Err(HeadError::Sock(error)) => return Err(aborted(error.repr()?)),
-        Err(HeadError::Http(repr)) => return Err(aborted(repr)),
+        Err(HeadError::Http(class, message)) => {
+            return Err(aborted(HeadError::http_repr(class, &message)));
+        }
     };
     let head_request = request.method == "HEAD";
     // http.client: chunked, will_close and length from the first of each header.
@@ -1709,6 +1785,19 @@ fn check_close(head: &Head) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gai_text_as_python_shows_a_gaierror() {
+        assert_eq!(
+            gai_text("failed to lookup address information: Name or service not known"),
+            "[Errno -2] Name or service not known"
+        );
+        assert_eq!(
+            gai_text("failed to lookup address information: Temporary failure in name resolution"),
+            "[Errno -3] Temporary failure in name resolution"
+        );
+        assert_eq!(gai_text("something else"), "something else");
+    }
 
     #[test]
     fn unfold_joins_obsolete_folds() {

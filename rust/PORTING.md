@@ -10763,46 +10763,6 @@ the limit of 67108864 bytes`, `EOS: the answer took longer than 600 seconds`). W
 connect timeout a write waits at most 600 s as well. Python reads such an answer until the
 memory runs out, or waits forever. The time limit has no test (it takes 600 s).
 
-### Not ported
-
-Typed error `Unported`:
-
-- a host that is not ASCII (the `idna` package, UTS 46), a bracketed (IPv6) netloc, a
-  percent escape followed by two characters beyond ASCII (Python's `str.isalnum` and
-  `int(h, 16)` on them), a list inside a list of params;
-- `apparent_encoding` (charset_normalizer) of content that is not printable ASCII, so
-  `text` of such content without a charset (`response_text`: the `text` of the UTF-8,
-  UTF-16 and UTF-32 JSON calls, both entries of `json utf-16-le odd length` and
-  `json invalid utf-8 ascii rest`);
-- decoding text in a codec other than UTF-8, UTF-8 with BOM, ISO-8859-1, ASCII and
-  cp1252 (the lookup itself is complete);
-- a JSON str with a lone surrogate, which a Rust `String` cannot hold (not recordable
-  either);
-- a redirect after a response that sets cookies (`redirect with cookie`): the cookie jar
-  of the session would send them along;
-- a redirect response whose body fails to read or decode (requests reads it raw and goes
-  on);
-- in the network transport: proxies from the environment (`*_proxy`), a CA bundle from
-  `REQUESTS_CA_BUNDLE` or `CURL_CA_BUNDLE`, an existing `.netrc` (`NETRC`, `~/.netrc`,
-  `~/_netrc`); the call is refused before anything is sent.
-
-Not offered: `data`, `files`, `cookies`, `auth`, hooks, `stream`, a session that lives
-over several calls (every call has pools of its own, as `requests.get` has).
-
-### Outside the parity bar
-
-Under the lowered bar (behaviour of the call sites, not a rebuild of `requests`), these
-stay refused or absent for good rather than waiting for a port: `apparent_encoding`
-(charset_normalizer) of content that is not printable ASCII and every text codec beyond
-UTF-8, UTF-8 with BOM, ISO-8859-1, ASCII and cp1252 (the call sites read `content`, or
-`json()` and `text` of JSON, which `application/json` makes UTF-8); hosts that are not ASCII (IDNA) and bracketed IPv6 hosts;
-percent escapes of non-ASCII characters in a host; nested lists in `params`; the cookie
-jar of the session and so redirects after `Set-Cookie`; the raw read of a redirect body
-that fails to decode; proxies, `.netrc` and CA bundles from the environment (refused
-before anything is sent); lone surrogates in JSON; the `history` of the responses in
-`history`; `data`, `files`, `cookies`, `auth`, hooks, `stream` and long-lived sessions;
-and the exact texts of failures that no call site distinguishes beyond those recorded
-already. 
 ### https (`tests/tls.rs`)
 
 TLS is rustls 0.23.46 with the `ring` provider under the port's own connection code
@@ -10846,6 +10806,76 @@ mistyped field, a status outside 0 to 65535) is refused with a `ValueError`; the
 harness of the reference fails at the start with a `KeyError` or later with a
 `TypeError`.
 
-### Still to port
+### The notification of `core/ems.py` (`requests/client/urlopen_exchange`)
 
-- `urllib.request` of `core/ems.py` (the notification POST).
+`urlopen(&UrlRequest, timeout)` is `urllib.request.urlopen` of CPython 3.13 as
+`_post_notification` calls it: `Request(url, data=json.dumps(event).encode(), headers=
+{"Content-Type": "application/json"}, method="POST")`, `timeout=5.0`, `read()`. The call
+site logs `str()` of any exception, so the cases compare the request on the wire, the
+answer and that text. `notify_url` takes only `http://` and `https://` URLs.
+
+| Rule | Case (label) |
+|---|---|
+| The request: `POST <selector> HTTP/1.1` (`/` for none), `Accept-Encoding: identity`, `Content-Length`, `Host` (as the URL writes it, with its port), `User-Agent: Python-urllib/3.13`, the caller's headers (`Content-Type`), `Connection: close`, the body. | `200`, `path and query`, `no path`, `host name` |
+| The answer: any status from 200 to 299, the body as `HTTPResponse.read()` reads it (by length, chunks or to the close; none for 204). | `200`, `204 no body`, `200 chunked`, `200 until close` |
+| Any other status raises `HTTPError: HTTP Error <code>: <reason>`, without reading the body. 301, 302 and 303 after the POST are followed as a GET without body and content headers (`Location`, else `URI`, joined to the URL); 307 and 308 after a POST are not followed (`HTTP Error 307: Temporary Redirect`). | `400`, `404`, `500`, `302 to GET`, `303 absolute`, `307 not followed` |
+| What fails before the request is sent is a `URLError`: `<urlopen error [Errno 111] Connection refused>`, `<urlopen error timed out>` (connect), `<urlopen error no host given>`, a failed name lookup `<urlopen error [Errno -2] Name or service not known>`, TLS `<urlopen error EOS TLS: ...>`. While the answer is read the exceptions pass unchanged: `TimeoutError: timed out`, `RemoteDisconnected: Remote end closed connection without response`, `BadStatusLine`, `IncompleteRead(3 bytes read, 7 more expected)` and the other `http.client` exceptions. | `refused`, `connect timeout`, `no host`, `read timeout`, `read timeout in body`, `closed without answer`, `garbage status line`, `short body`, `tests/tls.rs` |
+
+Deviations: an https notification is verified with the Mozilla roots of `webpki-roots`
+(urllib reads the store of the system); the limits of size and time of the requests port
+apply (an `OSError` with the text `EOS: ...`); proxies from the environment are refused
+(`Unported`) where urllib would follow them. Under the fixture harness of the REST cases
+the Python notification fails at its socket (`<urlopen error EOS parity: no network
+(connection to ...)>`); no REST case sets `notify_url`, and `urlopen` has no fixture
+transport.
+
+### Name lookups and proxies
+
+A failed name lookup (no DNS, a host that does not exist) is a `ConnectionError` of
+requests in the form of urllib3: `HTTPSConnectionPool(host='h', port=443): Max retries
+exceeded with url: / (Caused by NameResolutionError("HTTPSConnection(host='h', port=443):
+Failed to resolve 'h' ([Errno -2] Name or service not known)"))`, the number from the
+text of glibc's `gai_strerror` that the standard library hands over (`gai_text`, unit
+test; no case can record it without leaving 127.0.0.1). `no_proxy` alone is no reason
+to refuse a call: requests and urllib read it only beside a proxy.
+
+### Not ported
+
+Typed error `Unported`:
+
+- a host that is not ASCII (the `idna` package, UTS 46), a bracketed (IPv6) netloc, a
+  percent escape followed by two characters beyond ASCII (Python's `str.isalnum` and
+  `int(h, 16)` on them), a list inside a list of params;
+- `apparent_encoding` (charset_normalizer) of content that is not printable ASCII, so
+  `text` of such content without a charset (`response_text`: the `text` of the UTF-8,
+  UTF-16 and UTF-32 JSON calls, both entries of `json utf-16-le odd length` and
+  `json invalid utf-8 ascii rest`);
+- decoding text in a codec other than UTF-8, UTF-8 with BOM, ISO-8859-1, ASCII and
+  cp1252 (the lookup itself is complete);
+- a JSON str with a lone surrogate, which a Rust `String` cannot hold (not recordable
+  either);
+- a redirect after a response that sets cookies (`redirect with cookie`): the cookie jar
+  of the session would send them along;
+- a redirect response whose body fails to read or decode (requests reads it raw and goes
+  on);
+- in the network transport: proxies from the environment (`*_proxy` but `no_proxy`), a CA bundle from
+  `REQUESTS_CA_BUNDLE` or `CURL_CA_BUNDLE`, an existing `.netrc` (`NETRC`, `~/.netrc`,
+  `~/_netrc`); the call is refused before anything is sent.
+
+Not offered: `data`, `files`, `cookies`, `auth`, hooks, `stream`, a session that lives
+over several calls (every call has pools of its own, as `requests.get` has).
+
+### Outside the parity bar
+
+Under the lowered bar (behaviour of the call sites, not a rebuild of `requests`), these
+stay refused or absent for good rather than waiting for a port: `apparent_encoding`
+(charset_normalizer) of content that is not printable ASCII and every text codec beyond
+UTF-8, UTF-8 with BOM, ISO-8859-1, ASCII and cp1252 (the call sites read `content`, or
+`json()` and `text` of JSON, which `application/json` makes UTF-8); hosts that are not ASCII (IDNA) and bracketed IPv6 hosts;
+percent escapes of non-ASCII characters in a host; nested lists in `params`; the cookie
+jar of the session and so redirects after `Set-Cookie`; the raw read of a redirect body
+that fails to decode; proxies, `.netrc` and CA bundles from the environment (refused
+before anything is sent); lone surrogates in JSON; the `history` of the responses in
+`history`; `data`, `files`, `cookies`, `auth`, hooks, `stream` and long-lived sessions;
+and the exact texts of failures that no call site distinguishes beyond those recorded
+already.

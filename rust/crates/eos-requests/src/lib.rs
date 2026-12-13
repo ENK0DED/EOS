@@ -21,6 +21,7 @@ pub mod response;
 pub mod session;
 mod tls;
 pub mod url;
+pub mod urllib;
 mod wire;
 
 pub use error::{Class, Error, Result};
@@ -29,4 +30,5 @@ pub use headers::Headers;
 pub use prepare::{Arguments, ParamValue, Params, PreparedRequest, prepare_request};
 pub use response::Response;
 pub use session::{Body, Network, Reply, Transport, get, post, request};
+pub use urllib::{UrlRequest, UrlResponse, urlopen};
 pub use wire::{MAX_ANSWER_BYTES, MAX_ANSWER_TIME, Pools, Seconds, Timeout, bytes_repr};

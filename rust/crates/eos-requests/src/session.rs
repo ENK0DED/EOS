@@ -142,7 +142,8 @@ impl Network {
         let mut found = Vec::new();
         for (name, value) in std::env::vars_os() {
             let name = name.to_string_lossy().to_lowercase();
-            if name.ends_with("_proxy") && !value.is_empty() {
+            // `no_proxy` alone changes nothing (requests reads it only with a proxy).
+            if name.ends_with("_proxy") && name != "no_proxy" && !value.is_empty() {
                 found.push(name);
             }
         }

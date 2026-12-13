@@ -60,6 +60,11 @@ pub enum Class {
     TimeoutError,
     /// `OSError` itself.
     OsError,
+    /// `http.client.RemoteDisconnected` (a `ConnectionResetError`, an `OSError`).
+    RemoteDisconnected,
+    /// Another exception of `http.client` (an `HTTPException`), by its class name:
+    /// `BadStatusLine`, `IncompleteRead`, `LineTooLong`, `UnknownProtocol`, `InvalidURL`.
+    HttpException(&'static str),
     /// `ValueError` itself (the checks of `http.client` and urllib3).
     ValueError,
     /// `UnicodeEncodeError` (a `UnicodeError`, a `ValueError`).
@@ -105,6 +110,8 @@ impl Class {
             Self::UrlError => "URLError",
             Self::TimeoutError => "TimeoutError",
             Self::OsError => "OSError",
+            Self::RemoteDisconnected => "RemoteDisconnected",
+            Self::HttpException(name) => name,
             Self::ValueError => "ValueError",
             Self::UnicodeEncodeError => "UnicodeEncodeError",
             Self::UnicodeDecodeError => "UnicodeDecodeError",
@@ -156,7 +163,8 @@ impl Class {
             Self::UrlError => &["URLError", "OSError"],
             Self::UrllibHttpError => &["URLError", "urllib.HTTPError", "OSError"],
             Self::TimeoutError => &["OSError", "TimeoutError"],
-            Self::OsError => &["OSError"],
+            Self::OsError | Self::RemoteDisconnected => &["OSError"],
+            Self::HttpException(_) => &[],
             Self::ValueError => &["ValueError"],
             Self::UnicodeEncodeError | Self::UnicodeDecodeError => &["ValueError", "UnicodeError"],
             Self::TypeError => &["TypeError"],

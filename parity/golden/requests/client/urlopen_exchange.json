@@ -1,0 +1,1044 @@
+{
+ "format": "eos-golden/3",
+ "case": "requests/client/urlopen_exchange",
+ "function": "parity.targets.requestsclient:urlopen_exchange",
+ "description": "The notification POST of core/ems.py with urllib.request against the scripted server: what the server reads, and the answer or the exception whose text the call site logs.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24NCkNvbnRlbnQtTGVuZ3RoOiAxMg0KDQp7Im9rIjogdHJ1ZX0="},
+  "s1": {"$bytes": "eyJldmVudCI6ICJvcHRpbWl6YXRpb25fY29tcGxldGVkIiwgImFsZ29yaXRobSI6ICJvaG1yYWtlbDQyIiwgImNvbXBsZXRlZF9hdCI6ICIyMDI2LTA5LTE2VDA4OjIwOjMwKzAwOjAwIiwgImR1cmF0aW9uX3MiOiAxMi4zfQ=="}
+ },
+ "calls": [
+  {
+   "label": "200",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://127.0.0.1:PORT/hook",
+      "body": {"$bytes": "eyJvayI6IHRydWV9"}
+     }
+    }
+   }
+  },
+  {
+   "label": "204 no body",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMjA0IE5vIENvbnRlbnQNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 204,
+      "reason": "No Content",
+      "url": "http://127.0.0.1:PORT/hook",
+      "body": {"$bytes": ""}
+     }
+    }
+   }
+  },
+  {
+   "label": "200 chunked",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQoyDQpvaw0KMA0KDQo="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://127.0.0.1:PORT/hook",
+      "body": {"$bytes": "b2s="}
+     }
+    }
+   }
+  },
+  {
+   "label": "200 until close",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQoNCmJvZHkgdG8gdGhlIGVuZA=="}
+       ]
+      ],
+      "close": true
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://127.0.0.1:PORT/hook",
+      "body": {"$bytes": "Ym9keSB0byB0aGUgZW5k"}
+     }
+    }
+   }
+  },
+  {
+   "label": "path and query",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/api/webhook/eos?token=a%20b",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvYXBpL3dlYmhvb2svZW9zP3Rva2VuPWElMjBiIEhUVFAvMS4x"},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://127.0.0.1:PORT/api/webhook/eos?token=a%20b",
+      "body": {"$bytes": "eyJvayI6IHRydWV9"}
+     }
+    }
+   }
+  },
+  {
+   "label": "no path",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvIEhUVFAvMS4x"},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://127.0.0.1:PORT",
+      "body": {"$bytes": "eyJvayI6IHRydWV9"}
+     }
+    }
+   }
+  },
+  {
+   "label": "host name",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://localhost:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogbG9jYWxob3N0OlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://localhost:PORT/hook",
+      "body": {"$bytes": "eyJvayI6IHRydWV9"}
+     }
+    }
+   }
+  },
+  {
+   "label": "400",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgNDAwIEJhZCBSZXF1ZXN0DQpDb250ZW50LUxlbmd0aDogMg0KDQpubw=="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "HTTPError",
+      "isinstance": ["URLError", "urllib.HTTPError", "OSError"],
+      "message": "HTTP Error 400: Bad Request",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "404",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgNDA0IE5vdCBGb3VuZA0KQ29udGVudC1MZW5ndGg6IDANCg0K"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "HTTPError",
+      "isinstance": ["URLError", "urllib.HTTPError", "OSError"],
+      "message": "HTTP Error 404: Not Found",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "500",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgNTAwIEludGVybmFsIFNlcnZlciBFcnJvcg0KQ29udGVudC1MZW5ndGg6IDINCg0Ke30="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "HTTPError",
+      "isinstance": ["URLError", "urllib.HTTPError", "OSError"],
+      "message": "HTTP Error 500: Internal Server Error",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "302 to GET",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL290aGVyDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     },
+     {
+      "connection": 2,
+      "head": [
+       {"$bytes": "R0VUIC9vdGhlciBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://127.0.0.1:PORT/other",
+      "body": {"$bytes": "eyJvayI6IHRydWV9"}
+     }
+    }
+   }
+  },
+  {
+   "label": "303 absolute",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzAzIFNlZSBPdGhlcg0KTG9jYXRpb246IGh0dHA6Ly8xMjcuMC4wLjE6e3BvcnR9L3gNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="}
+       ]
+      ],
+      "close": false
+     },
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     },
+     {
+      "connection": 2,
+      "head": [
+       {"$bytes": "R0VUIC94IEhUVFAvMS4x"},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$bytes": ""}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status": 200,
+      "reason": "OK",
+      "url": "http://127.0.0.1:PORT/x",
+      "body": {"$bytes": "eyJvayI6IHRydWV9"}
+     }
+    }
+   }
+  },
+  {
+   "label": "307 not followed",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMzA3IFRlbXBvcmFyeSBSZWRpcmVjdA0KTG9jYXRpb246IC9vdGhlcg0KQ29udGVudC1MZW5ndGg6IDANCg0K"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "HTTPError",
+      "isinstance": ["URLError", "urllib.HTTPError", "OSError"],
+      "message": "HTTP Error 307: Temporary Redirect",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "refused",
+   "args": {
+    "answers": [],
+    "url": "http://127.0.0.1:{closed}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [],
+    "outcome": {
+     "raised": {
+      "class": "URLError",
+      "isinstance": ["URLError", "OSError"],
+      "message": "<urlopen error [Errno 111] Connection refused>",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "connect timeout",
+   "args": {
+    "answers": [],
+    "url": "http://127.0.0.1:{stuck}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {
+    "seen": [],
+    "outcome": {
+     "raised": {
+      "class": "URLError",
+      "isinstance": ["URLError", "OSError"],
+      "message": "<urlopen error timed out>",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "read timeout",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "3ff8000000000000", "repr": "1.5"},
+        {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+       ]
+      ],
+      "close": true
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "TimeoutError",
+      "isinstance": ["OSError", "TimeoutError"],
+      "message": "timed out",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "read timeout in body",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogNA0KDQpvaw=="}
+       ],
+       [
+        {"$f64": "3ff8000000000000", "repr": "1.5"},
+        {"$bytes": "b2s="}
+       ]
+      ],
+      "close": true
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "TimeoutError",
+      "isinstance": ["OSError", "TimeoutError"],
+      "message": "timed out",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "closed without answer",
+   "args": {
+    "answers": [
+     {
+      "pieces": [],
+      "close": true
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "RemoteDisconnected",
+      "isinstance": ["OSError"],
+      "message": "Remote end closed connection without response",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "garbage status line",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "Z2FyYmFnZQ0KDQo="}
+       ]
+      ],
+      "close": true
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "BadStatusLine",
+      "isinstance": [],
+      "message": "garbage\r\n",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "short body",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMTANCg0KYWJj"}
+       ]
+      ],
+      "close": true
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvaG9vayBIVFRQLzEuMQ=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBpZGVudGl0eQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEyNw=="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEz"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"},
+       {"$bytes": "Q29ubmVjdGlvbjogY2xvc2U="}
+      ],
+      "body": {"$shared": "s1"}
+     }
+    ],
+    "outcome": {
+     "raised": {
+      "class": "IncompleteRead",
+      "isinstance": [],
+      "message": "IncompleteRead(3 bytes read, 7 more expected)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "no host",
+   "args": {
+    "answers": [],
+    "url": "http:///hook",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [],
+    "outcome": {
+     "raised": {
+      "class": "URLError",
+      "isinstance": ["URLError", "OSError"],
+      "message": "<urlopen error no host given>",
+      "response_status": null
+     }
+    }
+   }
+  }
+ ]
+}

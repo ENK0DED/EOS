@@ -315,3 +315,22 @@ fn a_silent_server_times_out_in_the_handshake() {
     );
     let _ = server.join();
 }
+
+#[test]
+fn the_notification_over_https_verifies_the_certificate() {
+    let pki = pki(&["127.0.0.1"]);
+    let (port, server) = serve(Arc::clone(&pki.server), 1, vec![]);
+    let request = eos_requests::UrlRequest {
+        url: format!("https://127.0.0.1:{port}/hook"),
+        data: Some(b"{}".to_vec()),
+        headers: vec![("Content-Type".to_owned(), "application/json".to_owned())],
+        method: Some("POST".to_owned()),
+    };
+    let error = eos_requests::urlopen(&request, Some(Seconds::Float(5.0))).expect_err("a failure");
+    assert_eq!(error.class(), Class::UrlError);
+    assert_eq!(
+        error.message(),
+        "<urlopen error EOS TLS: invalid peer certificate: UnknownIssuer>"
+    );
+    let _ = server.join();
+}
