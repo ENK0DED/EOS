@@ -240,16 +240,13 @@ pub struct Pins {
 
 impl Pins {
     /// The pins of a process frozen at `now_us`; zone data from the bundled `tzdata`
-    /// and the zone of the process environment (`TZ=UTC` in the cases).
+    /// and `TZ=UTC`, the environment `parity/rest/serve.py` restarts a pinned server
+    /// with (`parity/record.py`), whatever the zone of this process.
     #[must_use]
     pub fn new(now_us: i64) -> Self {
         Self {
             now_us: Arc::new(AtomicI64::new(now_us)),
-            start: Context::new(
-                TzSource::Bundled,
-                Environ::of_process(),
-                Clock::Frozen(now_us),
-            ),
+            start: Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now_us)),
             retention_manager: Arc::new(Mutex::new(None)),
         }
     }

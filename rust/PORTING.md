@@ -11542,7 +11542,9 @@ The variables of `parity/README.md` ("REST cases") and the routes of
 applies; with it `EOS_DIR`, `EOS_CONFIG_DIR` and the instant must be valid (else the
 binary ends with status 2), `EOS_PARITY_FIXTURES` is read, and only `EOS_PARITY_CONTROL=1`
 adds the control routes, in front of every other route. `Pins` holds the frozen clock
-and the retention manager the lifespan registers (`set_retention_manager`). Proof: the
+(in `TZ=UTC`, as `parity/rest/serve.py` restarts a pinned server, whatever the zone of the
+process: `control::the_pinned_context_is_utc_whatever_the_host_zone`) and the retention
+manager the lifespan registers (`set_retention_manager`). Proof: the
 golden cases `http/control/answer_clock` and `http/control/answer_step`
 (`parity/targets/httpcontrol.py`, the harness's own routes on a small FastAPI application
 with the handlers of `error.py`) replayed by `tests/control.rs`, and the control
@@ -11641,6 +11643,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | The step runs `supervise_eosdash` | `control::step_route` (`jobs`) |
 | The step runs jobs whose interval is `None` | `control::step_route` (`jobs`) |
 | A failed job named `"<name>: error"` | `control::step_route` (`jobs`) |
+| The pinned context in the zone of the process | `control::the_pinned_context_is_utc_whatever_the_host_zone` |
 | An instant without offset accepted | `parity::tests::instants_of_the_set_up`, `control::clock_route` (`refused`) |
 | No abbreviations of long options | `cli::command_line` |
 | No underscores in an `int` | `cli::command_line` (`port with underscore`) |

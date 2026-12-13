@@ -256,3 +256,48 @@ fn clock_route() -> Result<(), Error> {
 fn step_route() -> Result<(), Error> {
     replay("http/control/answer_step")
 }
+
+#[test]
+fn the_pinned_context_is_utc_whatever_the_host_zone() {
+    // `parity/rest/serve.py` restarts a pinned server with `TZ=UTC`
+    // (`parity/record.py`): the handlers see UTC also when the server is started under
+    // another zone. The check runs in a child process of this test under
+    // `TZ=Europe/Berlin`.
+    const CHILD: &str = "EOS_HTTP_PINNED_ZONE_CHILD";
+    let local_now = || {
+        let pins = eos_http::parity::Pins::new(0);
+        eos_time::context::with_context(pins.context(), || {
+            eos_time::datetime::DateTime::now(&eos_time::tz::TzArg::Local)
+                .and_then(|now| now.isoformat(' '))
+        })
+    };
+    if std::env::var_os(CHILD).is_some() {
+        assert_eq!(
+            std::env::var("TZ").as_deref(),
+            Ok("Europe/Berlin"),
+            "the child runs under another zone"
+        );
+        assert_eq!(
+            local_now().ok().as_deref(),
+            Some("1970-01-01 00:00:00+00:00")
+        );
+        return;
+    }
+    let exe = std::env::current_exe().unwrap_or_else(|error| panic!("{error}"));
+    let output = std::process::Command::new(exe)
+        .args([
+            "the_pinned_context_is_utc_whatever_the_host_zone",
+            "--exact",
+            "--test-threads=1",
+        ])
+        .env(CHILD, "1")
+        .env("TZ", "Europe/Berlin")
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && stdout.contains("1 passed"),
+        "{stdout}{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
