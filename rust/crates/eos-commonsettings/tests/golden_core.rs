@@ -61,6 +61,8 @@ fn declarations_match_the_field_descriptions() -> Result<(), Error> {
 /// Calls of a function of the environment: `is_home_assistant_addon_env(env)` and its
 /// siblings.
 fn replay_env<T: Into<Golden>>(name: &str, f: impl Fn() -> Result<T, Raised>) -> Result<(), Error> {
+    // The classes are built before the first environment of a call is installed.
+    common::registry();
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let (runtime, _) =

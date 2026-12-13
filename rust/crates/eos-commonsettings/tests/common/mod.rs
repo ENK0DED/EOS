@@ -49,11 +49,31 @@ impl Registry {
     }
 }
 
-/// The classes of the crate, built once (with the environment of the process, as the
-/// reference builds them when it imports the modules).
+/// The runtime of the recorder outside a call: an empty environment, no configuration and
+/// the stand-ins of the target (`runtime_of(None)`).
+pub fn plain_runtime() -> Runtime {
+    runtime_of(None).0
+}
+
+/// The classes of the crate, built once in [`plain_runtime`] (the recorder imports the
+/// modules in an empty environment), whichever test and runtime asks first.
+///
+/// The classes read the environment while they are built (the description of the EMS
+/// mode states its default). The classes are built inside a scope of `plain_runtime`,
+/// which waits for the scopes of other threads and nests in a scope of this thread; only
+/// the thread inside the scope builds, so no thread waits for the build while it holds
+/// the scope.
 pub fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
-    REGISTRY.get_or_init(|| {
+    if let Some(registry) = REGISTRY.get() {
+        return registry;
+    }
+    runtime::scoped(plain_runtime(), || REGISTRY.get_or_init(build_registry))
+}
+
+/// The classes of the crate.
+fn build_registry() -> Registry {
+    {
         let mut registry = Registry::default();
         for class in [
             configabc::settings_base_model(),
@@ -81,7 +101,7 @@ pub fn registry() -> &'static Registry {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
         }
         registry
-    })
+    }
 }
 
 /// An exception other than `ValidationError`, for comparing with a recorded raise.
@@ -788,7 +808,9 @@ pub fn replay_describe(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
-        report.add(call.compare_result(describe::description(class)));
+        // The factories read the environment: evaluated in the runtime of the recorder.
+        let description = runtime::scoped(plain_runtime(), || describe::description(class));
+        report.add(call.compare_result(description));
     }
     report.finish();
     Ok(())
