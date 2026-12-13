@@ -16,7 +16,7 @@ use crate::fields::{build, str_tuple, thermal_config};
 use crate::number::{Number, saturating_i64};
 use crate::quality::MeasurementSample;
 use crate::thermallearning::{bisect_right, latest_measurement, measured_samples};
-use crate::thermalmodels::{finite_number, utc_datetime};
+use crate::thermalmodels::{finite_number, thermal_model, utc_datetime};
 
 /// `ThermalEmitterEstimate`: the estimated solid/slab temperature and its remaining
 /// initial-state interval.
@@ -26,6 +26,7 @@ pub fn thermal_emitter_estimate() -> &'static Arc<ModelClass> {
         let tuple_of_str = Type::tuple_of(Type::Str);
         ModelBuilder::new("ThermalEmitterEstimate")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("temperature_c", finite_number(), Field::required())
             .field("lower_temperature_c", finite_number(), Field::required())
             .field("upper_temperature_c", finite_number(), Field::required())

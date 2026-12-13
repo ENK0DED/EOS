@@ -23,7 +23,9 @@ use crate::fields::{
     optional_float_of, optional_str_of, str_of, str_tuple, strict_finite_float, thermal_config,
     unexpected,
 };
-use crate::thermalmodels::{RoomModel, RoomModelKind, finite_number, model_after, nonempty_text};
+use crate::thermalmodels::{
+    RoomModel, RoomModelKind, finite_number, model_after, nonempty_text, thermal_model,
+};
 
 // --------------------------------------------------------------------------------------
 // The models
@@ -49,6 +51,7 @@ pub fn distribution_temperature_bounds_model() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("DistributionTemperatureBounds")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("min_temperature_c", finite_number(), Field::required())
             .field("max_temperature_c", finite_number(), Field::required())
             .model_validator(
@@ -74,6 +77,7 @@ pub fn direct_distribution_settings() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("DirectDistributionSettings")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("kind", literal(&["direct"]), Field::default("direct"))
             .build()
     })
@@ -85,6 +89,7 @@ pub fn air_fan_level() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("AirFanLevel")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("level_id", nonempty_text(), Field::required())
             .field("conductance_w_per_k", positive(), Field::required())
             .field(
@@ -107,6 +112,7 @@ pub fn air_distribution_settings() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("AirDistributionSettings")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("kind", literal(&["air"]), Field::default("air"))
             .field("air_capacity_j_per_k", positive(), Field::required())
             .field(
@@ -166,6 +172,7 @@ pub fn water_buffer_settings() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("WaterBufferSettings")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("capacity_j_per_k", positive(), Field::required())
             .field(
                 "temperature_bounds",
@@ -223,6 +230,7 @@ pub fn water_distribution_settings() -> &'static Arc<ModelClass> {
         let bounds = || Type::Model(Arc::clone(distribution_temperature_bounds_model()));
         ModelBuilder::new("WaterDistributionSettings")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("kind", literal(&["water"]), Field::default("water"))
             .field(
                 "emitter_type",
@@ -311,6 +319,7 @@ pub fn distribution_step_result() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         let mut builder = ModelBuilder::new("DistributionStepResult")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("state_names", Type::tuple_of(Type::Str), Field::required())
             .field(
                 "temperatures_c",

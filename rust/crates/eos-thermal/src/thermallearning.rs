@@ -20,7 +20,7 @@ use crate::fields::{build, thermal_config};
 use crate::number::Number;
 use crate::quality::MeasurementSample;
 use crate::thermalmodels::{
-    RoomModel, RoomModelKind, finite_number, thermal_building_rc2_parameters,
+    RoomModel, RoomModelKind, finite_number, thermal_building_rc2_parameters, thermal_model,
     thermal_rc2_parameters, thermal_state,
 };
 
@@ -692,6 +692,7 @@ pub fn thermal_fit_result() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("ThermalFitResult")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field(
                 "model",
                 Type::Union(vec![

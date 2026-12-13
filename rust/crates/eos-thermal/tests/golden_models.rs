@@ -70,7 +70,11 @@ fn optional_value(value: Option<&Value>) -> Golden {
 }
 
 /// What `describe` of the target records, from a declaration.
-fn description(class: &ModelClass) -> Golden {
+///
+/// # Errors
+///
+/// A default factory that raises: the target calls each factory and records its value.
+fn description(class: &ModelClass) -> Result<Golden, Error> {
     let fields = class
         .fields
         .iter()
@@ -79,9 +83,14 @@ fn description(class: &ModelClass) -> Golden {
             let (required, default, factory) = match &info.default {
                 Default::Required => (true, Golden::Null, Golden::Null),
                 Default::Value(value) => (false, encode(value), Golden::Null),
-                Default::Factory(func, _) => (false, Golden::Null, encode(&func())),
+                Default::Factory(func, _) => {
+                    let value = func().map_err(|error| {
+                        Error::Value(format!("the factory of {} raises {error:?}", field.name))
+                    })?;
+                    (false, Golden::Null, encode(&value))
+                }
             };
-            Golden::map([
+            Ok(Golden::map([
                 ("name", Golden::Str(field.name.clone())),
                 ("required", Golden::Bool(required)),
                 ("default", default),
@@ -112,9 +121,9 @@ fn description(class: &ModelClass) -> Golden {
                 ("exclude", Golden::Bool(info.exclude)),
                 ("frozen", Golden::Bool(info.frozen)),
                 ("repr", Golden::Bool(info.repr)),
-            ])
+            ]))
         })
-        .collect();
+        .collect::<Result<Vec<_>, Error>>()?;
     let defaults = Config::default();
     let config = &class.config;
     let mut entries: Vec<(&str, Golden)> = Vec::new();
@@ -139,33 +148,16 @@ fn description(class: &ModelClass) -> Golden {
             entries.push((key, Golden::Bool(value)));
         }
     }
-    Golden::map([
+    Ok(Golden::map([
         ("fields", Golden::List(fields)),
         ("computed", Golden::List(Vec::new())),
         ("config", Golden::map(entries)),
-    ])
+    ]))
 }
-
-/// The reason the replay skips a subclass instance passed to its base model.
-const SUBCLASS_REASON: &str = "eos-pydantic takes a model instance as it is only for the same \
-     class (model_core in eos-pydantic/src/model.rs), where pydantic also takes an instance of \
-     a subclass; waiting on eos-pydantic";
-
-/// The calls that pass a `TemperatureInterval` to its base `ThermalComfortBand`.
-const SUBCLASS_INSTANCES: [(&str, &str); 2] = [
-    (
-        "ThermalComfortBand UTC python TemperatureInterval instance",
-        SUBCLASS_REASON,
-    ),
-    (
-        "ThermalComfortBand UTC strict TemperatureInterval instance",
-        SUBCLASS_REASON,
-    ),
-];
 
 #[test]
 fn validation_of_thermal_models() -> Result<(), Error> {
-    common::replay_validate_skipping("thermalmodels/validate", registry(), &SUBCLASS_INSTANCES)
+    common::replay_validate("thermalmodels/validate", registry())
 }
 
 #[test]
@@ -173,7 +165,7 @@ fn declarations_match_the_field_descriptions() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("thermalmodels/describe")?.calls {
         let class = registry().model(call.arg("model")?.as_str()?);
-        report.add(call.compare_result(description(class)));
+        report.add(call.compare_result(description(class)?));
     }
     report.finish();
     Ok(())

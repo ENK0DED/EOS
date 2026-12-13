@@ -83,7 +83,9 @@ fn compare_datetimes(model: &Value, a: &str, b: &str) -> std::result::Result<Ord
 
 /// The four effective rates of an RC2 class: `gain` is the name of its input gain.
 fn rc2_builder(name: &str, gain: &str) -> ModelBuilder {
-    let mut builder = ModelBuilder::new(name).config(thermal_config());
+    let mut builder = ModelBuilder::new(name)
+        .config(thermal_config())
+        .subclass_of(thermal_model());
     for field in [
         "room_loss_per_hour",
         "room_mass_exchange_per_hour",
@@ -127,6 +129,7 @@ pub fn thermal_observation() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("ThermalObservation")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("observed_at", utc_datetime(), Field::required())
             .field(
                 "room_temperature_c",
@@ -172,6 +175,7 @@ pub fn thermal_state() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("ThermalState")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("estimated_at", utc_datetime(), Field::required())
             .field("based_on_observed_at", utc_datetime(), Field::required())
             .field("room_temperature_c", finite_number(), Field::required())
@@ -219,7 +223,11 @@ fn comfort_band_builder(name: &str) -> ModelBuilder {
 /// `ThermalComfortBand`: room-temperature bounds and a target within them.
 pub fn thermal_comfort_band() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
-    CLASS.get_or_init(|| comfort_band_builder("ThermalComfortBand").build())
+    CLASS.get_or_init(|| {
+        comfort_band_builder("ThermalComfortBand")
+            .subclass_of(thermal_model())
+            .build()
+    })
 }
 
 /// `TemperatureInterval(ThermalComfortBand)`: a half-open room-target interval.
@@ -227,6 +235,7 @@ pub fn temperature_interval() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
         comfort_band_builder("TemperatureInterval")
+            .subclass_of(thermal_comfort_band())
             .field("start_datetime", utc_datetime(), Field::required())
             .field("end_datetime", utc_datetime(), Field::required())
             .field("heating_allowed", Type::Bool, Field::default(true))
@@ -268,6 +277,7 @@ pub fn thermal_plan() -> &'static Arc<ModelClass> {
     CLASS.get_or_init(|| {
         ModelBuilder::new("ThermalPlan")
             .config(thermal_config())
+            .subclass_of(thermal_model())
             .field("zone_id", nonempty_text(), Field::required())
             .field("plan_id", nonempty_text(), Field::required())
             .field("source", nonempty_text(), Field::required())
