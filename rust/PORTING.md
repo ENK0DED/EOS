@@ -7649,23 +7649,38 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   `an hour a date`, `an hour a time`, `an hour an aware date-time`, `an hour a naive
   date-time`, `an entry key a date`, `an entry key a date-time`; reading them as values
   without `.replace` fails all six).
-- `eos_pydantic::value::Dict` has no mutable lookup and no way to append a key without
-  comparing it, so `archive_raw` takes all pairs out of the archive, adds the entry to
-  `entries` among them and inserts them back in order (`insert_entry`): the keys are
-  pairwise unequal, so each goes back to the end. That costs one `py_eq` for each pair of
-  top-level keys, quadratic in their number. Measured in release on this machine with the
-  `plain day` call: 2.3 ms for the archive of `new_archive`, 2.2 ms with 10 000 entries,
-  8.7 ms with 1 000 int keys after `entries`, 0.67 s with 10 000; Python takes 1.1 ms in
-  all four. The archives of `new_archive` and of the engine have three top-level keys.
-- Dropping, cloning and comparing a `Value` recurse (eos-pydantic): an archive nested
-  deeper than the stack allows would overflow it. JSON archives of the engine are four
-  levels deep; the functions here recurse into no value themselves.
+- `eos_pydantic::value::Dict` has no mutable lookup, so `insert_entry` changes
+  `archive["entries"]` in one of two ways, neither of which moves or compares another
+  key: entries that are the archive's last key (as `new_archive` and the engine make
+  them) are taken out, given the entry and put back at the end; otherwise a copy of them
+  (`Clone`, which compares no key) given the entry replaces them in place. Both find
+  `"entries"` by comparing a `str` with each key, which recurses into none
+  (`deep_archive` `deep_keys_after_the_entries_on_a_small_stack`, the review's archive
+  with two keys of 12 000 and 50 000 nested tuples after the entries, returns `True` as
+  Python does on a 2 MiB stack; rebuilding the archive by `Dict::insert`, as before,
+  overflows it). Measured in release on this machine with the `plain day` call: 2.2 ms
+  for the archive of `new_archive`, 2.3 ms with 10 000 entries of 600 values each, 2.0
+  ms with 10 000 int keys after the entries and none in them, 184 ms with those 10 000
+  entries and one key after them (the copy); Python takes 1.1 ms in all of them.
+- `Clone` and `Drop` of a `Value` recurse (eos-pydantic), so the copy is made only of
+  entries nested at most `NESTING = 500` levels: deeper entries with a key after them
+  raise `NotImplementedError("archive entries nested deeper than 500 levels with keys
+  after them are not ported")` before the archive changes; Python returns `True`
+  (`deep_entries_on_a_small_stack`, 12 000 and 50 000 nested dicts in an entry; without
+  the check the copy overflows the stack; entries that are the last key take the day at
+  any depth, and without that way they are refused). The rule and its bound are those of
+  eos-server's `KEY_NESTING` and wait for the same requests of the rebase round.
+- Otherwise the functions here clone, drop and compare no part of the archive by
+  recursion: they read it, compare `str`s with its keys and move the entries. JSON
+  archives of the engine are four levels deep; a caller drops a deeper archive as it
+  would drop any other `Value`.
 
 ### For the rebase round
 
 - eos-pydantic: a mutable lookup on `Dict` (`get_mut`, or a replace of a value in place
-  by key), so `insert_entry` changes `archive["entries"]` without taking the archive apart
-  and costs what Python's does, one lookup.
+  by key), so `insert_entry` changes `archive["entries"]` where it is, without the copy
+  and without `NESTING`, and costs what Python's does, one lookup; and `Drop`, `Clone`
+  and `py_eq` of `Value` without recursion (see the rebase round of eos-server).
 
 ### Left out
 

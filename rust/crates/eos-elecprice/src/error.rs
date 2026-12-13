@@ -46,6 +46,14 @@ impl Error {
         }
     }
 
+    /// `NotImplementedError(message)`: an input this port refuses where Python returns.
+    pub(crate) fn not_ported(message: impl Into<String>) -> Self {
+        Self {
+            class: "NotImplementedError",
+            message: message.into(),
+        }
+    }
+
     /// `OverflowError(message)`.
     pub(crate) fn overflow(message: impl Into<String>) -> Self {
         Self {

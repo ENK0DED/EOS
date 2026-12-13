@@ -37,6 +37,11 @@ pub const WIDTH_FLOOR_CT: f64 = 2.0;
 /// `SCHEMA_VERSION`.
 pub const SCHEMA_VERSION: i64 = 1;
 
+/// The nesting up to which this port lets eos-pydantic clone and drop the entries of an
+/// archive, which it does by recursion: as `eos_server::secrets::KEY_NESTING`, far inside
+/// what a 2 MiB stack survives unoptimized (between 3000 and 4500 levels).
+pub const NESTING: usize = 500;
+
 /// The error of `_number`.
 const NON_FINITE: &str = "non-finite calibration value";
 
@@ -519,7 +524,9 @@ fn validate_raw(raw_q: &[Vec<f64>], count: usize) -> Result<Quantiles> {
 ///
 /// As the reference: `ValueError` for an archive of another schema or basis, a bad day,
 /// incomplete hours, raw quantiles of a wrong shape, not finite or not ordered, and an
-/// unknown origin; the errors of parsing `issued_at`.
+/// unknown origin; the errors of parsing `issued_at`. `NotImplementedError` for entries
+/// nested deeper than [`NESTING`] levels with keys of the archive after them (see
+/// `insert_entry`), the archive unchanged.
 #[allow(clippy::too_many_arguments, reason = "the signature of the reference")]
 pub fn archive_raw(
     archive: &mut Value,
@@ -568,28 +575,81 @@ pub fn archive_raw(
             Value::Dict(Dict::from_str_pairs(raw_quantiles)),
         ),
     ]));
-    insert_entry(archive, key, entry);
+    insert_entry(archive, key, entry)?;
     Ok(true)
 }
 
 /// `archive["entries"][key] = entry`, every key of the archive in its place.
 ///
-/// `Dict` has no mutable lookup, so the pairs are taken out, the entries changed among
-/// them and the pairs put back in their order. The keys of a dict are pairwise unequal
-/// (a NaN key equals no other key), so each goes back to the end, where it was.
-fn insert_entry(archive: &mut Value, key: Value, entry: Value) {
+/// `Dict` has no mutable lookup. Entries that are the archive's last key are taken out,
+/// given the entry and put back at the end, where they were. Otherwise a copy of them,
+/// given the entry, replaces them in place. Both look for `"entries"` by comparing a
+/// `str` with the keys, which recurses into no key; no other key moves.
+///
+/// # Errors
+///
+/// `NotImplementedError` for the copy of entries nested deeper than [`NESTING`]:
+/// `Clone` and `Drop` of a `Value` recurse. The archive is left unchanged.
+fn insert_entry(archive: &mut Value, key: Value, entry: Value) -> Result<()> {
     let Value::Dict(dict) = archive else {
-        return;
+        return Ok(());
     };
     let entries_key = Value::from("entries");
-    let mut pairs = std::mem::take(dict).into_pairs();
-    if let Some((_, Value::Dict(entries))) = pairs.iter_mut().find(|(k, _)| py_eq(k, &entries_key))
-    {
-        entries.insert(key, entry);
+    let at = dict.iter().position(|(k, _)| py_eq(k, &entries_key));
+    if at.is_some() && at == dict.len().checked_sub(1) {
+        if let Some(Value::Dict(mut entries)) = dict.remove(&entries_key) {
+            entries.insert(key, entry);
+            dict.insert(entries_key, Value::Dict(entries));
+        }
+        return Ok(());
     }
-    for (k, v) in pairs {
-        dict.insert(k, v);
+    let Some(Value::Dict(entries)) = dict.get(&entries_key) else {
+        return Ok(());
+    };
+    if nesting(entries) > NESTING {
+        return Err(Error::not_ported(format!(
+            "archive entries nested deeper than {NESTING} levels with keys after them are \
+             not ported"
+        )));
     }
+    let mut copy = entries.clone();
+    copy.insert(key, entry);
+    dict.insert(entries_key, Value::Dict(copy));
+    Ok(())
+}
+
+/// The nesting of containers in the values of a dict, counted without recursion (a
+/// member of an enum holds its value, a model its fields, extra and private attributes).
+fn nesting(dict: &Dict) -> usize {
+    let mut deepest = 0;
+    let mut todo: Vec<(&Value, usize)> = dict.iter().flat_map(|(k, v)| [(k, 1), (v, 1)]).collect();
+    while let Some((value, depth)) = todo.pop() {
+        deepest = deepest.max(depth);
+        match value {
+            Value::List(items)
+            | Value::Tuple(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => todo.extend(items.iter().map(|item| (item, depth + 1))),
+            Value::Dict(inner) => {
+                todo.extend(
+                    inner
+                        .iter()
+                        .flat_map(|(k, v)| [(k, depth + 1), (v, depth + 1)]),
+                );
+            }
+            Value::Model(model) => todo.extend(
+                model
+                    .dict
+                    .iter()
+                    .chain(model.extra.iter().flatten())
+                    .chain(model.private.iter().flatten())
+                    .map(|(_, v)| (v, depth + 1)),
+            ),
+            Value::Enum(member) => todo.push((member.value(), depth + 1)),
+            _ => {}
+        }
+    }
+    deepest
 }
 
 /// `observed_entries(archive, known_prices, *, basis_version, model_day, window_days)`:
