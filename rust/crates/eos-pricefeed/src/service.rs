@@ -175,3 +175,73 @@ pub(crate) fn date(input: Input, zone: &str) -> Result<DateTime> {
         Formatted::Text(_) => Err(DataError::runtime("to_datetime returned text")),
     }
 }
+
+/// The one-hour request cache of predictionabc.py. The provider owns validation,
+/// so cache only a successful answer, and revalidate the bytes read from disk.
+/// The registry supplies the folder and holds the key-context state across updates.
+pub(crate) fn cached<T>(
+    inputs: &mut crate::elecpriceabc::PriceInputs<'_>,
+    provider: &str,
+    start_date: Option<&str>,
+    context: String,
+    fetch: impl FnOnce(&mut crate::elecpriceabc::PriceInputs<'_>) -> Result<Vec<u8>>,
+    validate: fn(&[u8]) -> Result<T>,
+) -> Result<T> {
+    use eos_cache::{
+        cache_in_file::{CacheInFile, Control, Function, Options, Signature},
+        filestore::Validity,
+    };
+    use eos_coremodel::error::{PyError, class_name};
+    let Some(registry) = inputs.cache else {
+        let parsed = validate(&fetch(inputs)?)?;
+        if provider != crate::elecpricesmard::PROVIDER_ID {
+            inputs.fetched()?;
+        }
+        return Ok(parsed);
+    };
+    let function = Function {
+        name: "_request_forecast".into(),
+        qualname: format!("{provider}._request_forecast"),
+        signature: Signature(Vec::new()),
+        code_hash: format!("pricefeed-v1:{provider}:{start_date:?}"),
+    };
+    let ttl = Input::Str("1 hour".into());
+    let options = Options {
+        validity: Validity {
+            with_ttl: ttl.clone(),
+            ..Validity::default()
+        },
+        key_context: Some(Arc::new(move |_, _| Ok(context.clone()))),
+        key_context_hold: ttl,
+        ..Options::default()
+    };
+    let control = Control {
+        force_update: Some(inputs.force_update),
+        ..Control::default()
+    };
+    let convert = |e: PyError| DataError::new(e.class, e.message);
+    let mut fresh = None;
+    let cache = CacheInFile::new(function, options).map_err(convert)?;
+    let result = cache
+        .call(registry, &[], &[], &control, |_, _| {
+            let obtain = || -> Result<(T, Vec<u8>)> {
+                let body = fetch(inputs)?;
+                Ok((validate(&body)?, body))
+            };
+            let (parsed, body) =
+                obtain().map_err(|e| PyError::new(class_name(&e.class), e.message))?;
+            fresh = Some(parsed);
+            Ok(Value::Bytes(body))
+        })
+        .map_err(convert)?;
+    if let Some(parsed) = fresh {
+        if provider != crate::elecpricesmard::PROVIDER_ID {
+            inputs.fetched()?;
+        }
+        return Ok(parsed);
+    }
+    let Value::Bytes(bytes) = result else {
+        return Err(DataError::value("invalid cached price response"));
+    };
+    validate(&bytes)
+}

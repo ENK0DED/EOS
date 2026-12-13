@@ -128,6 +128,7 @@ fn run(name: &str, config: &Json, transport: &Fixtures) -> G {
     });
     let waits = RefCell::new(Vec::new());
     let mut inputs = PriceInputs {
+        cache: None,
         settings: &settings,
         timezone: zone,
         start: start.as_ref(),
@@ -229,4 +230,76 @@ fn forecast() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn cache_hits_and_forced_refresh() {
+    use eos_cache::{coreabc::Registry, filestore::set_tempdir};
+    use std::{fs, path::Path};
+    let folder =
+        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("price-cache-{}", std::process::id()));
+    fs::create_dir(&folder).unwrap();
+    let now = 1_733_785_200_000_000;
+    with_context(
+        Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now)),
+        || {
+            let registry = Registry::new();
+            set_tempdir(&registry, Some(folder.clone()));
+            let start = datetime_in(now, "Europe/Berlin").unwrap();
+            let class = elec_price_energy_charts_common_settings(&energy_charts_bidding_zones());
+            let Value::Model(settings) = model_validate_json(&class, "{}", None).unwrap() else {
+                panic!("settings")
+            };
+            let transport=Fixtures::from_json(&serde_json::json!([{"method":"GET","url":"https://api.energy-charts.info/price","status":200,"headers":[],"body":include_str!("../../../../tests/testdata/elecpriceforecast_energycharts.json")}]).to_string()).unwrap();
+            let mut state = State::default();
+            let mut inputs = PriceInputs {
+                cache: Some(&registry),
+                settings: &settings,
+                timezone: "Europe/Berlin",
+                start: Some(&start),
+                hours: Some(48),
+                force_update: false,
+                fees: None,
+                state: &mut state,
+                wait: &|_| {},
+            };
+            let prices = ec::request_forecast(&mut inputs, None, &transport).unwrap();
+            inputs.state.update_datetime = None;
+            let cached = ec::request_forecast(&mut inputs, None, &transport).unwrap();
+            assert_eq!(cached.price, prices.price);
+            assert!(inputs.state.update_datetime.is_none());
+            assert_eq!(transport.outgoing().len(), 1);
+            inputs.force_update = true;
+            ec::request_forecast(&mut inputs, None, &transport).unwrap();
+            assert!(inputs.state.update_datetime.is_some());
+            assert_eq!(transport.outgoing().len(), 2);
+        },
+    );
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn bounds_and_coverage() {
+    let nested = b"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[";
+    assert!(matches!(ec::validate_data(nested),Err(e) if e.class=="NotSupported"));
+    assert!(matches!(tb::validate_data(&[0xff]),Err(e) if e.class=="ValueError"));
+    assert!(
+        matches!(sm::validate_index(br#"{"timestamps":[999999999999999999999999999]}"#),Err(e) if e.class=="NotSupported")
+    );
+    assert_eq!(
+        sm::chunk_timestamps(&[10, 0, 10, 20, 30], 10, 20),
+        vec![10, 20]
+    );
+    let stamps: Vec<_> = (0..12)
+        .map(|h| h * 3_600_000_000)
+        .chain((1..=4).map(|n| 11 * 3_600_000_000 + n * 900_000_000))
+        .collect();
+    assert_eq!(ec::coverage_resolution_seconds(&stamps), 900);
+    assert_eq!(priceabc::resolution_seconds(&stamps), 3600);
+    let midnight = 1_733_785_200_000_000;
+    let last = midnight + 23 * 3_600_000_000;
+    for hour in [13, 14] {
+        let now = datetime_in(midnight + hour * 3_600_000_000, "Europe/Berlin").unwrap();
+        assert_eq!(ec::complete(&now, last, 3600).unwrap(), hour == 13);
+    }
 }

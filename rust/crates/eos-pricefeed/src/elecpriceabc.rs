@@ -1,7 +1,7 @@
 //! `prediction/elecpriceabc.py`: price records, fees, and the common update tail.
 use crate::{
     DataError, Result, elecpricetibber,
-    priceabc::{self, MAX_SLOTS, PriceKeys, US_PER_SECOND},
+    priceabc::{self, PriceKeys, US_PER_SECOND},
 };
 use eos_data::record::RecordClass;
 use eos_data::sequence::{DataSequence, SeriesQuery};
@@ -70,6 +70,8 @@ pub struct State {
 
 /// Inputs of all four provider updates. The current clock comes from eos-time.
 pub struct PriceInputs<'a> {
+    /// Registry providing the file store and cache folder. None bypasses caching.
+    pub cache: Option<&'a eos_cache::coreabc::Registry>,
     /// Nested provider model of ElecPriceCommonSettings.
     pub settings: &'a ModelInstance,
     /// Configured time zone.
@@ -138,10 +140,7 @@ pub(crate) fn past(start: &DateTime) -> Result<DateTime> {
 }
 
 pub(crate) fn store(sequence: &mut DataSequence, prices: &Series) -> Result<()> {
-    if prices.len() > MAX_SLOTS {
-        return Err(DataError::not_supported("too many prices"));
-    }
-    sequence.key_from_series(KEYS.raw, prices)
+    priceabc::write_series(sequence, KEYS.raw, prices)
 }
 
 pub(crate) fn finish(
@@ -155,22 +154,14 @@ pub(crate) fn finish(
     let start = instant_us(inputs.start_time()?)?;
     let rate = 3600 / resolution;
     let interval = resolution * US_PER_SECOND;
-    if let Some(first) = sequence.min_datetime()?
-        && (highest - instant_us(&first)?) / interval > 32_768
-    {
-        return Err(DataError::not_supported("sparse price history"));
-    }
-    let history = sequence
-        .key_to_array(
-            KEYS.raw,
-            &SeriesQuery {
-                end: Some(datetime_utc(highest)?),
-                interval: Some(priceabc::duration_of_seconds(&resolution.to_string())?),
-                fill_method: Some("linear".into()),
-                ..SeriesQuery::default()
-            },
-        )?
-        .as_floats();
+    let query = SeriesQuery {
+        end: Some(datetime_utc(highest)?),
+        interval: Some(priceabc::duration_of_seconds(&resolution.to_string())?),
+        fill_method: Some("linear".into()),
+        ..SeriesQuery::default()
+    };
+    priceabc::check_span(sequence, &query)?;
+    let history = sequence.key_to_array(KEYS.raw, &query)?.as_floats();
     let hours = inputs.hours.ok_or_else(|| {
         DataError::type_error(
             if resolution == 3600

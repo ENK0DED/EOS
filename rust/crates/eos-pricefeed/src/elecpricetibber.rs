@@ -215,6 +215,21 @@ pub fn predict_missing_prices(history: &[f64], slots: i64, rate: i64) -> Result<
 
 /// Request quarter-hourly prices, retrying with the older query on rejection.
 pub fn request_forecast(inputs: &mut PriceInputs<'_>, transport: &dyn Transport) -> Result<Value> {
+    let context = inputs
+        .settings
+        .get("access_token")
+        .map_or(String::new(), Value::repr);
+    cached(
+        inputs,
+        PROVIDER_ID,
+        None,
+        context,
+        |inputs| fetch(inputs, transport),
+        validate_data,
+    )
+}
+
+fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>> {
     let token = inputs
         .settings
         .get("access_token")
@@ -243,9 +258,7 @@ pub fn request_forecast(inputs: &mut PriceInputs<'_>, transport: &dyn Transport)
             continue;
         }
         response.raise_for_status().map_err(http)?;
-        let data = validate_data(&response.content)?;
-        inputs.fetched()?;
-        return Ok(data);
+        return Ok(response.content);
     }
     Err(DataError::runtime("No Tibber GraphQL query was attempted"))
 }

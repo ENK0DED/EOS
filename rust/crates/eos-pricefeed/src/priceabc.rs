@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use eos_data::error::{DataError, Result};
 use eos_data::sequence::{DataSequence, SeriesQuery};
 use eos_data::series::{Column, Series};
-use eos_data::timestamp::datetime_utc;
+use eos_data::timestamp::{DbTimestamp, datetime_utc, duration_us, instant_us};
 use eos_numeric::{py, pyfmt};
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{Formatted, Input, to_duration};
@@ -65,10 +65,10 @@ pub fn median(values: &[f64]) -> f64 {
     sorted.sort_by(f64::total_cmp);
     let middle = sorted.len() / 2;
     if sorted.len() % 2 == 1 {
-        return sorted.get(middle).copied().unwrap_or(f64::NAN);
+        return 0.0 + sorted.get(middle).copied().unwrap_or(f64::NAN);
     }
     match (sorted.get(middle - 1), sorted.get(middle)) {
-        (Some(a), Some(b)) => (a + b) / 2.0,
+        (Some(a), Some(b)) => (0.0 + a + b) / 2.0,
         _ => f64::NAN,
     }
 }
@@ -193,6 +193,61 @@ pub fn floats(series: &Series) -> Vec<f64> {
     series.values.as_floats()
 }
 
+// WAITING (eos-data): key_to_series expands its context all the way to the
+// neighbouring records. Bound that span before it allocates the resampled grid.
+pub(crate) fn check_span(sequence: &mut DataSequence, query: &SeriesQuery) -> Result<()> {
+    let Some(end) = &query.end else { return Ok(()) };
+    let first = if let Some(start) = &query.start {
+        sequence
+            .db_previous_timestamp(DbTimestamp::from_datetime(start)?)?
+            .map_or(instant_us(start)?, DbTimestamp::instant)
+    } else if let Some(first) = sequence.min_datetime()? {
+        instant_us(&first)?
+    } else {
+        return Ok(());
+    };
+    let last = sequence
+        .db_next_timestamp(DbTimestamp::from_datetime(end)?)?
+        .map_or(instant_us(end)?, DbTimestamp::instant);
+    let step = query
+        .interval
+        .as_ref()
+        .map_or(3600 * US_PER_SECOND, duration_us);
+    if step <= 0 || (last - first) / step > MAX_SLOTS as i64 + 1 {
+        return Err(not_supported("sparse resampling context"));
+    }
+    Ok(())
+}
+
+// WAITING (eos-data): key_from_series currently inserts into a sorted Vec.
+// Count the records that would move before accepting a large interleaved write.
+// Appending a history or replacing existing values requires no shifts.
+pub(crate) fn write_series(sequence: &mut DataSequence, key: &str, series: &Series) -> Result<()> {
+    if series.len() > MAX_SLOTS {
+        return Err(not_supported("too many price records"));
+    }
+    if let Some(last) = sequence.max_datetime()? {
+        let last = instant_us(&last)?;
+        let mut shifts = 0;
+        for &stamp in series.index.iter().take_while(|&&t| t < last) {
+            let t = datetime_utc(stamp)?;
+            if sequence.position_at(&t)?.is_none() {
+                let records = sequence.records()?;
+                let pos = records.partition_point(|r| {
+                    r.date_time()
+                        .and_then(|d| instant_us(d).ok())
+                        .is_some_and(|us| us < stamp)
+                });
+                shifts += records.len() - pos;
+                if shifts > 4_000_000 {
+                    return Err(not_supported("too many interleaved record insertions"));
+                }
+            }
+        }
+    }
+    sequence.key_from_series(key, series)
+}
+
 /// The fees of `_apply_fees` for the instants of `index`: `keys_to_dataframe(keys,
 /// start_datetime, end_datetime, interval, fill_method="linear", resample_method="mean",
 /// dropna=False, boundary="context", align_to_interval=True)` of the prediction, then
@@ -210,6 +265,7 @@ fn fee_columns(
     let Some(provider) = fees else {
         return Ok(zeros());
     };
+    check_span(provider, query)?;
     let mut reference: Option<Vec<i64>> = None;
     let mut columns = Vec::with_capacity(keys.len());
     for key in keys {
@@ -396,7 +452,7 @@ pub fn store_gross_series(
 ) -> Result<()> {
     let raw = sequence.key_to_raw_series(keys.raw, start, end, true)?;
     let gross = apply_fees(&raw, fees, keys)?;
-    sequence.key_from_series(keys.gross, &gross)
+    write_series(sequence, keys.gross, &gross)
 }
 
 #[cfg(test)]

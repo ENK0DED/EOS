@@ -80,18 +80,26 @@ pub fn update(
         inputs.end_date()?,
         inputs.timezone
     );
-    let response = eos_requests::get(
-        transport,
-        &url,
-        &Arguments {
-            timeout: Timeout::both(Seconds::Int(10)),
-            ..Arguments::default()
+    let data = cached(
+        inputs,
+        PROVIDER_ID,
+        None,
+        format!("{:?}:{:?}", inputs.timezone, inputs.hours),
+        |_| {
+            let response = eos_requests::get(
+                transport,
+                &url,
+                &Arguments {
+                    timeout: Timeout::both(Seconds::Int(10)),
+                    ..Arguments::default()
+                },
+            )
+            .map_err(http)?;
+            response.raise_for_status().map_err(http)?;
+            Ok(response.content)
         },
-    )
-    .map_err(http)?;
-    response.raise_for_status().map_err(http)?;
-    let data = validate_data(&response.content)?;
-    inputs.fetched()?;
+        validate_data,
+    )?;
     let (prices, highest) = parse_data(&data, inputs.timezone)?;
     let end = instant_us(&highest)?;
     inputs.state.highest_orig_datetime = Some(highest);

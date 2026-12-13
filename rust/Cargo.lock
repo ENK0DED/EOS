@@ -467,13 +467,14 @@ dependencies = [
 name = "eos-pricefeed"
 version = "0.0.0"
 dependencies = [
+ "eos-cache",
+ "eos-coremodel",
  "eos-data",
  "eos-holtwinters",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",
  "eos-pydantic",
- "eos-pydantic-time",
  "eos-requests",
  "eos-time",
  "serde_json",

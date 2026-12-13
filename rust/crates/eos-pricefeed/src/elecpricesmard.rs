@@ -91,6 +91,48 @@ pub fn request_forecast(
     start_date: Option<&str>,
     transport: &dyn Transport,
 ) -> Result<EnergyChartsElecPrice> {
+    let context = format!(
+        "{:?}:{:?}:{}:{}",
+        inputs.timezone,
+        inputs.hours,
+        inputs
+            .settings
+            .get("filter_id")
+            .map_or(String::new(), Value::repr),
+        inputs
+            .settings
+            .get("region")
+            .map_or(String::new(), Value::repr)
+    );
+    cached(
+        inputs,
+        PROVIDER_ID,
+        start_date,
+        context,
+        |inputs| {
+            let data = fetch(inputs, start_date, transport)?;
+            let prices: Vec<_> = data
+                .price
+                .iter()
+                .map(|&price| {
+                    if price.is_finite() {
+                        serde_json::json!(price)
+                    } else {
+                        serde_json::json!(eos_numeric::pyfmt::float_repr(price))
+                    }
+                })
+                .collect();
+            Ok(serde_json::json!({"license_info":data.license_info,"price":prices,"unit":data.unit,"deprecated":false,"unix_seconds":data.unix_seconds}).to_string().into_bytes())
+        },
+        elecpriceenergycharts::validate_data,
+    )
+}
+
+fn fetch(
+    inputs: &mut PriceInputs<'_>,
+    start_date: Option<&str>,
+    transport: &dyn Transport,
+) -> Result<EnergyChartsElecPrice> {
     let start = inputs.start_time()?;
     let first = match start_date {
         Some(s) => date(Input::Str(s.into()), inputs.timezone)?.start_of("day")?,

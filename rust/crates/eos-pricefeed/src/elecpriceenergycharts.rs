@@ -137,9 +137,14 @@ pub fn request_forecast(
         timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(60))),
         ..Arguments::default()
     };
-    let data = validate_data(&get(transport, &url, &args, inputs.wait)?)?;
-    inputs.fetched()?;
-    Ok(data)
+    cached(
+        inputs,
+        PROVIDER_ID,
+        start_date,
+        format!("{zone}:{:?}", inputs.hours),
+        |inputs| get(transport, &url, &args, inputs.wait),
+        validate_data,
+    )
 }
 
 type Request =
