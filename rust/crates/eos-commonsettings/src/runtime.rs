@@ -7,10 +7,12 @@
 //! a trait object for each, read by the validators and computed fields of the classes of
 //! this crate. [`Runtime::system`] is what a plain EOS process reads; [`install`] replaces it
 //! (the configuration sets `SettingsBaseModel.config`), [`scoped`] replaces it for the length
-//! of a closure, one closure at a time (the replays of the golden cases).
+//! of a closure (the replays of the golden cases): nested on one thread, one thread at a
+//! time.
 
 use std::ffi::OsString;
-use std::sync::{Arc, Mutex, PoisonError, RwLock};
+use std::sync::{Arc, Condvar, Mutex, PoisonError, RwLock};
+use std::thread::ThreadId;
 
 use eos_pydantic::value::{PyErrorValue, Value};
 
@@ -265,8 +267,12 @@ impl UserDatabase for SystemUserDatabase {
 /// The runtime of the process; `None` until one is installed.
 static CURRENT: RwLock<Option<Arc<Runtime>>> = RwLock::new(None);
 
-/// Held by [`scoped`] while its closure runs.
-static SCOPE: Mutex<()> = Mutex::new(());
+/// The thread inside [`scoped`] and how deep its scopes nest; `None` while no closure of
+/// `scoped` runs.
+static OWNER: Mutex<Option<(ThreadId, usize)>> = Mutex::new(None);
+
+/// Signalled when the outermost scope of the owning thread ends.
+static FREE: Condvar = Condvar::new();
 
 /// Returns the runtime the models read now.
 #[must_use]
@@ -296,10 +302,51 @@ impl Drop for Restore {
     }
 }
 
-/// Runs `f` with `runtime` installed and puts the previous runtime back afterwards. Calls
-/// of `scoped` on several threads run one after the other.
+/// The ownership of the scope by the current thread, for one level of nesting; given up
+/// when the closure of [`scoped`] ends, also by a panic.
+struct Owned;
+
+impl Owned {
+    /// Waits until no other thread is inside a scope, then takes (or deepens) the scope.
+    fn take() -> Self {
+        let me = std::thread::current().id();
+        let mut owner = OWNER.lock().unwrap_or_else(PoisonError::into_inner);
+        loop {
+            match &mut *owner {
+                None => {
+                    *owner = Some((me, 1));
+                    return Self;
+                }
+                Some((thread, depth)) if *thread == me => {
+                    *depth += 1;
+                    return Self;
+                }
+                Some(_) => owner = FREE.wait(owner).unwrap_or_else(PoisonError::into_inner),
+            }
+        }
+    }
+}
+
+impl Drop for Owned {
+    fn drop(&mut self) {
+        let mut owner = OWNER.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((_, depth)) = &mut *owner {
+            *depth -= 1;
+            if *depth == 0 {
+                *owner = None;
+                FREE.notify_all();
+            }
+        }
+    }
+}
+
+/// Runs `f` with `runtime` installed and puts the previous runtime back afterwards, also
+/// when `f` panics. Scopes nest on one thread (the inner runtime replaces the outer one
+/// until the inner closure ends); the scopes of other threads wait until the outermost
+/// scope of the thread inside one ends.
 pub fn scoped<T>(runtime: Runtime, f: impl FnOnce() -> T) -> T {
-    let _scope = SCOPE.lock().unwrap_or_else(PoisonError::into_inner);
+    // Declared first, dropped last: the runtime is back before another thread enters.
+    let _owned = Owned::take();
     let previous = {
         let mut guard = CURRENT.write().unwrap_or_else(PoisonError::into_inner);
         guard.replace(Arc::new(runtime))
