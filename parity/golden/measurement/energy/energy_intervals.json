@@ -9493,6 +9493,59 @@
    }
   },
   {
+   "label": "one empty microsecond at the epoch",
+   "args": {
+    "samples": {
+     "us": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+    },
+    "channel": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "linear",
+     "max_gap_seconds": 300
+    },
+    "start": [
+     "datetime",
+     "stdlib",
+     [1970, 1, 1, 0, 0, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "end": [
+     "datetime",
+     "stdlib",
+     [1970, 1, 1, 0, 0, 0, 1],
+     0,
+     ["timezone", 0, null]
+    ],
+    "interval_seconds": 600,
+    "quality": null
+   },
+   "result": {
+    "start_us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "end_us": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    "energy_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "energy_none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+    "observed_energy_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "observed_none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+    "coverage_seconds": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "status": ["missing"],
+    "methods": [""],
+    "flags": [""],
+    "ranges": [
+     []
+    ],
+    "forms": [
+     [
+      "stdlib",
+      ["timezone", 0, null]
+     ]
+    ]
+   }
+  },
+  {
    "label": "interval grid 123457 us off, end reference",
    "args": {
     "samples": {

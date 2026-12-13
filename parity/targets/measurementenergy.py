@@ -442,6 +442,10 @@ def _energy_case() -> Case:  # noqa: PLR0915
     for missing in (1, 2, 3, 11):
         call(f"coverage {missing} us short", steady, POWER_LINEAR, start=_dt(t - missing / US),
              end=_dt(t + 1200), interval=600)  # fmt: skip
+    # Near the epoch a slot of one microsecond is 1e-6 exactly: no coverage misses it by
+    # exactly the bound, which is not below it.
+    call("one empty microsecond at the epoch", _table([], []), POWER_LINEAR, start=_dt(0),
+         end=_dt(1 / US), interval=600)  # fmt: skip
     # Interval energy on a grid off whole seconds: `time - d + d` misses `time` by an ulp.
     for offset in (123457, 987651, 500001):
         for reference in ("end", "start"):

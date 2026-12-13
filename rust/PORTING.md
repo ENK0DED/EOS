@@ -7403,9 +7403,12 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 - The arithmetic of the slots is the source's: `pa + (pb - pa) * (lo - a) / (b - a)`
   (`pa + (pb - pa) * ((lo - a) / (b - a))` fails `power linear, 7 s` and four more),
   `(p_lo + p_hi) / 2 * (hi - lo) / 3600` (`/ 2 * ((hi - lo) / 3600)` fails `interval
-  2**70` and seven more), `abs(coverage - (stop - slot)) < 1e-6`: one microsecond short is
-  complete, two are partial (`coverage 1 us short`, `coverage 2 us short`; a bound of
-  `1e-5` fails `coverage 2 us short`).
+  2**70` and seven more), `abs(coverage - (stop - slot)) < 1e-6` on float seconds, so what
+  a microsecond short weighs depends on the timestamp: at 1.7e9 s one microsecond short
+  is 9.5e-7 s and complete, two are 1.9e-6 s and partial (`coverage 1 us short`,
+  `coverage 2 us short`; a bound of `1e-5` fails `coverage 2 us short`); at the epoch an
+  empty slot of one microsecond misses exactly `1e-6` and is missing (`one empty
+  microsecond at the epoch`; `<=` makes it complete with 0 Wh).
 - Coverage ranges are merged when the end of the last one and the start of the next are
   the same **date** (`_date` rounds to microseconds, halves to even), not the same float:
   near the epoch `time - d + d` and the next `time - d` differ below a microsecond and
