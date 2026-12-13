@@ -7994,9 +7994,9 @@ classes of the five control types (PEBC, PPBC, OMBC, FRBC, DDBC) with `duration(
 Recorded with the helpers of `parity/emplanmodels.py` by `parity/targets/emplanleaf.py`
 (golden `parity/golden/emplan/leaf`, 17 cases, 1,912 calls; replayed by
 `crates/eos-emplan/tests/golden_leaf.rs`) and `parity/targets/emplancontrol.py`
-(`emplan/control`, 55 cases, 6,175 calls; `tests/golden_control.rs`) and
-`parity/targets/emplanplan.py` (`emplan/plan`, 6 cases, 509 calls; `tests/golden_plan.rs`);
-34,636,140 bytes in all. `parity/test_emplanmodels.py` records each target twice in one
+(`emplan/control`, 55 cases, 6,211 calls; `tests/golden_control.rs`) and
+`parity/targets/emplanplan.py` (`emplan/plan`, 6 cases, 633 calls; `tests/golden_plan.rs`);
+34,980,250 bytes in all. `parity/test_emplanmodels.py` records each target twice in one
 process and compares the cases: a recording leaves its shared inputs as they were
 (`_instance` validates a deep copy, as `accept_resource_id` pops from the dict it gets).
 The plans of `emplan/plan` are those of a day as the optimization writes them, across the
@@ -8026,17 +8026,20 @@ value of every member in order. For the instruction classes in addition the inpu
 `accept_resource_id` (`input resource_id ...`, `input id ...`, inputs that are no dict);
 `base_instruction/validate` (the abstract class, also `model_construct`: kind
 `construct`), `instruction/duration` (with the `_signature` of the result),
-`instruction/constructed_duration` (`model_construct` with `power_envelopes` of any type),
+`instruction/constructed_duration` (`model_construct` with `power_envelopes` of any type,
+date objects and envelopes of instructions among them),
 `instruction/validate_input_after` (the dict of the caller), `instruction/real_uuid` (the
 system `uuid4`, by its shape) and `instruction/resource_id_steps` (steps in one process, so
-the ids show the UUIDs asked for: a `resource_id` whose `str()` fails or is long, then a
-valid instruction; assigning `resource_id`). The dump case of `control` dumps the full
+the ids show the UUIDs asked for: a `resource_id` whose `str()` fails or is long, also
+models, enum members and instructions of `model_construct`, then a valid instruction;
+assigning `resource_id`). The dump case of `control` dumps the full
 inputs only. `plan/validate_status` validates `ResourceStatus` in a model that holds it
 (`StatusHolder`, declared in the target and in the test); `plan/plan_method` calls each
 method and `_update_time_range` on each plan and records the result or the exception and
 `valid_from`, `valid_until` and the instructions after the call;
 `plan/constructed_plan_method` does so on plans of `model_construct` whose `instructions`
-are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instance.
+are a tuple, dict, set, frozenset, str, bytes, `None`, an int, a model instance, another
+plan, instructions whose `id` is no str, or a date object.
 
 ### Rules, each with the case that proves it
 
@@ -8089,7 +8092,16 @@ are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instanc
   "negative int of 4300 digits", "date-time +24:00", "date-time +24:00 in a list", "int of
   4301 digits before a date-time +24:00": the first error in the order of the text). The
   containers are written as Python writes them, from an explicit stack ("containers",
-  "scalars in a list", "objects in a tuple", "50 dicts"). Beyond CPython's C recursion
+  "scalars in a list", "objects in a tuple", "50 dicts", "set of numbers", "frozenset of
+  numbers in a list"), and so are model instances, as `__repr_args__` gives them (the
+  computed fields evaluated first; the entries of `__dict__` that are fields with
+  `repr`, the extra, the computed fields): `Class(name=value, ...)` inside a container,
+  `name=value ...` at the top ("model", "constructed model in a list", "model with a
+  hidden attribute"), and enum members inside a container as `<Class.NAME: repr(value)>`
+  ("enum in a list"). An int in them is checked too ("int of 4301 digits in a model", "...
+  in a model in a list", "... as the value of a member in a list"); `str()` of a plain
+  member at the top writes only `Class.NAME` ("int of 4301 digits as the value of a
+  member"). Beyond CPython's C recursion
   limit `str()` raises `RecursionError`: measured with CPython 3.13.13 in
   `OMBCInstruction.model_validate`, 9,994 nested dicts, lists or tuples around a scalar
   are written and 9,995 are not; a non-empty set or frozenset counts twice (4,997
@@ -8122,7 +8134,16 @@ are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instanc
   The second reviewer measured the same for `Commodity.GAS` (9,991) and the constructed
   `PowerValue` (9,988).
 - `resource_id` (computed) is the part of `id` before the last `@`, `""` without `id`
-  ("input id with two at", "input id without at"); it is in the dumps and the `repr`.
+  ("input id with two at", "input id without at"); it is in the dumps and the `repr`. Of
+  an instruction that `model_construct` filled, it is `self.id.rsplit("@", 1)[0] if
+  self.id else ""` with Python's errors (`instruction::resource_id_of`): for a true `id`
+  that is no str `AttributeError` "'int' object has no attribute 'rsplit'", `TypeError`
+  "a bytes-like object is required, not 'str'" for bytes, the str of a member of a str
+  enum; formatting such an instruction in a `resource_id` raises it before a UUID is asked
+  for (`resource_id_steps` "constructed instruction with an int id", "... in a list",
+  "... with a bytes id", "... with a datetime.date id", "... with a StrEnum id", "... with
+  id 0"), and so do the plan methods that read it (`constructed_plan_method` "instruction
+  with an int id get_resources", "... bytes id ...").
 - `BaseInstruction` is abstract: `model_validate` and `model_validate_json` validate first,
   so a valid input raises `TypeError: Can't instantiate abstract class BaseInstruction
   without an implementation for abstract method 'duration'` after the validation, an
@@ -8142,7 +8163,10 @@ are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instanc
   signature" and its reverse). `model_construct` can fill `power_envelopes` with any value,
   which Python iterates (`python_iter`): `""` and `()` give `None`, `"oops"` the
   `AttributeError` of its first character, `None` and an int `TypeError`
-  (`instruction/constructed_duration`).
+  (`instruction/constructed_duration`). An instruction as an element gives its method
+  `duration` (a non-data descriptor, which an entry of its `__dict__` overrides):
+  `TypeError` "unsupported operand type(s) for +=: 'Duration' and 'method'" ("envelope
+  with an instruction as element", "envelope with an instruction holding a duration").
 - `FRBCInstruction._reject_bool_threshold` (before) refuses a bool as `value_error` in
   python and JSON; `ge=0` and `allow_inf_nan=False` follow (`frbc_instruction/validate`
   "input threshold true UTC json", "peak_shaving_threshold_w nan UTC python").
@@ -8176,10 +8200,20 @@ are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instanc
 - `clear` empties the list, `valid_from` is now, `valid_until` `None` ("day clear Berlin").
 - After `model_construct` `instructions` holds any value: the methods iterate it as Python
   does (a dict by its keys, a str by its characters, bytes by its ints, a model instance by
-  its `(name, value)` tuples), `clear` empties a list, dict or set in its type and raises
-  `AttributeError` for any other value before anything changes, `add_instruction` raises
-  the `AttributeError` of `append` for a value that is no list
-  (`plan/constructed_plan_method`).
+  the `(name, value)` tuples of the entries of its `__dict__` whose names do not start with
+  `_`, then its extra: `pydantic/main.py` `__iter__`), `clear` empties a list, dict or set
+  in its type, clears a plan held there first (its instructions, then its bounds, then
+  those of the outer plan) and raises `AttributeError` for any other value before
+  anything changes, `add_instruction` raises the `AttributeError` of `append` for a value
+  that is no list (`plan/constructed_plan_method`; "model with a hidden attribute ...",
+  "plan clear", "plan of a plan clear", "plan of a tuple clear").
+- Exception texts name a type as Python's `tp_name` does (`emplan::py_type_name`): with
+  its module for the types written in C, `'datetime.date' object is not iterable` (also
+  `datetime.time`, `datetime.datetime`, `datetime.timedelta`, `datetime.timezone`,
+  `zoneinfo.ZoneInfo`, `pydantic_core._pydantic_core.TzInfo`), without it for pendulum's
+  classes (`'Date'`, `'Duration'`, `'Timezone'`, ...) and the others
+  (`constructed_duration` and `constructed_plan_method` "datetime.date" to "pendulum
+  FixedTimezone", `resource_id_steps` "datetime.date as the input").
 - `get_resources`: each `resource_id` once, in the order of the instructions ("day
   get_resources UTC").
 - `get_active_instructions(now)`: nothing at or after `valid_until`; per resource, in the
@@ -8252,8 +8286,9 @@ The skipped and pinned calls of this crate, each with what it waits for:
   (`DIFFERENCES`, one `describe` call). `// WAITING: eos-pydantic`.
 - **`Duration + Duration`.** `eos-time` has no `Duration.__add__`; `instruction::
   add_durations` builds the sum of pendulum from `total_seconds()` and `Duration::new`
-  (a stand-in, compared: the 51 PEBC calls of `instruction/duration`, the 17 of
-  `instruction/constructed_duration` and the PEBC plans of `plan_method`).
+  (a stand-in, compared: the 51 PEBC calls of `instruction/duration`, the 4 calls of
+  `instruction/constructed_duration` that give a sum and the PEBC plans of
+  `plan_method`).
   `// WAITING: eos-time`.
 - **The dict of the caller, and shared objects.** Python's `accept_resource_id` pops
   `resource_id` from the dict given to `model_validate` and writes `id` into it; the port
@@ -8263,7 +8298,7 @@ The skipped and pinned calls of this crate, each with what it waits for:
   plan. `instruction/validate_input_after` compares the input after the call where Python
   left it unchanged (1 of 4 calls) and skips it where Python changed it (3). An error whose
   input is the changed dict shows the change in Python: three calls of
-  `energy_management_plan/validate` are skipped (`INPUT_CHANGED`), and of the 5 errors of
+  `energy_management_plan/validate` are skipped (`INPUT_CHANGED`), and of the 8 errors of
   `resource_id_steps` the full error is skipped and its line errors without the input are
   compared. No caller in EOS reads the dict afterwards (`optimization/solution.py` passes
   keywords).
@@ -8278,8 +8313,9 @@ The skipped and pinned calls of this crate, each with what it waits for:
 - **Formatting that cannot fail.** `eos-pydantic-time/src/objects.rs:193` writes `str()` of
   a date-time as `self.0.str().unwrap_or_default()` (an empty string where Python raises
   `ValueError`), and `eos-pydantic/src/value.rs:709` writes an int of any length (Python
-  refuses more than 4,300 digits). This crate does not use them for the id
-  (`pystr::python_str`); no call waits. `// WAITING: eos-pydantic, eos-pydantic-time:
+  refuses more than 4,300 digits), also inside the `repr` of a model or an enum member.
+  This crate does not use them for the id: `pystr::python_str` writes the containers,
+  models and enum members itself; no call waits. `// WAITING: eos-pydantic, eos-pydantic-time:
   fallible str()`, for other crates.
 - **Deep values.** This crate writes and borrows a deep `resource_id` without recursion.
   `eos-pydantic` clones the input of a before validator (`Input::to_value`) and drops a
@@ -8289,6 +8325,25 @@ The skipped and pinned calls of this crate, each with what it waits for:
   42,040 characters) runs on a thread of 64 MiB. A deep JSON input ends in the error of the
   JSON parser (`deep_inputs_do_not_end_the_process`, 2 MiB). `// WAITING: eos-pydantic:
   a stack-safe Value`. No golden call waits.
+- **A computed field that can raise.** The `resource_id` of `eos-pydantic`'s computed
+  field is infallible (`""` where Python raises for an `id` that is no str); this crate
+  uses `instruction::resource_id_of` in `pystr` and the plan methods, so no call waits;
+  `model_dump` of such an instruction would give `""`. `// WAITING: eos-pydantic`.
+- **`IntEnum` and an int mixin.** `EnumKind::IntMixin` stands for both `enum.IntEnum` and
+  `class N(int, Enum)`; `str()` of `IntEnum` is the int (`class N(enum.IntEnum): A = 8`
+  gives the id prefix `8`), of the mixin `N.A`, which the port writes for both. The enums
+  of this module are `StrEnum`s, so no call waits. `// WAITING: eos-pydantic: tell IntEnum
+  from the int mixin`.
+- **The order of a set of mixed items.** `pystr` and `python_iter` follow the order of a
+  `Value::Set`; `py_set` (`eos-pydantic/src/value.rs:962`, which the decoder of the replay
+  uses) puts items whose hash it does not compute last. Under `PYTHONHASHSEED=0` Python
+  writes `{None, 'x', b'k', 5}` as `{None, 'x', 5, b'k'}`, the replay as `{None, 5, 'x',
+  b'k'}` (found by the second reviewer). The recorded sets hold numbers only (the hashes of
+  str and bytes depend on `PYTHONHASHSEED`), which the decoder orders as Python does: no
+  recorded call is affected. `// WAITING: eos-pydantic: Python's set order at the
+  boundary, or the missing hashes`.
+- **Leaves whose `repr` is Python code near the recursion limit.** Pinned, not modelled
+  (see the rules above): 2 calls of `resource_id_steps` skipped (`LEAF_FRAMES`).
 - `logger.error` of `get_active_instructions` sits in a branch that cannot run (a group
   without instructions) and is not ported.
 
@@ -8318,9 +8373,17 @@ The skipped and pinned calls of this crate, each with what it waits for:
 | `now.timestamp()` taken before the comparisons | `plan_method` "empty get_active_instructions offset +24:00", "empty get_next_instruction offset +24:00" |
 | `resource_id` written with the `str()` of `eos-pydantic` | `resource_id_steps`: the five calls whose `str()` raises (the error and the next id of each) |
 | `str()` of the containers by the recursive `Value::repr` | the unit test of 100,000 nested lists on 2 MiB (overflow), `deep_resource_id_raises_recursion_error_where_python_does` |
-| The plan methods without Python's iteration, `clear` without the method check | `constructed_plan_method` (64 of 72 calls), `constructed_duration` (12 of 17) |
+| The plan methods without Python's iteration, `clear` without the method check | `constructed_plan_method` (64 of the 72 calls it had then), `constructed_duration` (12 of 17) |
 | `_update_time_range` keeps `valid_until` on an empty plan | `plan_method` "empty with bounds _update_time_range UTC", "... Berlin" |
 | `_instance` of the recorder without the copy | `parity/test_emplanmodels.py` (emplan_plan records other inputs the second time) |
+| A model iterated with the names of `__dict__` that start with `_` | `constructed_plan_method` "model with a hidden attribute" (5 methods), `constructed_duration` (1) |
+| The tuples of a model iterated as `(value, name)` (the second reviewer's mutation) | the unit test `a_model_iterates_as_name_value_tuples_in_the_order_of_its_dict` |
+| Exception texts with the short name of `eos-pydantic` | `constructed_duration` (the 5 standard date types), `constructed_plan_method`, `resource_id_steps` "datetime.date as the input" |
+| Models and enum members by the infallible `repr` of `eos-pydantic` | `resource_id_steps` "int of 4301 digits in a model", "... in a list", "... as the value of a member in a list"; the unit test of `pystr` |
+| The infallible computed `resource_id` in `pystr` / in the plan methods | `resource_id_steps` (the instructions with an int, bytes and date id) / `constructed_plan_method` (6 calls) |
+| `clear` without the inner plan | `constructed_plan_method` "plan clear", "plan of a plan clear", "plan of a tuple clear" |
+| `element.duration` of an instruction as a missing attribute | `constructed_duration` "envelope with an instruction as element" |
+| The items of a set, or of a frozenset, written in reverse (the second reviewer's mutation) | `resource_id_steps` "set of numbers" / "frozenset of numbers in a list" |
 | `add_instruction` sorts descending | `plan_method` |
 | `max` and `min` of the plan keep the last of equal ones | `plan_method` (each) |
 | Instructions that start at `now` count as future | `plan_method` |
