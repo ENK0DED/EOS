@@ -4612,6 +4612,32 @@
    }
   },
   {
+   "label": "NodeREDAdapterCommonSettings python host str enum",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": ["enum", "EnergyChartsBiddingZones", "AT"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "gaierror",
+    "message": "[Errno -2] Name or service not known"
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings json host str enum",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": "{\"host\": \"AT\"}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "gaierror",
+    "message": "[Errno -2] Name or service not known"
+   }
+  },
+  {
    "label": "NodeREDAdapterCommonSettings python port",
    "args": {
     "model": "NodeREDAdapterCommonSettings",

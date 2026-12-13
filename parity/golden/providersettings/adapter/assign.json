@@ -160,6 +160,19 @@
    }
   },
   {
+   "label": "NodeREDAdapterCommonSettings host=<EnergyChartsBiddingZones.AT: 'AT'>",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": ["enum", "EnergyChartsBiddingZones", "AT"]
+   },
+   "raises": {
+    "type": "gaierror",
+    "message": "[Errno -2] Name or service not known"
+   }
+  },
+  {
    "label": "NodeREDAdapterCommonSettings port=80",
    "args": {
     "model": "NodeREDAdapterCommonSettings",

@@ -44,12 +44,14 @@ pub fn node_red_adapter_common_settings(resolver: &Arc<dyn HostResolver>) -> Arc
             Some(vec![Value::from(1880_i64)]),
         )),
     )
-    // `if isinstance(value, str): value = validate_ip_or_hostname(value)`.
+    // `if isinstance(value, str): value = validate_ip_or_hostname(value)`: every str, a
+    // member of a str enum too; the function returns its argument, so the input itself
+    // goes on to the validation of `Optional[str]`.
     .field_validator(
         &["host"],
         "validate_server_host",
         FieldValidatorFn::Before(Arc::new(move |value, _| {
-            if let Value::Str(host) = value {
+            if let Some(host) = value.as_str_like() {
                 validate_ip_or_hostname(host, resolver.as_ref())?;
             }
             Ok(value.clone())
