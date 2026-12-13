@@ -47,6 +47,7 @@ eos-search = { path = "crates/eos-search" }
 eos-heatpump = { path = "crates/eos-heatpump" }
 eos-commonsettings = { path = "crates/eos-commonsettings" }
 eos-providersettings = { path = "crates/eos-providersettings" }
+eos-timewindow-model = { path = "crates/eos-timewindow-model" }
 
 base64 = "0.22"
 cc = "1"

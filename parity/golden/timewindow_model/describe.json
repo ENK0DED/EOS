@@ -1,0 +1,697 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow_model/describe",
+ "function": "parity.targets.timewindowmodel:describe",
+ "description": "What model_fields, model_config and the decorators state of each class: types, defaults, constraints, json_schema_extra, the validators and the serializer.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "TimeWindow",
+   "args": {
+    "model": "TimeWindow"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Naive start time of the time window (time of day, no timezone). Interpreted in the timezone of the datetime passed to contains() or earliest_start_time().",
+       "examples": ["list", "00:00:00"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Time",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "duration",
+      "required": false,
+      "default": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Duration of the time window starting from `start_time`.",
+       "examples": ["list", "2 hours"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Duration",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "end_time",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional exclusive end time of the window. The effective end is the later of end_time and start_time + duration. End time follows local wall-clock time across daylight saving time changes. If None (the default), the window ends at start_time + duration.",
+       "examples": ["list", null, "12:00:00"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[Time]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "day_of_week",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional day of the week on which the time window must start. Can be specified as integer (0=Monday to 6=Sunday) or localized weekday name. For overnight windows, the restriction applies to the start date.",
+       "examples": ["list", null]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Union[int, str, None]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "date",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional specific calendar date on which the time window must start. For overnight windows, this restriction applies to the start date, not the date of each datetime tested by contains().",
+       "examples": ["list", null]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[Date]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "month",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional calendar month restriction (1=January to 12=December). The window's start date must fall in this month, including for overnight windows that extend into the following month.",
+       "examples": ["list", null, 10]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": ["Ge(ge=1)", "Le(le=12)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "locale",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Locale used to parse weekday names in `day_of_week` when given as string. If not set, Pendulum's default locale is used. Examples: 'en', 'de', 'fr', etc.",
+       "examples": ["list", null]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "require_naive_time",
+      "fields": ["start_time", "end_time"],
+      "mode": "after"
+     },
+     {
+      "name": "transform_to_duration",
+      "fields": ["duration"],
+      "mode": "before"
+     }
+    ],
+    "model_validators": [
+     {
+      "name": "validate_day_of_week_with_locale",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": [
+     {
+      "name": "serialize_duration",
+      "fields": ["duration"],
+      "mode": "plain",
+      "return_type": "str"
+     }
+    ]
+   }
+  },
+  {
+   "label": "ValueTimeWindow",
+   "args": {
+    "model": "ValueTimeWindow"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "start_time",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Naive start time of the time window (time of day, no timezone). Interpreted in the timezone of the datetime passed to contains() or earliest_start_time().",
+       "examples": ["list", "00:00:00"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Time",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "duration",
+      "required": false,
+      "default": ["duration", "pydantic", 0, 0, 0, 0, 0],
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Duration of the time window starting from `start_time`.",
+       "examples": ["list", "2 hours"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Duration",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "end_time",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional exclusive end time of the window. The effective end is the later of end_time and start_time + duration. End time follows local wall-clock time across daylight saving time changes. If None (the default), the window ends at start_time + duration.",
+       "examples": ["list", null, "12:00:00"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[Time]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "day_of_week",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional day of the week on which the time window must start. Can be specified as integer (0=Monday to 6=Sunday) or localized weekday name. For overnight windows, the restriction applies to the start date.",
+       "examples": ["list", null]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Union[int, str, None]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "date",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional specific calendar date on which the time window must start. For overnight windows, this restriction applies to the start date, not the date of each datetime tested by contains().",
+       "examples": ["list", null]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[Date]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "month",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional calendar month restriction (1=January to 12=December). The window's start date must fall in this month, including for overnight windows that extend into the following month.",
+       "examples": ["list", null, 10]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": ["Ge(ge=1)", "Le(le=12)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "locale",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Locale used to parse weekday names in `day_of_week` when given as string. If not set, Pendulum's default locale is used. Examples: 'en', 'de', 'fr', etc.",
+       "examples": ["list", null]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "value",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Value applicable during this time window.",
+       "examples": [
+        "list",
+        {"$f64": "3fd26e978d4fdf3b", "repr": "0.288"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "require_naive_time",
+      "fields": ["start_time", "end_time"],
+      "mode": "after"
+     },
+     {
+      "name": "transform_to_duration",
+      "fields": ["duration"],
+      "mode": "before"
+     }
+    ],
+    "model_validators": [
+     {
+      "name": "validate_day_of_week_with_locale",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": [
+     {
+      "name": "serialize_duration",
+      "fields": ["duration"],
+      "mode": "plain",
+      "return_type": "str"
+     }
+    ]
+   }
+  },
+  {
+   "label": "TimeWindowSequence",
+   "args": {
+    "model": "TimeWindowSequence"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "windows",
+      "required": false,
+      "default": null,
+      "factory": ["list"],
+      "factory_name": "list",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of TimeWindow objects that make up this sequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[TimeWindowT]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
+   "label": "TimeWindowSequence[ValueTimeWindow]",
+   "args": {
+    "model": "TimeWindowSequence[ValueTimeWindow]"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "windows",
+      "required": false,
+      "default": null,
+      "factory": ["list"],
+      "factory_name": "list",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of TimeWindow objects that make up this sequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[ValueTimeWindow]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
+   "label": "ValueTimeWindowSequence",
+   "args": {
+    "model": "ValueTimeWindowSequence"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "windows",
+      "required": false,
+      "default": null,
+      "factory": ["list"],
+      "factory_name": "list",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Ordered list of value time windows. Each window defines a time interval and an associated value."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[ValueTimeWindow]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
+   "label": "CycleTimeWindowSequence",
+   "args": {
+    "model": "CycleTimeWindowSequence"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "windows",
+      "required": false,
+      "default": null,
+      "factory": ["list"],
+      "factory_name": "list",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Ordered list of value time windows. Each window defines a time interval and an associated value."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[ValueTimeWindow]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  }
+ ]
+}

@@ -258,6 +258,12 @@ TARGETS = {
             "the time windows of akkudoktoreos.config.configabc and the Babel day names they read",
         ),
         Target(
+            "timewindow_model",
+            "timewindow_model",
+            "parity.targets.timewindowmodel",
+            "the time windows of akkudoktoreos.config.configabc as pydantic models",
+        ),
+        Target(
             "pandas_series",
             "pandas/series",
             "parity.targets.pandasseries",

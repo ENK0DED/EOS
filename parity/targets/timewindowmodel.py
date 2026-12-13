@@ -1,0 +1,513 @@
+"""Golden cases of the time windows of ``akkudoktoreos.config.configabc`` as pydantic models.
+
+``rust/crates/eos-timewindow-model`` declares ``TimeWindow``, ``ValueTimeWindow``,
+``TimeWindowSequence`` (generic over the window type), ``TimeWindowSequence[ValueTimeWindow]``,
+``ValueTimeWindowSequence`` and ``CycleTimeWindowSequence`` on ``eos-pydantic`` and
+``eos-pydantic-time``; the logic of their methods is that of ``eos-timewindow``, whose own
+cases (``parity/targets/timewindow.py``) call the methods on validated windows. These cases
+record what the models add: validation from Python values and JSON with every error text,
+the validators in pydantic's order, ``model_dump`` and ``model_dump_json`` in every mode
+(pydantic's and the override of ``PydanticBaseModel``), assignment with
+``validate_assignment``, ``model_construct``, copies and equality, and the methods on
+instances that only ``model_construct`` or an assignment can make.
+
+Each call runs in a modelled process (``parity/targets/datetimeutil.py``): the frozen clock
+2024-06-15 10:20:30.123456 UTC, the zone data of the ``tzdata`` package and pendulum's local
+zone of ``ctx``. ``calendar.day_name`` is that of the C locale, which the recorder pins
+(``LC_ALL=C.UTF-8``), unless a call passes ``day_names`` (the names of another ``LC_TIME``,
+set as glibc has them). Values cross in the form of ``parity/pydantictimecodec.py``.
+"""
+
+import datetime
+import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any, Optional
+from unittest import mock
+
+import pendulum
+from loguru import logger
+from pydantic import BaseModel, ValidationError
+from pydantic_extra_types import pendulum_dt
+
+from akkudoktoreos.config import configabc
+from akkudoktoreos.utils import datetimeutil as dtu
+from parity.case import Case
+from parity.pydanticcodec import attempt
+from parity.pydantictimecodec import decode, encode, error_outcome
+from parity.targets import pydanticmodels
+from parity.targets.datetimeutil import _bundled_zone_data, _context, _frozen_clock
+from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX
+from parity.targets.timewindow import GERMAN_PROCESS, _process_day_names
+
+GENERIC = configabc.TimeWindowSequence[configabc.ValueTimeWindow]
+
+MODELS: dict[str, type[BaseModel]] = {
+    cls.__name__: cls
+    for cls in (
+        configabc.TimeWindow,
+        configabc.ValueTimeWindow,
+        configabc.TimeWindowSequence,
+        GENERIC,
+        configabc.ValueTimeWindowSequence,
+        configabc.CycleTimeWindowSequence,
+    )
+}
+
+
+@contextmanager
+def _quiet() -> Iterator[None]:
+    """Silence the warnings pydantic gives when it serializes a value of another type."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        yield
+
+
+def describe(model: str) -> dict[str, Any]:
+    """``describe_class`` of ``parity/targets/pydanticmodels.py`` for the model ``model``.
+
+    Defaults are encoded in the form of ``parity/pydantictimecodec.py`` (the default of
+    ``duration`` is a ``Duration``).
+    """
+    with mock.patch.object(pydanticmodels, "encode", encode):
+        return pydanticmodels.describe_class(MODELS[model])
+
+
+def outcome(instance: BaseModel) -> dict[str, Any]:
+    """What a caller sees of a model instance, each observation on its own.
+
+    ``dump``, ``dump_json_mode`` and ``dump_json`` are pydantic's (``BaseModel.model_dump``,
+    ``model_dump(mode="json")``, ``BaseModel.model_dump_json``), ``eos_dump_json`` the
+    override of ``PydanticBaseModel`` (``json.dumps(model_dump(), default=str)``). Each is
+    ``{"ok": ...}`` or ``{"raised": [class, message]}``. The private ``_uuid`` is random and
+    left out.
+    """
+    with _quiet():
+        return _observed(instance)
+
+
+def _observed(instance: BaseModel) -> dict[str, Any]:
+    return {
+        "repr": attempt(lambda: repr(instance)),
+        "fields_set": sorted(instance.model_fields_set),
+        "value": encode(instance),
+        "dump": attempt(lambda: encode(BaseModel.model_dump(instance))),
+        "dump_json_mode": attempt(lambda: encode(BaseModel.model_dump(instance, mode="json"))),
+        "dump_json": attempt(lambda: BaseModel.model_dump_json(instance)),
+        "eos_dump_json": attempt(lambda: instance.model_dump_json()),
+    }
+
+
+def _validated(model: str, data: Any, kind: str) -> BaseModel:
+    cls = MODELS[model]
+    if kind == "python":
+        return cls.model_validate(decode(data, MODELS))
+    if kind == "strict":
+        return cls.model_validate(decode(data, MODELS), strict=True)
+    if kind == "json":
+        return cls.model_validate_json(data)
+    if kind == "json_strict":
+        return cls.model_validate_json(data, strict=True)
+    if kind == "init":
+        return cls(**decode(data, MODELS))
+    raise ValueError(f"unknown kind {kind!r}")
+
+
+def validate(
+    ctx: dict[str, Any],
+    model: str,
+    data: Any,
+    kind: str,
+    day_names: Optional[list[str]] = None,
+) -> dict[str, Any]:
+    """Validate ``data`` with the model named ``model`` in the process of ``ctx``.
+
+    ``kind`` is ``python`` (``model_validate``), ``strict`` (``strict=True``), ``json``
+    (``model_validate_json`` of the text ``data``), ``json_strict`` or ``init``
+    (``Model(**data)``). Returns ``{"ok": outcome}``
+    or ``{"error": ...}`` of the ``ValidationError``; any other exception is the outcome of
+    the call.
+    """
+    with _context(ctx), _process_day_names(day_names):
+        try:
+            instance = _validated(model, data, kind)
+        except ValidationError as error:
+            return {"error": error_outcome(error)}
+        return {"ok": outcome(instance)}
+
+
+def construct(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
+    """``Model.model_construct(**data)``: no validator runs."""
+    with _context(ctx):
+        return outcome(MODELS[model].model_construct(**decode(data, MODELS)))
+
+
+def validate_day_of_week_with_locale(
+    ctx: dict[str, Any], model: str, data: Any, day_names: Optional[list[str]] = None
+) -> dict[str, Any]:
+    """The model validator called on ``model_construct(**data)``; the instance after it."""
+    with _context(ctx), _process_day_names(day_names):
+        instance = MODELS[model].model_construct(**decode(data, MODELS))
+        returned = instance.validate_day_of_week_with_locale()  # type: ignore[attr-defined]
+        return {"same": returned is instance, "instance": outcome(instance)}
+
+
+def assign(
+    ctx: dict[str, Any],
+    model: str,
+    data: Any,
+    name: str,
+    value: Any,
+    day_names: Optional[list[str]] = None,
+) -> dict[str, Any]:
+    """Validate ``data``, then ``setattr(instance, name, value)`` with validation.
+
+    Returns the instance after the assignment and the ``ValidationError`` it raised
+    (``None`` without one); any other exception is the outcome of the call.
+    """
+    with _context(ctx), _process_day_names(day_names):
+        instance = MODELS[model].model_validate(decode(data, MODELS))
+        error = None
+        try:
+            setattr(instance, name, decode(value, MODELS))
+        except ValidationError as raised:
+            error = error_outcome(raised)
+        return {"error": error, "instance": outcome(instance)}
+
+
+def equal(ctx: dict[str, Any], model: str, data: Any, update: Any) -> dict[str, Any]:
+    """Copies and equality of a validated instance.
+
+    ``copy`` and ``deep`` are ``model_copy()`` and ``model_copy(deep=True)``, ``other`` a
+    second validation of ``data`` (another random ``_uuid``), ``updated``
+    ``model_copy(update=update)``, which validates nothing.
+    """
+    with _context(ctx):
+        cls = MODELS[model]
+        first = cls.model_validate(decode(data, MODELS))
+        updated = first.model_copy(update=decode(update, MODELS))
+        return {
+            "copy": first.model_copy() == first,
+            "deep": first.model_copy(deep=True) == first,
+            "other": cls.model_validate(decode(data, MODELS)) == first,
+            "updated": outcome(updated),
+            "updated_equal": updated == first,
+        }
+
+
+# ---------------------------------------------------------------- inputs
+
+
+def _objects() -> dict[str, Any]:
+    berlin = pendulum.timezone("Europe/Berlin")
+    return {
+        "eos aware": dtu.Time(8, 30, tzinfo=berlin),
+        "stdlib fold": datetime.time(8, 30, fold=1, tzinfo=datetime.timezone.utc),
+        "stdlib naive fold": datetime.time(8, 30, 15, 7, fold=1),
+        "pendulum time": pendulum.Time(8, 30, tzinfo=berlin),
+        "timedelta": datetime.timedelta(hours=2, microseconds=5),
+        "pendulum months": pendulum.Duration(months=2, days=3, hours=4),
+        "pydantic duration": pendulum_dt.Duration(hours=-3),
+        "stdlib date": datetime.date(2024, 3, 1),
+        "pendulum date": pendulum.Date(2024, 3, 1),
+        "datetime": pendulum.datetime(2024, 3, 1, 7, 45, tz="Europe/Berlin"),
+    }
+
+
+def _window_inputs() -> list[tuple[str, dict[str, Any]]]:
+    obj = _objects()
+    s = {"start_time": "08:00"}
+    return [
+        ("minimal", {**s}),
+        ("full", {"start_time": "22:00", "duration": "3 hours", "end_time": "01:00",
+                  "day_of_week": 4, "date": "2024-03-01", "month": 3, "locale": "de"}),
+        ("start aware text", {"start_time": "08:00:00+02:00"}),
+        ("start seconds", {"start_time": "08:15:30.123456"}),
+        ("start eos aware", {"start_time": obj["eos aware"]}),
+        ("start stdlib fold", {"start_time": obj["stdlib fold"]}),
+        ("start stdlib naive fold", {"start_time": obj["stdlib naive fold"]}),
+        ("start pendulum time", {"start_time": obj["pendulum time"]}),
+        ("start datetime", {"start_time": obj["datetime"]}),
+        ("start bad", {"start_time": "25:00"}),
+        ("start none", {"start_time": None}),
+        ("start int", {"start_time": 8}),
+        ("start missing", {"duration": "1 hour"}),
+        ("duration text", {**s, "duration": "2 hours 30 minutes"}),
+        ("duration iso", {**s, "duration": "PT1H30M"}),
+        ("duration iso years", {**s, "duration": "P1Y2M3D"}),
+        ("duration int", {**s, "duration": 3600}),
+        ("duration float", {**s, "duration": 1.5}),
+        ("duration bool", {**s, "duration": True}),
+        ("duration zero", {**s, "duration": 0}),
+        ("duration negative", {**s, "duration": -60}),
+        ("duration two days", {**s, "duration": "2 days"}),
+        ("duration timedelta", {**s, "duration": obj["timedelta"]}),
+        ("duration pendulum months", {**s, "duration": obj["pendulum months"]}),
+        ("duration pydantic", {**s, "duration": obj["pydantic duration"]}),
+        ("duration list", {**s, "duration": [1, 2, 3, 4]}),
+        ("duration short list", {**s, "duration": [1, 2]}),
+        ("duration list bytes days", {**s, "duration": [b"x", 1, 2, 3]}),
+        ("duration list set days", {**s, "duration": [{1}, 1, 2, 3]}),
+        ("duration list bytes hours", {**s, "duration": [1, b"x", 2, 3]}),
+        ("duration list bytes minutes", {**s, "duration": [1, 2, b"x", 3]}),
+        ("duration list set seconds", {**s, "duration": [1, b"x", 2, {1}]}),
+        ("duration list text before bytes", {**s, "duration": [1, "x", 2, b"x"]}),
+        ("duration list text days", {**s, "duration": ["x", b"x", 2, 3]}),
+        ("duration list none hours", {**s, "duration": [1, None, b"x", 3]}),
+        ("duration tuple bytes", {**s, "duration": (b"x",)}),
+        ("duration set", {**s, "duration": {1}}),
+        ("duration bad", {**s, "duration": "soon"}),
+        ("duration none", {**s, "duration": None}),
+        ("duration dict", {**s, "duration": {"hours": 1}}),
+        ("duration bytes", {**s, "duration": b"1 hour"}),
+        ("duration infinite", {**s, "duration": float("inf")}),
+        ("duration nan", {**s, "duration": float("nan")}),
+        ("end text", {**s, "end_time": "12:00"}),
+        ("end aware", {**s, "end_time": "12:00+01:00"}),
+        ("end none", {**s, "end_time": None}),
+        ("end bad", {**s, "end_time": "noon"}),
+        ("day int", {**s, "day_of_week": 6}),
+        ("day 7", {**s, "day_of_week": 7}),
+        ("day -1", {**s, "day_of_week": -1}),
+        ("day true", {**s, "day_of_week": True}),
+        ("day big", {**s, "day_of_week": 2**70}),
+        ("day float", {**s, "day_of_week": 1.0}),
+        ("day fraction", {**s, "day_of_week": 1.5}),
+        ("day name", {**s, "day_of_week": "Monday"}),
+        ("day upper", {**s, "day_of_week": "SUNDAY"}),
+        ("day digits", {**s, "day_of_week": "3"}),
+        ("day bytes", {**s, "day_of_week": b"tuesday"}),
+        ("day german no locale", {**s, "day_of_week": "montag"}),
+        ("day german", {**s, "day_of_week": "Mittwoch", "locale": "de"}),
+        ("day french region", {**s, "day_of_week": "dimanche", "locale": "fr_CA"}),
+        ("day unknown locale", {**s, "day_of_week": "x", "locale": "xx"}),
+        ("day bad locale", {**s, "day_of_week": "x", "locale": "1x"}),
+        ("day empty locale", {**s, "day_of_week": "lundi", "locale": ""}),
+        ("day int unknown locale", {**s, "day_of_week": 2, "locale": "xx"}),
+        ("date text", {**s, "date": "2024-03-01"}),
+        ("date stdlib", {**s, "date": obj["stdlib date"]}),
+        ("date pendulum", {**s, "date": obj["pendulum date"]}),
+        ("date bad", {**s, "date": "2024-02-30"}),
+        ("month 0", {**s, "month": 0}),
+        ("month 13", {**s, "month": 13}),
+        ("month text", {**s, "month": "5"}),
+        ("month float", {**s, "month": 5.0}),
+        ("month fraction", {**s, "month": 5.5}),
+        ("locale int", {**s, "locale": 5}),
+        ("errors everywhere", {"start_time": "bad", "duration": "soon", "end_time": "x",
+                               "day_of_week": 1.5, "date": "x", "month": 0, "locale": 1}),
+        ("error before raise", {"start_time": "bad", "duration": float("inf")}),
+        ("field error skips the day", {**s, "month": 0, "day_of_week": 9}),
+        ("extra", {**s, "colour": "red"}),
+    ]  # fmt: skip
+
+
+def _value_inputs() -> list[tuple[str, dict[str, Any]]]:
+    s = {"start_time": "08:00", "duration": "1 hour"}
+    return [
+        ("value none", {**s}),
+        ("value", {**s, "value": 0.288}),
+        ("value int", {**s, "value": 2}),
+        ("value text", {**s, "value": "1.5"}),
+        ("value true", {**s, "value": True}),
+        ("value negative", {**s, "value": -1.0}),
+        ("value negative zero", {**s, "value": -0.0}),
+        ("value nan", {**s, "value": float("nan")}),
+        ("value inf", {**s, "value": float("inf")}),
+        ("value and month", {**s, "value": -2, "month": 13}),
+        ("value and day", {**s, "value": 1.0, "day_of_week": "x"}),
+    ]  # fmt: skip
+
+
+def _json_text(data: dict[str, Any]) -> Optional[str]:
+    import json
+
+    try:
+        return json.dumps(data)
+    except (TypeError, ValueError):
+        return None
+
+
+def _validate_case() -> Case:
+    case = Case(
+        "timewindow_model/time_window/validate",
+        validate,
+        "TimeWindow and ValueTimeWindow from Python values (in the UTC and the Berlin process),"
+        " strictly, from JSON (lax, strict) and as Model(**data); every field"
+        " and validator with its errors, and the dumps of each instance.",
+    )
+    inputs = [("TimeWindow", label, data) for label, data in _window_inputs()]
+    inputs += [("ValueTimeWindow", label, data) for label, data in _value_inputs()]
+    for model, label, data in inputs:
+        for ctx in (UTC_CTX, BERLIN_CTX):
+            zone = "UTC" if ctx is UTC_CTX else "Berlin"
+            case.call(f"{model} {zone} python {label}", ctx, model, encode(data), "python")
+        case.call(f"{model} UTC strict {label}", UTC_CTX, model, encode(data), "strict")
+        text = _json_text(data)
+        if text is not None:
+            for kind in ("json", "json_strict"):
+                case.call(f"{model} UTC {kind} {label}", UTC_CTX, model, text, kind)
+    s = {"start_time": "08:00"}
+    for label, data in (
+        ("german process", {**s, "day_of_week": "Dienstag"}),
+        ("german process english name", {**s, "day_of_week": "tuesday"}),
+        ("german process locale", {**s, "day_of_week": "mardi", "locale": "fr"}),
+    ):
+        case.call(f"TimeWindow UTC python {label}", UTC_CTX, "TimeWindow", encode(data),
+                  "python", GERMAN_PROCESS)  # fmt: skip
+    duplicate = ["Monday", "Tuesday", "Monday", "Thursday", "Friday", "Saturday", "Sunday"]
+    case.call("TimeWindow UTC python duplicate process name", UTC_CTX, "TimeWindow",
+              encode({**s, "day_of_week": "monday"}), "python", duplicate)  # fmt: skip
+    case.call("TimeWindow UTC init minimal", UTC_CTX, "TimeWindow", encode(s), "init")
+    case.call("TimeWindow UTC python not a dict", UTC_CTX, "TimeWindow", encode([1]), "python")
+    case.call("TimeWindow UTC json not an object", UTC_CTX, "TimeWindow", "[1]", "json")
+    case.call("TimeWindow UTC json broken", UTC_CTX, "TimeWindow", '{"start_time": ', "json")
+    return case
+
+
+def _construct_case() -> Case:
+    obj = _objects()
+    case = Case(
+        "timewindow_model/time_window/construct",
+        construct,
+        "model_construct of TimeWindow and ValueTimeWindow with values no validator saw: repr,"
+        " fields set and every dump (the serializers of Time and of the duration on them).",
+    )
+    for model, label, data in (
+        ("TimeWindow", "nothing", {}),
+        ("TimeWindow", "start only", {"start_time": dtu.Time(8)}),
+        ("TimeWindow", "zoned start", {"start_time": obj["eos aware"]}),
+        ("TimeWindow", "text start", {"start_time": "08:00"}),
+        ("TimeWindow", "text duration", {"start_time": dtu.Time(8), "duration": "x"}),
+        ("TimeWindow", "negative duration",
+         {"start_time": dtu.Time(8), "duration": pendulum_dt.Duration(hours=-2)}),
+        ("TimeWindow", "timedelta duration",
+         {"start_time": dtu.Time(8), "duration": datetime.timedelta(hours=1)}),
+        ("TimeWindow", "pendulum duration",
+         {"start_time": dtu.Time(8), "duration": pendulum.Duration(hours=1, minutes=2)}),
+        ("TimeWindow", "zero timedelta",
+         {"start_time": dtu.Time(8), "duration": datetime.timedelta()}),
+        ("TimeWindow", "int duration", {"start_time": dtu.Time(8), "duration": 5}),
+        ("TimeWindow", "day name", {"start_time": dtu.Time(8), "day_of_week": "lundi"}),
+        ("TimeWindow", "day float", {"start_time": dtu.Time(8), "day_of_week": 1.5}),
+        ("TimeWindow", "month 13", {"start_time": dtu.Time(8), "month": 13}),
+        ("TimeWindow", "stdlib date", {"start_time": dtu.Time(8), "date": obj["stdlib date"]}),
+        ("TimeWindow", "stdlib time", {"start_time": obj["stdlib fold"]}),
+        ("TimeWindow", "extra", {"start_time": dtu.Time(8), "colour": "red"}),
+        ("ValueTimeWindow", "negative value", {"start_time": dtu.Time(8), "value": -1.0}),
+        ("ValueTimeWindow", "text value", {"start_time": dtu.Time(8), "value": "x"}),
+    ):  # fmt: skip
+        case.call(f"{model} {label}", UTC_CTX, model, encode(data))
+    return case
+
+
+def _day_validator_case() -> Case:
+    case = Case(
+        "timewindow_model/time_window/validate_day_of_week_with_locale",
+        validate_day_of_week_with_locale,
+        "The model validator called on instances of model_construct: every type of day_of_week"
+        " and of locale, the assignment it makes (validated) and the instance after it.",
+    )
+    t = dtu.Time(8)
+    for label, data, names in (
+        ("none", {"start_time": t}, None),
+        ("int", {"start_time": t, "day_of_week": 3}, None),
+        ("int out of range", {"start_time": t, "day_of_week": 7}, None),
+        ("true", {"start_time": t, "day_of_week": True}, None),
+        ("big int", {"start_time": t, "day_of_week": 2**70}, None),
+        ("name", {"start_time": t, "day_of_week": "tuesday"}, None),
+        ("name without start", {"day_of_week": "tuesday"}, None),
+        ("german name", {"start_time": t, "day_of_week": "Freitag", "locale": "de"}, None),
+        ("german process", {"start_time": t, "day_of_week": "Freitag"}, GERMAN_PROCESS),
+        ("unknown name", {"start_time": t, "day_of_week": "x"}, None),
+        ("unknown locale", {"start_time": t, "day_of_week": "x", "locale": "xx"}, None),
+        ("locale int", {"start_time": t, "day_of_week": "x", "locale": 5}, None),
+        ("locale zero", {"start_time": t, "day_of_week": "x", "locale": 0}, None),
+        ("locale empty", {"start_time": t, "day_of_week": "x", "locale": ""}, None),
+        ("float", {"start_time": t, "day_of_week": 1.5}, None),
+        ("bytes", {"start_time": t, "day_of_week": b"monday"}, None),
+        ("list", {"start_time": t, "day_of_week": [1]}, None),
+    ):  # fmt: skip
+        case.call(label, UTC_CTX, "TimeWindow", encode(data), names)
+    return case
+
+
+def _assign_case() -> Case:
+    obj = _objects()
+    case = Case(
+        "timewindow_model/time_window/assign",
+        assign,
+        "setattr on a validated TimeWindow and ValueTimeWindow (validate_assignment of"
+        " PydanticBaseModel): each field validator, the model validator, a failed assignment"
+        " that keeps its value, and the instance after it.",
+    )
+    s = {"start_time": "08:00", "duration": "2 hours"}
+    for model, label, name, value, names in (
+        ("TimeWindow", "day name", "day_of_week", "friday", None),
+        ("TimeWindow", "day bad name", "day_of_week", "xx", None),
+        ("TimeWindow", "day 9", "day_of_week", 9, None),
+        ("TimeWindow", "day german process", "day_of_week", "Freitag", GERMAN_PROCESS),
+        ("TimeWindow", "duration text", "duration", "3 hours", None),
+        ("TimeWindow", "duration none", "duration", None, None),
+        ("TimeWindow", "duration infinite", "duration", float("inf"), None),
+        ("TimeWindow", "start aware", "start_time", "09:00+01:00", None),
+        ("TimeWindow", "start object", "start_time", obj["stdlib fold"], None),
+        ("TimeWindow", "start bad", "start_time", "x", None),
+        ("TimeWindow", "end", "end_time", "10:00", None),
+        ("TimeWindow", "month 13", "month", 13, None),
+        ("TimeWindow", "month 2", "month", 2, None),
+        ("TimeWindow", "locale", "locale", "de", None),
+        ("TimeWindow", "extra", "colour", "red", None),
+        ("ValueTimeWindow", "value", "value", 3, None),
+        ("ValueTimeWindow", "value negative", "value", -3, None),
+    ):  # fmt: skip
+        case.call(f"{model} {label}", UTC_CTX, model, encode(s), name, encode(value), names)
+    return case
+
+
+def _equal_case() -> Case:
+    case = Case(
+        "timewindow_model/time_window/equal",
+        equal,
+        "model_copy (shallow, deep, with update) and == of validated windows: PydanticBaseModel"
+        " gives each validated instance its own _uuid, so two validations are never equal.",
+    )
+    for model, label, data, update in (
+        ("TimeWindow", "same", {"start_time": "08:00"}, {}),
+        ("TimeWindow", "update day", {"start_time": "08:00"}, {"day_of_week": "monday"}),
+        ("TimeWindow", "update duration", {"start_time": "08:00", "duration": "1 hour"},
+         {"duration": pendulum_dt.Duration(hours=2)}),
+        ("ValueTimeWindow", "update value", {"start_time": "08:00", "value": 1.0},
+         {"value": 1.0}),
+    ):  # fmt: skip
+        case.call(f"{model} {label}", UTC_CTX, model, encode(data), encode(update))
+    return case
+
+
+def _describe_case() -> Case:
+    case = Case(
+        "timewindow_model/describe",
+        describe,
+        "What model_fields, model_config and the decorators state of each class: types,"
+        " defaults, constraints, json_schema_extra, the validators and the serializer.",
+    )
+    for model in MODELS:
+        case.call(model, model)
+    return case
+
+
+def record() -> list[Case]:
+    """Record the cases of the time window models."""
+    logger.disable("akkudoktoreos")
+    try:
+        with _bundled_zone_data(), _frozen_clock():
+            return [
+                _describe_case(),
+                _validate_case(),
+                _construct_case(),
+                _day_validator_case(),
+                _assign_case(),
+                _equal_case(),
+            ]
+    finally:
+        logger.enable("akkudoktoreos")

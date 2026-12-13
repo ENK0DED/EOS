@@ -1,0 +1,363 @@
+//! Replays the golden cases of `parity/targets/timewindowmodel.py`: the classes of
+//! `akkudoktoreos.config.configabc` declared by this crate, validated, constructed,
+//! assigned, copied and dumped as pydantic does.
+
+#[path = "../../eos-pydantic-time/tests/common/mod.rs"]
+mod common;
+
+/// `describe` of `parity/targets/pydanticmodels.py`; its `super::encode` is the `encode`
+/// of this file, which writes dates and durations in the form of
+/// `parity/pydantictimecodec.py`.
+#[path = "../../eos-pydantic/tests/common/describe.rs"]
+mod describe;
+
+use common::{Registry, context, decode, encode, error_outcome};
+use eos_coremodel::error::{PyError, class_name};
+use eos_coremodel::pydantic::DumpArgs;
+use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_pydantic::model::{self, Error as ModelError};
+use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
+use eos_pydantic::value::{PyErrorValue, Value, try_py_eq};
+use eos_time::context::with_context;
+use eos_timewindow_model::configabc::{self, DayNames, Models};
+
+// ---------------------------------------------------------------- helpers
+
+fn raised(error: &PyErrorValue) -> PyError {
+    PyError::new(class_name(&error.class), error.message.clone())
+}
+
+fn serialization_raised(error: &SerializationError) -> PyError {
+    PyError::new(error.class, error.message.clone())
+}
+
+/// `{"ok": value}` or `{"raised": [class, message]}` (`attempt` of the target).
+fn attempt(result: Result<Golden, PyError>) -> Golden {
+    match result {
+        Ok(value) => Golden::map([("ok", value)]),
+        Err(error) => Golden::map([(
+            "raised",
+            Golden::List(vec![
+                Golden::Str(error.class.to_owned()),
+                Golden::Str(error.message),
+            ]),
+        )]),
+    }
+}
+
+/// `outcome(instance)` of the target.
+fn outcome(instance: &Value) -> Golden {
+    let Value::Model(model) = instance else {
+        return Golden::Str(format!("not a model: {}", instance.repr()));
+    };
+    let options = DumpOptions::default();
+    Golden::map([
+        (
+            "repr",
+            attempt(
+                model::try_model_repr(model)
+                    .map(Golden::Str)
+                    .map_err(|e| raised(&e)),
+            ),
+        ),
+        (
+            "fields_set",
+            Golden::List(
+                model
+                    .fields_set_sorted()
+                    .into_iter()
+                    .map(Golden::Str)
+                    .collect(),
+            ),
+        ),
+        ("value", encode(instance)),
+        (
+            "dump",
+            attempt(
+                serialize::model_dump(instance, &options)
+                    .map(|v| encode(&v))
+                    .map_err(|e| serialization_raised(&e)),
+            ),
+        ),
+        (
+            "dump_json_mode",
+            attempt(
+                serialize::model_dump_json_mode(instance, &options)
+                    .map(|v| encode(&v))
+                    .map_err(|e| serialization_raised(&e)),
+            ),
+        ),
+        (
+            "dump_json",
+            attempt(
+                serialize::model_dump_json(instance, &options, None)
+                    .map(Golden::Str)
+                    .map_err(|e| serialization_raised(&e)),
+            ),
+        ),
+        (
+            "eos_dump_json",
+            attempt(
+                eos_coremodel::pydantic::model_dump_json(instance, &DumpArgs::default(), None)
+                    .map(Golden::Str),
+            ),
+        ),
+    ])
+}
+
+/// The classes of a call: those of the C locale, or of the weekday names `day_names`.
+fn models_of(call: &Call) -> Result<Models, Error> {
+    match call.args().get("day_names") {
+        None | Some(Golden::Null) => Ok(configabc::models().clone()),
+        Some(names) => {
+            let names = names
+                .as_list()?
+                .iter()
+                .map(|n| n.as_str().map(str::to_owned))
+                .collect::<Result<Vec<_>, _>>()?;
+            let names: DayNames = names
+                .try_into()
+                .map_err(|_| Error::Value("day_names: not seven names".into()))?;
+            Ok(Models::new(names))
+        }
+    }
+}
+
+fn registry(models: &Models) -> Registry {
+    let mut registry = Registry::default();
+    registry.add(&models.all());
+    registry
+}
+
+fn decoded(golden: &Golden, registry: &Registry) -> Value {
+    decode(golden, registry).unwrap_or_else(|e| panic!("no Rust form: {}", e.0))
+}
+
+fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
+    call.arg(name)?.as_str()
+}
+
+/// `{"ok": outcome}` or `{"error": ...}` of a validation; another exception is raised.
+fn validation_outcome(result: Result<Value, ModelError>) -> Result<Golden, PyError> {
+    match result {
+        Ok(instance) => Ok(Golden::map([("ok", outcome(&instance))])),
+        Err(ModelError::Validation(error)) => error_outcome(&error)
+            .map(|e| Golden::map([("error", e)]))
+            .map_err(|e| serialization_raised(&e)),
+        Err(ModelError::Raised(error)) => Err(raised(&error)),
+    }
+}
+
+/// `error_outcome` of a `ValidationError`, `None` without one.
+fn optional_error(result: Result<(), ModelError>) -> Result<Golden, PyError> {
+    match result {
+        Ok(()) => Ok(Golden::Null),
+        Err(ModelError::Validation(error)) => {
+            error_outcome(&error).map_err(|e| serialization_raised(&e))
+        }
+        Err(ModelError::Raised(error)) => Err(raised(&error)),
+    }
+}
+
+/// A recorded call the replay does not compare: its case, label and why.
+struct Skip {
+    case: &'static str,
+    label: &'static str,
+    reason: &'static str,
+}
+
+/// Every call the replays skip. A replay fails if it does not skip one of them.
+const SKIPS: &[Skip] = &[Skip {
+    case: "timewindow_model/time_window/validate_day_of_week_with_locale",
+    label: "true",
+    // WAITING (eos-pydantic): pydantic-core dumps a bool in a union of int and str as an
+    // int in mode json (`1`); eos-pydantic writes `true`. Only `model_construct` and
+    // `model_copy(update=...)` put a bool there.
+    reason: "eos-pydantic dumps a bool in Union[int, str] as true in mode json",
+}];
+
+fn replay(
+    name: &str,
+    mut each: impl FnMut(&Call) -> Result<Result<(), eos_parity::Mismatch>, Error>,
+) -> Result<(), Error> {
+    let mut report = Report::new();
+    let mut skipped = Vec::new();
+    for call in &Case::load(name)?.calls {
+        if let Some(skip) = SKIPS
+            .iter()
+            .find(|skip| skip.case == name && skip.label == call.label)
+        {
+            call.skip(skip.reason);
+            skipped.push(skip.label);
+            continue;
+        }
+        report.add(each(call)?);
+    }
+    report.finish();
+    let expected: Vec<&str> = SKIPS
+        .iter()
+        .filter(|skip| skip.case == name)
+        .map(|skip| skip.label)
+        .collect();
+    assert_eq!(skipped, expected, "{name}: the skipped calls");
+    Ok(())
+}
+
+// ---------------------------------------------------------------- cases
+
+#[test]
+fn describe() -> Result<(), Error> {
+    let models = configabc::models();
+    let registry = registry(models);
+    replay("timewindow_model/describe", |call| {
+        let class = registry.model(str_arg(call, "model")?);
+        Ok(call.compare_result(describe::description(class)))
+    })
+}
+
+#[test]
+fn validate() -> Result<(), Error> {
+    replay("timewindow_model/time_window/validate", |call| {
+        let models = models_of(call)?;
+        let registry = registry(&models);
+        let class = registry.model(str_arg(call, "model")?);
+        let data = call.arg("data")?;
+        let kind = str_arg(call, "kind")?;
+        let outcome = with_context(context(call)?, || {
+            let result = match kind {
+                "python" | "init" => model::model_validate(class, &decoded(data, &registry), None),
+                "strict" => model::model_validate(class, &decoded(data, &registry), Some(true)),
+                "json" => model::model_validate_json(class, data.as_str()?, None),
+                "json_strict" => model::model_validate_json(class, data.as_str()?, Some(true)),
+                other => return Err(Error::Value(format!("unknown kind {other}"))),
+            };
+            Ok(validation_outcome(result))
+        })?;
+        Ok(call.compare_outcome(outcome))
+    })
+}
+
+#[test]
+fn construct() -> Result<(), Error> {
+    let registry = registry(configabc::models());
+    replay("timewindow_model/time_window/construct", |call| {
+        let class = registry.model(str_arg(call, "model")?);
+        let data = decoded(call.arg("data")?, &registry);
+        let outcome = with_context(context(call)?, || {
+            let Value::Dict(dict) = &data else {
+                return Golden::Str("no dict".into());
+            };
+            let values = dict
+                .iter()
+                .map(|(k, v)| (k.str(), v.clone()))
+                .collect::<Vec<_>>();
+            match model::model_construct(class, values) {
+                Ok(instance) => outcome(&instance),
+                Err(error) => Golden::Str(error.message),
+            }
+        });
+        Ok(call.compare_result(outcome))
+    })
+}
+
+#[test]
+fn validate_day_of_week_with_locale() -> Result<(), Error> {
+    replay(
+        "timewindow_model/time_window/validate_day_of_week_with_locale",
+        |call| {
+            let models = models_of(call)?;
+            let registry = registry(&models);
+            let class = registry.model(str_arg(call, "model")?);
+            let data = decoded(call.arg("data")?, &registry);
+            let outcome = with_context(context(call)?, || -> Result<Golden, PyError> {
+                let Value::Dict(dict) = &data else {
+                    return Ok(Golden::Str("no dict".into()));
+                };
+                let values = dict.iter().map(|(k, v)| (k.str(), v.clone())).collect();
+                let mut instance = model::model_construct(class, values).map_err(|e| raised(&e))?;
+                match configabc::validate_day_of_week_with_locale(
+                    &mut instance,
+                    &models.day_name_refs(),
+                ) {
+                    Ok(()) => Ok(Golden::map([
+                        ("same", Golden::Bool(true)),
+                        ("instance", outcome(&instance)),
+                    ])),
+                    Err(ModelError::Raised(error)) => Err(raised(&error)),
+                    Err(ModelError::Validation(error)) => {
+                        Err(PyError::new("ValidationError", error.to_string()))
+                    }
+                }
+            });
+            Ok(call.compare_outcome(outcome))
+        },
+    )
+}
+
+#[test]
+fn assign() -> Result<(), Error> {
+    replay("timewindow_model/time_window/assign", |call| {
+        let models = models_of(call)?;
+        let registry = registry(&models);
+        let class = registry.model(str_arg(call, "model")?);
+        let data = decoded(call.arg("data")?, &registry);
+        let value = decoded(call.arg("value")?, &registry);
+        let name = str_arg(call, "name")?;
+        let outcome = with_context(context(call)?, || -> Result<Golden, PyError> {
+            let mut instance = match model::model_validate(class, &data, None) {
+                Ok(instance) => instance,
+                Err(ModelError::Raised(error)) => return Err(raised(&error)),
+                Err(ModelError::Validation(error)) => {
+                    return Err(PyError::new("ValidationError", error.to_string()));
+                }
+            };
+            let error = optional_error(model::setattr(&mut instance, name, value.clone()))?;
+            Ok(Golden::map([
+                ("error", error),
+                ("instance", outcome(&instance)),
+            ]))
+        });
+        Ok(call.compare_outcome(outcome))
+    })
+}
+
+#[test]
+fn equal() -> Result<(), Error> {
+    let registry = registry(configabc::models());
+    replay("timewindow_model/time_window/equal", |call| {
+        let class = registry.model(str_arg(call, "model")?);
+        let data = decoded(call.arg("data")?, &registry);
+        let update = decoded(call.arg("update")?, &registry);
+        let outcome = with_context(context(call)?, || -> Result<Golden, PyError> {
+            let validated = || {
+                model::model_validate(class, &data, None).map_err(|e| match e {
+                    ModelError::Raised(error) => raised(&error),
+                    ModelError::Validation(error) => {
+                        PyError::new("ValidationError", error.to_string())
+                    }
+                })
+            };
+            let first = validated()?;
+            let Value::Dict(update) = &update else {
+                return Ok(Golden::Str("no dict".into()));
+            };
+            let update = update.iter().map(|(k, v)| (k.str(), v.clone())).collect();
+            let updated = model::model_copy(&first, Some(update), false);
+            let eq = |a: &Value, b: &Value| try_py_eq(a, b).map_err(|e| raised(&e));
+            Ok(Golden::map([
+                (
+                    "copy",
+                    Golden::Bool(eq(&model::model_copy(&first, None, false), &first)?),
+                ),
+                (
+                    "deep",
+                    Golden::Bool(eq(&model::model_copy(&first, None, true), &first)?),
+                ),
+                ("other", Golden::Bool(eq(&validated()?, &first)?)),
+                ("updated", outcome(&updated)),
+                ("updated_equal", Golden::Bool(eq(&updated, &first)?)),
+            ]))
+        });
+        Ok(call.compare_outcome(outcome))
+    })
+}

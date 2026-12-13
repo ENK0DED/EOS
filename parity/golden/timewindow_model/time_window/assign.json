@@ -1,0 +1,1449 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow_model/time_window/assign",
+ "function": "parity.targets.timewindowmodel:assign",
+ "description": "setattr on a validated TimeWindow and ValueTimeWindow (validate_assignment of PydanticBaseModel): each field validator, the model validator, a failed assignment that keeps its value, and the instance after it.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "TimeWindow day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "day_of_week",
+    "value": "friday",
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=4, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["day_of_week", "duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": 4,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["day_of_week", "duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": 4,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": 4,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":4,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": 4, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day bad name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "day_of_week",
+    "value": "xx",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Invalid weekday name 'xx' for locale 'None'. Expected English names (monday\u2013sunday) or localized names.",
+       "input": [
+        "model",
+        "TimeWindow",
+        {
+         "start_time": [
+          "time",
+          "eos",
+          [8, 0, 0, 0],
+          0,
+          null
+         ],
+         "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+         "end_time": null,
+         "day_of_week": "xx",
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        ["day_of_week", "duration", "start_time"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid weekday name 'xx' for locale 'None'. Expected English names (monday\u2013sunday) or localized names."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeWindow\n  Value error, Invalid weekday name 'xx' for locale 'None'. Expected English names (monday\u2013sunday) or localized names. [type=value_error, input_value=TimeWindow(start_time=Tim...month=None, locale=None), input_type=TimeWindow]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Invalid weekday name 'xx' for locale 'None'. Expected English names (monday\u2013sunday) or localized names.\",\"input\":{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":\"xx\",\"date\":null,\"month\":null,\"locale\":null},\"ctx\":{\"error\":\"Invalid weekday name 'xx' for locale 'None'. Expected English names (monday\u2013sunday) or localized names.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week='xx', date=None, month=None, locale=None)"
+     },
+     "fields_set": ["day_of_week", "duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": "xx",
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["day_of_week", "duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": "xx",
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": "xx",
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":\"xx\",\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": \"xx\", \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day 9",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "day_of_week",
+    "value": 9,
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, day_of_week must be in 0 (Monday) to 6 (Sunday)",
+       "input": [
+        "model",
+        "TimeWindow",
+        {
+         "start_time": [
+          "time",
+          "eos",
+          [8, 0, 0, 0],
+          0,
+          null
+         ],
+         "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+         "end_time": null,
+         "day_of_week": 9,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        ["day_of_week", "duration", "start_time"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "day_of_week must be in 0 (Monday) to 6 (Sunday)"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeWindow\n  Value error, day_of_week must be in 0 (Monday) to 6 (Sunday) [type=value_error, input_value=TimeWindow(start_time=Tim...month=None, locale=None), input_type=TimeWindow]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, day_of_week must be in 0 (Monday) to 6 (Sunday)\",\"input\":{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":9,\"date\":null,\"month\":null,\"locale\":null},\"ctx\":{\"error\":\"day_of_week must be in 0 (Monday) to 6 (Sunday)\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=9, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["day_of_week", "duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": 9,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["day_of_week", "duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": 9,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": 9,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":9,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": 9, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow day german process",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "day_of_week",
+    "value": "Freitag",
+    "day_names": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=4, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["day_of_week", "duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": 4,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["day_of_week", "duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": 4,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": 4,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":4,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": 4, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "duration",
+    "value": "3 hours",
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=3), end_time=None, day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 10800, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "3 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "3 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"3 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"3 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "duration",
+    "value": null,
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "duration"],
+       "msg": "Value error, Unsupported input type: <class 'NoneType'>",
+       "input": null,
+       "ctx": {
+        "error": ["exception", "ValueError", "Unsupported input type: <class 'NoneType'>"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeWindow\nduration\n  Value error, Unsupported input type: <class 'NoneType'> [type=value_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"duration\"],\"msg\":\"Value error, Unsupported input type: <class 'NoneType'>\",\"input\":null,\"ctx\":{\"error\":\"Unsupported input type: <class 'NoneType'>\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow duration infinite",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "duration",
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "day_names": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "TimeWindow start aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "start_time",
+    "value": "09:00+01:00",
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(9, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [9, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "09:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "09:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"09:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"09:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow start object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "start_time",
+    "value": [
+     "time",
+     "stdlib",
+     [8, 30, 0, 0],
+     1,
+     ["timezone", 0, null]
+    ],
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 30, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 30, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:30:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:30:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:30:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:30:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow start bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "start_time",
+    "value": "x",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "start_time"],
+       "msg": "Value error, Invalid time value: x",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: x"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeWindow\nstart_time\n  Value error, Invalid time value: x [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"start_time\"],\"msg\":\"Value error, Invalid time value: x\",\"input\":\"x\",\"ctx\":{\"error\":\"Invalid time value: x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    },
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "end_time",
+    "value": "10:00",
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=Time(10, 0, 0, 0), day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "end_time", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": [
+        "time",
+        "eos",
+        [10, 0, 0, 0],
+        0,
+        null
+       ],
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "end_time", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": "10:00:00.000000",
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": "10:00:00.000000",
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":\"10:00:00.000000\",\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": \"10:00:00.000000\", \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow month 13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "month",
+    "value": 13,
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "month"],
+       "msg": "Input should be less than or equal to 12",
+       "input": 13,
+       "ctx": {
+        "le": 12
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for TimeWindow\nmonth\n  Input should be less than or equal to 12 [type=less_than_equal, input_value=13, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"month\"],\"msg\":\"Input should be less than or equal to 12\",\"input\":13,\"ctx\":{\"le\":12},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+    },
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow month 2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "month",
+    "value": 2,
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=2, locale=None)"
+     },
+     "fields_set": ["duration", "month", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": 2,
+       "locale": null
+      },
+      ["duration", "month", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": 2,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": 2,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":2,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": 2, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow locale",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "locale",
+    "value": "de",
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale='de')"
+     },
+     "fields_set": ["duration", "locale", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": "de"
+      },
+      ["duration", "locale", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": "de"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": "de"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":\"de\"}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": \"de\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindow extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "colour",
+    "value": "red",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "no_such_attribute",
+       "loc": ["tuple", "colour"],
+       "msg": "Object has no attribute 'colour'",
+       "input": "red",
+       "ctx": {
+        "attribute": "colour"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/no_such_attribute"
+      }
+     ],
+     "str": "1 validation error for TimeWindow\ncolour\n  Object has no attribute 'colour' [type=no_such_attribute, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
+     "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"colour\"],\"msg\":\"Object has no attribute 'colour'\",\"input\":\"red\",\"ctx\":{\"attribute\":\"colour\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+    },
+    "instance": {
+     "repr": {
+      "ok": "TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "TimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "value",
+    "value": 3,
+    "day_names": null
+   },
+   "result": {
+    "error": null,
+    "instance": {
+     "repr": {
+      "ok": "ValueTimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None, value=3.0)"
+     },
+     "fields_set": ["duration", "start_time", "value"],
+     "value": [
+      "model",
+      "ValueTimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null,
+       "value": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["duration", "start_time", "value"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null,
+       "value": {"$f64": "4008000000000000", "repr": "3.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null,
+       "value": {"$f64": "4008000000000000", "repr": "3.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null,\"value\":3.0}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null, \"value\": 3.0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ValueTimeWindow value negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindow",
+    "data": {
+     "start_time": "08:00",
+     "duration": "2 hours"
+    },
+    "name": "value",
+    "value": -3,
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "ValueTimeWindow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "value"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -3,
+       "ctx": {
+        "ge": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for ValueTimeWindow\nvalue\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"value\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-3,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    },
+    "instance": {
+     "repr": {
+      "ok": "ValueTimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None, value=None)"
+     },
+     "fields_set": ["duration", "start_time"],
+     "value": [
+      "model",
+      "ValueTimeWindow",
+      {
+       "start_time": [
+        "time",
+        "eos",
+        [8, 0, 0, 0],
+        0,
+        null
+       ],
+       "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null,
+       "value": null
+      },
+      ["duration", "start_time"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null,
+       "value": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "start_time": "08:00:00.000000",
+       "duration": "2 hours",
+       "end_time": null,
+       "day_of_week": null,
+       "date": null,
+       "month": null,
+       "locale": null,
+       "value": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"start_time\":\"08:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null,\"value\":null}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"start_time\": \"08:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null, \"value\": null}"
+     }
+    }
+   }
+  }
+ ]
+}
