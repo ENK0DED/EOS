@@ -10930,7 +10930,7 @@ and multi-meter grids to ten million cells and regular input files to 128 MiB.
 ## The configuration (`eos-config`)
 
 `config/config.py` (`GeneralSettings`, `SettingsEOS`, `SettingsEOSDefaults`, `ConfigEOS`)
-and `config/configmigrate.py` in full, with `devices/devices.py:DevicesCommonSettings`,
+and `config/configmigrate.py`, with `devices/devices.py:DevicesCommonSettings`,
 which no base crate has. `core/emsettings.py` comes from `eos-commonsettings`. The
 classes compose the section models of `eos-commonsettings`, `eos-providersettings` and
 `eos-devsettings`. The sources and their priority, the discovery of the configuration file
@@ -10941,10 +10941,10 @@ Recorded by `parity/targets/configeos.py` (golden `parity/golden/config`), repla
 
 | Case | Calls | What |
 |---|---|---|
-| `config/eos/config_session` | 33 | Sessions in a temporary folder: defaults, `EOS_DIR`/`EOS_CONFIG_DIR`/platform folder, environment, command line, init values, every file of `tests/testdata` as an old file, unreadable files (invalid JSON, empty, BOM, list, number, list of pairs), a current file with an invalid value (stops), an old file with an invalid value (starts), an old file that cannot be migrated (blocks planning and saving), backups and revert, former planning paths, devices set at runtime. Each step observes the state, `to_config_json`, `_settings_data`, the file, the folder, the dump. |
-| `config/eos/nested_value` | 168 | `get_nested_value` of 77 paths and `set_nested_value` of 91 values, as `GET` and `PUT /v1/config/{path}` use them: valid, coerced, invalid, read-only, unknown, former paths, devices. Each set is read back with the runtime settings. |
+| `config/eos/config_session` | 33 | Sessions in a temporary folder: defaults, `EOS_DIR`/`EOS_CONFIG_DIR`/platform folder, environment, command line, init values, the nine EOS configuration fixtures in `tests/testdata`, unreadable files (invalid JSON, empty, BOM, list, number, list of pairs), a current file with an invalid value (stops), an old file with an invalid value (starts), an old file that cannot be migrated (blocks planning and saving), backups and revert, former planning paths, devices set at runtime. Each step observes the state, `to_config_json`, `_settings_data`, the file, the folder, the dump. |
+| `config/eos/nested_value` | 168 | 76 reads and 92 writes through `get_nested_value` and `set_nested_value`, covering valid, coerced, invalid, read-only, unknown, former and device paths. Each write includes a readback and the runtime settings. |
 | `config/eos/environment` | 36 | Starts with environment variables: nested names, lists, JSON sections, case, unknown and invalid values. |
-| `config/migrate/migrate_file_data` | 27 | Each file of `tests/testdata`, and made-up data at the edges. |
+| `config/migrate/migrate_file_data` | 27 | Nine configuration fixtures from `tests/testdata` and 18 edge cases. |
 | `config/migrate/remove_empty` | 6 | Nested empty values. |
 
 `rest_config_answers` replays the REST case `parity/rest/golden/a/config.json` through the
@@ -10968,19 +10968,23 @@ are `config::Host`.
 The REST handlers call:
 
 - `GET /v1/config`: `config.to_json_data()`, then the server's `redact`.
-- `GET /v1/config/{path}`: `config.value_json_data(&config.get_nested_value(path)?)`.
-- `PUT /v1/config/{path}`: `config.set_nested_value(path, &value)`, or
-  `merge_settings_from_dict` for a dict with masked values; then `to_json_data()`.
-- `PUT /v1/config`: `SettingsEOS` validated by the server, then
-  `config.merge_settings_from_dict(&update)`.
+- `GET /v1/config/{path}` uses `config.value_json_data(&config.get_nested_value(path)?)`.
+  The server masks a secret scalar by its final key or redacts the encoded value.
+- `PUT /v1/config/{path}` uses `config.set_nested_value(path, &value)`. For a masked
+  secret the server only checks the path with `get_nested_value`. For an object containing
+  masks it strips them, wraps the update in the path and calls `merge_settings_from_dict`.
+- `PUT /v1/config` also handles dashboard file import. The server validates `SettingsEOS`,
+  converts former device and optimization settings from the raw body, excludes null,
+  unset and computed fields, strips masks and calls `config.merge_settings_from_dict(&update)`.
 - `PUT /v1/config/file`: `config.planning_block()` (409 when `Some`), then
   `config.to_config_file()`.
 - `POST /v1/config/reset`: `config.reset_settings()`.
 - `PUT /v1/config/revert`: `config.revert_settings(id)`.
 - `GET /v1/config/backup`: `config.list_backups()`.
-- Import of a file and the migration results: `configmigrate::migrate_config_file`,
-  `migrate_file_data` and `migrate_config_data` (`Migration`: mapped, automatic, skipped
-  paths).
+- For on-disk migration, `configmigrate::migrate_config_file` returns success and
+  `migrate_file_data` returns cleaned JSON data. `migrate_config_data` returns the model
+  and a `Migration` with `mapped_count`, `auto_count` and `skipped_paths`. Python logs
+  these results. It has no REST endpoint listing migrations.
 - The server's logging setup: `config.assign("logging", "console_level", "INFO")`
   (`config_eos.logging.console_level = ...`).
 
@@ -10993,10 +10997,11 @@ The REST handlers call:
 - `eos-timewindow-model` and the pandas dates: the base crates leave out the time-window
   and date fields (`eos_providersettings::DATE_FIELDS_WAITING`; `time_windows`,
   `cycle_time_windows`, `reserve_soc_time_windows` and the date-times of
-  `eos-devsettings`; `capacity_estimate`). The replays compare without them and without
-  empty dicts (`WAITING_FIELDS` in the test). Until they come, a configuration file with
-  such a field loses it when the port saves the file. No line of this crate changes when
-  they come.
+  `eos-devsettings`; `capacity_estimate`). Saving loses these fields. Of 270 calls, 240
+  compare the full outcome. For 30 calls the replay decodes JSON and removes
+  `WAITING_FIELDS` and empty objects on both sides, so it cannot check formatting there.
+  The REST replay applies the same filter and simulates masking from the expected response.
+  Remove the filter when the base crates supply these fields.
 - `eos-pydantic exclude_defaults`: the only field serializer of the configuration is
   `duration` of the time windows (`configabc.py`), so this waits with them.
 
