@@ -188,3 +188,29 @@ pub fn health(
         ("energy-management".into(), Value::Dict(ems)),
     ]))))
 }
+
+/// Keep the process identity and start time fixed. Resolve an absent last-run
+/// timestamp at request time, just like the reference health handler.
+pub fn probe(
+    times: eos_ems::RunTimes,
+    started: String,
+    version: String,
+    pins: Option<eos_http::parity::Pins>,
+) -> crate::worker::Probe {
+    std::sync::Arc::new(move || {
+        let (start, last) = times.snapshot();
+        let reply = || {
+            health(
+                std::process::id(),
+                &started,
+                &version,
+                start.as_ref(),
+                last.as_ref(),
+            )
+        };
+        match &pins {
+            Some(pins) => eos_time::context::with_context(pins.context(), reply),
+            None => reply(),
+        }
+    })
+}

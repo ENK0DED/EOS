@@ -88,3 +88,40 @@ fn health_uses_the_process_start_and_the_last_run_or_now() {
         );
     });
 }
+
+#[test]
+fn health_uses_the_probe_clock_and_the_current_run_start() {
+    let mut ems = eos_ems::EnergyManagement::default();
+    let pins = Pins::new(instant_us("2026-03-29T00:01:00Z").unwrap());
+    let probe = eos_server::admin::probe(
+        ems.run_times(),
+        support::STAMP.into(),
+        support::VERSION.into(),
+        Some(pins.clone()),
+    );
+    let read = || {
+        let response = render_reply(probe().unwrap(), &ResponseModel::None, "health").unwrap();
+        serde_json::from_slice::<Value>(&response.body).unwrap()
+    };
+    let initial = read();
+    pins.set_clock(pins.now_us() + 7200_000_000);
+    let next = read();
+    assert_eq!(initial["started_at"], next["started_at"]);
+    assert_ne!(
+        initial["energy-management"]["last_run_datetime"],
+        next["energy-management"]["last_run_datetime"]
+    );
+    let start = ems
+        .set_start_datetime(parse_datetime("2026-03-29T02:05:00Z").unwrap(), 900)
+        .unwrap();
+    // The slot has started. No run result or completion callback has arrived yet.
+    let during = read();
+    assert_eq!(
+        during["energy-management"]["start_datetime"],
+        timestamp(Some(&start)).unwrap()
+    );
+    assert_eq!(
+        during["energy-management"]["last_run_datetime"],
+        next["energy-management"]["last_run_datetime"]
+    );
+}

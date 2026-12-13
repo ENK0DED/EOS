@@ -24,14 +24,16 @@ struct Configuration {
 }
 
 impl Service for Configuration {
-    fn health(&self) -> HandlerResult {
-        eos_server::admin::health(
-            std::process::id(),
-            support::STAMP,
-            support::VERSION,
-            None,
-            None,
-        )
+    fn health(&self) -> eos_server::worker::Probe {
+        Arc::new(|| {
+            eos_server::admin::health(
+                std::process::id(),
+                support::STAMP,
+                support::VERSION,
+                None,
+                None,
+            )
+        })
     }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         configrest::handle(row, request, &mut self.config)

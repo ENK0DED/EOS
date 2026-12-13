@@ -2,8 +2,8 @@
 
 use std::io;
 use std::path::Path;
-use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::Mutex;
 
 use eos_http::app::{App, HandlerResult, Reply};
 use eos_http::eosredirect::{ServerSettings, SettingsSource};
@@ -18,27 +18,30 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::oneshot;
 
-struct Store(Rc<Vec<u8>>);
+struct Store(Arc<Mutex<Vec<u8>>>);
 
 impl Service for Store {
-    fn health(&self) -> HandlerResult {
-        Ok(Reply::Response(Response::new(
-            200,
-            self.0.as_ref().clone(),
-            None,
-            &[],
-        )))
+    fn health(&self) -> eos_server::worker::Probe {
+        let data = self.0.clone();
+        Arc::new(move || {
+            Ok(Reply::Response(Response::new(
+                200,
+                data.lock().unwrap().clone(),
+                None,
+                &[],
+            )))
+        })
     }
 
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         match row.2 {
-            "fastapi_config_put" => self.0 = Rc::new(request.body),
+            "fastapi_config_put" => *self.0.lock().unwrap() = request.body,
             "fastapi_config_get" => (),
             _ => return Err(HttpException::new(409, "unexpected operation").into()),
         }
         Ok(Reply::Response(Response::new(
             200,
-            self.0.as_ref().clone(),
+            self.0.lock().unwrap().clone(),
             Some("application/json"),
             &[],
         )))
@@ -46,7 +49,7 @@ impl Service for Store {
 }
 
 async fn application(web: Option<&Path>) -> App {
-    let owner = Worker::start(|| Ok(Store(Rc::default()))).await.unwrap();
+    let owner = Worker::start(|| Ok(Store(Arc::default()))).await.unwrap();
     let settings: SettingsSource =
         Arc::new(|| ServerSettings::defaults(Arc::new(|| "127.0.0.1".into())));
     owner
@@ -89,7 +92,7 @@ async fn mutations_and_reads_share_one_owner() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn static_routes_stay_available_during_a_blocking_operation() {
-    let owner = Worker::start(|| Ok(Store(Rc::default()))).await.unwrap();
+    let owner = Worker::start(|| Ok(Store(Arc::default()))).await.unwrap();
     let settings: SettingsSource =
         Arc::new(|| ServerSettings::defaults(Arc::new(|| "127.0.0.1".into())));
     let app = owner

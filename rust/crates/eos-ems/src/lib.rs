@@ -206,9 +206,32 @@ impl PredictionSource for Prediction<'_, '_> {
     }
 }
 
+/// Health probes must observe a new start even while the run is waiting on
+/// forecasts. Only these two timestamps are shared outside the owning worker.
+#[derive(Clone, Default)]
+pub struct RunTimes(Arc<std::sync::Mutex<Timestamps>>);
+
+#[derive(Default)]
+struct Timestamps {
+    start: Option<DateTime>,
+    last_run: Option<DateTime>,
+}
+
+impl RunTimes {
+    /// Start of the current slot and completion of the last successful run.
+    pub fn snapshot(&self) -> (Option<DateTime>, Option<DateTime>) {
+        let times = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        (times.start.clone(), times.last_run.clone())
+    }
+}
+
 /// EnergyManagement. Failed runs leave the previous result, timestamp and warm start intact.
 #[derive(Default)]
 pub struct EnergyManagement {
+    times: RunTimes,
     stage: Stage,
     start: Option<DateTime>,
     observation: Option<DateTime>,
@@ -229,6 +252,11 @@ pub struct EnergyManagement {
 }
 
 impl EnergyManagement {
+    /// Share a read-only health view without sharing the planner.
+    pub fn run_times(&self) -> RunTimes {
+        self.times.clone()
+    }
+
     /// Current management phase.
     pub fn stage(&self) -> Stage {
         self.stage
@@ -299,6 +327,12 @@ impl EnergyManagement {
             .map_err(|e| Error::value(e.to_string()))?;
         let start = from_timestamp(Num::Int(midnight + slot * interval), &zone)?;
         self.start = Some(start.clone());
+        self.times
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .start
+            .clone_from(&self.start);
         self.observation = Some(observation);
         Ok(start)
     }
@@ -538,6 +572,12 @@ impl EnergyManagement {
             options.force_enable,
         );
         self.last_run = Some(DateTime::now(&TzArg::Local)?);
+        self.times
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .last_run
+            .clone_from(&self.last_run);
         Ok(true)
     }
 

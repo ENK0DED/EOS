@@ -17,13 +17,15 @@ use eos_http::log::LogSink;
 use eos_http::problem::{HttpException, Raised};
 use eos_http::request::Request;
 use eos_http::{dashboard, docs, eosredirect, eosroutes};
-use tokio::sync::{mpsc, oneshot, watch};
+use tokio::sync::{mpsc, oneshot};
+
+/// Render the latest health inputs at probe time without queuing a worker job.
+pub type Probe = Arc<dyn Fn() -> HandlerResult + Send + Sync>;
 
 /// The stateful operations between the documentation and redirect routes.
 pub trait Service {
-    /// Publish the health response at startup and after every operation.
-    /// The HTTP event loop can then answer probes even during a long update.
-    fn health(&self) -> HandlerResult;
+    /// Give the HTTP event loop access to the timestamps of the running service.
+    fn health(&self) -> Probe;
 
     /// Dispatch an operation. The request has the path parameters of the
     /// matched row and the body of operations that read one.
@@ -34,12 +36,12 @@ pub trait Service {
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult;
 }
 
-type Job<S> = Box<dyn FnOnce(&mut S, &watch::Sender<HandlerResult>) + Send>;
+type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
 
 /// A handle to the shared service. Clones access the same owner.
 pub struct Worker<S> {
     queue: mpsc::Sender<Job<S>>,
-    health: watch::Receiver<HandlerResult>,
+    health: Probe,
 }
 
 impl<S> Clone for Worker<S> {
@@ -76,12 +78,12 @@ impl<S: Service + 'static> Worker<S> {
                         return;
                     }
                 };
-                let (publish, health) = watch::channel(service.health());
+                let health = service.health();
                 if ready.send(Ok(health)).is_err() {
                     return;
                 }
                 while let Some(job) = receiver.blocking_recv() {
-                    job(&mut service, &publish);
+                    job(&mut service);
                 }
             })?;
         let health = started
@@ -102,13 +104,10 @@ impl<S: Service + 'static> Worker<S> {
     ) -> Result<R, Raised> {
         let (answer, result) = oneshot::channel();
         self.queue
-            .send(Box::new(move |state, publish| {
-                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    let value = operation(state);
-                    let _ = publish.send_replace(state.health());
-                    value
-                }))
-                .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"));
+            .send(Box::new(move |state| {
+                let result =
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| operation(state)))
+                        .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"));
                 let _ = answer.send(result);
             }))
             .await
@@ -144,7 +143,7 @@ impl<S: Service + 'static> Worker<S> {
                         if worker.queue.is_closed() {
                             return Err(HttpException::new(503, "EOS service stopped").into());
                         }
-                        return worker.health.borrow().clone();
+                        return (worker.health)();
                     }
                     worker.call(move |state| state.handle(row, request)).await?
                 }
