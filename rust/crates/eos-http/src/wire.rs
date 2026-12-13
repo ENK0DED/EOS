@@ -27,6 +27,7 @@
 
 use std::collections::VecDeque;
 use std::future::Future;
+use std::io::ErrorKind;
 use std::net::SocketAddr;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -48,6 +49,9 @@ use crate::response::Response;
 use crate::router::Routed;
 use crate::status;
 use crate::websocket;
+
+/// How long the listener rests after a failed `accept` (`ACCEPT_RETRY_DELAY` of asyncio).
+pub const ACCEPT_RETRY_DELAY: Duration = Duration::from_secs(1);
 
 /// `HIGH_WATER_LIMIT` of `uvicorn.protocols.http.flow_control`.
 const HIGH_WATER_LIMIT: usize = 65_536;
@@ -155,9 +159,13 @@ fn default_headers(config: &ServerConfig) -> Vec<(Vec<u8>, Vec<u8>)> {
 /// Serve connections from `listener` until `shutdown` completes, then wait for the
 /// connections to end (`Server.shutdown` without `timeout_graceful_shutdown`).
 ///
+/// A failed `accept` (out of file descriptors, `EMFILE`) is logged and the listener rests
+/// for [`ACCEPT_RETRY_DELAY`] before the next one, as asyncio's `_accept_connection` does;
+/// an aborted connection is skipped.
+///
 /// # Errors
 ///
-/// None at present: a failing `accept` is retried, as asyncio's server does.
+/// None at present: a failing `accept` is retried.
 pub async fn serve(
     app: Arc<App>,
     listener: TcpListener,
@@ -168,11 +176,12 @@ pub async fn serve(
     let (stop, stopped) = watch::channel(false);
     let mut connections = JoinSet::new();
     tokio::pin!(shutdown);
+    let mut resting: Option<Instant> = None;
     loop {
         tokio::select! {
             () = &mut shutdown => break,
-            accepted = listener.accept() => {
-                if let Ok((stream, peer)) = accepted {
+            accepted = listener.accept(), if resting.is_none() => match accepted {
+                Ok((stream, peer)) => {
                     let app = Arc::clone(&app);
                     let config = Arc::clone(&config);
                     let stopped = stopped.clone();
@@ -180,7 +189,23 @@ pub async fn serve(
                         connection(app, stream, peer, config, stopped).await;
                     });
                 }
-            }
+                Err(error) if matches!(
+                    error.kind(),
+                    ErrorKind::ConnectionAborted
+                        | ErrorKind::ConnectionReset
+                        | ErrorKind::Interrupted
+                        | ErrorKind::WouldBlock
+                ) => {}
+                Err(error) => {
+                    app.log.log(LogRecord::asyncio_error(
+                        "socket.accept() out of system resource",
+                        "OSError",
+                        &error.to_string(),
+                    ));
+                    resting = Some(Instant::now() + ACCEPT_RETRY_DELAY);
+                }
+            },
+            () = sleep_until(resting), if resting.is_some() => resting = None,
             Some(_) = connections.join_next(), if !connections.is_empty() => {}
         }
     }

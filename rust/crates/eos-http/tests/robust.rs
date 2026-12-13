@@ -144,3 +144,69 @@ fn chunk_lines_and_trailers_are_bounded() {
         String::from_utf8_lossy(&answer)
     );
 }
+
+/// The CPU time of a process in seconds (`utime` and `stime` of `/proc/<pid>/stat`, in
+/// clock ticks of 1/100 s, Linux's `USER_HZ`).
+fn cpu_seconds(pid: u32) -> f64 {
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    // The fields after the command name, which is in parentheses.
+    let after = stat.rsplit_once(')').map_or("", |(_, after)| after);
+    let fields: Vec<&str> = after.split_whitespace().collect();
+    let ticks = |index: usize| -> f64 {
+        fields
+            .get(index)
+            .and_then(|field| field.parse::<f64>().ok())
+            .unwrap_or_else(|| panic!("stat {stat}"))
+    };
+    // `utime` and `stime` are fields 14 and 15; `after` starts with field 3.
+    (ticks(11) + ticks(12)) / 100.0
+}
+
+#[test]
+fn the_listener_rests_after_a_failed_accept() {
+    use std::io::{BufRead, Write};
+    use std::process::{Command, Stdio};
+    if std::env::var_os("EOS_ROBUST_CHILD").is_some() {
+        // The child: the server, until its standard input closes.
+        let server = common::Server::start(false);
+        println!("port {}", server.addr.port());
+        let _ = std::io::stdout().flush();
+        let mut rest = String::new();
+        let _ = std::io::stdin().read_line(&mut rest);
+        std::process::exit(0);
+    }
+    let exe = std::env::current_exe().unwrap_or_else(|error| panic!("{error}"));
+    let mut child = Command::new("sh")
+        .arg("-c")
+        .arg("ulimit -n 64 && exec \"$0\" --exact the_listener_rests_after_a_failed_accept --nocapture --test-threads 1")
+        .arg(exe)
+        .env("EOS_ROBUST_CHILD", "1")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stdout = child.stdout.take().unwrap_or_else(|| panic!("stdout"));
+    let mut lines = std::io::BufReader::new(stdout).lines();
+    let port: u16 = lines
+        .by_ref()
+        .map_while(Result::ok)
+        .find_map(|line| {
+            // The harness writes the name of the test before it on the same line.
+            line.rsplit_once("port ")
+                .and_then(|(_, port)| port.trim().parse().ok())
+        })
+        .unwrap_or_else(|| panic!("no port"));
+    // More connections than the child has file descriptors: its accepts fail.
+    let connections: Vec<_> = (0..100)
+        .map(|_| std::net::TcpStream::connect(("127.0.0.1", port)))
+        .collect();
+    let before = cpu_seconds(child.id());
+    std::thread::sleep(std::time::Duration::from_secs(2));
+    let spent = cpu_seconds(child.id()) - before;
+    drop(connections);
+    let _ = child.kill();
+    let _ = child.wait();
+    // A spinning accept loop spends the 2 s; one accept per second a few milliseconds.
+    assert!(spent < 0.5, "{spent} s of CPU in 2 s");
+}

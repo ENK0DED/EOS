@@ -28,7 +28,7 @@ pub enum Level {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LogRecord {
     /// The logger: `loguru` for EOS's own lines, `uvicorn.error` for uvicorn's,
-    /// `uvicorn.access` for its access lines.
+    /// `uvicorn.access` for its access lines, `asyncio` for those of the event loop.
     pub logger: &'static str,
     /// The level.
     pub level: Level,
@@ -100,6 +100,17 @@ impl LogRecord {
             level,
             message: message.to_owned(),
             exception: None,
+        }
+    }
+
+    /// `logger.error(message, exc_info=exc)` of asyncio's `default_exception_handler`
+    /// (logger `asyncio`).
+    pub fn asyncio_error(message: &str, class: &str, text: &str) -> Self {
+        Self {
+            logger: "asyncio",
+            level: Level::Error,
+            message: message.to_owned(),
+            exception: Some((class.to_owned(), text.to_owned())),
         }
     }
 
