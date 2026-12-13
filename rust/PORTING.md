@@ -10251,6 +10251,29 @@ threads that miss at once both run the body; the port does the same.
 `path(settings, &General)` takes what it reads of `self.config.general`:
 `PosixPath('/data/cache')` for the Home Assistant add-on, else
 `data_folder_path.joinpath(subpath)` (an absolute `subpath` replaces the folder, `//`
-stays), `None` without either. Case `core/cache/settings/run_cache_settings` (15 calls);
+stays, a root `/` or `//` gets no second separator), `None` without either. Case
+`core/cache/settings/run_cache_settings`;
 deliberate changes `gt` for `ge`, the default not validated (`'cache'` a `str`), an
 absolute `subpath` appended, the add-on ignored: each failed.
+
+### Outside the parity bar (`eos-cache`, from 2026-12-13)
+
+The cache files of `cache_in_file` are the port's own transient files: they need not be
+byte-equal to Python's pickles (`cache.py` writes protocol 4) and Python need not read
+them. The port reads back what it wrote, and a file it cannot read is a read failure,
+which the wrapper treats as a miss (INFO `Read failed`, a new call), never a crash; the
+loader stays bounded in size and depth. Not done of the review's list for that reason:
+the pickle contract and its wording (protocol, equal bytes, the memo of a JSON-decoded
+value, the inference from short values), pickles of class instances (the provider
+models, `requests.Response`) as a tree, and the stated limits of CPython's write
+boundaries and read-ahead. Not done because no call site of EOS uses it: the memory
+cache's `pop`, the wrapper's `cache_clear`, the full `cache_info`, the unknown callback
+event and capacity 0 (EOS uses `cache_energy_management`, `clear()` and `generation`).
+Not done because only Python code builds the input: a NUL in a mode or suffix, the args
+of cachebox's `KeyError`, the `OverflowError` texts of `FRAME`, `BINUNICODE8` and
+`BINBYTES8` with a length of eight `FF` bytes (the port refuses them with an error of
+its own: a miss). Not done as test work only: start barriers and the timing of the
+thread tests, cases for surviving mutations (binary append display, the single-int key
+shortcut, a true `force_update` followed by a false one), the recorder's set displays
+and its `pendulum.datetime` call, and the wording corrections of the review.
+

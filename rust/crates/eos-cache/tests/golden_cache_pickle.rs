@@ -538,3 +538,15 @@ fn deep_keys_need_no_stack() -> Result<(), Error> {
         .map_err(|_| bad("thread panicked"))?
         .map_err(bad)
 }
+
+/// A length of eight `FF` bytes in `FRAME`, `BINUNICODE8` or `BINBYTES8` is refused
+/// with an error, before anything of that size is read or allocated.
+#[test]
+fn huge_lengths_are_refused() {
+    for opcode in [0x95_u8, 0x8d, 0x8e] {
+        let mut data = vec![0x80, 0x04, opcode];
+        data.extend([0xff; 8]);
+        data.extend(b"abc.");
+        assert!(loads(&data).is_err(), "opcode {opcode:#x}");
+    }
+}
