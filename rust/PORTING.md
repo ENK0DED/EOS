@@ -8165,8 +8165,9 @@ are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instanc
   `execution_time + duration()` of pendulum. The sum of a `P1D` element is 86,400 seconds,
   so the end of such an instruction is 24 hours after its start also across the change
   of time: from 2024-10-26 12:00 in Europe/Berlin it is 11:00 on the next day ("empty
-  add_instruction pebc zone"; from a fixed offset, "envelopes add_instruction pebc", the
-  same span). A value that is no instruction stays appended and the sort raises
+  add_instruction pebc zone"); from the fixed offset of the envelope plan, 2024-10-26
+  12:00+02:00, it is 2024-10-27 12:00+02:00, the same span ("envelopes
+  _update_time_range Berlin"). A value that is no instruction stays appended and the sort raises
   `AttributeError` ("'dict' object has no attribute 'execution_time'") with the list
   unchanged (`plan_method` "ties add_instruction tie", "day add_instruction dict", "empty
   add_instruction frbc"). `_update_time_range` on a plan without instructions (by
@@ -8185,8 +8186,10 @@ are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instanc
   order it first has an instruction that started (`execution_time <= now`), the latest one
   (the first of equal ones), if open-ended or `now` before its end ("day
   get_active_instructions late", "second 02:30", "in Berlin", "ties ... ties noon").
-  `now.timestamp()` is taken at each comparison, after the other side, as in Python: a
-  `now` of +24:00 raises its `ValueError` only on a plan that compares it, and an empty plan
+  `now.timestamp()` is taken at each comparison, as in Python: first for the comparison
+  with `valid_until` (`now.timestamp() >= self.valid_until.timestamp()`, where the plan has
+  one), after the instruction's side in the comparisons with the instructions. A `now` of
+  +24:00 raises its `ValueError` only on a plan that compares it, and an empty plan
   without `valid_until` gives `[]` and `None` ("empty get_active_instructions offset
   +24:00", "day get_next_instruction offset +24:00").
 - `get_next_instruction(now)`: the earliest that starts after `now`, the first of equal
