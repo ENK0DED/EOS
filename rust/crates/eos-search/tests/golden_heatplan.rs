@@ -3,12 +3,15 @@
 
 mod support;
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 use eos_linprog::{OptimizeResult, Sensitivity};
 use eos_parity::{Call, Error, Value};
 use eos_search::heatplan::{
-    HeatOutcome, HeatPrices, Solver, heat_levels, hull_segments, lower_hull, solve_heat_with,
+    HeatOutcome, HeatPrices, Solver, heat_levels, hull_segments, lower_hull,
+    observe_solver_options, solve_heat, solve_heat_with,
 };
 use support::{Search, compare_error, compare_outcome, float_lists, number, replay};
 
@@ -22,8 +25,13 @@ fn pairs_value(pairs: &[(f64, f64)]) -> Value {
     )
 }
 
-/// Returns the record of a `plan_heat` call: the plan and what the solver returned.
-fn outcome_value(outcome: &HeatOutcome) -> Value {
+/// Returns the record of a `plan_heat` call: the plan, what the solver returned and the
+/// time limit option it got (`limit`: the options of the solve, if one ran).
+fn outcome_value(outcome: &HeatOutcome, limit: Option<Option<f64>>) -> Value {
+    let given = || match limit {
+        Some(Some(limit)) => Value::from(limit),
+        _ => Value::Null,
+    };
     let (plan, solver) = match outcome {
         HeatOutcome::NeverRuns | HeatOutcome::NotFinite => (Value::Null, Value::Null),
         HeatOutcome::SolverError { class, message } => (
@@ -31,6 +39,7 @@ fn outcome_value(outcome: &HeatOutcome) -> Value {
             Value::map([
                 ("error", Value::from(*class)),
                 ("message", Value::from(message.as_str())),
+                ("time_limit", given()),
             ]),
         ),
         HeatOutcome::Solved {
@@ -47,6 +56,7 @@ fn outcome_value(outcome: &HeatOutcome) -> Value {
             Value::map([
                 ("status", Value::from(*status)),
                 ("message", Value::from(message.as_str())),
+                ("time_limit", given()),
             ]),
         ),
     };
@@ -90,19 +100,34 @@ fn hull_segments_match_python() -> Result<(), Error> {
     })
 }
 
-/// Solves a recorded `plan_heat` call with `linprog`.
+/// The solver of a replay: the stand-in of [`solve_heat_with`], or `linprog` through the
+/// public [`solve_heat`].
+enum By<'a, 's> {
+    StandIn(&'a mut Solver<'s>),
+    SolveHeat,
+}
+
+/// Solves a recorded `plan_heat` call with `linprog` through [`solve_heat`], the path of
+/// the search; returns the outcome and the time limit option of each solve that ran.
 fn solve(
     search: &mut Search,
     call: &Call,
-) -> Result<Result<HeatOutcome, eos_search::Error>, Error> {
-    solve_by(search, call, &mut eos_linprog::linprog)
+) -> Result<(Result<HeatOutcome, eos_search::Error>, Vec<Option<f64>>), Error> {
+    let limits = Rc::new(RefCell::new(Vec::new()));
+    let seen = Rc::clone(&limits);
+    let outcome = observe_solver_options(
+        move |options| seen.borrow_mut().push(options.time_limit),
+        || solve_by(search, call, By::SolveHeat),
+    )?;
+    let limits = limits.borrow().clone();
+    Ok((outcome, limits))
 }
 
 /// Solves a recorded `plan_heat` call with a solver.
 fn solve_by(
     search: &mut Search,
     call: &Call,
-    solver: &mut Solver<'_>,
+    by: By<'_, '_>,
 ) -> Result<Result<HeatOutcome, eos_search::Error>, Error> {
     let problem = search.problem(call.arg("problem")?.as_str()?)?;
     let unit = &problem.thermal[call.arg("device")?.as_usize()?];
@@ -118,15 +143,18 @@ fn solve_by(
         Value::Null => None,
         value => Some(number(value)?),
     };
-    Ok(solve_heat_with(
-        unit,
-        &levels,
-        &counts,
-        &curve,
-        &prices,
-        time_limit_s,
-        solver,
-    ))
+    Ok(match by {
+        By::StandIn(solver) => solve_heat_with(
+            unit,
+            &levels,
+            &counts,
+            &curve,
+            &prices,
+            time_limit_s,
+            solver,
+        ),
+        By::SolveHeat => solve_heat(unit, &levels, &counts, &curve, &prices, time_limit_s),
+    })
 }
 
 /// What HiGHS answers to a solve that reaches its time limit, as `TIMED_OUT` of the
@@ -170,7 +198,7 @@ fn plan_heat_that_reaches_its_time_limit_matches_python() -> Result<(), Error> {
             limit = Some(options.time_limit);
             Ok(timed_out())
         };
-        let outcome = solve_by(&mut search, call, &mut stand_in)?;
+        let outcome = solve_by(&mut search, call, By::StandIn(&mut stand_in))?;
         let actual = outcome.map(|outcome| {
             let plan = match &outcome {
                 HeatOutcome::Solved {
@@ -215,7 +243,7 @@ fn plan_heat_of_given_answers_matches_python() -> Result<(), Error> {
         let mut stand_in = |_: &eos_linprog::Problem<'_>, _: &eos_linprog::Options| {
             Ok(answered(status, &message, x.clone()))
         };
-        let outcome = solve_by(&mut search, call, &mut stand_in)?;
+        let outcome = solve_by(&mut search, call, By::StandIn(&mut stand_in))?;
         let actual = outcome.map(|outcome| match outcome {
             HeatOutcome::Solved { plan, .. } => {
                 plan.map_or(Value::Null, |(heat, clipped)| {
@@ -236,9 +264,12 @@ fn plan_heat_matches_python() -> Result<(), Error> {
     let mut search = Search::load()?;
     let mut outcomes: BTreeMap<String, HeatOutcome> = BTreeMap::new();
     replay("search/heatplan/plan_heat", |call, report| {
-        match solve(&mut search, call)? {
+        let (outcome, limits) = solve(&mut search, call)?;
+        assert!(limits.len() <= 1, "{}: more than one solve", call.place());
+        match outcome {
             Ok(outcome) => {
-                report.add(call.compare_result(outcome_value(&outcome)));
+                let limit = limits.first().copied();
+                report.add(call.compare_result(outcome_value(&outcome, limit)));
                 outcomes.insert(call.label.clone(), outcome);
             }
             Err(error) => report.add(compare_error(call, &error)),

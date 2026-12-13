@@ -5,7 +5,8 @@ device of the setups, from a repaired random plan: while the move runs, the targ
 recorder in place of ``plan_heat``. A call names its problem and device instead of the
 ``ThermalParams``; everything else is passed as the move passes it. The recorder also records
 what ``linprog`` returned (status and message) or raised, so a replay proves the status of
-every call, not only the ``None`` the reference returns for all of them.
+every call, not only the ``None`` the reference returns for all of them, and the time limit
+it was given.
 
 - ``heat_levels``: every thermal device of the setups, also one that may never run.
 - ``lower_hull``, ``hull_segments``: points in and out of order, ties in x within 1e-12, three
@@ -89,17 +90,19 @@ def plan_heat(
 
     Returns:
         ``plan``: what ``plan_heat`` returned; ``solver``: None if ``linprog`` was not called,
-        else its ``status`` and ``message`` or the ``error`` class and ``message`` it raised.
+        else its ``status`` and ``message`` or the ``error`` class and ``message`` it raised,
+        and the ``time_limit`` option it got (None for none).
     """
     solver: dict[str, Any] = {}
 
     def spy(*args: Any, **kwargs: Any) -> Any:
+        limit = kwargs["options"].get("time_limit")
         try:
             result = _LINPROG(*args, **kwargs)
         except Exception as exc:
-            solver.update(error=type(exc).__name__, message=str(exc))
+            solver.update(error=type(exc).__name__, message=str(exc), time_limit=limit)
             raise
-        solver.update(status=int(result.status), message=str(result.message))
+        solver.update(status=int(result.status), message=str(result.message), time_limit=limit)
         return result
 
     heatplan.linprog = spy

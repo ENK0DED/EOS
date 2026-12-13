@@ -5807,7 +5807,12 @@ clock (`PerfCounter`), `solve_with_clock` takes one, and `StepClock` reads
   real solver with limits of 1 ms and less, and every recorded call returned status 1
   there (the reviewer measured 48 of 48 on the same machine); a faster solver can finish.
   The real solver runs in `search/heatplan/plan_heat` without a time limit, with a NaN
-  limit, and with 600 s (calls "(not hit)").
+  limit, and with 600 s (calls "(not hit)"). These calls run through the public
+  `solve_heat`, the path of the search, and compare the `time_limit` option `linprog` got
+  with the option the recorder saw at its `linprog`: the replay takes it from
+  `heatplan::observe_solver_options`, an observer of the options of the solves
+  `solve_heat` starts on the thread. A limit that is not hit gives the plan of no limit,
+  so only the option shows a limit the wrapper drops.
 - **Solutions a stand-in answers** (`search/heatplan/plan_heat_answered`, a stand-in that
   returns a given status, message and solution). The heat is `np.clip(x[q0 : q0 + slots],
   0.0, top)`: the slice ends with the solution, and `np.clip` broadcasts it with the
@@ -9027,7 +9032,9 @@ restored (`touch`ed, compared with `cmp`).
 |---|---|
 | `lower_hull` pops on a cross product `< 0` | `search/heatplan/lower_hull`, `plan_heat` |
 | `lower_hull` keeps the higher of two merged points | `search/heatplan/lower_hull` |
-| the time limit of the heat plan ignored, the heat value not clamped, the dust rule `<= 0`, `initial_running` ignored, the band of a slot its own slot, the overheat cost without hours | `search/heatplan/plan_heat` (the last only with the cases "heat earns") |
+| the heat value not clamped, the dust rule `<= 0`, `initial_running` ignored, the band of a slot its own slot, the overheat cost without hours | `search/heatplan/plan_heat` (the last only with the cases "heat earns") |
+| the time limit dropped by `solve_heat` (`time_limit_s.and(None)`) | `search/heatplan/plan_heat` (the `time_limit` option of the calls "time limit 600 s (not hit)") |
+| the time limit left out of the options of `solve_heat_with` | `search/heatplan/plan_heat_timed_out`, `plan_heat` |
 | `heat_levels` pads with 0, the midpoint formula changed | `search/heatplan/heat_levels` |
 | the intercept of a segment from its second point | `search/heatplan/hull_segments`, `plan_heat` |
 | all inequality rows of the heat plan reversed | `search/heatplan/plan_heat` |

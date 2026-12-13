@@ -100,7 +100,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -124,7 +125,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -148,7 +150,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -172,7 +175,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -196,7 +200,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -217,7 +222,8 @@
     "plan": null,
     "solver": {
      "status": 2,
-     "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+     "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+     "time_limit": null
     }
    }
   },
@@ -259,7 +265,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -283,7 +290,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -307,7 +315,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -331,7 +340,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -355,7 +365,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -379,7 +390,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -403,7 +415,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -427,7 +440,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -448,7 +462,8 @@
     "plan": null,
     "solver": {
      "status": 2,
-     "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+     "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -490,7 +505,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -514,7 +530,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -538,7 +555,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "4082c00000000000", "repr": "600.0"}
     }
    }
   },
@@ -562,7 +580,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -586,7 +605,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -610,7 +630,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -634,7 +655,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -658,7 +680,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -682,7 +705,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -706,7 +730,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": {"$f64": "7ff8000000000000", "repr": "nan"}
     }
    }
   },
@@ -727,7 +752,8 @@
     "plan": null,
     "solver": {
      "status": 3,
-     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)"
+     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)",
+     "time_limit": null
     }
    }
   },
@@ -748,7 +774,8 @@
     "plan": null,
     "solver": {
      "status": 3,
-     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)"
+     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)",
+     "time_limit": null
     }
    }
   },
@@ -769,7 +796,8 @@
     "plan": null,
     "solver": {
      "status": 3,
-     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)"
+     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)",
+     "time_limit": null
     }
    }
   },
@@ -865,7 +893,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -889,7 +918,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -913,7 +943,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -973,7 +1004,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -1015,7 +1047,8 @@
     ],
     "solver": {
      "status": 0,
-     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+     "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+     "time_limit": null
     }
    }
   },
@@ -1252,7 +1285,8 @@
     "plan": null,
     "solver": {
      "status": 3,
-     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)"
+     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)",
+     "time_limit": null
     }
    }
   },
@@ -1471,7 +1505,8 @@
     "plan": null,
     "solver": {
      "status": 3,
-     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)"
+     "message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)",
+     "time_limit": null
     }
    }
   }

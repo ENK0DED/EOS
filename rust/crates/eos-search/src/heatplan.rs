@@ -17,6 +17,8 @@ use eos_models::thermal::{
 };
 use eos_numeric::{NdArray, np, py};
 
+use std::cell::RefCell;
+
 use crate::Error;
 use crate::broadcast;
 
@@ -376,8 +378,47 @@ pub fn solve_heat(
         curve,
         prices,
         time_limit_s,
-        &mut linprog,
+        &mut |problem, options| {
+            SOLVER_OPTIONS.with(|observer| {
+                if let Some(observer) = observer.borrow_mut().as_mut() {
+                    observer(options);
+                }
+            });
+            linprog(problem, options)
+        },
     )
+}
+
+/// What [`observe_solver_options`] gives the options of a solve to.
+type OptionsObserver = Box<dyn FnMut(&Options)>;
+
+thread_local! {
+    /// The observer of the options [`solve_heat`] passes to `linprog` on this thread.
+    static SOLVER_OPTIONS: RefCell<Option<OptionsObserver>> = const { RefCell::new(None) };
+}
+
+/// Removes the observer of [`observe_solver_options`] and puts back the one before, also
+/// when the body panics.
+struct Restore(Option<OptionsObserver>);
+
+impl Drop for Restore {
+    fn drop(&mut self) {
+        let previous = self.0.take();
+        SOLVER_OPTIONS.with(|observer| *observer.borrow_mut() = previous);
+    }
+}
+
+/// Runs `body` while `observer` gets the options of every `linprog` solve that
+/// [`solve_heat`] starts on this thread, right before the solve: what reaches the solver
+/// on the path of the search, which a test cannot see in the plan (a time limit that is
+/// not hit). The observer must not solve a heat plan itself.
+pub fn observe_solver_options<R>(
+    observer: impl FnMut(&Options) + 'static,
+    body: impl FnOnce() -> R,
+) -> R {
+    let previous = SOLVER_OPTIONS.with(|cell| cell.replace(Some(Box::new(observer))));
+    let _restore = Restore(previous);
+    body()
 }
 
 /// The solver of [`solve_heat_with`]: `linprog` of `eos-linprog`, or a stand-in.
