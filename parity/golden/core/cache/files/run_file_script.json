@@ -3637,6 +3637,2652 @@
    ]
   },
   {
+   "label": "file offsets: past the end, empty writes, beyond 2**63; tell, flush, truncate",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "set",
+      "e",
+      {
+       "bytes_io": ""
+      },
+      {}
+     ],
+     [
+      "set",
+      "b",
+      {
+       "bytes_io": "616263"
+      },
+      {}
+     ],
+     [
+      "set",
+      "s",
+      {
+       "string_io": "abc"
+      },
+      {}
+     ],
+     [
+      "create",
+      "d",
+      {
+       "mode": "wb+"
+      }
+     ],
+     [
+      "create",
+      "t",
+      {
+       "mode": "w+"
+      }
+     ],
+     ["tell", 0],
+     ["seek", 0, 10],
+     [
+      "write",
+      0,
+      {
+       "hex": ""
+      }
+     ],
+     ["tell", 0],
+     ["seek", 0, 0],
+     ["read", 0],
+     ["tell", 0],
+     ["seek", 0, -1],
+     ["tell", 1],
+     ["seek", 1, 10],
+     [
+      "write",
+      1,
+      {
+       "hex": ""
+      }
+     ],
+     ["tell", 1],
+     ["seek", 1, 0],
+     ["read", 1],
+     ["tell", 1],
+     ["seek", 1, -1],
+     ["tell", 2],
+     ["seek", 2, 10],
+     ["write", 2, ""],
+     ["tell", 2],
+     ["seek", 2, 0],
+     ["read", 2],
+     ["tell", 2],
+     ["seek", 2, -1],
+     ["tell", 3],
+     ["seek", 3, 10],
+     [
+      "write",
+      3,
+      {
+       "hex": ""
+      }
+     ],
+     ["tell", 3],
+     ["seek", 3, 0],
+     ["read", 3],
+     ["tell", 3],
+     ["seek", 3, -1],
+     ["tell", 4],
+     ["seek", 4, 10],
+     ["write", 4, ""],
+     ["tell", 4],
+     ["seek", 4, 0],
+     ["read", 4],
+     ["tell", 4],
+     ["seek", 4, -1],
+     ["disk"],
+     [
+      "seek",
+      0,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "seek",
+      0,
+      {
+       "int": "18446744073709551615"
+      }
+     ],
+     [
+      "seek",
+      0,
+      {
+       "int": "18446744073709551616"
+      }
+     ],
+     [
+      "seek",
+      0,
+      {
+       "int": "-9223372036854775809"
+      }
+     ],
+     ["seek", 0, 9223372036854775807],
+     ["tell", 0],
+     [
+      "seek",
+      1,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "seek",
+      1,
+      {
+       "int": "18446744073709551615"
+      }
+     ],
+     [
+      "seek",
+      1,
+      {
+       "int": "18446744073709551616"
+      }
+     ],
+     [
+      "seek",
+      1,
+      {
+       "int": "-9223372036854775809"
+      }
+     ],
+     ["seek", 1, 9223372036854775807],
+     ["tell", 1],
+     [
+      "seek",
+      2,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "seek",
+      2,
+      {
+       "int": "18446744073709551615"
+      }
+     ],
+     [
+      "seek",
+      2,
+      {
+       "int": "18446744073709551616"
+      }
+     ],
+     [
+      "seek",
+      2,
+      {
+       "int": "-9223372036854775809"
+      }
+     ],
+     ["seek", 2, 9223372036854775807],
+     ["tell", 2],
+     [
+      "seek",
+      3,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "seek",
+      3,
+      {
+       "int": "18446744073709551615"
+      }
+     ],
+     [
+      "seek",
+      3,
+      {
+       "int": "18446744073709551616"
+      }
+     ],
+     [
+      "seek",
+      3,
+      {
+       "int": "-9223372036854775809"
+      }
+     ],
+     ["tell", 3],
+     [
+      "seek",
+      4,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "seek",
+      4,
+      {
+       "int": "18446744073709551615"
+      }
+     ],
+     ["tell", 4],
+     ["seek", 1, 2],
+     ["truncate", 1, null],
+     ["tell", 1],
+     ["truncate", 1, 10],
+     ["truncate", 1, -1],
+     ["truncate", 1, 9223372036854775807],
+     [
+      "truncate",
+      1,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     ["tell", 1],
+     ["truncate", 1, 1],
+     ["tell", 1],
+     ["seek", 1, 0],
+     ["read", 1],
+     ["flush", 1],
+     ["seek", 2, 2],
+     ["truncate", 2, null],
+     ["tell", 2],
+     ["truncate", 2, 10],
+     ["truncate", 2, -1],
+     ["truncate", 2, 9223372036854775807],
+     [
+      "truncate",
+      2,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     ["tell", 2],
+     ["truncate", 2, 1],
+     ["tell", 2],
+     ["seek", 2, 0],
+     ["read", 2],
+     ["flush", 2],
+     ["seek", 3, 0],
+     [
+      "write",
+      3,
+      {
+       "hex": "616263"
+      }
+     ],
+     ["tell", 3],
+     ["disk"],
+     ["flush", 3],
+     ["disk"],
+     [
+      "write",
+      3,
+      {
+       "hex": "616263"
+      }
+     ],
+     ["truncate", 3, 10],
+     ["disk"],
+     ["tell", 3],
+     ["truncate", 3, -1],
+     [
+      "truncate",
+      3,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     ["seek", 3, 2],
+     ["truncate", 3, null],
+     ["tell", 3],
+     ["seek", 3, 0],
+     ["read", 3],
+     ["seek", 4, 0],
+     ["write", 4, "abc"],
+     ["tell", 4],
+     ["disk"],
+     ["flush", 4],
+     ["disk"],
+     ["write", 4, "abc"],
+     ["truncate", 4, 10],
+     ["disk"],
+     ["tell", 4],
+     ["truncate", 4, -1],
+     [
+      "truncate",
+      4,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     ["seek", 4, 2],
+     ["truncate", 4, null],
+     ["tell", 4],
+     ["seek", 4, 0],
+     ["read", 4],
+     [
+      "create",
+      "rb",
+      {
+       "mode": "rb"
+      }
+     ],
+     [
+      "create",
+      "r",
+      {
+       "mode": "r"
+      }
+     ],
+     [
+      "create",
+      "wb",
+      {
+       "mode": "wb"
+      }
+     ],
+     [
+      "create",
+      "w",
+      {
+       "mode": "w"
+      }
+     ],
+     ["truncate", 5, 0],
+     ["truncate", 5, null],
+     ["tell", 5],
+     ["flush", 5],
+     ["truncate", 6, 0],
+     ["truncate", 6, null],
+     ["tell", 6],
+     ["flush", 6],
+     ["truncate", 7, 0],
+     ["truncate", 7, null],
+     ["tell", 7],
+     ["flush", 7],
+     ["truncate", 8, 0],
+     ["truncate", 8, null],
+     ["tell", 8],
+     ["flush", 8],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 4,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "hex": ""
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "negative seek value -1"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "hex": "616263"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "negative seek value -1"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": "abc",
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Negative seek position -1"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "hex": ""
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OSError", "[Errno 22] Invalid argument"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": "",
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "negative seek position -1"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", ""],
+      ["cache/{tmp1}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "cannot fit 'int' into an offset-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "cannot fit 'int' into an offset-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "cannot fit 'int' into an offset-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "cannot fit 'int' into an offset-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OSError", "[Errno 22] Invalid argument"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OSError", "[Errno 22] Invalid argument"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "negative size value -1"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "cannot fit 'int' into an index-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "hex": "61"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Negative size value -1"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "cannot fit 'int' into an index-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": "a",
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", ""],
+      ["cache/{tmp1}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "abc"],
+      ["cache/{tmp1}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "abcabc\u0000\u0000\u0000\u0000"],
+      ["cache/{tmp1}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 6,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OSError", "[Errno 22] Invalid argument"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C long"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "hex": "6162"
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "ab"],
+      ["cache/{tmp1}", "text", "abc"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "ab"],
+      ["cache/{tmp1}", "text", "abc"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 3,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 10,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "ab"],
+      ["cache/{tmp1}", "text", "abcabc\u0000\u0000\u0000\u0000"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 6,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OSError", "[Errno 22] Invalid argument"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C long"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 2,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": "ab",
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 5,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 6,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "r"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 7,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "wb"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 8,
+      "name": "{dir}/cache/{tmp5}",
+      "mode": "w"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "truncate"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "truncate"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "truncate"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "truncate"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp0}", "text", "ab"],
+      ["cache/{tmp1}", "text", "ab"],
+      ["cache/{tmp2}", "text", ""],
+      ["cache/{tmp3}", "text", ""],
+      ["cache/{tmp4}", "text", ""],
+      ["cache/{tmp5}", "text", ""],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "closed file objects: the message of each operation, backend and mode",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "set",
+      "b",
+      {
+       "bytes_io": "616263"
+      },
+      {}
+     ],
+     ["close", 0],
+     ["seek", 0, 0],
+     ["seek", 0, -1],
+     ["tell", 0],
+     ["read", 0],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     [
+      "write",
+      0,
+      {
+       "hex": ""
+      }
+     ],
+     ["truncate", 0, null],
+     ["truncate", 0, 0],
+     ["flush", 0],
+     ["close", 0],
+     ["closed", 0],
+     [
+      "seek",
+      0,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "truncate",
+      0,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "set",
+      "s",
+      {
+       "string_io": "abc"
+      },
+      {}
+     ],
+     ["close", 1],
+     ["seek", 1, 0],
+     ["seek", 1, -1],
+     ["tell", 1],
+     ["read", 1],
+     ["write", 1, "a"],
+     ["write", 1, ""],
+     ["truncate", 1, null],
+     ["truncate", 1, 0],
+     ["flush", 1],
+     ["close", 1],
+     ["closed", 1],
+     [
+      "seek",
+      1,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "truncate",
+      1,
+      {
+       "int": "9223372036854775808"
+      }
+     ],
+     [
+      "create",
+      "wb+",
+      {
+       "mode": "wb+"
+      }
+     ],
+     ["close", 2],
+     ["seek", 2, 0],
+     ["seek", 2, -1],
+     ["tell", 2],
+     ["read", 2],
+     [
+      "write",
+      2,
+      {
+       "hex": "61"
+      }
+     ],
+     [
+      "write",
+      2,
+      {
+       "hex": ""
+      }
+     ],
+     ["truncate", 2, null],
+     ["truncate", 2, 0],
+     ["flush", 2],
+     ["close", 2],
+     ["closed", 2],
+     [
+      "create",
+      "w+",
+      {
+       "mode": "w+"
+      }
+     ],
+     ["close", 3],
+     ["seek", 3, 0],
+     ["seek", 3, -1],
+     ["tell", 3],
+     ["read", 3],
+     ["write", 3, "a"],
+     ["write", 3, ""],
+     ["truncate", 3, null],
+     ["truncate", 3, 0],
+     ["flush", 3],
+     ["close", 3],
+     ["closed", 3],
+     [
+      "create",
+      "wb",
+      {
+       "mode": "wb"
+      }
+     ],
+     ["close", 4],
+     ["seek", 4, 0],
+     ["seek", 4, -1],
+     ["tell", 4],
+     ["read", 4],
+     [
+      "write",
+      4,
+      {
+       "hex": "61"
+      }
+     ],
+     [
+      "write",
+      4,
+      {
+       "hex": ""
+      }
+     ],
+     ["truncate", 4, null],
+     ["truncate", 4, 0],
+     ["flush", 4],
+     ["close", 4],
+     ["closed", 4],
+     [
+      "create",
+      "w",
+      {
+       "mode": "w"
+      }
+     ],
+     ["close", 5],
+     ["seek", 5, 0],
+     ["seek", 5, -1],
+     ["tell", 5],
+     ["read", 5],
+     ["write", 5, "a"],
+     ["write", 5, ""],
+     ["truncate", 5, null],
+     ["truncate", 5, 0],
+     ["flush", 5],
+     ["close", 5],
+     ["closed", 5],
+     [
+      "create",
+      "rb",
+      {
+       "mode": "rb"
+      }
+     ],
+     ["close", 6],
+     ["seek", 6, 0],
+     ["seek", 6, -1],
+     ["tell", 6],
+     ["read", 6],
+     [
+      "write",
+      6,
+      {
+       "hex": "61"
+      }
+     ],
+     [
+      "write",
+      6,
+      {
+       "hex": ""
+      }
+     ],
+     ["truncate", 6, null],
+     ["truncate", 6, 0],
+     ["flush", 6],
+     ["close", 6],
+     ["closed", 6],
+     [
+      "create",
+      "r",
+      {
+       "mode": "r"
+      }
+     ],
+     ["close", 7],
+     ["seek", 7, 0],
+     ["seek", 7, -1],
+     ["tell", 7],
+     ["read", 7],
+     ["write", 7, "a"],
+     ["write", 7, ""],
+     ["truncate", 7, null],
+     ["truncate", 7, 0],
+     ["flush", 7],
+     ["close", 7],
+     ["closed", 7]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "cannot fit 'int' into an index-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C ssize_t"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "cannot fit 'int' into an index-sized integer"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "seek of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "seek of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "read of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "write to closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "write to closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "truncate of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "truncate of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "flush of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "w+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 4,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "wb"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "seek of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "seek of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "read"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "write to closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "write to closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "truncate of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "truncate of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "flush of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 5,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "w"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 6,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "rb"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "seek of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "seek of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "read of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "write"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["UnsupportedOperation", "write"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "truncate of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "truncate of closed file"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 7,
+      "name": "{dir}/cache/{tmp5}",
+      "mode": "r"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "I/O operation on closed file."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "in-memory writes far past the end: Python's errors at each boundary",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "set",
+      "e",
+      {
+       "bytes_io": ""
+      },
+      {}
+     ],
+     ["seek", 0, 9223372036854775806],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 9223372036854775805],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 9223372036854775805],
+     [
+      "write",
+      0,
+      {
+       "hex": "6162"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 9223372036854775807],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 9223372036854775806],
+     [
+      "write",
+      0,
+      {
+       "hex": "6162"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 9223372036854775774],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 9223372036854775773],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 9223372036854775772],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 1125899906842624],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     ["seek", 0, 0],
+     [
+      "write",
+      0,
+      {
+       "hex": "71"
+      }
+     ],
+     ["seek", 0, 1125899906842624],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 0],
+     [
+      "set",
+      "b1",
+      {
+       "bytes_io": "616263"
+      },
+      {}
+     ],
+     ["seek", 1, 9223372036854775806],
+     [
+      "write",
+      1,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 1],
+     [
+      "set",
+      "b2",
+      {
+       "bytes_io": "616263"
+      },
+      {}
+     ],
+     ["seek", 2, 9223372036854775807],
+     [
+      "write",
+      2,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 2],
+     [
+      "set",
+      "b3",
+      {
+       "bytes_io": "616263"
+      },
+      {}
+     ],
+     ["seek", 3, 9223372036854775805],
+     [
+      "write",
+      3,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 3],
+     [
+      "set",
+      "b4",
+      {
+       "bytes_io": "616263"
+      },
+      {}
+     ],
+     ["seek", 4, 9223372036854775774],
+     [
+      "write",
+      4,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 4],
+     [
+      "set",
+      "b5",
+      {
+       "bytes_io": "616263"
+      },
+      {}
+     ],
+     ["seek", 5, 1125899906842624],
+     [
+      "write",
+      5,
+      {
+       "hex": "61"
+      }
+     ],
+     ["closed", 5],
+     [
+      "set",
+      "s",
+      {
+       "string_io": "abc"
+      },
+      {}
+     ],
+     ["seek", 6, 9223372036854775807],
+     ["write", 6, "a"],
+     ["closed", 6],
+     ["seek", 6, 9223372036854775806],
+     ["write", 6, "a"],
+     ["closed", 6],
+     ["seek", 6, 9223372036854775806],
+     ["write", 6, "ab"],
+     ["closed", 6],
+     ["seek", 6, 4611686018427387901],
+     ["write", 6, "a"],
+     ["closed", 6],
+     ["seek", 6, 4611686018427387900],
+     ["write", 6, "aa"],
+     ["closed", 6],
+     ["seek", 6, 4611686018427387900],
+     ["write", 6, "a"],
+     ["closed", 6],
+     ["seek", 6, 1125899906842624],
+     ["write", 6, "a"],
+     ["closed", 6],
+     ["seek", 6, 0],
+     ["read", 6]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775806,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["SystemError", "Negative size passed to PyBytes_FromStringAndSize"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775805,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "byte string is too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775805,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["SystemError", "Negative size passed to PyBytes_FromStringAndSize"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new buffer size too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775806,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new buffer size too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775774,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "byte string is too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775773,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "byte string is too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775772,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 1125899906842624,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 1125899906842624,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775806,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["SystemError", "Objects/bytesobject.c:3170: bad argument to internal function"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new buffer size too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775805,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775774,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 1125899906842624,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": true,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775807,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new position too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775806,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new buffer size too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 9223372036854775806,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new position too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 4611686018427387901,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new buffer size too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 4611686018427387900,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "new buffer size too large"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 4611686018427387900,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 1125899906842624,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["MemoryError", ""],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": false,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": 0,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": "abc",
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
    "label": "no store path: the temporary folder of the system; errors of the folder",
    "args": {
     "config": "none",

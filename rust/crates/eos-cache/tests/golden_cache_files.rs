@@ -444,7 +444,16 @@ impl Script {
             },
             "seek" => self
                 .file(&op[1])?
-                .seek(u64::try_from(op[2].as_i64()?).unwrap_or(0))
+                .seek(offset(&op[2])?.unwrap_or(0))
+                .map(|n| Value::Int(i64::try_from(n).unwrap_or(-1))),
+            "tell" => self
+                .file(&op[1])?
+                .tell()
+                .map(|n| Value::Int(i64::try_from(n).unwrap_or(-1))),
+            "flush" => self.file(&op[1])?.flush().map(|()| Value::Null),
+            "truncate" => self
+                .file(&op[1])?
+                .truncate(offset(&op[2])?)
                 .map(|n| Value::Int(i64::try_from(n).unwrap_or(-1))),
             "close" => self.file(&op[1])?.close().map(|()| Value::Null),
             "closed" => Ok(Value::Bool(self.file(&op[1])?.closed())),
@@ -493,7 +502,7 @@ impl Script {
                 store().and_then(|s| {
                     for file in s.files() {
                         file.seek(0)?;
-                        file.truncate_to_zero()?;
+                        file.truncate(None)?;
                         let data = if file.mode()?.contains('b') {
                             Data::Bytes(text.as_bytes().to_vec())
                         } else {
@@ -961,6 +970,20 @@ fn cached_script() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+/// The int (or `None`) of a `seek` or `truncate` operation; the recorder writes one
+/// beyond 64 bits as `{"int": text}`.
+fn offset(value: &Value) -> Result<Option<i128>, Error> {
+    match value {
+        Value::Null => Ok(None),
+        Value::Map(m) => m["int"]
+            .as_str()?
+            .parse()
+            .map(Some)
+            .map_err(|_| bad("an offset beyond 128 bits")),
+        other => Ok(Some(i128::from(other.as_i64()?))),
+    }
 }
 
 /// `RECORDED_BLKSIZE` of the recorder.

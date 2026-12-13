@@ -444,6 +444,9 @@ enum Backend {
         data: Vec<u8>,
         pos: usize,
         closed: bool,
+        /// The buffer is the immortal `b""` of a new empty `BytesIO` (its first write
+        /// copies it, see [`bytes_io_write`]).
+        shared: bool,
     },
     Text {
         data: Vec<char>,
@@ -465,6 +468,177 @@ pub struct PyFile {
 
 fn closed_error() -> PyError {
     PyError::value("I/O operation on closed file.")
+}
+
+/// The operations whose closed message differs by class.
+#[derive(Clone, Copy)]
+enum Op {
+    Seek,
+    Tell,
+    Read,
+    Write,
+    Truncate,
+    Flush,
+}
+
+/// `PY_SSIZE_T_MAX`, the largest `Py_ssize_t` and `off_t`.
+const SSIZE_MAX: i128 = 0x7fff_ffff_ffff_ffff;
+
+/// `PyBytesObject_SIZE` of CPython 3.13: what `PyBytes_FromStringAndSize` adds to a size
+/// (`byte string is too large` beyond `PY_SSIZE_T_MAX` minus it).
+const BYTES_HEADER: i128 = 33;
+
+/// The last end of a `StringIO` write that CPython 3.13 grows its buffer to; one at
+/// `2**62 - 2` raises `new buffer size too large` (measured, at any start size).
+const STRING_IO_LAST_END: i128 = (1 << 62) - 3;
+
+/// The `OSError` of a call on the descriptor: `PyErr_SetFromErrno`, without a file name.
+fn errno_error(e: &io::Error) -> PyError {
+    let mut error = os_error(e, Path::new(""));
+    if let Some(shown) = error.message.strip_suffix(": ''") {
+        error.message = shown.to_owned();
+    }
+    error
+}
+
+/// `EINVAL`, of `lseek` and `ftruncate` to a negative offset.
+fn einval() -> io::Error {
+    io::Error::from_raw_os_error(22)
+}
+
+/// `lseek(fd, offset, SEEK_SET)`.
+fn raw_seek(file: &mut DiskFile, offset: i64) -> PyResult<u64> {
+    let to = u64::try_from(offset).map_err(|_| errno_error(&einval()))?;
+    file.file
+        .seek(SeekFrom::Start(to))
+        .map_err(|e| errno_error(&e))
+}
+
+/// `int` to `size_t` of a length or position.
+fn wide(n: usize) -> i128 {
+    i128::try_from(n).unwrap_or(i128::MAX)
+}
+
+/// `_io.BytesIO.write` (`write_bytes`, `resize_buffer`, `unshare_buffer` of CPython 3.13).
+///
+/// A write past the end pads with zeros. The buffer grows to the end plus one byte; a
+/// buffer another object shares (the empty `b""` of a new `BytesIO`, until its first
+/// write) is copied with `PyBytes_FromStringAndSize`, one it owns is resized and freed
+/// when that fails, which closes the file.
+fn bytes_io_write(
+    data: &mut Vec<u8>,
+    pos: &mut usize,
+    closed: &mut bool,
+    shared: &mut bool,
+    new: &[u8],
+) -> PyResult<usize> {
+    if new.is_empty() {
+        return Ok(0);
+    }
+    let end = wide(*pos) + wide(new.len());
+    if end > SSIZE_MAX {
+        return Err(PyError::new("OverflowError", "new buffer size too large"));
+    }
+    if end > wide(data.len()) {
+        let alloc = end + 1;
+        // A failed resize frees the buffer it owns: the file is closed.
+        let owned = !*shared;
+        let mut fail = |data: &mut Vec<u8>, class: &'static str, message: &str| {
+            if owned {
+                *closed = true;
+                *data = Vec::new();
+            }
+            PyError::new(class, message)
+        };
+        if *shared && alloc > SSIZE_MAX {
+            return Err(fail(
+                data,
+                "SystemError",
+                "Negative size passed to PyBytes_FromStringAndSize",
+            ));
+        }
+        if *shared && alloc > SSIZE_MAX - BYTES_HEADER {
+            return Err(fail(data, "OverflowError", "byte string is too large"));
+        }
+        if alloc > SSIZE_MAX {
+            return Err(fail(
+                data,
+                "SystemError",
+                "Objects/bytesobject.c:3170: bad argument to internal function",
+            ));
+        }
+        let end = usize::try_from(end).unwrap_or(usize::MAX);
+        if data.try_reserve_exact(end - data.len()).is_err() {
+            return Err(fail(data, "MemoryError", ""));
+        }
+        data.resize(end, 0);
+    }
+    let end = *pos + new.len();
+    data[*pos..end].copy_from_slice(new);
+    *pos = end;
+    *shared = false;
+    Ok(new.len())
+}
+
+/// `_io.StringIO.write` (`write_str`, `resize_buffer` of CPython 3.13): a write past the
+/// end pads with `\0`; a buffer that cannot grow stays as it is.
+fn string_io_write(data: &mut Vec<char>, pos: &mut usize, new: &str) -> PyResult<usize> {
+    let new: Vec<char> = new.chars().collect();
+    if new.is_empty() {
+        return Ok(0);
+    }
+    let end = wide(*pos) + wide(new.len());
+    if end > SSIZE_MAX {
+        return Err(PyError::new("OverflowError", "new position too large"));
+    }
+    if end > wide(data.len()) {
+        if end > STRING_IO_LAST_END {
+            return Err(PyError::new("OverflowError", "new buffer size too large"));
+        }
+        let end = usize::try_from(end).unwrap_or(usize::MAX);
+        if data.try_reserve_exact(end - data.len()).is_err() {
+            return Err(PyError::new("MemoryError", ""));
+        }
+        data.resize(end, '\0');
+    }
+    let end = *pos + new.len();
+    data[*pos..end].copy_from_slice(&new);
+    *pos = end;
+    Ok(new.len())
+}
+
+/// `truncate` of a `BytesIO` or `StringIO`: the new size, and whether it shrank.
+fn truncate_memory<T>(
+    data: &mut Vec<T>,
+    pos: usize,
+    is_closed: bool,
+    size: Option<i128>,
+    closed: PyError,
+    text: bool,
+) -> PyResult<(u64, bool)> {
+    let size = size.map(i64::try_from).transpose().map_err(|_| {
+        PyError::new(
+            "OverflowError",
+            "cannot fit 'int' into an index-sized integer",
+        )
+    })?;
+    if is_closed {
+        return Err(closed);
+    }
+    let size = size.unwrap_or_else(|| i64::try_from(pos).unwrap_or(i64::MAX));
+    let Ok(to) = u64::try_from(size) else {
+        return Err(PyError::value(if text {
+            format!("Negative size value {size}")
+        } else {
+            format!("negative size value {size}")
+        }));
+    };
+    let keep = usize::try_from(to).unwrap_or(usize::MAX);
+    let shrunk = keep < data.len();
+    if shrunk {
+        data.truncate(keep);
+    }
+    Ok((to, shrunk))
 }
 
 fn unsupported(message: &str) -> PyError {
@@ -655,6 +829,7 @@ impl PyFile {
             type_name: "_io.BytesIO",
             delete_on_close: false,
             state: Mutex::new(Backend::Bytes {
+                shared: data.is_empty(),
                 data,
                 pos: 0,
                 closed: false,
@@ -718,35 +893,132 @@ impl PyFile {
         }
     }
 
-    /// `file.seek(offset)` from the start.
+    /// What the closed file raises for `op`: each class checks with its own message, a
+    /// `StringIO` without the full stop.
+    fn closed_error_for(&self, backend: &Backend, op: Op) -> PyError {
+        let writable = self.mode.as_ref().is_none_or(|m| m.writable);
+        match backend {
+            Backend::Bytes { .. } => closed_error(),
+            Backend::Text { .. } => PyError::value("I/O operation on closed file"),
+            Backend::Disk(_) if self.is_text() => closed_error(),
+            Backend::Disk(_) => PyError::value(match op {
+                Op::Seek => "seek of closed file",
+                Op::Tell => "I/O operation on closed file",
+                Op::Read => "read of closed file",
+                Op::Write => "write to closed file",
+                Op::Truncate => "truncate of closed file",
+                Op::Flush if writable => "flush of closed file",
+                Op::Flush => "I/O operation on closed file.",
+            }),
+        }
+    }
+
+    /// `file.seek(offset)` from the start: the new position.
+    ///
+    /// `offset` is Python's `int`; 128 bits hold every value whose result differs (the
+    /// errors start at 2**63).
     ///
     /// # Errors
     ///
-    /// `ValueError: I/O operation on closed file.`, the `OSError` of `lseek`; a text file
-    /// takes only `0` here (Python's other cookies are not ported).
-    pub fn seek(&self, offset: u64) -> PyResult<u64> {
+    /// - `BytesIO` and `StringIO`: `OverflowError: Python int too large to convert to C
+    ///   ssize_t` beyond 64 bits (before the closed check), the closed `ValueError`,
+    ///   `ValueError: negative seek value -1` (`Negative seek position -1`).
+    /// - A binary file: `ValueError: seek of closed file`, `ValueError: cannot fit 'int'
+    ///   into an offset-sized integer` beyond 64 bits, the `OSError` of `lseek`
+    ///   (`[Errno 22] Invalid argument` for a negative offset), without a file name.
+    /// - A text file: the closed `ValueError`, `ValueError: negative seek position -1`,
+    ///   `OSError: [Errno 22] Invalid argument` for a cookie from 2**63 (a negative
+    ///   `off_t`); a cookie from 2**64 carries decoder state and is not ported.
+    pub fn seek(&self, offset: i128) -> PyResult<u64> {
         let is_text = self.is_text();
-        let name = self.name.clone().unwrap_or_default();
-        match &mut *self.lock() {
-            Backend::Disk(None) => Err(closed_error()),
-            Backend::Disk(Some(file)) => {
-                if is_text && offset != 0 {
+        let mut state = self.lock();
+        let closed = self.closed_error_for(&state, Op::Seek);
+        let memory_text = matches!(*state, Backend::Text { .. });
+        match &mut *state {
+            Backend::Bytes { pos, closed: c, .. } | Backend::Text { pos, closed: c, .. } => {
+                let offset = i64::try_from(offset).map_err(|_| {
+                    PyError::new(
+                        "OverflowError",
+                        "Python int too large to convert to C ssize_t",
+                    )
+                })?;
+                if *c {
+                    return Err(closed);
+                }
+                let Ok(to) = u64::try_from(offset) else {
+                    return Err(PyError::value(if memory_text {
+                        format!("Negative seek position {offset}")
+                    } else {
+                        format!("negative seek value {offset}")
+                    }));
+                };
+                *pos = usize::try_from(to).unwrap_or(usize::MAX);
+                Ok(to)
+            }
+            Backend::Disk(None) => Err(closed),
+            Backend::Disk(Some(file)) if is_text => {
+                if offset < 0 {
+                    return Err(PyError::value(format!("negative seek position {offset}")));
+                }
+                file.flush().map_err(|e| errno_error(&e))?;
+                if offset >> 64 != 0 {
                     return Err(PyError::unported(
-                        "seek of a text file to a position other than 0",
+                        "seek of a text file to a cookie from 2**64 (decoder state)",
                     ));
                 }
-                file.flush().map_err(|e| os_error(&e, &name))?;
-                file.file
-                    .seek(SeekFrom::Start(offset))
-                    .map_err(|e| os_error(&e, &name))
+                // The start position of the cookie, as an `off_t`.
+                raw_seek(file, i64::try_from(offset).unwrap_or(-1))
             }
-            Backend::Bytes { pos, closed, .. } | Backend::Text { pos, closed, .. } => {
-                if *closed {
-                    return Err(closed_error());
+            Backend::Disk(Some(file)) => {
+                let offset = i64::try_from(offset)
+                    .map_err(|_| PyError::value("cannot fit 'int' into an offset-sized integer"))?;
+                file.flush().map_err(|e| errno_error(&e))?;
+                raw_seek(file, offset)
+            }
+        }
+    }
+
+    /// `file.tell()`: the position. A text file writes its buffers first, a binary one
+    /// counts what it has buffered.
+    ///
+    /// # Errors
+    ///
+    /// The closed `ValueError`, the `OSError` of `lseek` or `write`, without a file name.
+    pub fn tell(&self) -> PyResult<u64> {
+        let is_text = self.is_text();
+        let mut state = self.lock();
+        let closed = self.closed_error_for(&state, Op::Tell);
+        match &mut *state {
+            Backend::Bytes { pos, closed: c, .. } | Backend::Text { pos, closed: c, .. } => {
+                if *c {
+                    return Err(closed);
                 }
-                *pos = usize::try_from(offset).unwrap_or(usize::MAX);
-                Ok(offset)
+                Ok(u64::try_from(*pos).unwrap_or(u64::MAX))
             }
+            Backend::Disk(None) => Err(closed),
+            Backend::Disk(Some(file)) => {
+                if is_text {
+                    file.flush().map_err(|e| errno_error(&e))?;
+                }
+                let raw = file.file.stream_position().map_err(|e| errno_error(&e))?;
+                Ok(raw.saturating_add(u64::try_from(file.buffer.len()).unwrap_or(u64::MAX)))
+            }
+        }
+    }
+
+    /// `file.flush()`: what is buffered goes to the disk.
+    ///
+    /// # Errors
+    ///
+    /// The closed `ValueError` (not of a `StringIO`), the `OSError` of `write`, without a
+    /// file name.
+    pub fn flush(&self) -> PyResult<()> {
+        let mut state = self.lock();
+        let closed = self.closed_error_for(&state, Op::Flush);
+        match &mut *state {
+            Backend::Bytes { closed: true, .. } | Backend::Disk(None) => Err(closed),
+            Backend::Bytes { .. } | Backend::Text { .. } => Ok(()),
+            Backend::Disk(Some(file)) => file.flush().map_err(|e| errno_error(&e)),
         }
     }
 
@@ -754,24 +1026,26 @@ impl PyFile {
     ///
     /// # Errors
     ///
-    /// `ValueError: I/O operation on closed file.`, `UnsupportedOperation` (`read` of a
-    /// binary file that is not readable, `not readable` of a text one), the
+    /// The closed `ValueError`, `UnsupportedOperation` (`read` of a binary file that is
+    /// not readable, also when closed; `not readable` of a text one), the
     /// `UnicodeDecodeError` of a text file, the `OSError` of `read`.
     pub fn read(&self) -> PyResult<Data> {
         let readable = self.mode.as_ref().is_none_or(|m| m.readable);
         let is_text = self.is_text();
-        let name = self.name.clone().unwrap_or_default();
-        match &mut *self.lock() {
-            Backend::Disk(None) => Err(closed_error()),
+        let mut state = self.lock();
+        let closed = self.closed_error_for(&state, Op::Read);
+        match &mut *state {
+            Backend::Disk(_) if !is_text && !readable => Err(unsupported("read")),
+            Backend::Disk(None) => Err(closed),
             Backend::Disk(Some(file)) => {
                 if !readable {
-                    return Err(unsupported(if is_text { "not readable" } else { "read" }));
+                    return Err(unsupported("not readable"));
                 }
-                file.flush().map_err(|e| os_error(&e, &name))?;
+                file.flush().map_err(|e| errno_error(&e))?;
                 let mut data = Vec::new();
                 file.file
                     .read_to_end(&mut data)
-                    .map_err(|e| os_error(&e, &name))?;
+                    .map_err(|e| errno_error(&e))?;
                 if is_text {
                     let text = pystr::decode_utf8(&data).map_err(PyError::from)?;
                     Ok(Data::Text(translate_newlines(&text)))
@@ -779,18 +1053,13 @@ impl PyFile {
                     Ok(Data::Bytes(data))
                 }
             }
-            Backend::Bytes { data, pos, closed } => {
-                if *closed {
-                    return Err(closed_error());
-                }
+            Backend::Bytes { closed: true, .. } | Backend::Text { closed: true, .. } => Err(closed),
+            Backend::Bytes { data, pos, .. } => {
                 let start = (*pos).min(data.len());
                 *pos = data.len().max(*pos);
                 Ok(Data::Bytes(data[start..].to_vec()))
             }
-            Backend::Text { data, pos, closed } => {
-                if *closed {
-                    return Err(closed_error());
-                }
+            Backend::Text { data, pos, .. } => {
                 let start = (*pos).min(data.len());
                 *pos = data.len().max(*pos);
                 Ok(Data::Text(data[start..].iter().collect()))
@@ -799,110 +1068,121 @@ impl PyFile {
     }
 
     /// `file.write(data)`: the number of bytes (binary) or characters (text) written.
+    /// An empty write changes nothing, also past the end.
     ///
     /// # Errors
     ///
-    /// `ValueError: I/O operation on closed file.`, `UnsupportedOperation` (`write` of a
-    /// binary file that is not writable, `not writable` of a text one), `TypeError` for
-    /// `str` to a binary file or `bytes` to a text file, the `OSError` of `write`.
+    /// In the order Python checks: `UnsupportedOperation: write` of a binary file that
+    /// is not writable (also when closed), the `TypeError` of `str` to a binary file or
+    /// `bytes` to a text file (a `BytesIO` checks that it is open first), the closed
+    /// `ValueError`, `UnsupportedOperation: not writable` of a text file, the `OSError`
+    /// of `write`. An in-memory file that would end beyond its largest buffer raises
+    /// Python's `OverflowError`, `SystemError` or `MemoryError` (see [`bytes_io_write`]
+    /// and [`string_io_write`]).
     pub fn write(&self, data: &Data) -> PyResult<usize> {
         let writable = self.mode.as_ref().is_none_or(|m| m.writable);
         let is_text = self.is_text();
-        let name = self.name.clone().unwrap_or_default();
-        match (&mut *self.lock(), data) {
-            (Backend::Disk(None), _) => Err(closed_error()),
+        let mut state = self.lock();
+        let closed = self.closed_error_for(&state, Op::Write);
+        match (&mut *state, data) {
+            (Backend::Disk(_), _) if !is_text && !writable => Err(unsupported("write")),
+            (Backend::Disk(_), Data::Text(_)) if !is_text => Err(PyError::type_error(
+                "a bytes-like object is required, not 'str'",
+            )),
+            (Backend::Disk(_), Data::Bytes(_)) if is_text => Err(PyError::type_error(
+                "write() argument must be str, not bytes",
+            )),
+            (Backend::Disk(None), _) => Err(closed),
+            (Backend::Disk(Some(_)), _) if !writable => Err(unsupported("not writable")),
             (Backend::Disk(Some(file)), data) => {
-                if !writable {
-                    return Err(unsupported(if is_text { "not writable" } else { "write" }));
-                }
-                let (bytes, count) = match (is_text, data) {
-                    (true, Data::Text(t)) => (t.as_bytes().to_vec(), t.chars().count()),
-                    (false, Data::Bytes(b)) => (b.clone(), b.len()),
-                    (true, Data::Bytes(_)) => {
-                        return Err(PyError::type_error(
-                            "write() argument must be str, not bytes",
-                        ));
-                    }
-                    (false, Data::Text(_)) => {
-                        return Err(PyError::type_error(
-                            "a bytes-like object is required, not 'str'",
-                        ));
-                    }
+                let (bytes, count) = match data {
+                    Data::Text(t) => (t.as_bytes(), t.chars().count()),
+                    Data::Bytes(b) => (b.as_slice(), b.len()),
                 };
                 let written = if is_text {
-                    file.write_text(&bytes)
+                    file.write_text(bytes)
                 } else {
-                    file.write_buffered(&bytes)
+                    file.write_buffered(bytes)
                 };
-                written.map_err(|e| os_error(&e, &name))?;
+                written.map_err(|e| errno_error(&e))?;
                 Ok(count)
             }
+            (Backend::Text { .. }, Data::Bytes(_)) => {
+                Err(PyError::type_error("string argument expected, got 'bytes'"))
+            }
             (Backend::Bytes { closed: true, .. } | Backend::Text { closed: true, .. }, _) => {
-                Err(closed_error())
-            }
-            (Backend::Bytes { data, pos, .. }, Data::Bytes(new)) => {
-                if *pos > data.len() {
-                    data.resize(*pos, 0);
-                }
-                let end = *pos + new.len();
-                if end > data.len() {
-                    data.resize(end, 0);
-                }
-                data[*pos..end].copy_from_slice(new);
-                *pos = end;
-                Ok(new.len())
-            }
-            (Backend::Text { data, pos, .. }, Data::Text(new)) => {
-                let new: Vec<char> = new.chars().collect();
-                if *pos > data.len() {
-                    data.resize(*pos, '\0');
-                }
-                let end = *pos + new.len();
-                if end > data.len() {
-                    data.resize(end, '\0');
-                }
-                data[*pos..end].copy_from_slice(&new);
-                *pos = end;
-                Ok(new.len())
+                Err(closed)
             }
             (Backend::Bytes { .. }, Data::Text(_)) => Err(PyError::type_error(
                 "a bytes-like object is required, not 'str'",
             )),
-            (Backend::Text { .. }, Data::Bytes(_)) => {
-                Err(PyError::type_error("string argument expected, got 'bytes'"))
-            }
+            (
+                Backend::Bytes {
+                    data,
+                    pos,
+                    closed,
+                    shared,
+                },
+                Data::Bytes(new),
+            ) => bytes_io_write(data, pos, closed, shared, new),
+            (Backend::Text { data, pos, .. }, Data::Text(new)) => string_io_write(data, pos, new),
         }
     }
 
-    /// `file.truncate(0)`; the position stays.
+    /// `file.truncate(size)`: the new size (`None`: the position); the position stays.
+    /// An in-memory file does not grow, a file on disk does.
     ///
     /// # Errors
     ///
-    /// `ValueError: I/O operation on closed file.`, `UnsupportedOperation: File not open
-    /// for writing` of a file that is not writable, the `OSError` of `ftruncate`.
-    pub fn truncate_to_zero(&self) -> PyResult<u64> {
+    /// - `BytesIO` and `StringIO`: `OverflowError: cannot fit 'int' into an index-sized
+    ///   integer` beyond 64 bits (before the closed check), the closed `ValueError`,
+    ///   `ValueError: negative size value -1` (`Negative size value -1`).
+    /// - A file on disk: the closed `ValueError` (`truncate of closed file` of a binary
+    ///   one), `UnsupportedOperation: truncate` of a file that is not writable, then
+    ///   (after its buffers are written) `OverflowError: Python int too large to convert
+    ///   to C long` beyond 64 bits, the `OSError` of `ftruncate` (`[Errno 22] Invalid
+    ///   argument` for a negative size), without a file name.
+    pub fn truncate(&self, size: Option<i128>) -> PyResult<u64> {
         let writable = self.mode.as_ref().is_none_or(|m| m.writable);
-        let name = self.name.clone().unwrap_or_default();
-        match &mut *self.lock() {
-            Backend::Disk(None) => Err(closed_error()),
+        let is_text = self.is_text();
+        let mut state = self.lock();
+        let closed = self.closed_error_for(&state, Op::Truncate);
+        let memory_text = matches!(*state, Backend::Text { .. });
+        match &mut *state {
+            Backend::Bytes {
+                data,
+                pos,
+                closed: c,
+                shared,
+            } => {
+                let (to, shrunk) = truncate_memory(data, *pos, *c, size, closed, memory_text)?;
+                *shared &= !shrunk;
+                Ok(to)
+            }
+            Backend::Text {
+                data,
+                pos,
+                closed: c,
+            } => truncate_memory(data, *pos, *c, size, closed, memory_text).map(|(to, _)| to),
+            Backend::Disk(None) => Err(closed),
             Backend::Disk(Some(file)) => {
-                if !writable {
-                    return Err(unsupported("File not open for writing"));
+                if is_text {
+                    file.flush().map_err(|e| errno_error(&e))?;
                 }
-                file.flush().map_err(|e| os_error(&e, &name))?;
-                file.file.set_len(0).map_err(|e| os_error(&e, &name))?;
-                Ok(0)
-            }
-            Backend::Bytes { closed: true, .. } | Backend::Text { closed: true, .. } => {
-                Err(closed_error())
-            }
-            Backend::Bytes { data, .. } => {
-                data.clear();
-                Ok(0)
-            }
-            Backend::Text { data, .. } => {
-                data.clear();
-                Ok(0)
+                if !writable {
+                    return Err(unsupported("truncate"));
+                }
+                file.flush().map_err(|e| errno_error(&e))?;
+                let size = match size {
+                    Some(size) => size,
+                    None => i128::from(file.file.stream_position().map_err(|e| errno_error(&e))?),
+                };
+                let size = i64::try_from(size).map_err(|_| {
+                    PyError::new("OverflowError", "Python int too large to convert to C long")
+                })?;
+                let to = u64::try_from(size).map_err(|_| errno_error(&einval()))?;
+                file.file.set_len(to).map_err(|e| errno_error(&e))?;
+                Ok(to)
             }
         }
     }

@@ -506,6 +506,16 @@ def _data(value: Any) -> Any:
     return value
 
 
+def _wide(value: int) -> Any:
+    """An int of a script, as text where JSON readers of 64 bits would lose it."""
+    return value if -(2**63) <= value < 2**63 else {"int": str(value)}
+
+
+def _offset(value: Any) -> Any:
+    """The int (or ``None``) of a ``seek`` or ``truncate`` operation."""
+    return int(value["int"]) if isinstance(value, dict) else value
+
+
 def _disk(script: _FileScript) -> list[Any]:
     entries = []
     for path in sorted(script.folder.rglob("*")):
@@ -565,7 +575,13 @@ def _file_operation(script: _FileScript, op: list[Any]) -> Any:
     if kind == "read":
         return script.files[op[1]].read()
     if kind == "seek":
-        return script.files[op[1]].seek(op[2])
+        return script.files[op[1]].seek(_offset(op[2]))
+    if kind == "tell":
+        return script.files[op[1]].tell()
+    if kind == "flush":
+        return script.files[op[1]].flush()
+    if kind == "truncate":
+        return script.files[op[1]].truncate(_offset(op[2]))
     if kind == "close":
         return script.files[op[1]].close()
     if kind == "closed":
@@ -696,6 +712,196 @@ offset ``datetime`` refuses, which makes every later ``current_store`` raise.
 RECORDED_BLKSIZE = 4096
 """The ``st_blksize`` the write buffer cases are recorded with (the buffer size of
 ``BufferedWriter``); the recorder refuses another one and the replay skips them."""
+
+# The largest Py_ssize_t (and off_t): the boundary of most offset errors.
+_SSIZE_MAX = 2**63 - 1
+
+
+def _sample(n: int) -> Any:
+    """``"abc"`` for the file ``n`` of the offset scripts: bytes for 0, 1 and 3."""
+    return {"hex": "616263"} if n in (0, 1, 3) else "abc"
+
+
+def _empty(n: int) -> Any:
+    return {"hex": ""} if n in (0, 1, 3) else ""
+
+
+def _offset_ops() -> list[list[Any]]:
+    """Files 0 to 4: BytesIO (empty), BytesIO, StringIO, ``wb+`` and ``w+`` on disk.
+
+    A disk seek to 2**63 - 1 is left out: whether ``lseek`` takes it depends on the file
+    system (its largest file), likewise a disk truncate to it; so is a text cookie from
+    2**64, which carries decoder state.
+    """
+    ops: list[list[Any]] = [
+        ["set", "e", {"bytes_io": ""}, {}],
+        ["set", "b", {"bytes_io": "616263"}, {}],
+        ["set", "s", {"string_io": "abc"}, {}],
+        ["create", "d", {"mode": "wb+"}],
+        ["create", "t", {"mode": "w+"}],
+    ]
+    for n in range(5):
+        ops += [
+            ["tell", n],
+            ["seek", n, 10],
+            ["write", n, _empty(n)],
+            ["tell", n],
+            ["seek", n, 0],
+            ["read", n],
+            ["tell", n],
+            ["seek", n, -1],
+        ]
+    ops.append(["disk"])
+    for n in range(4):
+        wide = [2**63, 2**64 - 1, 2**64, -(2**63) - 1]
+        ops += [["seek", n, _wide(offset)] for offset in wide]
+        if n < 3:
+            ops.append(["seek", n, _SSIZE_MAX])
+        ops.append(["tell", n])
+    # A text cookie below 2**64 is a byte position; one from 2**63 is a negative off_t.
+    ops += [["seek", 4, _wide(2**63)], ["seek", 4, _wide(2**64 - 1)], ["tell", 4]]
+    for n in (1, 2):
+        ops += [
+            ["seek", n, 2],
+            ["truncate", n, None],
+            ["tell", n],
+            ["truncate", n, 10],
+            ["truncate", n, -1],
+            ["truncate", n, _SSIZE_MAX],
+            ["truncate", n, _wide(2**63)],
+            ["tell", n],
+            ["truncate", n, 1],
+            ["tell", n],
+            ["seek", n, 0],
+            ["read", n],
+            ["flush", n],
+        ]
+    for n in (3, 4):
+        ops += [
+            ["seek", n, 0],
+            ["write", n, _sample(n)],
+            ["tell", n],
+            ["disk"],
+            ["flush", n],
+            ["disk"],
+            ["write", n, _sample(n)],
+            ["truncate", n, 10],
+            ["disk"],
+            ["tell", n],
+            ["truncate", n, -1],
+            ["truncate", n, _wide(2**63)],
+            ["seek", n, 2],
+            ["truncate", n, None],
+            ["tell", n],
+            ["seek", n, 0],
+            ["read", n],
+        ]
+    ops += [
+        ["create", "rb", {"mode": "rb"}],
+        ["create", "r", {"mode": "r"}],
+        ["create", "wb", {"mode": "wb"}],
+        ["create", "w", {"mode": "w"}],
+    ]
+    for n in (5, 6, 7, 8):
+        ops += [
+            ["truncate", n, 0],
+            ["truncate", n, None],
+            ["tell", n],
+            ["flush", n],
+        ]
+    ops.append(["disk"])
+    return ops
+
+
+def _closed_ops() -> list[list[Any]]:
+    """Each operation on a closed file of each backend and mode.
+
+    The arguments of an in-memory file are converted before it checks that it is open.
+    """
+    specs: list[list[Any]] = [
+        ["set", "b", {"bytes_io": "616263"}, {}],
+        ["set", "s", {"string_io": "abc"}, {}],
+        ["create", "wb+", {"mode": "wb+"}],
+        ["create", "w+", {"mode": "w+"}],
+        ["create", "wb", {"mode": "wb"}],
+        ["create", "w", {"mode": "w"}],
+        ["create", "rb", {"mode": "rb"}],
+        ["create", "r", {"mode": "r"}],
+    ]
+    ops: list[list[Any]] = []
+    for n, spec in enumerate(specs):
+        binary = n in (0, 2, 4, 6)
+        ops += [
+            spec,
+            ["close", n],
+            ["seek", n, 0],
+            ["seek", n, -1],
+            ["tell", n],
+            ["read", n],
+            ["write", n, {"hex": "61"} if binary else "a"],
+            ["write", n, {"hex": ""} if binary else ""],
+            ["truncate", n, None],
+            ["truncate", n, 0],
+            ["flush", n],
+            ["close", n],
+            ["closed", n],
+        ]
+        if n < 2:
+            ops += [["seek", n, _wide(2**63)], ["truncate", n, _wide(2**63)]]
+    return ops
+
+
+def _far_write_ops() -> list[list[Any]]:
+    """Writes that end at or beyond 2**63 - 1 or that no allocator grants (2**50 bytes).
+
+    A failed resize of a BytesIO whose buffer it owns closes the file; the buffer of an
+    empty BytesIO is the shared ``b""`` until its first write, and fails otherwise.
+    Nothing is allocated: each size is refused before.
+    """
+    big = _SSIZE_MAX
+    ops: list[list[Any]] = [["set", "e", {"bytes_io": ""}, {}]]
+    for position, data in [
+        (big - 1, "61"),
+        (big - 2, "61"),
+        (big - 2, "6162"),
+        (big, "61"),
+        (big - 1, "6162"),
+        (big - 33, "61"),
+        (big - 34, "61"),
+        (big - 35, "61"),
+        (2**50, "61"),
+    ]:
+        ops += [["seek", 0, position], ["write", 0, {"hex": data}], ["closed", 0]]
+    ops += [
+        ["seek", 0, 0],
+        ["write", 0, {"hex": "71"}],
+        ["seek", 0, 2**50],
+        ["write", 0, {"hex": "61"}],
+        ["closed", 0],
+    ]
+    for n, (position, data) in enumerate(
+        [(big - 1, "61"), (big, "61"), (big - 2, "61"), (big - 33, "61"), (2**50, "61")],
+        start=1,
+    ):
+        ops += [
+            ["set", f"b{n}", {"bytes_io": "616263"}, {}],
+            ["seek", n, position],
+            ["write", n, {"hex": data}],
+            ["closed", n],
+        ]
+    ops.append(["set", "s", {"string_io": "abc"}, {}])
+    for position, data in [
+        (big, "a"),
+        (big - 1, "a"),
+        (big - 1, "ab"),
+        (2**62 - 3, "a"),
+        (2**62 - 4, "aa"),
+        (2**62 - 4, "a"),
+        (2**50, "a"),
+    ]:
+        ops += [["seek", 6, position], ["write", 6, data], ["closed", 6]]
+    ops += [["seek", 6, 0], ["read", 6]]
+    return ops
 
 
 def run_file_script(config: str, ops: list[list[Any]]) -> list[Any]:
@@ -1095,6 +1301,21 @@ def _file_case() -> Case:
             ["write", 0, {"hex": "68" * 4097}],
             ["sizes"],
         ],
+    )
+    case.call(
+        "file offsets: past the end, empty writes, beyond 2**63; tell, flush, truncate",
+        "path",
+        _offset_ops(),
+    )
+    case.call(
+        "closed file objects: the message of each operation, backend and mode",
+        "path",
+        _closed_ops(),
+    )
+    case.call(
+        "in-memory writes far past the end: Python's errors at each boundary",
+        "path",
+        _far_write_ops(),
     )
     case.call(
         "no store path: the temporary folder of the system; errors of the folder",

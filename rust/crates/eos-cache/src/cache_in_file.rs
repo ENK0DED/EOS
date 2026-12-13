@@ -444,7 +444,7 @@ impl CacheInFile {
 
     /// `pickle.dump(result, file)` or `file.write(result)`.
     fn write_result(&self, file: &crate::pyfile::PyFile, result: &Value) -> PyResult<()> {
-        file.truncate_to_zero()?;
+        file.truncate(Some(0))?;
         if self.binary() {
             let data = pickle::dumps(result)?;
             file.write(&Data::Bytes(data))?;
