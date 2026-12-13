@@ -95,7 +95,9 @@
       }
      ],
      "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -127,7 +129,9 @@
       }
      ],
      "str": "1 validation error for DevicesBaseSettings\nunknown\n  Object has no attribute 'unknown' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
-     "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
     }
    }
   },
@@ -189,7 +193,9 @@
       }
      ],
      "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -256,7 +262,9 @@
       }
      ],
      "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -290,7 +298,9 @@
       }
      ],
      "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   }

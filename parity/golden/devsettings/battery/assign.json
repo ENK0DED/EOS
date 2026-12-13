@@ -106,7 +106,9 @@
       }
      ],
      "str": "1 validation error for BatteryProfileAdjustment\ncharge_efficiency\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"charge_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"charge_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },

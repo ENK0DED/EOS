@@ -445,6 +445,129 @@ fn deep_curve_with_matching_adjustment() {
     assert_eq!(worker.join().expect("no panic"), DEEP_CURVE_LEVELS);
 }
 
+/// `convert_former_source` of an inverter whose former curve and profile adjustment hold
+/// the same curve `depth` levels deep, as nested lists: the depth of the converted curve, or
+/// the `RecursionError` of the comparison. Both curves are dropped by `drop_deep`.
+fn adjustment_depth(depth: usize) -> Result<i64, FormerError> {
+    let key = "dc_to_ac_efficiency_curve";
+    let mut former_curve = Value::from(0);
+    let mut adjustment_curve = Value::from(0);
+    for _ in 0..depth {
+        former_curve = Value::List(vec![former_curve]);
+        adjustment_curve = Value::List(vec![adjustment_curve]);
+    }
+    let mut inverter = one(Value::from(key), former_curve);
+    inverter.insert(
+        Value::from("profile_adjustment"),
+        Value::Dict(one(Value::from(key), adjustment_curve)),
+    );
+    let inverters = one(Value::from("p"), Value::Dict(inverter));
+    let devices = one(Value::from("inverters"), Value::Dict(inverters));
+    let settings = one(Value::from("devices"), Value::Dict(devices));
+    let converted = convert_former_source(&settings);
+    eos_devsettings::common::drop_deep(Value::Dict(settings));
+    converted.map(|converted| {
+        let converted = Value::Dict(converted);
+        let mut found = 0;
+        let mut level = &converted;
+        for key in ["devices", "inverters", "p", "profile_adjustment", key] {
+            level = match level {
+                Value::Dict(dict) => dict.get_str(key).unwrap_or(&Value::None),
+                _ => &Value::None,
+            };
+        }
+        while let Value::List(items) = level {
+            found += 1;
+            level = items.first().unwrap_or(&Value::None);
+        }
+        eos_devsettings::common::drop_deep(converted);
+        found
+    })
+}
+
+/// Runs the test `name` again in a child process, which runs `body` on a thread with a
+/// 2 MiB stack: a stack overflow aborts the process.
+fn in_child(name: &str, body: fn()) {
+    if std::env::var_os(DEEP_CURVE_CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().expect("the test binary"))
+            .args([name, "--exact", "--nocapture"])
+            .env(DEEP_CURVE_CHILD, "1")
+            .output()
+            .expect("the child process");
+        assert!(
+            output.status.success(),
+            "the child failed: {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+        return;
+    }
+    let worker = std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(body)
+        .expect("a thread");
+    assert!(worker.join().is_ok(), "the child's test failed");
+}
+
+/// The recorded depths of a curve in a former field and in the profile adjustment: the
+/// comparison of the two raises Python's `RecursionError` beyond its limit.
+#[test]
+fn convert_former_source_adjustment_depth() {
+    in_child("convert_former_source_adjustment_depth", || {
+        let mut report = Report::new();
+        for call in &Case::load("devsettings/former/convert_former_source_adjustment_depth")
+            .expect("the case")
+            .calls
+        {
+            let depth = usize::try_from(call.arg("depth").and_then(Golden::as_i64).unwrap_or(0))
+                .unwrap_or(0);
+            report.add(call.compare_outcome(adjustment_depth(depth).map(Golden::Int)));
+        }
+        report.finish();
+    });
+}
+
+/// The depth boundary of that comparison, pinned to a direct call of
+/// `convert_former_source` from a script (the recorder's call path is deeper): Python
+/// compares two curves of 9,999 levels and raises `RecursionError` "maximum recursion depth
+/// exceeded in comparison" from 10,000.
+#[test]
+fn convert_former_source_adjustment_depth_boundary() {
+    in_child("convert_former_source_adjustment_depth_boundary", || {
+        assert_eq!(
+            adjustment_depth(9_999).expect("9,999 levels compare"),
+            9_999
+        );
+        let error = adjustment_depth(10_000).expect_err("10,000 levels raise");
+        assert_eq!(error.class, "RecursionError");
+        assert_eq!(
+            error.message,
+            "maximum recursion depth exceeded in comparison"
+        );
+    });
+}
+
+/// `json.dumps([A.one, B.two, {A.one: B.two}])` of an `IntEnum` `A` and an `(int, Enum)`
+/// `B` is `[1, 2, {"1": 2}]` in Python: both kinds are written as their int.
+#[test]
+fn dumps_of_int_enums() {
+    use eos_pydantic::value::{EnumClass, EnumKind};
+    let int_enum = EnumClass::new("A", EnumKind::IntEnum, vec![("one", Value::from(1))]);
+    let int_mixin = EnumClass::new("B", EnumKind::IntMixin, vec![("two", Value::from(2))]);
+    let first = int_enum.member("one");
+    let second = int_mixin.member("two");
+    let value = Value::List(vec![
+        first.clone(),
+        second.clone(),
+        Value::Dict(one(first, second)),
+    ]);
+    let text =
+        eos_devsettings::pyjson::dumps(&value, None, &eos_devsettings::pyjson::default_raise)
+            .expect("dumps");
+    assert_eq!(text, r#"[1, 2, {"1": 2}]"#);
+}
+
 /// A lone surrogate that stays in the result of `json.loads` is the typed error
 /// `LoneSurrogate` (Python returns the str, a Rust `String` cannot hold it): in a value no
 /// duplicate key replaces, in an item, and in a key even when a later equal key replaces its
@@ -518,14 +641,15 @@ fn convert_former_source_curve_depth_boundary() {
     );
 }
 
-/// `common::clone_deep` copies sets and frozensets of deeply nested tuples (hashable, so a
-/// caller can hand them) without a stack frame per level, on a 2 MiB thread, in a child
-/// process, because a stack overflow aborts the process.
+/// Sets and frozensets of deeply nested tuples (hashable, so a caller can hand them), as the
+/// conversions copy them (`Value::clone`) and drop them (`common::drop_deep`), without a
+/// stack frame per level, on a 2 MiB thread, in a child process, because a stack overflow
+/// aborts the process.
 #[test]
-fn clone_deep_of_deep_sets() {
+fn copy_and_drop_of_deep_sets() {
     if std::env::var_os(DEEP_CURVE_CHILD).is_none() {
         let output = std::process::Command::new(std::env::current_exe().expect("the test binary"))
-            .args(["clone_deep_of_deep_sets", "--exact", "--nocapture"])
+            .args(["copy_and_drop_of_deep_sets", "--exact", "--nocapture"])
             .env(DEEP_CURVE_CHILD, "1")
             .output()
             .expect("the child process");
@@ -545,7 +669,7 @@ fn clone_deep_of_deep_sets() {
                 for _ in 0..DEEP_CURVE_LEVELS {
                     value = set(vec![Value::Tuple(vec![value])]);
                 }
-                let copy = eos_devsettings::common::clone_deep(&value);
+                let copy = value.clone();
                 let mut levels = 0;
                 let mut level = &copy;
                 while let Value::Set(items) | Value::FrozenSet(items) = level {

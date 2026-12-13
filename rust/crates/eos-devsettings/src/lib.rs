@@ -18,7 +18,9 @@
 //! Each model and enum is declared once per process: its constructor without arguments
 //! returns the same class on every call, and the classes that nest it use that one, so an
 //! instance made through one public function validates as a field of another (`eos-pydantic`
-//! takes an instance of a model field only of the same class). The constructors that take a
+//! takes an instance of the field's class or of a subclass, as pydantic does; two
+//! declarations of one Python class are two unrelated classes). The device settings classes
+//! are subclasses of `DevicesBaseSettings` (`ModelBuilder::subclass_of`). The constructors that take a
 //! store or a warning sink (`batteries_common_settings`, `inverter_common_settings`,
 //! `heat_source_settings`) declare one class per service, kept in a registry keyed by the
 //! identity of the `Arc` of the service: the same service returns the same class, distinct
@@ -29,7 +31,6 @@ pub mod batterymeasurement;
 pub mod batteryresolution;
 pub mod batterysettings;
 pub mod common;
-pub mod computedfield;
 pub mod devicebasesettings;
 pub mod devicemeasurement;
 pub mod devicesabc;

@@ -35,6 +35,7 @@ from akkudoktoreos.devices.profile.profilecurve import (
     PrecomputedCurve,
 )
 from akkudoktoreos.devices.settings import inverterresolution as resolution
+from akkudoktoreos.devices.settings.devicebasesettings import DevicesBaseSettings
 from akkudoktoreos.devices.settings.inverterresolution import InverterOperatingPoint
 from akkudoktoreos.devices.settings.invertersettings import (
     InverterCommonSettings,
@@ -279,6 +280,18 @@ def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
     """Validate ``data`` with the model named ``model``, see ``devsettingscodec.validate``."""
     with codec.profile_store(STORE):
         return codec.validate(REGISTRY, model, data, kind)
+
+
+# The registry of ``validate_as_base``, with the base class of the inverter settings.
+BASE_REGISTRY = codec.Registry(
+    [InverterProfileAdjustment, InverterCommonSettings, DevicesBaseSettings]
+)
+
+
+def validate_as_base(data: Any, kind: str) -> dict[str, Any]:
+    """Validate ``data`` with ``DevicesBaseSettings``, the base class of the inverter settings."""
+    with codec.profile_store(STORE):
+        return codec.validate(BASE_REGISTRY, "DevicesBaseSettings", data, kind)
 
 
 def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
@@ -757,6 +770,21 @@ def _dump_case() -> Case:
     return case
 
 
+def _validate_as_base_case() -> Case:
+    case = Case(
+        "devsettings/inverter/validate_as_base",
+        validate_as_base,
+        "DevicesBaseSettings.model_validate of an InverterCommonSettings instance, which "
+        "pydantic keeps as it is (a subclass), and of a dict, which gives the base class.",
+    )
+    with codec.profile_store(STORE):
+        instance = InverterCommonSettings.model_validate(ADJUSTED)
+    for kind in ("python", "strict"):
+        case.call(f"inverter instance {kind}", encode(instance), kind)
+        case.call(f"dict {kind}", encode(INVERTER), kind)
+    return case
+
+
 def _describe_case() -> Case:
     case = Case(
         "devsettings/inverter/describe",
@@ -1032,6 +1060,7 @@ def record() -> list[Case]:
         _assign_case(),
         _dump_case(),
         _describe_case(),
+        _validate_as_base_case(),
         _stub_profiles_case(),
         *_resolution_cases(),
         *_method_cases(),

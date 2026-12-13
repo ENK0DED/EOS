@@ -9,7 +9,7 @@ use std::sync::Arc;
 use eos_models::inverter::InverterParams;
 use eos_pydantic::model::model_construct;
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
-use eos_pydantic::value::{ModelInstance, Value};
+use eos_pydantic::value::{ModelInstance, PyErrorValue, Value};
 
 use crate::common::{ClassRegistry, after, field, settings_base, str_dict};
 use crate::devicebasesettings::devices_base_settings_builder;
@@ -64,7 +64,7 @@ pub fn inverter_common_settings_builder(
     let adjustment_factory = move || model_construct(&factory_class, Vec::new());
     let builder = devices_base_settings_builder(name)
         .field("inverter_profile", Type::Str, Field::default(Value::from("generic-hybrid")).min_length(1).json_schema_extra(str_dict(vec![("description", Value::from("Name of the inverter profile (without '.json') providing the nominal power, efficiency curves, AC charge power limit and power derating. Differences of this unit go into 'profile_adjustment'.")), ("examples", Value::List(vec![Value::from("generic-hybrid")])), ("x-scope", Value::List(vec![Value::from("OHMRAKEL42")]))])))
-        .field("profile_adjustment", Type::Model(Arc::clone(&adjustment)), Field::factory("InverterProfileAdjustment", adjustment_factory).json_schema_extra(str_dict(vec![("description", Value::from("How this inverter unit differs from its inverter profile: nominal power and installation limits.")), ("examples", Value::List(vec![str_dict(vec![("nominal_power_w", Value::from(10000))])])), ("x-scope", Value::List(vec![Value::from("OHMRAKEL42")]))])))
+        .field("profile_adjustment", Type::Model(Arc::clone(&adjustment)), Field::try_factory("InverterProfileAdjustment", adjustment_factory).json_schema_extra(str_dict(vec![("description", Value::from("How this inverter unit differs from its inverter profile: nominal power and installation limits.")), ("examples", Value::List(vec![str_dict(vec![("nominal_power_w", Value::from(10000))])])), ("x-scope", Value::List(vec![Value::from("OHMRAKEL42")]))])))
         .field("dc_to_ac_efficiency_reference_load_fraction", Type::Float, Field::default(Value::Float(0.06)).ge(0).le(1).json_schema_extra(str_dict(vec![("description", Value::from("Load fraction of the effective maximum power (0–1) at which the DC→AC efficiency curve is evaluated to value stored battery energy without a specific conversion (remaining energy at the end of the horizon, AC charge break-even). Should represent the typical load served by the battery, e.g. the night-time base load. Default 0.06.")), ("examples", Value::List(vec![Value::Float(0.06), Value::Float(0.1)])), ("x-scope", Value::List(vec![Value::from("OHMRAKEL42")]))])))
         .field("battery_id", Type::optional(Type::Str), Field::default(Value::None).json_schema_extra(str_dict(vec![("description", Value::from("Device ID of the battery.")), ("examples", Value::List(vec![Value::None])), ("x-scope", Value::List(vec![Value::from("OHMRAKEL42")]))])))
         ;
@@ -88,13 +88,16 @@ fn effective(
     value: fn(&InverterOperatingParameters) -> f64,
 ) -> ModelBuilder {
     let store = Arc::clone(store);
-    builder.computed_field(
+    builder.try_computed_field(
         name,
         Type::optional(Type::Float),
         Some(description),
         move |model| match effective_parameters(model, store.as_ref()) {
-            Ok(parameters) => parameters.map_or(Value::None, |p| Value::Float(value(&p))),
-            Err(error) => crate::computedfield::raised(error.class_name(), error.message()),
+            Ok(parameters) => Ok(parameters.map_or(Value::None, |p| Value::Float(value(&p)))),
+            Err(error) => Err(PyErrorValue {
+                class: error.class_name().to_owned(),
+                message: error.message().to_owned(),
+            }),
         },
     )
 }
@@ -167,8 +170,8 @@ fn computed_fields(builder: ModelBuilder, store: &Arc<dyn InverterProfileStore>)
 ///
 /// What Python lets through `except ValueError`: an exception of the store that is no
 /// `OSError` or `ValueError`, an exception of the resolution that is no `ValueError`
-/// (`IndexError` of a lookup, `ZeroDivisionError`). The computed fields report it to
-/// [`crate::computedfield::dump`].
+/// (`IndexError` of a lookup, `ZeroDivisionError`). The computed fields raise it, and so
+/// the dumps and the repr of the settings.
 pub fn effective_parameters(
     model: &ModelInstance,
     store: &dyn InverterProfileStore,

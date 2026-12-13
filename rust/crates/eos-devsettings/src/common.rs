@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use eos_pydantic::schema::{Config, FieldValidatorFn, ModelBuilder, ModelClass, ModelValidatorFn};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, py_eq};
+use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value};
 
 /// `config/configabc.py:OHMRAKEL42_ALGORITHM_NAME`, the value of `str(ConfigScope.OHMRAKEL42)`.
 pub const OHMRAKEL42: &str = "OHMRAKEL42";
@@ -34,7 +34,7 @@ pub fn settings_base(name: &str) -> ModelBuilder {
 pub fn settings_base_with(name: &str, config: Config) -> ModelBuilder {
     ModelBuilder::new(name)
         .config(config)
-        .private_attr("_uuid", || Value::from(instance_uuid()))
+        .try_private_attr("_uuid", || instance_uuid().map(Value::from))
 }
 
 /// The `_uuid` of a new instance: `str(uuid.uuid4())`, sixteen bytes of the random source
@@ -45,30 +45,24 @@ pub fn settings_base_with(name: &str, config: Config) -> ModelBuilder {
 /// given instances (122 random bits), and `exclude_defaults` keeps a field whose
 /// `default_factory` builds a model.
 ///
-/// `eos-pydantic` has no private attribute factory that can fail. Where Python's
-/// `os.urandom` raises `OSError`, the port takes a UUID of a per-process counter instead,
-/// in the low 8 bytes, of which the variant bits replace the top two: the counter UUIDs
-/// repeat with a period of 2^62 draws (the counters 0 and 2^62 give the same UUID), and one
-/// equals a random UUID with the same chance of 2^-122.
-#[must_use]
-pub fn instance_uuid() -> String {
+/// # Errors
+///
+/// The `OSError` of a random source that cannot be read: `os.urandom` raises it, and the
+/// validation or `model_construct` that creates the instance with it.
+pub fn instance_uuid() -> Result<String, PyErrorValue> {
     let mut bytes = [0u8; 16];
-    if os_random(&mut bytes).is_err() {
-        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-        let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        bytes[8..].copy_from_slice(&number.to_be_bytes());
-    }
+    os_random(&mut bytes)?;
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
-    format!(
+    Ok(format!(
         "{}-{}-{}-{}-{}",
         &hex[0..8],
         &hex[8..12],
         &hex[12..16],
         &hex[16..20],
         &hex[20..32]
-    )
+    ))
 }
 
 /// `os.urandom(len(buffer))`: fills the buffer from `/dev/urandom`.
@@ -325,151 +319,15 @@ impl Drop for DeepValue {
 }
 
 /// `dict[key] = value`: an equal key keeps its place and its key object, and the value it
-/// held is dropped by [`drop_deep`] (`Dict::insert` drops it recursively).
+/// held is dropped by [`drop_deep`] (the derived drop of `Dict::insert` recurses).
 pub fn set_item(dict: &mut Dict, key: Value, value: Value) {
-    let mut value = Some(value);
-    let mut rebuilt = Dict::new();
-    for (existing, item) in std::mem::take(dict).into_pairs() {
-        if value.is_some() && py_eq(&existing, &key) {
-            drop_deep(item);
-            rebuilt.insert(existing, value.take().unwrap_or(Value::None));
-        } else {
-            rebuilt.insert(existing, item);
+    if dict.get_mut(&key).is_some() {
+        if let Some(old) = dict.replace(&key, value) {
+            drop_deep(old);
         }
+    } else {
+        dict.insert(key, value);
     }
-    if let Some(value) = value {
-        rebuilt.insert(key, value);
-    }
-    *dict = rebuilt;
-}
-
-/// A copy of a dict, its keys and values copied by [`clone_deep`]: Python's `dict(d)` and
-/// `{**d, ...}` share the values, a derived `clone` copies them with a stack frame per
-/// level.
-#[must_use]
-pub fn clone_dict_deep(dict: &Dict) -> Dict {
-    let mut copy = Dict::new();
-    for (key, value) in dict.iter() {
-        copy.insert(clone_deep(key), clone_deep(value));
-    }
-    copy
-}
-
-/// A copy of a value, container by container, without a stack frame per level of nesting
-/// (the derived `clone` recurses into lists, tuples, sets and dicts). The values of
-/// `json.loads` nest up to [`crate::pyjson::LOADS_DEPTH_LIMIT`] levels, a value from a
-/// caller without limit.
-#[must_use]
-pub fn clone_deep(value: &Value) -> Value {
-    /// A container being copied: its kind, the copied items, the items still to copy.
-    enum Open<'a> {
-        List(Vec<Value>, std::slice::Iter<'a, Value>),
-        Tuple(Vec<Value>, std::slice::Iter<'a, Value>),
-        Set(Vec<Value>, std::slice::Iter<'a, Value>),
-        FrozenSet(Vec<Value>, std::slice::Iter<'a, Value>),
-        Dict(Dict, Vec<(&'a Value, &'a Value)>, Option<Value>),
-    }
-    fn open(value: &Value) -> Result<Open<'_>, Value> {
-        match value {
-            Value::List(items) => Ok(Open::List(Vec::with_capacity(items.len()), items.iter())),
-            Value::Tuple(items) => Ok(Open::Tuple(Vec::with_capacity(items.len()), items.iter())),
-            Value::Set(items) => Ok(Open::Set(Vec::with_capacity(items.len()), items.iter())),
-            Value::FrozenSet(items) => Ok(Open::FrozenSet(
-                Vec::with_capacity(items.len()),
-                items.iter(),
-            )),
-            Value::Dict(dict) => {
-                let mut pairs: Vec<(&Value, &Value)> = dict.iter().collect();
-                pairs.reverse();
-                Ok(Open::Dict(Dict::new(), pairs, None))
-            }
-            other => Err(other.clone()),
-        }
-    }
-    let mut stack: Vec<Open<'_>> = match open(value) {
-        Ok(container) => vec![container],
-        Err(scalar) => return scalar,
-    };
-    let mut done: Option<Value> = None;
-    loop {
-        let Some(top) = stack.last_mut() else {
-            return done.unwrap_or(Value::None);
-        };
-        if let Some(copied) = done.take() {
-            match top {
-                Open::List(items, _)
-                | Open::Tuple(items, _)
-                | Open::Set(items, _)
-                | Open::FrozenSet(items, _) => items.push(copied),
-                Open::Dict(dict, _, key) => {
-                    if let Some(key) = key.take() {
-                        dict.insert(key, copied);
-                    }
-                }
-            }
-        }
-        let next = match top {
-            Open::List(_, rest)
-            | Open::Tuple(_, rest)
-            | Open::Set(_, rest)
-            | Open::FrozenSet(_, rest) => rest.next(),
-            Open::Dict(_, pairs, key) => pairs.pop().map(|(item_key, item)| {
-                // A key holds no dict, so this copy nests one level at most.
-                *key = Some(clone_deep(item_key));
-                item
-            }),
-        };
-        match next {
-            Some(item) => match open(item) {
-                Ok(container) => stack.push(container),
-                Err(scalar) => done = Some(scalar),
-            },
-            None => {
-                done = match stack.pop() {
-                    Some(Open::List(items, _)) => Some(Value::List(items)),
-                    Some(Open::Tuple(items, _)) => Some(Value::Tuple(items)),
-                    Some(Open::Set(items, _)) => Some(Value::Set(items)),
-                    Some(Open::FrozenSet(items, _)) => Some(Value::FrozenSet(items)),
-                    Some(Open::Dict(dict, _, _)) => Some(Value::Dict(dict)),
-                    None => None,
-                };
-            }
-        }
-    }
-}
-
-/// `a == b` of Python for values that may nest deeply: lists, tuples and dicts compared
-/// item by item without a stack frame per level, every other pair by [`py_eq`].
-#[must_use]
-pub fn py_eq_deep(a: &Value, b: &Value) -> bool {
-    let mut pending: Vec<(&Value, &Value)> = vec![(a, b)];
-    while let Some((a, b)) = pending.pop() {
-        match (a, b) {
-            (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
-                if x.len() != y.len() {
-                    return false;
-                }
-                pending.extend(x.iter().zip(y.iter()).rev());
-            }
-            (Value::Dict(x), Value::Dict(y)) => {
-                if x.len() != y.len() {
-                    return false;
-                }
-                for (key, item) in x.iter() {
-                    match y.get(key) {
-                        Some(other) => pending.push((item, other)),
-                        None => return false,
-                    }
-                }
-            }
-            _ => {
-                if !py_eq(a, b) {
-                    return false;
-                }
-            }
-        }
-    }
-    true
 }
 
 /// The class a constructor declared for each injected service (a profile store, a warning

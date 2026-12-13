@@ -344,7 +344,9 @@
       }
      ],
      "str": "2 validation errors for HomeApplianceCommonSettings\nschedule_mode\n  Input should be an instance of ConsumerScheduleMode [type=is_instance_of, input_value='DAILY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\ndeadline_policy\n  Input should be an instance of ConsumerDeadlinePolicy [type=is_instance_of, input_value='STRICT', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be an instance of ConsumerScheduleMode\",\"input\":\"DAILY\",\"ctx\":{\"class\":\"ConsumerScheduleMode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be an instance of ConsumerDeadlinePolicy\",\"input\":\"STRICT\",\"ctx\":{\"class\":\"ConsumerDeadlinePolicy\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be an instance of ConsumerScheduleMode\",\"input\":\"DAILY\",\"ctx\":{\"class\":\"ConsumerScheduleMode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be an instance of ConsumerDeadlinePolicy\",\"input\":\"STRICT\",\"ctx\":{\"class\":\"ConsumerDeadlinePolicy\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -989,7 +991,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l... 'consumption_wh': 1000}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1040,7 +1044,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l... 'consumption_wh': 1000}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1080,7 +1086,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l... 'consumption_wh': 1000}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1120,7 +1128,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l... 'consumption_wh': 1000}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"consumption_wh\":1000},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1171,7 +1181,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l...': 900, 'duration_h': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1222,7 +1234,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l...': 900, 'duration_h': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1262,7 +1276,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l...': 900, 'duration_h': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1302,7 +1318,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value={'device_id': 'dryer', 'l...': 900, 'duration_h': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dryer\",\"load_profile_power_w\":[200.0,2000,1800.5,0.0],\"load_profile_interval_seconds\":900,\"duration_h\":1},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1807,7 +1825,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher... 'consumption_wh': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1842,7 +1862,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher... 'consumption_wh': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1874,7 +1896,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher... 'consumption_wh': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1906,7 +1930,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher... 'consumption_wh': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1941,7 +1967,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher', 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1976,7 +2004,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher', 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2008,7 +2038,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher', 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2040,7 +2072,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher', 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2077,7 +2111,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher...one, 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2114,7 +2150,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher...one, 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2147,7 +2185,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher...one, 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2180,7 +2220,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value={'device_id': 'dishwasher...one, 'duration_h': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":null},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2215,7 +2257,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not be empty. [type=value_error, input_value={'device_id': 'dishwasher...ad_profile_power_w': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2250,7 +2294,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not be empty. [type=value_error, input_value={'device_id': 'dishwasher...ad_profile_power_w': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2282,7 +2328,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not be empty. [type=value_error, input_value={'device_id': 'dishwasher...ad_profile_power_w': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2314,7 +2362,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not be empty. [type=value_error, input_value={'device_id': 'dishwasher...ad_profile_power_w': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2357,7 +2407,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not contain negative values. [type=value_error, input_value={'device_id': 'dishwasher...power_w': [100.0, -0.5]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2400,7 +2452,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not contain negative values. [type=value_error, input_value={'device_id': 'dishwasher...power_w': [100.0, -0.5]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2436,7 +2490,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not contain negative values. [type=value_error, input_value={'device_id': 'dishwasher...power_w': [100.0, -0.5]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2472,7 +2528,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not contain negative values. [type=value_error, input_value={'device_id': 'dishwasher...power_w': [100.0, -0.5]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not contain negative values.\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,-0.5]},\"ctx\":{\"error\":\"load_profile_power_w must not contain negative values.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2800,7 +2858,9 @@
       }
      ],
      "str": "2 validation errors for HomeApplianceCommonSettings\nload_profile_power_w.0\n  Input should be a valid number [type=float_type, input_value='100', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nload_profile_power_w.1\n  Input should be a valid number [type=float_type, input_value='200.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",0],\"msg\":\"Input should be a valid number\",\"input\":\"100\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",1],\"msg\":\"Input should be a valid number\",\"input\":\"200.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",0],\"msg\":\"Input should be a valid number\",\"input\":\"100\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",1],\"msg\":\"Input should be a valid number\",\"input\":\"200.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -2890,7 +2950,9 @@
       }
      ],
      "str": "2 validation errors for HomeApplianceCommonSettings\nload_profile_power_w.0\n  Input should be a valid number [type=float_type, input_value='100', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nload_profile_power_w.1\n  Input should be a valid number [type=float_type, input_value='200.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",0],\"msg\":\"Input should be a valid number\",\"input\":\"100\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",1],\"msg\":\"Input should be a valid number\",\"input\":\"200.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",0],\"msg\":\"Input should be a valid number\",\"input\":\"100\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"load_profile_power_w\",1],\"msg\":\"Input should be a valid number\",\"input\":\"200.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -2919,7 +2981,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_power_w\n  Input should be a valid list [type=list_type, input_value=100.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid list\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid list\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -2948,7 +3012,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_power_w\n  Input should be a valid list [type=list_type, input_value=100.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid list\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid list\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -2974,7 +3040,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_power_w\n  Input should be a valid array [type=list_type, input_value=100.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid array\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid array\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -3000,7 +3068,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_power_w\n  Input should be a valid array [type=list_type, input_value=100.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid array\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"load_profile_power_w\"],\"msg\":\"Input should be a valid array\",\"input\":100.0,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -3039,7 +3109,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_interval_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3078,7 +3150,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_interval_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3107,7 +3181,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_interval_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3136,7 +3212,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nload_profile_interval_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"load_profile_interval_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3370,7 +3448,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3402,7 +3482,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3431,7 +3513,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3460,7 +3544,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -3541,7 +3627,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be a valid integer [type=int_type, input_value=1500.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3616,7 +3704,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be a valid integer [type=int_type, input_value=1500.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3645,7 +3735,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1500.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
-     "json": "[{\"type\":\"int_from_float\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
     }
    }
   },
@@ -3674,7 +3766,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be a valid integer [type=int_type, input_value=1500.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3700,7 +3794,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1500.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
-     "json": "[{\"type\":\"int_from_float\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
     }
    }
   },
@@ -3726,7 +3822,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nconsumption_wh\n  Input should be a valid integer [type=int_type, input_value=1500.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"consumption_wh\"],\"msg\":\"Input should be a valid integer\",\"input\":1500.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4162,7 +4260,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nduration_h\n  Input should be less than or equal to 24 [type=less_than_equal, input_value=25, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -4194,7 +4294,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nduration_h\n  Input should be less than or equal to 24 [type=less_than_equal, input_value=25, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -4223,7 +4325,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nduration_h\n  Input should be less than or equal to 24 [type=less_than_equal, input_value=25, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -4252,7 +4356,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nduration_h\n  Input should be less than or equal to 24 [type=less_than_equal, input_value=25, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be less than or equal to 24\",\"input\":25,\"ctx\":{\"le\":24},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -4284,7 +4390,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4316,7 +4424,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4345,7 +4455,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4374,7 +4486,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4403,7 +4517,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4432,7 +4548,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4458,7 +4576,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4484,7 +4604,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nnum_cycles\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"num_cycles\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4516,7 +4638,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nmin_cycle_gap_h\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4548,7 +4672,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nmin_cycle_gap_h\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4577,7 +4703,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nmin_cycle_gap_h\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4606,7 +4734,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nmin_cycle_gap_h\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"min_cycle_gap_h\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -4638,7 +4768,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be 'ONCE' or 'DAILY' [type=enum, input_value='WEEKLY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"WEEKLY\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"WEEKLY\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4670,7 +4802,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be an instance of ConsumerScheduleMode [type=is_instance_of, input_value='WEEKLY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be an instance of ConsumerScheduleMode\",\"input\":\"WEEKLY\",\"ctx\":{\"class\":\"ConsumerScheduleMode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be an instance of ConsumerScheduleMode\",\"input\":\"WEEKLY\",\"ctx\":{\"class\":\"ConsumerScheduleMode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4699,7 +4833,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be 'ONCE' or 'DAILY' [type=enum, input_value='WEEKLY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"WEEKLY\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"WEEKLY\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4728,7 +4864,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be 'ONCE' or 'DAILY' [type=enum, input_value='WEEKLY', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"WEEKLY\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"WEEKLY\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4760,7 +4898,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be 'ONCE' or 'DAILY' [type=enum, input_value='daily', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"daily\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"daily\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4792,7 +4932,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be an instance of ConsumerScheduleMode [type=is_instance_of, input_value='daily', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be an instance of ConsumerScheduleMode\",\"input\":\"daily\",\"ctx\":{\"class\":\"ConsumerScheduleMode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be an instance of ConsumerScheduleMode\",\"input\":\"daily\",\"ctx\":{\"class\":\"ConsumerScheduleMode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4821,7 +4963,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be 'ONCE' or 'DAILY' [type=enum, input_value='daily', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"daily\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"daily\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4850,7 +4994,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nschedule_mode\n  Input should be 'ONCE' or 'DAILY' [type=enum, input_value='daily', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"daily\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"schedule_mode\"],\"msg\":\"Input should be 'ONCE' or 'DAILY'\",\"input\":\"daily\",\"ctx\":{\"expected\":\"'ONCE' or 'DAILY'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4882,7 +5028,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndeadline_policy\n  Input should be 'BEST_EFFORT' or 'STRICT' [type=enum, input_value='LAX', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be 'BEST_EFFORT' or 'STRICT'\",\"input\":\"LAX\",\"ctx\":{\"expected\":\"'BEST_EFFORT' or 'STRICT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be 'BEST_EFFORT' or 'STRICT'\",\"input\":\"LAX\",\"ctx\":{\"expected\":\"'BEST_EFFORT' or 'STRICT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4914,7 +5062,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndeadline_policy\n  Input should be an instance of ConsumerDeadlinePolicy [type=is_instance_of, input_value='LAX', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be an instance of ConsumerDeadlinePolicy\",\"input\":\"LAX\",\"ctx\":{\"class\":\"ConsumerDeadlinePolicy\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be an instance of ConsumerDeadlinePolicy\",\"input\":\"LAX\",\"ctx\":{\"class\":\"ConsumerDeadlinePolicy\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4943,7 +5093,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndeadline_policy\n  Input should be 'BEST_EFFORT' or 'STRICT' [type=enum, input_value='LAX', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be 'BEST_EFFORT' or 'STRICT'\",\"input\":\"LAX\",\"ctx\":{\"expected\":\"'BEST_EFFORT' or 'STRICT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be 'BEST_EFFORT' or 'STRICT'\",\"input\":\"LAX\",\"ctx\":{\"expected\":\"'BEST_EFFORT' or 'STRICT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4972,7 +5124,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndeadline_policy\n  Input should be 'BEST_EFFORT' or 'STRICT' [type=enum, input_value='LAX', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be 'BEST_EFFORT' or 'STRICT'\",\"input\":\"LAX\",\"ctx\":{\"expected\":\"'BEST_EFFORT' or 'STRICT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be 'BEST_EFFORT' or 'STRICT'\",\"input\":\"LAX\",\"ctx\":{\"expected\":\"'BEST_EFFORT' or 'STRICT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5203,7 +5357,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nrun_started_measurement_key\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5232,7 +5388,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nrun_started_measurement_key\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5258,7 +5416,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nrun_started_measurement_key\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5284,7 +5444,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\nrun_started_measurement_key\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"run_started_measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5312,7 +5474,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5340,7 +5504,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5366,7 +5532,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5392,7 +5560,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5435,7 +5605,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must contain only finite values (no NaN or infinity). [type=value_error, input_value={'device_id': 'dishwasher..._power_w': [100.0, nan]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,NaN]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,NaN]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -5478,7 +5650,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must contain only finite values (no NaN or infinity). [type=value_error, input_value={'device_id': 'dishwasher..._power_w': [100.0, nan]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,NaN]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[100.0,NaN]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -5519,7 +5693,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must contain only finite values (no NaN or infinity). [type=value_error, input_value={'device_id': 'dishwasher...profile_power_w': [inf]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[Infinity]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[Infinity]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -5560,7 +5736,9 @@
       }
      ],
      "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must contain only finite values (no NaN or infinity). [type=value_error, input_value={'device_id': 'dishwasher...profile_power_w': [inf]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[Infinity]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must contain only finite values (no NaN or infinity).\",\"input\":{\"device_id\":\"dishwasher\",\"load_profile_power_w\":[Infinity]},\"ctx\":{\"error\":\"load_profile_power_w must contain only finite values (no NaN or infinity).\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },

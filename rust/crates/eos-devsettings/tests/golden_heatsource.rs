@@ -198,7 +198,7 @@ fn resolve_profile_cases() -> Result<(), Error> {
                 .iter()
                 .map(|(key, value)| (key.str(), value.clone()))
                 .collect();
-            model_construct(&configuration_class(), values)
+            model_construct(&configuration_class(), values).expect("constructed")
         } else {
             model_validate(&configuration_class(), &data, None).expect("valid settings")
         };

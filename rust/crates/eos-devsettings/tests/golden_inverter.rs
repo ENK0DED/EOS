@@ -202,6 +202,37 @@ fn validate() -> Result<(), Error> {
     common::replay_validate("devsettings/inverter/validate", registry())
 }
 
+/// The registry of `validate_as_base`, with `DevicesBaseSettings`.
+fn base_registry() -> &'static Registry {
+    static REGISTRY: OnceLock<Registry> = OnceLock::new();
+    REGISTRY.get_or_init(|| {
+        let mut registry = Registry::default();
+        registry.add(&[
+            &inverter_profile_adjustment(),
+            settings_class(),
+            &eos_devsettings::devicebasesettings::devices_base_settings(),
+        ]);
+        registry
+    })
+}
+
+/// `DevicesBaseSettings.model_validate` of an `InverterCommonSettings` instance keeps the
+/// instance (a subclass), of a dict gives the base class.
+#[test]
+fn validate_as_base() -> Result<(), Error> {
+    let registry = base_registry();
+    let base = eos_devsettings::devicebasesettings::devices_base_settings();
+    let mut report = Report::new();
+    for call in &Case::load("devsettings/inverter/validate_as_base")?.calls {
+        let data = common::decode(call.arg("data")?, registry);
+        let strict = call.arg("kind")?.as_str()? == "strict";
+        let result = eos_pydantic::model::model_validate(&base, &data, strict.then_some(true));
+        report.add(call.compare_outcome(common::validation_outcome(result, registry)));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn assign() -> Result<(), Error> {
     common::replay_assign("devsettings/inverter/assign", registry())
@@ -619,13 +650,11 @@ fn lookup_failure() -> Result<(), Error> {
                     include: Some(Value::Dict(include)),
                     ..eos_pydantic::serialize::DumpOptions::default()
                 };
-                let dumped = eos_devsettings::computedfield::dump(|| {
-                    eos_pydantic::serialize::model_dump_json_mode(&instance, &options)
-                })
-                .map_err(|error| InverterError::Other {
-                    class: error.class_name().to_owned(),
-                    message: error.message().to_owned(),
-                })?;
+                let dumped = eos_pydantic::serialize::model_dump_json_mode(&instance, &options)
+                    .map_err(|error| InverterError::Other {
+                        class: error.class.to_owned(),
+                        message: error.message,
+                    })?;
                 common::encode(&dumped)
             }
             other => panic!("no call {other}"),

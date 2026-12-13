@@ -37,41 +37,9 @@ fn registry() -> &'static Registry {
     })
 }
 
-/// The calls of `model_validate_json(strict=True)` with an enum value, each with the
-/// difference that skips it. In strict JSON mode pydantic reads a StrEnum from the value of a
-/// member; `eos-pydantic` asks for an instance of the enum. They wait for `eos-pydantic`
-/// (see `rust/PORTING.md`).
-const STRICT_JSON_ENUM: [(&str, &str); 4] = [
-    (
-        "HomeApplianceCommonSettings json_strict full",
-        "pydantic accepts the member values in strict JSON mode, eos-pydantic refuses them \
-         with is_instance_of",
-    ),
-    (
-        "HomeApplianceCommonSettings json_strict mode unknown",
-        "pydantic gives the error type enum for an unknown value in strict JSON mode, \
-         eos-pydantic is_instance_of",
-    ),
-    (
-        "HomeApplianceCommonSettings json_strict mode lower",
-        "pydantic gives the error type enum for a value in the wrong case in strict JSON \
-         mode, eos-pydantic is_instance_of",
-    ),
-    (
-        "HomeApplianceCommonSettings json_strict policy unknown",
-        "pydantic gives the error type enum for an unknown value in strict JSON mode, \
-         eos-pydantic is_instance_of",
-    ),
-];
-
 #[test]
 fn validate() -> Result<(), Error> {
-    common::replay_validate_skipping("devsettings/homeappliance/validate", registry(), |call| {
-        STRICT_JSON_ENUM
-            .iter()
-            .find(|(label, _)| *label == call.label)
-            .map(|(_, reason)| *reason)
-    })
+    common::replay_validate("devsettings/homeappliance/validate", registry())
 }
 
 #[test]

@@ -307,14 +307,21 @@ pub fn encode(value: &Value) -> Golden {
     }
 }
 
-/// `error_outcome`: what a caller sees of a `ValidationError`.
-///
-/// # Errors
-///
-/// The `ValueError` of `json()`.
-pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::errors::JsonError> {
-    let json = error.json()?;
-    Ok(Golden::map([
+/// `error_outcome`: what a caller sees of a `ValidationError`, `json` as
+/// `{"ok": text}` or `{"raised": [class, message]}` where `json()` raises (a `ValueError`).
+#[must_use]
+pub fn error_outcome(error: &ValidationError) -> Golden {
+    let json = match error.json() {
+        Ok(text) => Golden::map([("ok", Golden::Str(text))]),
+        Err(raised) => Golden::map([(
+            "raised",
+            Golden::List(vec![
+                Golden::Str("ValueError".into()),
+                Golden::Str(raised.message),
+            ]),
+        )]),
+    };
+    Golden::map([
         ("title", Golden::Str(error.title.clone())),
         (
             "count",
@@ -322,8 +329,8 @@ pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::er
         ),
         ("errors", encode(&error.errors())),
         ("str", Golden::Str(error.to_string())),
-        ("json", Golden::Str(json)),
-    ]))
+        ("json", json),
+    ])
 }
 
 /// `error_outcome_without_input` of `parity/devsettingscodec.py`: the errors without their
@@ -412,10 +419,9 @@ fn compare_validation(
             Ok(outcome) => call.compare_result(Golden::map([("ok", outcome)])),
             Err(error) => call.compare_raised(&error),
         },
-        Err(ModelError::Validation(error)) => match error_outcome(&error) {
-            Ok(outcome) => call.compare_result(Golden::map([("error", outcome)])),
-            Err(raised) => call.compare_raised(&raised),
-        },
+        Err(ModelError::Validation(error)) => {
+            call.compare_result(Golden::map([("error", error_outcome(&error))]))
+        }
         Err(ModelError::Raised(error)) => call.compare_raised(&raised(&error)),
     }
 }
@@ -431,9 +437,7 @@ pub fn validation_outcome(
         Ok(instance) => instance_outcome(&instance, registry)
             .map(|outcome| Golden::map([("ok", outcome)]))
             .map_err(|error| raise(error.class, error.message)),
-        Err(ModelError::Validation(error)) => error_outcome(&error)
-            .map(|outcome| Golden::map([("error", outcome)]))
-            .map_err(|error| raise("Exception", error.message)),
+        Err(ModelError::Validation(error)) => Ok(Golden::map([("error", error_outcome(&error))])),
         Err(ModelError::Raised(error)) => Err(raised(&error)),
     }
 }
@@ -448,26 +452,8 @@ fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
 ///
 /// A case that does not load.
 pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
-    replay_validate_skipping(name, registry, |_| None)
-}
-
-/// [`replay_validate`] that skips the calls for which `skip` gives a reason: a gap of
-/// `eos-pydantic` the crate reports.
-///
-/// # Errors
-///
-/// A case that does not load.
-pub fn replay_validate_skipping(
-    name: &str,
-    registry: &Registry,
-    skip: impl Fn(&Call) -> Option<&'static str>,
-) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        if let Some(reason) = skip(call) {
-            call.skip(reason);
-            continue;
-        }
         let class = registry.model(str_arg(call, "model")?);
         let data = call.arg("data")?;
         let result = match str_arg(call, "kind")? {
@@ -541,20 +527,18 @@ pub fn replay_dump(name: &str, registry: &Registry) -> Result<(), Error> {
                 other => panic!("unknown option {other}"),
             }
         }
-        // Through the route of the crate, so that a computed field that raises fails the dump.
-        let outcome =
-            eos_devsettings::computedfield::dump(|| -> Result<Golden, SerializationError> {
-                let python = if json_mode {
-                    serialize::model_dump_json_mode(&instance, &options)?
-                } else {
-                    serialize::model_dump(&instance, &options)?
-                };
-                let json = serialize::model_dump_json(&instance, &options, indent)?;
-                Ok(Golden::map([
-                    ("python", encode(&python)),
-                    ("json", Golden::Str(json)),
-                ]))
-            });
+        let outcome = (|| -> Result<Golden, SerializationError> {
+            let python = if json_mode {
+                serialize::model_dump_json_mode(&instance, &options)?
+            } else {
+                serialize::model_dump(&instance, &options)?
+            };
+            let json = serialize::model_dump_json(&instance, &options, indent)?;
+            Ok(Golden::map([
+                ("python", encode(&python)),
+                ("json", Golden::Str(json)),
+            ]))
+        })();
         report.add(call.compare_outcome(outcome));
     }
     report.finish();
@@ -570,11 +554,15 @@ pub fn replay_construct(name: &str, registry: &Registry) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
-        let instance = model::model_construct(class, decode_pairs(call.arg("values")?, registry));
-        report.add(call.compare_result(Golden::map([
-            ("repr", Golden::Str(instance.repr())),
-            ("value", encode(&instance)),
-        ])));
+        let outcome = model::model_construct(class, decode_pairs(call.arg("values")?, registry))
+            .map(|instance| {
+                Golden::map([
+                    ("repr", Golden::Str(instance.repr())),
+                    ("value", encode(&instance)),
+                ])
+            })
+            .map_err(|error| raised(&error));
+        report.add(call.compare_outcome(outcome));
     }
     report.finish();
     Ok(())
@@ -655,7 +643,11 @@ pub fn description(class: &ModelClass, waiting: &[&str]) -> Golden {
                 Default::Factory(_, name) if name == "device_default_id" => {
                     (false, Golden::Null, Golden::Str(RANDOM_DEVICE_ID.into()))
                 }
-                Default::Factory(func, _) => (false, Golden::Null, encode(&func())),
+                Default::Factory(func, _) => (
+                    false,
+                    Golden::Null,
+                    encode(&func().expect("a default factory that does not raise")),
+                ),
             };
             Golden::map([
                 ("name", Golden::Str(field.name.clone())),

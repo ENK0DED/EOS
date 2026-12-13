@@ -106,7 +106,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -226,7 +228,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[[0.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.0,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.0,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -325,7 +329,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -357,7 +363,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -460,7 +468,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.max_power_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },

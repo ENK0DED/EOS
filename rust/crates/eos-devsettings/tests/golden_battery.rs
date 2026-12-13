@@ -880,12 +880,11 @@ fn big_capacity() -> Result<(), Error> {
                     include: Some(Value::Dict(include)),
                     ..DumpOptions::default()
                 };
-                let dumped = eos_devsettings::computedfield::dump(|| {
-                    model_dump_json_mode(&instance, &options)
-                })
-                .map_err(|error| BatteryError::Other {
-                    class: error.class_name().to_owned(),
-                    message: error.message().to_owned(),
+                let dumped = model_dump_json_mode(&instance, &options).map_err(|error| {
+                    BatteryError::Other {
+                        class: error.class.to_owned(),
+                        message: error.message,
+                    }
                 })?;
                 common::encode(&dumped)
             }
@@ -943,11 +942,10 @@ fn failure_call(call: &Call) -> Result<Golden, BatteryError> {
                 ..DumpOptions::default()
             };
             let dumped =
-                eos_devsettings::computedfield::dump(|| model_dump_json_mode(&instance, &options))
-                    .map_err(|error| BatteryError::Other {
-                        class: error.class_name().to_owned(),
-                        message: error.message().to_owned(),
-                    })?;
+                model_dump_json_mode(&instance, &options).map_err(|error| BatteryError::Other {
+                    class: error.class.to_owned(),
+                    message: error.message,
+                })?;
             common::encode(&dumped)
         }
         other => panic!("no call {other}"),
@@ -1093,31 +1091,4 @@ fn constructor_class_per_store() {
     assert!(Arc::ptr_eq(&first, &second), "one class per store");
     let other = batteries_common_settings(Arc::new(StubStore(HashMap::new())));
     assert!(!Arc::ptr_eq(&first, &other), "distinct stores stay apart");
-}
-
-/// A dump inside a dump whose caller handles the exception of the inner one: the failure
-/// stays with the inner dump and the outer one returns normally, as Python's
-/// `try: settings.model_dump() except RuntimeError: ...` inside a running dump does.
-#[test]
-fn nested_dump_keeps_a_handled_failure_inside() {
-    let mut data = Dict::new();
-    data.insert(Value::from("device_id"), Value::from("x"));
-    data.insert(Value::from("battery_profile"), Value::from("runtime"));
-    let failing = model_validate(settings_class(), &Value::Dict(data), None).expect("valid");
-    let mut data = Dict::new();
-    data.insert(Value::from("device_id"), Value::from("y"));
-    let working = model_validate(settings_class(), &Value::Dict(data), None).expect("valid");
-    let options = DumpOptions::default();
-    let outer = eos_devsettings::computedfield::dump(|| {
-        let inner =
-            eos_devsettings::computedfield::dump(|| model_dump_json_mode(&failing, &options));
-        let error = inner.expect_err("the runtime profile fails the inner dump");
-        assert_eq!(error.class_name(), "RuntimeError");
-        assert_eq!(error.message(), "Config access before init.");
-        model_dump_json_mode(&working, &options)
-    });
-    assert!(
-        outer.is_ok(),
-        "the handled failure leaked into the outer dump: {outer:?}"
-    );
 }

@@ -1,0 +1,278 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/inverter/validate_as_base",
+ "function": "parity.targets.devsettingsinverter:validate_as_base",
+ "description": "DevicesBaseSettings.model_validate of an InverterCommonSettings instance, which pydantic keeps as it is (a subclass), and of a dict, which gives the base class.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "inverter instance python",
+   "args": {
+    "data": [
+     "model",
+     "InverterCommonSettings",
+     {
+      "device_id": "inverter1",
+      "inverter_profile": "generic-hybrid",
+      "profile_adjustment": [
+       "model",
+       "InverterProfileAdjustment",
+       {
+        "nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+        "max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+        "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+        "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+        "dc_to_ac_efficiency_curve": null,
+        "ac_charge_limits_total_charge": false
+       },
+       ["ac_charge_limits_total_charge", "ac_to_dc_efficiency", "dc_to_ac_efficiency", "max_ac_charge_power_w", "max_power_w", "nominal_power_w"],
+       null
+      ],
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "battery_id": "battery1"
+     },
+     ["battery_id", "dc_to_ac_efficiency_reference_load_fraction", "device_id", "profile_adjustment"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "InverterCommonSettings(device_id='inverter1', inverter_profile='generic-hybrid', profile_adjustment=InverterProfileAdjustment(nominal_power_w=8000.0, max_power_w=7000.0, max_ac_charge_power_w=4000.0, ac_to_dc_efficiency=0.92, dc_to_ac_efficiency=0.95, dc_to_ac_efficiency_curve=None, ac_charge_limits_total_charge=False), dc_to_ac_efficiency_reference_load_fraction=0.1, battery_id='battery1', effective_nominal_power_w=8000.0, effective_max_power_w=7000.0, effective_max_ac_charge_power_w=4000.0, effective_dc_to_ac_efficiency=0.95, effective_ac_to_dc_efficiency=0.92, measurement_key_temperature_degc='inverter1-temperature-degc', measurement_keys=['inverter1-temperature-degc'])",
+     "fields_set": ["battery_id", "dc_to_ac_efficiency_reference_load_fraction", "device_id", "profile_adjustment"],
+     "value": [
+      "model",
+      "InverterCommonSettings",
+      {
+       "device_id": "inverter1",
+       "inverter_profile": "generic-hybrid",
+       "profile_adjustment": [
+        "model",
+        "InverterProfileAdjustment",
+        {
+         "nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+         "max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+         "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+         "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+         "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+         "dc_to_ac_efficiency_curve": null,
+         "ac_charge_limits_total_charge": false
+        },
+        ["ac_charge_limits_total_charge", "ac_to_dc_efficiency", "dc_to_ac_efficiency", "max_ac_charge_power_w", "max_power_w", "nominal_power_w"],
+        null
+       ],
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"},
+       "battery_id": "battery1"
+      },
+      ["battery_id", "dc_to_ac_efficiency_reference_load_fraction", "device_id", "profile_adjustment"],
+      null
+     ],
+     "dump": {
+      "device_id": "inverter1",
+      "inverter_profile": "generic-hybrid",
+      "profile_adjustment": {
+       "nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+       "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+       "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_charge_limits_total_charge": false
+      },
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "battery_id": "battery1",
+      "effective_nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "effective_max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+      "effective_max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "effective_dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "effective_ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+      "measurement_key_temperature_degc": "inverter1-temperature-degc",
+      "measurement_keys": ["list", "inverter1-temperature-degc"]
+     },
+     "dump_json": "{\"device_id\":\"inverter1\",\"inverter_profile\":\"generic-hybrid\",\"profile_adjustment\":{\"nominal_power_w\":8000.0,\"max_power_w\":7000.0,\"max_ac_charge_power_w\":4000.0,\"ac_to_dc_efficiency\":0.92,\"dc_to_ac_efficiency\":0.95,\"dc_to_ac_efficiency_curve\":null,\"ac_charge_limits_total_charge\":false},\"dc_to_ac_efficiency_reference_load_fraction\":0.1,\"battery_id\":\"battery1\",\"effective_nominal_power_w\":8000.0,\"effective_max_power_w\":7000.0,\"effective_max_ac_charge_power_w\":4000.0,\"effective_dc_to_ac_efficiency\":0.95,\"effective_ac_to_dc_efficiency\":0.92,\"measurement_key_temperature_degc\":\"inverter1-temperature-degc\",\"measurement_keys\":[\"inverter1-temperature-degc\"]}"
+    }
+   }
+  },
+  {
+   "label": "dict python",
+   "args": {
+    "data": {
+     "device_id": "inverter1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='inverter1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "inverter1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "inverter1"
+     },
+     "dump_json": "{\"device_id\":\"inverter1\"}"
+    }
+   }
+  },
+  {
+   "label": "inverter instance strict",
+   "args": {
+    "data": [
+     "model",
+     "InverterCommonSettings",
+     {
+      "device_id": "inverter1",
+      "inverter_profile": "generic-hybrid",
+      "profile_adjustment": [
+       "model",
+       "InverterProfileAdjustment",
+       {
+        "nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+        "max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+        "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+        "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+        "dc_to_ac_efficiency_curve": null,
+        "ac_charge_limits_total_charge": false
+       },
+       ["ac_charge_limits_total_charge", "ac_to_dc_efficiency", "dc_to_ac_efficiency", "max_ac_charge_power_w", "max_power_w", "nominal_power_w"],
+       null
+      ],
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "battery_id": "battery1"
+     },
+     ["battery_id", "dc_to_ac_efficiency_reference_load_fraction", "device_id", "profile_adjustment"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "InverterCommonSettings(device_id='inverter1', inverter_profile='generic-hybrid', profile_adjustment=InverterProfileAdjustment(nominal_power_w=8000.0, max_power_w=7000.0, max_ac_charge_power_w=4000.0, ac_to_dc_efficiency=0.92, dc_to_ac_efficiency=0.95, dc_to_ac_efficiency_curve=None, ac_charge_limits_total_charge=False), dc_to_ac_efficiency_reference_load_fraction=0.1, battery_id='battery1', effective_nominal_power_w=8000.0, effective_max_power_w=7000.0, effective_max_ac_charge_power_w=4000.0, effective_dc_to_ac_efficiency=0.95, effective_ac_to_dc_efficiency=0.92, measurement_key_temperature_degc='inverter1-temperature-degc', measurement_keys=['inverter1-temperature-degc'])",
+     "fields_set": ["battery_id", "dc_to_ac_efficiency_reference_load_fraction", "device_id", "profile_adjustment"],
+     "value": [
+      "model",
+      "InverterCommonSettings",
+      {
+       "device_id": "inverter1",
+       "inverter_profile": "generic-hybrid",
+       "profile_adjustment": [
+        "model",
+        "InverterProfileAdjustment",
+        {
+         "nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+         "max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+         "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+         "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+         "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+         "dc_to_ac_efficiency_curve": null,
+         "ac_charge_limits_total_charge": false
+        },
+        ["ac_charge_limits_total_charge", "ac_to_dc_efficiency", "dc_to_ac_efficiency", "max_ac_charge_power_w", "max_power_w", "nominal_power_w"],
+        null
+       ],
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"},
+       "battery_id": "battery1"
+      },
+      ["battery_id", "dc_to_ac_efficiency_reference_load_fraction", "device_id", "profile_adjustment"],
+      null
+     ],
+     "dump": {
+      "device_id": "inverter1",
+      "inverter_profile": "generic-hybrid",
+      "profile_adjustment": {
+       "nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+       "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+       "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+       "dc_to_ac_efficiency_curve": null,
+       "ac_charge_limits_total_charge": false
+      },
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "battery_id": "battery1",
+      "effective_nominal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "effective_max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+      "effective_max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "effective_dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "effective_ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+      "measurement_key_temperature_degc": "inverter1-temperature-degc",
+      "measurement_keys": ["list", "inverter1-temperature-degc"]
+     },
+     "dump_json": "{\"device_id\":\"inverter1\",\"inverter_profile\":\"generic-hybrid\",\"profile_adjustment\":{\"nominal_power_w\":8000.0,\"max_power_w\":7000.0,\"max_ac_charge_power_w\":4000.0,\"ac_to_dc_efficiency\":0.92,\"dc_to_ac_efficiency\":0.95,\"dc_to_ac_efficiency_curve\":null,\"ac_charge_limits_total_charge\":false},\"dc_to_ac_efficiency_reference_load_fraction\":0.1,\"battery_id\":\"battery1\",\"effective_nominal_power_w\":8000.0,\"effective_max_power_w\":7000.0,\"effective_max_ac_charge_power_w\":4000.0,\"effective_dc_to_ac_efficiency\":0.95,\"effective_ac_to_dc_efficiency\":0.92,\"measurement_key_temperature_degc\":\"inverter1-temperature-degc\",\"measurement_keys\":[\"inverter1-temperature-degc\"]}"
+    }
+   }
+  },
+  {
+   "label": "dict strict",
+   "args": {
+    "data": {
+     "device_id": "inverter1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='inverter1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "inverter1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "inverter1"
+     },
+     "dump_json": "{\"device_id\":\"inverter1\"}"
+    }
+   }
+  }
+ ]
+}

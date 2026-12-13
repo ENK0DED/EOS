@@ -116,8 +116,8 @@ fn device_default_id_bytes() -> Result<(), Error> {
 
 #[test]
 fn instance_uuid_is_a_random_version_4_uuid() {
-    let first = eos_devsettings::common::instance_uuid();
-    let second = eos_devsettings::common::instance_uuid();
+    let first = eos_devsettings::common::instance_uuid().expect("a readable random source");
+    let second = eos_devsettings::common::instance_uuid().expect("a readable random source");
     assert_ne!(first, second);
     for uuid in [&first, &second] {
         let parts: Vec<&str> = uuid.split('-').collect();
@@ -130,6 +130,4 @@ fn instance_uuid_is_a_random_version_4_uuid() {
         assert!(parts[2].starts_with('4'), "version 4: {uuid}");
         assert!("89ab".contains(&parts[3][..1]), "variant: {uuid}");
     }
-    // Random, not a counter: the first 8 digits of a counter UUID are all zero.
-    assert!(first[..8] != *"00000000" || second[..8] != *"00000000");
 }

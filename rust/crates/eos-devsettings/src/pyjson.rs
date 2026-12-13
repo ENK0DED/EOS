@@ -172,10 +172,14 @@ fn str_like(value: &Value) -> Option<&str> {
 fn int_like(value: &Value) -> Option<&Int> {
     match value {
         Value::Int(int) => Some(int),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => match member.value() {
-            Value::Int(int) => Some(int),
-            _ => None,
-        },
+        Value::Enum(member)
+            if matches!(member.class.kind, EnumKind::IntMixin | EnumKind::IntEnum) =>
+        {
+            match member.value() {
+                Value::Int(int) => Some(int),
+                _ => None,
+            }
+        }
         _ => None,
     }
 }

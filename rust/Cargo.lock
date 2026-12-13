@@ -108,6 +108,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-devsettings"
+version = "0.0.0"
+dependencies = [
+ "eos-models",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pvlib",
+ "eos-pydantic",
+ "num-bigint",
+ "num-traits",
+]
+
+[[package]]
 name = "eos-gbm"
 version = "0.0.0"
 dependencies = [

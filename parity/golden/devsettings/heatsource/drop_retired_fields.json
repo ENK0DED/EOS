@@ -262,7 +262,9 @@
        }
       ],
       "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-      "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+      "json": {
+       "ok": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+      }
      }
     },
     "logs": [
@@ -295,7 +297,9 @@
        }
       ],
       "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-      "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+      "json": {
+       "ok": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+      }
      }
     },
     "logs": [
@@ -394,7 +398,9 @@
        }
       ],
       "str": "1 validation error for HeatSourceSettings\nmax_electric_power_w\n  Field required [type=missing, input_value={'device_id': 'h'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-      "json": "[{\"type\":\"missing\",\"loc\":[\"max_electric_power_w\"],\"msg\":\"Field required\",\"input\":{\"device_id\":\"h\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+      "json": {
+       "ok": "[{\"type\":\"missing\",\"loc\":[\"max_electric_power_w\"],\"msg\":\"Field required\",\"input\":{\"device_id\":\"h\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+      }
      }
     },
     "logs": [
@@ -426,7 +432,9 @@
        }
       ],
       "str": "1 validation error for HeatSourceSettings\n  Input should be a valid dictionary or instance of HeatSourceSettings [type=model_type, input_value=['device_id', 'h'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-      "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of HeatSourceSettings\",\"input\":[\"device_id\",\"h\"],\"ctx\":{\"class_name\":\"HeatSourceSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+      "json": {
+       "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of HeatSourceSettings\",\"input\":[\"device_id\",\"h\"],\"ctx\":{\"class_name\":\"HeatSourceSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+      }
      }
     },
     "logs": []

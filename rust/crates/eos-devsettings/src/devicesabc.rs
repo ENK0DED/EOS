@@ -1,12 +1,11 @@
 //! The validators and enums of `devices/devicesabc.py` that the device settings use.
 
-use std::cmp::Ordering;
 use std::sync::Arc;
 
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{EnumClass, EnumKind, PyErrorValue, Value, py_compare};
+use eos_pydantic::value::{CompareOp, EnumClass, EnumKind, PyErrorValue, Value, try_py_compare};
 
-use crate::common::{clone_deep, float_of, float_str, value_error};
+use crate::common::{float_of, float_str, value_error};
 
 /// The `(a, b)` floats of a validated `list[tuple[float, float]]` item.
 fn pair(item: &Value) -> Option<(f64, f64)> {
@@ -28,7 +27,7 @@ fn pair(item: &Value) -> Option<(f64, f64)> {
 pub fn validate_efficiency_curve(value: &Value) -> Result<Value, FnError> {
     let points = match value {
         Value::List(points) => points,
-        _ => return Ok(clone_deep(value)),
+        _ => return Ok(value.clone()),
     };
     if points.len() < 2 {
         return Err(value_error(
@@ -64,7 +63,7 @@ pub fn validate_efficiency_curve(value: &Value) -> Result<Value, FnError> {
         }
         previous_fraction = Some(fraction);
     }
-    Ok(clone_deep(value))
+    Ok(value.clone())
 }
 
 /// `devicesabc.py:validate_soc_value_steps`: strictly ascending SoC in \]0, 100\], finite
@@ -200,19 +199,7 @@ pub fn validate_home_appliance_load_definition(
     }
     if given(load_profile_interval_seconds) {
         let zero = Value::from(0);
-        let at_most_zero = match py_compare(load_profile_interval_seconds, &zero) {
-            Ok(ordering) => matches!(ordering, Some(Ordering::Less | Ordering::Equal)),
-            Err(_) => {
-                return Err(python_error(
-                    "TypeError",
-                    &format!(
-                        "'<=' not supported between instances of '{}' and 'int'",
-                        load_profile_interval_seconds.type_name()
-                    ),
-                ));
-            }
-        };
-        if at_most_zero {
+        if try_py_compare(load_profile_interval_seconds, &zero, CompareOp::Le)? {
             return Err(python_error(
                 "ValueError",
                 "load_profile_interval_seconds must be greater than zero.",
@@ -241,7 +228,7 @@ pub fn validate_home_appliance_load_definition(
                 "load_profile_power_w must contain only finite values (no NaN or infinity).",
             ));
         }
-        if matches!(py_compare(item, &zero), Ok(Some(Ordering::Less))) {
+        if try_py_compare(item, &zero, CompareOp::Lt)? {
             return Err(python_error(
                 "ValueError",
                 "load_profile_power_w must not contain negative values.",
@@ -270,13 +257,13 @@ fn py_items(values: &Value) -> Result<Vec<Value>, PyErrorValue> {
     }
     match values {
         Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
-            Ok(items.iter().map(clone_deep).collect())
+            Ok(items.to_vec())
         }
         Value::Bytes(bytes) => Ok(bytes
             .iter()
             .map(|byte| Value::from(i64::from(*byte)))
             .collect()),
-        Value::Dict(dict) => Ok(dict.iter().map(|(key, _)| clone_deep(key)).collect()),
+        Value::Dict(dict) => Ok(dict.iter().map(|(key, _)| key.clone()).collect()),
         other => Err(python_error(
             "TypeError",
             &format!("object of type '{}' has no len()", other.type_name()),

@@ -237,7 +237,7 @@ pub fn batteries_common_settings_builder(
         .field("capacity_estimation", Type::optional(Type::Model(Arc::clone(&capacity_estimation))), Field::default(Value::None))
         // DATE FIELDS WAITING: capacity_estimate: typing.Optional[akkudoktoreos.measurement.batterycapacity.BatteryCapacityEstimate] = None
         .field("battery_profile", Type::Str, Field::default(Value::from("generic-lfp")).min_length(1).json_schema_extra(str_dict(vec![("description", Value::from("Name of the battery profile (without '.json') providing the nominal capacity, power limits, efficiency curves and technical SOC bounds. Differences of this unit go into 'profile_adjustment'.")), ("examples", Value::List(vec![Value::from("generic-lfp")]))])))
-        .field("profile_adjustment", Type::Model(Arc::clone(&adjustment)), Field::factory("BatteryProfileAdjustment", adjustment_factory).json_schema_extra(str_dict(vec![("description", Value::from("How this battery unit differs from its battery profile: nominal capacity, installation power limits and periodic full charge.")), ("examples", Value::List(vec![str_dict(vec![("nominal_capacity_wh", Value::from(8000)), ("max_charge_power_w", Value::from(5000))])]))])))
+        .field("profile_adjustment", Type::Model(Arc::clone(&adjustment)), Field::try_factory("BatteryProfileAdjustment", adjustment_factory).json_schema_extra(str_dict(vec![("description", Value::from("How this battery unit differs from its battery profile: nominal capacity, installation power limits and periodic full charge.")), ("examples", Value::List(vec![str_dict(vec![("nominal_capacity_wh", Value::from(8000)), ("max_charge_power_w", Value::from(5000))])]))])))
         .field("levelized_cost_of_storage_amt_kwh", Type::Float, Field::default(Value::Float(0.0)).json_schema_extra(str_dict(vec![("description", Value::from("Levelized cost of storage (LCOS), the average lifetime cost of delivering one kWh [€/kWh].")), ("examples", Value::List(vec![Value::Float(0.12)]))])))
         .field("min_charge_power_w", Type::optional(Type::Float), Field::default(Value::from(50)).gt(0).json_schema_extra(str_dict(vec![("description", Value::from("Minimum charging power [W].")), ("examples", Value::List(vec![Value::from(50)]))])))
         .field("charge_rates", Type::optional(Type::list(Type::Float)), Field::default(Value::List(vec![Value::Float(0.0), Value::Float(0.1), Value::Float(0.2), Value::Float(0.3), Value::Float(0.4), Value::Float(0.5), Value::Float(0.6), Value::Float(0.7), Value::Float(0.8), Value::Float(0.9), Value::Float(1.0)])).json_schema_extra(str_dict(vec![("description", Value::from("Charge rates as factor of maximum charging power [0.00 ... 1.00]. None triggers fallback to default charge-rates.")), ("examples", Value::List(vec![Value::List(vec![Value::Float(0.0), Value::Float(0.25), Value::Float(0.5), Value::Float(0.75), Value::Float(1.0)]), Value::None]))])))
@@ -311,11 +311,13 @@ fn effective(
     ) -> Value,
 ) -> ModelBuilder {
     let store = Arc::clone(store);
-    builder.computed_field(name, return_type, Some(description), move |model| {
-        match reference_resolution(model, store.as_ref()) {
-            Ok(resolved) => value(&resolved),
-            Err(error) => crate::computedfield::raised(error.class_name(), error.message()),
-        }
+    builder.try_computed_field(name, return_type, Some(description), move |model| {
+        reference_resolution(model, store.as_ref())
+            .map(|resolved| value(&resolved))
+            .map_err(|error| PyErrorValue {
+                class: error.class_name().to_owned(),
+                message: error.message().to_owned(),
+            })
     })
 }
 
@@ -519,7 +521,7 @@ fn computed_fields(builder: ModelBuilder, store: &Arc<dyn BatteryProfileStore>) 
 /// or `BatteryResolutionError`, an exception of the resolution that is no `ValueError`
 /// (`OverflowError` of `round()`, `IndexError` of a lookup), and the `ValueError` of
 /// `math.floor` of the technical maximum SoC in `resolve_full_charge`. The computed fields
-/// report it to [`crate::computedfield::dump`].
+/// raise it, and so the dumps and the repr of the settings.
 pub fn reference_resolution(
     model: &ModelInstance,
     store: &dyn BatteryProfileStore,

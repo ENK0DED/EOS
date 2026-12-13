@@ -1,10 +1,9 @@
 //! `devices/settings/devicebasesettings.py`: the device id every device settings class has.
 
 use eos_pydantic::schema::{Field, ModelBuilder, Type};
-use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{ModelInstance, PyErrorValue, Value};
+use eos_pydantic::value::{PyErrorValue, Value};
 
-use crate::common::{model_after, os_random, settings_base, str_dict};
+use crate::common::{os_random, settings_base, str_dict};
 
 /// `string.ascii_letters + string.digits`, the alphabet of [`device_default_id`].
 pub const DEVICE_ID_ALPHABET: &str =
@@ -63,51 +62,41 @@ pub fn device_default_id() -> Result<String, PyErrorValue> {
     })
 }
 
-/// The default factory of `device_id`: the drawn id, or the `OSError` as an exception value
-/// that [`raise_random_failure`] raises after the fields are validated.
-///
-/// `eos-pydantic` has no default factory that can fail; Python's exception propagates out
-/// of `model_validate` while it fills in the default.
-fn device_id_factory() -> Value {
-    match device_default_id() {
-        Ok(id) => Value::from(id),
-        Err(error) => Value::Exception(error),
-    }
+/// The default factory of `device_id`: the drawn id, or the `OSError` of the random
+/// source, which propagates out of `model_validate` as Python's does.
+fn device_id_factory() -> Result<Value, PyErrorValue> {
+    device_default_id().map(Value::from)
 }
 
-/// Raises the `OSError` of [`device_id_factory`] unwrapped, as Python's default factory
-/// does.
-fn raise_random_failure(model: &ModelInstance) -> Result<(), FnError> {
-    match model.get("device_id") {
-        Some(Value::Exception(error)) => Err(FnError::Other(error.clone())),
-        _ => Ok(()),
-    }
-}
-
-/// `devicebasesettings.py:DevicesBaseSettings` as a base: its configuration and the field
-/// `device_id`, for a subclass to append its own fields to.
+/// `class <name>(DevicesBaseSettings)`: the configuration and the field `device_id` of
+/// `devicebasesettings.py:DevicesBaseSettings`, for a subclass to append its own fields to.
+/// The class is a subclass of [`devices_base_settings`]: an instance of it passes where
+/// `DevicesBaseSettings` is expected, as pydantic keeps it.
 #[must_use]
 pub fn devices_base_settings_builder(name: &str) -> ModelBuilder {
-    settings_base(name)
-        .field(
-            "device_id",
-            Type::Str,
-            Field::factory("device_default_id", device_id_factory).json_schema_extra(str_dict(
-                vec![
-                    ("description", Value::from("ID of device")),
-                    (
-                        "examples",
-                        Value::List(
-                            ["battery1", "ev1", "inverter1", "dishwasher"]
-                                .into_iter()
-                                .map(Value::from)
-                                .collect(),
-                        ),
+    base_builder(name).subclass_of(&devices_base_settings())
+}
+
+/// The declaration of `DevicesBaseSettings` under a name.
+fn base_builder(name: &str) -> ModelBuilder {
+    settings_base(name).field(
+        "device_id",
+        Type::Str,
+        Field::try_factory("device_default_id", device_id_factory).json_schema_extra(str_dict(
+            vec![
+                ("description", Value::from("ID of device")),
+                (
+                    "examples",
+                    Value::List(
+                        ["battery1", "ev1", "inverter1", "dishwasher"]
+                            .into_iter()
+                            .map(Value::from)
+                            .collect(),
                     ),
-                ],
-            )),
-        )
-        .model_validator("_raise_random_failure", model_after(raise_random_failure))
+                ),
+            ],
+        )),
+    )
 }
 
 /// `devicebasesettings.py:DevicesBaseSettings`.
@@ -120,5 +109,5 @@ pub fn devices_base_settings() -> std::sync::Arc<eos_pydantic::schema::ModelClas
 
 /// Declares the class of [`devices_base_settings`], once per process.
 fn build_devices_base_settings() -> std::sync::Arc<eos_pydantic::schema::ModelClass> {
-    devices_base_settings_builder("DevicesBaseSettings").build()
+    base_builder("DevicesBaseSettings").build()
 }

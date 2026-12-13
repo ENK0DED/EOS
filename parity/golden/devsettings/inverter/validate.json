@@ -527,7 +527,9 @@
       }
      ],
      "str": "3 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.05, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[0.4, 0.96], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.2\n  Input should be a valid tuple [type=tuple_type, input_value=[1.0, 0.95], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.05,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.4,0.96],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",2],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.05,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.4,0.96],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",2],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -704,7 +706,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -735,7 +739,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -764,7 +770,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -793,7 +801,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1022,7 +1032,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be a valid number [type=float_type, input_value='5000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"5000\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"5000\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -1087,7 +1099,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be a valid number [type=float_type, input_value='5000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"5000\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"5000\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -1118,7 +1132,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1149,7 +1165,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1178,7 +1196,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1207,7 +1227,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"max_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1398,7 +1420,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_ac_charge_power_w\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -1429,7 +1453,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_ac_charge_power_w\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -1458,7 +1484,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_ac_charge_power_w\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -1487,7 +1515,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nmax_ac_charge_power_w\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"max_ac_charge_power_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -1678,7 +1708,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_to_dc_efficiency\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -1709,7 +1741,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_to_dc_efficiency\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -1738,7 +1772,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_to_dc_efficiency\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -1767,7 +1803,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_to_dc_efficiency\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.01,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -1798,7 +1836,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1829,7 +1869,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1858,7 +1900,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1887,7 +1931,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"dc_to_ac_efficiency\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -2116,7 +2162,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_charge_limits_total_charge\n  Input should be a valid boolean [type=bool_type, input_value='yes', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
     }
    }
   },
@@ -2181,7 +2229,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_charge_limits_total_charge\n  Input should be a valid boolean [type=bool_type, input_value='yes', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
     }
    }
   },
@@ -2250,7 +2300,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_charge_limits_total_charge\n  Input should be a valid boolean [type=bool_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
     }
    }
   },
@@ -2315,7 +2367,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_charge_limits_total_charge\n  Input should be a valid boolean [type=bool_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"ac_charge_limits_total_charge\"],\"msg\":\"Input should be a valid boolean\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
     }
    }
   },
@@ -2360,7 +2414,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[[0.5, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.5,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.5,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2399,7 +2455,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.5, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.5,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.5,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -2435,7 +2493,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[[0.5, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.5,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.5,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2471,7 +2531,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[[0.5, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.5,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[[0.5,0.9]],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2502,7 +2564,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2533,7 +2597,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2562,7 +2628,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2591,7 +2659,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2646,7 +2716,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fraction 1.5 is outside of [0, 1]. [type=value_error, input_value=[[0.0, 0.9], [1.5, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction 1.5 is outside of [0, 1].\",\"input\":[[0.0,0.9],[1.5,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction 1.5 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction 1.5 is outside of [0, 1].\",\"input\":[[0.0,0.9],[1.5,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction 1.5 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2701,7 +2773,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.0, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[1.5, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.5,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.5,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -2742,7 +2816,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fraction 1.5 is outside of [0, 1]. [type=value_error, input_value=[[0.0, 0.9], [1.5, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction 1.5 is outside of [0, 1].\",\"input\":[[0.0,0.9],[1.5,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction 1.5 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction 1.5 is outside of [0, 1].\",\"input\":[[0.0,0.9],[1.5,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction 1.5 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2783,7 +2859,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fraction 1.5 is outside of [0, 1]. [type=value_error, input_value=[[0.0, 0.9], [1.5, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction 1.5 is outside of [0, 1].\",\"input\":[[0.0,0.9],[1.5,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction 1.5 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction 1.5 is outside of [0, 1].\",\"input\":[[0.0,0.9],[1.5,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction 1.5 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2838,7 +2916,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fraction -0.1 is outside of [0, 1]. [type=value_error, input_value=[[-0.1, 0.9], [1.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction -0.1 is outside of [0, 1].\",\"input\":[[-0.1,0.9],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction -0.1 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction -0.1 is outside of [0, 1].\",\"input\":[[-0.1,0.9],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction -0.1 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2893,7 +2973,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[-0.1, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[1.0, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[-0.1,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[-0.1,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -2934,7 +3016,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fraction -0.1 is outside of [0, 1]. [type=value_error, input_value=[[-0.1, 0.9], [1.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction -0.1 is outside of [0, 1].\",\"input\":[[-0.1,0.9],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction -0.1 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction -0.1 is outside of [0, 1].\",\"input\":[[-0.1,0.9],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction -0.1 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2975,7 +3059,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fraction -0.1 is outside of [0, 1]. [type=value_error, input_value=[[-0.1, 0.9], [1.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction -0.1 is outside of [0, 1].\",\"input\":[[-0.1,0.9],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction -0.1 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction -0.1 is outside of [0, 1].\",\"input\":[[-0.1,0.9],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction -0.1 is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3030,7 +3116,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve efficiency 0.0 is outside of (0, 1]. [type=value_error, input_value=[[0.0, 0.0], [1.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 0.0 is outside of (0, 1].\",\"input\":[[0.0,0.0],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency 0.0 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 0.0 is outside of (0, 1].\",\"input\":[[0.0,0.0],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency 0.0 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3085,7 +3173,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.0, 0.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[1.0, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.0],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.0],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -3126,7 +3216,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve efficiency 0.0 is outside of (0, 1]. [type=value_error, input_value=[[0.0, 0.0], [1.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 0.0 is outside of (0, 1].\",\"input\":[[0.0,0.0],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency 0.0 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 0.0 is outside of (0, 1].\",\"input\":[[0.0,0.0],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency 0.0 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3167,7 +3259,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve efficiency 0.0 is outside of (0, 1]. [type=value_error, input_value=[[0.0, 0.0], [1.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 0.0 is outside of (0, 1].\",\"input\":[[0.0,0.0],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency 0.0 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 0.0 is outside of (0, 1].\",\"input\":[[0.0,0.0],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency 0.0 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3222,7 +3316,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve efficiency 1.2 is outside of (0, 1]. [type=value_error, input_value=[[0.0, 0.9], [1.0, 1.2]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 1.2 is outside of (0, 1].\",\"input\":[[0.0,0.9],[1.0,1.2]],\"ctx\":{\"error\":\"Efficiency curve efficiency 1.2 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 1.2 is outside of (0, 1].\",\"input\":[[0.0,0.9],[1.0,1.2]],\"ctx\":{\"error\":\"Efficiency curve efficiency 1.2 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3277,7 +3373,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.0, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[1.0, 1.2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,1.2],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,1.2],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -3318,7 +3416,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve efficiency 1.2 is outside of (0, 1]. [type=value_error, input_value=[[0.0, 0.9], [1.0, 1.2]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 1.2 is outside of (0, 1].\",\"input\":[[0.0,0.9],[1.0,1.2]],\"ctx\":{\"error\":\"Efficiency curve efficiency 1.2 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 1.2 is outside of (0, 1].\",\"input\":[[0.0,0.9],[1.0,1.2]],\"ctx\":{\"error\":\"Efficiency curve efficiency 1.2 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3359,7 +3459,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve efficiency 1.2 is outside of (0, 1]. [type=value_error, input_value=[[0.0, 0.9], [1.0, 1.2]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 1.2 is outside of (0, 1].\",\"input\":[[0.0,0.9],[1.0,1.2]],\"ctx\":{\"error\":\"Efficiency curve efficiency 1.2 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency 1.2 is outside of (0, 1].\",\"input\":[[0.0,0.9],[1.0,1.2]],\"ctx\":{\"error\":\"Efficiency curve efficiency 1.2 is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3414,7 +3516,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5. [type=value_error, input_value=[[0.5, 0.9], [0.5, 0.95]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\",\"input\":[[0.5,0.9],[0.5,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\",\"input\":[[0.5,0.9],[0.5,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3469,7 +3573,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.5, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[0.5, 0.95], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.5,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.5,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.5,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.5,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -3510,7 +3616,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5. [type=value_error, input_value=[[0.5, 0.9], [0.5, 0.95]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\",\"input\":[[0.5,0.9],[0.5,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\",\"input\":[[0.5,0.9],[0.5,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3551,7 +3659,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5. [type=value_error, input_value=[[0.5, 0.9], [0.5, 0.95]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\",\"input\":[[0.5,0.9],[0.5,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\",\"input\":[[0.5,0.9],[0.5,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.5 after 0.5.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3606,7 +3716,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8. [type=value_error, input_value=[[0.8, 0.9], [0.2, 0.95]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\",\"input\":[[0.8,0.9],[0.2,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\",\"input\":[[0.8,0.9],[0.2,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3661,7 +3773,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.8, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[0.2, 0.95], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.8,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.2,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.8,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.2,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -3702,7 +3816,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8. [type=value_error, input_value=[[0.8, 0.9], [0.2, 0.95]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\",\"input\":[[0.8,0.9],[0.2,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\",\"input\":[[0.8,0.9],[0.2,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3743,7 +3859,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8. [type=value_error, input_value=[[0.8, 0.9], [0.2, 0.95]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\",\"input\":[[0.8,0.9],[0.2,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\",\"input\":[[0.8,0.9],[0.2,0.95]],\"ctx\":{\"error\":\"Efficiency curve load fractions must be strictly increasing (sorted, no duplicates); got 0.2 after 0.8.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -3851,7 +3969,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0, 1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[1, 1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0,1],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1,1],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0,1],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1,1],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -4028,7 +4148,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Tuple should have at most 2 items after validation, not 3 [type=too_long, input_value=[0.0, 0.9, 1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
-     "json": "[{\"type\":\"too_long\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Tuple should have at most 2 items after validation, not 3\",\"input\":[0.0,0.9,1.0],\"ctx\":{\"field_type\":\"Tuple\",\"max_length\":2,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Tuple should have at most 2 items after validation, not 3\",\"input\":[0.0,0.9,1.0],\"ctx\":{\"field_type\":\"Tuple\",\"max_length\":2,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
     }
    }
   },
@@ -4085,7 +4207,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.0, 0.9, 1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[1.0, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9,1.0],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9,1.0],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -4121,7 +4245,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Tuple should have at most 2 items after validation, not 3 [type=too_long, input_value=[0.0, 0.9, 1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
-     "json": "[{\"type\":\"too_long\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Tuple should have at most 2 items after validation, not 3\",\"input\":[0.0,0.9,1.0],\"ctx\":{\"field_type\":\"Tuple\",\"max_length\":2,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Tuple should have at most 2 items after validation, not 3\",\"input\":[0.0,0.9,1.0],\"ctx\":{\"field_type\":\"Tuple\",\"max_length\":2,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
     }
    }
   },
@@ -4157,7 +4283,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Tuple should have at most 2 items after validation, not 3 [type=too_long, input_value=[0.0, 0.9, 1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
-     "json": "[{\"type\":\"too_long\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Tuple should have at most 2 items after validation, not 3\",\"input\":[0.0,0.9,1.0],\"ctx\":{\"field_type\":\"Tuple\",\"max_length\":2,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Tuple should have at most 2 items after validation, not 3\",\"input\":[0.0,0.9,1.0],\"ctx\":{\"field_type\":\"Tuple\",\"max_length\":2,\"actual_length\":3},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
     }
    }
   },
@@ -4265,7 +4393,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=['0.1', '0.9'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=['1', '0.95'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[\"0.1\",\"0.9\"],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[\"1\",\"0.95\"],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[\"0.1\",\"0.9\"],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[\"1\",\"0.95\"],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -4375,7 +4505,9 @@
       }
      ],
      "str": "4 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0.0\n  Input should be a valid number [type=float_type, input_value='0.1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ndc_to_ac_efficiency_curve.0.1\n  Input should be a valid number [type=float_type, input_value='0.9', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ndc_to_ac_efficiency_curve.1.0\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ndc_to_ac_efficiency_curve.1.1\n  Input should be a valid number [type=float_type, input_value='0.95', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0,0],\"msg\":\"Input should be a valid number\",\"input\":\"0.1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0,1],\"msg\":\"Input should be a valid number\",\"input\":\"0.9\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1,0],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1,1],\"msg\":\"Input should be a valid number\",\"input\":\"0.95\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0,0],\"msg\":\"Input should be a valid number\",\"input\":\"0.1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0,1],\"msg\":\"Input should be a valid number\",\"input\":\"0.9\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1,0],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1,1],\"msg\":\"Input should be a valid number\",\"input\":\"0.95\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -4403,7 +4535,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Input should be a valid list [type=list_type, input_value=0.9, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid list\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid list\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -4431,7 +4565,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Input should be a valid list [type=list_type, input_value=0.9, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid list\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid list\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -4457,7 +4593,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Input should be a valid array [type=list_type, input_value=0.9, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid array\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid array\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -4483,7 +4621,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Input should be a valid array [type=list_type, input_value=0.9, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid array\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Input should be a valid array\",\"input\":0.9,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -4671,7 +4811,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -4699,7 +4841,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nnominal_power_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -4727,7 +4871,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_to_dc_efficiency\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -4755,7 +4901,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\nac_to_dc_efficiency\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"ac_to_dc_efficiency\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -4810,7 +4958,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve efficiency nan is outside of (0, 1]. [type=value_error, input_value=[[0.0, nan], [1.0, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency nan is outside of (0, 1].\",\"input\":[[0.0,NaN],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency nan is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve efficiency nan is outside of (0, 1].\",\"input\":[[0.0,NaN],[1.0,0.9]],\"ctx\":{\"error\":\"Efficiency curve efficiency nan is outside of (0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -4865,7 +5015,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.0, nan], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[1.0, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,NaN],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,NaN],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -4920,7 +5072,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileAdjustment\ndc_to_ac_efficiency_curve\n  Value error, Efficiency curve load fraction inf is outside of [0, 1]. [type=value_error, input_value=[[0.0, 0.9], [inf, 0.9]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction inf is outside of [0, 1].\",\"input\":[[0.0,0.9],[Infinity,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction inf is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, Efficiency curve load fraction inf is outside of [0, 1].\",\"input\":[[0.0,0.9],[Infinity,0.9]],\"ctx\":{\"error\":\"Efficiency curve load fraction inf is outside of [0, 1].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -4975,7 +5129,9 @@
       }
      ],
      "str": "2 validation errors for InverterProfileAdjustment\ndc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.0, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ndc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[inf, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[Infinity,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.0,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[Infinity,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -5865,7 +6021,9 @@
       }
      ],
      "str": "3 validation errors for InverterCommonSettings\nprofile_adjustment.dc_to_ac_efficiency_curve.0\n  Input should be a valid tuple [type=tuple_type, input_value=[0.05, 0.9], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nprofile_adjustment.dc_to_ac_efficiency_curve.1\n  Input should be a valid tuple [type=tuple_type, input_value=[0.4, 0.96], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nprofile_adjustment.dc_to_ac_efficiency_curve.2\n  Input should be a valid tuple [type=tuple_type, input_value=[1.0, 0.95], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
-     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.05,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.4,0.96],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\",2],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\",0],\"msg\":\"Input should be a valid tuple\",\"input\":[0.05,0.9],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\",1],\"msg\":\"Input should be a valid tuple\",\"input\":[0.4,0.96],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\",2],\"msg\":\"Input should be a valid tuple\",\"input\":[1.0,0.95],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
     }
    }
   },
@@ -6355,7 +6513,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -6387,7 +6547,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -6416,7 +6578,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -6445,7 +6609,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"inverter_profile\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -6474,7 +6640,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6503,7 +6671,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6529,7 +6699,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6555,7 +6727,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ninverter_profile\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"inverter_profile\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7111,7 +7285,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -7143,7 +7319,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -7172,7 +7350,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -7201,7 +7381,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":1.5,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -7233,7 +7415,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -7265,7 +7449,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -7294,7 +7480,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -7323,7 +7511,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -7614,7 +7804,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nbattery_id\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7643,7 +7835,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nbattery_id\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7669,7 +7863,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nbattery_id\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7695,7 +7891,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nbattery_id\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"battery_id\"],\"msg\":\"Input should be a valid string\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7727,7 +7925,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment\n  Input should be a valid dictionary or instance of InverterProfileAdjustment [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be a valid dictionary or instance of InverterProfileAdjustment\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be a valid dictionary or instance of InverterProfileAdjustment\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -7759,7 +7959,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment\n  Input should be a valid dictionary or instance of InverterProfileAdjustment [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be a valid dictionary or instance of InverterProfileAdjustment\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be a valid dictionary or instance of InverterProfileAdjustment\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -7788,7 +7990,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -7817,7 +8021,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"profile_adjustment\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"InverterProfileAdjustment\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -7851,7 +8057,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.nominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -7885,7 +8093,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.nominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -7914,7 +8124,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.nominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -7943,7 +8155,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.nominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"profile_adjustment\",\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -7977,7 +8191,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.dc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -8011,7 +8227,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.dc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -8040,7 +8258,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.dc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -8069,7 +8289,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\nprofile_adjustment.dc_to_ac_efficiency_curve\n  Value error, An efficiency curve needs at least two points. [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"profile_adjustment\",\"dc_to_ac_efficiency_curve\"],\"msg\":\"Value error, An efficiency curve needs at least two points.\",\"input\":[],\"ctx\":{\"error\":\"An efficiency curve needs at least two points.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -8623,7 +8845,9 @@
       }
      ],
      "str": "1 validation error for InverterCommonSettings\ndc_to_ac_efficiency_reference_load_fraction\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":NaN,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"dc_to_ac_efficiency_reference_load_fraction\"],\"msg\":\"Input should be less than or equal to 1\",\"input\":NaN,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },

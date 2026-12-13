@@ -107,6 +107,31 @@ def convert_former_source_curve_depth(depth: int) -> int:
     return found
 
 
+def convert_former_source_adjustment_depth(depth: int) -> int:
+    """Return the nesting depth of a curve that the former field and the adjustment both hold.
+
+    The curve is ``depth`` nested lists around ``0``, built here (too deep for a golden
+    file), once for the former field and once for the profile adjustment, so the conversion
+    compares the two item by item.
+    """
+    former_curve: Any = 0
+    adjustment_curve: Any = 0
+    for _ in range(depth):
+        former_curve = [former_curve]
+        adjustment_curve = [adjustment_curve]
+    item = {
+        "dc_to_ac_efficiency_curve": former_curve,
+        "profile_adjustment": {"dc_to_ac_efficiency_curve": adjustment_curve},
+    }
+    result = former.convert_former_source({"devices": {"inverters": {"p": item}}})
+    value = result["devices"]["inverters"]["p"]["profile_adjustment"]["dc_to_ac_efficiency_curve"]
+    found = 0
+    while isinstance(value, list):
+        value = value[0]
+        found += 1
+    return found
+
+
 def has_own_limits(group: str, document: Any) -> bool:
     """Return ``_has_own_limits`` of the device settings ``document`` of ``group``."""
     cls = InverterCommonSettings if group == "inverters" else BatteriesCommonSettings
@@ -750,6 +775,18 @@ def _failing_group_inputs() -> list[tuple[str, dict[str, Any]]]:
     return inputs
 
 
+def _convert_former_source_adjustment_depth_case() -> Case:
+    case = Case(
+        "devsettings/former/convert_former_source_adjustment_depth",
+        convert_former_source_adjustment_depth,
+        "A deeply nested curve in a former field and in the profile adjustment: the "
+        "comparison of the two within and beyond Python's recursion limit.",
+    )
+    for depth in (200, 5000, 9000, 10100, 20000):
+        case.call(f"depth {depth}", depth)
+    return case
+
+
 def _convert_former_source_curve_depth_case() -> Case:
     case = Case(
         "devsettings/former/convert_former_source_curve_depth",
@@ -1217,6 +1254,7 @@ def record() -> list[Case]:
         _move_former_import_limit_case(),
         _convert_former_source_case(),
         _convert_former_source_curve_depth_case(),
+        _convert_former_source_adjustment_depth_case(),
         _has_own_limits_case(),
         _convert_client_devices_case(),
         _convert_client_value_case(),

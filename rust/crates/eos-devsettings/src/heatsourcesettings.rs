@@ -14,7 +14,7 @@ use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value};
 
 use crate::common::{
-    ClassRegistry, after, before, clone_deep, field, float_of, is_blank, model_after, model_before,
+    ClassRegistry, after, before, field, float_of, is_blank, model_after, model_before,
     settings_base_config, settings_base_with, str_dict, value_error, x_scope,
 };
 use crate::devicebasesettings::devices_base_settings_builder;
@@ -74,7 +74,9 @@ fn forbid_config() -> Config {
     }
 }
 
-fn factory_of(class: Arc<ModelClass>) -> impl Fn() -> Value + Send + Sync + 'static {
+fn factory_of(
+    class: Arc<ModelClass>,
+) -> impl Fn() -> Result<Value, PyErrorValue> + Send + Sync + 'static {
     // `default_factory=Class` validates no input: the defaults, which the model validators
     // of the classes accept, so the instance equals one built without validation.
     move || model_construct(&class, Vec::new())
@@ -126,12 +128,12 @@ fn build_heat_pump_configuration() -> Arc<ModelClass> {
         .field(
             "defrost",
             Type::Model(Arc::clone(&defrost)),
-            Field::factory("HeatPumpDefrostSettings", factory_of(defrost)),
+            Field::try_factory("HeatPumpDefrostSettings", factory_of(defrost)),
         )
         .field(
             "electrical",
             Type::Model(Arc::clone(&electrical)),
-            Field::factory("HeatPumpElectricalSettings", factory_of(electrical)),
+            Field::try_factory("HeatPumpElectricalSettings", factory_of(electrical)),
         )
         .field(
             "heating_curve",
@@ -212,7 +214,7 @@ pub fn resolve_profile(
 /// `drop_retired_fields` (model validator, mode `before`).
 fn drop_retired_fields(data: &Value, warnings: &WarningSink) -> Value {
     let Value::Dict(dict) = data else {
-        return clone_deep(data);
+        return data.clone();
     };
     let present: Vec<&str> = RETIRED_FIELDS
         .iter()
@@ -220,7 +222,7 @@ fn drop_retired_fields(data: &Value, warnings: &WarningSink) -> Value {
         .filter(|name| dict.get_str(name).is_some())
         .collect();
     if present.is_empty() {
-        return clone_deep(data);
+        return data.clone();
     }
     let device_id = dict.get_str("device_id").unwrap_or(&Value::None);
     warnings(format!(
@@ -233,7 +235,7 @@ fn drop_retired_fields(data: &Value, warnings: &WarningSink) -> Value {
     for (key, value) in dict.iter() {
         let retired = matches!(key, Value::Str(key) if RETIRED_FIELDS.contains(&key.as_str()));
         if !retired {
-            kept.insert(clone_deep(key), clone_deep(value));
+            kept.insert(key.clone(), value.clone());
         }
     }
     Value::Dict(kept)
@@ -246,7 +248,7 @@ fn reject_boolean_power(value: &Value) -> Result<Value, FnError> {
             "Heat source power must be a finite number of watts",
         ));
     }
-    Ok(clone_deep(value))
+    Ok(value.clone())
 }
 
 /// `require_nonblank_identifiers` (field validator, mode `after`).
@@ -256,7 +258,7 @@ fn require_nonblank_identifiers(value: &Value) -> Result<Value, FnError> {
     {
         return Err(value_error("Heat source identifiers must not be blank"));
     }
-    Ok(clone_deep(value))
+    Ok(value.clone())
 }
 
 /// `require_unique_zone_ids` (field validator, mode `after`).
@@ -275,7 +277,7 @@ fn require_unique_zone_ids(value: &Value) -> Result<Value, FnError> {
     if duplicated {
         return Err(value_error("Heat source zone IDs must be unique"));
     }
-    Ok(clone_deep(value))
+    Ok(value.clone())
 }
 
 /// Python's truth value of an optional text field.

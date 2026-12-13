@@ -1,0 +1,85 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/former/convert_former_source_adjustment_depth",
+ "function": "parity.targets.devsettingsformer:convert_former_source_adjustment_depth",
+ "description": "A deeply nested curve in a former field and in the profile adjustment: the comparison of the two within and beyond Python's recursion limit.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "depth 200",
+   "args": {
+    "depth": 200
+   },
+   "result": 200
+  },
+  {
+   "label": "depth 5000",
+   "args": {
+    "depth": 5000
+   },
+   "result": 5000
+  },
+  {
+   "label": "depth 9000",
+   "args": {
+    "depth": 9000
+   },
+   "result": 9000
+  },
+  {
+   "label": "depth 10100",
+   "args": {
+    "depth": 10100
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "depth 20000",
+   "args": {
+    "depth": 20000
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  }
+ ]
+}
