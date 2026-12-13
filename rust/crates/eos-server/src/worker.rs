@@ -17,10 +17,14 @@ use eos_http::log::LogSink;
 use eos_http::problem::{HttpException, Raised};
 use eos_http::request::Request;
 use eos_http::{dashboard, docs, eosredirect, eosroutes};
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 
 /// The stateful operations between the documentation and redirect routes.
 pub trait Service {
+    /// Publish the health response at startup and after every operation.
+    /// The HTTP event loop can then answer probes even during a long update.
+    fn health(&self) -> HandlerResult;
+
     /// Dispatch an operation. The request has the path parameters of the
     /// matched row and the body of operations that read one.
     ///
@@ -30,17 +34,19 @@ pub trait Service {
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult;
 }
 
-type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
+type Job<S> = Box<dyn FnOnce(&mut S, &watch::Sender<HandlerResult>) + Send>;
 
 /// A handle to the shared service. Clones access the same owner.
 pub struct Worker<S> {
     queue: mpsc::Sender<Job<S>>,
+    health: watch::Receiver<HandlerResult>,
 }
 
 impl<S> Clone for Worker<S> {
     fn clone(&self) -> Self {
         Self {
             queue: self.queue.clone(),
+            health: self.health.clone(),
         }
     }
 }
@@ -48,7 +54,7 @@ impl<S> Clone for Worker<S> {
 /// Limit retained request bodies while a slow operation is in progress.
 const QUEUE_SIZE: usize = 8;
 
-impl<S: 'static> Worker<S> {
+impl<S: Service + 'static> Worker<S> {
     /// Construct the service on its owning thread. Returns only once startup
     /// has succeeded. Dropping all the handles drains the queue and drops the
     /// service on the owner thread.
@@ -70,47 +76,43 @@ impl<S: 'static> Worker<S> {
                         return;
                     }
                 };
-                if ready.send(Ok(())).is_err() {
+                let (publish, health) = watch::channel(service.health());
+                if ready.send(Ok(health)).is_err() {
                     return;
                 }
                 while let Some(job) = receiver.blocking_recv() {
-                    job(&mut service);
+                    job(&mut service, &publish);
                 }
             })?;
-        started
+        let health = started
             .await
             .map_err(|_| io::Error::other("EOS service initialization failed"))??;
-        Ok(Self { queue })
+        Ok(Self { queue, health })
     }
 
-    /// Enqueue one operation without holding up other connections. Skip work
-    /// cancelled before dispatch. Once begun, a mutation always runs to completion.
+    /// Wait asynchronously for queue space. Once accepted, an operation runs
+    /// to completion even if the caller disconnects.
     ///
     /// # Errors
     ///
-    /// Returns 503 when all queue slots are occupied or the service has stopped.
+    /// Returns 503 if the service has stopped, or 500 on a panic in the operation.
     pub async fn call<R: Send + 'static>(
         &self,
         operation: impl FnOnce(&mut S) -> R + Send + 'static,
     ) -> Result<R, Raised> {
         let (answer, result) = oneshot::channel();
         self.queue
-            .try_send(Box::new(move |state| {
-                if !answer.is_closed() {
-                    let result =
-                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| operation(state)))
-                            .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"));
-                    let _ = answer.send(result);
-                }
+            .send(Box::new(move |state, publish| {
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let value = operation(state);
+                    let _ = publish.send_replace(state.health());
+                    value
+                }))
+                .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"));
+                let _ = answer.send(result);
             }))
-            .map_err(|error| match error {
-                mpsc::error::TrySendError::Full(_) => {
-                    HttpException::new(503, "EOS service is busy")
-                }
-                mpsc::error::TrySendError::Closed(_) => {
-                    HttpException::new(503, "EOS service stopped")
-                }
-            })?;
+            .await
+            .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
         result
             .await
             .map_err(|_| HttpException::new(503, "EOS service stopped"))?
@@ -137,7 +139,15 @@ impl<S: Service + 'static> Worker<S> {
             let worker = self.clone();
             let handler = Handler::asynchronous(move |request| {
                 let worker = worker.clone();
-                async move { worker.call(move |state| state.handle(row, request)).await? }
+                async move {
+                    if row.2 == "fastapi_health_get" {
+                        if worker.queue.is_closed() {
+                            return Err(HttpException::new(503, "EOS service stopped").into());
+                        }
+                        return worker.health.borrow().clone();
+                    }
+                    worker.call(move |state| state.handle(row, request)).await?
+                }
             });
             app.push(eosroutes::route(row, handler).map_err(io::Error::other)?);
         }

@@ -11835,10 +11835,11 @@ redirects.
 
 `eos_server::worker` constructs the state shared by the handlers and maintenance
 jobs on one blocking thread. The API routes enqueue work there. Documentation
-and dashboard files remain available on the event loop. There is room for eight
-queued calls in addition to the active one. A full or closed queue returns 503.
-The owner skips cancelled jobs before dispatch and finishes a mutation already
-in progress even if its caller disconnects.
+and dashboard files remain available on the event loop. Health probes read the
+most recently published snapshot without waiting for ongoing work. There is
+room for eight queued calls in addition to the active one. Other callers wait
+asynchronously for space. A stopped service returns 503. Once accepted, an
+operation runs to completion even if its caller disconnects.
 
 `eos-server/tests/worker.rs` exercises the router with a thread-confined store.
 After building the web app, run the optional loopback check from `rust/` with

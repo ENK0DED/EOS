@@ -21,6 +21,15 @@ use tokio::sync::oneshot;
 struct Store(Rc<Vec<u8>>);
 
 impl Service for Store {
+    fn health(&self) -> HandlerResult {
+        Ok(Reply::Response(Response::new(
+            200,
+            self.0.as_ref().clone(),
+            None,
+            &[],
+        )))
+    }
+
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         match row.2 {
             "fastapi_config_put" => self.0 = Rc::new(request.body),
@@ -74,7 +83,8 @@ async fn mutations_and_reads_share_one_owner() {
             ..Request::default()
         })
         .await;
-    assert_eq!(response.status, 409);
+    assert_eq!(response.status, 200);
+    assert_eq!(response.body, br#"{"value":42}"#);
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -105,8 +115,47 @@ async fn static_routes_stay_available_during_a_blocking_operation() {
         })
         .await;
     assert_eq!(response.status, 200);
+    let app = Arc::new(app);
+    let request = Request {
+        path: "/v1/config".into(),
+        method: "GET".into(),
+        ..Request::default()
+    };
+    // Poll once to enqueue the write, then simulate a disconnected caller.
+    {
+        let mut write = std::pin::pin!(app.handle(Request {
+            method: "PUT".into(),
+            body: b"42".to_vec(),
+            ..request.clone()
+        }));
+        std::future::poll_fn(|cx| {
+            assert!(write.as_mut().poll(cx).is_pending());
+            std::task::Poll::Ready(())
+        })
+        .await;
+    }
+    let mut reads = Vec::new();
+    for _ in 0..12 {
+        let app = Arc::clone(&app);
+        let read = request.clone();
+        reads.push(tokio::spawn(async move { app.handle(read).await }));
+    }
+    tokio::task::yield_now().await;
+    let health = app.handle(Request {
+        path: "/v1/health".into(),
+        ..request
+    });
+    let response = tokio::time::timeout(std::time::Duration::from_millis(100), health)
+        .await
+        .unwrap();
+    assert_eq!(response.status, 200);
     release.send(()).unwrap();
     job.await.unwrap();
+    for read in reads {
+        let response = read.await.unwrap();
+        assert_eq!(response.status, 200);
+        assert_eq!(response.body, b"42");
+    }
 }
 
 /// Run explicitly after the web build. Normal Rust tests require no JS toolchain.
