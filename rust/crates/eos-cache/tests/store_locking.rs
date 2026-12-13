@@ -219,14 +219,16 @@ fn delete_takes_its_cutoff_before_the_lock() {
 }
 
 /// `coreabc.py:217–219`: `_config_eos = ConfigEOS()` before `finally:
-/// _config_eos_setup_running = False`. A thread that sees the setup running never sees
-/// "Config access before init." afterwards: it sees the setup or the configuration.
+/// _config_eos_setup_running = False`. A reader's two checks (`_config_eos is None`, then
+/// the flag) can straddle the end of the setup in both orders, so a reader may still see
+/// "Config access before init."; with the reference's order the configuration is
+/// published by then, as the flag was cleared after it.
 ///
-/// The gap of the opposite order lies between two statements, so a run finds it only by
-/// chance; the test repeats the race.
+/// The opposite order leaves a gap of two statements, which a run finds only by chance;
+/// the test repeats the race.
 #[test]
 fn the_configuration_is_published_before_its_setup_ends() {
-    for _ in 0..300 {
+    for _ in 0..3000 {
         let registry = Arc::new(Registry::new());
         let (seen_setup, setup_seen) = mpsc::channel::<()>();
         let setup_seen = Arc::new(Mutex::new(setup_seen));
@@ -249,10 +251,12 @@ fn the_configuration_is_published_before_its_setup_ends() {
                             let _ = seen_setup.send(());
                         }
                     }
-                    Err(e) if !setup => {
-                        assert_eq!(e.message, "Config access before init.");
+                    Err(e) if e.message == "Config access before init." => {
+                        if setup && !reader.config_initialized() {
+                            return Err("the setup ended before the configuration was published");
+                        }
                     }
-                    Err(e) => return Err(e.message),
+                    Err(_) => return Err("another error"),
                 }
             }
         });
