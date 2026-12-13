@@ -26371,6 +26371,3819 @@
    }
   },
   {
+   "label": "TimeWindowSequence[TimeWindow] UTC python empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {},
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python empty",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {},
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {},
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00"
+      },
+      {
+       "start_time": "22:00",
+       "duration": "2 hours",
+       "value": 1
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None), TimeWindow(start_time=Time(22, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ],
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [22, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null},{\"start_time\":\"22:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python windows",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00"
+      },
+      {
+       "start_time": "22:00",
+       "duration": "2 hours",
+       "value": 1
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None), TimeWindow(start_time=Time(22, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ],
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [22, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null},{\"start_time\":\"22:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00"
+      },
+      {
+       "start_time": "22:00",
+       "duration": "2 hours",
+       "value": 1
+      }
+     ]
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None), TimeWindow(start_time=Time(22, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ],
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [22, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null},{\"start_time\":\"22:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\"}, {\"start_time\": \"22:00\", \"duration\": \"2 hours\", \"value\": 1}]}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None), TimeWindow(start_time=Time(22, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ],
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [22, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null},{\"start_time\":\"22:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict windows",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\"}, {\"start_time\": \"22:00\", \"duration\": \"2 hours\", \"value\": 1}]}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None), TimeWindow(start_time=Time(22, 0, 0, 0), duration=Duration(hours=2), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ],
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [22, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        },
+        {
+         "start_time": "22:00:00.000000",
+         "duration": "2 hours",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null},{\"start_time\":\"22:00:00.000000\",\"duration\":\"2 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}, {\"start_time\": \"22:00:00.000000\", \"duration\": \"2 hours\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python bad window",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "x",
+       "duration": "soon"
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "start_time"],
+       "msg": "Value error, Invalid time value: x",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: x"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "duration"],
+       "msg": "Value error, Invalid time string format 'soon'",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time string format 'soon'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for TimeWindowSequence[TimeWindow]\nwindows.0.start_time\n  Value error, Invalid time value: x [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwindows.0.duration\n  Value error, Invalid time string format 'soon' [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"start_time\"],\"msg\":\"Value error, Invalid time value: x\",\"input\":\"x\",\"ctx\":{\"error\":\"Invalid time value: x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"duration\"],\"msg\":\"Value error, Invalid time string format 'soon'\",\"input\":\"soon\",\"ctx\":{\"error\":\"Invalid time string format 'soon'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python bad window",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "x",
+       "duration": "soon"
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "start_time"],
+       "msg": "Value error, Invalid time value: x",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: x"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "duration"],
+       "msg": "Value error, Invalid time string format 'soon'",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time string format 'soon'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for TimeWindowSequence[TimeWindow]\nwindows.0.start_time\n  Value error, Invalid time value: x [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwindows.0.duration\n  Value error, Invalid time string format 'soon' [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"start_time\"],\"msg\":\"Value error, Invalid time value: x\",\"input\":\"x\",\"ctx\":{\"error\":\"Invalid time value: x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"duration\"],\"msg\":\"Value error, Invalid time string format 'soon'\",\"input\":\"soon\",\"ctx\":{\"error\":\"Invalid time string format 'soon'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict bad window",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "x",
+       "duration": "soon"
+      }
+     ]
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "start_time"],
+       "msg": "Value error, Invalid time value: x",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: x"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "duration"],
+       "msg": "Value error, Invalid time string format 'soon'",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time string format 'soon'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for TimeWindowSequence[TimeWindow]\nwindows.0.start_time\n  Value error, Invalid time value: x [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwindows.0.duration\n  Value error, Invalid time string format 'soon' [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"start_time\"],\"msg\":\"Value error, Invalid time value: x\",\"input\":\"x\",\"ctx\":{\"error\":\"Invalid time value: x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"duration\"],\"msg\":\"Value error, Invalid time string format 'soon'\",\"input\":\"soon\",\"ctx\":{\"error\":\"Invalid time string format 'soon'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json bad window",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"x\", \"duration\": \"soon\"}]}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "start_time"],
+       "msg": "Value error, Invalid time value: x",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: x"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "duration"],
+       "msg": "Value error, Invalid time string format 'soon'",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time string format 'soon'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for TimeWindowSequence[TimeWindow]\nwindows.0.start_time\n  Value error, Invalid time value: x [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwindows.0.duration\n  Value error, Invalid time string format 'soon' [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"start_time\"],\"msg\":\"Value error, Invalid time value: x\",\"input\":\"x\",\"ctx\":{\"error\":\"Invalid time value: x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"duration\"],\"msg\":\"Value error, Invalid time string format 'soon'\",\"input\":\"soon\",\"ctx\":{\"error\":\"Invalid time string format 'soon'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict bad window",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"x\", \"duration\": \"soon\"}]}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "start_time"],
+       "msg": "Value error, Invalid time value: x",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: x"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "windows", 0, "duration"],
+       "msg": "Value error, Invalid time string format 'soon'",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time string format 'soon'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "2 validation errors for TimeWindowSequence[TimeWindow]\nwindows.0.start_time\n  Value error, Invalid time value: x [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwindows.0.duration\n  Value error, Invalid time string format 'soon' [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"start_time\"],\"msg\":\"Value error, Invalid time value: x\",\"input\":\"x\",\"ctx\":{\"error\":\"Invalid time value: x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"windows\",0,\"duration\"],\"msg\":\"Value error, Invalid time string format 'soon'\",\"input\":\"soon\",\"ctx\":{\"error\":\"Invalid time string format 'soon'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python not a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": "x"
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python not a list",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": "x"
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict not a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": "x"
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json not a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": \"x\"}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid array",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid array [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid array\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict not a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": \"x\"}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid array",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid array [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid array\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": null
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python none",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": null
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": null
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid list",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid list\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": null}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": null}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid array",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid array [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid array\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "tuple",
+      {
+       "start_time": "08:00"
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python tuple",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "tuple",
+      {
+       "start_time": "08:00"
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "tuple",
+      {
+       "start_time": "08:00"
+      }
+     ]
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "error": {
+     "title": "TimeWindowSequence[TimeWindow]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "windows"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "tuple",
+        {
+         "start_time": "08:00"
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for TimeWindowSequence[TimeWindow]\nwindows\n  Input should be a valid list [type=list_type, input_value=({'start_time': '08:00'},), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"windows\"],\"msg\":\"Input should be a valid list\",\"input\":[{\"start_time\":\"08:00\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\"}]}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict tuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\"}]}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python window instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=1), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "1 hour",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "1 hour",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"1 hour\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python window instance",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=1), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "1 hour",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "1 hour",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"1 hour\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict window instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(hours=1), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["duration", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "1 hour",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "1 hour",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"1 hour\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"1 hour\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python value window instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [9, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[ValueTimeWindow(start_time=Time(9, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None, value=1.0)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "ValueTimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [9, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null,
+          "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+         },
+         ["start_time", "value"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "09:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "09:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"09:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"09:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python value window instance",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [9, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[ValueTimeWindow(start_time=Time(9, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None, value=1.0)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "ValueTimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [9, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null,
+          "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+         },
+         ["start_time", "value"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "09:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "09:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"09:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"09:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict value window instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [9, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[ValueTimeWindow(start_time=Time(9, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None, value=1.0)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "ValueTimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [9, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null,
+          "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+         },
+         ["start_time", "value"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "09:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "09:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"09:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"09:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python negative value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00",
+       "value": -1
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python negative value",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00",
+       "value": -1
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict negative value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00",
+       "value": -1
+      }
+     ]
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json negative value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\", \"value\": -1}]}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict negative value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\", \"value\": -1}]}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=None, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": null,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": null,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": null, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00",
+       "day_of_week": "Friday"
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=4, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": 4,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["day_of_week", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":4,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": 4, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python day name",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00",
+       "day_of_week": "Friday"
+      }
+     ]
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=4, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": 4,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["day_of_week", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":4,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": 4, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": [
+      "list",
+      {
+       "start_time": "08:00",
+       "day_of_week": "Friday"
+      }
+     ]
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=4, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": 4,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["day_of_week", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":4,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": 4, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\", \"day_of_week\": \"Friday\"}]}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=4, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": 4,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["day_of_week", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":4,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": 4, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict day name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [{\"start_time\": \"08:00\", \"day_of_week\": \"Friday\"}]}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[TimeWindow(start_time=Time(8, 0, 0, 0), duration=Duration(), end_time=None, day_of_week=4, date=None, month=None, locale=None)])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": [
+        "list",
+        [
+         "model",
+         "TimeWindow",
+         {
+          "start_time": [
+           "time",
+           "eos",
+           [8, 0, 0, 0],
+           0,
+           null
+          ],
+          "duration": ["duration", "pydantic", 0, 0, 0, 0, 0],
+          "end_time": null,
+          "day_of_week": 4,
+          "date": null,
+          "month": null,
+          "locale": null
+         },
+         ["day_of_week", "start_time"],
+         null
+        ]
+       ]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": [
+        "list",
+        {
+         "start_time": "08:00:00.000000",
+         "duration": "PT0S",
+         "end_time": null,
+         "day_of_week": 4,
+         "date": null,
+         "month": null,
+         "locale": null
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[{\"start_time\":\"08:00:00.000000\",\"duration\":\"PT0S\",\"end_time\":null,\"day_of_week\":4,\"date\":null,\"month\":null,\"locale\":null}]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": null, \"day_of_week\": 4, \"date\": null, \"month\": null, \"locale\": null}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC python extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": ["list"],
+     "colour": "red"
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] Berlin python extra",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": ["list"],
+     "colour": "red"
+    },
+    "kind": "python",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": {
+     "windows": ["list"],
+     "colour": "red"
+    },
+    "kind": "strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [], \"colour\": \"red\"}",
+    "kind": "json",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
+   "label": "TimeWindowSequence[TimeWindow] UTC json_strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence[TimeWindow]",
+    "data": "{\"windows\": [], \"colour\": \"red\"}",
+    "kind": "json_strict",
+    "day_names": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TimeWindowSequence[TimeWindow](windows=[])"
+     },
+     "fields_set": ["windows"],
+     "value": [
+      "model",
+      "TimeWindowSequence[TimeWindow]",
+      {
+       "windows": ["list"]
+      },
+      ["windows"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"windows\":[]}"
+     },
+     "eos_dump_json": {
+      "ok": "{\"windows\": []}"
+     }
+    }
+   }
+  },
+  {
    "label": "TimeWindowSequence[ValueTimeWindow] UTC python empty",
    "args": {
     "ctx": {

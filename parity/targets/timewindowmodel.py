@@ -44,6 +44,8 @@ from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX
 from parity.targets.timewindow import GERMAN_PROCESS, _process_day_names
 
 GENERIC = configabc.TimeWindowSequence[configabc.ValueTimeWindow]
+# The parametrization tests/test_configabc.py uses.
+WINDOWS_GENERIC = configabc.TimeWindowSequence[configabc.TimeWindow]
 
 # The clock late in the evening, 2024-06-15 23:30 UTC: Sunday already in Berlin.
 LATE_NOW = 1_718_494_200_000_000
@@ -56,6 +58,7 @@ MODELS: dict[str, type[BaseModel]] = {
         configabc.TimeWindow,
         configabc.ValueTimeWindow,
         configabc.TimeWindowSequence,
+        WINDOWS_GENERIC,
         GENERIC,
         configabc.ValueTimeWindowSequence,
         configabc.CycleTimeWindowSequence,
@@ -534,6 +537,42 @@ def transform_to_duration(
         return encode(configabc.TimeWindow.transform_to_duration(given))
 
 
+def require_naive_time(ctx: dict[str, Any], value: Any) -> Any:
+    """Call the after-validator ``TimeWindow.require_naive_time`` on ``value`` directly."""
+    with _context(ctx):
+        return encode(configabc.TimeWindow.require_naive_time(decode(value, MODELS)))
+
+
+def _naive_time_case() -> Case:
+    case = Case(
+        "timewindow_model/time_window/require_naive_time",
+        require_naive_time,
+        "The after-validator of start_time and end_time called directly on any value: None"
+        " and a naive time as they are, the zone of an aware time or date-time dropped (its"
+        " fold and class kept), the AttributeError of tzinfo for any other value.",
+    )
+    berlin = pendulum.timezone("Europe/Berlin")
+    utc = datetime.timezone.utc
+    for label, value in [
+        ("none", None),
+        ("str", "08:00"),
+        ("int", 5),
+        ("naive eos time", dtu.Time(8, 30)),
+        ("aware eos time", dtu.Time(8, 30, tzinfo=berlin)),
+        ("aware stdlib time with fold", datetime.time(8, 30, 1, 2, tzinfo=utc, fold=1)),
+        ("aware pendulum date-time with fold",
+         pendulum.datetime(2024, 10, 27, 2, 30, tz="Europe/Berlin", fold=1)),
+        ("aware stdlib date-time", datetime.datetime(2024, 3, 1, 7, 45, tzinfo=utc)),
+        ("naive date-time", pendulum.naive(2024, 3, 1, 7, 45)),
+        ("date", pendulum.Date(2024, 3, 1)),
+        ("stdlib date", datetime.date(2024, 3, 1)),
+        ("duration", pendulum_dt.Duration(hours=1)),
+        ("window", configabc.TimeWindow.model_validate({"start_time": "08:00"})),
+    ]:  # fmt: skip
+        case.call(label, UTC_CTX, encode(value))
+    return case
+
+
 def _transform_case() -> Case:
     case = Case(
         "timewindow_model/time_window/transform_to_duration",
@@ -763,6 +802,8 @@ def _equal_case() -> Case:
         ("TimeWindowSequence", "sequence", {"windows": [{"start_time": "08:00"}]}, {}),
         (GENERIC.__name__, "generic", {"windows": [{"start_time": "08:00"}]},
          {"windows": []}),
+        (WINDOWS_GENERIC.__name__, "windows generic", {"windows": [{"start_time": "08:00"}]},
+         {}),
         ("CycleTimeWindowSequence", "cycles", {"windows": [{"start_time": "08:00",
                                                             "value": 1}]}, {}),
     ):  # fmt: skip
@@ -943,6 +984,10 @@ def _sequences() -> list[tuple[str, str, bool, dict[str, Any]]]:
         ("empty", "TimeWindowSequence", False, {"windows": []}),
         ("three", "TimeWindowSequence", False, {"windows": [day, night, monday]}),
         ("four", "TimeWindowSequence", False, {"windows": [late, monday, day, night]}),
+        ("windows in the generic class", WINDOWS_GENERIC.__name__, False,
+         {"windows": [day, night, monday]}),
+        ("a value window in the windows generic class", WINDOWS_GENERIC.__name__, False,
+         {"windows": [valued, day]}),
         ("value windows in the generic class", GENERIC.__name__, False,
          {"windows": [{**day, "value": 1.5}, {**night, "value": 0.5}]}),
         ("a value window in the base class", "TimeWindowSequence", False,
@@ -1365,6 +1410,7 @@ def record() -> list[Case]:
                 _describe_case(),
                 _validate_case(),
                 _transform_case(),
+                _naive_time_case(),
                 _construct_case(),
                 _day_validator_case(),
                 _assign_case(),

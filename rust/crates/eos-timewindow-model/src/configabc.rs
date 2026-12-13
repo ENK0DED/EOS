@@ -34,12 +34,15 @@ use eos_timewindow::configabc::{
 /// `__module__` of every class.
 pub const MODULE: &str = "akkudoktoreos.config.configabc";
 
-/// The names of the six classes, as `__name__` gives them.
+/// The names of the seven classes, as `__name__` gives them.
 pub const TIME_WINDOW: &str = "TimeWindow";
 /// `ValueTimeWindow`.
 pub const VALUE_TIME_WINDOW: &str = "ValueTimeWindow";
 /// `TimeWindowSequence`, generic over `TimeWindowT`.
 pub const TIME_WINDOW_SEQUENCE: &str = "TimeWindowSequence";
+/// `TimeWindowSequence[TimeWindow]`, the parametrized class pydantic creates (the one
+/// `tests/test_configabc.py` uses).
+pub const WINDOWS_GENERIC: &str = "TimeWindowSequence[TimeWindow]";
 /// `TimeWindowSequence[ValueTimeWindow]`, the parametrized class pydantic creates.
 pub const VALUE_WINDOWS_GENERIC: &str = "TimeWindowSequence[ValueTimeWindow]";
 /// `ValueTimeWindowSequence`.
@@ -50,7 +53,7 @@ pub const CYCLE_TIME_WINDOW_SEQUENCE: &str = "CycleTimeWindowSequence";
 /// `calendar.day_name` of a process, Monday first.
 pub type DayNames = [String; 7];
 
-/// The six classes, declared for one set of process weekday names.
+/// The seven classes, declared for one set of process weekday names.
 #[derive(Clone)]
 pub struct Models {
     /// `TimeWindow`.
@@ -59,6 +62,8 @@ pub struct Models {
     pub value_time_window: Arc<ModelClass>,
     /// `TimeWindowSequence(SettingsBaseModel, Generic[TimeWindowT])`.
     pub time_window_sequence: Arc<ModelClass>,
+    /// `TimeWindowSequence[TimeWindow]`.
+    pub windows_generic: Arc<ModelClass>,
     /// `TimeWindowSequence[ValueTimeWindow]`.
     pub value_windows_generic: Arc<ModelClass>,
     /// `ValueTimeWindowSequence(TimeWindowSequence[ValueTimeWindow])`.
@@ -104,6 +109,14 @@ impl Models {
                 windows_field("List of TimeWindow objects that make up this sequence."),
             )
             .build();
+        let windows_generic = settings_base_model(WINDOWS_GENERIC)
+            .generic_of(&time_window_sequence)
+            .field(
+                "windows",
+                Type::list(Type::Model(Arc::clone(&time_window))),
+                windows_field("List of TimeWindow objects that make up this sequence."),
+            )
+            .build();
         let value_windows_generic = settings_base_model(VALUE_WINDOWS_GENERIC)
             .generic_of(&time_window_sequence)
             .field(
@@ -135,6 +148,7 @@ impl Models {
             time_window,
             value_time_window,
             time_window_sequence,
+            windows_generic,
             value_windows_generic,
             value_time_window_sequence,
             cycle_time_window_sequence,
@@ -142,12 +156,14 @@ impl Models {
         }
     }
 
-    /// The six classes, in the order of the module.
-    pub fn all(&self) -> [&Arc<ModelClass>; 6] {
+    /// The seven classes, in the order of the module (the parametrized ones after
+    /// `TimeWindowSequence`).
+    pub fn all(&self) -> [&Arc<ModelClass>; 7] {
         [
             &self.time_window,
             &self.value_time_window,
             &self.time_window_sequence,
+            &self.windows_generic,
             &self.value_windows_generic,
             &self.value_time_window_sequence,
             &self.cycle_time_window_sequence,
@@ -264,7 +280,7 @@ fn window_fields(builder: ModelBuilder, day_names: &Arc<DayNames>) -> ModelBuild
             &["start_time", "end_time"],
             "require_naive_time",
             FieldValidatorFn::After(Arc::new(|value: &Value, _: &Info| {
-                Ok(require_naive_time(value))
+                require_naive_time(value).map_err(FnError::Other)
             })),
         )
         .field_validator(
@@ -320,15 +336,38 @@ pub fn fn_error(error: &Error) -> FnError {
 
 // ---------------------------------------------------------------- validators
 
-/// `TimeWindow.require_naive_time(value)` on the `Time` the field schema returned (or the
-/// `None` of `end_time`).
-pub fn require_naive_time(value: &Value) -> Value {
-    match as_time(value) {
-        Some(time) => {
-            TimeWindow::require_naive_time(Some(time.clone())).map_or(Value::None, from_time)
-        }
-        None => value.clone(),
+/// `TimeWindow.require_naive_time(value)`: `None` as it is, an aware time or date-time
+/// with `replace(tzinfo=None)` (its fold and class kept), a naive one as it is. The field
+/// validator only hands it the `Time` of the field schema or the `None` of `end_time`.
+///
+/// # Errors
+///
+/// The `AttributeError` of `value.tzinfo` for a value of any other type.
+pub fn require_naive_time(value: &Value) -> Result<Value, PyErrorValue> {
+    if matches!(value, Value::None) {
+        return Ok(Value::None);
     }
+    if let Some(time) = as_time(value) {
+        return Ok(
+            TimeWindow::require_naive_time(Some(time.clone())).map_or(Value::None, from_time)
+        );
+    }
+    if let Some(dt) = pt::objects::as_datetime(value) {
+        return Ok(match dt.tz {
+            Some(_) => pt::objects::from_datetime(DateTime {
+                tz: None,
+                ..dt.clone()
+            }),
+            None => value.clone(),
+        });
+    }
+    Err(match value {
+        Value::Model(model) => match model.getattr("tzinfo") {
+            Err(error) => error,
+            Ok(_) => no_attribute(value, "tzinfo"),
+        },
+        other => no_attribute(other, "tzinfo"),
+    })
 }
 
 /// `TimeWindow.transform_to_duration(value)`: `to_duration(value)` of any value.

@@ -948,6 +948,21 @@ fn transform_to_duration() -> Result<(), Error> {
         .map_err(|_| Error::Value("the replay thread panicked".into()))?
 }
 
+/// The after-validator of `start_time` and `end_time`, called directly.
+#[test]
+fn require_naive_time() -> Result<(), Error> {
+    let registry = registry(configabc::models());
+    replay("timewindow_model/time_window/require_naive_time", |call| {
+        let value = decoded(call.arg("value")?, &registry);
+        let outcome = with_context(context(call)?, || {
+            configabc::require_naive_time(&value)
+                .map(|v| encode(&v))
+                .map_err(|e| raised(&e))
+        });
+        Ok(call.compare_outcome(outcome))
+    })
+}
+
 /// The fields of a plain window as `getattr(window, name, None)` of the target gives them,
 /// with `value` for a value window (`Some`).
 fn plain_fields(

@@ -562,6 +562,50 @@
    }
   },
   {
+   "label": "TimeWindowSequence[TimeWindow]",
+   "args": {
+    "model": "TimeWindowSequence[TimeWindow]"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "windows",
+      "required": false,
+      "default": null,
+      "factory": ["list"],
+      "factory_name": "list",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of TimeWindow objects that make up this sequence."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[TimeWindow]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
+   }
+  },
+  {
    "label": "TimeWindowSequence[ValueTimeWindow]",
    "args": {
     "model": "TimeWindowSequence[ValueTimeWindow]"
