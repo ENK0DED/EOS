@@ -11102,3 +11102,30 @@ until their packages land. The registry preserves Python's failure to serialize
 a nonempty map keyed by a resource model. Forecast grids, appliance cycles and registry histories
 have explicit size limits. HTTP, legacy hourly conversion, PDFs and the schema
 descriptions of the runtime models are outside this crate.
+
+## The electricity price providers (`eos-pricefeed`)
+
+`priceabc` shares cadence detection, median or Holt-Winters extrapolation and fee
+alignment with feed-in tariffs. `elecpriceabc` adds consumption charges before VAT.
+`pricefeed/base` shows why a new coverage interval can differ from the forecast
+interval, and why mixed spacing needs a forward-filled 15-minute grid.
+`pricefeed/update_*` replays Akkudoktor, Energy-Charts, SMARD and Tibber through
+fixture transports, including stored values and bounded hourly and quarter-hourly
+optimizer reads. `pricefeed/{hours,features,correct}` covers the Berlin market days,
+D+2 through D+5 revision fits, immutable daily issues and shifted price bands.
+
+The synchronous updates take `PriceInputs` until the provider trait exists. The
+optional one-hour cache revalidates response bytes in its own namespace. Python
+replay bypasses the file cache and Rust tests exercise it separately. `RevisionInputs`
+takes Stage A and the price curve from the residual-load engine. Scalar dot products
+can round differently from NumPy. Framework scheduling and cancellation, fixed and
+imported prices, residual-load training and calibration, and feed-in providers belong
+to other packages. Only the time-series operations these call sites use are ported.
+
+To bound work, each response or revision file is limited to 4 MiB, 24 levels,
+128 members per object, 32,768 entries per array and 120,000 separators between
+items. Timestamp text is limited to 128 bytes and SMARD to 16 selected chunks.
+Price grids and forecasts allow 32,768 slots, seasonal fits 10,000 observations
+and a period of 672. The port checks the resampling span including adjacent records
+and refuses writes requiring over four million record shifts. Revision snapshots
+allow 128 hours and 128 quantile bands.
