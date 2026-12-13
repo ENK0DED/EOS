@@ -1459,10 +1459,50 @@ pub(crate) fn int_digit_limit(int: &Int) -> Result<(), PyErrorValue> {
     })
 }
 
+/// Returns the module of the exception class `class` with a trailing dot, as `repr` of the
+/// class writes it: the exception classes pydantic and pydantic-core define (exported by
+/// `pydantic`, `pydantic.errors`, `pydantic.warnings`, `pydantic.json_schema` and
+/// `pydantic_core`), and `""` for any other name, which `repr` writes as a builtin.
+fn exception_module(class: &str) -> &'static str {
+    match class {
+        "PydanticCustomError"
+        | "PydanticKnownError"
+        | "PydanticOmit"
+        | "PydanticSerializationError"
+        | "PydanticSerializationUnexpectedValue"
+        | "PydanticUseDefault"
+        | "SchemaError"
+        | "ValidationError" => "pydantic_core._pydantic_core.",
+        "PydanticForbiddenQualifier"
+        | "PydanticImportError"
+        | "PydanticInvalidForJsonSchema"
+        | "PydanticSchemaGenerationError"
+        | "PydanticUndefinedAnnotation"
+        | "PydanticUserError" => "pydantic.errors.",
+        "ArbitraryTypeWarning"
+        | "CoreSchemaGenerationWarning"
+        | "GenericBeforeBaseModelWarning"
+        | "PydanticDeprecatedSince20"
+        | "PydanticDeprecatedSince26"
+        | "PydanticDeprecatedSince29"
+        | "PydanticDeprecatedSince210"
+        | "PydanticDeprecatedSince211"
+        | "PydanticDeprecatedSince212"
+        | "PydanticDeprecatedSince214"
+        | "PydanticDeprecationWarning"
+        | "PydanticExperimentalWarning"
+        | "TypedDictExtraConfigWarning"
+        | "UnsupportedFieldAttributeWarning" => "pydantic.warnings.",
+        "PydanticJsonSchemaWarning" => "pydantic.json_schema.",
+        _ => "",
+    }
+}
+
 impl Value {
     /// Returns `repr(type(v))`: `<class 'int'>`, `<enum 'Color'>`, `<class 'module.Model'>`
     /// ([`ModelClass::repr`](crate::schema::ModelClass::repr)), the class of an exception in
-    /// its module (the builtins, `pydantic_core._pydantic_core`, `pydantic.errors`), and of
+    /// its module (the builtins, or `pydantic_core._pydantic_core`, `pydantic.errors`,
+    /// `pydantic.warnings`, `pydantic.json_schema` for the classes pydantic defines), and of
     /// an extension value its [`ExtObject::class_repr`].
     #[must_use]
     pub fn class_repr(&self) -> String {
@@ -1471,14 +1511,11 @@ impl Value {
             Self::Model(model) => model.class.repr(),
             Self::Ext(ext) => ext.0.class_repr(),
             Self::Exception(error) => {
-                let module = match error.class.as_str() {
-                    "ValidationError" | "PydanticSerializationError" | "SchemaError" => {
-                        "pydantic_core._pydantic_core."
-                    }
-                    "PydanticUserError" | "PydanticSchemaGenerationError" => "pydantic.errors.",
-                    _ => "",
-                };
-                format!("<class '{module}{}'>", error.class)
+                format!(
+                    "<class '{}{}'>",
+                    exception_module(&error.class),
+                    error.class
+                )
             }
             other => format!("<class '{}'>", other.type_name()),
         }

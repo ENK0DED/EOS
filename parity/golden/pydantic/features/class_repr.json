@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pydantic/features/class_repr",
  "function": "parity.targets.pydanticfeatures:class_repr",
- "description": "repr(type(value)) of every kind of value, and repr of UUID and Path.",
+ "description": "repr(type(value)) of every kind of value, and repr of UUID, Path and of the exception classes of pydantic and pydantic-core.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -228,6 +228,254 @@
     "annotation": "Path"
    },
    "result": "<class 'pathlib._local.Path'>"
+  },
+  {
+   "label": "ArbitraryTypeWarning",
+   "args": {
+    "value": null,
+    "annotation": "ArbitraryTypeWarning"
+   },
+   "result": "<class 'pydantic.warnings.ArbitraryTypeWarning'>"
+  },
+  {
+   "label": "CoreSchemaGenerationWarning",
+   "args": {
+    "value": null,
+    "annotation": "CoreSchemaGenerationWarning"
+   },
+   "result": "<class 'pydantic.warnings.CoreSchemaGenerationWarning'>"
+  },
+  {
+   "label": "GenericBeforeBaseModelWarning",
+   "args": {
+    "value": null,
+    "annotation": "GenericBeforeBaseModelWarning"
+   },
+   "result": "<class 'pydantic.warnings.GenericBeforeBaseModelWarning'>"
+  },
+  {
+   "label": "PydanticCustomError",
+   "args": {
+    "value": null,
+    "annotation": "PydanticCustomError"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.PydanticCustomError'>"
+  },
+  {
+   "label": "PydanticDeprecatedSince20",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecatedSince20"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecatedSince20'>"
+  },
+  {
+   "label": "PydanticDeprecatedSince210",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecatedSince210"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecatedSince210'>"
+  },
+  {
+   "label": "PydanticDeprecatedSince211",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecatedSince211"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecatedSince211'>"
+  },
+  {
+   "label": "PydanticDeprecatedSince212",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecatedSince212"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecatedSince212'>"
+  },
+  {
+   "label": "PydanticDeprecatedSince214",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecatedSince214"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecatedSince214'>"
+  },
+  {
+   "label": "PydanticDeprecatedSince26",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecatedSince26"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecatedSince26'>"
+  },
+  {
+   "label": "PydanticDeprecatedSince29",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecatedSince29"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecatedSince29'>"
+  },
+  {
+   "label": "PydanticDeprecationWarning",
+   "args": {
+    "value": null,
+    "annotation": "PydanticDeprecationWarning"
+   },
+   "result": "<class 'pydantic.warnings.PydanticDeprecationWarning'>"
+  },
+  {
+   "label": "PydanticExperimentalWarning",
+   "args": {
+    "value": null,
+    "annotation": "PydanticExperimentalWarning"
+   },
+   "result": "<class 'pydantic.warnings.PydanticExperimentalWarning'>"
+  },
+  {
+   "label": "PydanticForbiddenQualifier",
+   "args": {
+    "value": null,
+    "annotation": "PydanticForbiddenQualifier"
+   },
+   "result": "<class 'pydantic.errors.PydanticForbiddenQualifier'>"
+  },
+  {
+   "label": "PydanticImportError",
+   "args": {
+    "value": null,
+    "annotation": "PydanticImportError"
+   },
+   "result": "<class 'pydantic.errors.PydanticImportError'>"
+  },
+  {
+   "label": "PydanticInvalidForJsonSchema",
+   "args": {
+    "value": null,
+    "annotation": "PydanticInvalidForJsonSchema"
+   },
+   "result": "<class 'pydantic.errors.PydanticInvalidForJsonSchema'>"
+  },
+  {
+   "label": "PydanticJsonSchemaWarning",
+   "args": {
+    "value": null,
+    "annotation": "PydanticJsonSchemaWarning"
+   },
+   "result": "<class 'pydantic.json_schema.PydanticJsonSchemaWarning'>"
+  },
+  {
+   "label": "PydanticKnownError",
+   "args": {
+    "value": null,
+    "annotation": "PydanticKnownError"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.PydanticKnownError'>"
+  },
+  {
+   "label": "PydanticOmit",
+   "args": {
+    "value": null,
+    "annotation": "PydanticOmit"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.PydanticOmit'>"
+  },
+  {
+   "label": "PydanticSchemaGenerationError",
+   "args": {
+    "value": null,
+    "annotation": "PydanticSchemaGenerationError"
+   },
+   "result": "<class 'pydantic.errors.PydanticSchemaGenerationError'>"
+  },
+  {
+   "label": "PydanticSerializationError",
+   "args": {
+    "value": null,
+    "annotation": "PydanticSerializationError"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.PydanticSerializationError'>"
+  },
+  {
+   "label": "PydanticSerializationUnexpectedValue",
+   "args": {
+    "value": null,
+    "annotation": "PydanticSerializationUnexpectedValue"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.PydanticSerializationUnexpectedValue'>"
+  },
+  {
+   "label": "PydanticUndefinedAnnotation",
+   "args": {
+    "value": null,
+    "annotation": "PydanticUndefinedAnnotation"
+   },
+   "result": "<class 'pydantic.errors.PydanticUndefinedAnnotation'>"
+  },
+  {
+   "label": "PydanticUseDefault",
+   "args": {
+    "value": null,
+    "annotation": "PydanticUseDefault"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.PydanticUseDefault'>"
+  },
+  {
+   "label": "PydanticUserError",
+   "args": {
+    "value": null,
+    "annotation": "PydanticUserError"
+   },
+   "result": "<class 'pydantic.errors.PydanticUserError'>"
+  },
+  {
+   "label": "RecursionError",
+   "args": {
+    "value": null,
+    "annotation": "RecursionError"
+   },
+   "result": "<class 'RecursionError'>"
+  },
+  {
+   "label": "SchemaError",
+   "args": {
+    "value": null,
+    "annotation": "SchemaError"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.SchemaError'>"
+  },
+  {
+   "label": "TypedDictExtraConfigWarning",
+   "args": {
+    "value": null,
+    "annotation": "TypedDictExtraConfigWarning"
+   },
+   "result": "<class 'pydantic.warnings.TypedDictExtraConfigWarning'>"
+  },
+  {
+   "label": "UnsupportedFieldAttributeWarning",
+   "args": {
+    "value": null,
+    "annotation": "UnsupportedFieldAttributeWarning"
+   },
+   "result": "<class 'pydantic.warnings.UnsupportedFieldAttributeWarning'>"
+  },
+  {
+   "label": "ValidationError",
+   "args": {
+    "value": null,
+    "annotation": "ValidationError"
+   },
+   "result": "<class 'pydantic_core._pydantic_core.ValidationError'>"
+  },
+  {
+   "label": "ValueError",
+   "args": {
+    "value": null,
+    "annotation": "ValueError"
+   },
+   "result": "<class 'ValueError'>"
   }
  ]
 }

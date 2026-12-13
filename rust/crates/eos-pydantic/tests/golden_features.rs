@@ -3368,7 +3368,12 @@ fn class_reprs() -> Result<(), Error> {
     for call in &eos_parity::Case::load("pydantic/features/class_repr")?.calls {
         let repr = match call.arg("annotation")? {
             Golden::Str(name) if name == "UUID" => UuidType.class_repr(),
-            Golden::Str(_) => PathType.class_repr(),
+            Golden::Str(name) if name == "Path" => PathType.class_repr(),
+            Golden::Str(class) => Value::Exception(PyErrorValue {
+                class: class.clone(),
+                message: String::new(),
+            })
+            .class_repr(),
             _ => common::decode(call.arg("value")?, registry).class_repr(),
         };
         report.add(call.compare_result(Golden::Str(repr)));

@@ -4917,8 +4917,13 @@ that was made to the port, and the first call that then failed.
   'module.Qualname'>` for a model (`__main__` where the declaration names no module),
   `<class 'uuid.UUID'>`, `<class 'pathlib._local.PosixPath'>` and `<class
   'pathlib._local.Path'>` (Python 3.13 keeps the classes of `pathlib` in
-  `pathlib._local`); exceptions of pydantic are in `pydantic_core._pydantic_core` and
-  `pydantic.errors`. Cases `pydantic/features/class_repr` and `class_attributes`.
+  `pathlib._local`). The exception classes pydantic and pydantic-core define are in
+  their modules: the 8 of `pydantic_core` in `pydantic_core._pydantic_core`, 6 in
+  `pydantic.errors`, 14 warnings in `pydantic.warnings` and `PydanticJsonSchemaWarning` in
+  `pydantic.json_schema`; any other class name is written as a builtin. The recorder finds
+  the classes in `pydantic`, `pydantic.errors`, `pydantic.warnings`, `pydantic.json_schema`
+  and `pydantic_core`, so the case names each of them. Cases `pydantic/features/class_repr`
+  and `class_attributes`.
 - **Order comparisons** (`value::try_py_compare`, `CompareOp`, `py_compare`,
   `ExtObject::try_order`): `a < b`, `<=`, `>`, `>=` as Python evaluates them: numbers with
   numbers (an int and a float exactly), strs with strs (a member of a str enum is a str,

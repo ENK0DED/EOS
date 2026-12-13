@@ -2707,6 +2707,40 @@ def class_attributes(model: str) -> dict[str, Any]:
 _EXT_CLASSES: dict[str, type] = {"UUID": UUID, "Path": Path}
 
 
+def _exception_classes() -> dict[str, type]:
+    """Return the exception classes pydantic and pydantic-core define, by name, and two builtins.
+
+    The modules searched are those that export them: ``pydantic``, ``pydantic.errors``,
+    ``pydantic.warnings``, ``pydantic.json_schema`` and ``pydantic_core``.
+    """
+    import pydantic.errors
+    import pydantic.json_schema
+    import pydantic.warnings
+    import pydantic_core
+
+    found: dict[str, type] = {"ValueError": ValueError, "RecursionError": RecursionError}
+    for module in (
+        pydantic,
+        pydantic.errors,
+        pydantic.warnings,
+        pydantic.json_schema,
+        pydantic_core,
+    ):
+        for name in dir(module):
+            candidate = getattr(module, name)
+            if (
+                isinstance(candidate, type)
+                and issubclass(candidate, BaseException)
+                and candidate.__module__.startswith("pydantic")
+            ):
+                found[candidate.__name__] = candidate
+    return dict(sorted(found.items()))
+
+
+# The classes of exceptions whose ``repr`` ``class_repr`` writes, by class name.
+_EXCEPTION_CLASSES: dict[str, type] = _exception_classes()
+
+
 _ORDER_OPS: dict[str, Callable[[Any, Any], Any]] = {
     "<": operator.lt,
     "<=": operator.le,
@@ -2722,9 +2756,12 @@ def order(a: Any, b: Any, op: str) -> dict[str, Any]:
 
 
 def class_repr(value: Any, annotation: Optional[str]) -> str:
-    """Return ``repr(type(value))``, or ``repr`` of the class ``annotation`` where it is given."""
+    """Return ``repr(type(value))``, or ``repr`` of the class ``annotation`` where it is given.
+
+    ``annotation`` names a class of another package or an exception class.
+    """
     if annotation is not None:
-        return repr(_EXT_CLASSES[annotation])
+        return repr({**_EXT_CLASSES, **_EXCEPTION_CLASSES}[annotation])
     return repr(type(decode(value, ENUMS, MODELS)))
 
 
@@ -4242,7 +4279,8 @@ def record() -> list[Case]:
     class_reprs = Case(
         "pydantic/features/class_repr",
         class_repr,
-        "repr(type(value)) of every kind of value, and repr of UUID and Path.",
+        "repr(type(value)) of every kind of value, and repr of UUID, Path and of the exception "
+        "classes of pydantic and pydantic-core.",
     )
     typed_values: list[Any] = [None, True, 1, 2**70, 1.5, "a", b"a", [1], (1,), {"a": 1},
                                {1: 2}, {1}, frozenset({1}), Color.RED, Mode.AUTO, Level.LOW,
@@ -4250,7 +4288,7 @@ def record() -> list[Case]:
                                PurePosixPath("/a")]  # fmt: skip
     for typed in typed_values:
         class_reprs.call(f"type({typed!r})", encode(typed), None)
-    for name in _EXT_CLASSES:
+    for name in [*_EXT_CLASSES, *_EXCEPTION_CLASSES]:
         class_reprs.call(name, None, name)
     cases.append(class_reprs)
     aliased = Case(
