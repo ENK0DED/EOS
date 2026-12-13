@@ -11,6 +11,7 @@ const binary = process.env.WATTWERK_TEST_BINARY;
 test("Home Assistant ingress serves native forecasts, optimization and a dashboard reload", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   test.skip(!binary, "Set WATTWERK_TEST_BINARY to the local native executable");
   const home = mkdtempSync(join(tmpdir(), "wattwerk-browser-"));
   const marker = join(home, "health-port");
@@ -33,7 +34,9 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
   });
   const exit = once(server, "exit");
   try {
-    await expect.poll(() => existsSync(marker) && readFileSync(marker, "utf8").trim()).toBe(port);
+    await expect
+      .poll(() => existsSync(marker) && readFileSync(marker, "utf8").trim(), { timeout: 15_000 })
+      .toBe(port);
     const errors: string[] = [];
     await page.route("**/*", async (route) => {
       const url = route.request().url();
@@ -53,7 +56,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.getByRole("heading", { name: "Home overview" })).toBeVisible();
     await page.getByRole("link", { name: "Forecast", exact: true }).click();
     await page.getByRole("button", { name: "Refresh forecasts" }).click();
-    await expect(page.getByText("Forecasts refreshed")).toBeVisible();
+    await expect(page.getByText("Forecasts refreshed")).toBeVisible({ timeout: 30_000 });
     await page.reload();
     await expect(page.locator("main")).toHaveAttribute("data-page", "/forecast");
     await expect(page.locator(".track").first()).toBeVisible();

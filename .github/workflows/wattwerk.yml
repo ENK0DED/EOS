@@ -9,6 +9,14 @@ on:
       - "web/**"
       - ".github/workflows/wattwerk.yml"
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Native Linux runner for the container checks
+        type: choice
+        options:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+        default: ubuntu-latest
 
 permissions:
   contents: read
@@ -21,6 +29,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - name: Test Home Assistant and the production server
         run: |
           export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/ha"
@@ -36,8 +47,21 @@ jobs:
           TZ=UTC python -m pytest -q tests_wattwerk
           TZ=Europe/Berlin python -m pytest -q tests_wattwerk
 
+      - name: Exercise dashboard and ingress against Wattwerk
+        working-directory: web
+        run: |
+          export WATTWERK_TEST_BINARY="$GITHUB_WORKSPACE/rust/target/release/wattwerk"
+          bun install --ignore-scripts --frozen-lockfile
+          bun run typecheck
+          bun run lint
+          bun run format
+          bun run test
+          bun run build
+          bun --bun playwright install --with-deps chromium
+          bun run test:e2e
+
   package:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
