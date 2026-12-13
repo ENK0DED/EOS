@@ -3585,7 +3585,11 @@ below.
   `NotImplementedError("toordinal not yet supported on Timestamps which are outside the
   range of Python's standard library. ")`, so `utcoffset`, `dst`, `tzname`, `str` and
   `isoformat` raise; fixed offsets and UTC read the surrogate year 1970 or 1972 and work
-  [timestamp_method `ordinal ...`]. `tzname()` returns `PdResult<Option<String>>`.
+  [timestamp_method `ordinal ...`]. Only the `ValueError` of `datetime(...)` becomes that
+  `NotImplementedError`: for a year beyond a C `int` (Berlin at `-2**63 + 1` seconds)
+  `toordinal`, and with it `utcoffset`, `dst`, `tzname`, `isoformat`, `str` and `repr`,
+  raise `OverflowError("signed integer is less than minimum")` [timestamp_method
+  `raw 15 utcoffset []`, `raw 15 isoformat []`]. `tzname()` returns `PdResult<Option<String>>`.
   pandas treats a `ZoneInfo("UTC")` as UTC only if it is the object pandas cached first
   (`is_utc_zoneinfo` compares identities); the port treats every `ZoneInfo("UTC")` as UTC,
   as a process with one such object does. The recorder leaves out `normalize` outside
@@ -3654,23 +3658,29 @@ below.
 - `to_offset` catches `ValueError` (with the `OutOfBounds…` subclasses) and `TypeError`
   of every segment and raises `Invalid frequency: ...` with the inner `repr` and no cause
   [to_offset].
-- `W`, `MS`, `ME`, `B`, `QE` and `YE` give the typed `NotImplementedError` for every name
-  with these prefixes, well-formed or malformed (`W-FOO`, `2QE-XYZ`); pandas raises its
-  `ValueError` for the malformed ones. EOS writes neither.
+- Every calendar class of pandas' `prefix_mapping` (`offsets::UNPORTED_PREFIXES`: `W`,
+  `MS`, `ME`, `B`, `QE`, `QS`, `YE`, `YS`, the business, custom, semi-month, half-year,
+  week-of-month and 52-53-week classes) gives the typed `NotImplementedError` for every
+  name with its prefix, well-formed or malformed (`W-FOO`, `2QE-XYZ`, `QS-BOGUS`,
+  `0.5MS`); pandas raises its `ValueError` for the malformed ones. EOS writes neither.
 
 ### NaT and the operators
 
-- `scalar::binary`, `scalar::compare`, `scalar::py_hash` and `scalar::unary` take two
-  operands of any kind (`Scalar`: `NaT`, `Timestamp`, `Timedelta`, an offset, a Python
-  `int` or `float`) and run what Python runs: the left operand's method, else the
-  reflected one, else `TypeError("unsupported operand type(s) for +: 'Timedelta' and
-  'pandas._libs.tslibs.offsets.Day'")` with the `tp_name` of each side. The recorded
-  matrix has 22 values and every operator in both orders [binary `m{i} {op} m{j}`]:
-  `NaT` on either side (`NaT + int` is `NaT`, `NaT + float` raises, `Timedelta // NaT` is
-  NaN, `Day - NaT` raises "Cannot subtract datetime from offset." because `NaT` is a
-  `datetime`), `Timedelta ± nan` is `NaT`, `Day ± Timedelta` adds
-  `np.timedelta64(n, "D")` (seconds), `DateOffset ± Day` raises with `datetime.timedelta`
-  in the text, `DateOffset - DateOffset` keeps the left `days`. `NaT` on the right of a
+- `scalar::binary` and `scalar::compare` take two operands of any kind (`Scalar`: `NaT`,
+  `Timestamp`, `Timedelta`, an offset, a Python `int` or `float`), `scalar::py_hash` and
+  `scalar::unary` one. The two-operand functions run what Python runs: the left operand's
+  method, else the reflected one, else the `TypeError` with the `tp_name` of each side
+  (`Day(1) - Timedelta("1h")` raises "unsupported operand type(s) for -:
+  'pandas._libs.tslibs.offsets.Day' and 'Timedelta'"). The recorded matrix has 22 values
+  and every operator in both orders for every pair but two numbers, and `hash_eq` for
+  every pair without NaN (`hash(nan)` is the address of the object) [binary
+  `m{i} {op} m{j}`], with the unary operators of each value that is no number [unary
+  `neg m{i}`]: `NaT` on either side (`NaT + int` is `NaT`, `NaT + float` raises,
+  `Timedelta // NaT` is NaN, `Day - NaT` raises "Cannot subtract datetime from offset."
+  because `NaT` is a `datetime`), `Timedelta ± nan` is `NaT`, `Timedelta ± Day` and
+  `Day + Timedelta` add `np.timedelta64(n, "D")` (seconds) while `Day - Timedelta`
+  raises, `DateOffset ± Day` raises with `datetime.timedelta` in the text,
+  `DateOffset - DateOffset` keeps the left `days`. `NaT` on the right of a
   timedelta goes through the port's `None` arguments (`Timedelta::truediv(None)`,
   `Timedelta::floordiv(None)`, `compare(None, op)`). Arithmetic of two numbers is plain
   Python: `NotImplementedError`.
@@ -3999,10 +4009,21 @@ does.
   to the frame part, not to this crate.
 - What still differs from pandas in the review's probe (83,346 calls of the recorder
   functions with random and boundary inputs, rerun after the fix round): 156 calls, each
-  a typed `NotImplementedError` of the list above. 56 valid calendar frequencies (`1MS`,
-  ...), 46 malformed ones (`1W-XYZ`, pandas raises `ValueError`), 51 `strftime("%s")` of an
-  aware value (the eos-time limit), 3 `Timestamp(ts, fold=0)` of an existing timestamp
-  (needs `replace`).
+  a typed `NotImplementedError` of the list above:
+  - 56 valid calendar frequencies, where pandas builds the offset: `MS`, `W`, `w`,
+    `W-MON`, `ME`, `B`, `QE` and `YE` with no count, `1`, ` 2 `, `+2`, `-0`, `３`
+    (a full-width digit) and `1000000000000000`;
+  - 46 malformed ones, where pandas raises `ValueError`: fractional counts of those
+    classes (`0.5MS`, `-.5W`, `-1.25QE`), a count ending in a dot (`1.ME`), an unknown
+    suffix (`W-XYZ` with every count, `ME-XYZ`, `QS-BOGUS`) and `ME1s`; `QS` is a
+    calendar class too, refused with the others;
+  - 38 `strftime("%s")`, 19 of a naive and 19 of an aware value (glibc `mktime` in the
+    process zone, not ported);
+  - 13 `strftime` with `%Z` under a flag, width or modifier (`%EZ`) of an aware value,
+    which glibc answers from its own `tzname` (Python gives `"UTC"` for `%EZ` of Berlin
+    at 01:15Z on 2023-10-29; not ported);
+  - 3 `Timestamp(ts, ...)` of an existing timestamp with `fold=0`, `fold=1` or
+    `tz="UTC"`, which goes through `Timestamp.replace` (not ported).
 
 ### What EOS uses (INVENTORY "(b) Dates", checked against `src/akkudoktoreos`)
 

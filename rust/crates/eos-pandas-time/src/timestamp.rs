@@ -7,7 +7,10 @@
 //! fields sees that year: the `utcoffset` of a zone of a fixed offset, and `normalize`
 //! (`pydatetime_to_dtstruct`). A `ZoneInfo` (and pendulum's `Timezone`) first calls
 //! `toordinal`, which builds `datetime(self._year, ...)` and raises `NotImplementedError`
-//! outside 1..9999, so `utcoffset`, `dst`, `tzname`, `str` and `isoformat` raise there.
+//! (from its `ValueError`) outside 1..9999, so `utcoffset`, `dst`, `tzname`, `str` and
+//! `isoformat` raise there; for a year beyond a C `int` (the seconds near `-2**63`)
+//! `datetime(...)` raises `OverflowError("signed integer is less than minimum")`, which
+//! passes unchanged.
 //! `NaT` is `None` in the results of this module.
 
 use eos_time::pyint::{floor_div, modulo};
@@ -1146,7 +1149,9 @@ impl Timestamp {
 
     /// `toordinal()` as a `ZoneInfo` (and pendulum's `Timezone`) calls it on a subclass of
     /// `datetime` before it looks up the offset: it builds `datetime(self._year, ...)`,
-    /// which fails outside 1..9999. Zones of a fixed offset do not call it.
+    /// which fails outside 1..9999: its `ValueError` becomes `NotImplementedError`, the
+    /// `OverflowError` of a year beyond a C `int` passes. Zones of a fixed offset do not
+    /// call it.
     fn zone_ordinal_check(&self) -> PdResult<()> {
         if self.tz.as_ref().is_some_and(Zone::is_zoneinfo) {
             self.std_datetime().map_err(|err| {
@@ -1164,8 +1169,8 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// The errors of the zone, and `NotImplementedError` of `toordinal` for a `ZoneInfo`
-    /// outside the years 1..9999.
+    /// The errors of the zone, and for a `ZoneInfo` the `NotImplementedError` of
+    /// `toordinal` outside the years 1..9999, or its `OverflowError` beyond a C `int`.
     pub fn utcoffset(&self) -> PdResult<Option<TimeDelta>> {
         match &self.tz {
             None => Ok(None),
@@ -1322,7 +1327,8 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// `NotImplementedError` for an aware timestamp outside 1..9999 (from `strftime`).
+    /// `NotImplementedError` for an aware timestamp outside 1..9999 (from `strftime`), the
+    /// `OverflowError` of a year beyond a C `int`.
     pub fn repr(&self) -> PdResult<String> {
         let d = &self.dts;
         let mut stamp = format!(
