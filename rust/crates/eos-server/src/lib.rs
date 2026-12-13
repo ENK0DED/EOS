@@ -8,6 +8,7 @@
 pub mod admin;
 pub mod configrest;
 pub mod error;
+pub mod installation;
 pub mod secrets;
 pub mod services;
 pub mod startup;

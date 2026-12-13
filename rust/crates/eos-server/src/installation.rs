@@ -1,0 +1,190 @@
+//! Live state shared between the service endpoints and the scheduled jobs.
+
+use crate::admin::Stores;
+use eos_cache::{
+    coreabc::{ConfigInit, Global, Registry},
+    filestore::register_cache_path,
+};
+use eos_config::{config::ConfigEos, general::path_of};
+use eos_core::pathlib::{Fs, PyPath};
+use eos_data::{DataError, Result, measurement::Measurement, store::DatabaseStore};
+use eos_prediction::Prediction;
+use eos_pydantic::value::Value;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+/// Resolve a string or host name from the current configuration.
+pub fn text(config: &ConfigEos, key: &str) -> Option<String> {
+    let v = config.get_nested_value(key).ok()?;
+    (!matches!(v, Value::None)).then(|| v.str())
+}
+
+/// Resolve an optional port or integer setting.
+pub fn integer(config: &ConfigEos, key: &str) -> Option<i64> {
+    match config.get_nested_value(key).ok()? {
+        Value::Int(n) => n.as_i64(),
+        _ => None,
+    }
+}
+
+fn section<'a>(config: &'a ConfigEos, key: &str) -> Result<&'a Value> {
+    config
+        .section(key)
+        .ok_or_else(|| DataError::runtime(format!("Missing {key} settings")))
+}
+
+#[derive(PartialEq)]
+struct Paths {
+    data: PathBuf,
+    cache: Option<PathBuf>,
+    provider: Option<String>,
+}
+
+impl Paths {
+    fn resolve(c: &ConfigEos) -> Result<Self> {
+        let data = path_of(Some(
+            &c.get_nested_value("general/data_folder_path")
+                .map_err(DataError::from_model)?,
+        ))
+        .ok_or_else(|| DataError::value("Missing data folder"))?;
+        let cache = eos_cache::cachesettings::path(
+            section(c, "cache")?,
+            &eos_cache::cachesettings::General {
+                home_assistant_addon: matches!(
+                    c.get_nested_value("general/home_assistant_addon"),
+                    Ok(Value::Bool(true))
+                ),
+                data_folder_path: Some(data.text.clone()),
+            },
+        )
+        .map_err(|error| DataError::runtime(error.to_string()))?;
+        Ok(Self {
+            data: data.text.into(),
+            cache: path_of(cache.as_ref()).map(|p| p.text.into()),
+            provider: text(c, "database/provider"),
+        })
+    }
+
+    fn set_cache(&self, registry: &Registry) {
+        let folder = self.cache.clone();
+        register_cache_path(registry, Arc::new(move |_| Ok(folder.clone())));
+    }
+}
+
+/// One set of provider stores per installation. The sequences stay alive when
+/// settings change, including channels for which there is no database.
+pub struct Installation {
+    /// Active measurement channels and historical records.
+    pub measurement: Measurement,
+    /// Forecast updates and queries share these sequences.
+    pub prediction: Prediction,
+    /// Provider request cache and planning state.
+    pub cache: Arc<Registry>,
+    database: DatabaseStore,
+    paths: Paths,
+    folder: PyPath,
+    fs: Fs,
+    generation: u64,
+}
+
+impl Installation {
+    /// Open stores without loading records. Register family updaters before
+    /// the first load or scheduled pass.
+    ///
+    /// # Errors
+    ///
+    /// Returns the first invalid setting or storage failure.
+    pub fn open(c: &ConfigEos, cwd: &Path) -> Result<Self> {
+        let paths = Paths::resolve(c)?;
+        let database = DatabaseStore::configured(&paths.data, section(c, "database")?)?;
+        let mut measurement = eos_measurementrest::create(
+            c,
+            database.sequence_settings(text(c, "general/timezone")),
+        )?;
+        if let Some(store) = database.store("Measurement")? {
+            measurement.sequence = measurement.sequence.with_store(store);
+        }
+        let prediction = Prediction::with_stores(c, |id| database.store(id))?;
+        let cache = Arc::new(Registry::new());
+        // The registry needs only a handle to the current cache folder. ConfigEos
+        // belongs to the owner thread and must not be shared with cache workers.
+        let root = paths.data.clone();
+        cache.register(
+            Global::Config,
+            Arc::new(move |_| Ok(Arc::new(root.clone()))),
+        );
+        cache
+            .get_config(&ConfigInit::Bool(true))
+            .map_err(|e| DataError::runtime(e.to_string()))?;
+        paths.set_cache(&cache);
+        Ok(Self {
+            measurement,
+            prediction,
+            cache,
+            database,
+            folder: PyPath::new(paths.data.as_os_str().as_encoded_bytes()),
+            fs: Fs::new(cwd),
+            paths,
+            generation: c.settings_generation(),
+        })
+    }
+
+    /// Borrow the active stores in the order expected by the lifecycle operations.
+    pub fn stores(&mut self) -> Stores<'_> {
+        Stores {
+            cache: &self.cache,
+            measurement: &mut self.measurement,
+            prediction: &mut self.prediction,
+            fs: &self.fs,
+            folder: Some(&self.folder),
+        }
+    }
+
+    /// Update provider classes and storage after a settings change. A change of
+    /// backend flushes the old stores and retains the in-memory observations.
+    ///
+    /// # Errors
+    ///
+    /// Reports validation and storage failures. The generation advances only
+    /// after all affected sequences have been updated.
+    pub fn refresh(&mut self, c: &ConfigEos) -> Result<()> {
+        if self.generation == c.settings_generation() {
+            return Ok(());
+        }
+        let paths = Paths::resolve(c)?;
+        let settings = section(c, "database")?;
+        if self.paths.data != paths.data || self.paths.provider != paths.provider {
+            let database = DatabaseStore::configured(&paths.data, settings)?;
+            self.stores().save()?;
+            let ids = self
+                .prediction
+                .provider_ids()
+                .into_iter()
+                .map(str::to_owned)
+                .collect::<Vec<_>>();
+            self.measurement
+                .sequence
+                .replace_store(database.store("Measurement")?)?;
+            for id in ids {
+                self.prediction
+                    .provider_by_id(&id)?
+                    .sequence
+                    .replace_store(database.store(&id)?)?;
+            }
+            self.database = database;
+            self.folder = PyPath::new(paths.data.as_os_str().as_encoded_bytes());
+        } else {
+            self.database.reconfigure(settings)?;
+        }
+        paths.set_cache(&self.cache);
+        self.paths = paths;
+        eos_measurementrest::refresh(
+            c,
+            &mut self.measurement,
+            self.database.sequence_settings(text(c, "general/timezone")),
+        )?;
+        self.prediction.configure(c)?;
+        self.generation = c.settings_generation();
+        Ok(())
+    }
+}
