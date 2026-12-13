@@ -1,0 +1,10 @@
+//! The database of EOS: `akkudoktoreos/core/databaseabc.py` and
+//! `akkudoktoreos/core/database.py`, with the file formats of the reference (LMDB and
+//! SQLite folders whose keys and values Python writes and reads).
+//!
+//! The rules of the port are in `rust/PORTING.md`, section `eos-database`.
+
+pub mod compression;
+pub mod error;
+pub mod pickle;
+pub mod timestamp;

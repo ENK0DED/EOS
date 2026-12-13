@@ -1,0 +1,3986 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/core/pickle/dumps",
+ "function": "parity.targets.databasecore:dumps",
+ "description": "pickle.dumps with protocols 4 and 5 of every int size, float, str and bytes length class, tuples of 0 to 4 items, shared and self-referencing containers, a tuple reached again inside its own items, globals, an enum, date-times of pendulum, pydantic and the standard library with every kind of zone, durations, numpy.float64, a record dump and the metadata dict.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+"},
+  "s1": {"$bytes": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+ },
+ "calls": [
+  {
+   "label": "none, protocol 4",
+   "args": {
+    "value": null,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gAROLg=="}
+  },
+  {
+   "label": "true, protocol 4",
+   "args": {
+    "value": true,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASILg=="}
+  },
+  {
+   "label": "false, protocol 4",
+   "args": {
+    "value": false,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASJLg=="}
+  },
+  {
+   "label": "int 0, protocol 4",
+   "args": {
+    "value": 0,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gARLAC4="}
+  },
+  {
+   "label": "int 255, protocol 4",
+   "args": {
+    "value": 255,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gARL/y4="}
+  },
+  {
+   "label": "int 256, protocol 4",
+   "args": {
+    "value": 256,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBAAAAAAAAABNAAEu"}
+  },
+  {
+   "label": "int 65535, protocol 4",
+   "args": {
+    "value": 65535,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBAAAAAAAAABN//8u"}
+  },
+  {
+   "label": "int 65536, protocol 4",
+   "args": {
+    "value": 65536,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABKAAABAC4="}
+  },
+  {
+   "label": "int -1, protocol 4",
+   "args": {
+    "value": -1,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABK/////y4="}
+  },
+  {
+   "label": "int 2**31-1, protocol 4",
+   "args": {
+    "value": 2147483647,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABK////fy4="}
+  },
+  {
+   "label": "int 2**31, protocol 4",
+   "args": {
+    "value": 2147483648,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCAAAAAAAAACKBQAAAIAALg=="}
+  },
+  {
+   "label": "int -2**31, protocol 4",
+   "args": {
+    "value": -2147483648,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABKAAAAgC4="}
+  },
+  {
+   "label": "int -2**31-1, protocol 4",
+   "args": {
+    "value": -2147483649,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCAAAAAAAAACKBf///3//Lg=="}
+  },
+  {
+   "label": "int 2**63-1, protocol 4",
+   "args": {
+    "value": 9223372036854775807,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCwAAAAAAAACKCP////////9/Lg=="}
+  },
+  {
+   "label": "int -2**63, protocol 4",
+   "args": {
+    "value": -9223372036854775808,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCwAAAAAAAACKCAAAAAAAAACALg=="}
+  },
+  {
+   "label": "int 2**63, protocol 4",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "9223372036854775808"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVDAAAAAAAAACKCQAAAAAAAACAAC4="}
+  },
+  {
+   "label": "int -2**63-1, protocol 4",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "-9223372036854775809"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVDAAAAAAAAACKCf////////9//y4="}
+  },
+  {
+   "label": "int 2**64, protocol 4",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "18446744073709551616"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVDAAAAAAAAACKCQAAAAAAAAAAAS4="}
+  },
+  {
+   "label": "int -128, protocol 4",
+   "args": {
+    "value": -128,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABKgP///y4="}
+  },
+  {
+   "label": "int -129, protocol 4",
+   "args": {
+    "value": -129,
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABKf////y4="}
+  },
+  {
+   "label": "int 2**2040, protocol 4",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "126238304966058622268417487065116999845484776053576109500509161826268184136202698801551568013761380717534054534851164138648904527931605160527688095259563605939964364716019515983399209962459578542172100149937763938581219604072733422507180056009672540900709554109516816573779593326332288314873251559077853068444977864803391962580800682760017849589281937637993445539366428356761821065267423102149447628375691862210717202025241630303118559188678304314076943801692528246980959705901641444238894928620825482303431806955690226308773426829503900930529395181208739591967195841536053143145775307050594328881077553168201547776"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgEAAAAAAACLAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEu"}
+  },
+  {
+   "label": "int -2**2047, protocol 4",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "-16158503035655503650357438344334975980222051334857742016065172713762327569433945446598600705761456731844358980460949009747059779575245460547544076193224141560315438683650498045875098875194826053398028819192033784138396109321309878080919047169238085235290822926018152521443787945770532904303776199561965192760957166694834171210342487393282284747428088017663161029038902829665513096354230157075129296432088558362971801859230928678799175576150822952201848806616643615613562842355410104862578550863465661734839271290328348967522998634176499319107762583194718667771801067716614802322659239302476074096777926805529798115328"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgEAAAAAAACLAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAu"}
+  },
+  {
+   "label": "int 2**2047, protocol 4",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "16158503035655503650357438344334975980222051334857742016065172713762327569433945446598600705761456731844358980460949009747059779575245460547544076193224141560315438683650498045875098875194826053398028819192033784138396109321309878080919047169238085235290822926018152521443787945770532904303776199561965192760957166694834171210342487393282284747428088017663161029038902829665513096354230157075129296432088558362971801859230928678799175576150822952201848806616643615613562842355410104862578550863465661734839271290328348967522998634176499319107762583194718667771801067716614802322659239302476074096777926805529798115328"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBwEAAAAAAACLAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAALg=="}
+  },
+  {
+   "label": "float, protocol 4",
+   "args": {
+    "value": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCgAAAAAAAABHP7mZmZmZmZou"}
+  },
+  {
+   "label": "float -0.0, protocol 4",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCgAAAAAAAABHgAAAAAAAAAAu"}
+  },
+  {
+   "label": "float nan, protocol 4",
+   "args": {
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCgAAAAAAAABHf/gAAAAAAAAu"}
+  },
+  {
+   "label": "float inf, protocol 4",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCgAAAAAAAABHf/AAAAAAAAAu"}
+  },
+  {
+   "label": "str empty, protocol 4",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "",
+     "interned": true,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBAAAAAAAAACMAJQu"}
+  },
+  {
+   "label": "str one latin-1, protocol 4",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "\u00e9",
+     "interned": true,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAACMAsOplC4="}
+  },
+  {
+   "label": "str one euro, protocol 4",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "\u20ac",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBwAAAAAAAACMA+KCrJQu"}
+  },
+  {
+   "label": "str astral, protocol 4",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "\ud83d\ude00x",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCQAAAAAAAACMBfCfmIB4lC4="}
+  },
+  {
+   "label": "str 255 bytes, protocol 4",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVAwEAAAAAAACM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYZQu"}
+  },
+  {
+   "label": "str 256 bytes, protocol 4",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBwEAAAAAAABYAAEAAGJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmKULg=="}
+  },
+  {
+   "label": "str interned, protocol 4",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "date_time",
+     "interned": true,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVDQAAAAAAAACMCWRhdGVfdGltZZQu"}
+  },
+  {
+   "label": "bytes empty, protocol 4",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$bytes": ""},
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBAAAAAAAAABDAJQu"}
+  },
+  {
+   "label": "bytes one, protocol 4",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$bytes": "AA=="},
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBQAAAAAAAABDAQCULg=="}
+  },
+  {
+   "label": "bytes 255, protocol 4",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$shared": "s0"},
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVAwEAAAAAAABD/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/pQu"}
+  },
+  {
+   "label": "bytes 256, protocol 4",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$shared": "s1"},
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBwEAAAAAAABCAAEAAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v+ULg=="}
+  },
+  {
+   "label": "tuple empty, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": []
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gAQpLg=="}
+  },
+  {
+   "label": "tuple 1, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [1],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBQAAAAAAAABLAYWULg=="}
+  },
+  {
+   "label": "tuple 2, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      1,
+      {
+       "t": "str",
+       "v": "x",
+       "interned": true,
+       "id": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCQAAAAAAAABLAYwBeJSGlC4="}
+  },
+  {
+   "label": "tuple 3, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [1, 2, 3],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCQAAAAAAAABLAUsCSwOHlC4="}
+  },
+  {
+   "label": "tuple 4, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [1, 2, 3, 4],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVDAAAAAAAAAAoSwFLAksDSwR0lC4="}
+  },
+  {
+   "label": "tuple repeated, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      {
+       "t": "tuple",
+       "items": [1, 2],
+       "id": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCwAAAAAAAABLAUsChpRoAIaULg=="}
+  },
+  {
+   "label": "tuple shared, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "tuple",
+       "items": [5, 6],
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVDwAAAAAAAABdlChLBUsGhpRoAWgBZS4="}
+  },
+  {
+   "label": "list empty, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gARdlC4="}
+  },
+  {
+   "label": "list 1, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [1],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABdlEsBYS4="}
+  },
+  {
+   "label": "list 2, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [1, 2],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCQAAAAAAAABdlChLAUsCZS4="}
+  },
+  {
+   "label": "list shared, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "list",
+       "items": [1, 2],
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "t": "dict",
+       "items": [
+        [
+         {
+          "t": "str",
+          "v": "a",
+          "interned": true,
+          "id": 3
+         },
+         {
+          "ref": 1
+         }
+        ]
+       ],
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVGAAAAAAAAABdlChdlChLAUsCZWgBfZSMAWGUaAFzZS4="}
+  },
+  {
+   "label": "strs shared, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "str",
+       "v": "repeated text",
+       "interned": false,
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "t": "tuple",
+       "items": [
+        {
+         "ref": 1
+        }
+       ],
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVGwAAAAAAAABdlCiMDXJlcGVhdGVkIHRleHSUaAFoAYWUZS4="}
+  },
+  {
+   "label": "strs equal not shared, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "str",
+       "v": "equal text",
+       "interned": false,
+       "id": 1
+      },
+      {
+       "t": "str",
+       "v": "equal text",
+       "interned": false,
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVHwAAAAAAAABdlCiMCmVxdWFsIHRleHSUjAplcXVhbCB0ZXh0lGUu"}
+  },
+  {
+   "label": "list self, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "ref": 0
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVBgAAAAAAAABdlGgAYS4="}
+  },
+  {
+   "label": "dict self, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "self",
+        "interned": true,
+        "id": 1
+       },
+       {
+        "ref": 0
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVDQAAAAAAAAB9lIwEc2VsZpRoAHMu"}
+  },
+  {
+   "label": "tuple in its list, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      {
+       "t": "list",
+       "items": [
+        {
+         "ref": 0
+        }
+       ],
+       "id": 1
+      },
+      1
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVEAAAAAAAAABdlGgASwGGlGFLATAwaAEu"}
+  },
+  {
+   "label": "tuple of 4 in its list, protocol 4",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      {
+       "t": "list",
+       "items": [
+        {
+         "ref": 0
+        }
+       ],
+       "id": 1
+      },
+      1,
+      2,
+      3
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVGQAAAAAAAAAoXZQoaABLAUsCSwN0lGFLAUsCSwMxaAEu"}
+  },
+  {
+   "label": "dict empty, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gAR9lC4="}
+  },
+  {
+   "label": "dict 1, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "a",
+        "interned": true,
+        "id": 1
+       },
+       1
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVCgAAAAAAAAB9lIwBYZRLAXMu"}
+  },
+  {
+   "label": "dict 2, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "a",
+        "interned": true,
+        "id": 1
+       },
+       1
+      ],
+      [
+       {
+        "t": "str",
+        "v": "b",
+        "interned": true,
+        "id": 2
+       },
+       2
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVEQAAAAAAAAB9lCiMAWGUSwGMAWKUSwJ1Lg=="}
+  },
+  {
+   "label": "dict int keys, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       1,
+       {
+        "t": "str",
+        "v": "a",
+        "interned": true,
+        "id": 1
+       }
+      ],
+      [
+       -5,
+       {
+        "t": "str",
+        "v": "b",
+        "interned": true,
+        "id": 2
+       }
+      ],
+      [
+       {
+        "t": "int",
+        "big": "1180591620717411303424"
+       },
+       {
+        "t": "str",
+        "v": "c",
+        "interned": true,
+        "id": 3
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVIwAAAAAAAAB9lChLAYwBYZRK+////4wBYpSKCQAAAAAAAAAAQIwBY5R1Lg=="}
+  },
+  {
+   "label": "dict tuple keys, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "tuple",
+        "items": [1, 2],
+        "id": 1
+       },
+       null
+      ],
+      [
+       {
+        "t": "tuple",
+        "items": [
+         {
+          "t": "str",
+          "v": "x",
+          "interned": true,
+          "id": 3
+         }
+        ],
+        "id": 2
+       },
+       true
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVEwAAAAAAAAB9lChLAUsChpROjAF4lIWUiHUu"}
+  },
+  {
+   "label": "unbound window, protocol 4",
+   "args": {
+    "value": {
+     "t": "global",
+     "module": "akkudoktoreos.core.databaseabc",
+     "name": "UNBOUND_WINDOW"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVNQAAAAAAAACMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMDlVOQk9VTkRfV0lORE9XlJOULg=="}
+  },
+  {
+   "label": "unbound window twice, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "global",
+       "module": "akkudoktoreos.core.databaseabc",
+       "name": "UNBOUND_WINDOW"
+      },
+      {
+       "t": "global",
+       "module": "akkudoktoreos.core.databaseabc",
+       "name": "UNBOUND_WINDOW"
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVOwAAAAAAAABdlCiMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMDlVOQk9VTkRfV0lORE9XlJOUaANlLg=="}
+  },
+  {
+   "label": "class, protocol 4",
+   "args": {
+    "value": {
+     "t": "global",
+     "module": "datetime",
+     "name": "datetime"
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVGQAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5Qu"}
+  },
+  {
+   "label": "enum, protocol 4",
+   "args": {
+    "value": {
+     "t": "enum",
+     "class": ["akkudoktoreos.core.databaseabc", "DatabaseRecordProtocolLoadPhase"],
+     "value": 3,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVTAAAAAAAAACMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMH0RhdGFiYXNlUmVjb3JkUHJvdG9jb2xMb2FkUGhhc2WUk5RLA4WUUpQu"}
+  },
+  {
+   "label": "enums, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "enum",
+       "class": ["akkudoktoreos.core.databaseabc", "DatabaseRecordProtocolLoadPhase"],
+       "value": 2,
+       "id": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVUgAAAAAAAABdlCiMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMH0RhdGFiYXNlUmVjb3JkUHJvdG9jb2xMb2FkUGhhc2WUk5RLAoWUUpRoBWUu"}
+  },
+  {
+   "label": "pendulum utc, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 10, 27, 12, 34, 56, 789],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["pendulum.tz.timezone", "Timezone"],
+      "key": "UTC",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVjgAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sMSyJLOE0VA4wIYnVpbHRpbnOUjAdnZXRhdHRylJOUjBRwZW5kdWx1bS50ei50aW1lem9uZZSMCFRpbWV6b25llJOUjAlfdW5waWNrbGWUhpRSlIwDVVRDlEsBhpRSlHSUUpQu"}
+  },
+  {
+   "label": "pendulum berlin, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 10, 27, 2, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "t": "zone",
+      "class": ["pendulum.tz.timezone", "Timezone"],
+      "key": "Europe/Berlin",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVlwAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sCSx5LAEsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjA1FdXJvcGUvQmVybGlulEsBhpRSlHSUUpQu"}
+  },
+  {
+   "label": "pendulum naive, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": null,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVNwAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwFLAUsASwBLAEsATnSUUpQu"}
+  },
+  {
+   "label": "pendulum fixed, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "fixed",
+      "offset": 3600,
+      "name": {
+       "t": "str",
+       "v": "+01:00",
+       "interned": false,
+       "id": 2
+      },
+      "utcoffset": {
+       "t": "delta",
+       "class": ["datetime", "timedelta"],
+       "dsu": [0, 3600, 0],
+       "id": 3
+      },
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVvAAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwFLAUsASwBLAEsAjBRwZW5kdWx1bS50ei50aW1lem9uZZSMDUZpeGVkVGltZXpvbmWUk5RNEA6MBiswMTowMJSGlFKUfZQojAVfbmFtZZRoBowHX29mZnNldJRNEA6MCl91dGNvZmZzZXSUjAhkYXRldGltZZSMCXRpbWVkZWx0YZSTlEsATRAOSwCHlFKUdWJ0lFKULg=="}
+  },
+  {
+   "label": "pendulum fixed named, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "fixed",
+      "offset": -1800,
+      "name": {
+       "t": "str",
+       "v": "x",
+       "interned": true,
+       "id": 2
+      },
+      "utcoffset": {
+       "t": "delta",
+       "class": ["datetime", "timedelta"],
+       "dsu": [-1, 84600, 0],
+       "id": 3
+      },
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVwAAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwFLAUsASwBLAEsAjBRwZW5kdWx1bS50ei50aW1lem9uZZSMDUZpeGVkVGltZXpvbmWUk5RK+Pj//4wBeJSGlFKUfZQojAVfbmFtZZRoBowHX29mZnNldJRK+Pj//4wKX3V0Y29mZnNldJSMCGRhdGV0aW1llIwJdGltZWRlbHRhlJOUSv////9KeEoBAEsAh5RSlHVidJRSlC4="}
+  },
+  {
+   "label": "pydantic utc, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+     "fields": [2024, 5, 6, 7, 8, 9, 0],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["pendulum.tz.timezone", "Timezone"],
+      "key": "UTC",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVnAAAAAAAAACMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwVLBksHSwhLCUsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlC4="}
+  },
+  {
+   "label": "pydantic stdlib zone, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+     "fields": [2024, 5, 6, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "stdzone",
+      "dsu": [0, 0, 0],
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVewAAAAAAAACMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwVLBksASwBLAEsAjAhkYXRldGltZZSMCHRpbWV6b25llJOUaAOMCXRpbWVkZWx0YZSTlEsASwBLAIeUUpSFlFKUdJRSlC4="}
+  },
+  {
+   "label": "stdlib naive, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 3, 4, 5, 6, 7, 8],
+     "fold": 0,
+     "tz": null,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVKgAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoAwQFBgcAAAiUhZRSlC4="}
+  },
+  {
+   "label": "stdlib fold, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 10, 27, 2, 30, 0, 0],
+     "fold": 1,
+     "tz": null,
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVKgAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoihsCHgAAAACUhZRSlC4="}
+  },
+  {
+   "label": "stdlib utc, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [1, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "stdzone",
+      "dsu": [0, 0, 0],
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVVwAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgABAQEAAAAAAACUaACMCHRpbWV6b25llJOUaACMCXRpbWVkZWx0YZSTlEsASwBLAIeUUpSFlFKUhpRSlC4="}
+  },
+  {
+   "label": "stdlib named zone, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [9999, 12, 31, 23, 59, 59, 999999],
+     "fold": 0,
+     "tz": {
+      "t": "stdzone",
+      "dsu": [-1, 75600, 5],
+      "name": {
+       "t": "str",
+       "v": "W",
+       "interned": true,
+       "id": 2
+      },
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVYQAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCicPDB8XOzsPQj+UaACMCHRpbWV6b25llJOUaACMCXRpbWVkZWx0YZSTlEr/////SlAnAQBLBYeUUpSMAVeUhpRSlIaUUpQu"}
+  },
+  {
+   "label": "stdlib zoneinfo, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 7, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["zoneinfo", "ZoneInfo"],
+      "key": "Europe/Berlin",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVfwAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoBwEAAAAAAACUjAhidWlsdGluc5SMB2dldGF0dHKUk5SMCHpvbmVpbmZvlIwIWm9uZUluZm+Uk5SMCV91bnBpY2tsZZSGlFKUjA1FdXJvcGUvQmVybGlulEsBhpRSlIaUUpQu"}
+  },
+  {
+   "label": "zoneinfo no cache, protocol 4",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 7, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["zoneinfo", "ZoneInfo"],
+      "key": "Europe/Paris",
+      "from_cache": 0,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVfgAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoBwEAAAAAAACUjAhidWlsdGluc5SMB2dldGF0dHKUk5SMCHpvbmVpbmZvlIwIWm9uZUluZm+Uk5SMCV91bnBpY2tsZZSGlFKUjAxFdXJvcGUvUGFyaXOUSwCGlFKUhpRSlC4="}
+  },
+  {
+   "label": "zones shared, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "zone",
+       "class": ["pendulum.tz.timezone", "Timezone"],
+       "key": "UTC",
+       "from_cache": 1,
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "t": "zone",
+       "class": ["pendulum.tz.timezone", "Timezone"],
+       "key": "Europe/Berlin",
+       "from_cache": 1,
+       "id": 2
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVigAAAAAAAABdlCiMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwUcGVuZHVsdW0udHoudGltZXpvbmWUjAhUaW1lem9uZZSTlIwJX3VucGlja2xllIaUUpSMA1VUQ5RLAYaUUpRoDGgDaAaMCV91bnBpY2tsZZSGlFKUjA1FdXJvcGUvQmVybGlulEsBhpRSlGgMZS4="}
+  },
+  {
+   "label": "utc twice, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "stdzone",
+       "dsu": [0, 0, 0],
+       "id": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVPQAAAAAAAABdlCiMCGRhdGV0aW1llIwIdGltZXpvbmWUk5RoAYwJdGltZWRlbHRhlJOUSwBLAEsAh5RSlIWUUpRoCWUu"}
+  },
+  {
+   "label": "timedelta, protocol 4",
+   "args": {
+    "value": {
+     "t": "delta",
+     "class": ["datetime", "timedelta"],
+     "dsu": [-3, 5, 7],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVJwAAAAAAAACMCGRhdGV0aW1llIwJdGltZWRlbHRhlJOUSv3///9LBUsHh5RSlC4="}
+  },
+  {
+   "label": "duration, protocol 4",
+   "args": {
+    "value": {
+     "t": "delta",
+     "class": ["pendulum.duration", "Duration"],
+     "dsu": [428, 4, 0],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVLQAAAAAAAACMEXBlbmR1bHVtLmR1cmF0aW9ulIwIRHVyYXRpb26Uk5RNrAFLBEsAh5RSlC4="}
+  },
+  {
+   "label": "pydantic duration, protocol 4",
+   "args": {
+    "value": {
+     "t": "delta",
+     "class": ["pydantic_extra_types.pendulum_dt", "Duration"],
+     "dsu": [0, 18000, 0],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVPAAAAAAAAACMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRHVyYXRpb26Uk5RLAE1QRksAh5RSlC4="}
+  },
+  {
+   "label": "float64, protocol 4",
+   "args": {
+    "value": {
+     "t": "float64",
+     "v": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVagAAAAAAAACMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAZzY2FsYXKUk5SMBW51bXB5lIwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGJDCJqZmZmZmbk/lIaUUpQu"}
+  },
+  {
+   "label": "float64 pair, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "float64",
+       "v": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "id": 1
+      },
+      {
+       "t": "float64",
+       "v": {"$f64": "c004000000000000", "repr": "-2.5"},
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVgQAAAAAAAABdlCiMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAZzY2FsYXKUk5SMBW51bXB5lIwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGJDCAAAAAAAAPg/lIaUUpRoA2gJQwgAAAAAAAAEwJSGlFKUZS4="}
+  },
+  {
+   "label": "record dump, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "date_time",
+        "interned": true,
+        "id": 1
+       },
+       {
+        "t": "datetime",
+        "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+        "fields": [2024, 10, 27, 11, 0, 0, 0],
+        "fold": 0,
+        "tz": {
+         "t": "zone",
+         "class": ["pendulum.tz.timezone", "Timezone"],
+         "key": "UTC",
+         "from_cache": 1,
+         "id": 3
+        },
+        "id": 2
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "configured_data",
+        "interned": true,
+        "id": 4
+       },
+       {
+        "t": "dict",
+        "items": [],
+        "id": 5
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "elecprice_marketprice_raw_wh",
+        "interned": true,
+        "id": 6
+       },
+       null
+      ],
+      [
+       {
+        "t": "str",
+        "v": "elecprice_marketprice_wh",
+        "interned": true,
+        "id": 7
+       },
+       {"$f64": "3f201f31f46ed246", "repr": "0.000123"}
+      ],
+      [
+       {
+        "t": "str",
+        "v": "elecprice_marketprice_kwh",
+        "interned": true,
+        "id": 8
+       },
+       {"$f64": "3fbf7ced916872b1", "repr": "0.12300000000000001"}
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVKQEAAAAAAAB9lCiMCWRhdGVfdGltZZSMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sLSwBLAEsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlIwPY29uZmlndXJlZF9kYXRhlH2UjBxlbGVjcHJpY2VfbWFya2V0cHJpY2VfcmF3X3dolE6MGGVsZWNwcmljZV9tYXJrZXRwcmljZV93aJRHPyAfMfRu0kaMGWVsZWNwcmljZV9tYXJrZXRwcmljZV9rd2iURz+/fO2RaHKxdS4="}
+  },
+  {
+   "label": "record dumps, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "dict",
+       "items": [
+        [
+         {
+          "t": "str",
+          "v": "date_time",
+          "interned": true,
+          "id": 2
+         },
+         {
+          "t": "datetime",
+          "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+          "fields": [2024, 10, 27, 11, 0, 0, 0],
+          "fold": 0,
+          "tz": {
+           "t": "zone",
+           "class": ["pendulum.tz.timezone", "Timezone"],
+           "key": "UTC",
+           "from_cache": 1,
+           "id": 4
+          },
+          "id": 3
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "configured_data",
+          "interned": true,
+          "id": 5
+         },
+         {
+          "t": "dict",
+          "items": [],
+          "id": 6
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "elecprice_marketprice_raw_wh",
+          "interned": true,
+          "id": 7
+         },
+         null
+        ],
+        [
+         {
+          "t": "str",
+          "v": "elecprice_marketprice_wh",
+          "interned": true,
+          "id": 8
+         },
+         {"$f64": "3f201f31f46ed246", "repr": "0.000123"}
+        ],
+        [
+         {
+          "t": "str",
+          "v": "elecprice_marketprice_kwh",
+          "interned": true,
+          "id": 9
+         },
+         {"$f64": "3fbf7ced916872b1", "repr": "0.12300000000000001"}
+        ]
+       ],
+       "id": 1
+      },
+      {
+       "t": "dict",
+       "items": [
+        [
+         {
+          "ref": 2
+         },
+         {
+          "t": "datetime",
+          "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+          "fields": [2024, 10, 27, 11, 0, 0, 0],
+          "fold": 0,
+          "tz": {
+           "ref": 4
+          },
+          "id": 11
+         }
+        ],
+        [
+         {
+          "ref": 5
+         },
+         {
+          "t": "dict",
+          "items": [],
+          "id": 12
+         }
+        ],
+        [
+         {
+          "ref": 7
+         },
+         null
+        ],
+        [
+         {
+          "ref": 8
+         },
+         {"$f64": "3f201f31f46ed246", "repr": "0.000123"}
+        ],
+        [
+         {
+          "ref": 9
+         },
+         {"$f64": "3fbf7ced916872b1", "repr": "0.12300000000000001"}
+        ]
+       ],
+       "id": 10
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVaAEAAAAAAABdlCh9lCiMCWRhdGVfdGltZZSMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sLSwBLAEsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlIwPY29uZmlndXJlZF9kYXRhlH2UjBxlbGVjcHJpY2VfbWFya2V0cHJpY2VfcmF3X3dolE6MGGVsZWNwcmljZV9tYXJrZXRwcmljZV93aJRHPyAfMfRu0kaMGWVsZWNwcmljZV9tYXJrZXRwcmljZV9rd2iURz+/fO2RaHKxdX2UKGgCaAUoTegHSwpLG0sLSwBLAEsAaBF0lFKUaBR9lGgWTmgXRz8gHzH0btJGaBhHP7987ZFocrF1ZS4="}
+  },
+  {
+   "label": "measurement-like dump, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "date_time",
+        "interned": true,
+        "id": 1
+       },
+       {
+        "t": "datetime",
+        "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+        "fields": [2025, 1, 2, 3, 4, 5, 0],
+        "fold": 0,
+        "tz": {
+         "t": "zone",
+         "class": ["pendulum.tz.timezone", "Timezone"],
+         "key": "UTC",
+         "from_cache": 1,
+         "id": 3
+        },
+        "id": 2
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "configured_data",
+        "interned": true,
+        "id": 4
+       },
+       {
+        "t": "dict",
+        "items": [
+         [
+          {
+           "t": "str",
+           "v": "grid_import_kwh",
+           "interned": true,
+           "id": 6
+          },
+          {"$f64": "4029000000000000", "repr": "12.5"}
+         ],
+         [
+          {
+           "t": "str",
+           "v": "pv_energy_kwh",
+           "interned": true,
+           "id": 7
+          },
+          {
+           "t": "float64",
+           "v": {"$f64": "400a000000000000", "repr": "3.25"},
+           "id": 8
+          }
+         ]
+        ],
+        "id": 5
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "sample_quality",
+        "interned": true,
+        "id": 9
+       },
+       {
+        "t": "dict",
+        "items": [
+         [
+          {
+           "ref": 6
+          },
+          {
+           "t": "dict",
+           "items": [
+            [
+             {
+              "t": "str",
+              "v": "status",
+              "interned": true,
+              "id": 12
+             },
+             {
+              "t": "str",
+              "v": "measured",
+              "interned": true,
+              "id": 13
+             }
+            ],
+            [
+             {
+              "t": "str",
+              "v": "reset",
+              "interned": true,
+              "id": 14
+             },
+             false
+            ],
+            [
+             {
+              "t": "str",
+              "v": "generation",
+              "interned": true,
+              "id": 15
+             },
+             null
+            ]
+           ],
+           "id": 11
+          }
+         ],
+         [
+          {
+           "ref": 7
+          },
+          {
+           "t": "dict",
+           "items": [
+            [
+             {
+              "ref": 12
+             },
+             {
+              "t": "str",
+              "v": "estimated",
+              "interned": true,
+              "id": 17
+             }
+            ],
+            [
+             {
+              "ref": 14
+             },
+             true
+            ],
+            [
+             {
+              "ref": 15
+             },
+             {
+              "t": "str",
+              "v": "m1",
+              "interned": false,
+              "id": 18
+             }
+            ]
+           ],
+           "id": 16
+          }
+         ]
+        ],
+        "id": 10
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVugEAAAAAAAB9lCiMCWRhdGVfdGltZZSMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTekHSwFLAksDSwRLBUsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlIwPY29uZmlndXJlZF9kYXRhlH2UKIwPZ3JpZF9pbXBvcnRfa3dolEdAKQAAAAAAAIwNcHZfZW5lcmd5X2t3aJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAZzY2FsYXKUk5SMBW51bXB5lIwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGJDCAAAAAAAAApAlIaUUpR1jA5zYW1wbGVfcXVhbGl0eZR9lChoFX2UKIwGc3RhdHVzlIwIbWVhc3VyZWSUjAVyZXNldJSJjApnZW5lcmF0aW9ulE51aBZ9lChoKIwJZXN0aW1hdGVklGgqiGgrjAJtMZR1dXUu"}
+  },
+  {
+   "label": "metadata, protocol 4",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "version",
+        "interned": true,
+        "id": 1
+       },
+       1
+      ],
+      [
+       {
+        "t": "str",
+        "v": "created",
+        "interned": true,
+        "id": 2
+       },
+       {
+        "t": "str",
+        "v": "2025-03-01T10:00:00Z",
+        "interned": false,
+        "id": 3
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "provider_id",
+        "interned": true,
+        "id": 4
+       },
+       {
+        "t": "str",
+        "v": "SQLite",
+        "interned": true,
+        "id": 5
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "compression",
+        "interned": true,
+        "id": 6
+       },
+       true
+      ],
+      [
+       {
+        "t": "str",
+        "v": "backend",
+        "interned": true,
+        "id": 7
+       },
+       {
+        "t": "str",
+        "v": "SQLiteDatabase",
+        "interned": true,
+        "id": 8
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVcwAAAAAAAAB9lCiMB3ZlcnNpb26USwGMB2NyZWF0ZWSUjBQyMDI1LTAzLTAxVDEwOjAwOjAwWpSMC3Byb3ZpZGVyX2lklIwGU1FMaXRllIwLY29tcHJlc3Npb26UiIwHYmFja2VuZJSMDlNRTGl0ZURhdGFiYXNllHUu"}
+  },
+  {
+   "label": "nested 30, protocol 4",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "list",
+       "items": [
+        {
+         "t": "list",
+         "items": [
+          {
+           "t": "list",
+           "items": [
+            {
+             "t": "list",
+             "items": [
+              {
+               "t": "list",
+               "items": [
+                {
+                 "t": "list",
+                 "items": [
+                  {
+                   "t": "list",
+                   "items": [
+                    {
+                     "t": "list",
+                     "items": [
+                      {
+                       "t": "list",
+                       "items": [
+                        {
+                         "t": "list",
+                         "items": [
+                          {
+                           "t": "list",
+                           "items": [
+                            {
+                             "t": "list",
+                             "items": [
+                              {
+                               "t": "list",
+                               "items": [
+                                {
+                                 "t": "list",
+                                 "items": [
+                                  {
+                                   "t": "list",
+                                   "items": [
+                                    {
+                                     "t": "list",
+                                     "items": [
+                                      {
+                                       "t": "list",
+                                       "items": [
+                                        {
+                                         "t": "list",
+                                         "items": [
+                                          {
+                                           "t": "list",
+                                           "items": [
+                                            {
+                                             "t": "list",
+                                             "items": [
+                                              {
+                                               "t": "list",
+                                               "items": [
+                                                {
+                                                 "t": "list",
+                                                 "items": [
+                                                  {
+                                                   "t": "list",
+                                                   "items": [
+                                                    {
+                                                     "t": "list",
+                                                     "items": [
+                                                      {
+                                                       "t": "list",
+                                                       "items": [
+                                                        {
+                                                         "t": "list",
+                                                         "items": [
+                                                          {
+                                                           "t": "list",
+                                                           "items": [
+                                                            {
+                                                             "t": "list",
+                                                             "items": [
+                                                              {
+                                                               "t": "list",
+                                                               "items": [
+                                                                {
+                                                                 "t": "list",
+                                                                 "items": [],
+                                                                 "id": 30
+                                                                }
+                                                               ],
+                                                               "id": 29
+                                                              }
+                                                             ],
+                                                             "id": 28
+                                                            }
+                                                           ],
+                                                           "id": 27
+                                                          }
+                                                         ],
+                                                         "id": 26
+                                                        }
+                                                       ],
+                                                       "id": 25
+                                                      }
+                                                     ],
+                                                     "id": 24
+                                                    }
+                                                   ],
+                                                   "id": 23
+                                                  }
+                                                 ],
+                                                 "id": 22
+                                                }
+                                               ],
+                                               "id": 21
+                                              }
+                                             ],
+                                             "id": 20
+                                            }
+                                           ],
+                                           "id": 19
+                                          }
+                                         ],
+                                         "id": 18
+                                        }
+                                       ],
+                                       "id": 17
+                                      }
+                                     ],
+                                     "id": 16
+                                    }
+                                   ],
+                                   "id": 15
+                                  }
+                                 ],
+                                 "id": 14
+                                }
+                               ],
+                               "id": 13
+                              }
+                             ],
+                             "id": 12
+                            }
+                           ],
+                           "id": 11
+                          }
+                         ],
+                         "id": 10
+                        }
+                       ],
+                       "id": 9
+                      }
+                     ],
+                     "id": 8
+                    }
+                   ],
+                   "id": 7
+                  }
+                 ],
+                 "id": 6
+                }
+               ],
+               "id": 5
+              }
+             ],
+             "id": 4
+            }
+           ],
+           "id": 3
+          }
+         ],
+         "id": 2
+        }
+       ],
+       "id": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 4
+   },
+   "result": {"$bytes": "gASVXQAAAAAAAABdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS4="}
+  },
+  {
+   "label": "none, protocol 5",
+   "args": {
+    "value": null,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAVOLg=="}
+  },
+  {
+   "label": "true, protocol 5",
+   "args": {
+    "value": true,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWILg=="}
+  },
+  {
+   "label": "false, protocol 5",
+   "args": {
+    "value": false,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWJLg=="}
+  },
+  {
+   "label": "int 0, protocol 5",
+   "args": {
+    "value": 0,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAVLAC4="}
+  },
+  {
+   "label": "int 255, protocol 5",
+   "args": {
+    "value": 255,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAVL/y4="}
+  },
+  {
+   "label": "int 256, protocol 5",
+   "args": {
+    "value": 256,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBAAAAAAAAABNAAEu"}
+  },
+  {
+   "label": "int 65535, protocol 5",
+   "args": {
+    "value": 65535,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBAAAAAAAAABN//8u"}
+  },
+  {
+   "label": "int 65536, protocol 5",
+   "args": {
+    "value": 65536,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABKAAABAC4="}
+  },
+  {
+   "label": "int -1, protocol 5",
+   "args": {
+    "value": -1,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABK/////y4="}
+  },
+  {
+   "label": "int 2**31-1, protocol 5",
+   "args": {
+    "value": 2147483647,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABK////fy4="}
+  },
+  {
+   "label": "int 2**31, protocol 5",
+   "args": {
+    "value": 2147483648,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCAAAAAAAAACKBQAAAIAALg=="}
+  },
+  {
+   "label": "int -2**31, protocol 5",
+   "args": {
+    "value": -2147483648,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABKAAAAgC4="}
+  },
+  {
+   "label": "int -2**31-1, protocol 5",
+   "args": {
+    "value": -2147483649,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCAAAAAAAAACKBf///3//Lg=="}
+  },
+  {
+   "label": "int 2**63-1, protocol 5",
+   "args": {
+    "value": 9223372036854775807,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCwAAAAAAAACKCP////////9/Lg=="}
+  },
+  {
+   "label": "int -2**63, protocol 5",
+   "args": {
+    "value": -9223372036854775808,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCwAAAAAAAACKCAAAAAAAAACALg=="}
+  },
+  {
+   "label": "int 2**63, protocol 5",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "9223372036854775808"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVDAAAAAAAAACKCQAAAAAAAACAAC4="}
+  },
+  {
+   "label": "int -2**63-1, protocol 5",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "-9223372036854775809"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVDAAAAAAAAACKCf////////9//y4="}
+  },
+  {
+   "label": "int 2**64, protocol 5",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "18446744073709551616"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVDAAAAAAAAACKCQAAAAAAAAAAAS4="}
+  },
+  {
+   "label": "int -128, protocol 5",
+   "args": {
+    "value": -128,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABKgP///y4="}
+  },
+  {
+   "label": "int -129, protocol 5",
+   "args": {
+    "value": -129,
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABKf////y4="}
+  },
+  {
+   "label": "int 2**2040, protocol 5",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "126238304966058622268417487065116999845484776053576109500509161826268184136202698801551568013761380717534054534851164138648904527931605160527688095259563605939964364716019515983399209962459578542172100149937763938581219604072733422507180056009672540900709554109516816573779593326332288314873251559077853068444977864803391962580800682760017849589281937637993445539366428356761821065267423102149447628375691862210717202025241630303118559188678304314076943801692528246980959705901641444238894928620825482303431806955690226308773426829503900930529395181208739591967195841536053143145775307050594328881077553168201547776"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgEAAAAAAACLAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEu"}
+  },
+  {
+   "label": "int -2**2047, protocol 5",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "-16158503035655503650357438344334975980222051334857742016065172713762327569433945446598600705761456731844358980460949009747059779575245460547544076193224141560315438683650498045875098875194826053398028819192033784138396109321309878080919047169238085235290822926018152521443787945770532904303776199561965192760957166694834171210342487393282284747428088017663161029038902829665513096354230157075129296432088558362971801859230928678799175576150822952201848806616643615613562842355410104862578550863465661734839271290328348967522998634176499319107762583194718667771801067716614802322659239302476074096777926805529798115328"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgEAAAAAAACLAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAu"}
+  },
+  {
+   "label": "int 2**2047, protocol 5",
+   "args": {
+    "value": {
+     "t": "int",
+     "big": "16158503035655503650357438344334975980222051334857742016065172713762327569433945446598600705761456731844358980460949009747059779575245460547544076193224141560315438683650498045875098875194826053398028819192033784138396109321309878080919047169238085235290822926018152521443787945770532904303776199561965192760957166694834171210342487393282284747428088017663161029038902829665513096354230157075129296432088558362971801859230928678799175576150822952201848806616643615613562842355410104862578550863465661734839271290328348967522998634176499319107762583194718667771801067716614802322659239302476074096777926805529798115328"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBwEAAAAAAACLAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAALg=="}
+  },
+  {
+   "label": "float, protocol 5",
+   "args": {
+    "value": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCgAAAAAAAABHP7mZmZmZmZou"}
+  },
+  {
+   "label": "float -0.0, protocol 5",
+   "args": {
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCgAAAAAAAABHgAAAAAAAAAAu"}
+  },
+  {
+   "label": "float nan, protocol 5",
+   "args": {
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCgAAAAAAAABHf/gAAAAAAAAu"}
+  },
+  {
+   "label": "float inf, protocol 5",
+   "args": {
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCgAAAAAAAABHf/AAAAAAAAAu"}
+  },
+  {
+   "label": "str empty, protocol 5",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "",
+     "interned": true,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBAAAAAAAAACMAJQu"}
+  },
+  {
+   "label": "str one latin-1, protocol 5",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "\u00e9",
+     "interned": true,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAACMAsOplC4="}
+  },
+  {
+   "label": "str one euro, protocol 5",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "\u20ac",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBwAAAAAAAACMA+KCrJQu"}
+  },
+  {
+   "label": "str astral, protocol 5",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "\ud83d\ude00x",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCQAAAAAAAACMBfCfmIB4lC4="}
+  },
+  {
+   "label": "str 255 bytes, protocol 5",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVAwEAAAAAAACM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYZQu"}
+  },
+  {
+   "label": "str 256 bytes, protocol 5",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "interned": false,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBwEAAAAAAABYAAEAAGJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmKULg=="}
+  },
+  {
+   "label": "str interned, protocol 5",
+   "args": {
+    "value": {
+     "t": "str",
+     "v": "date_time",
+     "interned": true,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVDQAAAAAAAACMCWRhdGVfdGltZZQu"}
+  },
+  {
+   "label": "bytes empty, protocol 5",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$bytes": ""},
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBAAAAAAAAABDAJQu"}
+  },
+  {
+   "label": "bytes one, protocol 5",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$bytes": "AA=="},
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBQAAAAAAAABDAQCULg=="}
+  },
+  {
+   "label": "bytes 255, protocol 5",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$shared": "s0"},
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVAwEAAAAAAABD/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/pQu"}
+  },
+  {
+   "label": "bytes 256, protocol 5",
+   "args": {
+    "value": {
+     "t": "bytes",
+     "v": {"$shared": "s1"},
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBwEAAAAAAABCAAEAAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v+ULg=="}
+  },
+  {
+   "label": "tuple empty, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": []
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAUpLg=="}
+  },
+  {
+   "label": "tuple 1, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [1],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBQAAAAAAAABLAYWULg=="}
+  },
+  {
+   "label": "tuple 2, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      1,
+      {
+       "t": "str",
+       "v": "x",
+       "interned": true,
+       "id": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCQAAAAAAAABLAYwBeJSGlC4="}
+  },
+  {
+   "label": "tuple 3, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [1, 2, 3],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCQAAAAAAAABLAUsCSwOHlC4="}
+  },
+  {
+   "label": "tuple 4, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [1, 2, 3, 4],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVDAAAAAAAAAAoSwFLAksDSwR0lC4="}
+  },
+  {
+   "label": "tuple repeated, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      {
+       "t": "tuple",
+       "items": [1, 2],
+       "id": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCwAAAAAAAABLAUsChpRoAIaULg=="}
+  },
+  {
+   "label": "tuple shared, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "tuple",
+       "items": [5, 6],
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVDwAAAAAAAABdlChLBUsGhpRoAWgBZS4="}
+  },
+  {
+   "label": "list empty, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAVdlC4="}
+  },
+  {
+   "label": "list 1, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [1],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABdlEsBYS4="}
+  },
+  {
+   "label": "list 2, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [1, 2],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCQAAAAAAAABdlChLAUsCZS4="}
+  },
+  {
+   "label": "list shared, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "list",
+       "items": [1, 2],
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "t": "dict",
+       "items": [
+        [
+         {
+          "t": "str",
+          "v": "a",
+          "interned": true,
+          "id": 3
+         },
+         {
+          "ref": 1
+         }
+        ]
+       ],
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVGAAAAAAAAABdlChdlChLAUsCZWgBfZSMAWGUaAFzZS4="}
+  },
+  {
+   "label": "strs shared, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "str",
+       "v": "repeated text",
+       "interned": false,
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "t": "tuple",
+       "items": [
+        {
+         "ref": 1
+        }
+       ],
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVGwAAAAAAAABdlCiMDXJlcGVhdGVkIHRleHSUaAFoAYWUZS4="}
+  },
+  {
+   "label": "strs equal not shared, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "str",
+       "v": "equal text",
+       "interned": false,
+       "id": 1
+      },
+      {
+       "t": "str",
+       "v": "equal text",
+       "interned": false,
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVHwAAAAAAAABdlCiMCmVxdWFsIHRleHSUjAplcXVhbCB0ZXh0lGUu"}
+  },
+  {
+   "label": "list self, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "ref": 0
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVBgAAAAAAAABdlGgAYS4="}
+  },
+  {
+   "label": "dict self, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "self",
+        "interned": true,
+        "id": 1
+       },
+       {
+        "ref": 0
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVDQAAAAAAAAB9lIwEc2VsZpRoAHMu"}
+  },
+  {
+   "label": "tuple in its list, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      {
+       "t": "list",
+       "items": [
+        {
+         "ref": 0
+        }
+       ],
+       "id": 1
+      },
+      1
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVEAAAAAAAAABdlGgASwGGlGFLATAwaAEu"}
+  },
+  {
+   "label": "tuple of 4 in its list, protocol 5",
+   "args": {
+    "value": {
+     "t": "tuple",
+     "items": [
+      {
+       "t": "list",
+       "items": [
+        {
+         "ref": 0
+        }
+       ],
+       "id": 1
+      },
+      1,
+      2,
+      3
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVGQAAAAAAAAAoXZQoaABLAUsCSwN0lGFLAUsCSwMxaAEu"}
+  },
+  {
+   "label": "dict empty, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAV9lC4="}
+  },
+  {
+   "label": "dict 1, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "a",
+        "interned": true,
+        "id": 1
+       },
+       1
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVCgAAAAAAAAB9lIwBYZRLAXMu"}
+  },
+  {
+   "label": "dict 2, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "a",
+        "interned": true,
+        "id": 1
+       },
+       1
+      ],
+      [
+       {
+        "t": "str",
+        "v": "b",
+        "interned": true,
+        "id": 2
+       },
+       2
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVEQAAAAAAAAB9lCiMAWGUSwGMAWKUSwJ1Lg=="}
+  },
+  {
+   "label": "dict int keys, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       1,
+       {
+        "t": "str",
+        "v": "a",
+        "interned": true,
+        "id": 1
+       }
+      ],
+      [
+       -5,
+       {
+        "t": "str",
+        "v": "b",
+        "interned": true,
+        "id": 2
+       }
+      ],
+      [
+       {
+        "t": "int",
+        "big": "1180591620717411303424"
+       },
+       {
+        "t": "str",
+        "v": "c",
+        "interned": true,
+        "id": 3
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVIwAAAAAAAAB9lChLAYwBYZRK+////4wBYpSKCQAAAAAAAAAAQIwBY5R1Lg=="}
+  },
+  {
+   "label": "dict tuple keys, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "tuple",
+        "items": [1, 2],
+        "id": 1
+       },
+       null
+      ],
+      [
+       {
+        "t": "tuple",
+        "items": [
+         {
+          "t": "str",
+          "v": "x",
+          "interned": true,
+          "id": 3
+         }
+        ],
+        "id": 2
+       },
+       true
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVEwAAAAAAAAB9lChLAUsChpROjAF4lIWUiHUu"}
+  },
+  {
+   "label": "unbound window, protocol 5",
+   "args": {
+    "value": {
+     "t": "global",
+     "module": "akkudoktoreos.core.databaseabc",
+     "name": "UNBOUND_WINDOW"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVNQAAAAAAAACMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMDlVOQk9VTkRfV0lORE9XlJOULg=="}
+  },
+  {
+   "label": "unbound window twice, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "global",
+       "module": "akkudoktoreos.core.databaseabc",
+       "name": "UNBOUND_WINDOW"
+      },
+      {
+       "t": "global",
+       "module": "akkudoktoreos.core.databaseabc",
+       "name": "UNBOUND_WINDOW"
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVOwAAAAAAAABdlCiMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMDlVOQk9VTkRfV0lORE9XlJOUaANlLg=="}
+  },
+  {
+   "label": "class, protocol 5",
+   "args": {
+    "value": {
+     "t": "global",
+     "module": "datetime",
+     "name": "datetime"
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVGQAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5Qu"}
+  },
+  {
+   "label": "enum, protocol 5",
+   "args": {
+    "value": {
+     "t": "enum",
+     "class": ["akkudoktoreos.core.databaseabc", "DatabaseRecordProtocolLoadPhase"],
+     "value": 3,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVTAAAAAAAAACMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMH0RhdGFiYXNlUmVjb3JkUHJvdG9jb2xMb2FkUGhhc2WUk5RLA4WUUpQu"}
+  },
+  {
+   "label": "enums, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "enum",
+       "class": ["akkudoktoreos.core.databaseabc", "DatabaseRecordProtocolLoadPhase"],
+       "value": 2,
+       "id": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVUgAAAAAAAABdlCiMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY5SMH0RhdGFiYXNlUmVjb3JkUHJvdG9jb2xMb2FkUGhhc2WUk5RLAoWUUpRoBWUu"}
+  },
+  {
+   "label": "pendulum utc, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 10, 27, 12, 34, 56, 789],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["pendulum.tz.timezone", "Timezone"],
+      "key": "UTC",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVjgAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sMSyJLOE0VA4wIYnVpbHRpbnOUjAdnZXRhdHRylJOUjBRwZW5kdWx1bS50ei50aW1lem9uZZSMCFRpbWV6b25llJOUjAlfdW5waWNrbGWUhpRSlIwDVVRDlEsBhpRSlHSUUpQu"}
+  },
+  {
+   "label": "pendulum berlin, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 10, 27, 2, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "t": "zone",
+      "class": ["pendulum.tz.timezone", "Timezone"],
+      "key": "Europe/Berlin",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVlwAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sCSx5LAEsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjA1FdXJvcGUvQmVybGlulEsBhpRSlHSUUpQu"}
+  },
+  {
+   "label": "pendulum naive, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": null,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVNwAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwFLAUsASwBLAEsATnSUUpQu"}
+  },
+  {
+   "label": "pendulum fixed, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "fixed",
+      "offset": 3600,
+      "name": {
+       "t": "str",
+       "v": "+01:00",
+       "interned": false,
+       "id": 2
+      },
+      "utcoffset": {
+       "t": "delta",
+       "class": ["datetime", "timedelta"],
+       "dsu": [0, 3600, 0],
+       "id": 3
+      },
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVvAAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwFLAUsASwBLAEsAjBRwZW5kdWx1bS50ei50aW1lem9uZZSMDUZpeGVkVGltZXpvbmWUk5RNEA6MBiswMTowMJSGlFKUfZQojAVfbmFtZZRoBowHX29mZnNldJRNEA6MCl91dGNvZmZzZXSUjAhkYXRldGltZZSMCXRpbWVkZWx0YZSTlEsATRAOSwCHlFKUdWJ0lFKULg=="}
+  },
+  {
+   "label": "pendulum fixed named, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pendulum.datetime", "DateTime"],
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "fixed",
+      "offset": -1800,
+      "name": {
+       "t": "str",
+       "v": "x",
+       "interned": true,
+       "id": 2
+      },
+      "utcoffset": {
+       "t": "delta",
+       "class": ["datetime", "timedelta"],
+       "dsu": [-1, 84600, 0],
+       "id": 3
+      },
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVwAAAAAAAAACMEXBlbmR1bHVtLmRhdGV0aW1llIwIRGF0ZVRpbWWUk5QoTegHSwFLAUsASwBLAEsAjBRwZW5kdWx1bS50ei50aW1lem9uZZSMDUZpeGVkVGltZXpvbmWUk5RK+Pj//4wBeJSGlFKUfZQojAVfbmFtZZRoBowHX29mZnNldJRK+Pj//4wKX3V0Y29mZnNldJSMCGRhdGV0aW1llIwJdGltZWRlbHRhlJOUSv////9KeEoBAEsAh5RSlHVidJRSlC4="}
+  },
+  {
+   "label": "pydantic utc, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+     "fields": [2024, 5, 6, 7, 8, 9, 0],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["pendulum.tz.timezone", "Timezone"],
+      "key": "UTC",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVnAAAAAAAAACMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwVLBksHSwhLCUsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlC4="}
+  },
+  {
+   "label": "pydantic stdlib zone, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+     "fields": [2024, 5, 6, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "stdzone",
+      "dsu": [0, 0, 0],
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVewAAAAAAAACMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwVLBksASwBLAEsAjAhkYXRldGltZZSMCHRpbWV6b25llJOUaAOMCXRpbWVkZWx0YZSTlEsASwBLAIeUUpSFlFKUdJRSlC4="}
+  },
+  {
+   "label": "stdlib naive, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 3, 4, 5, 6, 7, 8],
+     "fold": 0,
+     "tz": null,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVKgAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoAwQFBgcAAAiUhZRSlC4="}
+  },
+  {
+   "label": "stdlib fold, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 10, 27, 2, 30, 0, 0],
+     "fold": 1,
+     "tz": null,
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVKgAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoihsCHgAAAACUhZRSlC4="}
+  },
+  {
+   "label": "stdlib utc, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [1, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "stdzone",
+      "dsu": [0, 0, 0],
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVVwAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgABAQEAAAAAAACUaACMCHRpbWV6b25llJOUaACMCXRpbWVkZWx0YZSTlEsASwBLAIeUUpSFlFKUhpRSlC4="}
+  },
+  {
+   "label": "stdlib named zone, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [9999, 12, 31, 23, 59, 59, 999999],
+     "fold": 0,
+     "tz": {
+      "t": "stdzone",
+      "dsu": [-1, 75600, 5],
+      "name": {
+       "t": "str",
+       "v": "W",
+       "interned": true,
+       "id": 2
+      },
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVYQAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCicPDB8XOzsPQj+UaACMCHRpbWV6b25llJOUaACMCXRpbWVkZWx0YZSTlEr/////SlAnAQBLBYeUUpSMAVeUhpRSlIaUUpQu"}
+  },
+  {
+   "label": "stdlib zoneinfo, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 7, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["zoneinfo", "ZoneInfo"],
+      "key": "Europe/Berlin",
+      "from_cache": 1,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVfwAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoBwEAAAAAAACUjAhidWlsdGluc5SMB2dldGF0dHKUk5SMCHpvbmVpbmZvlIwIWm9uZUluZm+Uk5SMCV91bnBpY2tsZZSGlFKUjA1FdXJvcGUvQmVybGlulEsBhpRSlIaUUpQu"}
+  },
+  {
+   "label": "zoneinfo no cache, protocol 5",
+   "args": {
+    "value": {
+     "t": "datetime",
+     "class": ["datetime", "datetime"],
+     "fields": [2024, 7, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "t": "zone",
+      "class": ["zoneinfo", "ZoneInfo"],
+      "key": "Europe/Paris",
+      "from_cache": 0,
+      "id": 1
+     },
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVfgAAAAAAAACMCGRhdGV0aW1llIwIZGF0ZXRpbWWUk5RDCgfoBwEAAAAAAACUjAhidWlsdGluc5SMB2dldGF0dHKUk5SMCHpvbmVpbmZvlIwIWm9uZUluZm+Uk5SMCV91bnBpY2tsZZSGlFKUjAxFdXJvcGUvUGFyaXOUSwCGlFKUhpRSlC4="}
+  },
+  {
+   "label": "zones shared, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "zone",
+       "class": ["pendulum.tz.timezone", "Timezone"],
+       "key": "UTC",
+       "from_cache": 1,
+       "id": 1
+      },
+      {
+       "ref": 1
+      },
+      {
+       "t": "zone",
+       "class": ["pendulum.tz.timezone", "Timezone"],
+       "key": "Europe/Berlin",
+       "from_cache": 1,
+       "id": 2
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVigAAAAAAAABdlCiMCGJ1aWx0aW5zlIwHZ2V0YXR0cpSTlIwUcGVuZHVsdW0udHoudGltZXpvbmWUjAhUaW1lem9uZZSTlIwJX3VucGlja2xllIaUUpSMA1VUQ5RLAYaUUpRoDGgDaAaMCV91bnBpY2tsZZSGlFKUjA1FdXJvcGUvQmVybGlulEsBhpRSlGgMZS4="}
+  },
+  {
+   "label": "utc twice, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "stdzone",
+       "dsu": [0, 0, 0],
+       "id": 1
+      },
+      {
+       "ref": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVPQAAAAAAAABdlCiMCGRhdGV0aW1llIwIdGltZXpvbmWUk5RoAYwJdGltZWRlbHRhlJOUSwBLAEsAh5RSlIWUUpRoCWUu"}
+  },
+  {
+   "label": "timedelta, protocol 5",
+   "args": {
+    "value": {
+     "t": "delta",
+     "class": ["datetime", "timedelta"],
+     "dsu": [-3, 5, 7],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVJwAAAAAAAACMCGRhdGV0aW1llIwJdGltZWRlbHRhlJOUSv3///9LBUsHh5RSlC4="}
+  },
+  {
+   "label": "duration, protocol 5",
+   "args": {
+    "value": {
+     "t": "delta",
+     "class": ["pendulum.duration", "Duration"],
+     "dsu": [428, 4, 0],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVLQAAAAAAAACMEXBlbmR1bHVtLmR1cmF0aW9ulIwIRHVyYXRpb26Uk5RNrAFLBEsAh5RSlC4="}
+  },
+  {
+   "label": "pydantic duration, protocol 5",
+   "args": {
+    "value": {
+     "t": "delta",
+     "class": ["pydantic_extra_types.pendulum_dt", "Duration"],
+     "dsu": [0, 18000, 0],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVPAAAAAAAAACMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRHVyYXRpb26Uk5RLAE1QRksAh5RSlC4="}
+  },
+  {
+   "label": "float64, protocol 5",
+   "args": {
+    "value": {
+     "t": "float64",
+     "v": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVagAAAAAAAACMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAZzY2FsYXKUk5SMBW51bXB5lIwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGJDCJqZmZmZmbk/lIaUUpQu"}
+  },
+  {
+   "label": "float64 pair, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "float64",
+       "v": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "id": 1
+      },
+      {
+       "t": "float64",
+       "v": {"$f64": "c004000000000000", "repr": "-2.5"},
+       "id": 2
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVgQAAAAAAAABdlCiMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAZzY2FsYXKUk5SMBW51bXB5lIwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGJDCAAAAAAAAPg/lIaUUpRoA2gJQwgAAAAAAAAEwJSGlFKUZS4="}
+  },
+  {
+   "label": "record dump, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "date_time",
+        "interned": true,
+        "id": 1
+       },
+       {
+        "t": "datetime",
+        "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+        "fields": [2024, 10, 27, 11, 0, 0, 0],
+        "fold": 0,
+        "tz": {
+         "t": "zone",
+         "class": ["pendulum.tz.timezone", "Timezone"],
+         "key": "UTC",
+         "from_cache": 1,
+         "id": 3
+        },
+        "id": 2
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "configured_data",
+        "interned": true,
+        "id": 4
+       },
+       {
+        "t": "dict",
+        "items": [],
+        "id": 5
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "elecprice_marketprice_raw_wh",
+        "interned": true,
+        "id": 6
+       },
+       null
+      ],
+      [
+       {
+        "t": "str",
+        "v": "elecprice_marketprice_wh",
+        "interned": true,
+        "id": 7
+       },
+       {"$f64": "3f201f31f46ed246", "repr": "0.000123"}
+      ],
+      [
+       {
+        "t": "str",
+        "v": "elecprice_marketprice_kwh",
+        "interned": true,
+        "id": 8
+       },
+       {"$f64": "3fbf7ced916872b1", "repr": "0.12300000000000001"}
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVKQEAAAAAAAB9lCiMCWRhdGVfdGltZZSMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sLSwBLAEsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlIwPY29uZmlndXJlZF9kYXRhlH2UjBxlbGVjcHJpY2VfbWFya2V0cHJpY2VfcmF3X3dolE6MGGVsZWNwcmljZV9tYXJrZXRwcmljZV93aJRHPyAfMfRu0kaMGWVsZWNwcmljZV9tYXJrZXRwcmljZV9rd2iURz+/fO2RaHKxdS4="}
+  },
+  {
+   "label": "record dumps, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "dict",
+       "items": [
+        [
+         {
+          "t": "str",
+          "v": "date_time",
+          "interned": true,
+          "id": 2
+         },
+         {
+          "t": "datetime",
+          "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+          "fields": [2024, 10, 27, 11, 0, 0, 0],
+          "fold": 0,
+          "tz": {
+           "t": "zone",
+           "class": ["pendulum.tz.timezone", "Timezone"],
+           "key": "UTC",
+           "from_cache": 1,
+           "id": 4
+          },
+          "id": 3
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "configured_data",
+          "interned": true,
+          "id": 5
+         },
+         {
+          "t": "dict",
+          "items": [],
+          "id": 6
+         }
+        ],
+        [
+         {
+          "t": "str",
+          "v": "elecprice_marketprice_raw_wh",
+          "interned": true,
+          "id": 7
+         },
+         null
+        ],
+        [
+         {
+          "t": "str",
+          "v": "elecprice_marketprice_wh",
+          "interned": true,
+          "id": 8
+         },
+         {"$f64": "3f201f31f46ed246", "repr": "0.000123"}
+        ],
+        [
+         {
+          "t": "str",
+          "v": "elecprice_marketprice_kwh",
+          "interned": true,
+          "id": 9
+         },
+         {"$f64": "3fbf7ced916872b1", "repr": "0.12300000000000001"}
+        ]
+       ],
+       "id": 1
+      },
+      {
+       "t": "dict",
+       "items": [
+        [
+         {
+          "ref": 2
+         },
+         {
+          "t": "datetime",
+          "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+          "fields": [2024, 10, 27, 11, 0, 0, 0],
+          "fold": 0,
+          "tz": {
+           "ref": 4
+          },
+          "id": 11
+         }
+        ],
+        [
+         {
+          "ref": 5
+         },
+         {
+          "t": "dict",
+          "items": [],
+          "id": 12
+         }
+        ],
+        [
+         {
+          "ref": 7
+         },
+         null
+        ],
+        [
+         {
+          "ref": 8
+         },
+         {"$f64": "3f201f31f46ed246", "repr": "0.000123"}
+        ],
+        [
+         {
+          "ref": 9
+         },
+         {"$f64": "3fbf7ced916872b1", "repr": "0.12300000000000001"}
+        ]
+       ],
+       "id": 10
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVaAEAAAAAAABdlCh9lCiMCWRhdGVfdGltZZSMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTegHSwpLG0sLSwBLAEsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlIwPY29uZmlndXJlZF9kYXRhlH2UjBxlbGVjcHJpY2VfbWFya2V0cHJpY2VfcmF3X3dolE6MGGVsZWNwcmljZV9tYXJrZXRwcmljZV93aJRHPyAfMfRu0kaMGWVsZWNwcmljZV9tYXJrZXRwcmljZV9rd2iURz+/fO2RaHKxdX2UKGgCaAUoTegHSwpLG0sLSwBLAEsAaBF0lFKUaBR9lGgWTmgXRz8gHzH0btJGaBhHP7987ZFocrF1ZS4="}
+  },
+  {
+   "label": "measurement-like dump, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "date_time",
+        "interned": true,
+        "id": 1
+       },
+       {
+        "t": "datetime",
+        "class": ["pydantic_extra_types.pendulum_dt", "DateTime"],
+        "fields": [2025, 1, 2, 3, 4, 5, 0],
+        "fold": 0,
+        "tz": {
+         "t": "zone",
+         "class": ["pendulum.tz.timezone", "Timezone"],
+         "key": "UTC",
+         "from_cache": 1,
+         "id": 3
+        },
+        "id": 2
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "configured_data",
+        "interned": true,
+        "id": 4
+       },
+       {
+        "t": "dict",
+        "items": [
+         [
+          {
+           "t": "str",
+           "v": "grid_import_kwh",
+           "interned": true,
+           "id": 6
+          },
+          {"$f64": "4029000000000000", "repr": "12.5"}
+         ],
+         [
+          {
+           "t": "str",
+           "v": "pv_energy_kwh",
+           "interned": true,
+           "id": 7
+          },
+          {
+           "t": "float64",
+           "v": {"$f64": "400a000000000000", "repr": "3.25"},
+           "id": 8
+          }
+         ]
+        ],
+        "id": 5
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "sample_quality",
+        "interned": true,
+        "id": 9
+       },
+       {
+        "t": "dict",
+        "items": [
+         [
+          {
+           "ref": 6
+          },
+          {
+           "t": "dict",
+           "items": [
+            [
+             {
+              "t": "str",
+              "v": "status",
+              "interned": true,
+              "id": 12
+             },
+             {
+              "t": "str",
+              "v": "measured",
+              "interned": true,
+              "id": 13
+             }
+            ],
+            [
+             {
+              "t": "str",
+              "v": "reset",
+              "interned": true,
+              "id": 14
+             },
+             false
+            ],
+            [
+             {
+              "t": "str",
+              "v": "generation",
+              "interned": true,
+              "id": 15
+             },
+             null
+            ]
+           ],
+           "id": 11
+          }
+         ],
+         [
+          {
+           "ref": 7
+          },
+          {
+           "t": "dict",
+           "items": [
+            [
+             {
+              "ref": 12
+             },
+             {
+              "t": "str",
+              "v": "estimated",
+              "interned": true,
+              "id": 17
+             }
+            ],
+            [
+             {
+              "ref": 14
+             },
+             true
+            ],
+            [
+             {
+              "ref": 15
+             },
+             {
+              "t": "str",
+              "v": "m1",
+              "interned": false,
+              "id": 18
+             }
+            ]
+           ],
+           "id": 16
+          }
+         ]
+        ],
+        "id": 10
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVugEAAAAAAAB9lCiMCWRhdGVfdGltZZSMIHB5ZGFudGljX2V4dHJhX3R5cGVzLnBlbmR1bHVtX2R0lIwIRGF0ZVRpbWWUk5QoTekHSwFLAksDSwRLBUsAjAhidWlsdGluc5SMB2dldGF0dHKUk5SMFHBlbmR1bHVtLnR6LnRpbWV6b25llIwIVGltZXpvbmWUk5SMCV91bnBpY2tsZZSGlFKUjANVVEOUSwGGlFKUdJRSlIwPY29uZmlndXJlZF9kYXRhlH2UKIwPZ3JpZF9pbXBvcnRfa3dolEdAKQAAAAAAAIwNcHZfZW5lcmd5X2t3aJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAZzY2FsYXKUk5SMBW51bXB5lIwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGJDCAAAAAAAAApAlIaUUpR1jA5zYW1wbGVfcXVhbGl0eZR9lChoFX2UKIwGc3RhdHVzlIwIbWVhc3VyZWSUjAVyZXNldJSJjApnZW5lcmF0aW9ulE51aBZ9lChoKIwJZXN0aW1hdGVklGgqiGgrjAJtMZR1dXUu"}
+  },
+  {
+   "label": "metadata, protocol 5",
+   "args": {
+    "value": {
+     "t": "dict",
+     "items": [
+      [
+       {
+        "t": "str",
+        "v": "version",
+        "interned": true,
+        "id": 1
+       },
+       1
+      ],
+      [
+       {
+        "t": "str",
+        "v": "created",
+        "interned": true,
+        "id": 2
+       },
+       {
+        "t": "str",
+        "v": "2025-03-01T10:00:00Z",
+        "interned": false,
+        "id": 3
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "provider_id",
+        "interned": true,
+        "id": 4
+       },
+       {
+        "t": "str",
+        "v": "SQLite",
+        "interned": true,
+        "id": 5
+       }
+      ],
+      [
+       {
+        "t": "str",
+        "v": "compression",
+        "interned": true,
+        "id": 6
+       },
+       true
+      ],
+      [
+       {
+        "t": "str",
+        "v": "backend",
+        "interned": true,
+        "id": 7
+       },
+       {
+        "t": "str",
+        "v": "SQLiteDatabase",
+        "interned": true,
+        "id": 8
+       }
+      ]
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVcwAAAAAAAAB9lCiMB3ZlcnNpb26USwGMB2NyZWF0ZWSUjBQyMDI1LTAzLTAxVDEwOjAwOjAwWpSMC3Byb3ZpZGVyX2lklIwGU1FMaXRllIwLY29tcHJlc3Npb26UiIwHYmFja2VuZJSMDlNRTGl0ZURhdGFiYXNllHUu"}
+  },
+  {
+   "label": "nested 30, protocol 5",
+   "args": {
+    "value": {
+     "t": "list",
+     "items": [
+      {
+       "t": "list",
+       "items": [
+        {
+         "t": "list",
+         "items": [
+          {
+           "t": "list",
+           "items": [
+            {
+             "t": "list",
+             "items": [
+              {
+               "t": "list",
+               "items": [
+                {
+                 "t": "list",
+                 "items": [
+                  {
+                   "t": "list",
+                   "items": [
+                    {
+                     "t": "list",
+                     "items": [
+                      {
+                       "t": "list",
+                       "items": [
+                        {
+                         "t": "list",
+                         "items": [
+                          {
+                           "t": "list",
+                           "items": [
+                            {
+                             "t": "list",
+                             "items": [
+                              {
+                               "t": "list",
+                               "items": [
+                                {
+                                 "t": "list",
+                                 "items": [
+                                  {
+                                   "t": "list",
+                                   "items": [
+                                    {
+                                     "t": "list",
+                                     "items": [
+                                      {
+                                       "t": "list",
+                                       "items": [
+                                        {
+                                         "t": "list",
+                                         "items": [
+                                          {
+                                           "t": "list",
+                                           "items": [
+                                            {
+                                             "t": "list",
+                                             "items": [
+                                              {
+                                               "t": "list",
+                                               "items": [
+                                                {
+                                                 "t": "list",
+                                                 "items": [
+                                                  {
+                                                   "t": "list",
+                                                   "items": [
+                                                    {
+                                                     "t": "list",
+                                                     "items": [
+                                                      {
+                                                       "t": "list",
+                                                       "items": [
+                                                        {
+                                                         "t": "list",
+                                                         "items": [
+                                                          {
+                                                           "t": "list",
+                                                           "items": [
+                                                            {
+                                                             "t": "list",
+                                                             "items": [
+                                                              {
+                                                               "t": "list",
+                                                               "items": [
+                                                                {
+                                                                 "t": "list",
+                                                                 "items": [],
+                                                                 "id": 30
+                                                                }
+                                                               ],
+                                                               "id": 29
+                                                              }
+                                                             ],
+                                                             "id": 28
+                                                            }
+                                                           ],
+                                                           "id": 27
+                                                          }
+                                                         ],
+                                                         "id": 26
+                                                        }
+                                                       ],
+                                                       "id": 25
+                                                      }
+                                                     ],
+                                                     "id": 24
+                                                    }
+                                                   ],
+                                                   "id": 23
+                                                  }
+                                                 ],
+                                                 "id": 22
+                                                }
+                                               ],
+                                               "id": 21
+                                              }
+                                             ],
+                                             "id": 20
+                                            }
+                                           ],
+                                           "id": 19
+                                          }
+                                         ],
+                                         "id": 18
+                                        }
+                                       ],
+                                       "id": 17
+                                      }
+                                     ],
+                                     "id": 16
+                                    }
+                                   ],
+                                   "id": 15
+                                  }
+                                 ],
+                                 "id": 14
+                                }
+                               ],
+                               "id": 13
+                              }
+                             ],
+                             "id": 12
+                            }
+                           ],
+                           "id": 11
+                          }
+                         ],
+                         "id": 10
+                        }
+                       ],
+                       "id": 9
+                      }
+                     ],
+                     "id": 8
+                    }
+                   ],
+                   "id": 7
+                  }
+                 ],
+                 "id": 6
+                }
+               ],
+               "id": 5
+              }
+             ],
+             "id": 4
+            }
+           ],
+           "id": 3
+          }
+         ],
+         "id": 2
+        }
+       ],
+       "id": 1
+      }
+     ],
+     "id": 0
+    },
+    "protocol": 5
+   },
+   "result": {"$bytes": "gAWVXQAAAAAAAABdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlF2UXZRdlGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYS4="}
+  }
+ ]
+}

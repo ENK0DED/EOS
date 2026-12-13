@@ -1,0 +1,1413 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/core/pickle/loads",
+ "function": "parity.targets.databasecore:loads",
+ "description": "pickle.loads of hand-made streams: every error of the opcodes the database reads, mark and memo handling, truncated data, unknown opcodes, constructor errors of date-times, durations and zones.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "empty",
+   "args": {
+    "data": {"$bytes": ""}
+   },
+   "raises": {
+    "type": "EOFError",
+    "message": "Ran out of input"
+   }
+  },
+  {
+   "label": "only proto",
+   "args": {
+    "data": {"$bytes": "gAU="}
+   },
+   "raises": {
+    "type": "EOFError",
+    "message": "Ran out of input"
+   }
+  },
+  {
+   "label": "protocol 6",
+   "args": {
+    "data": {"$bytes": "gAZOLg=="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "unsupported pickle protocol: 6"
+   }
+  },
+  {
+   "label": "protocol 0 stop",
+   "args": {
+    "data": {"$bytes": "Ti4="}
+   },
+   "result": null
+  },
+  {
+   "label": "stop on empty stack",
+   "args": {
+    "data": {"$bytes": "gAUu"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "stop on mark",
+   "args": {
+    "data": {"$bytes": "KC4="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unexpected MARK found"
+   }
+  },
+  {
+   "label": "unknown opcode z",
+   "args": {
+    "data": {"$bytes": "eg=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, 'z'."
+   }
+  },
+  {
+   "label": "unknown opcode 0xff",
+   "args": {
+    "data": {"$bytes": "/w=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, '\\xff'."
+   }
+  },
+  {
+   "label": "unknown opcode quote",
+   "args": {
+    "data": {"$bytes": "Jw=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, '\\x27'."
+   }
+  },
+  {
+   "label": "unknown opcode backslash",
+   "args": {
+    "data": {"$bytes": "XA=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, '\\x5c'."
+   }
+  },
+  {
+   "label": "unknown opcode 0x99",
+   "args": {
+    "data": {"$bytes": "mQ=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, '\\x99'."
+   }
+  },
+  {
+   "label": "trailing data",
+   "args": {
+    "data": {"$bytes": "SwEuZ2FyYmFnZQ=="}
+   },
+   "result": 1
+  },
+  {
+   "label": "truncated BININT",
+   "args": {
+    "data": {"$bytes": "SgEC"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "truncated SHORT_BINUNICODE",
+   "args": {
+    "data": {"$bytes": "jAVhYg=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "truncated BINUNICODE8",
+   "args": {
+    "data": {"$bytes": "jQEA"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "BINUNICODE8 too long",
+   "args": {
+    "data": {"$bytes": "jQAAAAAAAACA"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "BINUNICODE exceeds system's maximum size of 9223372036854775807 bytes"
+   }
+  },
+  {
+   "label": "BINBYTES8 too long",
+   "args": {
+    "data": {"$bytes": "jv//////////"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "BINBYTES exceeds system's maximum size of 9223372036854775807 bytes"
+   }
+  },
+  {
+   "label": "BINUNICODE8 near max",
+   "args": {
+    "data": {"$bytes": "jf////////9/"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "read would overflow (invalid bytecode)"
+   }
+  },
+  {
+   "label": "FRAME too long",
+   "args": {
+    "data": {"$bytes": "lQAAAAAAAACA"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "FRAME length exceeds system's maximum of 9223372036854775807 bytes"
+   }
+  },
+  {
+   "label": "FRAME near max",
+   "args": {
+    "data": {"$bytes": "lfv///////9/"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "read would overflow (invalid bytecode)"
+   }
+  },
+  {
+   "label": "FRAME longer than data",
+   "args": {
+    "data": {"$bytes": "gAWVEAAAAAAAAABOLg=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "FRAME short",
+   "args": {
+    "data": {"$bytes": "gAWVAQAAAAAAAABOLg=="}
+   },
+   "result": null
+  },
+  {
+   "label": "bad utf-8 start",
+   "args": {
+    "data": {"$bytes": "jAH/Lg=="}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+   }
+  },
+  {
+   "label": "bad utf-8 continuation",
+   "args": {
+    "data": {"$bytes": "jAPhgEEu"}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode bytes in position 0-1: invalid continuation byte"
+   }
+  },
+  {
+   "label": "bad utf-8 end",
+   "args": {
+    "data": {"$bytes": "jALhgC4="}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode bytes in position 0-1: unexpected end of data"
+   }
+  },
+  {
+   "label": "bad utf-8 overlong",
+   "args": {
+    "data": {"$bytes": "jALAgC4="}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xc0 in position 0: invalid start byte"
+   }
+  },
+  {
+   "label": "bad utf-8 surrogate cut",
+   "args": {
+    "data": {"$bytes": "jALtoC4="}
+   },
+   "raises": {
+    "type": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"
+   }
+  },
+  {
+   "label": "LONG1 empty",
+   "args": {
+    "data": {"$bytes": "igAu"}
+   },
+   "result": 0
+  },
+  {
+   "label": "LONG1 negative",
+   "args": {
+    "data": {"$bytes": "igIA/y4="}
+   },
+   "result": -256
+  },
+  {
+   "label": "LONG4 negative count",
+   "args": {
+    "data": {"$bytes": "i/////8="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "LONG pickle has negative byte count"
+   }
+  },
+  {
+   "label": "LONG4",
+   "args": {
+    "data": {"$bytes": "iwMAAAABAoMu"}
+   },
+   "result": -8191487
+  },
+  {
+   "label": "BININT negative",
+   "args": {
+    "data": {"$bytes": "Sv////8u"}
+   },
+   "result": -1
+  },
+  {
+   "label": "BINFLOAT",
+   "args": {
+    "data": {"$bytes": "R3/4AAAAAAABLg=="}
+   },
+   "result": {"$f64": "7ff8000000000001", "repr": "nan"}
+  },
+  {
+   "label": "POP empty",
+   "args": {
+    "data": {"$bytes": "MA=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "POP mark",
+   "args": {
+    "data": {"$bytes": "KDBOLg=="}
+   },
+   "result": null
+  },
+  {
+   "label": "POP below mark",
+   "args": {
+    "data": {"$bytes": "TihLATAwMC4="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "POP_MARK no mark",
+   "args": {
+    "data": {"$bytes": "MQ=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "could not find MARK"
+   }
+  },
+  {
+   "label": "POP_MARK",
+   "args": {
+    "data": {"$bytes": "TihLAUsCMS4="}
+   },
+   "result": null
+  },
+  {
+   "label": "DUP empty",
+   "args": {
+    "data": {"$bytes": "Mg=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "DUP",
+   "args": {
+    "data": {"$bytes": "XTJhLg=="}
+   },
+   "result": {
+    "t": "list",
+    "items": [
+     {
+      "ref": 0
+     }
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "DUP at mark",
+   "args": {
+    "data": {"$bytes": "Tigy"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unexpected MARK found"
+   }
+  },
+  {
+   "label": "TUPLE no mark",
+   "args": {
+    "data": {"$bytes": "dA=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "could not find MARK"
+   }
+  },
+  {
+   "label": "TUPLE1 empty",
+   "args": {
+    "data": {"$bytes": "hQ=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "TUPLE3 over mark",
+   "args": {
+    "data": {"$bytes": "SwEoSwJLA4cu"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unexpected MARK found"
+   }
+  },
+  {
+   "label": "TUPLE2",
+   "args": {
+    "data": {"$bytes": "SwFLAoYu"}
+   },
+   "result": {
+    "t": "tuple",
+    "items": [1, 2],
+    "id": 0
+   }
+  },
+  {
+   "label": "LIST",
+   "args": {
+    "data": {"$bytes": "KEsBSwJsLg=="}
+   },
+   "result": {
+    "t": "list",
+    "items": [1, 2],
+    "id": 0
+   }
+  },
+  {
+   "label": "DICT odd",
+   "args": {
+    "data": {"$bytes": "KEsBZA=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "odd number of items for DICT"
+   }
+  },
+  {
+   "label": "DICT",
+   "args": {
+    "data": {"$bytes": "KIwBYUsBjAFiSwKMAWFLA2Qu"}
+   },
+   "result": {
+    "t": "dict",
+    "items": [
+     [
+      {
+       "t": "str",
+       "v": "a",
+       "interned": true,
+       "id": 1
+      },
+      3
+     ],
+     [
+      {
+       "t": "str",
+       "v": "b",
+       "interned": true,
+       "id": 2
+      },
+      2
+     ]
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "DICT unhashable",
+   "args": {
+    "data": {"$bytes": "KF1LAWQ="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "DICT unhashable in tuple",
+   "args": {
+    "data": {"$bytes": "KEsBXX2GSwFk"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "odd number of items for DICT"
+   }
+  },
+  {
+   "label": "DICT equal number keys",
+   "args": {
+    "data": {"$bytes": "KEsBSwGISwJHP/AAAAAAAABLA2Qu"}
+   },
+   "result": {
+    "t": "dict",
+    "items": [
+     [1, 3]
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "APPEND empty",
+   "args": {
+    "data": {"$bytes": "YQ=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "APPEND one",
+   "args": {
+    "data": {"$bytes": "XWE="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "APPEND to dict",
+   "args": {
+    "data": {"$bytes": "fUsBYQ=="}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'append'"
+   }
+  },
+  {
+   "label": "APPEND to none",
+   "args": {
+    "data": {"$bytes": "TksBYQ=="}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'NoneType' object has no attribute 'append'"
+   }
+  },
+  {
+   "label": "APPEND to datetime",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwFLAksDSwRLBUsGTnRSSwFh"}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'DateTime' object has no attribute 'append'"
+   }
+  },
+  {
+   "label": "APPENDS nothing",
+   "args": {
+    "data": {"$bytes": "XShlLg=="}
+   },
+   "result": {
+    "t": "list",
+    "items": [],
+    "id": 0
+   }
+  },
+  {
+   "label": "APPENDS no mark",
+   "args": {
+    "data": {"$bytes": "XWU="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "could not find MARK"
+   }
+  },
+  {
+   "label": "APPENDS at mark",
+   "args": {
+    "data": {"$bytes": "KEsBZQ=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "APPENDS to str",
+   "args": {
+    "data": {"$bytes": "jAJhYihLAWU="}
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'append'"
+   }
+  },
+  {
+   "label": "SETITEM empty",
+   "args": {
+    "data": {"$bytes": "cw=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "SETITEM one",
+   "args": {
+    "data": {"$bytes": "TnM="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "SETITEM to str",
+   "args": {
+    "data": {"$bytes": "jAJhYksBSwJz"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'str' object does not support item assignment"
+   }
+  },
+  {
+   "label": "SETITEM to tuple",
+   "args": {
+    "data": {"$bytes": "SwGFSwFLAnM="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'tuple' object does not support item assignment"
+   }
+  },
+  {
+   "label": "SETITEM unhashable key",
+   "args": {
+    "data": {"$bytes": "fV1LAnM="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "SETITEMS odd",
+   "args": {
+    "data": {"$bytes": "fShLAXU="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "odd number of items for SETITEMS"
+   }
+  },
+  {
+   "label": "SETITEMS nothing",
+   "args": {
+    "data": {"$bytes": "fSh1Lg=="}
+   },
+   "result": {
+    "t": "dict",
+    "items": [],
+    "id": 0
+   }
+  },
+  {
+   "label": "SETITEMS at mark",
+   "args": {
+    "data": {"$bytes": "KEsBSwJ1"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "SETITEMS overwrite",
+   "args": {
+    "data": {"$bytes": "fShLAUsCSwFLA3Uu"}
+   },
+   "result": {
+    "t": "dict",
+    "items": [
+     [1, 3]
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "BINGET missing",
+   "args": {
+    "data": {"$bytes": "aAU="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Memo value not found at index 5"
+   }
+  },
+  {
+   "label": "LONG_BINGET missing",
+   "args": {
+    "data": {"$bytes": "agABAAA="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Memo value not found at index 256"
+   }
+  },
+  {
+   "label": "BINPUT empty",
+   "args": {
+    "data": {"$bytes": "cQA="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "BINPUT and get",
+   "args": {
+    "data": {"$bytes": "XXEHaAeGLg=="}
+   },
+   "result": {
+    "t": "tuple",
+    "items": [
+     {
+      "t": "list",
+      "items": [],
+      "id": 1
+     },
+     {
+      "ref": 1
+     }
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "LONG_BINPUT and get",
+   "args": {
+    "data": {"$bytes": "XXIAAAEAagAAAQCGLg=="}
+   },
+   "result": {
+    "t": "tuple",
+    "items": [
+     {
+      "t": "list",
+      "items": [],
+      "id": 1
+     },
+     {
+      "ref": 1
+     }
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "MEMOIZE after BINPUT",
+   "args": {
+    "data": {"$bytes": "XXEFXZRoAWgFhi4="}
+   },
+   "result": {
+    "t": "tuple",
+    "items": [
+     {
+      "t": "list",
+      "items": [],
+      "id": 1
+     },
+     {
+      "t": "list",
+      "items": [],
+      "id": 2
+     }
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "MEMOIZE empty",
+   "args": {
+    "data": {"$bytes": "lA=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "MEMOIZE at mark",
+   "args": {
+    "data": {"$bytes": "TiiU"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unexpected MARK found"
+   }
+  },
+  {
+   "label": "PERSID",
+   "args": {
+    "data": {"$bytes": "UGFiYwou"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "A load persistent id instruction was encountered, but no persistent_load function was specified."
+   }
+  },
+  {
+   "label": "PERSID no line",
+   "args": {
+    "data": {"$bytes": "UA=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "BINPERSID",
+   "args": {
+    "data": {"$bytes": "TlE="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "A load persistent id instruction was encountered, but no persistent_load function was specified."
+   }
+  },
+  {
+   "label": "BINPERSID empty",
+   "args": {
+    "data": {"$bytes": "UQ=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "EXT1 zero",
+   "args": {
+    "data": {"$bytes": "ggA="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "EXT specifies code <= 0"
+   }
+  },
+  {
+   "label": "EXT1",
+   "args": {
+    "data": {"$bytes": "ggU="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "unregistered extension code 5"
+   }
+  },
+  {
+   "label": "EXT2",
+   "args": {
+    "data": {"$bytes": "gwUB"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "unregistered extension code 261"
+   }
+  },
+  {
+   "label": "EXT4 negative",
+   "args": {
+    "data": {"$bytes": "hAAAAIA="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "EXT specifies code <= 0"
+   }
+  },
+  {
+   "label": "EXT4",
+   "args": {
+    "data": {"$bytes": "hAUAAAA="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "unregistered extension code 5"
+   }
+  },
+  {
+   "label": "EXT4 truncated",
+   "args": {
+    "data": {"$bytes": "hAU="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "NEXT_BUFFER",
+   "args": {
+    "data": {"$bytes": "lw=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle stream refers to out-of-band data but no *buffers* argument was given"
+   }
+  },
+  {
+   "label": "STACK_GLOBAL empty",
+   "args": {
+    "data": {"$bytes": "kw=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "STACK_GLOBAL one",
+   "args": {
+    "data": {"$bytes": "jAFhkw=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "STACK_GLOBAL not str",
+   "args": {
+    "data": {"$bytes": "SwGMAWGT"}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "STACK_GLOBAL requires str"
+   }
+  },
+  {
+   "label": "STACK_GLOBAL at mark",
+   "args": {
+    "data": {"$bytes": "jAFhKIwBYpM="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unexpected MARK found"
+   }
+  },
+  {
+   "label": "REDUCE empty",
+   "args": {
+    "data": {"$bytes": "Ug=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "REDUCE one",
+   "args": {
+    "data": {"$bytes": "KVI="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "REDUCE args not tuple",
+   "args": {
+    "data": {"$bytes": "TksBUg=="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "argument list must be a tuple"
+   }
+  },
+  {
+   "label": "REDUCE none",
+   "args": {
+    "data": {"$bytes": "TilS"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'NoneType' object is not callable"
+   }
+  },
+  {
+   "label": "REDUCE int",
+   "args": {
+    "data": {"$bytes": "SwEpUg=="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'int' object is not callable"
+   }
+  },
+  {
+   "label": "REDUCE str",
+   "args": {
+    "data": {"$bytes": "jAFhKVI="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'str' object is not callable"
+   }
+  },
+  {
+   "label": "REDUCE list",
+   "args": {
+    "data": {"$bytes": "XSlS"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'list' object is not callable"
+   }
+  },
+  {
+   "label": "REDUCE unbound window",
+   "args": {
+    "data": {"$bytes": "gAWMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY4wOVU5CT1VORF9XSU5ET1eTKVI="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'_DatabaseTimeWindowUnbound' object is not callable"
+   }
+  },
+  {
+   "label": "global unbound window",
+   "args": {
+    "data": {"$bytes": "gAWMHmFra3Vkb2t0b3Jlb3MuY29yZS5kYXRhYmFzZWFiY4wOVU5CT1VORF9XSU5ET1eTLg=="}
+   },
+   "result": {
+    "t": "global",
+    "module": "akkudoktoreos.core.databaseabc",
+    "name": "UNBOUND_WINDOW"
+   }
+  },
+  {
+   "label": "GLOBAL protocol 4",
+   "args": {
+    "data": {"$bytes": "gARjZGF0ZXRpbWUKZGF0ZXRpbWUKLg=="}
+   },
+   "result": {
+    "t": "global",
+    "module": "datetime",
+    "name": "datetime"
+   }
+  },
+  {
+   "label": "GLOBAL truncated",
+   "args": {
+    "data": {"$bytes": "gARjZGF0ZXRpbWU="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "GLOBAL empty module",
+   "args": {
+    "data": {"$bytes": "gARjCg=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "BUILD empty",
+   "args": {
+    "data": {"$bytes": "Yg=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "BUILD one",
+   "args": {
+    "data": {"$bytes": "TmI="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unpickling stack underflow"
+   }
+  },
+  {
+   "label": "BUILD at mark",
+   "args": {
+    "data": {"$bytes": "TihOYg=="}
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "unexpected MARK found"
+   }
+  },
+  {
+   "label": "pendulum date-time",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwFLAksDSwRLBUsGTnRSLg=="}
+   },
+   "result": {
+    "t": "datetime",
+    "class": ["pendulum.datetime", "DateTime"],
+    "fields": [2024, 1, 2, 3, 4, 5, 6],
+    "fold": 0,
+    "tz": null,
+    "id": 0
+   }
+  },
+  {
+   "label": "pendulum date-time utc",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwFLAksDSwRLBUsGjAhidWlsdGluc4wHZ2V0YXR0cpOMFHBlbmR1bHVtLnR6LnRpbWV6b25ljAhUaW1lem9uZZOMCV91bnBpY2tsZYZSjANVVENLAYZSdFIu"}
+   },
+   "result": {
+    "t": "datetime",
+    "class": ["pendulum.datetime", "DateTime"],
+    "fields": [2024, 1, 2, 3, 4, 5, 6],
+    "fold": 0,
+    "tz": {
+     "t": "zone",
+     "class": ["pendulum.tz.timezone", "Timezone"],
+     "key": "UTC",
+     "from_cache": 1,
+     "id": 1
+    },
+    "id": 0
+   }
+  },
+  {
+   "label": "pendulum date-time month 13",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSw1LAksDSwRLBUsGTnRSLg=="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "month must be in 1..12"
+   }
+  },
+  {
+   "label": "pendulum date-time year 0",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoSwBLAUsBSwBLAEsASwBOdFIu"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year 0 is out of range"
+   }
+  },
+  {
+   "label": "pendulum date-time day 30 february",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwJLHksASwBLAEsATnRSLg=="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "day is out of range for month"
+   }
+  },
+  {
+   "label": "pendulum date-time hour 24",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwJLAUsYSwBLAEsATnRSLg=="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "hour must be in 0..23"
+   }
+  },
+  {
+   "label": "pendulum date-time microsecond",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwJLAUsASwBLAEpAQg8ATnRSLg=="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "microsecond must be in 0..999999"
+   }
+  },
+  {
+   "label": "pendulum date-time year too big",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoSgAAAQBLAUsBSwBLAEsASwBOdFIu"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year 65536 is out of range"
+   }
+  },
+  {
+   "label": "pendulum date-time year beyond C int",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoigUAAAAAAUsBSwFLAEsASwBLAE50Ui4="}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "signed integer is greater than maximum"
+   }
+  },
+  {
+   "label": "pendulum date-time bad tz",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwFLAksDSwRLBUsGSwF0Ui4="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'int'"
+   }
+  },
+  {
+   "label": "pendulum date-time bad tz and month",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSw1LAksDSwRLBUsGSwF0Ui4="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "month must be in 1..12"
+   }
+  },
+  {
+   "label": "pendulum date-time str tz",
+   "args": {
+    "data": {"$bytes": "gAWMEXBlbmR1bHVtLmRhdGV0aW1ljAhEYXRlVGltZZMoTegHSwFLAksDSwRLBUsGjANVVEN0Ui4="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "tzinfo argument must be None or of a tzinfo subclass, not type 'str'"
+   }
+  },
+  {
+   "label": "unknown zone key",
+   "args": {
+    "data": {"$bytes": "gAWMCGJ1aWx0aW5zjAdnZXRhdHRyk4wUcGVuZHVsdW0udHoudGltZXpvbmWMCFRpbWV6b25lk4wJX3VucGlja2xlhlKMCE1hcnMvT25lSwGGUi4="}
+   },
+   "raises": {
+    "type": "ZoneInfoNotFoundError",
+    "message": "'No time zone found with key Mars/One'"
+   }
+  },
+  {
+   "label": "zone no cache",
+   "args": {
+    "data": {"$bytes": "gAWMCGJ1aWx0aW5zjAdnZXRhdHRyk4wUcGVuZHVsdW0udHoudGltZXpvbmWMCFRpbWV6b25lk4wJX3VucGlja2xlhlKMDUV1cm9wZS9CZXJsaW5LAIZSLg=="}
+   },
+   "result": {
+    "t": "zone",
+    "class": ["pendulum.tz.timezone", "Timezone"],
+    "key": "Europe/Berlin",
+    "from_cache": 0,
+    "id": 0
+   }
+  },
+  {
+   "label": "zones from cache twice",
+   "args": {
+    "data": {"$bytes": "gAWMCGJ1aWx0aW5zjAdnZXRhdHRyk4wUcGVuZHVsdW0udHoudGltZXpvbmWMCFRpbWV6b25lk4wJX3VucGlja2xlhlKUjANVVENLAYZSaACMA1VUQ4iGUoYu"}
+   },
+   "result": {
+    "t": "tuple",
+    "items": [
+     {
+      "t": "zone",
+      "class": ["pendulum.tz.timezone", "Timezone"],
+      "key": "UTC",
+      "from_cache": 1,
+      "id": 1
+     },
+     {
+      "ref": 1
+     }
+    ],
+    "id": 0
+   }
+  },
+  {
+   "label": "timedelta",
+   "args": {
+    "data": {"$bytes": "gAWMCGRhdGV0aW1ljAl0aW1lZGVsdGGTSv////9LBU0QJ4dSLg=="}
+   },
+   "result": {
+    "t": "delta",
+    "class": ["datetime", "timedelta"],
+    "dsu": [-1, 5, 10000],
+    "id": 0
+   }
+  },
+  {
+   "label": "timedelta normalizes",
+   "args": {
+    "data": {"$bytes": "gAWMCGRhdGV0aW1ljAl0aW1lZGVsdGGTSwBKAKMCAEpAQg8Ah1Iu"}
+   },
+   "result": {
+    "t": "delta",
+    "class": ["datetime", "timedelta"],
+    "dsu": [2, 1, 0],
+    "id": 0
+   }
+  },
+  {
+   "label": "timedelta overflow",
+   "args": {
+    "data": {"$bytes": "gAWMCGRhdGV0aW1ljAl0aW1lZGVsdGGTSgDKmjtLAEsAh1Iu"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "days=1000000000; must have magnitude <= 999999999"
+   }
+  },
+  {
+   "label": "stdlib datetime state",
+   "args": {
+    "data": {"$bytes": "gAWMCGRhdGV0aW1ljAhkYXRldGltZZNDCgfoihsCHgAAAAGFUi4="}
+   },
+   "result": {
+    "t": "datetime",
+    "class": ["datetime", "datetime"],
+    "fields": [2024, 10, 27, 2, 30, 0, 1],
+    "fold": 1,
+    "tz": null,
+    "id": 0
+   }
+  },
+  {
+   "label": "stdlib datetime bad tz state",
+   "args": {
+    "data": {"$bytes": "gAWMCGRhdGV0aW1ljAhkYXRldGltZZNDCgfoChsCHgAAAAFLAYZSLg=="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad tzinfo state arg"
+   }
+  },
+  {
+   "label": "fixed zone",
+   "args": {
+    "data": {"$bytes": "gAWMFHBlbmR1bHVtLnR6LnRpbWV6b25ljA1GaXhlZFRpbWV6b25lk00QDowGKzAxOjAwlIZSfSiMBV9uYW1laACMB19vZmZzZXRNEA6MCl91dGNvZmZzZXSMCGRhdGV0aW1ljAl0aW1lZGVsdGGTSwBNEA5LAIdSdWIu"}
+   },
+   "result": {
+    "t": "fixed",
+    "offset": 3600,
+    "name": {
+     "t": "str",
+     "v": "+01:00",
+     "interned": false,
+     "id": 1
+    },
+    "utcoffset": {
+     "t": "delta",
+     "class": ["datetime", "timedelta"],
+     "dsu": [0, 3600, 0],
+     "id": 2
+    },
+    "id": 0
+   }
+  }
+ ]
+}

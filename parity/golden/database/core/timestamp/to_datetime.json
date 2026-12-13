@@ -1,0 +1,256 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/core/timestamp/to_datetime",
+ "function": "parity.targets.databasecore:to_datetime",
+ "description": "DatabaseTimestamp.to_datetime of canonical timestamps, of other texts to_datetime parses, and of texts it refuses (the sentinels among them).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'20241027T123456Z'",
+   "args": {
+    "text": {
+     "ts": "20241027T123456Z"
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 12, 34, 56, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1730032496000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'00010101T000000Z'",
+   "args": {
+    "text": {
+     "ts": "00010101T000000Z"
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1, 1, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": -62135596800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'99991231T235959Z'",
+   "args": {
+    "text": {
+     "ts": "99991231T235959Z"
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [9999, 12, 31, 23, 59, 59, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 253402300799000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'20240229T120000Z'",
+   "args": {
+    "text": {
+     "ts": "20240229T120000Z"
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 2, 29, 12, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1709208000000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'20230229T120000Z'",
+   "args": {
+    "text": {
+     "ts": "20230229T120000Z"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string 20230229T120000Z does not match any known formats."
+   }
+  },
+  {
+   "label": "'20241027T123456'",
+   "args": {
+    "text": {
+     "ts": "20241027T123456"
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 12, 34, 56, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1730032496000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'2024-10-27T12:34:56+02:00'",
+   "args": {
+    "text": {
+     "ts": "2024-10-27T12:34:56+02:00"
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 10, 34, 56, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1730025296000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "'20241027'",
+   "args": {
+    "text": {
+     "ts": "20241027"
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1729987200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "''",
+   "args": {
+    "text": {
+     "ts": ""
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string  does not match any known formats."
+   }
+  },
+  {
+   "label": "'garbage'",
+   "args": {
+    "text": {
+     "ts": "garbage"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string garbage does not match any known formats."
+   }
+  },
+  {
+   "label": "'UNBOUND_START'",
+   "args": {
+    "text": {
+     "ts": "UNBOUND_START"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string UNBOUND_START does not match any known formats."
+   }
+  },
+  {
+   "label": "sentinel UNBOUND_END",
+   "args": {
+    "text": "UNBOUND_END"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string UNBOUND_END does not match any known formats."
+   }
+  }
+ ]
+}

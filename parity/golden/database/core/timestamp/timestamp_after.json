@@ -1,0 +1,99 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/core/timestamp/timestamp_after",
+ "function": "parity.targets.databasecore:timestamp_after",
+ "description": "_db_timestamp_after: one second later, over minute, day, year and leap-day boundaries, at the end of year 9999 (OverflowError) and of a text to_datetime refuses.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "20241027T123456Z",
+   "args": {
+    "text": "20241027T123456Z"
+   },
+   "result": "20241027T123457Z"
+  },
+  {
+   "label": "20241231T235959Z",
+   "args": {
+    "text": "20241231T235959Z"
+   },
+   "result": "20250101T000000Z"
+  },
+  {
+   "label": "20240228T235959Z",
+   "args": {
+    "text": "20240228T235959Z"
+   },
+   "result": "20240229T000000Z"
+  },
+  {
+   "label": "20240229T235959Z",
+   "args": {
+    "text": "20240229T235959Z"
+   },
+   "result": "20240301T000000Z"
+  },
+  {
+   "label": "99991231T235959Z",
+   "args": {
+    "text": "99991231T235959Z"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "2024-10-27T12:34:56+02:00",
+   "args": {
+    "text": "2024-10-27T12:34:56+02:00"
+   },
+   "result": "20241027T103457Z"
+  },
+  {
+   "label": "nonsense",
+   "args": {
+    "text": "nonsense"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string nonsense does not match any known formats."
+   }
+  }
+ ]
+}

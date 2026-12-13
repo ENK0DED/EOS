@@ -438,6 +438,12 @@ TARGETS = {
             "settings models of core, optimization, utils, server and dash",
         ),
         Target(
+            "database_core",
+            "database/core",
+            "parity.targets.databasecore",
+            "pickle, DatabaseTimestamp and gzip compression of core/databaseabc.py",
+        ),
+        Target(
             "pydantic_models",
             "pydantic/models",
             "parity.targets.pydanticmodels",

@@ -49,6 +49,7 @@ eos-commonsettings = { path = "crates/eos-commonsettings" }
 eos-providersettings = { path = "crates/eos-providersettings" }
 eos-timewindow-model = { path = "crates/eos-timewindow-model" }
 eos-cache = { path = "crates/eos-cache" }
+eos-database = { path = "crates/eos-database" }
 
 base64 = "0.22"
 cc = "1"

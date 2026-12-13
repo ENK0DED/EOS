@@ -1,0 +1,277 @@
+{
+ "format": "eos-golden/3",
+ "case": "database/core/timestamp/from_datetime",
+ "function": "parity.targets.databasecore:from_datetime",
+ "description": "DatabaseTimestamp.from_datetime of date-times of pendulum, pydantic and the standard library in UTC, zones, fixed offsets and naive, and of None.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "pydantic utc",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2024, 10, 27, 12, 34, 56, 789],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": "20241027T123456Z"
+  },
+  {
+   "label": "pendulum berlin fold 0",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 2, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": "20241027T003000Z"
+  },
+  {
+   "label": "pendulum berlin fold 1",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 2, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": "20241027T013000Z"
+  },
+  {
+   "label": "pendulum berlin gap",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 2, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": "20240331T013000Z"
+  },
+  {
+   "label": "fixed offset",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 5400
+     }
+    }
+   },
+   "result": "20231231T223000Z"
+  },
+  {
+   "label": "year 1 east of utc",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [1, 1, 1, 0, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "year 9999 west of utc",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [9999, 12, 31, 23, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": -7200
+     }
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "year 999",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [999, 5, 5, 5, 5, 5, 5],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": "09990505T050505Z"
+  },
+  {
+   "label": "naive pendulum",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Timezone-aware datetime required"
+   }
+  },
+  {
+   "label": "pendulum with stdlib zone",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Timezone-aware datetime required"
+   }
+  },
+  {
+   "label": "pendulum with zoneinfo",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Timezone-aware datetime required"
+   }
+  },
+  {
+   "label": "stdlib aware",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0
+     }
+    }
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'tz'"
+   }
+  },
+  {
+   "label": "stdlib naive",
+   "args": {
+    "dt": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    }
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'tz'"
+   }
+  },
+  {
+   "label": "none",
+   "args": {
+    "dt": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Timezone-aware datetime required"
+   }
+  }
+ ]
+}

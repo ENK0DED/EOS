@@ -10516,3 +10516,102 @@ shortcut, a true `force_update` followed by a false one), the recorder's set dis
 and its `pendulum.datetime` call, and the wording corrections of the review. Not handled: a
 cache path hook that itself creates the key a running `create` creates (both records are
 kept, the second wins); EOS's hook, `config.cache.path()`, creates no cache entry.
+**Outside the parity bar** (`/var/tmp/eos-common/BAR2.md`, from 2026-12-13): left as
+they are, because only Python code builds their inputs, or no EOS model, schema or dump
+shows them. A failing JSON key conversion (an int key past 4,300 digits, a key property
+that raises) writes a text where Python raises. `RootModel` equality compares the
+annotation with its metadata and `Literal` members by `==`, so `RootModel[Literal[True]]`
+equals `RootModel[Literal[1]]`, where Python compares the stripped annotation and the
+literal types. A before validator of a root gets no field name `root` and no outer data,
+and assignment to a root does not run it (EOS's one root model, `PydanticDateTimeData`,
+has an after validator only). `Dict::try_insert` compares a new key with an equal-hash key
+twice, which only a key with its own `__eq__` notices. `ModelField::metadata` of
+`StrictBool` (and the other `Strict*` aliases) lists no `Strict(strict=True)`; EOS reads no
+field metadata and the JSON schema shows none. Two discriminated-union choices built from
+one function with different titles are accepted where pydantic refuses the declaration as
+"mapped to multiple choices". `model_validate_strings` and `TypeAdapter.validate_strings`
+are not ported (no EOS call site). A serializer function tried as a union choice runs
+again for the dump. The recorder's stability test does not look into folded tuple
+constants of a set display.
+## The database (`eos-database`)
+
+`core/databaseabc.py` and `core/database.py`. The files are the interface: a folder that
+Python wrote is read here and the other way round, so keys, values, the pickles in the
+values and their compression are those of the reference byte for byte. Golden cases:
+`parity/targets/databasecore.py` (`database/core/...`). Values of pickles are recorded
+as descriptions of `parity/picklecodec.py`, which number every object the pickler
+memoizes: the bytes of a pickle depend on which places hold **one object**.
+
+**Pickle (`src/pickle/`).** The writer and the reader live here: `eos-core` has no
+pickle, and the reader of `eos-scipy` is private to that crate and knows one class.
+- `dumps` is the C pickler of CPython 3.13 (`Modules/_pickle.c`), protocols 4 and 5
+  only (records use 5, the metadata the default 4); other protocols are refused. It
+  differs from `Lib/pickle.py`: a list of more than one item is written in batches of
+  1000 with `MARK ... APPENDS` also where the last batch has one item, and a dict of a
+  multiple of 1000 items ends with an empty `MARK SETITEMS` (`dumps_large` "ints 1001",
+  "dict 1000"). A frame is closed before an object once it holds 65536 bytes or more,
+  and a `str` or `bytes` payload of 65536 bytes or more is written outside a frame
+  ("str 65536", "bytes 65536"); a frame of fewer than 4 bytes gets no `FRAME`.
+- The memo is by object: a `Value` behind one `Rc` is one object. Interned strings
+  (`PyStr::interned`, `sys._is_interned`) are one object per text. A `str` of one
+  character is the interned singleton where CPython got it by indexing or decoding, and
+  a new object where `str.join` made it (`dumps_each`: two `"\n"` that are two objects):
+  the caller says which. A tuple that is reached again inside its own items is written
+  with `POP`/`POP_MARK` and `BINGET` ("tuple in its list").
+- `save_global` saves `__module__` and `__qualname__` through `save`. A static type of C
+  and a builtin function return a new `str` for `__qualname__` at each access, a class
+  of Python its interned name; `__module__` is one object per module, interned except
+  for `zoneinfo`, `builtins`, `numpy._core.multiarray` and
+  `pydantic_extra_types.pendulum_dt` (`writer::global_strings`; "class", "stdlib
+  naive"). The `__name__` of the method `_unpickle` is a new `str` ("zones shared").
+- Reduce forms: pendulum and pydantic `DateTime` as `(cls, (y, m, d, h, mi, s, us,
+  tzinfo))` without the fold; `datetime.datetime` as `(cls, (state[, tz]))` with the fold
+  in the month byte; `timedelta` and `Duration` as `(cls, (days, seconds,
+  microseconds))` (the years and months of a pendulum `Duration` are lost, "duration");
+  a zone of the IANA database as `getattr(cls, "_unpickle")(key, from_cache)`;
+  `FixedTimezone` with the state dict `_name`, `_offset`, `_utcoffset`;
+  `numpy.float64` as `scalar(dtype("f8", False, True) + state, 8 bytes)` with the dtype
+  memoized once per pickle; an `Enum` member as `(cls, (value,))`; `UNBOUND_WINDOW` as
+  a global.
+- The key of a zone counts as an interned `str`: which `str` object a zone holds as its
+  key is that of the instance the zone cache of the process made first (for `UTC` the
+  interned literal of `pendulum.UTC`). The descriptions record the key as text.
+- The reader is the C unpickler reading `bytes`, with its messages, their order and
+  the state of mark and stack (`loads`: 130 hand-made streams, every prefix of a record
+  pickle in `loads_each`). It builds only the globals a record dump holds and calls them
+  with the checks of their constructors: the date checks before the `tzinfo` check
+  ("bad tz and month"), `timezone(timedelta(0))` is the one `timezone.utc` ("utc
+  twice"), zones with `from_cache` are one object per key, `_unpickle` raises
+  `ZoneInfoNotFoundError` (it calls the C constructor, not pendulum's `__new__`). The
+  messages `BINUNICODE exceeds ...` and `BINBYTES exceeds ...` name the opcode without
+  the `8`. `EXT4` reads a signed code.
+- Refused with `NotImplementedError` (`PickleError::Unsupported`, `tests/limits.rs`):
+  other globals and importing them (Python imports any module), protocols 0 to 2 globals
+  (`fix_imports`), the text opcodes and old forms, sets, `bytearray`, buffers,
+  `NEWOBJ`, enum members, lone surrogates, a NaN dict key (its identity decides), states
+  and arguments of other forms than CPython writes.
+- Depth: CPython raises `RecursionError` at a depth that depends on the C stack of the
+  caller (4999 levels from a plain call, 4997 inside `asyncio.run`): `dumps` refuses
+  values deeper than `MAX_DEPTH` (1000). The reader does not recurse; values drop
+  without recursion (`tests/limits.rs`, a million levels on a 2 MiB stack).
+
+**Timestamps (`src/timestamp.rs`).** `DatabaseTimestamp` and the sentinels both derive
+from `str`, and Python picks the comparison by the left operand: a sentinel on the left
+compares by `_is_start`, a timestamp on the left as `str` with the text of the sentinel
+(`"UNBOUND_START"`), so `ts <= UNBOUND_START` holds for a 4-digit year
+(`timestamp/compare`). `==` and `hash` are those of the text. A `bytes` key of LMDB
+compared with a sentinel calls the reflected method of the sentinel, with a timestamp
+raises `TypeError` (`compare_key`). `from_datetime` raises `AttributeError` for a
+`datetime.datetime` (no `tz`) and `ValueError` for a pendulum date-time whose zone is
+not pendulum's; `to_datetime` is `to_datetime(text, in_timezone="UTC")` of `eos-time`
+(the replay runs in the context of the recorder: `TZ=UTC`, bundled zone data).
+
+**Compression (`src/compression.rs`).** `gzip.compress` of CPython 3.13 is
+`zlib.compress(data, level, wbits=31)` with bytes 4 to 8 replaced by
+`int(time.time())` and byte 9 by 255: the port takes the time as an argument, every
+other byte comes from zlib 1.3.1 built from source (`libz-sys =1.1.22`, feature
+`static`), the zlib CPython links (`serialize_data`, levels 1 to 9). `int(mtime)` raises
+for NaN and infinities, `struct.pack("<L")` for times before 1970 and after 2106
+("mtime -1.0"). `gzip.decompress` is ported with its loop over members, the skipped
+zero padding, `BadGzipFile` (caught by `deserialize_data`, which then returns the data
+as it is) and `EOFError` and `zlib.error` (not caught; `deserialize_data`).
