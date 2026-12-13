@@ -18,6 +18,7 @@ use eos_models::thermal::{
 use eos_numeric::{NdArray, np, py};
 
 use crate::Error;
+use crate::broadcast;
 
 /// Heat below this power counts as numerical dust of the solver and is set to 0 \[W\].
 pub const DUST_HEAT_W: f64 = 1e-3;
@@ -107,7 +108,7 @@ pub fn lower_hull(x: &[f64], y: &[f64]) -> Result<Vec<(f64, f64)>, Error> {
     let mut hull: Vec<(f64, f64)> = Vec::new();
     for index in np::argsort_stable(x) {
         let Some(&height) = y.get(index) else {
-            return Err(Error::numpy_index(index as i64, 0, y.len()));
+            return Err(Error::numpy_position(index, 0, y.len()));
         };
         let point = (x[index], height);
         if let Some(last) = hull.last_mut()
@@ -252,6 +253,87 @@ pub fn plan_heat(
     solve_heat(unit, levels, counts, curve, prices, time_limit_s).map(HeatOutcome::into_plan)
 }
 
+/// Returns Python's `TypeError` of `float(x)` for a numpy array with dimensions.
+fn scalar_of_array() -> Error {
+    Error::Type("only 0-dimensional arrays can be converted to Python scalars".to_owned())
+}
+
+/// Returns the number of elements of an array of `shape` (the shape of an existing array:
+/// without a zero length the product fits).
+fn elements(shape: &[usize]) -> usize {
+    if shape.contains(&0) {
+        0
+    } else {
+        shape.iter().product()
+    }
+}
+
+/// Returns what `lower_hull(levels[slot, :n_levels], no_start)` gives where `levels` has
+/// more than two dimensions or `curve` more than three: no hull if there are no levels;
+/// else the first point fails. `x` holds the levels of the slot for a two-dimensional
+/// `levels`, else the elements of `levels[slot, 0]` (none for no levels); `level_stop` and
+/// `curve_stop` are the lengths of the two slices.
+///
+/// The first point is `(float(x[index]), float(y[index]))` for the first `index` of
+/// `np.argsort(x, kind="stable")`. For `x` of more than one dimension that is the argsort
+/// of its last axis, and the first index row is a permutation of that axis (its first
+/// row of `x[0]`): numpy's `IndexError` for its first value from the length of `x` on,
+/// else `x[index]` has dimensions. For `x` of one dimension, `y[index]` is checked against
+/// the length of `y`, then has dimensions.
+fn higher_rank_hull(
+    level_shape: &[usize],
+    x: &[f64],
+    level_stop: usize,
+    curve_stop: usize,
+) -> Result<Vec<(f64, f64)>, Error> {
+    if level_stop == 0 {
+        return Ok(Vec::new());
+    }
+    if level_shape.len() > 2 {
+        let last = level_shape[level_shape.len() - 1];
+        if last > 0 && !x.is_empty() {
+            let order = np::argsort_stable(&x[..last]);
+            if let Some(&outside) = order.iter().find(|&&index| index >= level_stop) {
+                return Err(Error::numpy_position(outside, 0, level_stop));
+            }
+        }
+        return Err(scalar_of_array());
+    }
+    // `x` has one dimension, `y` more.
+    let index = np::argsort_stable(x)[0];
+    if index >= curve_stop {
+        return Err(Error::numpy_position(index, 0, curve_stop));
+    }
+    Err(scalar_of_array())
+}
+
+/// Returns `max(curve[slot, top, 1] - curve[slot, top, 0], 0.0)` as an element of the
+/// cost: for a curve of three dimensions Python's `max` of two floats. A curve of more
+/// dimensions gives arrays: `0.0 > a` is an array whose truth value numpy refuses unless
+/// it has one element, and an array that `max` keeps does not fit an element of the cost.
+fn start_price(rank: usize, energy: &[f64], no_start: &[f64]) -> Result<f64, Error> {
+    if rank == 3 {
+        return Ok(py::max(energy[0] - no_start[0], 0.0));
+    }
+    match energy.len() {
+        0 => Err(Error::value(
+            "The truth value of an empty array is ambiguous. Use `array.size > 0` to check \
+             that an array is not empty.",
+        )),
+        1 => {
+            if 0.0 > energy[0] - no_start[0] {
+                Ok(0.0)
+            } else {
+                Err(Error::value("setting an array element with a sequence."))
+            }
+        }
+        _ => Err(Error::value(
+            "The truth value of an array with more than one element is ambiguous. Use a.any() \
+             or a.all()",
+        )),
+    }
+}
+
 /// Solves the linear program of the module for the heat plan \[W\].
 ///
 /// `levels` are the `(slots, levels)` heat levels of the cost curve ([`heat_levels`]),
@@ -267,9 +349,15 @@ pub fn plan_heat(
 ///
 /// # Errors
 ///
-/// `IndexError` where `levels`, `counts` or `curve` lack a slot or a level the reference
-/// indexes (a slice is cut as numpy cuts it), and the errors of [`lower_hull`],
-/// [`hull_segments`] and [`clip_heat_plan`]. The `ValueError` of a device without its
+/// numpy's errors where `levels`, `counts` or `curve` lack a slot, a level or a dimension
+/// the reference indexes, per slot in the order of the reference: `counts[slot]`, then
+/// `levels[slot, :n]`, `curve[slot, :n, 0]` and `curve[slot, 0, 0]` (the number of
+/// indices, then each index in the order of the axes; a slice is cut as numpy cuts it),
+/// and `curve[slot, n - 1, 1]` of a slot that may run (below -2^63 `n - 1` is no index).
+/// Arrays of more dimensions fail as in the reference: `TypeError` of `float` for the
+/// first point of the hull, numpy's `ValueError`s of the start price of a slot without
+/// levels. Then the errors of [`lower_hull`], [`hull_segments`] and
+/// [`clip_heat_plan`]. The `ValueError` of a device without its
 /// protection minimum or fixed power cannot occur: [`ThermalParams`] always has both.
 pub fn solve_heat(
     unit: &ThermalParams,
@@ -318,11 +406,6 @@ pub fn solve_heat_with(
     if !top.iter().any(|&value| value > RUN_TOLERANCE_W) {
         return Ok(HeatOutcome::NeverRuns);
     }
-    let (&[level_rows, level_width], &[curve_rows, curve_width, curve_depth]) =
-        (levels.shape(), curve.shape())
-    else {
-        return Err(Error::index("too many indices for array"));
-    };
     let hours = unit.slot_hours();
     let protection = unit.protection_min_c();
     let fixed = unit.fixed_power_w();
@@ -364,36 +447,69 @@ pub fn solve_heat_with(
         .collect();
     let (a, b, e) = (unit.dynamics_a(), unit.dynamics_b(), unit.dynamics_e());
     let weight = unit.under_weight();
-    let curve_at = |slot: usize, level: usize, part: usize| {
-        curve.as_slice()[(slot * curve_width + level) * curve_depth + part]
+    let level_shape = levels.shape();
+    let curve_shape = curve.shape();
+    // The elements of `levels[slot, level]` and of `curve[slot, level, part]`: 1 for the
+    // ranks the reference is written for.
+    let level_rest = elements(&level_shape[level_shape.len().min(2)..]);
+    let curve_rest = elements(&curve_shape[curve_shape.len().min(3)..]);
+    let curve_part = |slot: usize, level: usize, part: usize| -> &[f64] {
+        let start = ((slot * curve_shape[1] + level) * curve_shape[2] + part) * curve_rest;
+        &curve.as_slice()[start..start + curve_rest]
     };
     for slot in 0..slots {
         let n_levels = *counts
             .get(slot)
-            .ok_or_else(|| Error::numpy_index(slot as i64, 0, counts.len()))?;
-        if slot >= level_rows {
-            return Err(Error::numpy_index(slot as i64, 0, level_rows));
+            .ok_or_else(|| Error::numpy_position(slot, 0, counts.len()))?;
+        // `levels[slot, :n_levels]`
+        if level_shape.len() < 2 {
+            return Err(broadcast::too_many_indices(level_shape.len(), 2));
         }
-        if slot >= curve_rows {
-            return Err(Error::numpy_index(slot as i64, 0, curve_rows));
+        if slot >= level_shape[0] {
+            return Err(Error::numpy_position(slot, 0, level_shape[0]));
         }
-        let level_stop = slice_stop(n_levels, level_width);
-        let slot_levels = &levels.as_slice()[slot * level_width..slot * level_width + level_stop];
-        if curve_depth == 0 {
+        let level_stop = slice_stop(n_levels, level_shape[1]);
+        // `curve[slot, :n_levels, 0] - curve[slot, 0, 0]`
+        if curve_shape.len() < 3 {
+            return Err(broadcast::too_many_indices(curve_shape.len(), 3));
+        }
+        if slot >= curve_shape[0] {
+            return Err(Error::numpy_position(slot, 0, curve_shape[0]));
+        }
+        if curve_shape[2] == 0 {
             return Err(Error::numpy_index(0, 2, 0));
         }
-        if curve_width == 0 {
+        if curve_shape[1] == 0 {
             return Err(Error::numpy_index(0, 1, 0));
         }
-        let base = curve_at(slot, 0, 0);
-        let no_start: Vec<f64> = (0..slice_stop(n_levels, curve_width))
-            .map(|level| curve_at(slot, level, 0) - base)
-            .collect();
+        let curve_stop = slice_stop(n_levels, curve_shape[1]);
         let runnable = top[slot] > RUN_TOLERANCE_W
             && (!limit_w.is_finite() || fixed[slot] <= limit_w + ELECTRIC_LIMIT_TOLERANCE_W);
         upper[q0 + slot] = if runnable { top[slot] } else { 0.0 };
         cost[z0 + slot] = 1.0;
-        let hull = lower_hull(slot_levels, &no_start)?;
+        let hull = if level_shape.len() == 2 && curve_shape.len() == 3 {
+            let start = slot * level_shape[1];
+            let slot_levels = &levels.as_slice()[start..start + level_stop];
+            let base = curve_part(slot, 0, 0)[0];
+            let no_start: Vec<f64> = (0..curve_stop)
+                .map(|level| curve_part(slot, level, 0)[0] - base)
+                .collect();
+            lower_hull(slot_levels, &no_start)?
+        } else {
+            let start = slot * level_shape[1] * level_rest;
+            // The levels of the slot, or for more dimensions the elements of the first.
+            let length = if level_shape.len() == 2 {
+                level_stop
+            } else {
+                level_stop.min(1) * level_rest
+            };
+            higher_rank_hull(
+                level_shape,
+                &levels.as_slice()[start..start + length],
+                level_stop,
+                curve_stop,
+            )?
+        };
         if hull.len() == 1 {
             inequality.add(&[(z0 + slot, -1.0)], -hull[0].1);
         }
@@ -402,15 +518,23 @@ pub fn solve_heat_with(
         }
         upper[s0 + slot] = top[slot] / first[slot];
         if runnable {
-            let top_level = axis_index(n_levels - 1, 1, curve_width)?;
-            if curve_depth < 2 {
-                return Err(Error::numpy_index(1, 2, curve_depth));
+            // `n_levels - 1` of a Python int: below -2^63 it is no index of numpy.
+            let top_level = n_levels.checked_sub(1).ok_or_else(|| {
+                Error::index(
+                    "only integers, slices (`:`), ellipsis (`...`), numpy.newaxis (`None`) and \
+                     integer or boolean arrays are valid indices",
+                )
+            })?;
+            let top_level = axis_index(top_level, 1, curve_shape[1])?;
+            if curve_shape[2] < 2 {
+                return Err(Error::numpy_index(1, 2, curve_shape[2]));
             }
             // The price of the energy of a full start, per unit ramp (energy only costs).
-            cost[s0 + slot] = py::max(
-                curve_at(slot, top_level, 1) - curve_at(slot, top_level, 0),
-                0.0,
-            );
+            cost[s0 + slot] = start_price(
+                curve_shape.len(),
+                curve_part(slot, top_level, 1),
+                curve_part(slot, top_level, 0),
+            )?;
             let start_w = (unit.startup_energy_wh()
                 + unit.startup_warmup_s() / 3600.0 * electric.as_slice()[slot * points])
                 / hours[slot];

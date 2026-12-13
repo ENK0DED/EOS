@@ -9,7 +9,8 @@ use eos_numeric::{CreateError, PyException, unchecked};
 ///
 /// The exceptions of the models, the kernel and the objective ([`eos_objective::Error`],
 /// which holds [`eos_models::Error`]), the `RuntimeError` of `checks.py:check_plan` and the
-/// `RecursionError` of `appliances.py:joint_rows`.
+/// `RecursionError` of `appliances.py:joint_rows` and the `TypeError` of numpy arrays of
+/// more dimensions in `heatplan.py:plan_heat`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
     /// An exception of the models, the kernel or the objective, or
@@ -19,6 +20,8 @@ pub enum Error {
     Runtime(String),
     /// `RecursionError` with its message.
     Recursion(String),
+    /// `TypeError` with its message.
+    Type(String),
 }
 
 impl Error {
@@ -30,6 +33,7 @@ impl Error {
             Self::Objective(error) => error.python_type(),
             Self::Runtime(_) => Some("RuntimeError"),
             Self::Recursion(_) => Some("RecursionError"),
+            Self::Type(_) => Some("TypeError"),
         }
     }
 
@@ -82,7 +86,9 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Objective(error) => error.fmt(f),
-            Self::Runtime(message) | Self::Recursion(message) => f.write_str(message),
+            Self::Runtime(message) | Self::Recursion(message) | Self::Type(message) => {
+                f.write_str(message)
+            }
         }
     }
 }

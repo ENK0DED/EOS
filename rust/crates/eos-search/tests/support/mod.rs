@@ -48,9 +48,9 @@ pub fn compare_outcome<V: Into<Value>>(
 pub fn compare_error(call: &Call, error: &eos_search::Error) -> Result<(), Mismatch> {
     match error {
         eos_search::Error::Objective(error) => objective::compare_error(call, error),
-        eos_search::Error::Runtime(_) | eos_search::Error::Recursion(_) => {
-            call.compare_raised(error)
-        }
+        eos_search::Error::Runtime(_)
+        | eos_search::Error::Recursion(_)
+        | eos_search::Error::Type(_) => call.compare_raised(error),
     }
 }
 

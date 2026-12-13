@@ -17,8 +17,9 @@ every call, not only the ``None`` the reference returns for all of them.
 - ``plan_heat``: the calls of the moves without a time limit and with one that is not hit
   (600 s, the same result), an infeasible program (status 2, ``heated~fixed``), unbounded
   programs (a negative comfort price, a slot without levels), a curve where heat earns (the
-  room above the comfort maximum), non-finite input, a device that
-  may never run, a NaN time limit, and the ``IndexError`` of too few counts.
+  room above the comfort maximum), a curve whose optimum depends on the order of the comfort
+  rows (``swap``), non-finite input, a device that may never run, a NaN time limit, and the
+  errors of inputs of other lengths and dimensions in the order the reference meets them.
 - ``plan_heat_timed_out``: the quarter inputs with time limits of 1 ms and below, solved by a
   stand-in for ``linprog`` that answers status 1 (the time limit) with the message of HiGHS:
   whether HiGHS itself reaches a limit of 1 ms depends on the speed of the machine, so no case
@@ -165,6 +166,15 @@ def plan_heat_timed_out(
     return {"plan": found, "time_limit": got.get("time_limit")}
 
 
+# The factors of the curve of ``heated`` device 0 whose optimum depends on the order of the
+# comfort rows (iteration 468 of a search for such a curve): the curve is ``slope`` times the
+# levels times 1e-4 without a start, plus ``start`` with one.
+SWAP_SLOPE: tuple[float, ...] = (-1.0, -1.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 0.0, -1.0, 0.0)
+SWAP_SLOPE += (0.0, -1.0, 1.0, 0.0, -1.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 0.0)
+SWAP_START: tuple[float, ...] = (1.0, 0.01, 1.0, 0.01, 0.0, 1.0, 1.0, 0.01, 0.0, 0.0, 0.01, 0.0)
+SWAP_START += (1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.01)
+
+
 def _spy(
     case: Case, calls: dict[str, tuple[Any, ...]], problem: str, device: int, label: str
 ) -> Any:
@@ -273,7 +283,71 @@ def _plan_heat_case(calls: dict[str, tuple[Any, ...]]) -> Case:
     curve[:, :, 1] = curve[:, :, 0] - 1.0
     case.call("office, start cheaper than none", *_changed(office, curve=curve))
     case.call("heated, too few counts", *_changed(heated, counts=np.array(heated[3])[:3]))
+    _input_calls(case, heated)
     return case
+
+
+def _input_calls(case: Case, heated: tuple[Any, ...]) -> None:
+    """Record ``plan_heat`` of ``heated`` device 0 with inputs of other dimensions and lengths.
+
+    The levels and counts of ``heat_levels`` and the ``swap`` curve (see ``SWAP_SLOPE``),
+    solved with a comfort price of 1 and no other price.
+    """
+    levels, counts = heatplan.heat_levels(ss.problem("heated").thermal[0])
+    curve = np.zeros((*levels.shape, 2))
+    curve[:, :, 0] = np.asarray(SWAP_SLOPE)[:, None] * levels * 1e-4
+    curve[:, :, 1] = curve[:, :, 0] + np.asarray(SWAP_START)[:, None]
+    swap = _changed(
+        heated, levels=levels, counts=counts, curve=curve, comfort_price=1.0, protection_price=0.0
+    )
+    swap = _changed(swap, heat_value_per_wh=0.0, time_limit_s=None)
+    zero = np.zeros_like(counts)
+    inputs: dict[str, dict[str, Any]] = {
+        "swap": {},
+        "levels of one dimension": {"levels": levels.ravel()},
+        "levels of no dimension": {"levels": np.array(1.0)},
+        "curve of two dimensions": {"curve": curve[:, :, 0].copy()},
+        "curve of one dimension": {"curve": curve.ravel()},
+        "curve of no dimension": {"curve": np.array(1.0)},
+        "no counts, levels of one dimension": {"levels": levels.ravel(), "counts": counts[:0]},
+        "counts of -2**63": {"counts": np.full_like(counts, -(2**63))},
+        "counts of 2**62": {"counts": np.full_like(counts, 2**62)},
+        "no curve parts": {"curve": curve[:, :, 0:0].copy()},
+        "curve without levels": {"curve": curve[:, :0].copy()},
+        "one curve part, no counts": {"curve": curve[:, :, :1].copy(), "counts": zero},
+        "levels of three dimensions": {"levels": levels[:, :, None]},
+        "levels of three dimensions, no counts": {"levels": levels[:, :, None], "counts": zero},
+        "levels of three dimensions, none in the last": {"levels": np.zeros((24, 5, 0))},
+        "levels of three dimensions, more in the last": {
+            "levels": np.repeat(levels[:, :, None], 7, axis=2)
+        },
+        "levels of four dimensions": {"levels": levels[:, :, None, None]},
+        "levels of four dimensions, none in the third": {"levels": np.zeros((24, 5, 0, 3))},
+        "curve of four dimensions": {"curve": curve[:, :, :, None]},
+        "curve of four dimensions, short": {"curve": curve[:, :3, :, None].copy()},
+        "curve of four dimensions, no counts": {"curve": curve[:, :, :, None], "counts": zero},
+        "curve of four dimensions, two in the last, no counts": {
+            "curve": np.repeat(curve[:, :, :, None], 2, axis=3),
+            "counts": zero,
+        },
+        "curve of four dimensions, none in the last, no counts": {
+            "curve": np.zeros((24, 5, 2, 0)),
+            "counts": zero,
+        },
+        "curve of five dimensions, no counts": {
+            "curve": curve[:, :, :, None, None],
+            "counts": zero,
+        },
+        "levels of three, curve of four dimensions": {
+            "levels": levels[:, :, None],
+            "curve": curve[:, :, :, None],
+        },
+    }
+    starts = curve[:, :, :, None].copy()
+    starts[:, :, 1] = starts[:, :, 0] - 1.0
+    inputs["curve of four dimensions, start cheaper, no counts"] = {"curve": starts, "counts": zero}
+    for label, changes in inputs.items():
+        case.call(f"heated, {label}", *_changed(swap, **changes))
 
 
 def _timed_out_case(calls: dict[str, tuple[Any, ...]]) -> Case:
