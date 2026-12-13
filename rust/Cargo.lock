@@ -341,6 +341,7 @@ dependencies = [
  "eos-numeric",
  "eos-objective",
  "eos-parity",
+ "eos-pvlib",
  "eos-random",
  "eos-scipy",
  "eos-time",

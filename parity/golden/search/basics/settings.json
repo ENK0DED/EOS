@@ -454,6 +454,42 @@
     "type": "ValueError",
     "message": "Unknown pair moves ['Bb', \"a'b\", 'zz']."
    }
+  },
+  {
+   "label": "pair move of a no-break space",
+   "args": {
+    "fields": {
+     "pair_moves": ["\u00a0"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown pair moves ['\\xa0']."
+   }
+  },
+  {
+   "label": "pair move of a zero-width space",
+   "args": {
+    "fields": {
+     "pair_moves": ["\u200b"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown pair moves ['\\u200b']."
+   }
+  },
+  {
+   "label": "pair move of a delete",
+   "args": {
+    "fields": {
+     "pair_moves": ["\u007f"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown pair moves ['\\x7f']."
+   }
   }
  ]
 }

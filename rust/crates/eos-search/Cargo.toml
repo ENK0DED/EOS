@@ -17,6 +17,7 @@ eos-linprog.workspace = true
 eos-models.workspace = true
 eos-numeric.workspace = true
 eos-objective.workspace = true
+eos-pvlib.workspace = true
 eos-random.workspace = true
 eos-scipy.workspace = true
 eos-time.workspace = true

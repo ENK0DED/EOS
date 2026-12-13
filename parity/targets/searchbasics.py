@@ -378,6 +378,12 @@ def _setup_cases() -> list[Case]:
     )
     for name, fields in ss.SETTINGS.items():
         chosen.call(name, fields)
+    for label, move in (
+        ("no-break space", "\u00a0"),
+        ("zero-width space", "\u200b"),
+        ("delete", "\x7f"),
+    ):
+        chosen.call(f"pair move of a {label}", {"pair_moves": (move,)})
     defaults_case = Case(
         "search/basics/defaults",
         defaults,

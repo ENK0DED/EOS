@@ -8,6 +8,7 @@
 
 use eos_kernel::PlanningProblem;
 use eos_numeric::py;
+use eos_pvlib::pystr;
 
 use crate::error::{Error, tuple_item};
 use crate::pysort;
@@ -119,38 +120,6 @@ impl Default for SearchSettings {
     }
 }
 
-/// Returns `repr()` of a Python string: in single quotes, or in double quotes if it holds a
-/// single quote and no double quote; backslashes, the quote and control characters escaped.
-///
-/// Characters beyond ASCII are written as they are, which Python does for printable ones.
-pub(crate) fn str_repr(text: &str) -> String {
-    let quote = if text.contains('\'') && !text.contains('"') {
-        '"'
-    } else {
-        '\''
-    };
-    let mut written = String::with_capacity(text.len() + 2);
-    written.push(quote);
-    for character in text.chars() {
-        match character {
-            '\\' => written.push_str("\\\\"),
-            '\n' => written.push_str("\\n"),
-            '\r' => written.push_str("\\r"),
-            '\t' => written.push_str("\\t"),
-            c if c == quote => {
-                written.push('\\');
-                written.push(c);
-            }
-            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
-                written.push_str(&format!("\\x{:02x}", c as u32));
-            }
-            c => written.push(c),
-        }
-    }
-    written.push(quote);
-    written
-}
-
 /// Returns `sorted(values)` of Python floats: CPython's `list.sort` with `<`, which leaves
 /// NaN where its comparisons put it ([`pysort`]).
 pub(crate) fn sorted_floats(values: &[f64]) -> Vec<f64> {
@@ -222,7 +191,7 @@ impl SearchSettings {
         unknown.sort_unstable();
         unknown.dedup();
         if !unknown.is_empty() {
-            let names: Vec<String> = unknown.iter().map(|kind| str_repr(kind)).collect();
+            let names: Vec<String> = unknown.iter().map(|kind| pystr::repr(kind)).collect();
             return Err(Error::value(format!(
                 "Unknown pair moves [{}].",
                 names.join(", ")
