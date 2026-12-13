@@ -3,13 +3,16 @@
 //! A JSON Schema names each model and enum by its `__module__` and `__qualname__` (the
 //! names of `$defs` and their collisions), describes it by its docstring (`__doc__`), and
 //! takes the schema of a type of another package from its `__get_pydantic_core_schema__`.
-//! The [`Registry`] holds these facts for the classes of one program, and the cleaned core
+//! A model class declares these facts itself (`ModelBuilder::module`, `qualname`, `doc`);
+//! an enum class does not, so the [`Registry`] holds them for the enums of one program.
+//! It also holds the schema hooks of the types of other packages, and the cleaned core
 //! schema of each class once built (pydantic's `__pydantic_core_schema__`).
 
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::ThreadId;
 
-use eos_pydantic::schema::{FieldSerializer, ModelClass, Type};
+use eos_pydantic::ext::PathType;
+use eos_pydantic::schema::{ExtType, FieldSerializer, ModelClass, Type};
 use eos_pydantic::value::EnumClass;
 
 use crate::core::{JsFunction, Kind, Node, Ser, Session, WhenUsed};
@@ -17,7 +20,8 @@ use crate::depth;
 use crate::error::SchemaError;
 use crate::json::{Json, Object};
 
-/// The facts of a class that the JSON Schema reads.
+/// The facts of an enum class that the JSON Schema reads, which `EnumClass` does not
+/// declare.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClassInfo {
     /// `__module__`.
@@ -40,20 +44,65 @@ impl ClassInfo {
     }
 }
 
-/// A registered model: the class, its facts and the return types of its field
-/// serializers by function name.
+/// A registered model: the class, the id that stands for its `id(cls)`, and the return
+/// types of field serializers that name their own class or a class declared after it.
 pub struct ModelEntry {
     pub(crate) class: Arc<ModelClass>,
-    pub(crate) info: ClassInfo,
     pub(crate) id: usize,
-    serializer_returns: Vec<(String, Type)>,
+    recursive_returns: Vec<(String, Type)>,
+}
+
+/// `__module__` of a class: the declared one, else that of the script that runs
+/// (`ModelClass::repr`).
+fn module_of(class: &ModelClass) -> &str {
+    class.module.as_deref().unwrap_or("__main__")
 }
 
 impl ModelEntry {
-    /// The core `ref` of the class: `module.qualname:id` (`get_type_ref`). The id stands in
-    /// for `id(cls)`, an address in Python: it only keeps two classes apart.
+    /// The core `ref` of the class (`model_type_ref`): `module.qualname:id`, and for a
+    /// parametrized generic class (`Base[Rec]`) the module, qualified name and id of its
+    /// origin followed by its arguments, `[Rec:id]` (`_args_ref`). The id stands for
+    /// `id(cls)`, an address in Python: it only keeps two classes apart. The arguments are
+    /// read from the class name (pydantic names it `Base[Rec]`, each argument as
+    /// `display_as_type` writes it, joined with `", "`); the id of the class stands for the
+    /// id of each argument.
     pub(crate) fn core_ref(&self) -> String {
-        format!("{}.{}:{}", self.info.module, self.info.qualname, self.id)
+        let class = &self.class;
+        let Some(origin) = &class.generic_origin else {
+            return format!(
+                "{}.{}:{}",
+                module_of(class),
+                class.qualified_name(),
+                self.id
+            );
+        };
+        let args = class
+            .name
+            .strip_prefix(origin.name.as_str())
+            .and_then(|rest| rest.strip_prefix('['))
+            .and_then(|rest| rest.strip_suffix(']'))
+            .map(split_type_args)
+            .unwrap_or_default();
+        let args = args
+            .iter()
+            .map(|arg| format!("{arg}:{}", self.id))
+            .collect::<Vec<_>>();
+        let args = if args.is_empty() {
+            String::new()
+        } else {
+            format!("[{}]", args.join(","))
+        };
+        format!(
+            "{}.{}:{}{args}",
+            module_of(origin),
+            origin.qualified_name(),
+            self.id
+        )
+    }
+
+    /// `__doc__`.
+    pub(crate) fn doc(&self) -> Option<&str> {
+        self.class.doc.as_deref()
     }
 
     /// The field serializer of a field (or computed field): the last one defined whose
@@ -67,19 +116,54 @@ impl ModelEntry {
             .find(|s| s.fields.iter().any(|f| f == field || f == "*"))
     }
 
-    /// The return type of the field serializer of a field, if registered.
+    /// The return type of the field serializer of a field: the one it declares
+    /// (`FieldSerializer::return_type`), else the one registered by its function name
+    /// ([`Registry::model_with_recursive_serializers`]).
     pub(crate) fn serializer_return(&self, field: &str) -> Option<&Type> {
         let serializer = self.field_serializer(field)?;
-        self.serializer_returns
-            .iter()
-            .find(|(name, _)| *name == serializer.name)
-            .map(|(_, t)| t)
+        serializer.return_type.as_ref().or_else(|| {
+            self.recursive_returns
+                .iter()
+                .find(|(name, _)| *name == serializer.name)
+                .map(|(_, return_type)| return_type)
+        })
     }
 
     /// `cls.__name__`.
     pub(crate) fn name(&self) -> &str {
         &self.class.name
     }
+}
+
+/// The arguments of a parametrized class name (`int, dict[str, int]`), split at the commas
+/// outside brackets and quotes.
+fn split_type_args(text: &str) -> Vec<&str> {
+    let mut args = Vec::new();
+    let (mut depth, mut quote, mut escaped, mut start) = (0_usize, None, false, 0);
+    for (index, character) in text.char_indices() {
+        if let Some(open) = quote {
+            if escaped {
+                escaped = false;
+            } else if character == '\\' {
+                escaped = true;
+            } else if character == open {
+                quote = None;
+            }
+            continue;
+        }
+        match character {
+            '\'' | '"' => quote = Some(character),
+            '[' => depth += 1,
+            ']' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => {
+                args.push(text[start..index].trim_start());
+                start = index + 1;
+            }
+            _ => {}
+        }
+    }
+    args.push(text[start..].trim_start());
+    args
 }
 
 /// The core schema of a type of another package (its `__get_pydantic_core_schema__`).
@@ -141,27 +225,28 @@ impl Registry {
     }
 
     /// Registers a model class.
-    pub fn model(&mut self, class: &Arc<ModelClass>, info: ClassInfo) -> &mut Self {
-        self.model_with_serializers(class, info, Vec::new())
+    pub fn model(&mut self, class: &Arc<ModelClass>) -> &mut Self {
+        self.model_with_recursive_serializers(class, Vec::new())
     }
 
-    /// Registers a model class with the return types of its field serializers by the
-    /// serializer's function name (what pydantic reads from the annotation of the
-    /// serializer's return value). A serializer without an entry has no return type, as
-    /// one without a return annotation.
-    pub fn model_with_serializers(
+    /// Registers a model class with the return types of field serializers that name the
+    /// class itself or a class declared after it, by the serializer's function name.
+    ///
+    /// `FieldSerializer::return_type` cannot hold such a type: `eos-pydantic`'s `Type` has
+    /// no forward or self reference (an `Arc` cannot refer to the class it is part of), as
+    /// no model of EOS is recursive. A return type the serializer declares itself comes
+    /// first.
+    pub fn model_with_recursive_serializers(
         &mut self,
         class: &Arc<ModelClass>,
-        info: ClassInfo,
-        serializer_returns: Vec<(String, Type)>,
+        recursive_returns: Vec<(String, Type)>,
     ) -> &mut Self {
         let id = self.next_id;
         self.next_id += 1;
         self.models.push(Arc::new(ModelEntry {
             class: Arc::clone(class),
-            info,
             id,
-            serializer_returns,
+            recursive_returns,
         }));
         self
     }
@@ -283,9 +368,7 @@ pub fn path_schema() -> Node {
     let instance = || {
         Node::new(Kind::JsonOrPython {
             json: Box::new(Node::after(Node::str())),
-            python: Box::new(Node::new(Kind::IsInstance(
-                "<class 'pathlib.Path'>".to_owned(),
-            ))),
+            python: Box::new(Node::new(Kind::IsInstance(PathType.class_repr()))),
         })
     };
     let lax = Node::new(Kind::Union(vec![instance(), Node::after(Node::str())]));

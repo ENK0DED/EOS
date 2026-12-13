@@ -228,7 +228,7 @@ fn eosdash_plan_settings() -> Arc<ModelClass> {
     let dict_field = |description: &str, example: Value| {
         Field::factory("dict", empty).json_schema_extra(extra(description, Some(vec![example])))
     };
-    with_uuid(ModelBuilder::new("EOSdashPlanSettings").config(pydantic_base_config()))
+    with_uuid(declare("EOSdashPlanSettings").config(pydantic_base_config()))
         .field(
             "visible",
             Type::dict(Type::Str, Type::Bool),
@@ -329,7 +329,7 @@ fn hourly_forecast() -> Arc<ModelClass> {
     let copy = |name: &'static str| {
         move |model: &eos_pydantic::value::ModelInstance| model.get(name).cloned().expect("a field")
     };
-    with_uuid(ModelBuilder::new("HourlyForecast").config(Config {
+    with_uuid(declare("HourlyForecast").config(Config {
         populate_by_name: true,
         extra: Extra::Ignore,
         ..pydantic_base_config()
@@ -467,7 +467,7 @@ fn efficiency_curve(
     interpolation: &Arc<EnumClass>,
     out_of_range: &Arc<EnumClass>,
 ) -> Arc<ModelClass> {
-    with_uuid(ModelBuilder::new("EfficiencyCurve").config(Config {
+    with_uuid(declare("EfficiencyCurve").config(Config {
         extra: Extra::Forbid,
         ..pydantic_base_config()
     }))
@@ -554,7 +554,7 @@ fn efficiency_curve(
 
 /// `devices/heatpump.py:HeatPumpCOPPoint`.
 fn heat_pump_cop_point() -> Arc<ModelClass> {
-    with_uuid(ModelBuilder::new("HeatPumpCOPPoint").config(heat_pump_config()))
+    with_uuid(declare("HeatPumpCOPPoint").config(heat_pump_config()))
         .field("outdoor_temperature_c", finite_number(), Field::required())
         .field("delivery_temperature_c", finite_number(), Field::required())
         .field("cop", finite_number(), Field::required().gt(0))
@@ -563,7 +563,7 @@ fn heat_pump_cop_point() -> Arc<ModelClass> {
 
 /// `devices/heatpump.py:HeatPumpOperatingPoint`.
 fn heat_pump_operating_point() -> Arc<ModelClass> {
-    with_uuid(ModelBuilder::new("HeatPumpOperatingPoint").config(heat_pump_config()))
+    with_uuid(declare("HeatPumpOperatingPoint").config(heat_pump_config()))
         .field("outdoor_temperature_c", finite_number(), Field::required())
         .field("delivery_temperature_c", finite_number(), Field::required())
         .field("thermal_power_w", finite_number(), Field::required().gt(0))
@@ -593,7 +593,7 @@ fn heat_pump_operating_point() -> Arc<ModelClass> {
 
 /// `devices/heatpump.py:HeatPumpProvenance`.
 fn heat_pump_provenance() -> Arc<ModelClass> {
-    with_uuid(ModelBuilder::new("HeatPumpProvenance").config(heat_pump_config()))
+    with_uuid(declare("HeatPumpProvenance").config(heat_pump_config()))
         .field("source", identifier(), Field::required())
         .field(
             "quality",
@@ -625,7 +625,7 @@ fn heat_pump_provenance() -> Arc<ModelClass> {
 
 /// `thermal/thermaldistribution.py:DistributionTemperatureBounds`.
 fn distribution_temperature_bounds() -> Arc<ModelClass> {
-    ModelBuilder::new("DistributionTemperatureBounds")
+    declare("DistributionTemperatureBounds")
         .config(thermal_config())
         .field("min_temperature_c", finite_number(), Field::required())
         .field("max_temperature_c", finite_number(), Field::required())
@@ -646,7 +646,7 @@ fn distribution_temperature_bounds() -> Arc<ModelClass> {
 
 /// `thermal/thermaldistribution.py:AirFanLevel`.
 fn air_fan_level() -> Arc<ModelClass> {
-    ModelBuilder::new("AirFanLevel")
+    declare("AirFanLevel")
         .config(thermal_config())
         .field("level_id", nonempty_text(), Field::required())
         .field(
@@ -672,7 +672,7 @@ fn air_distribution_settings(
     bounds: &Arc<ModelClass>,
     fan_level: &Arc<ModelClass>,
 ) -> Arc<ModelClass> {
-    ModelBuilder::new("AirDistributionSettings")
+    declare("AirDistributionSettings")
         .config(thermal_config())
         .field("kind", literal(&["air"]), Field::default("air"))
         .field(
@@ -723,7 +723,7 @@ fn air_distribution_settings(
 /// `thermal/thermaltracking.py:ThermalTrackingSettings`.
 fn thermal_tracking_settings() -> Arc<ModelClass> {
     let seconds = |default: i64| Field::default(default).strict(true).gt(0);
-    ModelBuilder::new("ThermalTrackingSettings")
+    declare("ThermalTrackingSettings")
         .config(thermal_config())
         .field("enabled", Type::StrictBool, Field::default(false))
         .field(
@@ -797,7 +797,7 @@ fn thermal_tracking_settings() -> Arc<ModelClass> {
 fn thermal_distribution_measurement_bindings() -> Arc<ModelClass> {
     let key = || Field::default(Value::None);
     with_uuid(
-        ModelBuilder::new("ThermalDistributionMeasurementBindings").config(Config {
+        declare("ThermalDistributionMeasurementBindings").config(Config {
             extra: Extra::Forbid,
             ..pydantic_base_config()
         }),
@@ -842,7 +842,7 @@ fn thermal_distribution_measurement_bindings() -> Arc<ModelClass> {
 /// `thermal/thermalsettings.py:ThermalDistributionObserverSettings`.
 fn thermal_distribution_observer_settings() -> Arc<ModelClass> {
     with_uuid(
-        ModelBuilder::new("ThermalDistributionObserverSettings").config(Config {
+        declare("ThermalDistributionObserverSettings").config(Config {
             extra: Extra::Forbid,
             ..pydantic_base_config()
         }),
@@ -973,6 +973,16 @@ impl Classes {
     }
 }
 
+/// `class <name>(...):` in its module, with its docstring.
+fn declare(name: &str) -> ModelBuilder {
+    let facts = info(name);
+    let builder = ModelBuilder::new(name).module(&facts.module);
+    match &facts.doc {
+        Some(doc) => builder.doc(doc),
+        None => builder,
+    }
+}
+
 fn info(name: &str) -> ClassInfo {
     let (_, module, doc) = CLASS_INFOS
         .iter()
@@ -1003,7 +1013,7 @@ fn classes() -> &'static Classes {
         ];
         let mut registry = Registry::new();
         for class in &models {
-            registry.model(class, info(&class.name));
+            registry.model(class);
         }
         for class in [&interpolation, &out_of_range] {
             registry.enum_class(class, info(&class.name));
@@ -1113,16 +1123,23 @@ fn get_definitions_of_eos_models() -> Result<(), Error> {
 fn describe_classes_states_the_python_facts() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pydanticschema/models/describe_classes")?.calls {
-        let described = Golden::map(CLASS_INFOS.iter().map(|(name, module, doc)| {
+        // A model states its facts itself, an enum through the registry's `ClassInfo`.
+        let classes = classes();
+        let described = Golden::map(CLASS_INFOS.iter().map(|(name, _, _)| {
+            let facts = match classes.models.iter().find(|class| class.name == *name) {
+                Some(class) => ClassInfo::new(
+                    class.module.as_deref().unwrap_or("__main__"),
+                    class.qualified_name(),
+                    class.doc.as_deref(),
+                ),
+                None => info(name),
+            };
             (
                 *name,
                 Golden::map([
-                    ("module", Golden::Str((*module).to_owned())),
-                    ("qualname", Golden::Str((*name).to_owned())),
-                    (
-                        "doc",
-                        doc.map_or(Golden::Null, |doc| Golden::Str(doc.to_owned())),
-                    ),
+                    ("module", Golden::Str(facts.module)),
+                    ("qualname", Golden::Str(facts.qualname)),
+                    ("doc", facts.doc.map_or(Golden::Null, Golden::Str)),
                 ]),
             )
         }));

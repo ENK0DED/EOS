@@ -163,47 +163,61 @@ fn build() -> Classes {
     let tens = || Type::Ext(Arc::new(TensType));
 
     let inner = ModelBuilder::new("Inner")
+        .module(FEATURES)
+        .doc("An inner model.")
         .field("a", Type::Int, Field::required().alias("A"))
         .build();
     let cat = ModelBuilder::new("Cat")
+        .module(FEATURES)
+        .doc("A cat.")
         .field("pet_type", literal(&["cat"]), Field::required())
         .field("meow", Type::Int, Field::required())
         .build();
     let dog = ModelBuilder::new("Dog")
+        .module(FEATURES)
         .field("pet_type", literal(&["dog", "hound"]), Field::required())
         .field("bark", Type::Str, Field::default("woof"))
         .build();
 
     let recursive = ModelBuilder::new("Recursive")
+        .module(MODULE)
         .field("x", Type::Int, Field::required())
         .field_serializer(&["x"], "_self", |_, value| value.clone())
         .build();
     let recursive_list = ModelBuilder::new("RecursiveList")
+        .module(MODULE)
         .field("x", Type::Int, Field::default(1))
         .field_serializer(&["x"], "_list", |_, _| Value::None)
         .build();
     let recursive_root = ModelBuilder::root("RecursiveRoot", Type::Int, Field::required())
+        .module(MODULE)
         .field_serializer(&["root"], "_root", |_, value| value.clone())
         .build();
     let recursive_computed = ModelBuilder::new("RecursiveComputed")
+        .module(MODULE)
         .computed_field("c", Type::Int, None, |_| Value::from(1))
         .field_serializer(&["c"], "_computed", |_, _| Value::from(1))
         .build();
 
     let wildcard = ModelBuilder::new("Wildcard")
+        .module(MODULE)
         .field("x", Type::Int, Field::default(1))
         .field("y", Type::Float, Field::required())
         .computed_field("c", Type::Int, None, |_| Value::from(1))
         .field_serializer(&["*"], "_all", |_, value| Value::from(value.str()))
+        .serializer_return_type(Type::Str)
         .build();
     let named = ModelBuilder::new("Named")
+        .module(MODULE)
         .field("x", Type::Int, Field::required())
         .field("y", Type::Int, Field::default(2))
         .field_serializer(&["x"], "_x", |_, value| Value::from(value.str()))
+        .serializer_return_type(Type::Str)
         .build();
 
     let shared = same();
     let normalized = ModelBuilder::new("Normalized")
+        .module(MODULE)
         .field(
             "optional_inside",
             Type::Union(vec![Type::optional(Type::Int), Type::Str]),
@@ -250,6 +264,7 @@ fn build() -> Classes {
         .build();
 
     let single_tagged = ModelBuilder::new("SingleTagged")
+        .module(MODULE)
         .field(
             "pet",
             model(&dog),
@@ -262,18 +277,23 @@ fn build() -> Classes {
         )
         .build();
     let kc = ModelBuilder::new("Kc")
+        .module(MODULE)
         .field("kind", literal(&["c"]), Field::required())
         .build();
     let km = ModelBuilder::new("Km")
+        .module(MODULE)
         .field("kind", literal(&["c"]), Field::required())
         .build();
     let kn = ModelBuilder::new("Kn")
+        .module(MODULE)
         .field("kind", Type::Str, Field::required())
         .build();
     let knone = ModelBuilder::new("Knone")
+        .module(MODULE)
         .field("name", Type::Int, Field::required())
         .build();
     let kchoices = ModelBuilder::new("Kchoices")
+        .module(MODULE)
         .field(
             "kind",
             literal(&["h"]),
@@ -281,6 +301,7 @@ fn build() -> Classes {
         )
         .build();
     let kwrap = ModelBuilder::new("Kwrap")
+        .module(MODULE)
         .field(
             "kind",
             annotated(literal(&["w"]), vec![wrap()]),
@@ -288,6 +309,7 @@ fn build() -> Classes {
         )
         .build();
     let kbefore = ModelBuilder::new("Kbefore")
+        .module(MODULE)
         .field("kind", literal(&["t"]), Field::required())
         .field_validator(
             &["kind"],
@@ -296,10 +318,12 @@ fn build() -> Classes {
         )
         .build();
     let kafter = ModelBuilder::new("Kafter")
+        .module(MODULE)
         .field("kind", literal(&["a", "b"]), Field::default("a"))
         .field_validator(&["kind"], "_kind", returns_value())
         .build();
     let kunion = ModelBuilder::new("Kunion")
+        .module(MODULE)
         .field(
             "kind",
             Type::Union(vec![literal(&["u"]), literal(&["v"]), Type::None]),
@@ -308,6 +332,7 @@ fn build() -> Classes {
         .build();
 
     let set_defaults = ModelBuilder::new("SetDefaults")
+        .module(MODULE)
         .field(
             "blobs",
             Type::set(Type::Bytes),
@@ -329,6 +354,7 @@ fn build() -> Classes {
         )
         .build();
     let with_empty = ModelBuilder::new("WithEmpty")
+        .module(MODULE)
         .field("e", enum_type(&empty), Field::required())
         .field(
             "maybe",
@@ -337,6 +363,7 @@ fn build() -> Classes {
         )
         .build();
     let huge = ModelBuilder::new("Huge")
+        .module(MODULE)
         .field("s", Type::Str, Field::required().max_length(1 << 63))
         .field(
             "items",
@@ -345,6 +372,7 @@ fn build() -> Classes {
         )
         .build();
     let excluded_bytes = ModelBuilder::new("ExcludedBytes")
+        .module(MODULE)
         .field(
             "x",
             Type::Int,
@@ -355,10 +383,12 @@ fn build() -> Classes {
         .field("y", Type::Int, Field::default(0))
         .build();
     let warning_error = ModelBuilder::new("WarningError")
+        .module(MODULE)
         .field("b", Type::Bytes, Field::default(bytes(b"\xff")))
         .field("path", annotated(path(), vec![plain()]), Field::required())
         .build();
     let enum_values = ModelBuilder::new("EnumValues")
+        .module(MODULE)
         .config(Config {
             use_enum_values: true,
             ..Config::default()
@@ -375,16 +405,21 @@ fn build() -> Classes {
         )
         .build();
     let tenfold_model = ModelBuilder::new("Tenfold")
+        .module(MODULE)
         .field("t", tens(), Field::default(1))
         .field("u", Type::optional(tens()), Field::default(Value::None))
         .build();
     let child = ModelBuilder::new("Child")
+        .module(MODULE)
+        .doc("A child.")
         .field("kind", literal(&["d"]), Field::default("d"))
         .build();
     let hidden = ModelBuilder::new("Hidden")
+        .module(MODULE)
         .field("child", model(&child), Field::required().exclude())
         .build();
     let ordered = ModelBuilder::new("Ordered")
+        .module(MODULE)
         .field(
             "assigned",
             annotated(Type::Int, vec![wrap()]),
@@ -402,6 +437,7 @@ fn build() -> Classes {
         )
         .build();
     let quoted_ref = ModelBuilder::new("QuotedRef")
+        .module(MODULE)
         .field(
             "x",
             Type::Int,
@@ -410,6 +446,7 @@ fn build() -> Classes {
         .build();
     let ref_extra = |name: &str, value: Value| {
         ModelBuilder::new(name)
+            .module(MODULE)
             .field(
                 "x",
                 Type::Int,
@@ -421,6 +458,7 @@ fn build() -> Classes {
     let ref_list = ref_extra("RefList", Value::List(vec![]));
     let ref_none = ref_extra("RefNone", Value::None);
     let defs_extra = ModelBuilder::new("DefsExtra")
+        .module(MODULE)
         .field(
             "x",
             Type::Int,
@@ -432,6 +470,7 @@ fn build() -> Classes {
         Type::Int,
         Field::required().json_schema_extra(str_dict(vec![("description", Value::from(1))])),
     )
+    .module(MODULE)
     .build();
     let described_bytes = ModelBuilder::root(
         "DescribedBytes",
@@ -439,8 +478,10 @@ fn build() -> Classes {
         Field::default(bytes(b"\xff"))
             .json_schema_extra(str_dict(vec![("description", Value::from(1))])),
     )
+    .module(MODULE)
     .build();
     let bad_example = ModelBuilder::new("BadExample")
+        .module(MODULE)
         .field(
             "x",
             Type::Int,
@@ -476,46 +517,36 @@ fn build() -> Classes {
         );
         registry.enum_class(twin, ClassInfo::new(MODULE, &twin.name, Some(&doc)));
     }
-    registry.model(
-        &inner,
-        ClassInfo::new(FEATURES, "Inner", Some("An inner model.")),
-    );
-    registry.model(&cat, ClassInfo::new(FEATURES, "Cat", Some("A cat.")));
-    registry.model(&dog, ClassInfo::new(FEATURES, "Dog", None));
-    let info = |name: &str| ClassInfo::new(MODULE, name, None);
-    registry.model_with_serializers(
+    registry.model(&inner);
+    registry.model(&cat);
+    registry.model(&dog);
+    // The serializers that return their own class: `FieldSerializer::return_type` cannot
+    // name it.
+    registry.model_with_recursive_serializers(
         &recursive,
-        info("Recursive"),
         vec![("_self".to_owned(), model(&recursive))],
     );
-    registry.model_with_serializers(
+    registry.model_with_recursive_serializers(
         &recursive_list,
-        info("RecursiveList"),
         vec![(
             "_list".to_owned(),
             Type::optional(Type::list(model(&recursive_list))),
         )],
     );
-    registry.model_with_serializers(
+    registry.model_with_recursive_serializers(
         &recursive_root,
-        info("RecursiveRoot"),
         vec![("_root".to_owned(), model(&recursive_root))],
     );
-    registry.model_with_serializers(
+    registry.model_with_recursive_serializers(
         &recursive_computed,
-        info("RecursiveComputed"),
         vec![(
             "_computed".to_owned(),
             Type::Union(vec![model(&recursive_computed), Type::Int]),
         )],
     );
-    registry.model_with_serializers(
-        &wildcard,
-        info("Wildcard"),
-        vec![("_all".to_owned(), Type::Str)],
-    );
-    registry.model_with_serializers(&named, info("Named"), vec![("_x".to_owned(), Type::Str)]);
-    registry.model(&child, ClassInfo::new(MODULE, "Child", Some("A child.")));
+    registry.model(&wildcard);
+    registry.model(&named);
+    registry.model(&child);
 
     let models: Vec<(&'static str, Arc<ModelClass>)> = vec![
         ("Normalized", normalized),
@@ -547,8 +578,8 @@ fn build() -> Classes {
         ("DescribedBytes", described_bytes),
         ("BadExample", bad_example),
     ];
-    for (key, class) in &models {
-        registry.model(class, info(key));
+    for (_, class) in &models {
+        registry.model(class);
     }
     let registered: Vec<(&'static str, Arc<ModelClass>)> = vec![
         ("Inner", inner),
@@ -738,7 +769,7 @@ fn api_field(key: &str, mode: Mode) -> ApiField {
             "v",
             Type::Int,
             Field::required()
-                .validation_alias(&["v_in"])
+                .validation_alias_name("v_in")
                 .serialization_alias("v_out"),
         ),
         "hidden" => ("hidden", model(classes.model("Hidden")), Field::required()),
@@ -980,16 +1011,10 @@ fn a_cycle_of_serializers_through_two_classes_is_not_ported() {
             .field_serializer(&["y"], "_other", |_, value| value.clone())
             .build();
         let mut registry = Registry::new();
-        registry.model_with_serializers(
-            &first,
-            ClassInfo::new(MODULE, "First", None),
-            vec![("_other".to_owned(), model(&second))],
-        );
-        registry.model_with_serializers(
-            &second,
-            ClassInfo::new(MODULE, "Second", None),
-            vec![("_other".to_owned(), model(&first))],
-        );
+        registry
+            .model_with_recursive_serializers(&first, vec![("_other".to_owned(), model(&second))]);
+        registry
+            .model_with_recursive_serializers(&second, vec![("_other".to_owned(), model(&first))]);
         for class in [&first, &second] {
             let failure = model_json_schema(&registry, class, &Options::mode(Mode::Serialization))
                 .expect_err("a cycle through two classes");
@@ -1019,11 +1044,7 @@ fn serializer_ring(count: usize, lists: usize) -> (Registry, Vec<Arc<ModelClass>
         for _ in 0..lists {
             returned = Type::list(returned);
         }
-        registry.model_with_serializers(
-            class,
-            ClassInfo::new("__main__", &class.name, None),
-            vec![("s".to_owned(), returned)],
-        );
+        registry.model_with_recursive_serializers(class, vec![("s".to_owned(), returned)]);
     }
     (registry, classes)
 }
@@ -1127,7 +1148,7 @@ fn a_chain_of_classes_built_one_by_one_is_not_ported_past_the_limit() {
                 None => builder.field("x", Type::Int, Field::required()),
             };
             let class = builder.build();
-            registry.model(&class, ClassInfo::new("__main__", &class.name, None));
+            registry.model(&class);
             last_failure = model_json_schema(&registry, &class, &Options::default()).err();
             previous = Some(class);
         }
@@ -1247,15 +1268,23 @@ fn only_the_function_address_of_the_validator_error_is_masked() {
     }
 }
 
-/// Two `Annotated` members of a union whose metadata are equal by value: `typing` merges
-/// them for `annotated_types` objects (`Ge(1) == Ge(1.0)`) and keeps them apart for
-/// `Field(ge=1)`, which compares by identity. `eos-pydantic` declares both alike, so the
-/// port returns `Unsupported`; so it does for two functions of one name in two `Arc`s.
+/// Two `Annotated` members of a union whose metadata may be one Python object or two:
+/// `Field(ge=1)` inside `Annotated` compares by identity, so two of the same items are
+/// equal if one object is reused (WAITING: `eos-pydantic` gives a `FieldInfo` an identity
+/// handle); so are two functions of one name in two `Arc`s. The port returns
+/// `Unsupported`. (`annotated_types` objects compare by value: `Ge(1)` and `Ge(1.0)` merge,
+/// pydantic's case declarations "merged_bounds".)
 #[test]
 fn a_union_of_members_that_may_be_equal_in_python_is_not_ported() {
     let ge = |bound: Value| annotated(Type::Float, vec![Meta::Ge(bound)]);
+    let field_ge = || {
+        annotated(
+            Type::Float,
+            vec![Meta::field_info(&Field::required().ge(1))],
+        )
+    };
     let unions = [
-        Type::Union(vec![ge(Value::from(1)), ge(Value::from(1.0))]),
+        Type::Union(vec![field_ge(), field_ge()]),
         Type::Union(vec![
             annotated(Type::Int, vec![same()]),
             annotated(Type::Int, vec![same()]),
@@ -1271,8 +1300,17 @@ fn a_union_of_members_that_may_be_equal_in_python_is_not_ported() {
             "{failure}"
         );
     }
-    // Members that differ are kept apart (the union of pydantic's feature case `bound`).
+    // Members that differ are kept apart (the union of pydantic's feature case `bound`), also
+    // a `Ge(1.0)` beside a `Field(ge=1)`: the deduplication of the choices then keeps the
+    // value of the last (`minimum: 1`), where merged members would keep `1.0`.
     let distinct = Type::Union(vec![ge(Value::from(1)), ge(Value::from(2))]);
+    let mixed = Type::Union(vec![ge(Value::from(1.0)), field_ge()]);
+    let generated =
+        type_adapter_json_schema(&registry, &mixed, None, &Options::default()).expect("a schema");
+    assert_eq!(
+        Json::Object(generated.schema).dumps(),
+        r#"{"minimum": 1, "type": "number"}"#
+    );
     let generated = type_adapter_json_schema(&registry, &distinct, None, &Options::default())
         .expect("a schema");
     assert_eq!(

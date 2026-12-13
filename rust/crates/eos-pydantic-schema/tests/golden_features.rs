@@ -22,6 +22,58 @@ use eos_pydantic_schema::{
 
 const MODULE: &str = "parity.targets.pydanticschemafeatures";
 
+/// The docstring of each documented model class, as Python 3.13 stores it.
+const DOCS: &[(&str, &str)] = &[
+    (
+        "Documented",
+        "First line.\n\n    An indented line.\nLast line.\n\u{c}\nHidden in FastAPI.\n",
+    ),
+    ("Inner", "An inner model."),
+    ("Defaults", "Defaults of every kind."),
+    ("UseValues", "``use_enum_values``."),
+    ("Cat", "A cat."),
+    ("Outer", "An outer model."),
+    ("DocRoot", "The root docstring."),
+    ("RootInner", "A root of a model."),
+    ("First", "An item of one module."),
+    ("Second", "An item of another module."),
+];
+
+/// The docstring of a model class.
+fn doc(key: &str) -> &'static str {
+    DOCS.iter()
+        .find(|(k, _)| *k == key)
+        .map(|(_, d)| *d)
+        .unwrap_or_else(|| panic!("no docstring of {key}"))
+}
+
+/// `class <name>(BaseModel):` in the module of the target, with its docstring.
+fn declare(name: &str) -> ModelBuilder {
+    let builder = ModelBuilder::new(name).module(MODULE);
+    match DOCS.iter().find(|(k, _)| *k == name) {
+        Some((_, text)) => builder.doc(text),
+        None => builder,
+    }
+}
+
+/// `class <name>(RootModel[<root>]):` in the module of the target, with its docstring.
+fn declare_root(name: &str, root: Type, field: Field) -> ModelBuilder {
+    let builder = ModelBuilder::root(name, root, field).module(MODULE);
+    match DOCS.iter().find(|(k, _)| *k == name) {
+        Some((_, text)) => builder.doc(text),
+        None => builder,
+    }
+}
+
+/// `__module__`, `__qualname__` and `__doc__` of a model class as it declares them.
+fn class_facts(class: &ModelClass) -> ClassInfo {
+    ClassInfo::new(
+        class.module.as_deref().unwrap_or("__main__"),
+        class.qualified_name(),
+        class.doc.as_deref(),
+    )
+}
+
 /// The classes of the target: the enums and models by the key the target gives them.
 struct Classes {
     registry: Registry,
@@ -119,11 +171,11 @@ fn build() -> Classes {
     let path = PathType::annotation;
     let uuid = UuidType::annotation;
 
-    let plain_model = ModelBuilder::new("Plain")
+    let plain_model = declare("Plain")
         .field("x", Type::Int, Field::required())
         .field("y", Type::Str, Field::default("a"))
         .build();
-    let documented = ModelBuilder::new("Documented")
+    let documented = declare("Documented")
         .field(
             "my_field_2x",
             Type::Int,
@@ -137,12 +189,12 @@ fn build() -> Classes {
         )
         .field("trailing_", Type::Int, Field::default(0))
         .build();
-    let inner = ModelBuilder::new("Inner")
+    let inner = declare("Inner")
         .field("a", Type::Int, Field::required().alias("A"))
         .build();
     let mut int_keys = Dict::new();
     int_keys.insert(Value::from(1), Value::from("a"));
-    let defaults = ModelBuilder::new("Defaults")
+    let defaults = declare("Defaults")
         .field(
             "none",
             Type::optional(Type::Int),
@@ -249,7 +301,7 @@ fn build() -> Classes {
             ])),
         )
         .build();
-    let use_values = ModelBuilder::new("UseValues")
+    let use_values = declare("UseValues")
         .config(Config {
             use_enum_values: true,
             ..Config::default()
@@ -271,7 +323,7 @@ fn build() -> Classes {
             Field::default(Value::None),
         )
         .build();
-    let extras = ModelBuilder::new("Extras")
+    let extras = declare("Extras")
         .field(
             "a",
             Type::Int,
@@ -312,7 +364,7 @@ fn build() -> Classes {
                 .description("A colour.\n\nIts members are strings."),
         )
         .build();
-    let constraints = ModelBuilder::new("Constraints")
+    let constraints = declare("Constraints")
         .field(
             "i",
             Type::Int,
@@ -385,7 +437,7 @@ fn build() -> Classes {
             Field::default(Value::None),
         )
         .build();
-    let unions = ModelBuilder::new("Unions")
+    let unions = declare("Unions")
         .field("a", Type::optional(Type::Str), Field::required())
         .field(
             "b",
@@ -426,7 +478,7 @@ fn build() -> Classes {
             Field::default(2.0),
         )
         .build();
-    let cat = ModelBuilder::new("Cat")
+    let cat = declare("Cat")
         .field(
             "pet_type",
             Type::Literal(vec![Value::from("cat")]),
@@ -434,7 +486,7 @@ fn build() -> Classes {
         )
         .field("meow", Type::Int, Field::required())
         .build();
-    let dog = ModelBuilder::new("Dog")
+    let dog = declare("Dog")
         .field(
             "pet_type",
             Type::Literal(vec![Value::from("dog"), Value::from("hound")]),
@@ -442,7 +494,7 @@ fn build() -> Classes {
         )
         .field("bark", Type::Str, Field::default("woof"))
         .build();
-    let pets = ModelBuilder::new("Pets")
+    let pets = declare("Pets")
         .field(
             "pet",
             Type::Union(vec![model(&cat), model(&dog)]),
@@ -454,7 +506,7 @@ fn build() -> Classes {
             Field::default(Value::None).discriminator("pet_type"),
         )
         .build();
-    let choices = ModelBuilder::new("Choices")
+    let choices = declare("Choices")
         .field(
             "lit",
             Type::Literal(vec![Value::from("a")]),
@@ -503,7 +555,7 @@ fn build() -> Classes {
             Field::default(Value::None),
         )
         .build();
-    let containers = ModelBuilder::new("Containers")
+    let containers = declare("Containers")
         .field("ints", Type::list(Type::Int), Field::required())
         .field(
             "pair",
@@ -554,7 +606,7 @@ fn build() -> Classes {
             Field::default(Value::List(Vec::new())),
         )
         .build();
-    let outer = ModelBuilder::new("Outer")
+    let outer = declare("Outer")
         .field(
             "inner",
             model(&inner),
@@ -572,10 +624,10 @@ fn build() -> Classes {
             Field::default(color.member("GREEN")),
         )
         .build();
-    let once = ModelBuilder::new("Once")
+    let once = declare("Once")
         .field("inner", model(&inner), Field::required())
         .build();
-    let deep = ModelBuilder::new("Deep")
+    let deep = declare("Deep")
         .field("outer", model(&outer), Field::required())
         .field("inner", model(&inner), Field::required())
         .field("once", model(&once), Field::required())
@@ -585,21 +637,21 @@ fn build() -> Classes {
             Field::default(Value::Dict(Dict::new())),
         )
         .build();
-    let forbid = ModelBuilder::new("Forbid")
+    let forbid = declare("Forbid")
         .config(Config {
             extra: Extra::Forbid,
             ..Config::default()
         })
         .field("a", Type::Int, Field::required())
         .build();
-    let allow = ModelBuilder::new("Allow")
+    let allow = declare("Allow")
         .config(Config {
             extra: Extra::Allow,
             ..Config::default()
         })
         .field("a", Type::Int, Field::required())
         .build();
-    let computed = ModelBuilder::new("Computed")
+    let computed = declare("Computed")
         .field("a", Type::Float, Field::required())
         .computed_field("double", Type::Float, Some("Not the description."), |_| {
             Value::from(0.0)
@@ -610,8 +662,8 @@ fn build() -> Classes {
         .computed_field("color", enum_type(&color), None, |_| Value::None)
         .computed_field("values", Type::list(Type::Int), None, |_| Value::None)
         .build();
-    let root = ModelBuilder::root("Root", Type::list(Type::Int), Field::required()).build();
-    let doc_root = ModelBuilder::root(
+    let root = declare_root("Root", Type::list(Type::Int), Field::required()).build();
+    let doc_root = declare_root(
         "DocRoot",
         Type::Int,
         Field::required()
@@ -619,7 +671,7 @@ fn build() -> Classes {
             .json_schema_extra(str_dict(vec![("x", Value::from(1))])),
     )
     .build();
-    let plain_root = ModelBuilder::root(
+    let plain_root = declare_root(
         "PlainRoot",
         Type::Int,
         Field::default(3)
@@ -627,25 +679,29 @@ fn build() -> Classes {
             .examples(vec![Value::from(4)]),
     )
     .build();
-    let root_inner = ModelBuilder::root("RootInner", model(&inner), Field::required()).build();
+    let root_inner = declare_root("RootInner", model(&inner), Field::required()).build();
     let first = ModelBuilder::new("Item")
+        .module("eos.first")
+        .doc(doc("First"))
         .field("a", Type::Int, Field::required())
         .build();
     let second = ModelBuilder::new("Item")
+        .module("eos.second")
+        .doc(doc("Second"))
         .field("b", Type::Str, Field::required())
         .build();
-    let holder = ModelBuilder::new("Holder")
+    let holder = declare("Holder")
         .field("first", model(&first), Field::required())
         .field("second", model(&second), Field::required())
         .field("computed", model(&computed), Field::required())
         .build();
-    let aliased = ModelBuilder::new("Aliased")
+    let aliased = declare("Aliased")
         .field("a", Type::Int, Field::required().alias("A"))
         .field(
             "b",
             Type::Int,
             Field::required()
-                .validation_alias(&["b_in"])
+                .validation_alias_name("b_in")
                 .serialization_alias("b_out"),
         )
         .field(
@@ -655,7 +711,7 @@ fn build() -> Classes {
         )
         .field("d_e", Type::Int, Field::default(0).serialization_alias("d"))
         .build();
-    let path_uuid = ModelBuilder::new("PathUuid")
+    let path_uuid = declare("PathUuid")
         .field("p", path(), Field::required())
         .field("u", uuid(), Field::required())
         .field("maybe", Type::optional(path()), Field::default(Value::None))
@@ -665,7 +721,7 @@ fn build() -> Classes {
             Field::default(Value::List(Vec::new())),
         )
         .build();
-    let validated = ModelBuilder::new("Validated")
+    let validated = declare("Validated")
         .field(
             "after",
             annotated(Type::Int, vec![same()]),
@@ -728,21 +784,21 @@ fn build() -> Classes {
             ModelValidatorFn::After(Arc::new(|value, _| Ok(value.clone()))),
         )
         .build();
-    let excluded = ModelBuilder::new("Excluded")
+    let excluded = declare("Excluded")
         .field("a", Type::Int, Field::required())
         .field("b", Type::Int, Field::default(0).exclude())
         .build();
-    let plain_on_path = ModelBuilder::new("PlainOnPath")
+    let plain_on_path = declare("PlainOnPath")
         .field("p", annotated(path(), vec![plain()]), Field::required())
         .build();
-    let skipped_choice = ModelBuilder::new("SkippedChoice")
+    let skipped_choice = declare("SkippedChoice")
         .field(
             "value",
             Type::Union(vec![Type::Int, annotated(path(), vec![plain()])]),
             Field::required(),
         )
         .build();
-    let bytes_model = ModelBuilder::new("BytesModel")
+    let bytes_model = declare("BytesModel")
         .field("data", Type::Bytes, Field::required())
         .field(
             "maybe",
@@ -751,44 +807,40 @@ fn build() -> Classes {
         )
         .build();
 
-    let models: Vec<(&'static str, Arc<ModelClass>, Option<&'static str>)> = vec![
-        ("Plain", plain_model, None),
-        (
-            "Documented",
-            documented,
-            Some("First line.\n\n    An indented line.\nLast line.\n\u{c}\nHidden in FastAPI.\n"),
-        ),
-        ("Inner", inner, Some("An inner model.")),
-        ("Defaults", defaults, Some("Defaults of every kind.")),
-        ("UseValues", use_values, Some("``use_enum_values``.")),
-        ("Extras", extras, None),
-        ("Constraints", constraints, None),
-        ("Unions", unions, None),
-        ("Cat", cat, Some("A cat.")),
-        ("Dog", dog, None),
-        ("Pets", pets, None),
-        ("Choices", choices, None),
-        ("Containers", containers, None),
-        ("Outer", outer, Some("An outer model.")),
-        ("Once", once, None),
-        ("Deep", deep, None),
-        ("Forbid", forbid, None),
-        ("Allow", allow, None),
-        ("Computed", computed, None),
-        ("Root", root, None),
-        ("DocRoot", doc_root, Some("The root docstring.")),
-        ("PlainRoot", plain_root, None),
-        ("RootInner", root_inner, Some("A root of a model.")),
-        ("First", first, Some("An item of one module.")),
-        ("Second", second, Some("An item of another module.")),
-        ("Holder", holder, None),
-        ("Aliased", aliased, None),
-        ("PathUuid", path_uuid, None),
-        ("Validated", validated, None),
-        ("Excluded", excluded, None),
-        ("PlainOnPath", plain_on_path, None),
-        ("SkippedChoice", skipped_choice, None),
-        ("BytesModel", bytes_model, None),
+    let models: Vec<(&'static str, Arc<ModelClass>)> = vec![
+        ("Plain", plain_model),
+        ("Documented", documented),
+        ("Inner", inner),
+        ("Defaults", defaults),
+        ("UseValues", use_values),
+        ("Extras", extras),
+        ("Constraints", constraints),
+        ("Unions", unions),
+        ("Cat", cat),
+        ("Dog", dog),
+        ("Pets", pets),
+        ("Choices", choices),
+        ("Containers", containers),
+        ("Outer", outer),
+        ("Once", once),
+        ("Deep", deep),
+        ("Forbid", forbid),
+        ("Allow", allow),
+        ("Computed", computed),
+        ("Root", root),
+        ("DocRoot", doc_root),
+        ("PlainRoot", plain_root),
+        ("RootInner", root_inner),
+        ("First", first),
+        ("Second", second),
+        ("Holder", holder),
+        ("Aliased", aliased),
+        ("PathUuid", path_uuid),
+        ("Validated", validated),
+        ("Excluded", excluded),
+        ("PlainOnPath", plain_on_path),
+        ("SkippedChoice", skipped_choice),
+        ("BytesModel", bytes_model),
     ];
     let enums: Vec<(&'static str, Arc<EnumClass>, Option<&'static str>)> = vec![
         (
@@ -805,14 +857,9 @@ fn build() -> Classes {
 
     let mut registry = Registry::new();
     let mut infos = Vec::new();
-    for (key, class, doc) in &models {
-        let info = match *key {
-            "First" => ClassInfo::new("eos.first", "Item", *doc),
-            "Second" => ClassInfo::new("eos.second", "Item", *doc),
-            _ => ClassInfo::new(MODULE, key, *doc),
-        };
-        registry.model(class, info.clone());
-        infos.push((*key, info));
+    for (key, class) in &models {
+        registry.model(class);
+        infos.push((*key, class_facts(class)));
     }
     for (key, class, doc) in &enums {
         let info = ClassInfo::new(MODULE, key, *doc);
@@ -821,7 +868,7 @@ fn build() -> Classes {
     }
     Classes {
         registry,
-        models: models.into_iter().map(|(k, c, _)| (k, c)).collect(),
+        models,
         infos,
         enums: enums.into_iter().map(|(k, c, _)| (k, c)).collect(),
     }

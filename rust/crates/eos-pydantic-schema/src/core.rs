@@ -14,8 +14,8 @@
 use std::sync::Arc;
 
 use eos_pydantic::schema::{
-    Config, Default as FieldDefault, Field, FieldValidatorFn, Meta, ModelClass, ModelValidatorFn,
-    Type,
+    AliasChoice, Config, Default as FieldDefault, ExtType, Field, FieldValidatorFn, JsonSchemaMode,
+    Meta, ModelClass, ModelValidatorFn, Type, TypeVar, ValidationAlias,
 };
 use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
 
@@ -93,6 +93,16 @@ pub enum JsFunction {
     /// `lambda source, handler: {**handler(source), **keys}`: the function of `Path`
     /// (`{'format': 'path'}`).
     AddKeys(Object),
+    /// `__get_pydantic_json_schema__` of a type of another package that returns a schema of
+    /// its own (`ExtType::json_schema`) without calling the handler: the dict of each mode
+    /// (converted as `to_jsonable_python` converts it), `None` where the type leaves the
+    /// schema to the core schema.
+    Replace {
+        /// The schema in validation mode.
+        validation: Option<Object>,
+        /// The schema in serialization mode.
+        serialization: Option<Object>,
+    },
     /// `get_json_schema_no_cases` of `_enum_schema`, on the is-instance schema of an enum
     /// without members: the JSON Schema of an enum schema, from the handler that does not
     /// store definitions (the `ref` it gives the enum schema is never used), so inline.
@@ -177,8 +187,9 @@ pub struct FieldNode {
     pub name: String,
     /// `schema`.
     pub schema: Node,
-    /// `validation_alias`: the first name of the alias or of its choices.
-    pub validation_alias: Option<String>,
+    /// `validation_alias`: a name, an `AliasPath` or `AliasChoices` (pydantic-core holds
+    /// the last two as the lists of `convert_to_aliases`).
+    pub validation_alias: Option<ValidationAlias>,
     /// `serialization_alias`.
     pub serialization_alias: Option<String>,
     /// `serialization_exclude`.
@@ -231,8 +242,11 @@ pub enum Kind {
     Nullable(Box<Node>),
     Union(Vec<Node>),
     /// `choices`: the tag of each choice in order; one choice can stand under several tags.
+    /// `alias`: the validation alias of the discriminator field where it differs from the
+    /// field name; pydantic's discriminator is then the list `[[discriminator], [alias]]`.
     TaggedUnion {
         discriminator: String,
+        alias: Option<String>,
         choices: Vec<(Value, Node)>,
     },
     List {
@@ -245,9 +259,11 @@ pub enum Kind {
         variadic: Option<usize>,
         lengths: Lengths,
     },
+    /// `set_schema`, or `frozenset_schema` where `frozen`.
     Set {
         items: Box<Node>,
         lengths: Lengths,
+        frozen: bool,
     },
     Dict {
         keys: Box<Node>,
@@ -326,7 +342,8 @@ impl Kind {
             Self::TaggedUnion { .. } => "tagged-union",
             Self::List { .. } => "list",
             Self::Tuple { .. } => "tuple",
-            Self::Set { .. } => "set",
+            Self::Set { frozen: false, .. } => "set",
+            Self::Set { frozen: true, .. } => "frozenset",
             Self::Dict { .. } => "dict",
             Self::Model { .. } => "model",
             Self::ModelFields { .. } => "model-fields",
@@ -529,9 +546,14 @@ impl Node {
                 items: boxed(items, map)?,
                 lengths,
             },
-            Kind::Set { items, lengths } => Kind::Set {
+            Kind::Set {
+                items,
+                lengths,
+                frozen,
+            } => Kind::Set {
                 items: boxed(items, map)?,
                 lengths,
+                frozen,
             },
             Kind::Default { schema, default } => Kind::Default {
                 schema: boxed(schema, map)?,
@@ -554,9 +576,11 @@ impl Node {
             },
             Kind::TaggedUnion {
                 discriminator,
+                alias,
                 choices,
             } => Kind::TaggedUnion {
                 discriminator,
+                alias,
                 choices: choices
                     .into_iter()
                     .map(|(tag, choice)| map(choice).map(|c| (tag, c)))
@@ -689,30 +713,70 @@ enum Annotation<'a> {
     /// The `FieldInfo` of `Annotated[T, ..., Field(...)]` (TypeAdapter) without its
     /// metadata, which come before it as annotations of their own: its discriminator and
     /// JSON Schema updates.
-    FieldInfo(&'a Field),
+    FieldInfo(&'a Field, Option<&'a str>),
+}
+
+/// The type, metadata and discriminator of a field or type adapter as pydantic collects
+/// them.
+pub(crate) struct Collected<'t> {
+    /// The annotation without the `Annotated` around it.
+    pub(crate) source: &'t Type,
+    /// The items applied in order, grouped metadata (`Field(...)` and `StringConstraints`
+    /// inside `Annotated`) expanded at its place.
+    pub(crate) metadata: Vec<Meta>,
+    /// The `discriminator` of the `FieldInfo` the field ends with.
+    pub(crate) discriminator: Option<String>,
 }
 
 /// The type and metadata of a field as `FieldInfo.from_annotated_attribute` collects
-/// them: the annotation without the `Annotated` around it (nested ones flattened, as
-/// `typing` does), and the metadata of `Field(...)` before those of the `Annotated`.
-pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> (&'t Type, Vec<Meta>) {
+/// them (`FieldInfo._construct`): the annotation without the `Annotated` around it
+/// (nested ones flattened, as `typing` does), the metadata of the assigned `Field(...)`
+/// before those of the `Annotated`, a `Field(...)` inside the `Annotated` merged into the
+/// field (its metadata at its place, its discriminator the field's unless the assigned
+/// `Field(...)` gives one).
+pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> Collected<'t> {
+    let mut outer = Vec::new();
+    let source = split_annotated(annotation, &mut outer);
     let mut metadata = field.all_metadata();
-    let source = split_annotated(annotation, &mut metadata);
-    (source, metadata)
+    let mut discriminator = None;
+    for item in outer {
+        match item {
+            Meta::FieldInfo(items) => {
+                for inner in items.iter().flat_map(Meta::expanded) {
+                    match inner {
+                        Meta::Discriminator(key) => discriminator = Some(key),
+                        other => metadata.push(other),
+                    }
+                }
+            }
+            other => metadata.extend(other.expanded()),
+        }
+    }
+    Collected {
+        source,
+        metadata,
+        discriminator: field.discriminator.clone().or(discriminator),
+    }
 }
 
 /// The type and metadata of `Annotated[annotation, *field.metadata, Field(...)]` in the
-/// written order, as `typing` flattens it: the metadata of the annotation, then those of
-/// the field.
-fn written_metadata<'t>(annotation: &'t Type, field: &Field) -> (&'t Type, Vec<Meta>) {
-    let mut metadata = Vec::new();
-    let source = split_annotated(annotation, &mut metadata);
+/// written order, as `typing` flattens it and `expand_grouped_metadata` expands it: the
+/// metadata of the annotation (a `Field(...)` inside it as its items and its
+/// discriminator at its place), then those of the field.
+fn written_metadata<'t>(annotation: &'t Type, field: &Field) -> Collected<'t> {
+    let mut outer = Vec::new();
+    let source = split_annotated(annotation, &mut outer);
+    let mut metadata: Vec<Meta> = outer.iter().flat_map(Meta::expanded).collect();
     metadata.extend(field.all_metadata());
-    (source, metadata)
+    Collected {
+        source,
+        metadata,
+        discriminator: field.discriminator.clone(),
+    }
 }
 
 /// The annotation without the `Annotated` around it (nested ones flattened), its metadata
-/// appended to `metadata`.
+/// appended to `metadata` as written.
 fn split_annotated<'t>(annotation: &'t Type, metadata: &mut Vec<Meta>) -> &'t Type {
     match annotation {
         Type::Annotated(inner, items) => {
@@ -721,6 +785,49 @@ fn split_annotated<'t>(annotation: &'t Type, metadata: &mut Vec<Meta>) -> &'t Ty
             source
         }
         other => other,
+    }
+}
+
+/// The exception `TypeAdapter(annotation)` raises when it is made: the declarations
+/// pydantic refuses (`RuntimeError` of a constraint the type cannot take,
+/// `PydanticUserError`), and the `SchemaError` of pydantic-core for a schema it refuses to
+/// build (`CoreSchema::Refused`), as `eos-pydantic` raises them.
+fn adapter_error(annotation: &Type) -> Result<(), SchemaError> {
+    match eos_pydantic::adapter::TypeAdapter::try_new(annotation) {
+        Ok(_) => Ok(()),
+        Err(error) => Err(SchemaError::raised(&error)),
+    }
+}
+
+/// `repr` of the list pydantic-core holds for an `AliasPath` (`['a', 1]`) or `AliasChoices`
+/// (`[['a'], ['b', 0]]`) (`convert_to_aliases`), or of the str of a name.
+pub(crate) fn core_alias_repr(alias: &ValidationAlias) -> String {
+    match alias {
+        ValidationAlias::Name(name) => Value::from(name.as_str()).repr(),
+        ValidationAlias::Path(path) => path.list_repr(),
+        ValidationAlias::Choices(choices) => format!(
+            "[{}]",
+            choices
+                .iter()
+                .map(|choice| choice.path().list_repr())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+    }
+}
+
+/// The name `_get_alias_name` reads from a validation alias: a str itself, else the first
+/// path of `AliasChoices` that is a single str key (an `AliasPath` alone gives none: its
+/// list holds keys, not paths).
+pub(crate) fn schema_alias_name(alias: &ValidationAlias) -> Option<&str> {
+    match alias {
+        ValidationAlias::Name(name) => Some(name),
+        ValidationAlias::Path(_) => None,
+        ValidationAlias::Choices(choices) => choices.iter().find_map(|choice| match choice {
+            AliasChoice::Name(name) => Some(name.as_str()),
+            AliasChoice::Path(path) if path.rest.is_empty() => Some(path.first.as_str()),
+            AliasChoice::Path(_) => None,
+        }),
     }
 }
 
@@ -871,9 +978,10 @@ impl<'r> Session<'r> {
                 variadic: Some(0),
                 lengths: Lengths::default(),
             })),
-            Type::Set(item) => Ok(Node::new(Kind::Set {
+            Type::Set(item) | Type::FrozenSet(item) => Ok(Node::new(Kind::Set {
                 items: Box::new(self.generate_schema(item)?),
                 lengths: Lengths::default(),
+                frozen: matches!(annotation, Type::FrozenSet(_)),
             })),
             Type::Dict(key, value) => Ok(Node::new(Kind::Dict {
                 keys: Box::new(self.generate_schema(key)?),
@@ -881,12 +989,60 @@ impl<'r> Session<'r> {
                 lengths: Lengths::default(),
             })),
             Type::Model(class) => self.nested_model(class),
-            Type::Annotated(inner, metadata) => {
+            Type::Annotated(..) => {
+                let mut written = Vec::new();
+                let source = split_annotated(annotation, &mut written);
+                let metadata: Vec<Meta> = written.iter().flat_map(Meta::expanded).collect();
                 let annotations: Vec<Annotation<'_>> =
                     metadata.iter().map(Annotation::Meta).collect();
-                self.apply_annotations(inner, &annotations, None)
+                self.apply_annotations(source, &annotations, None)
             }
-            Type::Ext(ext) => self.registry.ext_schema(ext.name()),
+            // A bare `list`, `dict`, `set`, `frozenset` or `tuple` is the schema of its form
+            // with `Any` (`_get_first_arg_or_any`).
+            Type::Bare(form) => self.match_type(form),
+            Type::TypeVar(variable) => self.typevar_schema(variable),
+            Type::Ext(ext) => self.ext_schema(ext.as_ref()),
+        }
+    }
+
+    /// The schema of a type of another package: the core schema of its hook
+    /// ([`Registry::ext`]), with the JSON Schema the type states (`ExtType::json_schema`) as
+    /// a function of its metadata. A type that states its JSON Schema in both modes needs no
+    /// hook; the port then stands `any` for its core schema.
+    fn ext_schema(&self, ext: &dyn ExtType) -> Result<Node, SchemaError> {
+        let stated = |mode| ext.json_schema(mode).as_ref().map(extra_object).transpose();
+        let validation = stated(JsonSchemaMode::Validation)?;
+        let serialization = stated(JsonSchemaMode::Serialization)?;
+        if validation.is_none() && serialization.is_none() {
+            return self.registry.ext_schema(ext.name());
+        }
+        let node = if validation.is_some() && serialization.is_some() {
+            self.registry
+                .ext_schema(ext.name())
+                .unwrap_or_else(|_| Node::new(Kind::Any))
+        } else {
+            self.registry.ext_schema(ext.name())?
+        };
+        Ok(node.with_js_function(JsFunction::Replace {
+            validation,
+            serialization,
+        }))
+    }
+
+    /// `_unsubstituted_typevar_schema`: the union of the constraints, else the schema of
+    /// the bound with a simple serializer of `any`, else `any`. (`eos-pydantic` declares
+    /// no default of a type variable.)
+    fn typevar_schema(&mut self, variable: &TypeVar) -> Result<Node, SchemaError> {
+        if !variable.constraints.is_empty() {
+            return self.match_type(&Type::Union(variable.constraints.clone()));
+        }
+        match &variable.bound {
+            Some(bound) => {
+                let mut schema = self.generate_schema(bound)?;
+                schema.serialization = Some(Box::new(Ser::Simple));
+                Ok(schema)
+            }
+            None => Ok(Node::new(Kind::Any)),
         }
     }
 
@@ -916,7 +1072,9 @@ impl<'r> Session<'r> {
             return Ok(node);
         }
         let ser = match class.kind {
-            EnumKind::IntMixin | EnumKind::StrEnum | EnumKind::StrMixin => Ser::Simple,
+            EnumKind::IntMixin | EnumKind::IntEnum | EnumKind::StrEnum | EnumKind::StrMixin => {
+                Ser::Simple
+            }
             EnumKind::Plain => Ser::FunctionPlain {
                 return_schema: None,
                 info_arg: false,
@@ -1012,9 +1170,12 @@ impl<'r> Session<'r> {
                         self.plain_validator(source, schema, function.clone())?
                     }
                 },
+                Annotation::Meta(Meta::Discriminator(key)) => {
+                    self.apply_discriminator(schema, key)?
+                }
                 Annotation::Meta(meta) => apply_single_annotation(schema, meta)?,
-                Annotation::FieldInfo(field) => {
-                    if let Some(discriminator) = &field.discriminator {
+                Annotation::FieldInfo(field, discriminator) => {
+                    if let Some(discriminator) = discriminator {
                         schema = self.apply_discriminator(schema, discriminator)?;
                     }
                     let (updates, extra) = field_json_info(field)?;
@@ -1074,13 +1235,6 @@ impl<'r> Session<'r> {
                 "a discriminator {discriminator} on a union of no choices but None"
             )));
         }
-        if let Some(alias) = &inferred.alias
-            && alias != discriminator
-        {
-            return Err(SchemaError::Unsupported(format!(
-                "the discriminator {discriminator} under the alias {alias}"
-            )));
-        }
         Ok(if inferred.should_be_nullable && !inferred.is_nullable {
             Node::new(Kind::Nullable(Box::new(schema)))
         } else {
@@ -1126,20 +1280,14 @@ impl<'r> Session<'r> {
                     serialization,
                 };
                 self.handle_choice(&single, inferred)?;
-                return Ok(Node::new(Kind::TaggedUnion {
-                    discriminator: inferred.discriminator.to_owned(),
-                    choices: std::mem::take(&mut inferred.choices),
-                }));
+                return Ok(Node::new(inferred.tagged_union()));
             }
         };
         for choice in &choices {
             self.handle_choice(choice, inferred)?;
         }
         Ok(Node {
-            kind: Kind::TaggedUnion {
-                discriminator: inferred.discriminator.to_owned(),
-                choices: std::mem::take(&mut inferred.choices),
-            },
+            kind: inferred.tagged_union(),
             reference,
             metadata,
             serialization,
@@ -1160,9 +1308,11 @@ impl<'r> Session<'r> {
                     self.handle_choice(choice, inferred)?;
                 }
             }
+            // `_is_discriminator_shared`: the same field name (`[name]` in a list).
             Kind::TaggedUnion {
                 discriminator,
                 choices,
+                ..
             } if discriminator == inferred.discriminator => {
                 for (_, choice) in choices {
                     self.handle_choice(choice, inferred)?;
@@ -1234,25 +1384,19 @@ impl<'r> Session<'r> {
                         "discriminator-no-field",
                     ));
                 };
-                let choices = model
-                    .and_then(|m| m.class.field(discriminator))
-                    .map(|f| f.field.validation_alias.clone())
-                    .unwrap_or_default();
-                if choices.len() > 1 {
-                    let alias = choices
-                        .iter()
-                        .map(|c| format!("[{}]", Value::from(c.as_str()).repr()))
-                        .collect::<Vec<_>>()
-                        .join(", ");
-                    return Err(user_error(
-                        &format!("Alias [{alias}] is not supported in a discriminated union"),
-                        "discriminator-alias-type",
-                    ));
-                }
-                let alias = field
-                    .validation_alias
-                    .clone()
-                    .unwrap_or_else(|| discriminator.to_owned());
+                let alias = match &field.validation_alias {
+                    None => discriminator.to_owned(),
+                    Some(ValidationAlias::Name(name)) => name.clone(),
+                    Some(other) => {
+                        return Err(user_error(
+                            &format!(
+                                "Alias {} is not supported in a discriminated union",
+                                core_alias_repr(other)
+                            ),
+                            "discriminator-alias-type",
+                        ));
+                    }
+                };
                 match &inferred.alias {
                     None => inferred.alias = Some(alias),
                     Some(previous) if *previous != alias => {
@@ -1352,11 +1496,7 @@ impl<'r> Session<'r> {
         Ok(FieldNode {
             name: name.to_owned(),
             schema,
-            validation_alias: field
-                .validation_alias
-                .first()
-                .cloned()
-                .or_else(|| field.alias.clone()),
+            validation_alias: field.effective_validation_alias(),
             serialization_alias: field
                 .serialization_alias
                 .clone()
@@ -1374,21 +1514,30 @@ impl<'r> Session<'r> {
         field: &Field,
     ) -> Result<(Node, Metadata), SchemaError> {
         depth::check_type(annotation)?;
-        let (source, metadata) = field_metadata(annotation, field);
-        let mut annotations: Vec<Annotation<'_>> = metadata.iter().map(Annotation::Meta).collect();
+        let collected = field_metadata(annotation, field);
+        let mut annotations: Vec<Annotation<'_>> =
+            collected.metadata.iter().map(Annotation::Meta).collect();
         for validator in &class.class.field_validators {
             if validator.fields.iter().any(|f| f == name || f == "*") {
-                // A classmethod: the function of the schema is the method bound to the class.
-                let info = &class.info;
+                // A classmethod: the function of the schema is the method bound to the class,
+                // defined in the body of the class (of its origin for `Base[Rec]`).
+                // `eos-pydantic` declares neither the `__qualname__` of the function nor
+                // whether it takes `info` (EOS has no plain validator, whose text shows them).
+                let defined_in = class.class.generic_origin.as_ref().unwrap_or(&class.class);
                 let function = format!(
-                    "{{'type': 'no-info', 'function': <bound method {}.{} of <class '{}.{}'>>}}",
-                    info.qualname, validator.name, info.module, info.qualname
+                    "{{'type': 'no-info', 'function': <bound method {}.{} of {}>}}",
+                    defined_in.qualified_name(),
+                    validator.name,
+                    class.class.repr()
                 );
                 annotations.push(Annotation::Validator(&validator.func, function));
             }
         }
-        let mut schema =
-            self.apply_annotations(source, &annotations, field.discriminator.as_deref())?;
+        let mut schema = self.apply_annotations(
+            collected.source,
+            &annotations,
+            collected.discriminator.as_deref(),
+        )?;
         schema = wrap_default(schema, &field.default);
         if class.field_serializer(name).is_some() {
             schema = self.field_serializer(class, name, schema)?;
@@ -1445,7 +1594,7 @@ impl<'r> Session<'r> {
             };
             let (inner, mut metadata) =
                 self.common_field_schema(class, "root", &root.annotation, &root.field)?;
-            if let Some(doc) = &class.info.doc
+            if let Some(doc) = class.doc()
                 && !doc.is_empty()
                 && metadata
                     .js_updates
@@ -1481,9 +1630,20 @@ impl<'r> Session<'r> {
                 if class.field_serializer(&field.name).is_some() {
                     return_schema = self.field_serializer(class, &field.name, return_schema)?;
                 }
+                // `{'readOnly': True, **pydantic_js_updates}` of
+                // `_extract_json_schema_info_from_field_info`.
                 let mut updates = Object::of([("readOnly", Json::Bool(true))]);
+                if let Some(title) = &field.title {
+                    updates.insert("title", Json::str(title));
+                }
                 if let Some(description) = &field.description {
                     updates.insert("description", Json::str(description));
+                }
+                if field.deprecated.is_some() {
+                    updates.insert("deprecated", Json::Bool(true));
+                }
+                if let Some(examples) = &field.examples {
+                    updates.insert("examples", to_jsonable(examples, true)?);
                 }
                 let extra = field
                     .json_schema_extra
@@ -1495,7 +1655,7 @@ impl<'r> Session<'r> {
                 computed.push(ComputedNode {
                     name: field.name.clone(),
                     return_schema,
-                    alias: None,
+                    alias: field.alias.clone(),
                     metadata,
                 });
             }
@@ -1544,17 +1704,31 @@ impl<'r> Session<'r> {
         &mut self,
         annotation: &Type,
         field: Option<&Field>,
-        collect: for<'t> fn(&'t Type, &Field) -> (&'t Type, Vec<Meta>),
+        collect: for<'t> fn(&'t Type, &Field) -> Collected<'t>,
     ) -> Result<Node, SchemaError> {
         depth::check_type(annotation)?;
         match field {
-            None => self.generate_schema(annotation),
+            None => {
+                adapter_error(annotation)?;
+                self.generate_schema(annotation)
+            }
             Some(field) => {
-                let (source, metadata) = collect(annotation, field);
+                let collected = collect(annotation, field);
+                // The adapter of `Annotated[source, *metadata]` with the metadata in the
+                // order they are applied, the discriminator of the `FieldInfo` last.
+                let mut metadata = collected.metadata.clone();
+                metadata.extend(collected.discriminator.clone().map(Meta::Discriminator));
+                adapter_error(&Type::Annotated(
+                    Box::new(collected.source.clone()),
+                    metadata,
+                ))?;
                 let mut annotations: Vec<Annotation<'_>> =
-                    metadata.iter().map(Annotation::Meta).collect();
-                annotations.push(Annotation::FieldInfo(field));
-                let schema = self.apply_annotations(source, &annotations, None)?;
+                    collected.metadata.iter().map(Annotation::Meta).collect();
+                annotations.push(Annotation::FieldInfo(
+                    field,
+                    collected.discriminator.as_deref(),
+                ));
+                let schema = self.apply_annotations(collected.source, &annotations, None)?;
                 Ok(wrap_default(schema, &field.default))
             }
         }
@@ -1818,10 +1992,13 @@ fn type_eq(a: &Type, b: &Type) -> Result<bool, SchemaError> {
 ///
 /// A validator (`AfterValidator(f)`, ...) is a dataclass that compares its function by
 /// identity: the same `Arc` is the same function, a function of another name is another;
-/// two `Arc`s of one name may or may not be the same Python function. A constraint stands
-/// for an `annotated_types` object (`Ge(1) == Ge(1.0)`) or for the `FieldInfo` of
-/// `Field(ge=1)`, which compares by identity; general metadata for a `StringConstraints`
-/// (a dataclass) or the metadata of `Field(pattern=...)` (by identity).
+/// two `Arc`s of one name may or may not be the same Python function. A constraint is an
+/// `annotated_types` object or `Strict`, a dataclass that compares its values
+/// (`Ge(1) == Ge(1.0)`), as is `StringConstraints`. A `Field(...)` inside `Annotated`
+/// (`Meta::FieldInfo`) compares by identity: two of different items are different
+/// objects, two of the same items may be one object or two. General metadata
+/// (`Meta::General`) and a discriminator stand for the metadata of a `Field(...)`, which
+/// compare by identity, or for a `Discriminator` (a dataclass).
 ///
 /// # Errors
 ///
@@ -1843,6 +2020,14 @@ fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
             Ok(false)
         }
     };
+    let number = |x: &Value, y: &Value| {
+        eos_pydantic::value::try_py_eq(x, y).map_err(|error| {
+            SchemaError::Unsupported(format!(
+                "the comparison of two Annotated members: {}: {}",
+                error.class, error.message
+            ))
+        })
+    };
     match (a, b) {
         (Meta::Before(x, n), Meta::Before(y, m))
         | (Meta::After(x, n), Meta::After(y, m))
@@ -1858,19 +2043,14 @@ fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
             n,
             m,
         ),
-        (Meta::Strict(x), Meta::Strict(y)) if x != y => Ok(false),
-        (Meta::MinLen(x), Meta::MinLen(y)) | (Meta::MaxLen(x), Meta::MaxLen(y)) if x != y => {
-            Ok(false)
-        }
+        (Meta::Strict(x), Meta::Strict(y)) => Ok(x == y),
+        (Meta::MinLen(x), Meta::MinLen(y)) | (Meta::MaxLen(x), Meta::MaxLen(y)) => Ok(x == y),
         (Meta::Gt(x), Meta::Gt(y))
         | (Meta::Ge(x), Meta::Ge(y))
         | (Meta::Lt(x), Meta::Lt(y))
         | (Meta::Le(x), Meta::Le(y))
-        | (Meta::MultipleOf(x), Meta::MultipleOf(y))
-            if !eos_pydantic::value::py_eq(x, y) =>
-        {
-            Ok(false)
-        }
+        | (Meta::MultipleOf(x), Meta::MultipleOf(y)) => number(x, y),
+        (Meta::StringConstraints(x), Meta::StringConstraints(y)) => Ok(x == y),
         (
             Meta::General {
                 pattern: p,
@@ -1883,15 +2063,23 @@ fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
                 allow_inf_nan: j,
             },
         ) if (p, s, i) != (q, t, j) => Ok(false),
-        (Meta::Strict(_), Meta::Strict(_))
-        | (Meta::MinLen(_), Meta::MinLen(_))
-        | (Meta::MaxLen(_), Meta::MaxLen(_))
-        | (Meta::Gt(_), Meta::Gt(_))
-        | (Meta::Ge(_), Meta::Ge(_))
-        | (Meta::Lt(_), Meta::Lt(_))
-        | (Meta::Le(_), Meta::Le(_))
-        | (Meta::MultipleOf(_), Meta::MultipleOf(_))
-        | (Meta::General { .. }, Meta::General { .. }) => undecided(),
+        (Meta::Discriminator(x), Meta::Discriminator(y)) if x != y => Ok(false),
+        // WAITING: eos-pydantic gives a `FieldInfo` an identity handle (two annotations
+        // that reuse one `Field(ge=1)` hold the same object); until then two of the same
+        // items are undecided.
+        (Meta::FieldInfo(x), Meta::FieldInfo(y)) => {
+            if x.len() != y.len() {
+                return Ok(false);
+            }
+            for (p, q) in x.iter().zip(y) {
+                if !meta_eq(p, q).unwrap_or(true) || p.text() != q.text() {
+                    return Ok(false);
+                }
+            }
+            undecided()
+        }
+        (Meta::General { .. }, Meta::General { .. })
+        | (Meta::Discriminator(_), Meta::Discriminator(_)) => undecided(),
         _ => Ok(false),
     }
 }
@@ -1905,6 +2093,21 @@ struct Inferred<'d> {
     is_nullable: bool,
     /// `_discriminator_alias`.
     alias: Option<String>,
+}
+
+impl Inferred<'_> {
+    /// The tagged union of the choices found, with the alias of the discriminator where
+    /// it differs from the field name.
+    fn tagged_union(&mut self) -> Kind {
+        Kind::TaggedUnion {
+            discriminator: self.discriminator.to_owned(),
+            alias: self
+                .alias
+                .clone()
+                .filter(|alias| alias != self.discriminator),
+            choices: std::mem::take(&mut self.choices),
+        }
+    }
 }
 
 /// A `PydanticUserError` with its code: the message and the link to the documentation.
@@ -2009,7 +2212,7 @@ fn apply_model_validators(
                 schema: Box::new(schema),
                 input: None,
             }),
-            ModelValidatorFn::After(_) => Node::after(schema),
+            ModelValidatorFn::After(_) | ModelValidatorFn::AfterInPlace(_) => Node::after(schema),
             ModelValidatorFn::Wrap(_) => Node::new(Kind::FunctionWrap {
                 schema: Box::new(schema),
                 input: None,
@@ -2101,7 +2304,14 @@ fn constraints(meta: &Meta) -> Vec<Constraint> {
             }
             out
         }
-        Meta::Before(..) | Meta::After(..) | Meta::Wrap(..) | Meta::Plain(..) => Vec::new(),
+        Meta::FieldInfo(_) | Meta::StringConstraints(_) => {
+            meta.expanded().iter().flat_map(constraints).collect()
+        }
+        Meta::Before(..)
+        | Meta::After(..)
+        | Meta::Wrap(..)
+        | Meta::Plain(..)
+        | Meta::Discriminator(_) => Vec::new(),
     }
 }
 

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use eos_pydantic::schema::{Config, Field, ModelClass, Type};
+use eos_pydantic::schema::{Config, Field, ModelClass, Type, ValidationAlias};
 use eos_pydantic::value::EnumClass;
 
 use crate::core::{Kind, Node, Session};
@@ -46,12 +46,11 @@ impl ApiField {
         self.field.alias.as_deref().unwrap_or(&self.name)
     }
 
-    /// `validation_alias`: the validation alias if it is a string. `eos-pydantic` holds
-    /// `AliasChoices` and a string alike; one name stands for the string.
-    fn validation_alias(&self) -> Option<&str> {
-        match self.field.validation_alias.as_slice() {
-            [single] if !single.is_empty() => Some(single),
-            [] => self.field.alias.as_deref().filter(|a| !a.is_empty()),
+    /// `validation_alias`: `field_info.validation_alias` if it is a non-empty str (`alias`
+    /// where none is declared).
+    fn validation_alias(&self) -> Option<String> {
+        match self.field.effective_validation_alias() {
+            Some(ValidationAlias::Name(name)) if !name.is_empty() => Some(name),
             _ => None,
         }
     }
@@ -307,11 +306,19 @@ pub fn get_schema_from_model_field(
         let title = match &field.field.title {
             Some(title) if !title.is_empty() => title.clone(),
             _ => {
-                let alias = field_alias.unwrap_or_else(|| match field.mode {
-                    Mode::Validation => field.validation_alias().unwrap_or(field.alias()),
-                    Mode::Serialization => field.serialization_alias().unwrap_or(field.alias()),
-                });
-                crate::pystr::title(alias)?.replace('_', " ")
+                let alias = field_alias.map_or_else(
+                    || match field.mode {
+                        Mode::Validation => field
+                            .validation_alias()
+                            .unwrap_or_else(|| field.alias().to_owned()),
+                        Mode::Serialization => field
+                            .serialization_alias()
+                            .unwrap_or(field.alias())
+                            .to_owned(),
+                    },
+                    str::to_owned,
+                );
+                crate::pystr::title(&alias)?.replace('_', " ")
             }
         };
         json.insert("title", Json::Str(title));

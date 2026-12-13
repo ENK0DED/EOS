@@ -3,11 +3,11 @@
 use std::collections::HashMap;
 
 use eos_pydantic::schema::Extra;
-use eos_pydantic::value::{Value, py_compare};
+use eos_pydantic::value::{CompareOp, PyErrorValue, Value, try_py_compare};
 
 use crate::core::{
     ComputedNode, FieldNode, JsFunction, Kind, Lengths, Metadata, Node, NumberBounds, Ser,
-    WhenUsed, extra_object,
+    WhenUsed, extra_object, schema_alias_name,
 };
 use crate::encode::{encode_default, to_jsonable};
 use crate::error::SchemaError;
@@ -397,6 +397,9 @@ impl Remapping {
 pub(crate) struct Generator {
     by_alias_arg: Option<bool>,
     by_alias: bool,
+    /// `validate_by_alias` of the config of each model being generated, innermost last
+    /// (`_config_wrapper_stack`).
+    validate_by_alias: Vec<bool>,
     ref_template: String,
     flavor: Flavor,
     mode: Mode,
@@ -416,6 +419,7 @@ impl Generator {
         Self {
             by_alias_arg: by_alias,
             by_alias: by_alias != Some(false),
+            validate_by_alias: Vec::new(),
             ref_template: ref_template.to_owned(),
             flavor,
             mode: Mode::Validation,
@@ -512,7 +516,7 @@ impl Generator {
         let metadata = item.metadata();
         let without_members = metadata.js_functions.iter().find_map(|f| match f {
             JsFunction::EnumWithoutMembers { name, doc } => Some((name, doc)),
-            JsFunction::AddKeys(_) => None,
+            JsFunction::AddKeys(_) | JsFunction::Replace { .. } => None,
         });
         // `get_json_schema_no_cases` calls the handler (with the updates and the extra of
         // the metadata below) with an enum schema of its own, not with the is-instance
@@ -576,6 +580,18 @@ impl Generator {
         let mut json = inner;
         match function {
             JsFunction::AddKeys(keys) => json.update(keys),
+            JsFunction::Replace {
+                validation,
+                serialization,
+            } => {
+                let stated = match self.mode {
+                    Mode::Validation => validation,
+                    Mode::Serialization => serialization,
+                };
+                if let Some(stated) = stated {
+                    json = stated.clone();
+                }
+            }
             JsFunction::EnumWithoutMembers { name, doc } => {
                 // `handler.resolve_ref_schema(json_schema).update(js_updates)`, returning
                 // `json_schema`.
@@ -752,8 +768,9 @@ impl Generator {
             }
             Kind::TaggedUnion {
                 discriminator,
+                alias,
                 choices,
-            } => self.tagged_union(discriminator, choices)?,
+            } => self.tagged_union(discriminator, alias.as_deref(), choices)?,
             Kind::List { items, lengths } => {
                 let items = self.generate_inner(Item::Schema(items))?;
                 let mut json =
@@ -797,7 +814,7 @@ impl Generator {
                 array_lengths(&mut json, *lengths);
                 json
             }
-            Kind::Set { items, lengths } => {
+            Kind::Set { items, lengths, .. } => {
                 let items = self.generate_inner(Item::Schema(items))?;
                 let mut json = Object::of([
                     ("type", Json::str("array")),
@@ -866,11 +883,15 @@ impl Generator {
             }
             Kind::ModelFields { fields, computed } => self.model_fields(fields, computed)?,
             Kind::Model { class, schema } => {
-                let mut json = self.generate_inner(Item::Schema(schema))?;
+                self.validate_by_alias
+                    .push(class.class.config.validate_by_alias.unwrap_or(true));
+                let inner = self.generate_inner(Item::Schema(schema));
+                self.validate_by_alias.pop();
+                let mut json = inner?;
                 if !json.contains("title") {
                     json.insert("title", Json::str(class.name()));
                 }
-                if let Some(doc) = class.info.doc.as_deref().filter(|d| !d.is_empty()) {
+                if let Some(doc) = class.doc().filter(|d| !d.is_empty()) {
                     json.set_default("description", Json::Str(cleandoc(doc)));
                 }
                 if !json.contains("additionalProperties") {
@@ -919,6 +940,7 @@ impl Generator {
     fn tagged_union(
         &mut self,
         discriminator: &str,
+        alias: Option<&str>,
         choices: &[(Value, Node)],
     ) -> Result<Object, SchemaError> {
         let mut generated = Object::new();
@@ -939,7 +961,14 @@ impl Generator {
             }
         }
         let one_of = deduplicate(generated.values().cloned().collect());
+        let property = match alias {
+            None => Some(discriminator.to_owned()),
+            Some(alias) => self.extract_discriminator(&[discriminator, alias], &one_of)?,
+        };
         let mut json = Object::of([("oneOf", Json::Array(one_of))]);
+        let Some(property) = property else {
+            return Ok(json);
+        };
         let mapping = Object::of(generated.iter().map(|(key, value)| {
             let target = match value {
                 Json::Object(object) => {
@@ -952,11 +981,55 @@ impl Generator {
         json.insert(
             "discriminator",
             Json::Object(Object::of([
-                ("propertyName", Json::str(discriminator)),
+                ("propertyName", Json::Str(property)),
                 ("mapping", Json::Object(mapping)),
             ])),
         );
         Ok(json)
+    }
+
+    /// `_extract_discriminator` of a discriminator `[[name], [alias]]`: the first of them
+    /// that is a property of every choice, each choice resolved through its `$ref`s
+    /// (`resolve_ref_schema`; a reference to a definition not generated yet emits the
+    /// warning `skipped-discriminator` and counts as a choice without properties).
+    fn extract_discriminator(
+        &mut self,
+        paths: &[&str],
+        one_of: &[Json],
+    ) -> Result<Option<String>, SchemaError> {
+        for path in paths {
+            let mut on_all = true;
+            for choice in one_of {
+                let mut resolved = match choice {
+                    Json::Object(object) => Some(object),
+                    _ => None,
+                };
+                while let Some(json_ref) = resolved.and_then(|object| object.get("$ref")) {
+                    let (reference, found) = self.definition_of(json_ref)?;
+                    if found.is_none() {
+                        let detail = format!("Cannot update undefined schema for $ref={reference}");
+                        resolved = None;
+                        self.emit_warning("skipped-discriminator", &detail);
+                        break;
+                    }
+                    resolved = found;
+                }
+                let has = resolved
+                    .and_then(|object| object.get("properties"))
+                    .is_some_and(|properties| match properties {
+                        Json::Object(properties) => properties.contains(path),
+                        _ => false,
+                    });
+                if !has {
+                    on_all = false;
+                    break;
+                }
+            }
+            if on_all {
+                return Ok(Some((*path).to_owned()));
+            }
+        }
+        Ok(None)
     }
 
     fn dict_schema(
@@ -1056,7 +1129,7 @@ impl Generator {
                         .to_owned(),
                 ));
             }
-            if let Some(sorted) = py_sorted(items) {
+            if let Some(sorted) = py_sorted(items)? {
                 default = Value::List(sorted);
             }
         }
@@ -1122,16 +1195,21 @@ impl Generator {
     fn alias_name(&self, item: Item<'_>, name: String) -> String {
         match item {
             Item::Computed(field) => field.alias.clone().unwrap_or(name),
-            Item::Field(field) => {
-                let alias = match self.mode {
-                    Mode::Validation if self.by_alias_arg.unwrap_or(true) => {
-                        field.validation_alias.clone()
+            Item::Field(field) => match self.mode {
+                Mode::Validation => {
+                    let config = self.validate_by_alias.last().copied().unwrap_or(true);
+                    if self.by_alias_arg.unwrap_or(config) {
+                        field
+                            .validation_alias
+                            .as_ref()
+                            .and_then(schema_alias_name)
+                            .map_or(name, str::to_owned)
+                    } else {
+                        name
                     }
-                    Mode::Validation => None,
-                    Mode::Serialization => field.serialization_alias.clone(),
-                };
-                alias.unwrap_or(name)
-            }
+                }
+                Mode::Serialization => field.serialization_alias.clone().unwrap_or(name),
+            },
             Item::Schema(_) => name,
         }
     }
@@ -1606,39 +1684,40 @@ fn holds_nan(value: &Value) -> bool {
     false
 }
 
-/// `sorted(values)` of values without a NaN, or `None` where Python's `<` raises
-/// `TypeError`.
-fn py_sorted(items: &[Value]) -> Option<Vec<Value>> {
-    let mut failed = false;
+/// `sorted(values)` of values without a NaN: a stable sort by Python's `<`
+/// (`try_py_compare`), as `list.sort` compares; `None` where `<` raises `TypeError`
+/// (pydantic then keeps the set as it is).
+///
+/// # Errors
+///
+/// [`SchemaError::Unsupported`] for another exception of a comparison.
+fn py_sorted(items: &[Value]) -> Result<Option<Vec<Value>>, SchemaError> {
+    let mut failure: Option<PyErrorValue> = None;
     let mut sorted = items.to_vec();
-    sorted.sort_by(|a, b| match py_order(a, b) {
-        Ok(Some(ordering)) => ordering,
-        // Only a NaN is unordered, and the caller refuses a set with one.
-        Ok(None) => std::cmp::Ordering::Equal,
-        Err(()) => {
-            failed = true;
-            std::cmp::Ordering::Equal
+    // Each comparison asks `b < a` and `a < b`; with no NaN, Python's `<` is a total order on
+    // the values `sorted` accepts, so any stable sort gives its result.
+    sorted.sort_by(|a, b| {
+        if failure.is_some() {
+            return std::cmp::Ordering::Equal;
+        }
+        let less = |x: &Value, y: &Value| try_py_compare(x, y, CompareOp::Lt);
+        match (less(a, b), less(b, a)) {
+            (Ok(true), _) => std::cmp::Ordering::Less,
+            (Ok(false), Ok(true)) => std::cmp::Ordering::Greater,
+            (Ok(false), Ok(false)) => std::cmp::Ordering::Equal,
+            (Err(error), _) | (_, Err(error)) => {
+                failure = Some(error);
+                std::cmp::Ordering::Equal
+            }
         }
     });
-    (!failed).then_some(sorted)
-}
-
-/// The order of two values under Python's `<`: numbers and strings as
-/// `eos_pydantic::value::py_compare` orders them, bytes by their bytes, tuples and lists
-/// item by item (the first items that are not equal decide, else the length). `Ok(None)`
-/// for NaN, `Err` where Python raises `TypeError`.
-fn py_order(a: &Value, b: &Value) -> Result<Option<std::cmp::Ordering>, ()> {
-    match (a, b) {
-        (Value::Bytes(x), Value::Bytes(y)) => Ok(Some(x.cmp(y))),
-        (Value::Tuple(x), Value::Tuple(y)) | (Value::List(x), Value::List(y)) => {
-            for (p, q) in x.iter().zip(y) {
-                if !eos_pydantic::value::py_eq(p, q) {
-                    return py_order(p, q);
-                }
-            }
-            Ok(Some(x.len().cmp(&y.len())))
-        }
-        _ => py_compare(a, b).map_err(|_| ()),
+    match failure {
+        None => Ok(Some(sorted)),
+        Some(error) if error.class == "TypeError" => Ok(None),
+        Some(error) => Err(SchemaError::Unsupported(format!(
+            "a set default whose sort raises {}: {}",
+            error.class, error.message
+        ))),
     }
 }
 

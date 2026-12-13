@@ -96,8 +96,18 @@ pub(crate) fn check_type(annotation: &Type) -> Result<(), SchemaError> {
             return Err(too_deep());
         }
         match annotation {
-            Type::Optional(inner) | Type::List(inner) | Type::Set(inner) | Type::TupleOf(inner) => {
+            Type::Optional(inner)
+            | Type::List(inner)
+            | Type::Set(inner)
+            | Type::FrozenSet(inner)
+            | Type::TupleOf(inner) => {
                 pending.push((inner, depth + 1));
+            }
+            // The form with `Any`, built at the same level.
+            Type::Bare(form) => pending.push((form, depth)),
+            Type::TypeVar(variable) => {
+                pending.extend(variable.bound.iter().map(|bound| (bound, depth + 1)));
+                pending.extend(variable.constraints.iter().map(|c| (c, depth + 1)));
             }
             Type::Union(members) | Type::Tuple(members) => {
                 pending.extend(members.iter().map(|member| (member, depth + 1)));

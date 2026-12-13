@@ -88,15 +88,22 @@ fn jsonable(value: &Value, by_alias: bool, non_finite: NonFinite) -> Result<Json
                 .map_err(|error| SchemaError::Serialization(error.message))?;
             to_jsonable(&dumped, by_alias)?
         }
-        Value::Exception(error) => {
+        Value::Exception(_) => {
             return Err(SchemaError::Serialization(format!(
-                "Unable to serialize unknown type: <class '{}'>",
-                error.class
+                "Unable to serialize unknown type: {}",
+                value.class_repr()
             )));
         }
-        Value::Ext(ext) => match ext.0.json_str() {
-            Some(text) => Json::Str(text),
-            None => {
+        // What pydantic-core's inference writes for the object, or raises writing it.
+        Value::Ext(ext) => match ext.0.try_json_str() {
+            Ok(Some(text)) => Json::Str(text),
+            Err(error) => {
+                return Err(SchemaError::Serialization(format!(
+                    "{}: {}",
+                    error.class, error.message
+                )));
+            }
+            Ok(None) => {
                 return Err(SchemaError::Serialization(format!(
                     "Unable to serialize unknown type: {}",
                     ext.0.class_repr()

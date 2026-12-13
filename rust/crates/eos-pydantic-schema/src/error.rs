@@ -41,6 +41,30 @@ pub enum SchemaError {
     MissingClassInfo(String),
 }
 
+impl SchemaError {
+    /// The exception `eos-pydantic` raises for a declaration, as a [`SchemaError::Declaration`]
+    /// of its class; [`SchemaError::Unsupported`] for a class the port does not name.
+    pub(crate) fn raised(error: &eos_pydantic::value::PyErrorValue) -> Self {
+        const CLASSES: [&str; 8] = [
+            "SchemaError",
+            "RuntimeError",
+            "TypeError",
+            "ValueError",
+            "KeyError",
+            "RecursionError",
+            "PydanticUserError",
+            "PydanticSchemaGenerationError",
+        ];
+        match CLASSES.iter().find(|class| **class == error.class) {
+            Some(class) => Self::Declaration(class, error.message.clone()),
+            None => Self::Unsupported(format!(
+                "the exception {} of a declaration: {}",
+                error.class, error.message
+            )),
+        }
+    }
+}
+
 impl fmt::Display for SchemaError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
