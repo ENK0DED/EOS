@@ -10607,6 +10607,7 @@ port's own; these differences stay as they are:
 - the versions of the bundled libraries: SQLite 3.50.2 (Python links 3.50.4; files
   differ in header bytes 96..100) and LMDB 0.9.24 (py-lmdb uses 0.9.36, same data and
   lock format).
+
 ## Outgoing HTTP (`eos-requests`)
 
 The forecast providers and the adapters fetch with `requests` 2.34.2 (on urllib3 2.8.0
@@ -10881,3 +10882,47 @@ before anything is sent); lone surrogates in JSON; the `history` of the response
 `history`; `data`, `files`, `cookies`, `auth`, hooks, `stream` and long-lived sessions;
 and the exact texts of failures that no call site distinguishes beyond those recorded
 already.
+
+## Records, providers and measurements (`eos-data`)
+
+`core/dataabc.py` maps to `record`, `sequence`, `series`, `resample`, `import`,
+`provider` and `container`. The caller owns each instance and supplies settings,
+transport and the eos-time context. The store indexes whole UTC seconds. Series
+carry UTC microseconds. The first enabled provider accepting a key wins, even
+with an empty result. A container deletion reports the last enabled provider's
+key error. Updates finish all providers before reporting enabled failures.
+
+Call sites under `src/akkudoktoreos` and the combinations they use:
+
+| Callers | Query |
+|---|---|
+| Optimization, Forecast.Solar, weather, residual load, Energy Charts, price fees, REST | Raw series with neither bound, end only or both bounds, dropping or retaining nulls. Series writes use a dated column. |
+| Bright Sky and Open-Meteo | Both bounds, hourly arrays, default mean and time interpolation. |
+| Akkudoktor, Tibber and Energy Charts prices and feed-in tariffs | End only, default hour or source resolution in seconds, linear fill. |
+| PVLib and price fees | Both bounds, aligned mean frames with context and linear fill, 15 minutes dropping nulls or fee resolution keeping nulls. |
+| Database compaction | Both bounds, tier interval, aligned mean with context and time fill. |
+| Legacy REST price, load and PV | Both bounds, hourly interval mean with context, forward fill, drop nulls. |
+| REST measurement and prediction series, list and frame | Optional bounds and step, first/mean/interval_mean, default/linear/time/ffill/bfill/none, context/strict, either alignment and dropna. Imports take timestamped frames, lists with start and interval, JSON or files. |
+
+`data/sequence/run_series` exercises both Berlin clock changes. The mean uses
+NumPy reduceat order without NaNs and compensated sums with NaNs. Interval mean
+samples the preceding value at each whole second. `run_compact` checks dense means
+and sparse floor snapping. The import models try frame then dated data before
+plain JSON. Successful model paths omit the caller's prefix and timing overrides.
+
+`measurement`, `household`, `quality`, `settings` and `batterycapacity` use the
+existing channel models, thermal sample types, device profile resolution and
+energy conversion. A missing channel timestamp differs from an explicit null.
+Household balances reintegrate over shared support. Measurements have no
+compaction tiers. The file fallback includes both computed key lists. See
+`data/{import,container,measurement,battery}` for the other replays.
+
+Outside the parity bar: Python singletons, asyncio locks, tracebacks, log output,
+set iteration order, unused DataSequence.to_dataframe and arbitrary pandas dtypes
+are omitted. Warning topics are available to callers. The container sorts key
+sets. RecordStore loads the namespace on first access pending eos-database
+(SQLite, LMDB and pickle). Nonempty datetime columns other than date_time and
+mixed timestamp text shapes are unsupported. To bound expansion the port limits
+series and meter grids to two million slots, interval means to 100 million
+seconds, import frames and household inputs to two million cells, output frames
+and multi-meter grids to ten million cells and regular input files to 128 MiB.
