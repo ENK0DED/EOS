@@ -88,6 +88,7 @@ MODELS: dict[str, type[BaseModel]] = {
     )
 }
 
+
 def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str, Any]:
     """Validate ``data`` with the model named ``model`` in the process of ``ctx``.
 
@@ -131,8 +132,10 @@ def _is_instance(value: list[Any]) -> bool:
 
 
 def describe(model: str) -> dict[str, Any]:
-    """Return what ``model_fields``, the configuration and the decorators of the model named
-    ``model`` state (``parity.targets.pydanticmodels.describe_class``)."""
+    """Return what the fields, configuration and decorators of model ``model`` state.
+
+    This is ``parity.targets.pydanticmodels.describe_class`` of the class.
+    """
     return describe_class(MODELS[model])
 
 
