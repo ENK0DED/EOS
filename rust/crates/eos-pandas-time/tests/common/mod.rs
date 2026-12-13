@@ -583,7 +583,11 @@ pub fn context(call: &Call) -> Result<Context, Error> {
         return Err(err("the replay writes no files of a ctx"));
     }
     let now = ctx.get("now")?.as_i64()?;
-    let tz = keys.get("tz").map(Value::as_str).transpose()?.unwrap_or("UTC");
+    let tz = keys
+        .get("tz")
+        .map(Value::as_str)
+        .transpose()?
+        .unwrap_or("UTC");
     let clock = match keys.get("step") {
         Some(step) => Clock::Advancing {
             start: now,

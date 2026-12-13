@@ -892,6 +892,11 @@ def _shifted(desc: dict[str, Any], seconds: float) -> dict[str, Any]:
     return dict(desc, value=desc["value"] + int(seconds * per_s))
 
 
+def _named_kwargs(*items: tuple[str, dict[str, Any]]) -> list[tuple[str, dict[str, Any]]]:
+    """The ``(name, keyword arguments)`` pairs ``items``, typed for a comprehension."""
+    return list(items)
+
+
 _PENDULUM_BERLIN = {"type": "Timezone", "key": "Europe/Berlin"}
 
 
@@ -1194,14 +1199,14 @@ def _date_range_case() -> Case:
             )
             for point, wall in [("start", "2024-03-30 02:15"), ("end", "2024-04-02 02:15")]
             for freq in ["D", "2D"]
-            for text, kwargs in [
+            for text, kwargs in _named_kwargs(
                 ("nonexistent wrong", {"nonexistent": "wrong"}),
                 ("nonexistent [NaT]", {"nonexistent": ["NaT"]}),
                 ("ambiguous [True]", {"ambiguous": [True]}),
                 ("ambiguous wrong", {"ambiguous": "wrong"}),
                 ("ambiguous infer", {"ambiguous": "infer"}),
                 ("nonexistent shift_forward", {"nonexistent": "shift_forward"}),
-            ]
+            )
         ],
         *[
             (
@@ -1214,13 +1219,13 @@ def _date_range_case() -> Case:
                     **kwargs,
                 },
             )
-            for text, kwargs in [
+            for text, kwargs in _named_kwargs(
                 ("ambiguous [True]", {"ambiguous": [True]}),
                 ("ambiguous [True, False, True]", {"ambiguous": [True, False, True]}),
                 ("ambiguous wrong", {"ambiguous": "wrong"}),
                 ("nonexistent wrong", {"nonexistent": "wrong"}),
                 ("nonexistent [NaT]", {"nonexistent": ["NaT"]}),
-            ]
+            )
         ],
         # A descending range whose end is off the grid: `(end - start) // stride` floors.
         *[
@@ -1661,7 +1666,7 @@ def _to_datetime_case() -> Case:
     units += ["generic", "10s", "2D", "S", "min", "Y2"]
     for name, (dtype, values) in unit_values.items():
         for unit in units:
-            for extra in [{"utc": True}, {"errors": "coerce"}]:
+            for extra in _kwargs_list([{"utc": True}, {"errors": "coerce"}]):
                 text = " ".join(f"{k}={v}" for k, v in extra.items())
                 calls.append(
                     (
@@ -1687,7 +1692,7 @@ def _to_datetime_case() -> Case:
     }
     for name, values in unit_objects.items():
         for unit in ["Y", "M", "W", "D", "s", "ps"]:
-            for extra in [{"utc": True}, {"errors": "coerce"}]:
+            for extra in _kwargs_list([{"utc": True}, {"errors": "coerce"}]):
                 text = " ".join(f"{k}={v}" for k, v in extra.items())
                 calls.append(
                     (
@@ -1819,15 +1824,17 @@ def _to_datetime_case() -> Case:
     for clock, ctx in clocks.items():
         for name, values in clock_values.items():
             for container in ["list", "series"]:
-                for kwargs in [
-                    {},
-                    {"utc": True},
-                    {"format": "ISO8601"},
-                    {"format": "%Y-%m-%d", "errors": "coerce"},
-                    {"format": "mixed", "utc": True},
-                    {"unit": "ms"},
-                    {"unit": "s", "utc": True},
-                ]:
+                for kwargs in _kwargs_list(
+                    [
+                        {},
+                        {"utc": True},
+                        {"format": "ISO8601"},
+                        {"format": "%Y-%m-%d", "errors": "coerce"},
+                        {"format": "mixed", "utc": True},
+                        {"unit": "ms"},
+                        {"unit": "s", "utc": True},
+                    ]
+                ):
                     text = " ".join(f"{k}={v}" for k, v in kwargs.items())
                     case.call(
                         f"clock {clock} {name} {container} {text}",

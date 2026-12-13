@@ -8,9 +8,9 @@
 //! format is guessed, `strptime.array_strptime` with the format-checking ISO parser of
 //! `np_datetime_strings.c` and its regex fallback for a format, `_to_datetime_with_unit`
 //! for `unit=`. A format that is not ISO 8601 (`format_is_iso`), guessed or given, is a
-//! typed `NotImplementedError`, as are the strings `"now"` and `"today"` (they read the
-//! clock) and the cache of `to_datetime` where it would merge equal values of different
-//! types.
+//! typed `NotImplementedError`, as is the cache of `to_datetime` where it would merge
+//! equal values of different types. The strings `"now"` and `"today"` read the clock of
+//! the `eos-time` context.
 
 use eos_time::datetime::{Date, Naive};
 use eos_time::dateutil;

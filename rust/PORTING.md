@@ -3975,10 +3975,20 @@ and where the values come from) and the case of that form:
   process dies of `SIGFPE`, so it has no Python result.
 - `datetime64` input comes back as it is, with `utc=True` converted to UTC; `format`
   and `unit` are not looked at.
+- `"now"` and `"today"` (`parse_today_now`, on every path: no format, a format, `unit=`)
+  read the clock of the `eos-time` context once per value: `"now"` is
+  `Timestamp.now(timezone.utc)` with `utc=True`, else `Timestamp.now()` (the local wall
+  time of the C library zone), `"today"` always `Timestamp.today()`, the local wall time,
+  also with `utc=True`; each is in microseconds where the resolution is inferred, and a
+  finer value later in the array makes pandas parse the array again, so the clock is read
+  again [to_datetime `clock advancing berlin now then ns list `]. The recorder freezes the
+  clock pandas' compiled code reads by replacing `datetime.datetime.now` in the type
+  itself for the call (`_frozen_type_clock`), and the replay compares the number of clock
+  reads (`ctx.reads`).
 - Not ported (`NotImplementedError`, tests `to_datetime_cache_of_mixed_types_is_not_ported`):
   a format, given or guessed, that is not ISO 8601 by `format_is_iso` (`"%d/%m/%Y"`,
   `"%b %d %Y"`, `"%Y-%m-%dT%H:%M%z"`; EOS writes none, the recorder skips them);
-  `"now"` and `"today"` (they read the clock); more than 50 values that mix `int`,
+  more than 50 values that mix `int`,
   `float` and `bool`, or `datetime` and `Timestamp` (the cache of unique values merges
   equal values of different types); floats beyond int64 without unit (numpy's cast is
   undefined); `dayfirst`, `yearfirst`, `origin`, `cache=False`, a dict or `DataFrame`,
