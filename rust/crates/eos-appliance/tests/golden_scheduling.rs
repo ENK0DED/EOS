@@ -946,3 +946,45 @@ fn fields_no_python_value_has_are_refused() {
     not_ported(plan_appliance(fresh, &month_13(), 0, true, false).map(|_| ()));
     not_ported(estimate_daily_load::<TestSettings>(&[], &month_13(), 0, 8, false).map(|_| ()));
 }
+
+// ---------------------------------------------------------------- a reference that does not return
+
+/// A run of 2 h and 1000 Wh started at the slot origin and observed there, on 14 slots of
+/// 1/7 h (514.2857142857142 s): the reference pins it for ever. At 4628.5714285714275 s,
+/// the end of slot 8, `segment_start // slot_seconds` gives 8 again, so the part ends where
+/// it starts and the segment start never moves (`stall.py` of the review, stopped after
+/// 4 s). The port raises `DoesNotReturn` at the first part that ends where it starts; this
+/// is no recording of Python, which gives no result.
+#[test]
+fn pinning_that_never_ends_does_not_return() {
+    let settings = TestSettings {
+        duration_h: Some(2),
+        ..plain_settings()
+    };
+    let zero = {
+        let mut dt = month_13();
+        dt.n.month = 1;
+        dt
+    };
+    let mut times = ApplianceTimes::new(
+        &settings,
+        1.0 / 7.0,
+        14,
+        0,
+        Some(zero.clone()),
+        false,
+        false,
+    )
+    .expect("times");
+    match times.pin_run_in_progress(&zero, &zero) {
+        Err(e) => {
+            assert_eq!(e.class_name(), "DoesNotReturn", "{e}");
+            assert!(
+                e.to_string()
+                    .contains("the part of slot 8 that starts at 4628.5714285714275 s ends there"),
+                "{e}"
+            );
+        }
+        Ok(()) => panic!("expected DoesNotReturn, the reference loops for ever"),
+    }
+}

@@ -852,7 +852,10 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
     /// # Errors
     ///
     /// The `ValueError` of a slot origin without a time zone, the errors of the date-time
-    /// arithmetic and numpy's `IndexError`.
+    /// arithmetic and numpy's `IndexError`. `DoesNotReturn` where the reference pins for
+    /// ever: a part that ends where it starts (`segment_start // slot_seconds` gives the slot
+    /// that ends there, as for 14 slots of 1/7 h and a run of 2 h from the slot origin) leaves
+    /// the segment start unchanged, so every later pass of the loop computes the same part.
     pub fn pin_run_in_progress(&mut self, slot0: &DateTime, observation: &DateTime) -> Result<()> {
         self.check_fields(&[slot0, observation])?;
         self.planning_time = Some(observation.clone());
@@ -893,6 +896,19 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
                 let part_end = py::min(segment_end, next * slot_seconds);
                 let at = position(&slot, self.pinned_load.len())?;
                 self.pinned_load[at] += power * (part_end - segment_start) / 3600.0;
+                // The loop depends on `segment_start` alone: if it stays, the reference
+                // repeats this pass for ever (`pinned_load` grows by zero each time).
+                if part_end == segment_start {
+                    return Err(PyError::new(
+                        Kind::DoesNotReturn,
+                        format!(
+                            "pin_run_in_progress loops for ever: the part of slot {slot} that \
+                             starts at {} s ends there",
+                            float_repr(segment_start)
+                        ),
+                    )
+                    .into());
+                }
                 segment_start = part_end;
             }
         }
