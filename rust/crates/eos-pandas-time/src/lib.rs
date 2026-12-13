@@ -15,10 +15,12 @@ pub mod offsets;
 pub mod parse;
 pub mod range;
 pub mod scalar;
+pub mod strptime;
 pub mod timedelta;
 pub mod timestamp;
 pub mod todatetime;
 pub mod unit;
+pub mod warn;
 pub mod zone;
 
 pub use error::{PdError, PdResult};

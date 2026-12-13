@@ -605,7 +605,7 @@ pub(crate) fn convert_to_tsobject(
 ) -> PdResult<TsObject> {
     let mut obj = TsObject::nat(None);
     match input {
-        TsInput::Str(s) => return crate::parse::convert_str_to_tsobject(s, tz),
+        TsInput::Str(s) => return crate::parse::convert_str_to_tsobject(s, tz, None),
         TsInput::Null => {}
         TsInput::Int(_) | TsInput::Float(_)
             if matches!(input, TsInput::Int(_))

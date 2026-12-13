@@ -3926,15 +3926,52 @@ and where the values come from) and the case of that form:
 
 - Strings without a format: the format is guessed from the first string that is not
   null, empty, a `NaT` string, `"now"` or `"today"` (`guess_datetime_format`: dateutil's
-  parse with the default 1970-01-01, its tokens, the offset token normalized, the
-  directives matched by `strftime`, then checked by `array_strptime`). An ISO 8601 guess
-  goes to `array_strptime`: the C parser checks each part against the format
-  (`compare_format`, an exact or a partial match), and where it refuses a string the
-  regex of `TimeRE` (case-insensitive) reads it or raises `time data "…" doesn't match
-  format "…"` [`strings lowercase t list `, `strings date then compact list `]; the
-  `ValueError`s of `array_strptime` end in its hint ("You might want to try: …"). No
-  guess, and `format="mixed"`, go to `array_to_datetime` (each string by
-  `convert_str_to_tsobject`, as `Timestamp()` reads it).
+  parse with the default 1970-01-01, its tokens, the offset token normalized, `GMT`
+  written as `strftime("%Z")`, the directives matched by CPython's `strftime` from
+  `eos-time`, `%H` made `%I` next to `%p`, then checked by `array_strptime` and by
+  `strftime` of the guess against the filled tokens). The guess goes to
+  `array_strptime`: for an ISO 8601 format the C parser checks each part against the
+  format (`compare_format`, an exact or a partial match); where it refuses a string, and
+  for every other format, the regex of `TimeRE` reads it (`strptime.rs`: the entries of
+  CPython 3.13's `_strptime.TimeRE` in the C locale with pandas' `%f` to nine digits,
+  `%N` and `%Z` of the keys of `zoneinfo.available_timezones()`, compiled
+  case-insensitively as `sre` matches, `TimeRE.pattern`'s escapes, flags and widths
+  (`%-d`, `%04Y`), and `'` for `'` or `ʼ`) and `_parse_with_format` takes the fields:
+  names of months and days in the C locale, `%I` with `%p`, `%y` (69 to 99 in the
+  1900s), `%j`, `%U`/`%W` with a weekday, `%G`/`%V`/`%u`, `%z` as `timezone_directive`,
+  `%Z` as `ZoneInfo(text)` localized with `ambiguous="raise"` [`strings day month name
+  list `, `strings rfc 2822 list `, `strings utc name minutes list `, `strings format
+  '%Y %j' ...`, `strings format '%G-%V-%u' ...`, `strings format '%Y-%m-%d %H:%M %Z'
+  ['2024-10-27 02:30 Europe/Berlin'] `]. A string it does not match raises `time data
+  "…" doesn't match format "…"`, text after the match "unconverted data remains …"; the
+  `ValueError`s of `array_strptime` end in its hint ("You might want to try: …"), and
+  with `errors="coerce"` they give `NaT`. Not caught by `errors` (as in pandas): the
+  `KeyError` of a name `sre` matched that lowers to no name (`ſeptember`), the
+  `ZoneInfoNotFoundError` of a zone matched in another case (`utc`), and the
+  `ValueError`s of `_validate_fmt` and of a bad directive (`'Q' is a bad directive in
+  format '%Y-%m-%d %Q'`, `'' is a bad directive` for a final `%`). No guess, and
+  `format="mixed"`, go to `array_to_datetime` (each string by
+  `convert_str_to_tsobject`, as `Timestamp()` reads it, dateutil where the ISO parser
+  refuses it).
+- Warnings (`warn.rs`, the recorder's `warned` list, compared with every call of
+  `to_datetime` and `guess_datetime_format`): `UserWarning` "Could not infer format, so
+  each element will be parsed individually, falling back to `dateutil`. …" where the
+  first string gives no guess and another non-null value follows; `UserWarning`
+  "Parsing dates in %d/%m/%Y format when dayfirst=False (the default) was specified. …"
+  for a guess with `%d` before `%m`; `Pandas4Warning` "Parsing integer or float values
+  with a format in to_datetime is deprecated. …" once per pass of `array_strptime` over
+  numbers; `Pandas4Warning` "Parsing '2024Q1' as a quarterly string is deprecated …"
+  once per `array_to_datetime` call (every time for a scalar) [`strings day first
+  slashes list `, `strings quarters list `, `strings format '%Y-%m-%d' [1, 2.5,
+  '2024-01-01'] `]. Not issued: CPython's `DeprecationWarning` for a format with a day of
+  the month and no year, which `TimeRE.pattern` gives where pandas compiles the format,
+  once per process and format (`_regex_cache`); no recorded format lacks a year.
+- The `str` dtype (`read_csv` without `dtype`, a `Series` of provider strings): the
+  recorder builds `pd.Series(values)` and refuses a set whose inferred dtype is not
+  `str` (`_str_series`); pandas reads it through `ensure_object`, the strings with `NaN`
+  for a missing value, which is how the replay feeds it to Rust (`Values::Objects`,
+  `None` as `Element::Float(NaN)`) [`strings day month name str series `, `strings
+  available str series errors=coerce`].
 - Units: each value's own (`Timestamp._creso`, microseconds for a `datetime`, seconds
   for a `date`, at least microseconds for strings through `array_strptime`, nanoseconds
   for ints and non-round floats); where a later value needs a finer unit the whole array
@@ -3986,8 +4023,7 @@ and where the values come from) and the case of that form:
   itself for the call (`_frozen_type_clock`), and the replay compares the number of clock
   reads (`ctx.reads`).
 - Not ported (`NotImplementedError`, tests `to_datetime_cache_of_mixed_types_is_not_ported`):
-  a format, given or guessed, that is not ISO 8601 by `format_is_iso` (`"%d/%m/%Y"`,
-  `"%b %d %Y"`, `"%Y-%m-%dT%H:%M%z"`; EOS writes none, the recorder skips them);
+  a format that names one directive twice (`re.error` in Python: `"%H %H"`, `"%c %a"`);
   more than 50 values that mix `int`,
   `float` and `bool`, or `datetime` and `Timestamp` (the cache of unique values merges
   equal values of different types); floats beyond int64 without unit (numpy's cast is
@@ -3999,7 +4035,12 @@ and where the values come from) and the case of that form:
   refuses year 0 ("year 0 is out of range", where the C parser reads `"0000-01-01 01"`)
   and negative years ("doesn't match format"), so accepting the digit there gives a
   timestamp instead of the error. The cases `strings one-digit hour '0000-01-01 1' format
-  %Y-%m-%d %H` and `'-0001-01-01 1'` now fail that break.
+  %Y-%m-%d %H` and `'-0001-01-01 1'` now fail that break. Of 16 breaks of the format
+  parser, the guess and the warnings, 14 fail a test; two are not observable: the guess's
+  last check (`strftime` of the guess against the filled tokens) rejected none of 416
+  generated strings whose earlier checks passed, and the `%` that `_get_format_regex`
+  shows for a bad directive `\` cannot occur, since CPython 3.13's `pattern()` escapes
+  every backslash of the format.
 
 ### Zones that come back
 

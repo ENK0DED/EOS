@@ -353,12 +353,17 @@ fn string_reso(bestunit: NpyUnit) -> Reso {
     bestunit.supported().max(Reso::Us)
 }
 
-/// `convert_str_to_tsobject(ts, tz)`.
+/// `convert_str_to_tsobject(ts, tz, warned_quarter=...)`: a quarter string (`"2024Q1"`)
+/// warns unless `warned_quarter` says the array call warned already (`None` always warns).
 ///
 /// # Errors
 ///
 /// The errors of the parsers, of the zone and `OutOfBoundsDatetime`.
-pub(crate) fn convert_str_to_tsobject(ts: &str, tz: Option<&Zone>) -> PdResult<TsObject> {
+pub(crate) fn convert_str_to_tsobject(
+    ts: &str,
+    tz: Option<&Zone>,
+    warned_quarter: Option<&mut bool>,
+) -> PdResult<TsObject> {
     if ts.is_empty() || is_nat_string(ts) {
         return Ok(TsObject::nat(tz.cloned()));
     }
@@ -417,7 +422,20 @@ pub(crate) fn convert_str_to_tsobject(ts: &str, tz: Option<&Zone>) -> PdResult<T
         maybe_localize_tso(&mut obj, tz, reso)?;
         return Ok(obj);
     }
-    let (fields, bestunit, nanos) = parse_datetime_string(ts)?;
+    let (fields, bestunit, nanos, quarter) = parse_datetime_string(ts)?;
+    if quarter && !warned_quarter.as_deref().copied().unwrap_or(false) {
+        crate::warn::warn(
+            "Pandas4Warning",
+            format!(
+                "Parsing '{ts}' as a quarterly string is deprecated and will be removed in a \
+                 future version. Use pd.Period('{ts}').to_timestamp(), or a PeriodIndex for \
+                 indexing, instead."
+            ),
+        );
+        if let Some(flag) = warned_quarter {
+            *flag = true;
+        }
+    }
     let reso = string_reso(bestunit);
     convert_datetime_to_tsobject(&fields, tz, nanos, reso)
 }
@@ -690,7 +708,7 @@ fn strptime_month(s: &str, pat: &str) -> Option<(i64, i64)> {
 
 /// `_parse_dateabbr_string(date_string, _DEFAULT_DATETIME, None)`; `Ok(None)` where it
 /// raises a `ValueError` that `parse_datetime_string` passes over.
-fn parse_dateabbr_string(s: &str) -> PdResult<Option<(Naive, NpyUnit)>> {
+fn parse_dateabbr_string(s: &str) -> PdResult<Option<(Naive, NpyUnit, bool)>> {
     let upper = pystr::upper(s);
     let chars: Vec<char> = upper.chars().collect();
     let date_len = chars.len();
@@ -701,7 +719,7 @@ fn parse_dateabbr_string(s: &str) -> PdResult<Option<(Naive, NpyUnit)>> {
             .ok()
             .and_then(|y| default_with(i64::from(y), 1))
     {
-        return Ok(Some((naive, NpyUnit::Year)));
+        return Ok(Some((naive, NpyUnit::Year, false)));
     }
     if (4..=7).contains(&date_len) {
         let b = upper.as_bytes();
@@ -754,7 +772,7 @@ fn parse_dateabbr_string(s: &str) -> PdResult<Option<(Naive, NpyUnit)>> {
                 )));
             }
             if let Some(naive) = default_with(year, (quarter - 1) * 3 + 1) {
-                return Ok(Some((naive, NpyUnit::Month)));
+                return Ok(Some((naive, NpyUnit::Month, true)));
             }
         }
     }
@@ -762,7 +780,7 @@ fn parse_dateabbr_string(s: &str) -> PdResult<Option<(Naive, NpyUnit)>> {
         if let Some((year, month)) = strptime_month(&upper, pat)
             && let Some(naive) = default_with(year, month)
         {
-            return Ok(Some((naive, NpyUnit::Month)));
+            return Ok(Some((naive, NpyUnit::Month, false)));
         }
     }
     Ok(None)
@@ -774,7 +792,7 @@ fn parse_dateabbr_string(s: &str) -> PdResult<Option<(Naive, NpyUnit)>> {
 /// # Errors
 ///
 /// `ValueError` and `DateParseError` as pandas raises them.
-fn parse_datetime_string(s: &str) -> PdResult<(DtFields, NpyUnit, i32)> {
+fn parse_datetime_string(s: &str) -> PdResult<(DtFields, NpyUnit, i32, bool)> {
     if !looks_like_datetime(s) {
         return Err(PdError::value(format!(
             "Given date string \"{s}\" not likely a datetime"
@@ -789,13 +807,14 @@ fn parse_datetime_string(s: &str) -> PdResult<(DtFields, NpyUnit, i32)> {
             microsecond: 0,
             ..now
         };
-        return dateutil_parse(s, default, fold);
+        let (fields, unit, nanos) = dateutil_parse(s, default, fold)?;
+        return Ok((fields, unit, nanos, false));
     }
     if let Some((naive, unit)) = parse_delimited_date(s)? {
-        return Ok((DtFields::of_naive(naive, 0, None), unit, 0));
+        return Ok((DtFields::of_naive(naive, 0, None), unit, 0, false));
     }
-    if let Some((naive, unit)) = parse_dateabbr_string(s)? {
-        return Ok((DtFields::of_naive(naive, 0, None), unit, 0));
+    if let Some((naive, unit, quarter)) = parse_dateabbr_string(s)? {
+        return Ok((DtFields::of_naive(naive, 0, None), unit, 0, quarter));
     }
     if s.trim_start_matches(pystr::is_space).starts_with('-') {
         return Err(PdError::date_parse(format!(
@@ -803,7 +822,8 @@ fn parse_datetime_string(s: &str) -> PdResult<(DtFields, NpyUnit, i32)> {
         )));
     }
     let default = Naive::new(1, 1, 1, 0, 0, 0, 0)?;
-    dateutil_parse(s, default, 0)
+    let (fields, unit, nanos) = dateutil_parse(s, default, 0)?;
+    Ok((fields, unit, nanos, false))
 }
 
 /// `_find_subsecond_reso(timestr, &nanos)`.

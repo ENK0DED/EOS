@@ -19,17 +19,19 @@ use eos_time::timedelta::TimeDelta;
 use eos_time::tz;
 use regex::Regex;
 
-use crate::dts::{Dts, days_in_month, is_leapyear, ymd_to_days};
+use crate::dts::{Dts, days_in_month, is_leapyear};
 use crate::error::{PdError, PdResult};
 use crate::index::DatetimeIndex;
 use crate::parse::{IsoParsed, dateutil_parse_for_guess, parse_iso_8601};
+use crate::strptime::{self, ParsedTz};
 use crate::timedelta::is_nat_string;
 use crate::timestamp::{
     DtFields, Number, PyDateTime, Timestamp, cast_from_unit, check_nat_sentinel,
     convert_datetime_to_tsobject, precision_from_unit,
 };
 use crate::unit::{NAT, NpyUnit, Reso, convert_reso};
-use crate::zone::{TzArg, Zone, tz_compare};
+use crate::warn;
+use crate::zone::{Ambiguous, Nonexistent, TzArg, Zone, tz_compare, tz_localize_to_utc_single};
 
 /// An element of an object array (what `to_datetime` reads one by one).
 #[derive(Clone, Debug)]
@@ -823,6 +825,18 @@ fn array_to_datetime(
     creso: Option<Reso>,
     unit_for_numerics: Option<&str>,
 ) -> PdResult<(Vec<i64>, Reso, Option<Zone>)> {
+    array_to_datetime_warned(values, errors, utc, creso, unit_for_numerics, &mut false)
+}
+
+/// [`array_to_datetime`] with its `warned_quarter`, which the second pass keeps.
+fn array_to_datetime_warned(
+    values: &[Element],
+    errors: &str,
+    utc: bool,
+    creso: Option<Reso>,
+    unit_for_numerics: Option<&str>,
+    warned_quarter: &mut bool,
+) -> PdResult<(Vec<i64>, Reso, Option<Zone>)> {
     let coerce = errors == "coerce";
     let infer = creso.is_none();
     let abbrev = creso.map_or("ns", Reso::abbrev);
@@ -851,6 +865,7 @@ fn array_to_datetime(
             utc,
             &unit_text,
             int_reso,
+            warned_quarter,
         );
         match result {
             Ok(v) => out.push(v),
@@ -867,7 +882,14 @@ fn array_to_datetime(
     let tz_out = state.check_for_mixed_inputs(tz_out, utc)?;
     if infer {
         if state.creso_ever_changed {
-            return array_to_datetime(values, errors, utc, state.creso, Some(&unit_text));
+            return array_to_datetime_warned(
+                values,
+                errors,
+                utc,
+                state.creso,
+                Some(&unit_text),
+                warned_quarter,
+            );
         }
         return Ok((out, state.creso.unwrap_or(Reso::S), tz_out));
     }
@@ -884,6 +906,7 @@ fn convert_element(
     utc: bool,
     unit: &str,
     int_reso: Reso,
+    warned_quarter: &mut bool,
 ) -> PdResult<i64> {
     let update = |state: &mut ParseState, creso: &mut Option<Reso>, item: Reso| {
         state.update_creso(item);
@@ -936,7 +959,7 @@ fn convert_element(
                 update(state, creso, Reso::Us);
                 return Ok(v);
             }
-            let mut obj = crate::parse::convert_str_to_tsobject(s, None)?;
+            let mut obj = crate::parse::convert_str_to_tsobject(s, None, Some(warned_quarter))?;
             if obj.value == NAT {
                 return Ok(NAT);
             }
@@ -1039,10 +1062,9 @@ fn array_strptime(
     creso: Option<Reso>,
 ) -> PdResult<(Vec<i64>, Reso, Option<Zone>)> {
     let iso = format_is_iso(fmt);
-    if fmt != "ISO8601" && !iso {
-        return Err(not_ported(&format!("the format {fmt:?} (not ISO 8601)")));
-    }
-    let regex = if iso { Some(format_regex(fmt)?) } else { None };
+    strptime::validate_fmt(fmt)?;
+    let regex = strptime::format_regex(fmt, exact)?;
+    let mut warned_numeric = false;
     let coerce = errors == "coerce";
     let infer = creso.is_none();
     let mut state = ParseState::new(creso);
@@ -1055,7 +1077,8 @@ fn array_strptime(
             fmt,
             iso,
             exact,
-            regex.as_ref(),
+            &regex,
+            &mut warned_numeric,
             &mut state,
             &mut creso_now,
             infer,
@@ -1091,7 +1114,8 @@ fn strptime_element(
     fmt: &str,
     iso: bool,
     exact: bool,
-    regex: Option<&Regex>,
+    regex: &Regex,
+    warned_numeric: &mut bool,
     state: &mut ParseState,
     creso: &mut Option<Reso>,
     infer: bool,
@@ -1133,8 +1157,23 @@ fn strptime_element(
         }
         Element::Float(f) if *f == -9.223_372_036_854_776e18 => return Ok(NAT),
         Element::Int(i) if *i == NAT => return Ok(NAT),
-        Element::Int(i) => i.to_string(),
-        Element::Float(f) => eos_numeric::pyfmt::float_repr(*f),
+        Element::Int(_) | Element::Float(_) => {
+            if !*warned_numeric {
+                warn::warn(
+                    "Pandas4Warning",
+                    "Parsing integer or float values with a format in to_datetime is \
+                     deprecated. In a future version these will be interpreted as epochs via \
+                     the 'unit' keyword instead. Cast them to strings first to retain the \
+                     current behavior.",
+                );
+                *warned_numeric = true;
+            }
+            match val {
+                Element::Int(i) => i.to_string(),
+                Element::Float(f) => eos_numeric::pyfmt::float_repr(*f),
+                _ => return Err(not_ported("this element")),
+            }
+        }
         Element::Bool(b) => if *b { "True" } else { "False" }.to_owned(),
         _ => return Err(not_ported("this element")),
     };
@@ -1188,10 +1227,7 @@ fn strptime_element(
             "Time data {text} is not ISO8601 format"
         )));
     }
-    let Some(regex) = regex else {
-        return Err(not_ported("this format"));
-    };
-    let (dts, tz, item) = parse_with_format(&text, fmt, exact, regex)?;
+    let (dts, tz, item) = strptime::parse_with_format(&text, fmt, exact, regex)?;
     update(state, creso, item.max(Reso::Us));
     let target = current(creso);
     let mut value = dts.to_value(target).map_err(|err| {
@@ -1202,7 +1238,7 @@ fn strptime_element(
         .from_cause(err)
     })?;
     match tz {
-        Some(seconds) => {
+        Some(ParsedTz::Offset(seconds)) => {
             value = value
                 .checked_sub(seconds * target.per_second())
                 .ok_or_else(|| {
@@ -1213,6 +1249,32 @@ fn strptime_element(
                 })?;
             check_nat_sentinel(value, &dts, target)?;
             state.add_offset(Offset::Seconds(seconds));
+            state.found_aware_str = true;
+        }
+        Some(ParsedTz::Zone(tz)) => {
+            let zone = Zone::Py(tz);
+            let ival = value;
+            value = tz_localize_to_utc_single(
+                ival,
+                Some(&zone),
+                &Ambiguous::Raise,
+                &Nonexistent::Raise,
+                target,
+            )?;
+            if ival != NAT {
+                check_nat_sentinel(value, &dts, target)?;
+            }
+            // `(ival - iresult[i])` in Python ints, floor-divided to seconds.
+            let shift = i128::from(ival) - i128::from(value);
+            let per_second = i128::from(target.per_second());
+            let seconds = if target == Reso::S {
+                shift
+            } else {
+                shift.div_euclid(per_second)
+            };
+            state.add_offset(Offset::Seconds(
+                i64::try_from(seconds).map_err(|_| not_ported("this offset"))?,
+            ));
             state.found_aware_str = true;
         }
         None => {
@@ -1618,45 +1680,14 @@ fn parse_iso_8601_format(s: &str, format: &str, exact: bool) -> Option<IsoParsed
     finish!();
 }
 
-// ---------------------------------------------------------------- the regex fallback
+// ---------------------------------------------------------------- helpers of the format parser
 
 /// Python's `\s` for `str` patterns (`str.isspace`).
 pub(crate) const PY_SPACE: &str = r"[\t\n\x0b\x0c\r\x1c-\x1f \x85\xa0\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}]";
 
-/// `TimeRE().compile(fmt)` (case-insensitive) for an ISO 8601 format.
-fn format_regex(fmt: &str) -> PdResult<Regex> {
-    let mut pattern = String::from("(?i)");
-    let mut chars = fmt.chars().peekable();
-    while let Some(c) = chars.next() {
-        if c == '%' {
-            let directive = chars.next().unwrap_or(' ');
-            pattern.push_str(match directive {
-                'Y' => r"(?P<Y>\d\d\d\d)",
-                'm' => r"(?P<m>1[0-2]|0[1-9]|[1-9])",
-                'd' => r"(?P<d>3[0-1]|[1-2]\d|0[1-9]|[1-9]| [1-9])",
-                'H' => r"(?P<H>2[0-3]|[0-1]\d|\d| \d)",
-                'M' => r"(?P<M>[0-5]\d|\d)",
-                'S' => r"(?P<S>6[0-1]|[0-5]\d|\d)",
-                'f' => r"(?P<f>[0-9]{1,9})",
-                'z' => r"(?P<z>[+-]\d\d:?[0-5]\d(:?[0-5]\d(\.\d{1,6})?)?|(?-i:Z))",
-                _ => return Err(not_ported(&format!("the directive %{directive}"))),
-            });
-        } else if pystr::is_space(c) {
-            while chars.peek().is_some_and(|&n| pystr::is_space(n)) {
-                chars.next();
-            }
-            pattern.push_str(PY_SPACE);
-            pattern.push('+');
-        } else {
-            pattern.push_str(&regex::escape(&c.to_string()));
-        }
-    }
-    Regex::new(&pattern).map_err(|e| PdError::not_implemented(format!("regex: {e}")))
-}
-
 /// Python's `int(text)` for the digits a pattern matched (`\d` takes any decimal digit;
 /// `int` drops surrounding whitespace).
-fn py_int(text: &str) -> PdResult<i64> {
+pub(crate) fn py_int(text: &str) -> PdResult<i64> {
     let invalid = || PdError::value(format!("invalid literal for int() with base 10: '{text}'"));
     let trimmed = text.trim_matches(pystr::is_space);
     if trimmed.is_empty() {
@@ -1673,115 +1704,8 @@ fn py_int(text: &str) -> PdResult<i64> {
     Ok(v)
 }
 
-/// `_parse_with_format(val, fmt, exact, format_regex, ...)`: the fields, the offset in
-/// seconds of `%z`, and the unit the fraction shows.
-fn parse_with_format(
-    val: &str,
-    fmt: &str,
-    exact: bool,
-    regex: &Regex,
-) -> PdResult<(Dts, Option<i64>, Reso)> {
-    let mismatch = || {
-        PdError::value(format!(
-            "time data \"{val}\" doesn't match format \"{fmt}\""
-        ))
-    };
-    let found = if exact {
-        let caps = regex
-            .captures(val)
-            .filter(|c| c.get(0).is_some_and(|m| m.start() == 0));
-        // `re.match`: anchored at the start; the regex crate's leftmost-first match at
-        // position 0 is the one Python's backtracking finds.
-        let caps = match caps {
-            Some(c) => Some(c),
-            None => anchored(regex, val),
-        };
-        let Some(caps) = caps else {
-            return Err(mismatch());
-        };
-        let end = caps.get(0).map_or(0, |m| m.end());
-        if end != val.len() {
-            return Err(PdError::value(format!(
-                "unconverted data remains when parsing with format \"{fmt}\": \"{}\"",
-                &val[end..]
-            )));
-        }
-        caps
-    } else {
-        regex.captures(val).ok_or_else(mismatch)?
-    };
-    let mut reso = Reso::S;
-    let mut year = 1900;
-    let (mut month, mut day) = (1, 1);
-    let (mut hour, mut minute, mut second, mut us, mut ns) = (0, 0, 0, 0, 0);
-    let mut tz = None;
-    for name in regex.capture_names().flatten() {
-        let Some(group) = found.name(name) else {
-            continue;
-        };
-        let text = group.as_str();
-        match name {
-            "Y" => year = py_int(text)?,
-            "m" => month = py_int(text)?,
-            "d" => day = py_int(text)?,
-            "H" => hour = py_int(text)?,
-            "M" => minute = py_int(text)?,
-            "S" => second = py_int(text)?,
-            "f" => {
-                let n = text.chars().count();
-                reso = if n <= 3 {
-                    Reso::Ms
-                } else if n <= 6 {
-                    Reso::Us
-                } else {
-                    Reso::Ns
-                };
-                let mut padded = text.to_owned();
-                padded.extend(std::iter::repeat_n('0', 9 - n.min(9)));
-                let v = py_int(&padded)?;
-                ns = v % 1000;
-                us = v / 1000;
-            }
-            "z" => tz = Some(timezone_directive(text)?),
-            _ => {}
-        }
-    }
-    // `date(year, month, day)`.
-    if !(1..=9999).contains(&year) {
-        return Err(PdError::value(format!("year {year} is out of range")));
-    }
-    let month32 = i32::try_from(month).unwrap_or(0);
-    if !(1..=12).contains(&month32) {
-        return Err(PdError::value("month must be in 1..12"));
-    }
-    let day32 = i32::try_from(day).unwrap_or(0);
-    if day32 < 1
-        || day32 > days_in_month(year, month32)
-        || ymd_to_days(year, month32, day32).is_none()
-    {
-        return Err(PdError::value("day is out of range for month"));
-    }
-    let mut dts = Dts::new(
-        year,
-        month32,
-        day32,
-        i32::try_from(hour).unwrap_or(0),
-        i32::try_from(minute).unwrap_or(0),
-        i32::try_from(second).unwrap_or(0),
-        i32::try_from(us).unwrap_or(0),
-    );
-    dts.ps = i32::try_from(ns * 1000).unwrap_or(0);
-    Ok((dts, tz, reso))
-}
-
-/// The match of `regex` that starts at 0, as `re.match` finds it.
-fn anchored<'h>(regex: &Regex, val: &'h str) -> Option<regex::Captures<'h>> {
-    let anchored = Regex::new(&format!(r"\A(?:{})", regex.as_str())).ok()?;
-    anchored.captures(val)
-}
-
 /// `parse_timezone_directive(z)`: the offset in seconds.
-fn timezone_directive(z: &str) -> PdResult<i64> {
+pub(crate) fn timezone_directive(z: &str) -> PdResult<i64> {
     if z == "Z" {
         return Ok(0);
     }
@@ -1823,92 +1747,70 @@ fn timezone_directive(z: &str) -> PdResult<i64> {
 
 // ---------------------------------------------------------------- guess_datetime_format
 
-/// `_guess_datetime_format_for_array(arr)`.
-fn guess_format_for_array(values: &[Element]) -> PdResult<Option<String>> {
-    let first = values.iter().find(|e| match e {
+/// `tslib.first_non_null`'s test of an element.
+fn not_null(e: &Element) -> bool {
+    match e {
         e if is_null(e) => false,
         Element::Str(s) => !(s.is_empty() || is_nat_string(s) || s == "now" || s == "today"),
         _ => true,
-    });
-    match first {
-        Some(Element::Str(s)) => guess_datetime_format(s),
-        _ => Ok(None),
     }
 }
 
-const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
-const DAYS: [&str; 7] = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-];
-
-/// `parsed_datetime.strftime(fmt)` for the directives `guess_datetime_format` tries.
-fn strftime(fields: &DtFields, fmt: &str) -> PdResult<String> {
-    let d = &fields.dts;
-    let mut out = String::new();
-    let mut chars = fmt.chars();
-    while let Some(c) = chars.next() {
-        if c != '%' {
-            out.push(c);
-            continue;
-        }
-        match chars.next() {
-            Some('Y') => out.push_str(&d.year.to_string()),
-            Some('m') => out.push_str(&format!("{:02}", d.month)),
-            Some('d') => out.push_str(&format!("{:02}", d.day)),
-            Some('H') => out.push_str(&format!("{:02}", d.hour)),
-            Some('M') => out.push_str(&format!("{:02}", d.min)),
-            Some('S') => out.push_str(&format!("{:02}", d.sec)),
-            Some('f') => out.push_str(&format!("{:06}", d.us)),
-            Some('B') => out.push_str(MONTHS[usize::try_from(d.month - 1).unwrap_or(0) % 12]),
-            Some('b') => out.push_str(&MONTHS[usize::try_from(d.month - 1).unwrap_or(0) % 12][..3]),
-            Some(w @ ('a' | 'A')) => {
-                let days = ymd_to_days(d.year, d.month, d.day).unwrap_or(0);
-                let name = DAYS[usize::try_from(((days + 3) % 7 + 7) % 7).unwrap_or(0)];
-                out.push_str(if w == 'A' { name } else { &name[..3] });
-            }
-            Some('p') => out.push_str(if d.hour < 12 { "AM" } else { "PM" }),
-            Some('z') => {
-                if let Some(zone) = &fields.tz {
-                    let s = offset_seconds(zone)?;
-                    let sign = if s < 0 { '-' } else { '+' };
-                    let a = s.abs();
-                    out.push(sign);
-                    out.push_str(&format!("{:02}{:02}", a / 3600, a % 3600 / 60));
-                    if a % 60 != 0 {
-                        out.push_str(&format!("{:02}", a % 60));
-                    }
-                }
-            }
-            Some('Z') => {
-                if let Some(zone) = &fields.tz {
-                    let naive = Naive::new(1970, 1, 1, 0, 0, 0, 0)?;
-                    out.push_str(&zone.tzname(&naive, 0).unwrap_or_default());
-                }
-            }
-            Some(other) => return Err(not_ported(&format!("strftime %{other}"))),
-            None => out.push('%'),
-        }
+/// `_guess_datetime_format_for_array(arr)`, with its warning where the format of the first
+/// string is not guessed and more values follow.
+fn guess_format_for_array(values: &[Element]) -> PdResult<Option<String>> {
+    let Some(position) = values.iter().position(not_null) else {
+        return Ok(None);
+    };
+    let Element::Str(text) = &values[position] else {
+        return Ok(None);
+    };
+    let guessed = guess_datetime_format(text)?;
+    if guessed.is_none() && values[position + 1..].iter().any(not_null) {
+        warn::warn(
+            "UserWarning",
+            "Could not infer format, so each element will be parsed individually, falling \
+             back to `dateutil`. To ensure parsing is consistent and as-expected, please \
+             specify a format.",
+        );
     }
-    Ok(out)
+    Ok(guessed)
+}
+
+/// `parsed_datetime.strftime(fmt)` (CPython's `wrap_strftime` on glibc, from `eos-time`).
+fn strftime(fields: &DtFields, fmt: &str) -> PdResult<String> {
+    let n = &fields.naive;
+    let date = Date::new(
+        n.year,
+        i64::from(n.month),
+        i64::from(n.day),
+        eos_time::datetime::DateClass::Stdlib,
+    )?;
+    let mut tm = date.timetuple();
+    tm.hour = n.hour;
+    tm.minute = n.minute;
+    tm.second = n.second;
+    let (offset, name) = match &fields.tz {
+        Some(zone) => {
+            // `timetuple()`: `tm_isdst` from `dst()`.
+            tm.isdst = match zone.dst(n, fields.fold)? {
+                None => -1,
+                Some(d) => i32::from(d.total_microseconds() != 0),
+            };
+            (
+                Some(zone.utcoffset(n, fields.fold)?),
+                zone.tzname(n, fields.fold),
+            )
+        }
+        None => (None, None),
+    };
+    let source = eos_time::strftime::Source {
+        tm,
+        microsecond: n.microsecond,
+        utcoffset: &|| Ok(offset),
+        tzname: &|| Ok(name.clone()),
+    };
+    Ok(eos_time::strftime::wrap_strftime(fmt, &source)?)
 }
 
 /// `str.zfill(width)`.
@@ -1936,9 +1838,11 @@ fn fill_token(token: &str, padding: usize) -> PdResult<String> {
     }
     let parts: Vec<&str> = token.split('.').collect();
     let [seconds, nanos] = parts.as_slice() else {
-        return Err(not_ported("a token with more than one '.'"));
+        return Err(PdError::value("too many values to unpack (expected 2)"));
     };
-    let seconds = py_int(seconds).map_err(|_| not_ported("a token that is no number"))?;
+    let seconds = pystr::int(seconds)?
+        .to_i64()
+        .ok_or_else(|| not_ported("a token beyond int64"))?;
     let mut nanos: String = (*nanos).to_owned();
     while nanos.chars().count() < 9 {
         nanos.push('0');
@@ -2064,11 +1968,6 @@ pub fn guess_datetime_format(dt_str: &str) -> PdResult<Option<String>> {
         output[i] = "%I".to_owned();
     }
     let guessed: String = output.concat();
-    if !format_is_iso(&guessed) {
-        return Err(not_ported(&format!(
-            "strings whose guessed format {guessed:?} is not ISO 8601"
-        )));
-    }
     match array_strptime(
         &[Element::Str(dt_str.to_owned())],
         &guessed,
@@ -2077,8 +1976,24 @@ pub fn guess_datetime_format(dt_str: &str) -> PdResult<Option<String>> {
         false,
         None,
     ) {
-        Ok(_) => Ok(Some(guessed)),
-        Err(e) if e.is_value_error() => Ok(None),
-        Err(e) => Err(e),
+        Ok(_) => {}
+        Err(e) if e.is_value_error() => return Ok(None),
+        Err(e) => return Err(e),
     }
+    if strftime(&parsed, &guessed)? != tokens.concat() {
+        return Ok(None);
+    }
+    // `_maybe_warn_about_dayfirst(guessed_format, dayfirst=False)`.
+    if let (Some(day), Some(month)) = (guessed.find("%d"), guessed.find("%m"))
+        && day < month
+    {
+        warn::warn(
+            "UserWarning",
+            format!(
+                "Parsing dates in {guessed} format when dayfirst=False (the default) was \
+                 specified. Pass `dayfirst=True` or specify a format to silence this warning."
+            ),
+        );
+    }
+    Ok(Some(guessed))
 }

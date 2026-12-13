@@ -587,6 +587,17 @@ fn to_datetime_input(desc: &Value) -> Result<PdResult<Input>, Error> {
         }
         match dtype {
             "object" => Values::Objects(elements),
+            // `ensure_object` of the `str` dtype: the strings, `NaN` where a value is
+            // missing (`None` in the recorded list).
+            "str" => Values::Objects(
+                elements
+                    .into_iter()
+                    .map(|e| match e {
+                        Element::None => Element::Float(f64::NAN),
+                        other => other,
+                    })
+                    .collect(),
+            ),
             "int64" => Values::Ints(
                 elements
                     .iter()
@@ -665,7 +676,7 @@ fn encode_output(out: &Output) -> PdResult<Value> {
 
 #[test]
 fn to_datetime() -> Result<(), Error> {
-    replay("pandasindex/to_datetime", |call| {
+    replay_warned("pandasindex/to_datetime", |call| {
         let input = match to_datetime_input(call.arg("arg")?)? {
             Ok(i) => i,
             Err(e) => return Ok(Err(e)),
@@ -679,7 +690,7 @@ fn to_datetime() -> Result<(), Error> {
 
 #[test]
 fn guess_datetime_format() -> Result<(), Error> {
-    replay("pandasindex/guess_datetime_format", |call| {
+    replay_warned("pandasindex/guess_datetime_format", |call| {
         let text = match arg!(call, "text") {
             Arg::Str(s) => s,
             other => return Err(err(format!("text {other:?}"))),

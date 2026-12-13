@@ -17,11 +17,11 @@ import contextlib
 import ctypes
 import datetime
 import gc
+import warnings
 from typing import Any, Callable, Iterator, Optional
 
 import numpy as np
 import pandas as pd
-from pandas._libs.tslibs.strptime import format_is_iso  # type: ignore[import-not-found]
 from pandas.tseries.api import guess_datetime_format as pandas_guess_datetime_format
 
 from parity.case import Case
@@ -138,8 +138,9 @@ def _to_datetime_arg(desc: dict[str, Any]) -> Any:
 
     ``{"container": "scalar", "value": v}``, or ``{"container": "list" | "array" |
     "index" | "series", "dtype": dtype, "values": [...]}`` with ``dtype`` one of
-    ``object``, ``int64``, ``float64``, ``bool``, or ``M8`` with a ``DatetimeIndex``
-    descriptor as ``values``.
+    ``object``, ``int64``, ``float64``, ``bool``, ``M8`` with a ``DatetimeIndex``
+    descriptor as ``values``, or ``str``: ``pd.Series(values)``, whose inferred dtype is
+    ``str``.
     """
     container = desc["container"]
     if container == "scalar":
@@ -150,6 +151,8 @@ def _to_datetime_arg(desc: dict[str, Any]) -> Any:
     values = decode(desc["values"])
     if container == "list":
         return values
+    if desc["dtype"] == "str":
+        return pd.Series(values)
     array = np.empty(len(values), dtype=object)
     array[:] = values
     if desc["dtype"] != "object":
@@ -184,19 +187,49 @@ def _frozen_type_clock() -> Iterator[None]:
         ctypes.pythonapi.PyType_Modified(ctypes.py_object(datetime.datetime))
 
 
-def to_datetime(ctx: dict[str, Any], arg: dict[str, Any], kwargs: dict[str, Any]) -> Any:
-    """``pd.to_datetime(arg, **kwargs)``, the clock frozen for ``"now"`` and ``"today"``."""
+@contextlib.contextmanager
+def _warnings_into(warned: list[dict[str, str]]) -> Iterator[None]:
+    """Every warning of the block, as ``{"category", "message"}`` appended to ``warned``.
+
+    ``warnings.catch_warnings(record=True)`` with the filter ``"always"``: a warning that
+    the filters would show once is recorded every time.
+    """
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            yield
+        finally:
+            warned.extend(
+                {"category": w.category.__name__, "message": str(w.message)} for w in caught
+            )
+
+
+def to_datetime(
+    ctx: dict[str, Any],
+    arg: dict[str, Any],
+    kwargs: dict[str, Any],
+    warned: list[dict[str, str]],
+) -> Any:
+    """``pd.to_datetime(arg, **kwargs)``, the clock frozen for ``"now"`` and ``"today"``.
+
+    The warnings of the call are appended to ``warned``.
+    """
 
     def run() -> Any:
-        with _frozen_type_clock():
+        with _frozen_type_clock(), _warnings_into(warned):
             return pd.to_datetime(_to_datetime_arg(arg), **decode(kwargs))
 
     return _call(ctx, run)
 
 
-def guess_datetime_format(ctx: dict[str, Any], text: str) -> Any:
-    """``pandas.tseries.api.guess_datetime_format(text)``."""
-    return _call(ctx, lambda: pandas_guess_datetime_format(text))
+def guess_datetime_format(ctx: dict[str, Any], text: str, warned: list[dict[str, str]]) -> Any:
+    """``pandas.tseries.api.guess_datetime_format(text)``, its warnings appended to ``warned``."""
+
+    def run() -> Any:
+        with _warnings_into(warned):
+            return pandas_guess_datetime_format(text)
+
+    return _call(ctx, run)
 
 
 _UNARY: dict[str, Callable[[Any], Any]] = {"neg": lambda a: -a, "abs": lambda a: abs(a)}
@@ -1391,18 +1424,22 @@ def _container(container: str, values: list[Any], dtype: str = "object") -> dict
     return {"container": container, "dtype": dtype, "values": values}
 
 
-def _guess_is_ported(values: list[Any]) -> bool:
-    """``format=None`` takes the guess of the first string: the port knows ISO formats."""
-    for value in values:
-        if value is None or value == NAT or (isinstance(value, float) and value != value):
-            continue
-        if isinstance(value, str):
-            if value in ("", "NaT", "nat", "NAT", "nan", "NaN", "NAN", "now", "today"):
-                continue
-            guess = pandas_guess_datetime_format(value)
-            return guess is None or bool(format_is_iso(guess))
-        return True
-    return True
+def _str_series(values: list[Any]) -> dict[str, Any]:
+    """A ``Series`` of ``values`` with the dtype pandas infers, which must be ``str``.
+
+    ``read_csv`` and a ``Series`` of provider strings hold this dtype; the case records
+    the values given, ``None`` included, which the ``str`` dtype holds as ``NaN``.
+    """
+    if not _infers_str(values):
+        raise ValueError(f"pandas infers no str dtype for {values!r}")
+    return _container("series", values, "str")
+
+
+def _infers_str(values: list[Any]) -> bool:
+    """``pd.Series(values)`` has the ``str`` dtype: strings, with ``None`` among them."""
+    if any(not (isinstance(v, str) or v is None) for v in values):
+        return False
+    return any(v is not None for v in values) and pd.Series(values).dtype == "str"
 
 
 def _berlin_isoformats(start: str, periods: int, freq: str) -> list[str]:
@@ -1468,7 +1505,70 @@ STRING_SETS: dict[str, list[Any]] = {
     "utc name": ["2024-01-01 10:00:00 UTC", "2024-01-01 11:00:00 UTC"],
     "year zero": ["0000-01-01"],
     "negative year": ["-2024-01-01"],
+    # Guessed formats that are not ISO 8601 (`array_strptime` with its regex), and strings
+    # whose format is not guessed (`dateutil` per element, after a `UserWarning`).
+    "zulu minutes": ["2024-01-01T10:15Z", "2024-01-01T11:30Z"],
+    "offset minutes": ["2024-01-01T10:15+01:00", "2024-01-02T10:15+01:00"],
+    "day month name": ["14 March 2024", "15 March 2024", None],
+    "upper month name": ["14 MARCH 2024", "15 march 2024"],
+    "day first slashes": ["13/01/2024", "14/01/2024"],
+    "month first slashes time": ["01/13/2024 10:00", "01/14/2024 11:30"],
+    "dots": ["14.03.2024", "15.03.2024"],
+    "dots then time": ["14.03.2024", "15.03.2024 10:15"],
+    "dots fraction": ["14.03.2024 10:15:30.123456", "14.03.2024 10:15:30.5"],
+    "rfc 2822": ["Thu, 14 Mar 2024 10:15:00 +0100", "Fri, 15 Mar 2024 10:15:00 +0100"],
+    "rfc 2822 offsets": ["Thu, 14 Mar 2024 10:15:00 +0100", "Sun, 31 Mar 2024 10:15:00 +0200"],
+    "month name pm": ["March 14, 2024 10:15 PM", "March 15, 2024 12:05 AM"],
+    "abbreviated month": ["Mar 14 2024", "Apr 1 2024"],
+    "dashed month": ["14-Mar-2024", "15-mar-2024"],
+    "weekday": ["Thursday, March 14, 2024", "Friday, March 15, 2024"],
+    "wrong weekday": ["Monday, March 14, 2024"],
+    "utc name minutes": ["2024-01-01 10:00 UTC", "2024-06-01 10:00 UTC"],
+    "gmt name": ["2024-01-01 10:00:00 GMT", "2024-01-02 10:00:00 GMT"],
+    "two digit year": ["14/03/24", "15/03/24"],
+    "time first": ["10:15 14.03.2024", "11:15 15.03.2024"],
+    "number then date": ["1", "2024-01-01"],
+    "quarters": ["2024Q1", "2024Q2"],
+    "word then date": ["yesterday", "2024-01-01"],
+    "day month then iso": ["14 Mar", "2024-03-14"],
+    "three dotted parts": ["1.2.2024", "2.2.2024"],
+    "month name then nan": ["March 2024", None, "April 2024"],
+    "year 99": ["0099-01-01", "0100-01-01"],
+    "year 99 month name": ["1 March 0099", "2 March 0099"],
 }
+
+# Formats given to `to_datetime` that are not ISO 8601, with the strings they parse.
+NONISO_FORMAT_CALLS: list[tuple[str, list[Any]]] = [
+    ("%d.%m.%Y %H:%M", ["14.03.2024 10:15", "1.3.2024 7:05", "14.03.2024"]),
+    ("%d %B %Y", ["14 March 2024", "1 MAY 2024", "1 \u017feptember 2024"]),
+    ("%d %b %Y %I:%M %p", ["14 Mar 2024 10:15 PM", "14 Mar 2024 12:00 am"]),
+    ("%Y-%m-%d %H:%M:%S %Z", ["2024-01-01 10:00:00 UTC", "2024-01-01 10:00:00 Europe/Berlin"]),
+    ("%Y-%m-%d %H:%M %Z", ["2024-07-01 10:00 Europe/Berlin", "2024-01-01 10:00 Europe/Berlin"]),
+    ("%Y-%m-%d %H:%M %Z", ["2024-03-31 02:30 Europe/Berlin"]),
+    ("%Y-%m-%d %H:%M %Z", ["2024-10-27 02:30 Europe/Berlin"]),
+    ("%Y-%m-%d %H:%M %Z", ["2024-01-01 10:00 utc"]),
+    ("%Y %j", ["2024 060", "2023 365", "2023 366"]),
+    ("%Y %U %w", ["2024 10 4", "2024 00 0"]),
+    ("%Y %W %a", ["2024 10 Thu", "2024 0 Mon"]),
+    ("%G-%V-%u", ["2024-11-4", "2020-53-1", "2021-53-1"]),
+    ("%y%m%d", ["240314", "690101", "680101"]),
+    ("%c", ["Thu Mar 14 10:15:00 2024"]),
+    ("%x %X", ["03/14/24 10:15:00"]),
+    ("%Y-%m-%dT%H:%M:%S.%N", ["2024-01-01T10:00:00.123456789"]),
+    ("%-m/%-d/%Y", ["3/14/2024"]),
+    ("%Y%m%d%H%M", ["202403141015"]),
+    ("%d/%m/%Y %H:%M:%S%z", ["14/03/2024 10:15:00+01:00", "14/03/2024 10:15:00-0230"]),
+    ("%Y-%m-%d %Q", ["2024-01-01 x"]),
+    ("%Y-%m-%d %", ["2024-01-01 %"]),
+    ("%Y-%m-%d % d", ["2024-01-01  1"]),
+    ("%Y %W", ["2024 10"]),
+    ("%Y-%m-%d %H:%M %Z%z", ["2024-01-01 10:00 UTC+0000"]),
+    ("%G-%V", ["2024-11"]),
+    ("%Y %V %u", ["2024 11 4"]),
+    ("%Y %j %G-%V-%u", ["2024 060 2024-11-4"]),
+    ("%Y-%m-%d", [1, 2.5, "2024-01-01"]),
+    ("%d'%m'%Y", ["14'03'2024", "14\u02bc03\u02bc2024"]),
+]
 
 STRING_KWARGS: list[dict[str, Any]] = [
     {},
@@ -1559,10 +1659,7 @@ def _to_datetime_case() -> Case:
     )
     calls: list[tuple[str, dict[str, Any], dict[str, Any]]] = []
     for name, values in STRING_SETS.items():
-        guess_ok = _guess_is_ported(values)
         for kwargs in STRING_KWARGS:
-            if "format" not in kwargs and not guess_ok:
-                continue
             text = " ".join(f"{k}={v}" for k, v in kwargs.items())
             for container in ["list", "series"]:
                 calls.append(
@@ -1585,13 +1682,26 @@ def _to_datetime_case() -> Case:
                         {**kwargs, "errors": "coerce"},
                     )
                 )
-        if guess_ok:
-            calls.append((f"strings {name} index utc", _container("index", values), {"utc": True}))
+        calls.append((f"strings {name} index utc", _container("index", values), {"utc": True}))
+        for kwargs in _kwargs_list([{}, {"utc": True}, {"errors": "coerce"}]):
+            if not _infers_str(values):
+                continue
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            calls.append((f"strings {name} str series {text}", _str_series(values), kwargs))
         calls.append(
             (f"strings {name} array mixed", _container("array", values), {"format": "mixed"})
         )
+    for fmt, values in NONISO_FORMAT_CALLS:
+        for extra in _kwargs_list([{}, {"exact": False}, {"errors": "coerce"}, {"utc": True}]):
+            text = " ".join(f"{k}={v}" for k, v in extra.items())
+            calls.append(
+                (
+                    f"strings format {fmt!r} {values!r} {text}",
+                    _container("list", values),
+                    {"format": fmt, **extra},
+                )
+            )
     for name, values in _datetime_elements().items():
-        guess_ok = _guess_is_ported(values)
         for kwargs in _kwargs_list(
             [
                 {},
@@ -1603,8 +1713,6 @@ def _to_datetime_case() -> Case:
                 {"unit": "ms", "utc": True},
             ]
         ):
-            if "format" not in kwargs and "unit" not in kwargs and not guess_ok:
-                continue
             text = " ".join(f"{k}={v}" for k, v in kwargs.items())
             calls.append((f"objects {name} {text}", _container("list", values), kwargs))
     # Numeric arrays and Series, with and without unit.
@@ -1804,7 +1912,7 @@ def _to_datetime_case() -> Case:
     calls.append(("exact with ISO8601", dates, {"format": "ISO8601", "exact": False}))
     calls.append(("format and unit", dates, {"format": "%Y-%m-%d", "unit": "s"}))
     for label, arg, kwargs in calls:
-        case.call(label, CTX, arg, kwargs)
+        case.call(label, CTX, arg, kwargs, [])
     # "now" and "today" read the clock (`parse_today_now`): `Timestamp.now(timezone.utc)`
     # for "now" with `utc=True`, else the local wall time; once per value and again when
     # a finer resolution makes pandas parse the values a second time.
@@ -1841,6 +1949,7 @@ def _to_datetime_case() -> Case:
                         ctx,
                         _container(container, values),
                         kwargs,
+                        [],
                     )
     return case
 
@@ -1871,13 +1980,10 @@ def _guess_case() -> Case:
     case = dtu_target._case(
         "pandasindex/guess_datetime_format",
         guess_datetime_format,
-        "guess_datetime_format of the strings to_datetime sees, where the guess is None or "
-        "an ISO 8601 format.",
+        "guess_datetime_format of the strings to_datetime sees, with its warnings.",
     )
     for text in GUESS_STRINGS:
-        guess = pandas_guess_datetime_format(text)
-        if guess is None or format_is_iso(guess):
-            case.call(f"guess_datetime_format {text!r}", CTX, text)
+        case.call(f"guess_datetime_format {text!r}", CTX, text, [])
     return case
 
 

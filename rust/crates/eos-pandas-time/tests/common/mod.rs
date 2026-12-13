@@ -637,6 +637,42 @@ pub fn replay(
     Ok(())
 }
 
+/// [`replay`] of a function whose recorder appends the warnings of the call to the
+/// argument `warned`: the warnings the port issues are compared with it after the call.
+pub fn replay_warned(
+    name: &str,
+    run: impl Fn(&Call) -> Result<PdResult<Value>, Error>,
+) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let ctx = context(call)?;
+        let probe = ctx.clone();
+        let (outcome, warned) = with_context(ctx, || eos_pandas_time::warn::catch(|| run(call)));
+        report.add(call.compare_outcome(outcome?));
+        report.add(call.compare_after("warned", warnings_value(&warned)));
+        if call.changed().any(|n| n == "ctx") {
+            report.add(call.compare_after("ctx", ctx_after(call, probe.clock_reads())?));
+        }
+    }
+    report.finish();
+    Ok(())
+}
+
+/// The recorder's `warned` list: `{"category", "message"}` per warning.
+fn warnings_value(warned: &[eos_pandas_time::warn::Warning]) -> Value {
+    Value::List(
+        warned
+            .iter()
+            .map(|w| {
+                map(vec![
+                    ("category", s(w.category)),
+                    ("message", s(&w.message)),
+                ])
+            })
+            .collect(),
+    )
+}
+
 /// Decodes the argument `name`; an exception while building it is the outcome.
 macro_rules! arg {
     ($call:expr, $name:expr) => {

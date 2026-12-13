@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandasindex/guess_datetime_format",
  "function": "parity.targets.pandasindex:guess_datetime_format",
- "description": "guess_datetime_format of the strings to_datetime sees, where the guess is None or an ISO 8601 format.",
+ "description": "guess_datetime_format of the strings to_datetime sees, with its warnings.",
  "causes": true,
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
@@ -48,9 +48,34 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": ""
+    "text": "",
+    "warned": []
    },
    "result": null
+  },
+  {
+   "label": "guess_datetime_format ' 2024-01-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": " 2024-01-01",
+    "warned": []
+   },
+   "result": " %Y-%m-%d"
+  },
+  {
+   "label": "guess_datetime_format '-2024-01-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "-2024-01-01",
+    "warned": []
+   },
+   "result": "-%Y-%m-%d"
   },
   {
    "label": "guess_datetime_format '0000-01-01'",
@@ -59,9 +84,118 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "0000-01-01"
+    "text": "0000-01-01",
+    "warned": []
    },
    "result": null
+  },
+  {
+   "label": "guess_datetime_format '0099-01-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "0099-01-01",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '01/02/2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "01/02/2024",
+    "warned": []
+   },
+   "result": "%m/%d/%Y"
+  },
+  {
+   "label": "guess_datetime_format '01/13/2024 10:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "01/13/2024 10:00",
+    "warned": []
+   },
+   "result": "%m/%d/%Y %H:%M"
+  },
+  {
+   "label": "guess_datetime_format '01/14/2024 11:30'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "01/14/2024 11:30",
+    "warned": []
+   },
+   "result": "%m/%d/%Y %H:%M"
+  },
+  {
+   "label": "guess_datetime_format '0100-01-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "0100-01-01",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '03/04/2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "03/04/2024",
+    "warned": []
+   },
+   "result": "%m/%d/%Y"
+  },
+  {
+   "label": "guess_datetime_format '1'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "1",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '1 March 0099'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "1 March 0099",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '1.2.2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "1.2.2024",
+    "warned": []
+   },
+   "result": "%m.%d.%Y"
   },
   {
    "label": "guess_datetime_format '1.5'",
@@ -70,7 +204,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "1.5"
+    "text": "1.5",
+    "warned": []
    },
    "result": null
   },
@@ -81,7 +216,296 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "10:00"
+    "text": "10:00",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '10:15 14.03.2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "10:15 14.03.2024",
+    "warned": []
+   },
+   "result": "%H:%M %d.%m.%Y",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %H:%M %d.%m.%Y format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '11:15 15.03.2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "11:15 15.03.2024",
+    "warned": []
+   },
+   "result": "%H:%d %M.%m.%Y",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %H:%d %M.%m.%Y format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '13/01/2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "13/01/2024",
+    "warned": []
+   },
+   "result": "%d/%m/%Y",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %d/%m/%Y format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '14 MARCH 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14 MARCH 2024",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '14 Mar'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14 Mar",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '14 March 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14 March 2024",
+    "warned": []
+   },
+   "result": "%d %B %Y"
+  },
+  {
+   "label": "guess_datetime_format '14-Mar-2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14-Mar-2024",
+    "warned": []
+   },
+   "result": "%d-%b-%Y"
+  },
+  {
+   "label": "guess_datetime_format '14.03.2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14.03.2024",
+    "warned": []
+   },
+   "result": "%d.%m.%Y",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %d.%m.%Y format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '14.03.2024 10:15:30.123456'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14.03.2024 10:15:30.123456",
+    "warned": []
+   },
+   "result": "%d.%m.%Y %H:%M:%S.%f",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %d.%m.%Y %H:%M:%S.%f format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '14.03.2024 10:15:30.5'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14.03.2024 10:15:30.5",
+    "warned": []
+   },
+   "result": "%d.%m.%Y %H:%M:%S.%f",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %d.%m.%Y %H:%M:%S.%f format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '14/01/2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14/01/2024",
+    "warned": []
+   },
+   "result": "%d/%m/%Y",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %d/%m/%Y format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '14/03/24'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "14/03/24",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '15 March 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "15 March 2024",
+    "warned": []
+   },
+   "result": "%d %B %Y"
+  },
+  {
+   "label": "guess_datetime_format '15 march 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "15 march 2024",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '15-mar-2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "15-mar-2024",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '15.03.2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "15.03.2024",
+    "warned": []
+   },
+   "result": "%d.%m.%Y",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %d.%m.%Y format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '15.03.2024 10:15'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "15.03.2024 10:15",
+    "warned": []
+   },
+   "result": "%d.%m.%Y %H:%M",
+   "after": {
+    "warned": [
+     {
+      "category": "UserWarning",
+      "message": "Parsing dates in %d.%m.%Y %H:%M format when dayfirst=False (the default) was specified. Pass `dayfirst=True` or specify a format to silence this warning."
+     }
+    ]
+   }
+  },
+  {
+   "label": "guess_datetime_format '15/03/24'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "15/03/24",
+    "warned": []
    },
    "result": null
   },
@@ -92,7 +516,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "1500-01-01"
+    "text": "1500-01-01",
+    "warned": []
    },
    "result": "%Y-%m-%d"
   },
@@ -103,7 +528,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "1700000000"
+    "text": "1700000000",
+    "warned": []
    },
    "result": null
   },
@@ -114,9 +540,34 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "1700000001"
+    "text": "1700000001",
+    "warned": []
    },
    "result": null
+  },
+  {
+   "label": "guess_datetime_format '2 March 0099'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2 March 0099",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '2.2.2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2.2.2024",
+    "warned": []
+   },
+   "result": "%m.%d.%Y"
   },
   {
    "label": "guess_datetime_format '2024'",
@@ -125,7 +576,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024"
+    "text": "2024",
+    "warned": []
    },
    "result": "%Y"
   },
@@ -136,7 +588,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024 01 01"
+    "text": "2024 01 01",
+    "warned": []
    },
    "result": "%Y %m %d"
   },
@@ -147,7 +600,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01"
+    "text": "2024-01",
+    "warned": []
    },
    "result": "%Y-%m"
   },
@@ -158,9 +612,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01"
+    "text": "2024-01-01",
+    "warned": []
    },
    "result": "%Y-%m-%d"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01 '",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01 ",
+    "warned": []
+   },
+   "result": "%Y-%m-%d "
   },
   {
    "label": "guess_datetime_format '2024-01-01 00:00:00+00:00'",
@@ -169,7 +636,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 00:00:00+00:00"
+    "text": "2024-01-01 00:00:00+00:00",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S%z"
   },
@@ -180,7 +648,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 00:00:00.000000001"
+    "text": "2024-01-01 00:00:00.000000001",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S.%f"
   },
@@ -191,7 +660,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 01:00:00+00:00"
+    "text": "2024-01-01 01:00:00+00:00",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S%z"
   },
@@ -202,9 +672,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10"
+    "text": "2024-01-01 10",
+    "warned": []
    },
    "result": "%Y-%m-%d %H"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01 10:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01 10:00 UTC",
+    "warned": []
+   },
+   "result": "%Y-%m-%d %H:%M %Z"
   },
   {
    "label": "guess_datetime_format '2024-01-01 10:00:00'",
@@ -213,9 +696,34 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00"
+    "text": "2024-01-01 10:00:00",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01 10:00:00 +01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01 10:00:00 +01:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%d %H:%M:%S %z"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01 10:00:00 GMT'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01 10:00:00 GMT",
+    "warned": []
+   },
+   "result": "%Y-%m-%d %H:%M:%S %Z"
   },
   {
    "label": "guess_datetime_format '2024-01-01 10:00:00 PM'",
@@ -224,9 +732,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00 PM"
+    "text": "2024-01-01 10:00:00 PM",
+    "warned": []
    },
    "result": null
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01 10:00:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01 10:00:00 UTC",
+    "warned": []
+   },
+   "result": "%Y-%m-%d %H:%M:%S %Z"
   },
   {
    "label": "guess_datetime_format '2024-01-01 10:00:00+0100'",
@@ -235,7 +756,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00+0100"
+    "text": "2024-01-01 10:00:00+0100",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S%z"
   },
@@ -246,7 +768,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00+01:00"
+    "text": "2024-01-01 10:00:00+01:00",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S%z"
   },
@@ -257,7 +780,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00+01:00:30"
+    "text": "2024-01-01 10:00:00+01:00:30",
+    "warned": []
    },
    "result": null
   },
@@ -268,7 +792,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00+02:00"
+    "text": "2024-01-01 10:00:00+02:00",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S%z"
   },
@@ -279,7 +804,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00.000"
+    "text": "2024-01-01 10:00:00.000",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S.%f"
   },
@@ -290,7 +816,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00.000000001"
+    "text": "2024-01-01 10:00:00.000000001",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S.%f"
   },
@@ -301,7 +828,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00.000001"
+    "text": "2024-01-01 10:00:00.000001",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S.%f"
   },
@@ -312,7 +840,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00.1234567"
+    "text": "2024-01-01 10:00:00.1234567",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S.%f"
   },
@@ -323,7 +852,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00.123456789+05:30"
+    "text": "2024-01-01 10:00:00.123456789+05:30",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S.%f%z"
   },
@@ -334,7 +864,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00.5"
+    "text": "2024-01-01 10:00:00.5",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S.%f"
   },
@@ -345,7 +876,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 10:00:00Z"
+    "text": "2024-01-01 10:00:00Z",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S%z"
   },
@@ -356,9 +888,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 11"
+    "text": "2024-01-01 11",
+    "warned": []
    },
    "result": "%Y-%m-%d %H"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01 11:00:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01 11:00:00 UTC",
+    "warned": []
+   },
+   "result": "%Y-%m-%d %H:%M:%S %Z"
   },
   {
    "label": "guess_datetime_format '2024-01-01 11:00:00+0100'",
@@ -367,7 +912,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 11:00:00+0100"
+    "text": "2024-01-01 11:00:00+0100",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S%z"
   },
@@ -378,7 +924,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01 25:00"
+    "text": "2024-01-01 25:00",
+    "warned": []
    },
    "result": null
   },
@@ -389,9 +936,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T10:00"
+    "text": "2024-01-01T10:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01T10:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01T10:00+01:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M%z"
   },
   {
    "label": "guess_datetime_format '2024-01-01T10:00:00+05:30'",
@@ -400,7 +960,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T10:00:00+05:30"
+    "text": "2024-01-01T10:00:00+05:30",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -411,7 +972,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T10:00:00-0800"
+    "text": "2024-01-01T10:00:00-0800",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -422,7 +984,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T10:00:00.123456789"
+    "text": "2024-01-01T10:00:00.123456789",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S.%f"
   },
@@ -433,7 +996,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T10:00:00.5"
+    "text": "2024-01-01T10:00:00.5",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S.%f"
   },
@@ -444,9 +1008,34 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T10:00:00Z"
+    "text": "2024-01-01T10:00:00Z",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01T10:15+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01T10:15+01:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01T10:15Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01T10:15Z",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M%z"
   },
   {
    "label": "guess_datetime_format '2024-01-01T11:00:00+00:00'",
@@ -455,7 +1044,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T11:00:00+00:00"
+    "text": "2024-01-01T11:00:00+00:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -466,9 +1056,34 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-01T11:00:00Z"
+    "text": "2024-01-01T11:00:00Z",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01T11:30Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01T11:30Z",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-01t11:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-01t11:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dt%H:%M"
   },
   {
    "label": "guess_datetime_format '2024-01-02'",
@@ -477,9 +1092,34 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-01-02"
+    "text": "2024-01-02",
+    "warned": []
    },
    "result": "%Y-%m-%d"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-02 10:00:00 GMT'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-02 10:00:00 GMT",
+    "warned": []
+   },
+   "result": "%Y-%m-%d %H:%M:%S %Z"
+  },
+  {
+   "label": "guess_datetime_format '2024-01-02T10:15+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-01-02T10:15+01:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M%z"
   },
   {
    "label": "guess_datetime_format '2024-02'",
@@ -488,7 +1128,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-02"
+    "text": "2024-02",
+    "warned": []
    },
    "result": "%Y-%m"
   },
@@ -499,9 +1140,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-02-30"
+    "text": "2024-02-30",
+    "warned": []
    },
    "result": null
+  },
+  {
+   "label": "guess_datetime_format '2024-03-14'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-03-14",
+    "warned": []
+   },
+   "result": "%Y-%m-%d"
   },
   {
    "label": "guess_datetime_format '2024-03-30T22:00:00+01:00'",
@@ -510,7 +1164,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-30T22:00:00+01:00"
+    "text": "2024-03-30T22:00:00+01:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -521,7 +1176,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-30T23:00:00+01:00"
+    "text": "2024-03-30T23:00:00+01:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -532,7 +1188,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T00:00"
+    "text": "2024-03-31T00:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -543,7 +1200,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T00:00:00+01:00"
+    "text": "2024-03-31T00:00:00+01:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -554,7 +1212,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T00:15"
+    "text": "2024-03-31T00:15",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -565,7 +1224,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T00:30"
+    "text": "2024-03-31T00:30",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -576,7 +1236,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T00:45"
+    "text": "2024-03-31T00:45",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -587,7 +1248,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T01:00"
+    "text": "2024-03-31T01:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -598,7 +1260,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T01:00:00+01:00"
+    "text": "2024-03-31T01:00:00+01:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -609,7 +1272,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T01:15"
+    "text": "2024-03-31T01:15",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -620,7 +1284,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T01:30"
+    "text": "2024-03-31T01:30",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -631,7 +1296,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T01:45"
+    "text": "2024-03-31T01:45",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -642,7 +1308,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T02:00"
+    "text": "2024-03-31T02:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -653,7 +1320,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T02:15"
+    "text": "2024-03-31T02:15",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -664,7 +1332,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T02:30"
+    "text": "2024-03-31T02:30",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -675,7 +1344,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T02:45"
+    "text": "2024-03-31T02:45",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -686,7 +1356,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T03:00"
+    "text": "2024-03-31T03:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -697,7 +1368,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T03:00:00+02:00"
+    "text": "2024-03-31T03:00:00+02:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -708,7 +1380,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T03:15"
+    "text": "2024-03-31T03:15",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -719,7 +1392,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T03:30"
+    "text": "2024-03-31T03:30",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -730,7 +1404,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T03:45"
+    "text": "2024-03-31T03:45",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M"
   },
@@ -741,7 +1416,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-03-31T04:00:00+02:00"
+    "text": "2024-03-31T04:00:00+02:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -752,9 +1428,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-06"
+    "text": "2024-06",
+    "warned": []
    },
    "result": "%Y-%m"
+  },
+  {
+   "label": "guess_datetime_format '2024-06-01 10:00 UTC'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-06-01 10:00 UTC",
+    "warned": []
+   },
+   "result": "%Y-%m-%d %H:%M %Z"
   },
   {
    "label": "guess_datetime_format '2024-06-01T12:00:00+00:00'",
@@ -763,7 +1452,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-06-01T12:00:00+00:00"
+    "text": "2024-06-01T12:00:00+00:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -774,7 +1464,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-06-01T12:00:00.123000+00:00"
+    "text": "2024-06-01T12:00:00.123000+00:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S.%f%z"
   },
@@ -785,7 +1476,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-06-01T12:15:00+00:00"
+    "text": "2024-06-01T12:15:00+00:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -796,7 +1488,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-1-5 3:04:05"
+    "text": "2024-1-5 3:04:05",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S"
   },
@@ -807,7 +1500,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-1-6 3:04:05"
+    "text": "2024-1-6 3:04:05",
+    "warned": []
    },
    "result": "%Y-%m-%d %H:%M:%S"
   },
@@ -818,7 +1512,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-10-27T00:00:00+02:00"
+    "text": "2024-10-27T00:00:00+02:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -829,7 +1524,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-10-27T01:00:00+02:00"
+    "text": "2024-10-27T01:00:00+02:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -840,7 +1536,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-10-27T02:00:00+01:00"
+    "text": "2024-10-27T02:00:00+01:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -851,7 +1548,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-10-27T02:00:00+02:00"
+    "text": "2024-10-27T02:00:00+02:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -862,7 +1560,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-10-27T03:00:00+01:00"
+    "text": "2024-10-27T03:00:00+01:00",
+    "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
@@ -873,7 +1572,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-13-01"
+    "text": "2024-13-01",
+    "warned": []
    },
    "result": null
   },
@@ -884,7 +1584,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024-W01"
+    "text": "2024-W01",
+    "warned": []
    },
    "result": null
   },
@@ -895,7 +1596,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024.01.02"
+    "text": "2024.01.02",
+    "warned": []
    },
    "result": "%Y.%m.%d"
   },
@@ -906,7 +1608,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024.01.03"
+    "text": "2024.01.03",
+    "warned": []
    },
    "result": "%Y.%m.%d"
   },
@@ -917,7 +1620,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2024/01/02"
+    "text": "2024/01/02",
+    "warned": []
    },
    "result": "%Y/%m/%d"
   },
@@ -928,9 +1632,22 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "20240101"
+    "text": "20240101",
+    "warned": []
    },
    "result": "%Y%m%d"
+  },
+  {
+   "label": "guess_datetime_format '20240101T1000'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "20240101T1000",
+    "warned": []
+   },
+   "result": "%Y%m%dT%H%M"
   },
   {
    "label": "guess_datetime_format '20240102'",
@@ -939,9 +1656,34 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "20240102"
+    "text": "20240102",
+    "warned": []
    },
    "result": "%Y%m%d"
+  },
+  {
+   "label": "guess_datetime_format '2024Q1'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024Q1",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format '2024Q2'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024Q2",
+    "warned": []
+   },
+   "result": null
   },
   {
    "label": "guess_datetime_format '2025'",
@@ -950,7 +1692,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2025"
+    "text": "2025",
+    "warned": []
    },
    "result": "%Y"
   },
@@ -961,9 +1704,142 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "2300-01-01"
+    "text": "2300-01-01",
+    "warned": []
    },
    "result": "%Y-%m-%d"
+  },
+  {
+   "label": "guess_datetime_format 'Apr 1 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Apr 1 2024",
+    "warned": []
+   },
+   "result": "%b %d %Y"
+  },
+  {
+   "label": "guess_datetime_format 'April 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "April 2024",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format 'Feb 2 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Feb 2 2024",
+    "warned": []
+   },
+   "result": "%b %d %Y"
+  },
+  {
+   "label": "guess_datetime_format 'Fri, 15 Mar 2024 10:15:00 +0100'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Fri, 15 Mar 2024 10:15:00 +0100",
+    "warned": []
+   },
+   "result": "%a, %d %b %Y %H:%M:%S %z"
+  },
+  {
+   "label": "guess_datetime_format 'Friday, March 15, 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Friday, March 15, 2024",
+    "warned": []
+   },
+   "result": "%A, %B %d, %Y"
+  },
+  {
+   "label": "guess_datetime_format 'Jan 1 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Jan 1 2024",
+    "warned": []
+   },
+   "result": "%b %d %Y"
+  },
+  {
+   "label": "guess_datetime_format 'Mar 14 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Mar 14 2024",
+    "warned": []
+   },
+   "result": "%b %d %Y"
+  },
+  {
+   "label": "guess_datetime_format 'March 14, 2024 10:15 PM'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "March 14, 2024 10:15 PM",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format 'March 15, 2024 12:05 AM'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "March 15, 2024 12:05 AM",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format 'March 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "March 2024",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format 'Monday, March 14, 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Monday, March 14, 2024",
+    "warned": []
+   },
+   "result": "Monday, %B %d, %Y"
   },
   {
    "label": "guess_datetime_format 'NaT'",
@@ -972,9 +1848,46 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "NaT"
+    "text": "NaT",
+    "warned": []
    },
    "result": null
+  },
+  {
+   "label": "guess_datetime_format 'Sun, 31 Mar 2024 10:15:00 +0200'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Sun, 31 Mar 2024 10:15:00 +0200",
+    "warned": []
+   },
+   "result": "%a, %d %b %Y %H:%M:%S %z"
+  },
+  {
+   "label": "guess_datetime_format 'Thu, 14 Mar 2024 10:15:00 +0100'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Thu, 14 Mar 2024 10:15:00 +0100",
+    "warned": []
+   },
+   "result": "%a, %d %b %Y %H:%M:%S %z"
+  },
+  {
+   "label": "guess_datetime_format 'Thursday, March 14, 2024'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "Thursday, March 14, 2024",
+    "warned": []
+   },
+   "result": "%A, %B %d, %Y"
   },
   {
    "label": "guess_datetime_format 'garbage'",
@@ -983,7 +1896,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "garbage"
+    "text": "garbage",
+    "warned": []
    },
    "result": null
   },
@@ -994,7 +1908,8 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "nan"
+    "text": "nan",
+    "warned": []
    },
    "result": null
   },
@@ -1005,7 +1920,20 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "text": "not a date"
+    "text": "not a date",
+    "warned": []
+   },
+   "result": null
+  },
+  {
+   "label": "guess_datetime_format 'yesterday'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "yesterday",
+    "warned": []
    },
    "result": null
   }
