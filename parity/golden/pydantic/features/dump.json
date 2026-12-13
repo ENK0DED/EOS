@@ -937,6 +937,124 @@
    }
   },
   {
+   "label": "AnnotatedFieldInfo {}",
+   "args": {
+    "model": "AnnotatedFieldInfo",
+    "data": {
+     "X": 6,
+     "f": true
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": 6,
+      "y": 3,
+      "z": 0,
+      "w": 1,
+      "d": 2,
+      "e": 0,
+      "s": 4,
+      "t": 5,
+      "n": 7,
+      "pet": null
+     }
+    },
+    "json": {
+     "ok": "{\"x\":6,\"y\":3,\"z\":0,\"w\":1,\"d\":2,\"e\":0,\"s\":4,\"t\":5,\"n\":7,\"pet\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnnotatedFieldInfo {'by_alias': True}",
+   "args": {
+    "model": "AnnotatedFieldInfo",
+    "data": {
+     "X": 6,
+     "f": true
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "X": 6,
+      "Y": 3,
+      "b": 0,
+      "wa": 1,
+      "da": 2,
+      "e": 0,
+      "sa": 4,
+      "ta": 5,
+      "n": 7,
+      "pet": null
+     }
+    },
+    "json": {
+     "ok": "{\"X\":6,\"Y\":3,\"b\":0,\"wa\":1,\"da\":2,\"e\":0,\"sa\":4,\"ta\":5,\"n\":7,\"pet\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnnotatedFieldInfo {'by_alias': True, 'mode': 'json'}",
+   "args": {
+    "model": "AnnotatedFieldInfo",
+    "data": {
+     "X": 6,
+     "f": true
+    },
+    "options": {
+     "by_alias": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "X": 6,
+      "Y": 3,
+      "b": 0,
+      "wa": 1,
+      "da": 2,
+      "e": 0,
+      "sa": 4,
+      "ta": 5,
+      "n": 7,
+      "pet": null
+     }
+    },
+    "json": {
+     "ok": "{\"X\":6,\"Y\":3,\"b\":0,\"wa\":1,\"da\":2,\"e\":0,\"sa\":4,\"ta\":5,\"n\":7,\"pet\":null}"
+    }
+   }
+  },
+  {
+   "label": "AnnotatedFieldInfo {'exclude_defaults': True}",
+   "args": {
+    "model": "AnnotatedFieldInfo",
+    "data": {
+     "X": 6,
+     "f": true
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": 6
+     }
+    },
+    "json": {
+     "ok": "{\"x\":6}"
+    }
+   }
+  },
+  {
    "label": "AnyField pairs {'include': {'x': {-1}}} {}",
    "args": {
     "model": "AnyField",

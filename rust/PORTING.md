@@ -4653,17 +4653,32 @@ that was made to the port, and the first call that then failed.
   the constraints of the field's `Field(...)` into `FieldInfo.metadata` first, then the
   items of the outer `Annotated` (a nested `Annotated` flattened, its inner items first),
   and applies them in that order; where constraints become after validators (on a union,
-  on `Optional`) the first applied fails first. `Meta::FieldInfo` (built by
-  `Meta::field_info(&Field)`, with the `discriminator`) is a `Field(...)` inside
-  `Annotated` and `Meta::StringConstraints` a `StringConstraints(...)`: both keep their
-  place and expand into their items where they stand, as pydantic's `__iter__` does.
-  `Meta::text` is the repr Python writes for an item below the top level
-  (`FieldInfo(annotation=NoneType, required=True, discriminator='kind', metadata=[...])`,
-  the dataclass repr of `StringConstraints`, `AllowInfNan(...)` and
-  `_PydanticGeneralMetadata(...)`), except for validators, whose repr holds an address;
-  `Meta::item_texts` gives the expanded texts as `FieldInfo.metadata` shows them. Cases
-  `pydantic/features/metadata/validate` (a `Field(...)` constraint applied after the
-  outer item fails call 0) and `annotated_reprs`.
+  on `Optional`) the first applied fails first. Within one `Field(...)` the order is that
+  of the keywords of `Field` (`strict`, `gt`, `ge`, `lt`, `le`, `multiple_of`,
+  `min_length`, `max_length`, `allow_inf_nan`, then `_PydanticGeneralMetadata` of
+  `pattern`), whatever the order of the builder calls (`Field::all_metadata`).
+  `Meta::FieldInfo` holds a `FieldInfo`, one object of `Field(...)` inside `Annotated`
+  (`Meta::field_info(&Field)`): its clones are the same object (`FieldInfo::is_same`,
+  Python's `is` and `==` of a `FieldInfo`), a second `Meta::field_info` call another
+  one. Below the top level of a field it keeps its place and expands into its metadata
+  and `discriminator` where it stands, as `Meta::StringConstraints` does. In the
+  top-level `Annotated` of a field it is merged as `FieldInfo._construct` merges: each
+  attribute a `Field` sets (default or factory, alias with the validation and
+  serialization alias it implies, description, title, examples, exclude, frozen, repr,
+  validate_default, deprecated, discriminator; two `json_schema_extra` dicts merge) holds
+  unless a later `Field` or the assigned one sets it, a default and a factory from two
+  of them raise `TypeError` "cannot specify both default and default_factory", and its
+  metadata follows the assigned field's (`ModelField::metadata`). `Meta::text` is the
+  repr Python writes for an item below the top level (`FieldInfo(annotation=NoneType,
+  required=False, default=3, alias='X', alias_priority=2, description='flag',
+  metadata=[Ge(ge=5)])` with the attributes set in the order of `__slots__`, without an
+  `exclude_if` function, whose repr holds an address; the dataclass repr of
+  `StringConstraints`, `AllowInfNan(...)` and `_PydanticGeneralMetadata(...)`), except
+  for validators, whose repr holds an address; `Meta::item_texts` gives the expanded texts
+  as `FieldInfo.metadata` shows them. Cases `pydantic/features/metadata/validate` (a
+  `Field(...)` constraint applied after the outer item fails call 0; the fields of
+  `AnnotatedFieldInfo`), `annotated_reprs`, `describe` (`AnnotatedFieldInfo`), `dump`,
+  `declared` and `direct` (the identity of a reused `Field(ge=1)`).
 - **Numeric bounds at declaration and in `_validators.py`**: an int schema takes a bound
   by lax int validation (`gt="1"`, `ge=" 2_0 "` and `gt=1.0` are ints; `gt=1.5`, a float
   beyond `i64` such as `1e30` and `"x"` raise the `SchemaError` "must be coercible to an

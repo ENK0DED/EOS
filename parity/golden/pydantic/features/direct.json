@@ -222,6 +222,32 @@
      null
     ]
    }
+  },
+  {
+   "label": "FieldInfo reused in two annotations",
+   "args": {
+    "name": "FieldInfo reused in two annotations"
+   },
+   "result": {
+    "ok": {
+     "is": true,
+     "eq": true,
+     "repr": "FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=1)])"
+    }
+   }
+  },
+  {
+   "label": "FieldInfo of two equal Field calls",
+   "args": {
+    "name": "FieldInfo of two equal Field calls"
+   },
+   "result": {
+    "ok": {
+     "is": false,
+     "eq": false,
+     "repr": "FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=1)])"
+    }
+   }
   }
  ]
 }

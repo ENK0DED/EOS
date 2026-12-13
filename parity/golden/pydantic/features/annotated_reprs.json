@@ -143,6 +143,62 @@
     "field": "tagged"
    },
    "result": ["FieldInfo(annotation=NoneType, required=True, discriminator='kind')"]
+  },
+  {
+   "label": "field_lengths",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_lengths"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=5)])"]
+  },
+  {
+   "label": "field_keywords",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_keywords"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Gt(gt=0), AllowInfNan(allow_inf_nan=False)])"]
+  },
+  {
+   "label": "field_general",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_general"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[AllowInfNan(allow_inf_nan=False), _PydanticGeneralMetadata(pattern='x')])"]
+  },
+  {
+   "label": "field_bounds_reversed",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_bounds_reversed"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=1), Lt(lt=8), Le(le=9), MultipleOf(multiple_of=3)])"]
+  },
+  {
+   "label": "field_attributes",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_attributes"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=False, default=3, alias='X', alias_priority=2, description='flag', metadata=[Ge(ge=5)])"]
+  },
+  {
+   "label": "field_more",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_more"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=True, alias_priority=2, validation_alias='v', serialization_alias='s', title='t', examples=[1], exclude=True, deprecated='old', json_schema_extra={'a': 1}, frozen=True, validate_default=True, repr=False)"]
+  },
+  {
+   "label": "field_factory",
+   "args": {
+    "model": "AnnotatedReprs",
+    "field": "field_factory"
+   },
+   "result": ["FieldInfo(annotation=NoneType, required=False, default_factory=list)"]
   }
  ]
 }

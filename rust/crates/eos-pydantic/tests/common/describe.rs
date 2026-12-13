@@ -3,7 +3,7 @@
 
 use eos_parity::Value as Golden;
 use eos_pydantic::schema::{
-    Config, Default, Extra, Field, FieldValidatorFn, Meta, ModelClass, ModelValidatorFn, Type,
+    Config, Default, Extra, FieldValidatorFn, Meta, ModelClass, ModelField, ModelValidatorFn, Type,
     ValidationAlias,
 };
 use eos_pydantic::value::Value;
@@ -82,12 +82,7 @@ pub fn description(class: &ModelClass) -> Golden {
                 ),
                 (
                     "metadata",
-                    Golden::List(
-                        field_metadata(&field.annotation, info)
-                            .into_iter()
-                            .map(Golden::Str)
-                            .collect(),
-                    ),
+                    Golden::List(field_metadata(field).into_iter().map(Golden::Str).collect()),
                 ),
                 ("discriminator", optional_str(info.discriminator.as_ref())),
                 (
@@ -299,22 +294,20 @@ fn bare_annotation(annotation: &Type) -> &Type {
     }
 }
 
-/// `FieldInfo.metadata`: the metadata of `Field(...)`, then the outer `Annotated`'s, as the
-/// texts of the recorder.
-fn field_metadata(annotation: &Type, info: &Field) -> Vec<String> {
-    let mut outer = Vec::new();
-    let mut current = annotation;
-    while let Type::Annotated(inner, metadata) = current {
-        outer.splice(0..0, metadata.iter().cloned());
-        current = inner;
+/// `FieldInfo.metadata` ([`ModelField::metadata`]) as the texts of the recorder.
+fn field_metadata(field: &ModelField) -> Vec<String> {
+    let mut metadata = field.metadata();
+    // `StrictBool` is `Annotated[bool, Strict()]`, after the metadata of `Field(...)`.
+    let mut inner = &field.annotation;
+    while let Type::Annotated(annotated, _) = inner {
+        inner = annotated;
     }
-    // `StrictBool` is `Annotated[bool, Strict()]`.
-    if matches!(current, Type::StrictBool) {
-        outer.insert(0, Meta::Strict(true));
+    if matches!(inner, Type::StrictBool) {
+        let at = field.field.all_metadata().len();
+        metadata.insert(at, Meta::Strict(true));
     }
-    info.all_metadata()
+    metadata
         .iter()
-        .chain(outer.iter())
         .flat_map(|meta| {
             // `Meta::General` holds `_PydanticGeneralMetadata` and `AllowInfNan` together.
             let text = meta.text();

@@ -383,6 +383,33 @@
    }
   },
   {
+   "label": "Annotated default_factory, assigned default",
+   "args": {
+    "name": "Annotated default_factory, assigned default"
+   },
+   "result": {
+    "raised": ["TypeError", "cannot specify both default and default_factory"]
+   }
+  },
+  {
+   "label": "Annotated default, assigned default_factory",
+   "args": {
+    "name": "Annotated default, assigned default_factory"
+   },
+   "result": {
+    "raised": ["TypeError", "cannot specify both default and default_factory"]
+   }
+  },
+  {
+   "label": "Annotated default and default_factory",
+   "args": {
+    "name": "Annotated default and default_factory"
+   },
+   "result": {
+    "raised": ["TypeError", "cannot specify both default and default_factory"]
+   }
+  },
+  {
    "label": "validate_by_alias and validate_by_name False",
    "args": {
     "name": "validate_by_alias and validate_by_name False"

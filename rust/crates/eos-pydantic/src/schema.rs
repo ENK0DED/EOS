@@ -383,12 +383,129 @@ pub enum Meta {
     /// becomes a tagged union, wherever the annotation stands (an item of a list, a value of
     /// a dict, inside an `Optional`).
     Discriminator(String),
-    /// `Field(...)` inside `Annotated`: a `FieldInfo` whose metadata (and `discriminator`)
-    /// pydantic applies at its place, as if the items stood there.
-    FieldInfo(Vec<Meta>),
+    /// `Field(...)` inside `Annotated`: one `FieldInfo` object. Below the top level of a
+    /// field pydantic applies its metadata (and `discriminator`) at its place, as if the
+    /// items stood there; in the top-level `Annotated` of a field its attributes merge into
+    /// the field's (see [`ModelBuilder::field`]).
+    FieldInfo(FieldInfo),
     /// `StringConstraints(...)` inside `Annotated`: grouped metadata pydantic expands into
     /// [`StringConstraints::items`].
     StringConstraints(StringConstraints),
+}
+
+/// One `FieldInfo` object of `Field(...)` inside `Annotated`, shared by its clones: two
+/// annotations that reuse one `Field(ge=1)` hold the same object ([`FieldInfo::is_same`]),
+/// two equal `Field(ge=1)` calls ([`Meta::field_info`] twice) two objects, which compare
+/// unequal as `FieldInfo` (no `__eq__`) does.
+#[derive(Clone)]
+pub struct FieldInfo(Arc<Field>);
+
+impl FieldInfo {
+    /// A new object of `Field(...)`.
+    #[must_use]
+    pub fn new(field: Field) -> Self {
+        Self(Arc::new(field))
+    }
+
+    /// The attributes and constraints the object holds.
+    #[must_use]
+    pub fn field(&self) -> &Field {
+        &self.0
+    }
+
+    /// `a is b` (also `a == b`): whether both are the same object.
+    #[must_use]
+    pub fn is_same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    /// `FieldInfo.metadata` in pydantic's order of the keywords, then the
+    /// `discriminator`: what pydantic applies below the top level of a field.
+    #[must_use]
+    pub fn items(&self) -> Vec<Meta> {
+        let mut items = self.0.all_metadata();
+        if let Some(key) = &self.0.discriminator {
+            items.push(Meta::Discriminator(key.clone()));
+        }
+        items
+    }
+
+    /// `repr` of the object (`FieldInfo.__repr_args__`, `annotation=NoneType` inside
+    /// `Annotated`): the attributes that are set in the order of `__slots__`, `metadata`
+    /// last. An `exclude_if` function is left out (Python shows its address).
+    #[must_use]
+    pub fn repr(&self) -> String {
+        let field = &*self.0;
+        let text = |value: &str| Value::from(value).repr();
+        let flag = |value: bool| Value::Bool(value).repr();
+        let mut parts = vec![
+            "annotation=NoneType".to_owned(),
+            format!(
+                "required={}",
+                flag(matches!(field.default, Default::Required))
+            ),
+        ];
+        match &field.default {
+            Default::Required => {}
+            Default::Value(value) => parts.push(format!("default={}", value.repr())),
+            Default::Factory(_, name) => parts.push(format!("default_factory={name}")),
+        }
+        if let Some(alias) = &field.alias {
+            parts.push(format!("alias={}", text(alias)));
+        }
+        if field.alias.is_some()
+            || field.validation_alias_form.is_some()
+            || field.serialization_alias.is_some()
+        {
+            parts.push("alias_priority=2".to_owned());
+        }
+        if let Some(form) = &field.validation_alias_form {
+            if !matches!(form, ValidationAlias::Name(name) if field.alias.as_ref() == Some(name)) {
+                parts.push(format!("validation_alias={}", form.repr()));
+            }
+        }
+        if let Some(alias) = &field.serialization_alias {
+            if field.alias.as_ref() != Some(alias) {
+                parts.push(format!("serialization_alias={}", text(alias)));
+            }
+        }
+        if let Some(title) = &field.title {
+            parts.push(format!("title={}", text(title)));
+        }
+        if let Some(description) = &field.description {
+            parts.push(format!("description={}", text(description)));
+        }
+        if let Some(examples) = &field.examples {
+            parts.push(format!("examples={}", examples.repr()));
+        }
+        if field.exclude {
+            parts.push("exclude=True".to_owned());
+        }
+        if let Some(key) = &field.discriminator {
+            parts.push(format!("discriminator={}", text(key)));
+        }
+        if let Some(deprecated) = &field.deprecated {
+            parts.push(format!("deprecated={}", text(deprecated)));
+        }
+        if let Some(extra) = &field.json_schema_extra {
+            parts.push(format!("json_schema_extra={}", extra.repr()));
+        }
+        if field.frozen {
+            parts.push("frozen=True".to_owned());
+        }
+        if let Some(validate) = field.validate_default {
+            parts.push(format!("validate_default={}", flag(validate)));
+        }
+        if !field.repr {
+            parts.push("repr=False".to_owned());
+        }
+        let metadata = field.all_metadata();
+        if !metadata.is_empty() {
+            let texts: Vec<String> = metadata.iter().map(Meta::text).collect();
+            parts.push(format!("metadata=[{}]", texts.join(", ")));
+        }
+        format!("FieldInfo({})", parts.join(", "))
+    }
 }
 
 /// `StringConstraints(...)` of pydantic: the arguments the port takes.
@@ -444,21 +561,17 @@ impl Meta {
     #[must_use]
     pub fn expanded(&self) -> Vec<Self> {
         match self {
-            Self::FieldInfo(items) => items.iter().flat_map(Self::expanded).collect(),
+            Self::FieldInfo(info) => info.items().iter().flat_map(Self::expanded).collect(),
             Self::StringConstraints(constraints) => constraints.items(),
             other => vec![other.clone()],
         }
     }
 
-    /// `Field(...)` inside `Annotated`: its constraints in the order pydantic collects them,
-    /// and its `discriminator`.
+    /// `Field(...)` inside `Annotated`: a new `FieldInfo` object of all its attributes (a
+    /// clone of the returned item is the same object, a second call another one).
     #[must_use]
     pub fn field_info(field: &Field) -> Self {
-        let mut items = field.all_metadata();
-        if let Some(key) = &field.discriminator {
-            items.push(Self::Discriminator(key.clone()));
-        }
-        Self::FieldInfo(items)
+        Self::FieldInfo(FieldInfo::new(field.clone()))
     }
 
     /// `StringConstraints(...)`: expanded as pydantic's `__iter__` does.
@@ -546,25 +659,7 @@ impl Meta {
             Self::After(_, name) => format!("AfterValidator({name})"),
             Self::Wrap(_, name) => format!("WrapValidator({name})"),
             Self::Plain(_, name) => format!("PlainValidator({name})"),
-            // `FieldInfo.__repr_args__`: the attributes that are set, `metadata` last.
-            Self::FieldInfo(items) => {
-                let mut text = "FieldInfo(annotation=NoneType, required=True".to_owned();
-                let mut metadata = Vec::new();
-                for item in items {
-                    match item {
-                        Self::Discriminator(_) => {
-                            text.push_str(", ");
-                            text.push_str(&item.text());
-                        }
-                        other => metadata.push(other.text()),
-                    }
-                }
-                if !metadata.is_empty() {
-                    text.push_str(&format!(", metadata=[{}]", metadata.join(", ")));
-                }
-                text.push(')');
-                text
-            }
+            Self::FieldInfo(info) => info.repr(),
             Self::StringConstraints(constraints) => constraints.repr(),
         }
     }
@@ -1060,18 +1155,138 @@ impl Field {
         self
     }
 
-    /// Returns the metadata in pydantic's order: the constraints, then the general metadata.
+    /// Returns `FieldInfo.metadata` as pydantic collects it (`_collect_metadata`): in the
+    /// order of the keywords of `Field` (`strict`, `gt`, `ge`, `lt`, `le`, `multiple_of`,
+    /// `min_length`, `max_length`, `allow_inf_nan`), whatever the order of the builder calls,
+    /// then `_PydanticGeneralMetadata` of `pattern`.
     #[must_use]
     pub fn all_metadata(&self) -> Vec<Meta> {
+        let rank = |meta: &Meta| match meta {
+            Meta::Strict(_) => 0,
+            Meta::Gt(_) => 1,
+            Meta::Ge(_) => 2,
+            Meta::Lt(_) => 3,
+            Meta::Le(_) => 4,
+            Meta::MultipleOf(_) => 5,
+            Meta::MinLen(_) => 6,
+            Meta::MaxLen(_) => 7,
+            _ => 8,
+        };
         let mut metadata = self.metadata.clone();
-        if self.general.0.is_some() || self.general.1.is_some() {
+        metadata.sort_by_key(rank);
+        if let Some(allow_inf_nan) = self.general.1 {
             metadata.push(Meta::General {
-                pattern: self.general.0.clone(),
+                pattern: None,
                 strip_whitespace: None,
-                allow_inf_nan: self.general.1,
+                allow_inf_nan: Some(allow_inf_nan),
+            });
+        }
+        if let Some(pattern) = &self.general.0 {
+            metadata.push(Meta::General {
+                pattern: Some(pattern.clone()),
+                strip_whitespace: None,
+                allow_inf_nan: None,
             });
         }
         metadata
+    }
+
+    /// `FieldInfo._construct` of the field `annotation: Annotated[..., Field(a), ...] =
+    /// self`: the attributes set of each `Field` inside the top-level `Annotated` in order,
+    /// then of this one, each set attribute replacing the earlier (`alias` also sets the
+    /// validation and serialization alias it implies, two `json_schema_extra` dicts merge).
+    /// The metadata stays this field's; the annotation's follow it (see
+    /// [`ModelField::metadata`]).
+    ///
+    /// # Errors
+    ///
+    /// `TypeError` "cannot specify both default and default_factory" where one `Field`
+    /// sets a default and another a factory.
+    fn merged(&self, annotation: &Type) -> Result<Self, PyErrorValue> {
+        let infos = top_level_field_infos(annotation);
+        if infos.is_empty() {
+            return Ok(self.clone());
+        }
+        let mut merged = Self::required();
+        let (mut has_default, mut has_factory) = (false, false);
+        for layer in infos
+            .iter()
+            .map(FieldInfo::field)
+            .chain(std::iter::once(self))
+        {
+            match &layer.default {
+                Default::Required => {}
+                Default::Value(_) => has_default = true,
+                Default::Factory(..) => has_factory = true,
+            }
+            if !matches!(layer.default, Default::Required) {
+                merged.default = layer.default.clone();
+            }
+            if layer.alias.is_some() {
+                merged.alias.clone_from(&layer.alias);
+                merged.validation_alias.clone_from(&layer.validation_alias);
+                merged
+                    .validation_alias_form
+                    .clone_from(&layer.validation_alias_form);
+                merged
+                    .serialization_alias
+                    .clone_from(&layer.serialization_alias);
+            } else {
+                if layer.validation_alias_form.is_some() {
+                    merged.validation_alias.clone_from(&layer.validation_alias);
+                    merged
+                        .validation_alias_form
+                        .clone_from(&layer.validation_alias_form);
+                }
+                if layer.serialization_alias.is_some() {
+                    merged
+                        .serialization_alias
+                        .clone_from(&layer.serialization_alias);
+                }
+            }
+            merged.exclude |= layer.exclude;
+            if layer.exclude_if.is_some() {
+                merged.exclude_if.clone_from(&layer.exclude_if);
+            }
+            merged.frozen |= layer.frozen;
+            if layer.validate_default.is_some() {
+                merged.validate_default = layer.validate_default;
+            }
+            merged.repr &= layer.repr;
+            let replace = |into: &mut Option<String>, from: &Option<String>| {
+                if from.is_some() {
+                    into.clone_from(from);
+                }
+            };
+            replace(&mut merged.discriminator, &layer.discriminator);
+            replace(&mut merged.title, &layer.title);
+            replace(&mut merged.description, &layer.description);
+            replace(&mut merged.deprecated, &layer.deprecated);
+            if layer.examples.is_some() {
+                merged.examples.clone_from(&layer.examples);
+            }
+            merged.json_schema_extra =
+                match (merged.json_schema_extra.take(), &layer.json_schema_extra) {
+                    (Some(Value::Dict(earlier)), Some(Value::Dict(later))) => {
+                        let mut union = earlier;
+                        for (key, value) in later.iter() {
+                            union.insert(key.clone(), value.clone());
+                        }
+                        Some(Value::Dict(union))
+                    }
+                    (_, Some(later)) => Some(later.clone()),
+                    (earlier, None) => earlier,
+                };
+        }
+        if has_default && has_factory {
+            return Err(PyErrorValue {
+                class: "TypeError".into(),
+                message: "cannot specify both default and default_factory".into(),
+            });
+        }
+        merged.metadata.clone_from(&self.metadata);
+        merged.general.clone_from(&self.general);
+        Ok(merged)
     }
 }
 
@@ -1313,6 +1528,15 @@ pub struct ModelField {
     pub validate_default: bool,
 }
 
+impl ModelField {
+    /// `FieldInfo.metadata` of the field: the metadata of its `Field(...)`, then that of its
+    /// top-level `Annotated`, where a `Field(...)` stands as its metadata.
+    #[must_use]
+    pub fn metadata(&self) -> Vec<Meta> {
+        field_metadata(&self.annotation, &self.field)
+    }
+}
+
 /// A model class: its name, config, fields and decorators.
 pub struct ModelClass {
     /// The class name.
@@ -1481,7 +1705,10 @@ impl ModelBuilder {
         self
     }
 
-    /// `<name>: <annotation> = Field(...)`.
+    /// `<name>: <annotation> = Field(...)` (`= value` is `Field::default(value)`). A
+    /// `Field(...)` in the top-level `Annotated` of `annotation` ([`Meta::field_info`])
+    /// merges into `field` as pydantic merges them: each attribute it sets (default, alias,
+    /// description, ...) holds unless `field` or a later `Field` sets it too.
     #[must_use]
     pub fn field(mut self, name: &str, annotation: Type, field: Field) -> Self {
         self.fields.push((name.to_owned(), annotation, field));
@@ -1676,7 +1903,8 @@ impl ModelBuilder {
     /// of an unknown field or for `validate_by_alias` and `validate_by_name` both false,
     /// `RuntimeError` for a constraint the type cannot take (pydantic's
     /// `apply_known_metadata`), `SchemaError` for an invalid pattern or bound, the errors of
-    /// a discriminator.
+    /// a discriminator, `TypeError` for a default and a default factory of one field
+    /// (from two `Field(...)`).
     pub fn try_build(self) -> Result<Arc<ModelClass>, PyErrorValue> {
         if self.config.validate_by() == (false, false) {
             return Err(user_error(
@@ -1702,6 +1930,7 @@ impl ModelBuilder {
             .fields
             .iter()
             .map(|(name, annotation, field)| {
+                let field = &field.merged(annotation)?;
                 let mut schema =
                     field_schema(annotation, field, &self.config).map_err(|error| {
                         field_schema_error(name, field, self.root, &self.model_validators, error)
@@ -1782,6 +2011,46 @@ fn wrap_validator(schema: CoreSchema, func: &FieldValidatorFn, name: &str) -> Co
     }
 }
 
+/// The `Field(...)` objects of the top-level `Annotated` of a field's annotation (also of
+/// an `Annotated` nested directly in it, which Python flattens), in order.
+fn top_level_field_infos(annotation: &Type) -> Vec<FieldInfo> {
+    let (_, outer) = top_level_annotated(annotation);
+    outer
+        .into_iter()
+        .filter_map(|meta| match meta {
+            Meta::FieldInfo(info) => Some(info),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The annotation without its top-level `Annotated`, and the metadata of that `Annotated`
+/// (of the innermost first, as Python flattens them).
+fn top_level_annotated(annotation: &Type) -> (&Type, Vec<Meta>) {
+    let mut outer = Vec::new();
+    let mut bare = annotation;
+    while let Type::Annotated(inner, metadata) = bare {
+        outer.splice(0..0, metadata.iter().cloned());
+        bare = inner;
+    }
+    (bare, outer)
+}
+
+/// `FieldInfo.metadata` of a field: the metadata of the assigned `Field(...)`, then of the
+/// top-level `Annotated`, a `Field(...)` there as its metadata (its other attributes merged
+/// into the field's, see [`Field::merged`]).
+fn field_metadata(annotation: &Type, field: &Field) -> Vec<Meta> {
+    let (_, outer) = top_level_annotated(annotation);
+    let mut metadata = field.all_metadata();
+    for meta in outer {
+        match meta {
+            Meta::FieldInfo(info) => metadata.extend(info.field().all_metadata()),
+            other => metadata.push(other),
+        }
+    }
+    metadata
+}
+
 /// The core schema of a field: the annotation's, then the metadata of `Field(...)` and the
 /// discriminator.
 fn field_schema(
@@ -1791,14 +2060,9 @@ fn field_schema(
 ) -> Result<CoreSchema, PyErrorValue> {
     // pydantic moves the metadata of an outer `Annotated` into `FieldInfo.metadata` after
     // the constraints of `Field(...)`, and applies them in that order to the type inside.
-    let mut outer = Vec::new();
-    let mut bare = annotation;
-    while let Type::Annotated(inner, metadata) = bare {
-        outer.splice(0..0, metadata.iter().cloned());
-        bare = inner;
-    }
+    let (bare, _) = top_level_annotated(annotation);
     let mut schema = type_schema(bare, config)?;
-    for meta in field.all_metadata().into_iter().chain(outer) {
+    for meta in field_metadata(annotation, field) {
         schema = apply_meta(schema, &meta)?;
     }
     if let Some(discriminator) = &field.discriminator {

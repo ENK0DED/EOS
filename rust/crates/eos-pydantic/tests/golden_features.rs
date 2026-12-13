@@ -839,6 +839,80 @@ fn registry() -> &'static Registry {
                     vec![field_info(Field::required().discriminator("kind"))],
                 ),
             ),
+            (
+                "field_lengths",
+                annotated(
+                    Type::Str,
+                    vec![field_info(Field::required().max_length(5).min_length(1))],
+                ),
+            ),
+            (
+                "field_keywords",
+                annotated(
+                    Type::Float,
+                    vec![field_info(
+                        Field::required().gt(0).strict(true).allow_inf_nan(false),
+                    )],
+                ),
+            ),
+            (
+                "field_general",
+                annotated(
+                    Type::Str,
+                    vec![field_info(
+                        Field::required().pattern("x").allow_inf_nan(false),
+                    )],
+                ),
+            ),
+            (
+                "field_bounds_reversed",
+                annotated(
+                    Type::Int,
+                    vec![field_info(
+                        Field::required().le(9).ge(1).multiple_of(3).lt(8),
+                    )],
+                ),
+            ),
+            (
+                "field_attributes",
+                annotated(
+                    Type::Int,
+                    vec![field_info(
+                        Field::default(3).alias("X").description("flag").ge(5),
+                    )],
+                ),
+            ),
+            (
+                "field_more",
+                annotated(
+                    Type::Int,
+                    vec![field_info(
+                        Field::required()
+                            .validation_alias_name("v")
+                            .serialization_alias("s")
+                            .title("t")
+                            .examples(vec![Value::from(1)])
+                            .exclude()
+                            .frozen()
+                            .no_repr()
+                            .validate_default(true)
+                            .json_schema_extra(Value::Dict(Dict::from_str_pairs(vec![(
+                                "a".to_owned(),
+                                Value::from(1),
+                            )])))
+                            .deprecated("old"),
+                    )],
+                ),
+            ),
+            (
+                "field_factory",
+                annotated(
+                    Type::list(Type::Int),
+                    vec![field_info(Field::factory("list", || {
+                        Value::List(Vec::new())
+                    }))],
+                ),
+            ),
         ]
         .into_iter()
         .fold(
@@ -852,6 +926,114 @@ fn registry() -> &'static Registry {
             },
         )
         .build();
+        let extra =
+            |key: &str| Value::Dict(Dict::from_str_pairs(vec![(key.to_owned(), Value::from(1))]));
+        let annotated_field_info = ModelBuilder::new("AnnotatedFieldInfo")
+            .field(
+                "x",
+                annotated(
+                    Type::Int,
+                    vec![field_info(
+                        Field::default(3).alias("X").description("flag").ge(5),
+                    )],
+                ),
+                Field::required(),
+            )
+            .field(
+                "y",
+                annotated(Type::Int, vec![field_info(Field::default(3))]),
+                Field::required().alias("Y"),
+            )
+            .field(
+                "z",
+                annotated(
+                    Type::Int,
+                    vec![
+                        field_info(Field::required().alias("a")),
+                        field_info(Field::default(0).alias("b")),
+                    ],
+                ),
+                Field::required(),
+            )
+            .field(
+                "w",
+                annotated(
+                    Type::Int,
+                    vec![field_info(Field::required().validation_alias_name("v"))],
+                ),
+                Field::default(1).alias("wa"),
+            )
+            .field(
+                "d",
+                annotated(
+                    Type::Int,
+                    vec![field_info(
+                        Field::required().description("d").alias("da").ge(1),
+                    )],
+                ),
+                Field::default(2).le(9).title("t"),
+            )
+            .field(
+                "f",
+                annotated(
+                    Type::Bool,
+                    vec![field_info(Field::required().no_repr().exclude().frozen())],
+                ),
+                Field::default(false),
+            )
+            .field(
+                "e",
+                annotated(
+                    Type::Int,
+                    vec![field_info(
+                        Field::required()
+                            .json_schema_extra(extra("a"))
+                            .examples(vec![Value::from(1)]),
+                    )],
+                ),
+                Field::default(0).json_schema_extra(Value::Dict(Dict::from_str_pairs(vec![(
+                    "b".to_owned(),
+                    Value::from(2),
+                )]))),
+            )
+            .field(
+                "s",
+                annotated(
+                    Type::Int,
+                    vec![field_info(Field::required().serialization_alias("ss"))],
+                ),
+                Field::default(4).alias("sa"),
+            )
+            .field(
+                "t",
+                annotated(Type::Int, vec![field_info(Field::required().alias("ta"))]),
+                Field::default(5).validation_alias_name("tv"),
+            )
+            .field(
+                "n",
+                annotated(
+                    Type::optional(Type::Int),
+                    vec![
+                        field_info(Field::default(Value::None).ge(1)),
+                        field_info(Field::required().title("n")),
+                    ],
+                ),
+                Field::default(7),
+            )
+            .field(
+                "pet",
+                annotated(
+                    union(vec![
+                        Type::Model(Arc::clone(&cat)),
+                        Type::Model(Arc::clone(&dog)),
+                    ]),
+                    vec![field_info(
+                        Field::default(Value::None).discriminator("kind"),
+                    )],
+                ),
+                Field::required(),
+            )
+            .build();
         // Bounds that only `_validators.py` checks, by Python's order comparisons.
         let bounded = |inner: Type, field: Field| {
             Type::optional(Type::Annotated(
@@ -2294,6 +2476,7 @@ fn registry() -> &'static Registry {
             &sampled_rates,
             &transition_shaped,
             &aliased_computed,
+            &annotated_field_info,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -3376,6 +3559,36 @@ fn declaration(name: &str) -> Result<(), PyErrorValue> {
             AliasChoice::Name("k".into()),
             AliasChoice::Path(AliasPath::new("t", vec![PathItem::Index(1)])),
         ])),
+        "Annotated default_factory, assigned default" => {
+            model(ModelBuilder::new("Declared").field(
+                "x",
+                Type::annotated(
+                    Type::Int,
+                    vec![Meta::field_info(&Field::factory("<lambda>", || {
+                        Value::from(1)
+                    }))],
+                ),
+                Field::default(4),
+            ))
+        }
+        "Annotated default, assigned default_factory" => {
+            model(ModelBuilder::new("Declared").field(
+                "x",
+                Type::annotated(Type::Int, vec![Meta::field_info(&Field::default(2))]),
+                Field::factory("<lambda>", || Value::from(1)),
+            ))
+        }
+        "Annotated default and default_factory" => model(ModelBuilder::new("Declared").field(
+            "x",
+            Type::annotated(
+                Type::Int,
+                vec![
+                    Meta::field_info(&Field::default(2)),
+                    Meta::field_info(&Field::factory("<lambda>", || Value::from(1))),
+                ],
+            ),
+            Field::required(),
+        )),
         other => panic!("no declaration {other}"),
     }
 }
@@ -3480,6 +3693,31 @@ fn direct(name: &str) -> Result<Golden, PyErrorValue> {
             adapter_of("TransitionShaped")
                 .validate_python(&from_("from"), model::ValidateOptions::default()),
         ),
+        "FieldInfo reused in two annotations" | "FieldInfo of two equal Field calls" => {
+            let first = Meta::field_info(&Field::required().ge(1));
+            let second = if name.starts_with("FieldInfo reused") {
+                first.clone()
+            } else {
+                Meta::field_info(&Field::required().ge(1))
+            };
+            // Each annotation holds its item; a clone of an annotation keeps the object.
+            let annotations = [
+                Type::annotated(Type::Int, vec![first]),
+                Type::annotated(Type::Int, vec![second]).clone(),
+            ];
+            let [Type::Annotated(_, one), Type::Annotated(_, other)] = &annotations else {
+                panic!("no Annotated");
+            };
+            let (Meta::FieldInfo(one), Meta::FieldInfo(other)) = (&one[0], &other[0]) else {
+                panic!("no FieldInfo");
+            };
+            let same = one.is_same(other);
+            Ok(Golden::map([
+                ("is", Golden::Bool(same)),
+                ("eq", Golden::Bool(same)),
+                ("repr", Golden::Str(other.repr())),
+            ]))
+        }
         other => panic!("no direct call {other}"),
     }
 }

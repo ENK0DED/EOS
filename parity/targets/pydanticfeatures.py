@@ -1471,6 +1471,46 @@ class AnnotatedReprs(BaseModel):
         Annotated[str, StringConstraints(strip_whitespace=True, max_length=4, pattern="^a")]
     ] = None
     tagged: Optional[Annotated[Union[Cat, Dog], Field(discriminator="kind")]] = None
+    field_lengths: Optional[Annotated[str, Field(max_length=5, min_length=1)]] = None
+    field_keywords: Optional[Annotated[float, Field(gt=0, strict=True, allow_inf_nan=False)]] = None
+    field_general: Optional[Annotated[str, Field(pattern="x", allow_inf_nan=False)]] = None
+    field_bounds_reversed: Optional[Annotated[int, Field(le=9, ge=1, multiple_of=3, lt=8)]] = None
+    field_attributes: Optional[
+        Annotated[int, Field(default=3, alias="X", description="flag", ge=5)]
+    ] = None
+    field_more: Optional[
+        Annotated[
+            int,
+            Field(
+                validation_alias="v", serialization_alias="s", title="t", examples=[1],
+                exclude=True, frozen=True, repr=False, validate_default=True,
+                json_schema_extra={"a": 1}, deprecated="old",
+            ),
+        ]
+    ] = None  # fmt: skip
+    field_factory: Optional[Annotated[list[int], Field(default_factory=list)]] = None
+
+
+class AnnotatedFieldInfo(BaseModel):
+    """``Field(...)`` in the top-level ``Annotated`` of a field.
+
+    Its attributes merge with those of the assigned ``Field`` (or default), the later one
+    winning per attribute.
+    """
+
+    x: Annotated[int, Field(default=3, alias="X", description="flag", ge=5)]
+    y: Annotated[int, Field(default=3)] = Field(alias="Y")
+    z: Annotated[int, Field(alias="a"), Field(alias="b", default=0)]
+    w: Annotated[int, Field(validation_alias="v")] = Field(1, alias="wa")
+    d: Annotated[int, Field(description="d", alias="da", ge=1)] = Field(2, le=9, title="t")
+    f: Annotated[bool, Field(repr=False, exclude=True, frozen=True)] = False
+    e: Annotated[int, Field(json_schema_extra={"a": 1}, examples=[1])] = Field(
+        0, json_schema_extra={"b": 2}
+    )
+    s: Annotated[int, Field(serialization_alias="ss")] = Field(4, alias="sa")
+    t: Annotated[int, Field(alias="ta")] = Field(5, validation_alias="tv")
+    n: Annotated[Optional[int], Field(None, ge=1), Field(title="n")] = 7
+    pet: Annotated[Union[Cat, Dog], Field(discriminator="kind", default=None)]
 
 
 MODELS: dict[str, type[BaseModel]] = {
@@ -1489,7 +1529,7 @@ MODELS: dict[str, type[BaseModel]] = {
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
-        MetadataOrder, AnnotatedReprs,
+        MetadataOrder, AnnotatedReprs, AnnotatedFieldInfo,
     )
 }  # fmt: skip
 
@@ -1803,6 +1843,19 @@ def _adapter_json(model: str, text: str, **options: Any) -> Any:
     )
 
 
+def _field_info_identity(shared: bool) -> Any:
+    """Return ``is`` and ``==`` of the ``FieldInfo`` of two ``Annotated[int, Field(ge=1)]``.
+
+    ``shared`` reuses one ``Field(ge=1)``; else each annotation calls ``Field(ge=1)``.
+    """
+    first_field = Field(ge=1)
+    second_field = first_field if shared else Field(ge=1)
+    first: Any = Annotated[int, first_field]
+    second: Any = Annotated[int, second_field]
+    one, other = first.__metadata__[0], second.__metadata__[0]
+    return {"is": one is other, "eq": one == other, "repr": repr(other)}
+
+
 # Calls of the direct API of the port, by name: each returns its encoded result or
 # raises; ``direct`` records which.
 DIRECT: dict[str, Callable[[], Any]] = {
@@ -1837,6 +1890,8 @@ DIRECT: dict[str, Callable[[], Any]] = {
         "TransitionShaped", '{"from": "a"}', by_alias=False, by_name=True
     ),
     "adapter aliased python by alias": lambda: _adapter_python("TransitionShaped", {"from": "a"}),
+    "FieldInfo reused in two annotations": lambda: _field_info_identity(shared=True),
+    "FieldInfo of two equal Field calls": lambda: _field_info_identity(shared=False),
 }
 
 
@@ -2086,6 +2141,27 @@ def _model_huge_multiple_of_then_strict() -> object:
     return Declared
 
 
+def _annotated_factory_then_default() -> object:
+    class Declared(BaseModel):
+        x: Annotated[int, Field(default_factory=lambda: 1)] = 4
+
+    return Declared
+
+
+def _annotated_default_then_factory() -> object:
+    class Declared(BaseModel):
+        x: Annotated[int, Field(default=2)] = Field(default_factory=lambda: 1)
+
+    return Declared
+
+
+def _annotated_default_and_factory() -> object:
+    class Declared(BaseModel):
+        x: Annotated[int, Field(default=2), Field(default_factory=lambda: 1)]
+
+    return Declared
+
+
 def _root_model() -> object:
     class Declared(RootModel[_GT_FLOAT]):
         root: _GT_FLOAT = 5
@@ -2164,6 +2240,9 @@ DECLARED: dict[str, Callable[[], object]] = {
     "model Any multiple_of huge then min_length": _model_huge_multiple_of_then_min_length,
     "model Any multiple_of huge then strict": _model_huge_multiple_of_then_strict,
     "root model": _root_model,
+    "Annotated default_factory, assigned default": _annotated_factory_then_default,
+    "Annotated default, assigned default_factory": _annotated_default_then_factory,
+    "Annotated default and default_factory": _annotated_default_and_factory,
     "validate_by_alias and validate_by_name False": _model_no_lookup,
     "tagged by a str validation_alias": lambda: _tagged_alias("k"),
     "tagged by AliasChoices of one name": lambda: _tagged_alias(AliasChoices("k")),
@@ -3424,7 +3503,8 @@ def record() -> list[Case]:
     )
     for model in ("Computed", "SerializerReturns", "SerializerReturnsConstants", "ComputedInfo",
                   "BareContainers", "AliasForms", "AliasFormsByName", "ValidateByName",
-                  "ValidateAliasOff", "PopulateAliasOff", "Aliases"):  # fmt: skip
+                  "ValidateAliasOff", "PopulateAliasOff", "Aliases",
+                  "AnnotatedFieldInfo"):  # fmt: skip
         descriptions.call(model, model)
     cases.append(descriptions)
     reprs = Case(
@@ -3819,8 +3899,23 @@ def record() -> list[Case]:
         ("tagged=dog", {"tagged": {"kind": "dog"}}), ("tagged=bird", {"tagged": {"kind": "bird"}}),
         ("field_numbers=3", {"field_numbers": 3}),
         ("field_length=[1, 2, 3, 4]", {"field_length": [1, 2, 3, 4]}),
+        ("field_lengths=''", {"field_lengths": ""}), ("field_lengths='abcdef'", {"field_lengths": "abcdef"}),
+        ("field_keywords=0", {"field_keywords": 0}), ("field_keywords=inf", {"field_keywords": math.inf}),
+        ("field_general='y'", {"field_general": "y"}), ("field_bounds_reversed=9", {"field_bounds_reversed": 9}),
+        ("field_bounds_reversed=0", {"field_bounds_reversed": 0}),
+        ("field_attributes=4", {"field_attributes": 4}), ("field_attributes=None", {"field_attributes": None}),
+        ("field_more=1", {"field_more": 1}), ("v=1", {"v": 1}), ("field_factory=[1]", {"field_factory": [1]}),
     ]  # fmt: skip
-    for model, inputs in (("MetadataOrder", order_inputs), ("AnnotatedReprs", repr_inputs)):
+    info_inputs: list[tuple[str, Any]] = [
+        ("{}", {}), ("X=7", {"X": 7}), ("x=7", {"x": 7}), ("X=4", {"X": 4}), ("Y=1", {"Y": 1}),
+        ("y=1", {"y": 1}), ("a=1", {"a": 1}), ("b=1", {"b": 1}), ("v=5", {"v": 5}),
+        ("wa=5", {"wa": 5}), ("da=0", {"da": 0}), ("da=10", {"da": 10}), ("d=5", {"d": 5}),
+        ("f=True", {"f": True}), ("sa=1", {"sa": 1}), ("ss=1", {"ss": 1}), ("tv=2", {"tv": 2}),
+        ("ta=2", {"ta": 2}), ("n=0", {"n": 0}), ("n=None", {"n": None}),
+        ("pet=dog", {"pet": {"kind": "dog"}}), ("pet=bird", {"pet": {"kind": "bird"}}),
+    ]  # fmt: skip
+    for model, inputs in (("MetadataOrder", order_inputs), ("AnnotatedReprs", repr_inputs),
+                          ("AnnotatedFieldInfo", info_inputs)):  # fmt: skip
         _calls(metadata, model, inputs, ("python", "strict"))
         _calls(metadata, model, [(label, json.dumps(v)) for label, v in inputs], ("json",))
     cases.append(metadata)
@@ -3936,6 +4031,16 @@ def record() -> list[Case]:
                    {"include": _names("doubled"), "by_alias": True}, {"exclude": _names("Doubled"), "by_alias": True},
                    {"exclude": _names("doubled")}):  # fmt: skip
         dumps.call(f"ComputedInfo {option!r}", "ComputedInfo", {"x": 3}, option)
+    # The aliases and `exclude` of a Field inside the top-level Annotated.
+    for option in (
+        {},
+        {"by_alias": True},
+        {"by_alias": True, "mode": "json"},
+        {"exclude_defaults": True},
+    ):
+        dumps.call(
+            f"AnnotatedFieldInfo {option!r}", "AnnotatedFieldInfo", {"X": 6, "f": True}, option
+        )
     excluded_inputs: list[Any] = [{}, {"threshold": None, "missing": {}}, {"threshold": 1.5, "missing": {"a": [1]}},
                                   {"ratio": 0}, {"ratio": -1}, {"raw": b"\xff", "ratio": 0},
                                   {"ratio": 0, "raw": b"\xff"}]  # fmt: skip
