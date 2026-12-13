@@ -139,7 +139,7 @@ def _to_datetime_arg(desc: dict[str, Any]) -> Any:
 
     ``{"container": "scalar", "value": v}``, or ``{"container": "list" | "array" |
     "index" | "series", "dtype": dtype, "values": [...]}`` with ``dtype`` one of
-    ``object``, ``int64``, ``float64``, ``bool``, ``M8`` with a ``DatetimeIndex``
+    ``object``, ``int64``, ``uint64``, ``float64``, ``bool``, ``M8`` with a ``DatetimeIndex``
     descriptor as ``values``, or ``str``: ``pd.Series(values)`` or ``pd.Index(values)``,
     whose inferred dtype is ``str``.
     """
@@ -2050,6 +2050,92 @@ def _to_datetime_case() -> Case:
             {"unit": "ms", "utc": True},
         )
     )
+    # Ints beyond int64: `cast_from_unit` raises `OutOfBoundsDatetime` from the
+    # `OverflowError` of `<int64_t>ts` (of `np.datetime64(ts, unit)` for Y and M) after it
+    # read the unit, a format reads `str()` of them, and `np.array([v])` of a scalar in
+    # [2**63, 2**64) is a uint64 array, which with unit= raises before
+    # (`_to_datetime_with_unit`).
+    big_values = {
+        "2**63": 2**63,
+        "2**64-1": 2**64 - 1,
+        "2**64": 2**64,
+        "-2**63-1": -(2**63) - 1,
+        "10**30": 10**30,
+        "2**200": 2**200,
+        "-2**200": -(2**200),
+        # Within int64, as the Rust form may hold them too.
+        "-2**63": -(2**63),
+        "2**63-1": 2**63 - 1,
+    }
+    big_kwargs = _kwargs_list(
+        [
+            {},
+            {"utc": True},
+            {"errors": "coerce"},
+            {"unit": "s"},
+            {"unit": "ms", "errors": "coerce"},
+            {"unit": "Y"},
+            {"unit": "M", "errors": "coerce"},
+            {"unit": "D", "utc": True, "errors": "coerce"},
+            {"unit": "bogus"},
+            {"format": "mixed"},
+            {"format": "ISO8601"},
+            {"format": "%Y"},
+            {"format": "%Y", "errors": "coerce"},
+            {"format": "%Y-%m-%d"},
+        ]
+    )
+    for name, big in big_values.items():
+        desc = {"kind": "bigint", "text": str(big)}
+        lists = {
+            "alone": [desc],
+            "with string": [desc, "2024-01-01"],
+            "after string": ["2024-01-01", desc],
+            "with none": [None, desc],
+            "with int": [5, desc],
+        }
+        for kwargs in big_kwargs:
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            calls.append(
+                (f"big int scalar {name} {text}", {"container": "scalar", "value": desc}, kwargs)
+            )
+            for lname, values in lists.items():
+                for container in ["list", "array", "series"]:
+                    calls.append(
+                        (
+                            f"big int {lname} {name} {container} {text}",
+                            _container(container, values),
+                            kwargs,
+                        )
+                    )
+    # uint64 arrays, an Index and a Series: `ensure_object` makes ints of them without
+    # unit=; with unit= one beyond int64 raises, or with errors coerced goes as objects.
+    uints = {
+        "small": [5, 7],
+        "beyond int64": [{"kind": "bigint", "text": str(2**63)}, 5],
+        "max": [{"kind": "bigint", "text": str(2**64 - 1)}],
+        "empty": [],
+    }
+    for name, values in uints.items():
+        for kwargs in big_kwargs:
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            for container in ["array", "index", "series"]:
+                calls.append(
+                    (
+                        f"uint64 {name} {container} {text}",
+                        _container(container, values, "uint64"),
+                        kwargs,
+                    )
+                )
+    # Above 50 values the cache is built of an object array, an Index or a Series as it
+    # comes: the conversion of the unique values raises first.
+    many_big = [{"kind": "bigint", "text": str(2**63)}] * 51
+    for container in ["array", "index", "series"]:
+        for kwargs in [{}, {"format": "%Y"}]:
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            calls.append(
+                (f"big int cached {container} {text}", _container(container, many_big), kwargs)
+            )
     # datetime64 values.
     dtis = {
         "naive ns": _dti([1711843200000000000, None], "ns"),
@@ -2301,6 +2387,25 @@ def _construct_case() -> Case:
             label = f"construct DatetimeIndex {name} {tz_name}"
             case.call(label, CTX, how="DatetimeIndex", data=values, kwargs=kwargs, warned=[])
         case.call(f"construct Index {name}", CTX, how="Index", data=values, kwargs={}, warned=[])
+    # Ints beyond int64: `astype(np.int64)` of ints only overflows, the conversion of the
+    # elements raises `OutOfBoundsDatetime` (`convert_to_tsobject` with a zone). The
+    # `Index` of them is not ported.
+    big = {"kind": "bigint", "text": str(2**63)}
+    small = {"kind": "bigint", "text": str(-(2**63) - 1)}
+    within = {"kind": "bigint", "text": "-9223372036854775808"}
+    big_elements = {
+        "big int": [big],
+        "big int and int": [big, 1],
+        "int and negative big int": [1, small],
+        "big int and string": [big, "2024-01-01"],
+        "string and big int": ["2024-01-01", big],
+        "none and big int": [None, big],
+        "big int within int64": [within, 5],
+    }
+    for name, values in big_elements.items():
+        for tz_name, kwargs in _CONSTRUCT_TZ.items():
+            label = f"construct DatetimeIndex beyond int64 {name} {tz_name}"
+            case.call(label, CTX, how="DatetimeIndex", data=values, kwargs=kwargs, warned=[])
     # 23:30 UTC before and after the change to summer time, and NaT.
     points = [*_hourly_utc("2024-03-30 23:30", 2, 86400, "us"), None]
     s_max = (2**63 - 1) // 2

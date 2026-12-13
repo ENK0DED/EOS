@@ -15,6 +15,7 @@
 
 use eos_time::datetime::{Date, Naive};
 use eos_time::dateutil;
+use eos_time::pyint::BigInt;
 use eos_time::pystr;
 use eos_time::timedelta::TimeDelta;
 use eos_time::tz;
@@ -48,6 +49,8 @@ pub enum Element {
     Bool(bool),
     /// An `int` within int64.
     Int(i64),
+    /// An `int` beyond int64 (one within it is read as the [`Element::Int`] of it).
+    BigInt(BigInt),
     /// A `float` (NaN included).
     Float(f64),
     /// A `str`.
@@ -67,6 +70,8 @@ pub enum Values {
     Objects(Vec<Element>),
     /// `int64`.
     Ints(Vec<i64>),
+    /// `uint64`.
+    UInts(Vec<u64>),
     /// `float64`.
     Floats(Vec<f64>),
     /// `bool`.
@@ -163,9 +168,15 @@ pub fn to_datetime(input: &Input, opts: &Options) -> PdResult<Output> {
             Ok(Output::Scalar(out))
         }
         Input::Scalar(element) => {
-            // `np.array([arg])`: a str, datetime or date makes an object array.
+            // `np.array([arg])`: a str, datetime or date makes an object array, as does an
+            // int beyond uint64 or below int64.
             let values = match element {
                 Element::Int(i) => Values::Ints(vec![*i]),
+                Element::BigInt(b) => match (b.to_i64(), b.to_i128().map(u64::try_from)) {
+                    (Some(i), _) => Values::Ints(vec![i]),
+                    (None, Some(Ok(u))) => Values::UInts(vec![u]),
+                    _ => Values::Objects(vec![element.clone()]),
+                },
                 Element::Float(f) => Values::Floats(vec![*f]),
                 Element::Bool(b) => Values::Bools(vec![*b]),
                 other => Values::Objects(vec![other.clone()]),
@@ -260,8 +271,23 @@ pub(crate) fn convert_listlike(values: &Values, opts: &Options) -> PdResult<Date
             &i.iter().map(|&v| Element::Int(v)).collect::<Vec<_>>(),
             opts,
         ),
+        // `ensure_object`: Python ints.
+        Values::UInts(u) => objects(&uint_elements(u), opts),
         Values::Objects(e) => objects(e, opts),
     }
+}
+
+/// The Python ints of uint64 values.
+fn uint_elements(values: &[u64]) -> Vec<Element> {
+    values
+        .iter()
+        .map(|&u| {
+            i64::try_from(u).map_or_else(
+                |_| Element::BigInt(BigInt::from_i128(i128::from(u))),
+                Element::Int,
+            )
+        })
+        .collect()
 }
 
 /// The object path of `_convert_listlike_datetimes`: the format, then `array_strptime`
@@ -378,6 +404,20 @@ fn with_unit(values: &Values, unit: &str, opts: &Options) -> PdResult<DatetimeIn
                 }
                 Err(e) => Err(e),
             }
+        }
+        Values::UInts(uints) => {
+            // A value beyond int64 raises, or with errors coerced makes the values objects;
+            // the others are cast as int64 values are.
+            if uints.iter().any(|&u| i64::try_from(u).is_err()) {
+                if opts.errors == "raise" {
+                    return Err(PdError::oob_datetime(format!(
+                        "cannot convert input with unit '{unit}'"
+                    )));
+                }
+                return with_unit(&Values::Objects(uint_elements(uints)), unit, opts);
+            }
+            let ints = uints.iter().map(|&u| u.cast_signed()).collect();
+            with_unit(&Values::Ints(ints), unit, opts)
         }
         Values::Bools(bools) => {
             let elements: Vec<Element> = bools.iter().map(|&b| Element::Bool(b)).collect();
@@ -1008,6 +1048,16 @@ fn ts_input(item: &Element) -> PdResult<TsInput> {
     Ok(match item {
         Element::None | Element::NaT => TsInput::Null,
         Element::Int(i) => TsInput::Int(*i),
+        Element::BigInt(b) => match b.to_i64() {
+            Some(i) => TsInput::Int(i),
+            // `<int64_t>ts` overflows.
+            None => {
+                return Err(PdError::oob_datetime(format!(
+                    "Out of bounds timestamp {}",
+                    b.to_str_checked()?
+                )));
+            }
+        },
         Element::Float(f) => TsInput::Float(*f),
         Element::Str(s) => TsInput::Str(s.clone()),
         Element::DateTime(d) => TsInput::DateTime(d.clone()),
@@ -1049,6 +1099,7 @@ fn item_str(item: &Element) -> String {
         Element::NaT => "NaT".to_owned(),
         Element::Bool(b) => if *b { "True" } else { "False" }.to_owned(),
         Element::Int(i) => i.to_string(),
+        Element::BigInt(b) => b.to_string(),
         Element::Float(f) => eos_numeric::pyfmt::float_repr(*f),
         Element::Str(s) => s.clone(),
         Element::Date(d) => d.isoformat(),
@@ -1098,6 +1149,23 @@ fn convert_element(
             let v = cast_from_unit(Number::Int(*i), Some(unit), current(creso))?;
             state.found_other = true;
             Ok(v)
+        }
+        Element::BigInt(b) => {
+            if let Some(i) = b.to_i64() {
+                return convert_element(
+                    &Element::Int(i),
+                    state,
+                    creso,
+                    infer,
+                    tz_out,
+                    utc,
+                    unit,
+                    int_reso,
+                    warned_quarter,
+                );
+            }
+            update(state, creso, int_reso);
+            Err(big_int_out_of_bounds(b, unit)?)
         }
         Element::Float(f) => {
             if *f == -9.223_372_036_854_776e18 {
@@ -1155,6 +1223,23 @@ fn convert_element(
         )),
         _ => Err(not_ported("this element")),
     }
+}
+
+/// The error of `cast_from_unit(ts, unit)` for an int beyond int64: the `OverflowError` of
+/// `np.datetime64(ts, unit)` for Y and M, else of `<int64_t>ts`, raised as
+/// `OutOfBoundsDatetime` (the `ValueError` of `str()` of an int of more than 4,300 digits
+/// in its place). `array_to_datetime` has read the unit before any element.
+fn big_int_out_of_bounds(b: &BigInt, unit: &str) -> PdResult<PdError> {
+    let overflow = if matches!(unit, "Y" | "M") {
+        "int too big to convert"
+    } else {
+        "Python int too large to convert to C long"
+    };
+    Ok(PdError::oob_datetime(format!(
+        "cannot convert input {} with the unit '{unit}'",
+        b.to_str_checked()?
+    ))
+    .from_cause(PdError::overflow(overflow)))
 }
 
 // ---------------------------------------------------------------- array_strptime
@@ -1317,7 +1402,8 @@ fn strptime_element(
         }
         Element::Float(f) if *f == -9.223_372_036_854_776e18 => return Ok(NAT),
         Element::Int(i) if *i == NAT => return Ok(NAT),
-        Element::Int(_) | Element::Float(_) => {
+        Element::BigInt(b) if b.to_i64() == Some(NAT) => return Ok(NAT),
+        Element::Int(_) | Element::Float(_) | Element::BigInt(_) => {
             if !*warned_numeric {
                 warn::warn(
                     "Pandas4Warning",
@@ -1330,6 +1416,7 @@ fn strptime_element(
             }
             match val {
                 Element::Int(i) => i.to_string(),
+                Element::BigInt(b) => b.to_str_checked()?,
                 Element::Float(f) => eos_numeric::pyfmt::float_repr(*f),
                 _ => return Err(not_ported("this element")),
             }

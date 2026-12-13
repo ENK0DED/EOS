@@ -3929,7 +3929,8 @@ The calls in `src/akkudoktoreos` and the case that holds their form:
 `parse_iso_8601_datetime` of `np_datetime_strings.c` and the regex fallback
 `_parse_with_format` with `TimeRE`; `conversion.cast_from_unit_vectorized`). An input is
 `Input::Scalar`, `List`, `Array`, `Index` or `Series` of `Values` (`Objects` of
-`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 7,007 calls [to_datetime] of
+`Element`s, `Ints`, `UInts`, `Floats`, `Bools`, `Datetimes`); an `Element::BigInt` is a
+Python int beyond int64. Cases: 7,007 calls [to_datetime] of
 77 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
 `errors="coerce"`) as a list and a `Series`, by 9 ISO formats with `exact` and
 `errors`, 83 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
@@ -4061,6 +4062,22 @@ and where the values come from) and the case of that form:
   `NaT`, as x86-64's `cvttsd2si` does, with one `RuntimeWarning` "invalid value
   encountered in cast" per cast [`numbers floats int64 bounds array `]. A divisor of zero in the unit (`"s/0"`) is refused: numpy divides by it and the
   process dies of `SIGFPE`, so it has no Python result.
+- Ints beyond int64 (`Element::BigInt`, a provider's or a REST body's number): as an
+  object `cast_from_unit` raises `OutOfBoundsDatetime` "cannot convert input
+  9223372036854775808 with the unit 'ns'" (the unit given, `'ns'` without one) from the
+  `OverflowError` "Python int too large to convert to C long" of `<int64_t>ts`, from "int
+  too big to convert" of `np.datetime64(ts, unit)` with `Y` and `M`; with errors coerced
+  the value is `NaT` [`big int with string 2**63 list unit=s`]. A format reads `str()` of
+  it, with the deprecation warning of numbers [`big int alone 2**63 list format=%Y`]. A
+  scalar in [2**63, 2**64) is the uint64 array `np.array([v])`; a uint64 array, `Index`
+  or `Series` (`Values::UInts`) is made Python ints without `unit=` and with it raises
+  "cannot convert input with unit 'ms'" for a value beyond int64 before anything else,
+  or with errors coerced goes as objects [`uint64 beyond int64 series unit=ms
+  errors=coerce`, `big int scalar 2**63 unit=s`]. `DatetimeIndex(list)` of ints only
+  raises numpy's `OverflowError` "Python int too large to convert to C long" of
+  `astype(np.int64)`, with a zone `convert_to_tsobject` "Out of bounds timestamp
+  9223372036854775808" [`construct DatetimeIndex beyond int64 big int and string tz
+  berlin`].
 - `datetime64` input comes back as it is, with `utc=True` converted to UTC; `format`
   and `unit` are not looked at.
 - `"now"` and `"today"` (`parse_today_now`, on every path: no format, a format, `unit=`)
@@ -4126,10 +4143,18 @@ and where the values come from) and the case of that form:
   The `set` of `should_cache` keeps its entries' hashes and holds such a pair as two
   entries, whatever its layout, so where the sample has too many distinct values the
   values convert without the cache [`cache sample two equal timestamps of unequal hashes
-  list utc=True`];
+  list utc=True`]; the cache of a list with an int beyond int64 (numpy's dtype of such a
+  list: uint64, float64 next to other ints, or objects), and that of an array, an `Index`
+  or a `Series` of objects with such an int once its unique values have converted
+  (errors coerced: `maybe_convert_objects` of the index of the unique values or of the
+  lookup), and `pd.Index(list)` of such an int (a uint64 or an object index in pandas)
+  (test `to_datetime_cache_and_index_of_an_int_beyond_int64_are_not_ported`; with errors
+  raised the conversion of the unique values raises first, as pandas does [`big int
+  cached array `]);
   `dayfirst`, `yearfirst`,
-  `origin`, `cache=False`, a dict or `DataFrame`, pyarrow and extension dtypes,
-  `np.datetime64` elements, Python ints beyond int64.
+  `origin`, `cache=False`, a dict or `DataFrame` (see "Reachability from EOS" for the
+  mapping a provider answer can hold), pyarrow and extension dtypes, `np.datetime64`
+  elements.
 - Sensitivity: of 20 breaks of `todatetime.rs`, 19 failed a test; the twentieth (the C
   parser accepting a one-digit hour at the end) is observable: for a one-digit hour the
   C parser gives up and the regex path of `array_strptime` reads the string, and that path
@@ -4318,8 +4343,8 @@ one unit; no call passes `dayfirst`, `yearfirst`, `origin`, `cache`, a dict or a
 | `weatherclearoutside.py:312` | pendulum `DateTime`s built at `:303` | none |
 | `core/dataabc.py:1214` | pendulum `DateTime`s of validated records, `utc=True`; above 50 values the cache, which takes a `fold=1` value for the `fold=0` one of its zone as pandas does | none |
 | `presence.py:271` | a float64 array of slot starts, `unit="s"` | none |
-| `elecpriceresidualloaddata.py:84` | a `Series` of SMARD JSON values (provider): ints, floats, `None`, strings, `"now"`, `unit="ms"` | none |
-| `pvakkuadaptstore.py:511`, `pvakkuadapt.py:344` | Open-Meteo's `time` list (provider): any strings, a guessed format of any directives, `"now"`/`"today"`, mixed lists, the cache | none |
+| `elecpriceresidualloaddata.py:84` | a `Series` of SMARD JSON values (provider): ints, floats, `None`, strings, `"now"`, ints beyond int64 (a uint64 `Series` raises "cannot convert input with unit 'ms'"), `unit="ms"` | none |
+| `pvakkuadaptstore.py:511`, `pvakkuadapt.py:344` | Open-Meteo's `time` list (provider): any strings, a guessed format of any directives, `"now"`/`"today"`, mixed lists, ints beyond int64, the cache | none for a list; a mapping (below) has no `Input` |
 | `elecpriceresidualloaddata.py:124` | a `Series` of previous-runs `hourly.time` (provider): strings, or numbers, float64 with a missing value, beyond int64 `NaT` as numpy gives | none |
 | `elecpriceresidualloaddata.py:165` | the `str` index of a local CSV (file), any strings | none |
 | `elecpricerevisionlive.py:60,197` | `isoformat()` strings of a local snapshot (file), any strings | none |
@@ -4328,7 +4353,18 @@ one unit; no call passes `dayfirst`, `yearfirst`, `origin`, `cache`, a dict or a
 | `pvakkuadaptmodel.py:56,186,244`, `pvakkuadapttrend.py:48,110,153,154,155,187,197` | `datetime64` columns with `NaT` | none |
 | `pvakkuadapttrend.py:156,235` | ISO strings or `None` of stored features (file), `format="mixed"` | none |
 | `optimization/forecast.py:40`, `server/dash/prediction.py:302` | a `DatetimeIndex`, a `datetime64` `Series` | none |
-| `core/pydantic.py:1221`, `server/dash/plan.py:815,1566` | a column of a REST body declared `datetime64` and not in `datetime_columns`: JSON strings, ints, floats, bools, `null`, any mix | none; an int beyond int64 (a `uint64` or object column) has no form in `Element` or `Values`: pandas raises `OutOfBoundsDatetime` "cannot convert input 9223372036854775808 with the unit 'ns'" for each such column (probed for `uint64` and object), which the port of the caller has to give |
+| `core/pydantic.py:1221` | a column of a REST body declared `datetime64` and not in `datetime_columns`: JSON strings, ints, floats, bools, `null`, any mix, ints beyond int64 (a `uint64` or object column: `Values::UInts`, `Element::BigInt`) | none |
+| `server/dash/plan.py:815,1566` | the `date_time` column of the solution frame's `to_dataframe()` (`plan.py:761`, the frame EOS's optimization made, not a column of a request body): the index of `to_datetime(dt, in_timezone=tz)` values of one zone, an aware `datetime64` column, or a column `core/pydantic.py:1221` has converted | none |
+
+The Open-Meteo answer is checked only for its block (`pvforecastakkudoktorlocal.py:690-697`);
+`pvakkuadaptstore.py:510-511` and `pvakkuadapt.py:343-344` pass `raw["time"]` on as it
+comes. A JSON object there is a mapping, which `to_datetime` assembles from its `year`,
+`month` and `day` columns (with `utc=True` `{"year": [2024], "month": [3], "day": [14]}`
+gives a `Series` of 2024-03-14 00:00 UTC, and the `DatetimeIndex` around it that index;
+without those keys `ValueError` "to assemble mappings requires at least that [year,
+month, day] be specified: [day,month,year] is missing"). `Input` has no mapping: the
+ports of these callers check the type of `raw["time"]` before they call and give
+pandas' result for a mapping.
 
 **`pd.date_range`** (10 calls). The frequencies are `"15min"`, `"1h"`, `f"{n}s"`,
 `f"{n}min"` and a `Timedelta`, so no calendar offset or `DateOffset` arrives; every
@@ -4348,7 +4384,13 @@ endpoint is a computed or a parsed timestamp, never `NaT`.
 (`config/configabc.py:838,1131`, `pvforecastakkudoktorlocal.py:707,757`,
 `core/dataabc.py:1369,1382,1395`, `elecpriceresidualload.py:229`,
 `elecpriceresidualloadcore.py:583`, `pvforecastakkudoktorlocal.py:1468,1498`) it is
-`construct::datetime_index`, and `pd.Index(m.index)` (`elecpriceresidualloadcore.py:922`)
+`construct::datetime_index`. `pd.DatetimeIndex(df["date_time"])` at
+`core/dataabc.py:1644` takes the `date_time` column of `pd.DataFrame(data)` of the
+records' `model_dump()`: of pendulum `DateTime`s of one zone the frame makes an aware
+`datetime64` column, which is that index; of several zones an object column, which is
+`construct::datetime_index` of its objects and raises the `ValueError` "Tz-aware
+datetime.datetime cannot be converted to datetime64 unless utc=True" (the column's
+inference belongs to the frame part, not to this crate); and `pd.Index(m.index)` (`elecpriceresidualloadcore.py:922`)
 `construct::index`; `name=` (`pvforecastakkudoktorlocal.py:707,757`) is the caller's
 label. The fields EOS reads (`hour`, `minute`, `weekday`, `date` and the others of the
 market and PV code) are ported; `daysinmonth`, `time`, `timetz` and `components` have no

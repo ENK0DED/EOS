@@ -57,14 +57,17 @@ pub fn datetime_index(data: &[Element], tz: Option<&TzArg>) -> PdResult<Datetime
         Some(arg) => maybe_get_tz(arg)?,
     };
     let (values, reso, tz) = if infers_integer(data) {
-        // `data.astype(np.int64)` viewed as `M8[ns]`.
+        // `data.astype(np.int64)` viewed as `M8[ns]`: an int beyond int64 overflows.
         let ints = data
             .iter()
             .map(|e| match e {
-                Element::Int(i) => *i,
-                _ => NAT,
+                Element::Int(i) => Ok(*i),
+                Element::BigInt(b) => b
+                    .to_i64()
+                    .ok_or_else(|| PdError::overflow("Python int too large to convert to C long")),
+                _ => Ok(NAT),
             })
-            .collect();
+            .collect::<PdResult<_>>()?;
         (ints, Reso::Ns, tz)
     } else if let Some(zone) = tz {
         let (values, reso) = array_to_datetime_with_tz(data, &zone, None, &mut false)?;
@@ -83,7 +86,10 @@ pub fn datetime_index(data: &[Element], tz: Option<&TzArg>) -> PdResult<Datetime
 
 /// `lib.infer_dtype(data, skipna=False) == "integer"`: a list of ints only.
 fn infers_integer(data: &[Element]) -> bool {
-    !data.is_empty() && data.iter().all(|e| matches!(e, Element::Int(_)))
+    !data.is_empty()
+        && data
+            .iter()
+            .all(|e| matches!(e, Element::Int(_) | Element::BigInt(_)))
 }
 
 /// `pd.Index(data)` of a list: `maybe_convert_objects(..., convert_non_numeric=True,
@@ -189,6 +195,12 @@ pub fn maybe_convert_objects(objects: &[Element], convert_numeric: bool) -> PdRe
             Element::Date(_) => {
                 seen.object = true;
                 break;
+            }
+            Element::BigInt(_) => {
+                return Err(PdError::not_implemented(
+                    "an int beyond int64 in Index(...) is not ported: pandas makes a uint64 \
+                     or an object index of it",
+                ));
             }
         }
     }

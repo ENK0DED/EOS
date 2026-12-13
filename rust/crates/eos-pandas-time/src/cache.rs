@@ -20,6 +20,7 @@
 use std::collections::HashMap;
 
 use eos_time::datetime::Naive;
+use eos_time::pyint::BigInt;
 
 use crate::construct::{IndexData, maybe_convert_objects};
 use crate::dts::ymd_to_days;
@@ -60,6 +61,15 @@ pub(crate) fn convert_cached(
 ) -> PdResult<Option<DatetimeIndex>> {
     if !should_cache(elements, opts)? {
         return Ok(None);
+    }
+    // numpy's dtype of a list with an int beyond int64 (uint64, float64 or object) is not
+    // ported. For an array, an `Index` and a `Series` `maybe_convert_objects` refuses
+    // such an int in the index of the unique values or in the lookup, after the
+    // conversion of the unique values and its errors.
+    if container == Container::List && elements.iter().any(|e| matches!(e, Element::BigInt(_))) {
+        return Err(PdError::not_implemented(
+            "the cache of to_datetime over a list with an int beyond int64 is not ported",
+        ));
     }
     let arr = match container {
         Container::List => np_array(elements),
@@ -360,6 +370,8 @@ enum Bucket {
     NaN,
     /// An int, a bool or a float with no fraction.
     Number(i128),
+    /// An int or a float with no fraction beyond `i128`.
+    Big(BigInt),
     /// Another float, by its bits.
     Float(u64),
     Str(String),
@@ -375,8 +387,12 @@ fn bucket(e: &Element) -> PdResult<Bucket> {
         Element::Float(f) if f.is_nan() => Bucket::NaN,
         Element::Bool(b) => Bucket::Number(i128::from(*b)),
         Element::Int(i) => Bucket::Number(i128::from(*i)),
+        Element::BigInt(b) => b
+            .to_i128()
+            .map_or_else(|| Bucket::Big(b.clone()), Bucket::Number),
         Element::Float(f) => match float_integer(*f) {
             Some(i) => Bucket::Number(i),
+            None if f.is_finite() && f.trunc() == *f => Bucket::Big(BigInt::from_f64(*f)?),
             None => Bucket::Float(f.to_bits()),
         },
         Element::Str(s) => Bucket::Str(s.clone()),
@@ -391,8 +407,10 @@ fn bucket(e: &Element) -> PdResult<Bucket> {
 
 /// The value of a float with no fraction, within `i128`.
 fn float_integer(f: f64) -> Option<i128> {
-    #[allow(clippy::cast_possible_truncation)]
-    (f.is_finite() && f.trunc() == f && f.abs() < 1.7e38).then_some(f as i128)
+    if !(f.is_finite() && f.trunc() == f) {
+        return None;
+    }
+    BigInt::from_f64(f).ok()?.to_i128()
 }
 
 /// The key of `datetime.__hash__`, as [`Timestamp::hash_key`] computes it: the fields of
@@ -527,8 +545,8 @@ fn py_eq(a: &Element, b: &Element) -> PdResult<bool> {
         (Element::None, Element::None) | (Element::NaT, Element::NaT) => true,
         (Element::Float(x), Element::Float(y)) if x.is_nan() && y.is_nan() => true,
         (
-            Element::Bool(_) | Element::Int(_) | Element::Float(_),
-            Element::Bool(_) | Element::Int(_) | Element::Float(_),
+            Element::Bool(_) | Element::Int(_) | Element::BigInt(_) | Element::Float(_),
+            Element::Bool(_) | Element::Int(_) | Element::BigInt(_) | Element::Float(_),
         ) => number_eq(a, b),
         (Element::Str(x), Element::Str(y)) => x == y,
         (Element::Date(x), Element::Date(y)) => {
@@ -561,9 +579,10 @@ fn py_eq(a: &Element, b: &Element) -> PdResult<bool> {
 /// fraction and the same value.
 fn number_eq(a: &Element, b: &Element) -> bool {
     let int = |e: &Element| match e {
-        Element::Bool(v) => Some(i128::from(*v)),
-        Element::Int(v) => Some(i128::from(*v)),
-        Element::Float(f) => float_integer(*f),
+        Element::Bool(v) => Some(BigInt::from(i64::from(*v))),
+        Element::Int(v) => Some(BigInt::from(*v)),
+        Element::BigInt(v) => Some(v.clone()),
+        Element::Float(f) if f.is_finite() && f.trunc() == *f => BigInt::from_f64(*f).ok(),
         _ => None,
     };
     match (a, b) {
@@ -840,5 +859,33 @@ fn lookup_series(index: &IndexData, elements: &[Element]) -> PdResult<Vec<Option
             let table = ObjectTable::from_keys(boxed(index.clone())?)?;
             boxed(target)?.iter().map(|e| table.find(e)).collect()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_sample_set_takes_an_int_beyond_int64_for_the_float_of_its_value() -> PdResult<()> {
+        let two_to = |n: i32| (0..n).fold(1.0, |x: f64, _| x * 2.0);
+        let int_of = |x: f64| BigInt::from_f64(x).map(Element::BigInt);
+        // `len({2**64, 2.0**64, 2**130, 2.0**130, 5, 5.0, 2**200, float(2**200),
+        // 2**200 + 1, True, 1})` is 6.
+        let elements = [
+            int_of(two_to(64))?,
+            Element::Float(two_to(64)),
+            int_of(two_to(130))?,
+            Element::Float(two_to(130)),
+            Element::Int(5),
+            Element::Float(5.0),
+            int_of(two_to(200))?,
+            Element::Float(two_to(200)),
+            Element::BigInt(BigInt::from_f64(two_to(200))?.add(&BigInt::from(1))),
+            Element::Bool(true),
+            Element::Int(1),
+        ];
+        assert_eq!(set_len(&elements)?, 6);
+        Ok(())
     }
 }

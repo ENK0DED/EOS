@@ -100,7 +100,8 @@
   "s56": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAfI051g0GAA=="}},
   "s57": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgAAQLCr/RQGAA=="}},
   "s58": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AHyNOdYNBgAA+Ij++xQGAA=="}},
-  "s59": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AA6PIukUBgAAbmZA/RQGAAAAAAAAAACA"}}
+  "s59": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAIAFAAAAAAAAAA=="}},
+  "s60": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AA6PIukUBgAAbmZA/RQGAAAAAAAAAACA"}}
  },
  "calls": [
   {
@@ -18971,6 +18972,1176 @@
    }
   },
   {
+   "label": "construct DatetimeIndex beyond int64 big int no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and int no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     1
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and int tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     1
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and int tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     1
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and int tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     1
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and int tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     1
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and int tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     1
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 int and negative big int no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     1,
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775809"
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 int and negative big int tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     1,
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775809"
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 int and negative big int tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     1,
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775809"
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 int and negative big int tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     1,
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775809"
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 int and negative big int tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     1,
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775809"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 int and negative big int tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     1,
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775809"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and string no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "2024-01-01"
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "cannot convert input 9223372036854775808 with the unit 'ns'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and string tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "2024-01-01"
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "cannot convert input 9223372036854775808 with the unit 'ns'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and string tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "2024-01-01"
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and string tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "2024-01-01"
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and string tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "2024-01-01"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int and string tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     },
+     "2024-01-01"
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 string and big int no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-01-01",
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "cannot convert input 9223372036854775808 with the unit 'ns'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 string and big int tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-01-01",
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "cannot convert input 9223372036854775808 with the unit 'ns'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 string and big int tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-01-01",
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 string and big int tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-01-01",
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 string and big int tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-01-01",
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 string and big int tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     "2024-01-01",
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 none and big int no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     null,
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "cannot convert input 9223372036854775808 with the unit 'ns'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 none and big int tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     null,
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "cannot convert input 9223372036854775808 with the unit 'ns'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 none and big int tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     null,
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 none and big int tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     null,
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 none and big int tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     null,
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 none and big int tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     null,
+     {
+      "kind": "bigint",
+      "text": "9223372036854775808"
+     }
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Out of bounds timestamp 9223372036854775808"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int within int64 no tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775808"
+     },
+     5
+    ],
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int within int64 tz none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775808"
+     },
+     5
+    ],
+    "kwargs": {
+     "tz": null
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int within int64 tz utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775808"
+     },
+     5
+    ],
+    "kwargs": {
+     "tz": "UTC"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int within int64 tz berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775808"
+     },
+     5
+    ],
+    "kwargs": {
+     "tz": "Europe/Berlin"
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[ns, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int within int64 tz zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775808"
+     },
+     5
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[ns, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "construct DatetimeIndex beyond int64 big int within int64 tz pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "DatetimeIndex",
+    "data": [
+     {
+      "kind": "bigint",
+      "text": "-9223372036854775808"
+     },
+     5
+    ],
+    "kwargs": {
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s59"},
+    "unit": "ns",
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[ns, Europe/Berlin]"
+   }
+  },
+  {
    "label": "construct date naive",
    "args": {
     "ctx": {
@@ -18980,7 +20151,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s59"},
+     "values": {"$shared": "s60"},
      "unit": "us",
      "tz": null
     },
@@ -19016,7 +20187,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s59"},
+     "values": {"$shared": "s60"},
      "unit": "us",
      "tz": {
       "type": "ZoneInfo",
@@ -19055,7 +20226,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s59"},
+     "values": {"$shared": "s60"},
      "unit": "us",
      "tz": {
       "type": "ZoneInfo",
@@ -19094,7 +20265,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s59"},
+     "values": {"$shared": "s60"},
      "unit": "us",
      "tz": {
       "type": "Timezone",
@@ -19133,7 +20304,7 @@
     "how": "date",
     "data": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s59"},
+     "values": {"$shared": "s60"},
      "unit": "us",
      "tz": {
       "type": "timezone",

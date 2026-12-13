@@ -555,6 +555,10 @@ fn element(arg: Arg) -> PdResult<Element> {
         Arg::NaT => Element::NaT,
         Arg::Bool(b) => Element::Bool(b),
         Arg::Int(i) => Element::Int(i),
+        Arg::Big(text) => match eos_time::pystr::int(&text) {
+            Ok(b) => Element::BigInt(b),
+            Err(e) => return Err(PdError::value(format!("bigint {text}: {e}"))),
+        },
         Arg::Float(f) => Element::Float(f),
         Arg::Str(s) => Element::Str(s),
         Arg::DateTime(dt) => Element::DateTime(PyDateTime { dt }),
@@ -605,6 +609,19 @@ fn to_datetime_input(desc: &Value) -> Result<PdResult<Input>, Error> {
                     .map(|e| match e {
                         Element::Int(i) => Ok(*i),
                         _ => Err(err("int64 element")),
+                    })
+                    .collect::<Result<_, _>>()?,
+            ),
+            "uint64" => Values::UInts(
+                elements
+                    .iter()
+                    .map(|e| match e {
+                        Element::Int(i) => u64::try_from(*i).map_err(|_| err("uint64 element")),
+                        Element::BigInt(b) => b
+                            .to_i128()
+                            .and_then(|v| u64::try_from(v).ok())
+                            .ok_or_else(|| err("uint64 element")),
+                        _ => Err(err("uint64 element")),
                     })
                     .collect::<Result<_, _>>()?,
             ),
@@ -791,6 +808,41 @@ fn construct_zoned_index_of_a_timestamp_beyond_python_years_is_not_ported() -> P
     Ok(())
 }
 
+#[test]
+fn to_datetime_cache_and_index_of_an_int_beyond_int64_are_not_ported() -> PdResult<()> {
+    let big = Element::BigInt(eos_time::pystr::int("9223372036854775808")?);
+    let many = vec![big.clone(); 51];
+    for errors in ["raise", "coerce"] {
+        let opts = Options {
+            errors: errors.to_owned(),
+            ..Options::default()
+        };
+        let refused = todatetime::to_datetime(&Input::List(many.clone()), &opts)
+            .err()
+            .map(|e| e.class);
+        assert_eq!(refused, Some("NotImplementedError"), "{errors}");
+        // With errors coerced the cache of an array, an `Index` or a `Series` is built of
+        // it; with errors raised its conversion raises first (`big int cached ...`).
+        if errors == "coerce" {
+            for input in [
+                Input::Array(Values::Objects(many.clone())),
+                Input::Index(Values::Objects(many.clone())),
+                Input::Series(Values::Objects(many.clone())),
+            ] {
+                let refused = todatetime::to_datetime(&input, &opts)
+                    .err()
+                    .map(|e| e.class);
+                assert_eq!(refused, Some("NotImplementedError"));
+            }
+        }
+    }
+    let refused = construct::index(std::slice::from_ref(&big))
+        .err()
+        .map(|e| e.class);
+    assert_eq!(refused, Some("NotImplementedError"));
+    Ok(())
+}
+
 /// A `datetime` as `dtu_target.encode` records it, with its class.
 fn encode_datetime(dt: &DateTime) -> PdResult<Value> {
     let zone = dt.tz.clone().map(Zone::Py);
@@ -824,6 +876,7 @@ fn encode_element(e: &Element) -> PdResult<Value> {
         Element::NaT => map(vec![("kind", s("NaT"))]),
         Element::Bool(b) => Value::Bool(*b),
         Element::Int(i) => int(*i),
+        Element::BigInt(b) => map(vec![("kind", s("bigint")), ("text", s(b.to_string()))]),
         Element::Float(f) => Value::Float(*f),
         Element::Str(text) => s(text),
         Element::DateTime(d) => encode_datetime(&d.dt)?,
