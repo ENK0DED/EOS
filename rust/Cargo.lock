@@ -413,6 +413,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-legacy"
+version = "0.0.0"
+dependencies = [
+ "eos-appliance",
+ "eos-coremodel",
+ "eos-devsettings",
+ "eos-kernel",
+ "eos-models",
+ "eos-numeric",
+ "eos-objective",
+ "eos-optimization",
+ "eos-profile",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-search",
+ "eos-time",
+ "eos-timewindow",
+ "eos-timewindow-model",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-linprog"
 version = "0.0.0"
 dependencies = [
