@@ -7079,12 +7079,12 @@ declared here, not only in the tests of `eos-pydantic-time`.
 
 Golden cases, one target per Python module: `parity/targets/thermalmodels.py`
 (`thermalmodels/...`: validation of twenty models in the UTC and Berlin processes, and
-their field descriptions), `thermaldistribution.py`, `thermallearning.py`,
+their descriptions by `describe_class` of `parity/targets/pydanticmodels.py`), `thermaldistribution.py`, `thermallearning.py`,
 `thermaldistributionlearning.py` and `thermaldiagnostics.py`. Every replayed call matches
 bit for bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and
-could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Ten recorded calls
-are skipped with a reason, all listed under "Left out": eight pass a value that no typed
-Rust argument holds, two wait on `eos-pydantic`.
+could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Eight recorded
+calls are skipped with a reason, all listed under "Left out": they pass a value that no
+typed Rust argument holds. None waits on `eos-pydantic` or `eos-pydantic-time`.
 
 The functions take typed values converted from validated instances
 (`RoomModel::from_instance`, `Distribution::from_instance`,
@@ -7167,7 +7167,18 @@ Models (`thermalmodels/validate`, `thermalmodels/describe`):
   `bad kind`, `air errors`).
 - `ThermalModel`, the base class, is declared as well (`thermalmodels::thermal_model`):
   no fields, `extra="forbid"`, frozen (`ThermalModel ... extra`, `two extras`). A frozen
-  `False` fails `describe` `ThermalModel`.
+  `False` fails `describe` `ThermalModel`. Each model of `thermal/` states its base with
+  `ModelBuilder::subclass_of` (`ThermalModel`; `ThermalComfortBand` for
+  `TemperatureInterval`), so a `TemperatureInterval` instance passes as a
+  `ThermalComfortBand`, lax and strict (`ThermalComfortBand UTC python TemperatureInterval
+  instance`, `... strict ...`); without the base both fail.
+- `describe` is `describe_class` of `parity/targets/pydanticmodels.py` and its replay
+  `eos-pydantic`'s own (`tests/common/describe.rs`, included by path): fields with their
+  annotation, metadata and alias forms, the configuration, the validators and the field
+  serializers of each declaration. A validator under another name fails `describe`
+  `ThermalObservation`.
+- `MeasurementSample.quality` has the factory `SampleQuality` (`Field::try_factory`): it
+  raises what `SampleQuality()` raises, which validates no input.
 - A plan holds at most 384 intervals (`ThermalPlan UTC json 384 intervals`,
   `385 intervals`). A maximum of 385 fails `385 intervals`.
 - An encoded dict with the key `"model"` is data, not an instance: `ThermalModel` refuses
@@ -7293,9 +7304,10 @@ Diagnostics (`thermaldiagnostics/...`):
   "must be real number, not str", and an int beyond floats as `OverflowError`
   (`calculate_dew_point` `bool temperature`, `str temperature`, `big int`).
   `17.62 * (t / (243.12 + t))` fails `calculate_dew_point_sweep` `uniform`.
-- `0 < humidity <= 100` is Python's comparison (`eos_pydantic::value::py_compare`): `True`
-  passes and then fails as not finite (`planning_components` `bool humidity`); a str is a
-  `TypeError` (`str humidity`).
+- `0 < humidity <= 100` is Python's chained comparison (`eos_pydantic::value::try_py_compare`
+  for `<` and then `<=`, with Python's exception): `True` passes and then fails as not
+  finite (`planning_components` `bool humidity`); a str is the `TypeError` "'<' not
+  supported between instances of 'int' and 'str'" (`str humidity`).
 
 ### Left out
 
@@ -7315,12 +7327,6 @@ Diagnostics (`thermaldiagnostics/...`):
   Python raises `OverflowError` in the function, where it converts the int, possibly after
   a `ValueError` of an earlier check; with an `f64` argument the caller's conversion raises
   it first. No case passes one.
-- Waiting on `eos-pydantic`: a subclass instance passed to its base model. Pydantic takes a
-  `TemperatureInterval` instance as a `ThermalComfortBand`; `eos-pydantic` takes an
-  instance as it is only for the same class (`model_core`) and refuses it. The replay
-  skips `thermalmodels/validate` `ThermalComfortBand UTC python TemperatureInterval
-  instance` and `... strict ...` with that reason; the same instance as a
-  `TemperatureInterval` replays.
 - The `IndexError` of `ThermalPlan`'s validator for no intervals: `min_length=1` refuses
   them first.
 - `ThermalObservation` and `ThermalState` are still declared in the tests of
