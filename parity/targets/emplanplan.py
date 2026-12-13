@@ -53,6 +53,11 @@ def _at(text: str) -> pendulum.DateTime:
     return parsed
 
 
+def _zoned(*fields: int) -> pendulum.DateTime:
+    """A date-time in the zone Europe/Berlin (a ``Timezone``, not a ``FixedTimezone``)."""
+    return pendulum.datetime(*fields, tz=BERLIN)
+
+
 def frbc(at: str, mode: str, factor: float, resource: str = "battery1") -> dict[str, Any]:
     """An FRBC instruction of the optimization for the battery inverter."""
     return {
@@ -382,6 +387,16 @@ def _method_case() -> Case:
             emplan.FRBCInstruction, frbc("2024-10-27T02:45:00+01:00", "charge", 0.25)
         ),
         "pebc": _instance(emplan.PEBCInstruction, pebc("2024-10-27T03:00:00+01:00", "PT1H", "P1D")),
+        # A start in the zone Europe/Berlin (not an offset) the day before the change to
+        # winter time: the sum of P1D is 86,400 seconds, so the end is 24 hours later
+        # (11:00 on the wall clock), not one calendar day.
+        "pebc zone": _instance(
+            emplan.PEBCInstruction,
+            {
+                **pebc("2024-10-26T12:00:00+02:00", "P1D"),
+                "execution_time": _zoned(2024, 10, 26, 12),
+            },
+        ),
         "tie": _instance(emplan.FRBCInstruction, frbc("2024-06-15T12:00:00+02:00", "z", 0.9)),
         "early": _instance(emplan.OMBCInstruction, ombc("2024-01-01T00:00:00Z", "heat")),
     }
