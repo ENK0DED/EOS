@@ -13,12 +13,16 @@ variables of the store, the lines the function bodies wrote and the log records.
 """
 
 import contextlib
+import functools
+import hashlib
 import inspect
 import io
 import os
+import pickle
 import re
 import shutil
 import tempfile
+import types
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
@@ -985,6 +989,338 @@ def _file_case() -> Case:
     return case
 
 
+# ---------------------------------------------------------------- the code hash
+
+
+def _describe_code(code: types.CodeType) -> dict[str, Any]:
+    return {
+        "code": code.co_code.hex(),
+        "names": list(code.co_names),
+        "consts": [_describe_value(const) for const in code.co_consts],
+    }
+
+
+def _describe_value(value: Any) -> Any:
+    """What ``_update_value_digest`` feeds the digest with, branch by branch."""
+    if isinstance(value, types.CodeType):
+        return {"code": _describe_code(value)}
+    if isinstance(value, types.FunctionType):
+        return {"function": [value.__module__, value.__qualname__, _describe_code(value.__code__)]}
+    if isinstance(value, (frozenset, set)):
+        return {"set": [repr(item) for item in value]}
+    if isinstance(value, tuple):
+        return {"tuple": [_describe_value(item) for item in value]}
+    if isinstance(value, dict):
+        return {"dict": [[repr(key), _describe_value(item)] for key, item in value.items()]}
+    return {"repr": repr(value)}
+
+
+def _describe_function(func: Any) -> dict[str, Any]:
+    func = inspect.unwrap(func)
+    closure = []
+    for cell in func.__closure__ or ():
+        try:
+            closure.append(_describe_value(cell.cell_contents))
+        except ValueError:
+            closure.append(None)
+    return {
+        "module": func.__module__,
+        "qualname": func.__qualname__,
+        "defaults": None
+        if func.__defaults__ is None
+        else [_describe_value(item) for item in func.__defaults__],
+        "kwdefaults": None
+        if func.__kwdefaults__ is None
+        else [[repr(key), _describe_value(item)] for key, item in func.__kwdefaults__.items()],
+        "closure": closure,
+        "code": _describe_code(func.__code__),
+    }
+
+
+def _plain(x: int) -> int:
+    return x + 1
+
+
+def _defaults(x: int, y: float = 2.5, z: Optional[str] = None, *, k: tuple = (1, "a")) -> Any:
+    return (x, y, z, k)
+
+
+def _nested(values: list[int]) -> list[int]:
+    def double(v: int) -> int:
+        return 2 * v
+
+    return [double(v) for v in values if v in {3, 1, 2}]
+
+
+def _make_closure() -> Any:
+    helper = _plain
+    table = {"b": 2, "a": frozenset({"y", "x"})}
+    later: Any
+
+    def closure(x: int) -> Any:
+        return helper(x), table, later  # noqa: F821
+
+    return closure
+
+
+@functools.wraps(_plain)
+def _wrapped(x: int) -> int:
+    return _plain(x)
+
+
+DIGEST_FUNCTIONS: dict[str, Any] = {
+    "plain": _plain,
+    "defaults": _defaults,
+    "nested": _nested,
+    "closure": _make_closure(),
+    "wrapped": _wrapped,
+    "lambda": lambda a, b=b"\x00\xff": (a, b, 1.5e300, -0.0, 2**70),
+}
+
+
+def run_func_code_hash(name: str) -> dict[str, Any]:
+    """The description of a function and ``_get_func_code_hash`` of it."""
+    func = DIGEST_FUNCTIONS[name]
+    return {
+        "description": _describe_function(func),
+        "hash": cache_module._get_func_code_hash(func),
+    }
+
+
+def _digest_case() -> Case:
+    case = Case(
+        "core/cache/digest/run_func_code_hash",
+        run_func_code_hash,
+        "_get_func_code_hash: the MD5 of a function's name, defaults, closure and code, "
+        "with the description of what it reads (the input of the Rust port).",
+    )
+    for name in DIGEST_FUNCTIONS:
+        case.call(name, name)
+    return case
+
+
+# ---------------------------------------------------------------------------- pickle
+
+
+def _build(spec: Any) -> Any:
+    """Build a value from its description; every ``str`` and container is a new object.
+
+    Plain JSON stands for itself (a list for a list); tagged objects: ``{"int": "<dec>"}``,
+    ``{"bytes": "<hex>"}``, ``{"tuple"|"list"|"set"|"frozenset": [...]}``,
+    ``{"dict": [[key, value], ...]}``, ``{"range": n}``, ``{"strs": [prefix, n]}``,
+    ``{"text": [char, n]}``, ``{"records": n}`` (``{str(i): [i, float(i)]}``),
+    ``{"nest": [kind, n]}`` (``n`` levels of list, tuple or dict around ``1``) and
+    ``{"shared": [spec, n]}`` (a list of ``n`` times the same object).
+    """
+    if isinstance(spec, str):
+        # A new object, except those CPython keeps once ("", one character to U+00FF).
+        return (spec + "\0")[:-1]
+    if isinstance(spec, list):
+        return [_build(item) for item in spec]
+    if not isinstance(spec, dict):
+        return spec
+    ((tag, arg),) = spec.items()
+    if tag == "int":
+        return int(arg)
+    if tag == "bytes":
+        return bytes.fromhex(arg)
+    if tag == "tuple":
+        return tuple(_build(item) for item in arg)
+    if tag == "list":
+        return [_build(item) for item in arg]
+    if tag == "set":
+        return {_build(item) for item in arg}
+    if tag == "frozenset":
+        return frozenset(_build(item) for item in arg)
+    if tag == "dict":
+        return {_build(key): _build(value) for key, value in arg}
+    if tag == "range":
+        return list(range(arg))
+    if tag == "strs":
+        return [f"{arg[0]}{i}" for i in range(arg[1])]
+    if tag == "text":
+        return arg[0] * arg[1]
+    if tag == "records":
+        return {str(i): [i, float(i)] for i in range(arg)}
+    if tag == "nest":
+        value: Any = 1
+        for _ in range(arg[1]):
+            value = {"list": lambda v: [v], "tuple": lambda v: (v,), "dict": lambda v: {1: v}}[
+                arg[0]
+            ](value)
+        return value
+    if tag == "shared":
+        item = _build(arg[0])
+        return [item] * arg[1]
+    raise ValueError(f"unknown tag {tag}")
+
+
+def _pickled(data: bytes) -> dict[str, Any]:
+    out: dict[str, Any] = {"len": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    if len(data) <= 4096:
+        out["hex"] = data.hex()
+    return out
+
+
+def run_pickle(op: str, arg: Any) -> dict[str, Any]:
+    """``pickle.dump`` of a built value, or ``pickle.load`` of bytes from a file.
+
+    ``dumps``: the pickle (its bytes up to 4 KiB, else its length and SHA-256).
+    ``python_pickle``: the same for a value with shared objects, and its ``repr``.
+    ``loads``: ``repr`` of what ``pickle.load`` reads from a file of the hex bytes.
+    """
+    try:
+        if op == "loads":
+            with tempfile.NamedTemporaryFile("wb+") as file_obj:
+                file_obj.write(bytes.fromhex(arg))
+                file_obj.seek(0)
+                return {"repr": repr(pickle.load(file_obj))}  # noqa: S301
+        value = _build(arg)
+        buffer = io.BytesIO()
+        pickle.dump(value, buffer)
+        out = _pickled(buffer.getvalue())
+        if op == "python_pickle":
+            out["repr"] = repr(value)
+        return out
+    except Exception as raised:
+        return {"raises": [type(raised).__name__, str(raised)]}
+
+
+def _pickle_case() -> Case:
+    case = Case(
+        "core/cache/pickle/run_pickle",
+        run_pickle,
+        "pickle.dump (protocol 4, the C pickler) of the values cache_in_file stores, and "
+        "pickle.load of good and bad data from a file.",
+    )
+    dumps: list[tuple[str, Any]] = [
+        ("leaves", [None, True, False, 0, 1, 255, 256, 65535, 65536, -1, -128, -129]),
+        ("int limits", [2**31 - 1, -(2**31), 2**31, -(2**31) - 1, 2**62, {"int": str(2**63)}]),
+        ("long ints", [{"int": str(2**2040)}, {"int": str(-(2**2047))}, {"int": str(2**2048)}]),
+        (
+            "byte boundaries",
+            [127, 128, -255, -256, -32768, -32769, {"int": str(2**64 - 1)}, {"int": str(-(2**64))}],
+        ),
+        ("floats", [0.0, -0.0, 1.5, 1e300, float("inf"), float("-inf"), float("nan")]),
+        ("strs", ["", "a", "ab", "é", "ÿ", "Ā", "€", "😀", "a" * 255, "a" * 256]),
+        ("one-character strs share a memo entry", ["a", "a", "", "", "ÿ", "ÿ", "Ā", "Ā"]),
+        ("bytes", [{"bytes": ""}, {"bytes": "00"}, {"bytes": "00"}, {"bytes": "0001"}]),
+        ("long bytes and str", [{"bytes": "ab" * 300}, {"text": ["x", 70000]}, 1]),
+        ("a pickle shorter than a frame", None),
+        ("a long str last", [{"text": ["y", 70000]}]),
+        ("tuples", [{"tuple": []}, {"tuple": [1]}, {"tuple": [1, 2]}, {"tuple": [1, 2, 3]}]),
+        ("long tuple", {"tuple": [1, 2, 3, 4, "five"]}),
+        ("empty containers", [[], {"dict": []}, {"set": []}, {"frozenset": []}]),
+        ("frozensets", [{"frozenset": [1, 2]}, {"frozenset": [1, 2]}, {"frozenset": []}]),
+        ("one item", [[1], {"dict": [[1, 2]]}, {"set": [1]}, {"frozenset": [3]}]),
+        ("dict of str keys", {"dict": [["b", 1], ["a", [1.5, None]], ["c", {"tuple": []}]]}),
+        ("dict of other keys", {"dict": [[1, "x"], [{"tuple": [1, "a"]}, 2], [None, 3]]}),
+        ("set order", {"set": ["pear", "apple", "fig", 3, 2, 1]}),
+        ("list of 999", {"range": 999}),
+        ("list of 1000", {"range": 1000}),
+        ("list of 1001", {"range": 1001}),
+        ("list of 2001", {"range": 2001}),
+        ("dict of 999", {"dict": [[i, i] for i in range(999)]}),
+        ("dict of 1000", {"dict": [[i, i] for i in range(1000)]}),
+        ("dict of 1001", {"dict": [[i, i] for i in range(1001)]}),
+        ("set of 1000", {"set": list(range(1000))}),
+        ("set of 1001", {"set": list(range(1001))}),
+        ("frames of a long list", {"range": 30000}),
+        ("frames of a dict", {"records": 5000}),
+        ("frames of strs", {"strs": ["value", 9000]}),
+        ("a frame of exactly 64 KiB", {"strs": ["", 13454]}),
+        # The C recursion the caller uses counts: a call from plain Python code may nest
+        # 4999 lists and 9999 tuples, the recorder some less (see rust/PORTING.md).
+        ("nested lists below the limit", {"nest": ["list", 4000]}),
+        ("nested lists past the limit", {"nest": ["list", 5000]}),
+        ("nested tuples below the limit", {"nest": ["tuple", 8000]}),
+        ("nested tuples past the limit", {"nest": ["tuple", 10000]}),
+        ("nested dicts below the limit", {"nest": ["dict", 4000]}),
+        ("nested dicts past the limit", {"nest": ["dict", 5000]}),
+    ]
+    for label, spec in dumps:
+        case.call(label, "dumps", spec)
+    shared: list[tuple[str, Any]] = [
+        ("a shared list", {"shared": [[1, "two"], 3]}),
+        ("a shared str", {"shared": ["text", 300]}),
+        ("a shared dict", {"shared": [{"dict": [["k", 1]]}, 2]}),
+        ("a shared tuple", {"shared": [{"tuple": [1, [2]]}, 2]}),
+    ]
+    for label, spec in shared:
+        case.call(label, "python_pickle", spec)
+    loads: list[tuple[str, str]] = [
+        ("empty", ""),
+        ("only the protocol", "8004"),
+        ("an argument cut off", "80044b"),
+        ("unknown opcode 0xff", "ff"),
+        ("unknown opcode x", "78"),
+        ("unknown opcode NUL", "00"),
+        ("unknown opcode quote", "27"),
+        ("unknown opcode backslash", "5c"),
+        ("frame longer than the data", "8004950500000000000000" + "4b012e"),
+        ("protocol 6", "80064e2e"),
+        ("protocol 5", "80054e2e"),
+        ("no protocol", "4e2e"),
+        ("stop after mark", "282e"),
+        ("pop of nothing", "302e"),
+        ("append without list", "61"),
+        ("appends without mark", "8004 5d 4b01 65 2e"),
+        ("memo get missing", "8004 68 05 2e"),
+        ("memoize empty stack", "80049494"),
+        ("memo get and put", "80044e94 94 68 00 68 01 86 2e"),
+        ("long binget", "80044e94 6a 00000000 86 2e"),
+        ("binput", "80044b05 71 07 30 68 07 2e"),
+        ("long binput", "80044b05 72 07000000 30 68 07 2e"),
+        ("dup", "80045d94 32 4b01 61 86 2e"),
+        ("shared list grows after the get", "80045d94 68 00 4b01 61 86 2e"),
+        ("pop mark", "8004 4b01 28 4b02 4b03 31 2e"),
+        ("pop pops a mark", "8004 4b01 28 30 2e"),
+        ("list and dict opcodes", "8004 28 4b01 4b02 6c 28 4b01 4b02 64 86 2e"),
+        ("dict of odd items", "8004 28 4b01 64 2e"),
+        ("setitems of odd items", "8004 7d 28 4b01 75 2e"),
+        ("setitem to a list", "8004 5d 4b00 4b01 73 2e"),
+        ("unhashable dict key", "8004 7d 5d 4b01 73 2e"),
+        ("unhashable set item", "8004 8f 28 5d 90 2e"),
+        ("unhashable frozenset item", "8004 28 5d 91 2e"),
+        (
+            "equal keys keep the first key",
+            "8004 7d 28 4b01 4b0a 47 3ff0000000000000 4b0b 88 4b0c 75 2e",
+        ),
+        ("equal set items keep the first", "8004 8f 28 4b01 47 3ff0000000000000 88 90 2e"),
+        ("set order of strs", "80048f28 8c0470656172 8c056170706c65 8c03666967 90 2e"),
+        ("long1 and long4", "8004 8a 00 8a 02 ff7f 8b 03000000 000080 87 2e"),
+        ("long4 negative count", "8004 8b ffffffff 2e"),
+        ("binint and floats", "8004 4a feffffff 47 7ff8000000000000 86 2e"),
+        ("unicode bad utf-8", "8004 8c 02 ff fe 2e"),
+        ("unicode cut utf-8", "8004 8c 01 c3 2e"),
+        ("unicode lone surrogate", "8004 8c 03 eda080 2e"),
+        ("binunicode and binunicode8", "8004 58 02000000 6869 8d 0100000000000000 21 86 2e"),
+        ("binbytes and binbytes8", "8004 42 01000000 61 8e 0000000000000000 86 2e"),
+        ("tuple1 of nothing", "8004 85 2e"),
+        ("tuple3 across a mark", "8004 4b01 28 4b02 4b03 87 2e"),
+        ("empty appends", "8004 5d 28 65 2e"),
+        ("empty additems", "8004 8f 28 90 2e"),
+        ("additems to a list", "8004 5d 28 4b01 90 2e"),
+        ("trailing data after stop", "80044e2e ffff"),
+        ("stop with more on the stack", "8004 4b01 4b02 2e"),
+        ("global", "8004 63 6275696c74696e730a6c6973740a 2e"),
+        ("reduce", "8004 4e 29 52 2e"),
+        ("bytearray8", "8005 96 0100000000000000 61 2e"),
+        ("protocol 0 text int", "49 31 0a 2e"),
+        ("a recursive list", "8004 5d94 68 00 61 2e"),
+    ]
+    for label, data in loads:
+        case.call(label, "loads", data.replace(" ", ""))
+    for label, spec in dumps[:30]:
+        if label.startswith("nested"):
+            continue
+        buffer = io.BytesIO()
+        pickle.dump(_build(spec), buffer)
+        if len(buffer.getvalue()) <= 4096:
+            case.call(f"load of {label}", "loads", buffer.getvalue().hex())
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of ``core/cache.py``."""
-    return [_memory_case(), _file_case()]
+    return [_memory_case(), _file_case(), _digest_case(), _pickle_case()]

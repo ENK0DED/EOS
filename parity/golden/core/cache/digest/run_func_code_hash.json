@@ -1,0 +1,296 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/cache/digest/run_func_code_hash",
+ "function": "parity.targets.corecache:run_func_code_hash",
+ "description": "_get_func_code_hash: the MD5 of a function's name, defaults, closure and code, with the description of what it reads (the input of the Rust port).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "plain",
+   "args": {
+    "name": "plain"
+   },
+   "result": {
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "_plain",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "9500550053012d0000002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       },
+       {
+        "repr": "1"
+       }
+      ]
+     }
+    },
+    "hash": "061813e9e2938c668d7216de95e22e9d"
+   }
+  },
+  {
+   "label": "defaults",
+   "args": {
+    "name": "defaults"
+   },
+   "result": {
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "_defaults",
+     "defaults": [
+      {
+       "repr": "2.5"
+      },
+      {
+       "repr": "None"
+      }
+     ],
+     "kwdefaults": [
+      [
+       "'k'",
+       {
+        "tuple": [
+         {
+          "repr": "1"
+         },
+         {
+          "repr": "'a'"
+         }
+        ]
+       }
+      ]
+     ],
+     "closure": [],
+     "code": {
+      "code": "95005801582334042400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "hash": "3fa5e83bb6b7d707040e7f1f2779302d"
+   }
+  },
+  {
+   "label": "nested",
+   "args": {
+    "name": "nested"
+   },
+   "result": {
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "_nested",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "950053015b00000000000000000053025b000000000000000000340453031a006a046e0155001300560273022f0073021300481200006f2253043b000000640200004d0a0000550122005502350100000000000050024d1400000b00200073026e0224007302200073026e026600",
+      "names": ["int"],
+      "consts": [
+       {
+        "repr": "None"
+       },
+       {
+        "repr": "'v'"
+       },
+       {
+        "repr": "'return'"
+       },
+       {
+        "code": {
+         "code": "9500530155002d0500002400",
+         "names": [],
+         "consts": [
+          {
+           "repr": "None"
+          },
+          {
+           "repr": "2"
+          }
+         ]
+        }
+       },
+       {
+        "set": ["1", "2", "3"]
+       }
+      ]
+     }
+    },
+    "hash": "6d55968e797ed8fb68fbf3dc021c62b3"
+   }
+  },
+  {
+   "label": "closure",
+   "args": {
+    "name": "closure"
+   },
+   "result": {
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "_make_closure.<locals>.closure",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [
+      {
+       "function": [
+        "parity.targets.corecache",
+        "_plain",
+        {
+         "code": "9500550053012d0000002400",
+         "names": [],
+         "consts": [
+          {
+           "repr": "None"
+          },
+          {
+           "repr": "1"
+          }
+         ]
+        }
+       ]
+      },
+      null,
+      {
+       "dict": [
+        [
+         "'b'",
+         {
+          "repr": "2"
+         }
+        ],
+        [
+         "'a'",
+         {
+          "set": ["'y'", "'x'"]
+         }
+        ]
+       ]
+      }
+     ],
+     "code": {
+      "code": "3e03950054012200550035010000000000005403540234032400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       }
+      ]
+     }
+    },
+    "hash": "383bc62191c6bcc0d3df6dbfdcd478d7"
+   }
+  },
+  {
+   "label": "wrapped",
+   "args": {
+    "name": "wrapped"
+   },
+   "result": {
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "_plain",
+     "defaults": null,
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "9500550053012d0000002400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       },
+       {
+        "repr": "1"
+       }
+      ]
+     }
+    },
+    "hash": "061813e9e2938c668d7216de95e22e9d"
+   }
+  },
+  {
+   "label": "lambda",
+   "args": {
+    "name": "lambda"
+   },
+   "result": {
+    "description": {
+     "module": "parity.targets.corecache",
+     "qualname": "<lambda>",
+     "defaults": [
+      {
+       "repr": "b'\\x00\\xff'"
+      }
+     ],
+     "kwdefaults": null,
+     "closure": [],
+     "code": {
+      "code": "9500580153015302530353042d08000034052400",
+      "names": [],
+      "consts": [
+       {
+        "repr": "None"
+       },
+       {
+        "repr": "1.5e+300"
+       },
+       {
+        "repr": "-0.0"
+       },
+       {
+        "repr": "2"
+       },
+       {
+        "repr": "70"
+       }
+      ]
+     }
+    },
+    "hash": "b488df6f406a5e76473b143646b21441"
+   }
+  }
+ ]
+}

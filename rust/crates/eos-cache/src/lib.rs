@@ -22,4 +22,5 @@ pub mod coreabc;
 pub mod digest;
 pub mod filestore;
 pub mod log;
+pub mod pickle;
 pub mod pyfile;

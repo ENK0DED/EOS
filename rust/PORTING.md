@@ -10089,3 +10089,65 @@ Not ported or not proven:
   the store uses the error of eos-coremodel).
 - Log lines of `datetimeutil` (TRACE of `to_datetime`) are not recorded: the recorder
   keeps the records of `akkudoktoreos.core.cache`, as eos-time does not log.
+
+### The code hash and pickle of `cache_in_file` (`digest.rs`, `pickle.rs`)
+
+`_get_func_code_hash(func)` is the MD5 (`digest::Md5`, RFC 1321) of what Python reads of
+a function: its `__module__.__qualname__`, `__defaults__`, `__kwdefaults__`, the
+contents of its closure cells and its code (`co_code`, `repr(co_names)`, the constants).
+Rust has no bytecode, so `digest::func_code_hash` takes an explicit
+`FuncDescription` (the recorder writes one for each function). A Rust caller of
+`cache_in_file` passes the hash of its own code instead: any text that changes when the
+behaviour of the function changes. The keys of Python and Rust functions therefore never
+meet, and that is the point: a file that one wrote is never the cache of the other.
+
+`pickle::dumps` and `pickle::loads` are the C pickler of Python 3.13 (`pickle.dump` of a
+`wb+` file, protocol 4) for `None`, `bool`, `int`, `float`, `str`, `bytes`, `list`,
+`tuple`, `dict`, `set`, `frozenset`. Neither recurses.
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `_get_func_code_hash`, `_update_code_digest`, `_update_value_digest` | `digest::func_code_hash` | Sets as `repr(sorted(map(repr, s)))`, dict keys sorted by `repr`, `'<empty cell>'` for a cell not assigned yet, `repr` of a one-name tuple with its comma. | `core/cache/digest/run_func_code_hash` "plain", "defaults", "nested", "closure", "wrapped", "lambda" |
+| `save_long` | `Pickler::write_int` | `BININT1` 0..=255, `BININT2` to 65535, `BININT` for 32 bits, else `LONG1`/`LONG4` with the redundant sign byte of a negative int dropped. | `core/cache/pickle/run_pickle` "leaves", "int limits", "long ints", "byte boundaries" |
+| `save_str`, `save_bytes` | `Pickler::write_data` | `SHORT_*` below 256 bytes; from 64 KiB on outside of frames. | "strs", "bytes", "long bytes and str", "a long str last" |
+| the memo | `Pickler::memoize` | Every `str`, `bytes`, non-empty tuple, list, dict, set and frozenset gets a `MEMOIZE`; `()` none. The Rust values have no identity: only the objects CPython keeps once (`""`, one character to U+00FF, `bytes` of at most one byte) get a `BINGET` the second time. A Python value holding one object twice pickles shorter in Python; both load the other's pickle. | "one-character strs share a memo entry", "a shared list", "a shared str", "a shared dict", "a shared tuple" |
+| `batch_list_exact`, `batch_dict_exact`, `save_set` | `Pickler::save` | Batches of 1000. A list of one item is `APPEND`, a last batch of one is `MARK item APPENDS`; a dict or set whose size is a multiple of 1000 ends with an empty `MARK SETITEMS` / `MARK ADDITEMS` (the C pickler; `pickle._Pickler` differs). A dict of one item is `SETITEM`, a set of one `MARK item ADDITEMS`. | "list of 999" to "set of 1001", "one item" |
+| framing | `Framer` | A frame closes at the start of the first `save` after it holds 64 KiB; one shorter than 4 bytes has no `FRAME` opcode. | "frames of a long list", "frames of a dict", "frames of strs", "a frame of exactly 64 KiB", "a pickle shorter than a frame" |
+| `Py_EnterRecursiveCall` | `check_depth` | `RecursionError: maximum recursion depth exceeded while pickling an object` past 10,000 levels of C recursion, every object one and a list or dict two (4999 nested lists and 9999 nested tuples from plain Python code). Python counts the C recursion its caller uses as well (the recorder uses some: the cases stay below and past the limit; the exact limit is the test `deep_pickles_need_no_stack`, measured with `pickle.dump` from a script). | "nested lists below the limit", ..., "nested dicts past the limit" |
+| `load` | `pickle::loads` | The opcodes above and `FRAME`, `PROTO` (`unsupported pickle protocol: 6`), `MARK`, `POP` (which pops a mark at the top), `POP_MARK`, `DUP`, `BINPUT`, `LONG_BINPUT`, `MEMOIZE`, `BINGET`, `LONG_BINGET`, `LIST`, `DICT`, `TUPLE`. The messages of `_pickle.c`: `Ran out of input` (`EOFError`, at an opcode), `pickle data was truncated`, `invalid load key, 'x'.` (`'\xNN'` for other bytes, also `'` and `\`), `unpickling stack underflow` / `unexpected MARK found`, `could not find MARK`, `Memo value not found at index 5`, `odd number of items for DICT`/`SETITEMS`, `LONG pickle has negative byte count`, `unhashable type: 'list'`, `UnicodeDecodeError`. Equal keys keep the first key; sets in the order of CPython's table (`py_set`); a shared object loads as equal copies, and an object changed after its `BINGET` is changed in both places. | the 57 `loads` calls of `run_pickle` and the `load of ...` calls |
+
+Deliberate changes and the case that failed (`run_pickle` unless named): no empty dict
+batch at 1000; no empty set batch; a list of one item as `APPENDS`; no frame check at
+each `save`; frames of any length with `FRAME`; long data inside frames; one-character
+strs to U+007F only as singletons; the sign byte of `LONG1` kept; no `BININT2`; a list
+costing one level (also `deep_pickles_need_no_stack`); the underflow message without
+marks; `POP` that never pops a mark; `MEMOIZE` one index off; set items in their order of
+loading; `'` shown as itself in `invalid load key`; in the digest
+(`run_func_code_hash`): dict keys unsorted, set items unsorted (reversed), `co_names` of
+one name without its comma, `<empty cell>` without quotes. Reversing the sorted dict keys
+went unnoticed, as it gives the same order for the recorded closure; keeping them
+unsorted fails.
+
+Not ported, `Unported` (calls checked to raise it): other objects (`GLOBAL`,
+`STACK_GLOBAL`, `REDUCE`, `BUILD`, `NEWOBJ`, `INST`, `OBJ`, persistent ids, extensions,
+`bytearray`, out-of-band buffers), the text opcodes of protocols 0 and 1 (`INT`, `LONG`,
+`FLOAT`, `STRING`, `UNICODE`, `PUT`, `GET`), `APPENDS`/`SETITEMS`/`ADDITEMS` on another
+container than list, dict, set (Python calls its methods: `IndexError`,
+`AttributeError`), a `str` with a lone surrogate (no Rust `String`), recursive objects
+(Python builds them), sets of `frozenset`s or other items whose hash eos-pydantic does
+not compute (their order), values nested deeper than 20,000 levels (Python has no limit;
+a `Value` drops recursively) and shared objects that expand to more than 2**24 objects.
+Python's `pickle.dump` into a file writes the frames up to the error before it raises;
+the port checks the depth first and writes nothing (`cache_in_file` deletes such a file).
+
+What EOS pickles with `cache_in_file`: the prediction providers cache their requests
+with `cache_request` (`predictionabc.py`). Covered by the port: the providers whose
+request returns parsed JSON (`dict`): Bright Sky, Open-Meteo, Forecast.Solar, DVHub
+online, and Solcast and PVNode (`Any`, JSON). Not covered (their pickles need `GLOBAL`,
+`NEWOBJ` and `BUILD` of the class): the pydantic response models of Energy-Charts and
+SMARD (`EnergyChartsElecPrice`), Tibber (`TibberGraphQLResponse`), Akkudoktor
+(`AkkudoktorElecPrice`, `AkkudoktorForecast`), and the `requests.Response` of
+ClearOutside; their Rust crates must store a JSON-like value instead or wait for a
+pickle of models. The other pickles of EOS (`pvforecastpvlib.py`: the CEC databases,
+`databaseabc.py`: records and metadata, `gridinterpolator.py`: SciPy interpolators) are
+not files of `cache_in_file` and belong to the crates of those modules.
