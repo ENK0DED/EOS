@@ -972,6 +972,46 @@ LEGACY_INPUTS: list[tuple[str, Any]] = [
 ]
 
 
+# The lower bound of each former search setting that is an int (`ge`); `pin_workers` is
+# a bool.
+LEGACY_BOUNDS = {
+    "genetic/individuals": 10,
+    "genetic/generations": 10,
+    "genetic/seed": 0,
+    "genetic/fitness_cache_max_entries": 0,
+    "genetic/workers": 1,
+    "genetic0/individuals": 10,
+    "genetic0/generations": 10,
+    "genetic0/seed": 0,
+}
+
+
+def _legacy_bound_inputs() -> list[tuple[str, Any]]:
+    """Return every former search setting at and below its bound, with each algorithm.
+
+    The paths are checked against ``FORMER_SEARCH_SETTINGS``, so that a new one fails here.
+    """
+    paths = set(optimization.FORMER_SEARCH_SETTINGS) - {"algorithm"}
+    if paths != set(LEGACY_BOUNDS) | {"genetic/pin_workers"}:
+        raise ValueError(f"LEGACY_BOUNDS misses paths of {sorted(paths)}")
+    values: list[tuple[str, Any]] = [
+        (path, value) for path, bound in LEGACY_BOUNDS.items() for value in (bound, bound - 1)
+    ]
+    values += [("genetic/pin_workers", True), ("genetic/pin_workers", "maybe")]
+    inputs = []
+    for path, value in values:
+        section, name = path.split("/")
+        for algorithm in (None, "GENETIC", "GENETIC0", "OHMRAKEL42"):
+            data: dict[str, Any] = {section: {name: value}}
+            if algorithm is not None:
+                data["algorithm"] = algorithm
+            inputs.append((f"bound {path} {value!r} algorithm {algorithm}", data))
+    return inputs
+
+
+LEGACY_INPUTS += _legacy_bound_inputs()
+
+
 def _optimization_cases() -> list[Case]:
     model = "OptimizationCommonSettings"
     case = _validate_case("optimization", model, OPTIMIZATION_FIELDS)
