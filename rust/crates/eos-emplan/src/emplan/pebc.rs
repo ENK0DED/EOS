@@ -176,12 +176,22 @@ model_class!(
 ///
 /// The errors are those of Python for an instance that `model_construct` filled with other
 /// values: `AttributeError` for a missing attribute, `TypeError` for a value that is not
-/// iterable or no duration.
+/// iterable or no duration (an instruction as an element gives its method `duration`).
 pub(crate) fn instruction_duration(instance: &ModelInstance) -> PyResult<Option<Value>> {
     let mut longest: Option<Duration> = None;
     for envelope in super::python_iter(&getattr(instance, "power_envelopes")?)? {
         let mut total = zero_duration()?;
         for element in super::python_iter(&attribute(&envelope, "power_envelope_elements")?)? {
+            // `element.duration` of an instruction is its bound method `duration` (a
+            // non-data descriptor of the class), unless its `__dict__` holds the name.
+            if let Value::Model(instance) = &element
+                && super::instruction::is_instruction(instance)
+                && !instance.dict.iter().any(|(name, _)| name == "duration")
+            {
+                return Err(PyError::type_error(
+                    "unsupported operand type(s) for +=: 'Duration' and 'method'",
+                ));
+            }
             let element_duration = attribute(&element, "duration")?;
             let Some(element_duration) = objects::as_duration(&element_duration) else {
                 return Err(PyError::type_error(format!(

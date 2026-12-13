@@ -729,6 +729,14 @@ def _constructed_duration_case() -> Case:
         **{**fields, "power_envelope_elements": "ab"}
     )
     hidden = construct(emplan.PowerValue).model_copy(update={"_hidden": 5})
+
+    def holding(*elements: Any) -> list[Any]:
+        return [construct(emplan.PEBCPowerEnvelope, **fields, power_envelope_elements=elements)]
+
+    # element.duration of an instruction is its method duration, unless its __dict__ holds
+    # the name (a method is a non-data descriptor).
+    instruction = construct(emplan.OMBCInstruction)
+    timed = instruction.model_copy(update={"duration": pendulum.duration(hours=1)})
     for label, envelopes in (
         ("empty str", ""),
         ("str", "oops"),
@@ -748,6 +756,12 @@ def _constructed_duration_case() -> Case:
         ("model with a hidden attribute", hidden),
         ("envelope with empty str elements", [hollow]),
         ("envelope with str elements", [letters]),
+        ("envelope with an instruction as element", holding(instruction)),
+        ("envelope with an instruction holding a duration", holding(timed)),
+        (
+            "envelope with an element of an int duration",
+            holding(construct(emplan.PEBCPowerEnvelopeElement, duration=2)),
+        ),
         *DATE_OBJECTS,
     ):
         data: dict[str, Any] = {

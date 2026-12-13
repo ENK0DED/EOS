@@ -544,6 +544,137 @@
    }
   },
   {
+   "label": "envelope with an instruction as element",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      [
+       "model",
+       "PEBCPowerEnvelope",
+       {
+        "id": "e",
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "power_envelope_elements": [
+         "tuple",
+         [
+          "model",
+          "OMBCInstruction",
+          {
+           "id": null,
+           "abnormal_condition": false,
+           "type": "OMBCInstruction"
+          },
+          [],
+          null
+         ]
+        ]
+       },
+       ["commodity_quantity", "id", "power_envelope_elements"],
+       null
+      ]
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +=: 'Duration' and 'method'"
+   }
+  },
+  {
+   "label": "envelope with an instruction holding a duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      [
+       "model",
+       "PEBCPowerEnvelope",
+       {
+        "id": "e",
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "power_envelope_elements": [
+         "tuple",
+         [
+          "model",
+          "OMBCInstruction",
+          {
+           "id": null,
+           "abnormal_condition": false,
+           "type": "OMBCInstruction",
+           "duration": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+          },
+          ["duration"],
+          null
+         ]
+        ]
+       },
+       ["commodity_quantity", "id", "power_envelope_elements"],
+       null
+      ]
+     ]
+    }
+   },
+   "result": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+  },
+  {
+   "label": "envelope with an element of an int duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      [
+       "model",
+       "PEBCPowerEnvelope",
+       {
+        "id": "e",
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "power_envelope_elements": [
+         "tuple",
+         [
+          "model",
+          "PEBCPowerEnvelopeElement",
+          {
+           "duration": 2
+          },
+          ["duration"],
+          null
+         ]
+        ]
+       },
+       ["commodity_quantity", "id", "power_envelope_elements"],
+       null
+      ]
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +=: 'Duration' and 'int'"
+   }
+  },
+  {
    "label": "datetime.date",
    "args": {
     "ctx": {
