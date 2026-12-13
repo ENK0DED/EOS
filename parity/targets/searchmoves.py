@@ -16,7 +16,8 @@ also with the idle plan.
 - ``plan_single``, ``plan_pair``, ``plan_thermal``: every storage, every pair (also a storage
   paired with itself) and every thermal device of the setups.
 - ``plan_pair_settings``: corridors whose number of labels numpy refuses (too many bytes, a
-  dimension beyond 64 bits).
+  dimension beyond 64 bits); ``plan_single_settings``: numbers of nodes numpy's
+  ``linspace`` refuses.
 """
 
 from dataclasses import replace
@@ -109,6 +110,23 @@ def plan_single(
     return ctx.plan_single(plan, simulate(ctx.problem, plan), storage)
 
 
+def plan_single_settings(
+    problem: str,
+    objective: str,
+    settings: str,
+    changes: dict[str, Any],
+    plan: Plan,
+    storage: int,
+) -> Optional[Plan]:
+    """Call ``MoveContext.plan_single`` with the settings ``settings`` changed by ``changes``."""
+    ctx = MoveContext(
+        ss.problem(problem),
+        ss.objective(problem, objective),
+        replace(ss.settings(settings), **changes),
+    )
+    return ctx.plan_single(plan, simulate(ctx.problem, plan), storage)
+
+
 def plan_pair(
     problem: str, objective: str, settings: str, plan: Plan, first: int, second: int
 ) -> Optional[Plan]:
@@ -163,6 +181,11 @@ def _cases() -> list[Case]:
             ("load", load, "MoveContext._load with and without each thermal device."),
             ("add_end_value", add_end_value, "MoveContext._add_end_value of random curves."),
             ("plan_single", plan_single, "MoveContext.plan_single of every storage."),
+            (
+                "plan_single_settings",
+                plan_single_settings,
+                "MoveContext.plan_single with numbers of nodes numpy's linspace refuses.",
+            ),
             ("plan_pair", plan_pair, "MoveContext.plan_pair of every pair of storages."),
             (
                 "plan_pair_settings",
@@ -248,6 +271,19 @@ def _cases() -> list[Case]:
             idle,
             0,
             1,
+        )
+    small = ss.plan("small", None)
+    # numpy's arange of the count: empty from 2**63 - 512 on (y[-1] fails), too big from a
+    # length of 2**60 (as a float) on.
+    for count in (2**63 - 1, 2**63 - 512, 2**63 - 513, 2**60, 2**60 - 64):
+        cases["plan_single_settings"].call(
+            f"small: fixed, default, idle, storage 0, soc_nodes={count}",
+            "small",
+            "fixed",
+            "default",
+            {"soc_nodes": count, "soc_nodes_max": count},
+            small,
+            0,
         )
     return list(cases.values())
 

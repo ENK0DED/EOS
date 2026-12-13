@@ -355,10 +355,7 @@ impl<'a> MoveContext<'a> {
             .sum();
         let effort = py::floor_div_int(settings.dp_transitions, py::max(valid, 1))?;
         let count = py::min(py::max(effort, settings.soc_nodes), settings.soc_nodes_max);
-        let count = usize::try_from(count).map_err(|_| {
-            Error::value(format!("Number of samples, {count}, must be non-negative."))
-        })?;
-        let mut nodes = np::linspace(low, high, count);
+        let mut nodes = soc_grid(low, high, count)?;
         if deadline != -1 && low < target_wh && target_wh < high {
             nodes.push(target_wh);
             nodes = unique(nodes);
@@ -757,4 +754,35 @@ impl<'a> MoveContext<'a> {
         }
         Ok(candidate)
     }
+}
+
+/// Returns `np.linspace(low, high, count)` with numpy 2.4.6's checks of the count.
+///
+/// numpy makes `np.arange(0, count, dtype=float)` first, whose length is the count as a
+/// float: a count that rounds to 2^63 or more gives an empty arange (from
+/// 9223372036854775296 on, measured), and `y[-1] = stop` then fails on it. Below that
+/// the arange is created as `np.zeros` is ([`NdArray::try_filled`]): from a float length
+/// of 2^60 on it is too big, above [`eos_numeric::MEMORY_BOUND`] bytes its outcome depends
+/// on the machine.
+///
+/// # Errors
+///
+/// numpy's `ValueError` for a negative count, `IndexError("index -1 is out of bounds for
+/// axis 0 with size 0")` for the empty arange and what [`NdArray::try_filled`] returns.
+fn soc_grid(low: f64, high: f64, count: i64) -> Result<Vec<f64>, Error> {
+    let Ok(samples) = usize::try_from(count) else {
+        return Err(Error::value(format!(
+            "Number of samples, {count}, must be non-negative."
+        )));
+    };
+    #[allow(clippy::cast_precision_loss)]
+    let length = count as f64;
+    if length >= 9_223_372_036_854_775_808.0 {
+        return Err(Error::numpy_index(-1, 0, 0));
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let length = length as usize;
+    // The arange of numpy: checked (and reserved) before the grid is made.
+    drop(NdArray::<f64>::try_filled(&[length], 0.0)?);
+    Ok(np::linspace(low, high, samples))
 }
