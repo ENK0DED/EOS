@@ -603,6 +603,19 @@ pub(crate) fn convert_to_tsobject(
     unit: Option<&str>,
     nanos: i32,
 ) -> PdResult<TsObject> {
+    convert_to_tsobject_out(input, tz, unit, nanos, None)
+}
+
+/// `convert_to_tsobject(ts, tz, unit, dayfirst=0, yearfirst=0, nanos, out_unit=out_unit)`:
+/// an int (or a float without fraction) goes into `out_reso`, or into the default unit of
+/// `unit` (`get_default_reso`) where `out_reso` is `None`.
+pub(crate) fn convert_to_tsobject_out(
+    input: &TsInput,
+    tz: Option<&Zone>,
+    unit: Option<&str>,
+    nanos: i32,
+    out_reso: Option<Reso>,
+) -> PdResult<TsObject> {
     let mut obj = TsObject::nat(None);
     match input {
         TsInput::Str(s) => return crate::parse::convert_str_to_tsobject(s, tz, None),
@@ -619,7 +632,10 @@ pub(crate) fn convert_to_tsobject(
                 _ => NAT,
             };
             if value != NAT {
-                let reso = default_reso_of(unit)?;
+                let reso = match out_reso {
+                    Some(out) => out,
+                    None => default_reso_of(unit)?,
+                };
                 let unit = Some(unit.unwrap_or("ns"));
                 let number = Number::Int(value);
                 let v = cast_from_unit(number, unit, reso)?;

@@ -11,6 +11,7 @@
 mod common;
 
 use common::*;
+use eos_pandas_time::construct::{self, IndexData};
 use eos_pandas_time::index::{
     DATETIME_BOOL_FIELDS, DatetimeIndex, Field, NumArray, TimedeltaIndex,
 };
@@ -711,6 +712,125 @@ fn to_datetime_cache_of_mixed_types_is_not_ported() {
     let ints: Vec<Element> = (0..60).map(Element::Int).collect();
     let converted = todatetime::to_datetime(&Input::List(ints), &Options::default());
     assert!(matches!(converted, Ok(Output::Index(i)) if i.len() == 60));
+}
+
+// ---------------------------------------------------------------- constructors
+
+/// A `datetime` as `dtu_target.encode` records it, with its class.
+fn encode_datetime(dt: &DateTime) -> PdResult<Value> {
+    let zone = dt.tz.clone().map(Zone::Py);
+    let mut desc = encode_pydatetime(&dt.n, dt.fold, zone.as_ref())?;
+    if let Value::Map(entries) = &mut desc {
+        let class = match dt.class {
+            DtClass::Stdlib => "stdlib",
+            DtClass::Pendulum => "pendulum",
+            DtClass::Pydantic => "pydantic",
+        };
+        entries.insert("class".to_owned(), s(class));
+    }
+    Ok(desc)
+}
+
+fn encode_date(d: &Date) -> Value {
+    map(vec![
+        ("kind", s("date")),
+        ("class", s("stdlib")),
+        (
+            "fields",
+            Value::list([d.year, i64::from(d.month), i64::from(d.day)]),
+        ),
+    ])
+}
+
+/// An element of an object `Index` as the recorder encodes `tolist()`.
+fn encode_element(e: &Element) -> PdResult<Value> {
+    Ok(match e {
+        Element::None => Value::Null,
+        Element::NaT => map(vec![("kind", s("NaT"))]),
+        Element::Bool(b) => Value::Bool(*b),
+        Element::Int(i) => int(*i),
+        Element::Float(f) => Value::Float(*f),
+        Element::Str(text) => s(text),
+        Element::DateTime(d) => encode_datetime(&d.dt)?,
+        Element::Date(d) => encode_date(d),
+        Element::Timestamp(t) => encode_ts(Some(t)),
+    })
+}
+
+fn encode_index_data(data: &IndexData) -> PdResult<Value> {
+    let (dtype, values): (&str, Vec<Value>) = match data {
+        IndexData::Datetimes(d) => return encode_dti(d),
+        IndexData::Objects(e) => (
+            "object",
+            e.iter().map(encode_element).collect::<PdResult<_>>()?,
+        ),
+        IndexData::Strs(v) => (
+            "str",
+            v.iter()
+                .map(|x| x.as_ref().map_or(Value::Float(f64::NAN), s))
+                .collect(),
+        ),
+        IndexData::Bools(v) => ("bool", v.iter().map(|b| Value::Bool(*b)).collect()),
+        IndexData::Ints(v) => ("int64", v.iter().map(|i| int(*i)).collect()),
+        IndexData::Floats(v) => ("float64", v.iter().map(|f| Value::Float(*f)).collect()),
+    };
+    Ok(map(vec![
+        ("kind", s("Index")),
+        ("dtype", s(dtype)),
+        ("values", Value::List(values)),
+    ]))
+}
+
+fn construct_call(call: &Call) -> Result<PdResult<Value>, Error> {
+    let how = call.arg("how")?.as_str()?;
+    if how == "date" {
+        let index = match decode_index(call.arg("data")?)? {
+            Ok(IArg::Datetimes(d)) => d,
+            Ok(_) => return Err(err("date of a DatetimeIndex")),
+            Err(e) => return Ok(Err(e)),
+        };
+        return Ok(index.date().map(|dates| {
+            map(vec![
+                ("kind", s("dates")),
+                (
+                    "values",
+                    Value::List(
+                        dates
+                            .iter()
+                            .map(|d| {
+                                d.as_ref()
+                                    .map_or_else(|| map(vec![("kind", s("NaT"))]), encode_date)
+                            })
+                            .collect(),
+                    ),
+                ),
+            ])
+        }));
+    }
+    let Arg::List(items) = arg!(call, "data") else {
+        return Err(err("data is a list"));
+    };
+    let elements = match items.into_iter().map(element).collect::<PdResult<Vec<_>>>() {
+        Ok(e) => e,
+        Err(e) => return Ok(Err(e)),
+    };
+    let kwargs = dict(arg!(call, "kwargs"));
+    Ok(match how {
+        "DatetimeIndex" => {
+            let tz = match kwarg(&kwargs, "tz").map(tz_arg).transpose() {
+                Ok(tz) => tz,
+                Err(e) => return Ok(Err(e)),
+            };
+            construct::datetime_index(&elements, tz.as_ref()).and_then(|d| encode_dti(&d))
+        }
+        "Index" => construct::index(&elements).and_then(|d| encode_index_data(&d)),
+        other => return Err(err(format!("how {other}"))),
+    })
+}
+
+#[test]
+fn construct() -> Result<(), Error> {
+    replay_warned("pandasindex/construct", construct_call)
 }
 
 // ---------------------------------------------------------------- zones

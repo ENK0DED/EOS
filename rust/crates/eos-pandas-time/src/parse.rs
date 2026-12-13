@@ -440,6 +440,17 @@ pub(crate) fn convert_str_to_tsobject(
     convert_datetime_to_tsobject(&fields, tz, nanos, reso)
 }
 
+/// Whether `convert_str_to_tsobject(ts, ...)` reaches `parse_datetime_string` (sets
+/// `parsed_by_dateutil`): the text is no `NaT` text, not `"now"` or `"today"` and no
+/// ISO 8601 string.
+pub(crate) fn parsed_by_dateutil(ts: &str) -> bool {
+    !(ts.is_empty()
+        || is_nat_string(ts)
+        || ts == "now"
+        || ts == "today"
+        || parse_iso_8601(ts).is_some())
+}
+
 /// `_adjust_tsobject_tz_using_offset(obj, tz)`.
 fn adjust_tsobject_tz_using_offset(obj: &mut TsObject, tz: &Zone) -> PdResult<()> {
     let ps = obj.dts.ps;

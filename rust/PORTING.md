@@ -3801,11 +3801,15 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
   `is_year_start`, `is_year_end`, `is_leap_year`, false for `NaT`
   (`index::DATETIME_BOOL_FIELDS`, `get_start_end_field` without a business frequency,
   the only kind the port has) [`field two dti quarter`]; of a `TimedeltaIndex` `days`,
-  `seconds`, `microseconds`, `nanoseconds` (`index::TIMEDELTA_FIELDS`). Any other name
-  raises Python's `AttributeError` before the values are looked at, also on an empty
-  index (`tests/index_fields.rs`); not ported are the deprecated `daysinmonth` (a
-  `Pandas4Warning`), `components` (a `DataFrame`), and the object arrays `time` and
-  `timetz`.
+  `seconds`, `microseconds`, `nanoseconds` (`index::TIMEDELTA_FIELDS`). A name the class
+  lacks raises Python's `AttributeError` before the values are looked at, also on an
+  empty index (`tests/index_fields.rs`). `date` is `DatetimeIndex::date`: the
+  `datetime.date` of each wall time (`ints_to_pydatetime(..., box="date")`), `None` for
+  `NaT`, `ValueError` "year 10000 is out of range" and `OverflowError` "signed integer
+  is greater than maximum" from `date()` for years outside 1..9999 and beyond a C `int`
+  [construct `construct date berlin`, `construct date year 10000`]. Not ported
+  (`NotImplementedError`): the deprecated `daysinmonth` (a `Pandas4Warning`), the object
+  arrays `time` and `timetz`, and `components` (a `DataFrame`).
 - Rounding of an aware index rounds the wall times, then localizes them with the given
   `ambiguous` and `nonexistent` (`"infer"`, bools and arrays of bools, a `Timedelta`);
   `normalize` localizes with `"raise"` and raises "Cannot normalize Timestamp without
@@ -4042,6 +4046,74 @@ and where the values come from) and the case of that form:
   shows for a bad directive `\` cannot occur, since CPython 3.13's `pattern()` escapes
   every backslash of the format.
 
+### Index constructors
+
+`construct::datetime_index` is `pd.DatetimeIndex(list, tz=...)`
+(`DatetimeArray._from_sequence_not_strict`, `_sequence_to_dt64`,
+`tslib.array_to_datetime_with_tz`), `construct::index` is `pd.Index(list)`
+(`sanitize_array` with `lib.maybe_convert_objects(..., convert_non_numeric=True,
+dtype_if_all_nat=M8[s])`), and `construct::maybe_convert_objects` is that function with
+`convert_numeric` given. Cases: 591 calls [construct] of the 32 lists of
+`_datetime_elements` and 51 more (empty and one-value lists, `None`, `NaT`, `NaN`,
+pendulum `UTC` with pendulum Berlin, `ZoneInfo` and pendulum Berlin, numbers next to
+datetimes, bools, strings with missing values, the fold and the gap of Berlin as
+`datetime`s, ISO and `dateutil` strings, `"now"` and `"today"`, strings at the bounds of
+int64, a far `date` or `Timestamp` next to nanoseconds, quarters) without `tz`, with
+`tz=None`, `"UTC"`, `"Europe/Berlin"`, `ZoneInfo` and pendulum Berlin, and as
+`pd.Index`; 10 indexes for `date`. The 51 lists also go to `to_datetime` with and
+without `utc=True` [to_datetime `objects … `].
+
+- Without `tz` (and with `tz=None`) the values go through `array_to_datetime` as in
+  `to_datetime` with `format="mixed"`, no format guessed: the unit is inferred, the zone
+  of aware values becomes the zone of the index, and aware next to naive or two zones
+  raise as there [`construct DatetimeIndex pendulum berlin and utc no tz`]. `tz=None`
+  given explicitly refuses aware values: "Passed data is timezone-aware, incompatible
+  with 'tz=None'. Use obj.tz_localize(None) instead." [`construct DatetimeIndex one
+  pendulum tz none`].
+- With a zone, `array_to_datetime_with_tz`: an aware `datetime` or `Timestamp` is
+  converted, a naive one localized by its `fold` (the fold of Berlin, the gap as the
+  zone's `utcoffset` reads it); an ISO string is parsed naive and its wall time
+  localized with the others in one `tz_localize_to_utc` with `ambiguous="raise"` and
+  `nonexistent="raise"` ("Cannot infer dst time from 2024-10-27 02:30:00, try using the
+  'ambiguous' argument", "2024-03-31 02:30:00 is a nonexistent time …"); a string
+  `dateutil` parsed is localized by its `fold` like a `datetime`, so the same wall times
+  give a value [`construct DatetimeIndex ambiguous dateutil string tz berlin`]. Numbers
+  are UTC epochs in nanoseconds, a `bool` raises "Cannot convert input [True] of type
+  <class 'bool'> to Timestamp". A finer unit later makes the list be parsed again, so a
+  far value raises "Out of bounds nanosecond timestamp: 2500-01-01" [`construct
+  DatetimeIndex far date and nanoseconds tz utc`]. A wall time within two days of the
+  int64 bounds is localized on its own (pandas' guard against an overflow of the
+  vectorized shift); the port's `tz_localize_to_utc` checks the overflow and the `NaT`
+  sentinel itself, so both paths give the same answer [`construct DatetimeIndex berlin
+  nat sentinel string tz berlin`].
+- A list of ints only (`infer_dtype(..., skipna=False) == "integer"`) is taken as
+  nanoseconds since the epoch, UTC where a zone is given.
+- `pd.Index(list)`: the loop of `maybe_convert_objects` stops at the first `datetime`,
+  `Timestamp` or string and at a `date` (an object). Aware values of one zone
+  (`tz_compare`, so `ZoneInfo` and pendulum Berlin are one) give a `DatetimeIndex`, two
+  zones or aware next to anything else an object index [`construct Index zoneinfo and
+  pendulum berlin`, `construct Index pendulum berlin and utc`]; naive values with `None`,
+  `NaN` or `NaT` a `DatetimeIndex`, anything else beside them an object index; strings
+  with `None` or `NaN` the `str` dtype (`IndexData::Strs`); `NaT` with `None` or `NaN`
+  only `datetime64[s]`; bools only `bool`; ints `int64`, ints or floats with a missing
+  value `float64`; `None` alone `object`. `DatetimeIndex(objects)` raising
+  `OutOfBoundsDatetime` keeps the objects [`construct Index far timestamp and
+  nanoseconds`]. An empty list gives an object index (`np.array([], dtype=object)`).
+- `name=` is the caller's label, not a property of the values; the port has none.
+- The recorder leaves out `timezone.utc` next to `ZoneInfo("UTC")`: pandas takes a
+  `ZoneInfo("UTC")` for UTC only if it is the object pandas cached first, which the zone
+  cache cleared for the recording is not (see `Timestamp`); the port takes it for UTC.
+- Not ported: `dtype=`, `freq=`, `copy=`, the deprecated `ambiguous=`, `dayfirst=` and
+  `yearfirst=`, numpy arrays and `Series` as data, `np.datetime64` elements, and
+  `pd.Index` of `Timedelta`s, periods and intervals (the port's `Element` has none of
+  them).
+- Sensitivity: of 22 breaks of `construct.rs`, `todatetime.rs` and `index.rs`, 17 fail
+  `construct`; five are not observable: the int fast path (`array_to_datetime` gives the
+  same nanoseconds), the guard for wall times at the int64 bounds (see above), `pd.Index`
+  of an empty list with numbers converted (no element, the same object index), the `date`
+  not ending the loop (an object already decides every later branch), and `round_ok` of
+  `ensure_reso` (the unit only gets finer).
+
 ### Zones that come back
 
 The `tz` of a result, by input [timestamp]: a zone name gives `ZoneInfo`
@@ -4081,8 +4153,8 @@ does.
 
 ### Not ported
 
-- Not ported yet: unit inference of arrays outside `to_datetime`, an index built from
-  objects, `freq` of an index, `argsort` of equal values (see "Arrays"), the limits of
+- Not ported yet: unit inference of arrays outside `to_datetime`, the forms of the index
+  constructors named in their section, `freq` of an index, `argsort` of equal values (see "Arrays"), the limits of
   `date_range` and `to_datetime` (see their sections).
 - Offset classes other than `Tick`, `Day` and `DateOffset(days=…)` (`MS`, `ME`, `W`,
   `B`, `QE`, `YE`, …): `NotImplementedError`. Their deprecation errors (`M`, `Y`, `Q`,

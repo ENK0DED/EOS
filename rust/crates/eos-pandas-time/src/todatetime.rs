@@ -6,11 +6,12 @@
 //!
 //! The paths are pandas': `tslib.array_to_datetime` for `format="mixed"` and where no
 //! format is guessed, `strptime.array_strptime` with the format-checking ISO parser of
-//! `np_datetime_strings.c` and its regex fallback for a format, `_to_datetime_with_unit`
-//! for `unit=`. A format that is not ISO 8601 (`format_is_iso`), guessed or given, is a
-//! typed `NotImplementedError`, as is the cache of `to_datetime` where it would merge
-//! equal values of different types. The strings `"now"` and `"today"` read the clock of
-//! the `eos-time` context.
+//! `np_datetime_strings.c` for an ISO 8601 format and the regex of `TimeRE`
+//! (`strptime.rs`) for the strings it refuses and every other format,
+//! `_to_datetime_with_unit` for `unit=`. The cache of `to_datetime`, where it would merge
+//! equal values of different types, is a typed `NotImplementedError`. The strings
+//! `"now"` and `"today"` read the clock of the `eos-time` context.
+//! `array_to_datetime_with_tz` serves `pd.DatetimeIndex(list, tz=...)` (`construct.rs`).
 
 use eos_time::datetime::{Date, Naive};
 use eos_time::dateutil;
@@ -26,8 +27,8 @@ use crate::parse::{IsoParsed, dateutil_parse_for_guess, parse_iso_8601};
 use crate::strptime::{self, ParsedTz};
 use crate::timedelta::is_nat_string;
 use crate::timestamp::{
-    DtFields, Number, PyDateTime, Timestamp, cast_from_unit, check_nat_sentinel,
-    convert_datetime_to_tsobject, precision_from_unit,
+    DtFields, Number, PyDateTime, Timestamp, TsInput, TsObject, cast_from_unit, check_nat_sentinel,
+    convert_datetime_to_tsobject, convert_to_tsobject_out, precision_from_unit,
 };
 use crate::unit::{NAT, NpyUnit, Reso, convert_reso};
 use crate::warn;
@@ -818,7 +819,7 @@ fn element_str(e: &Element) -> String {
 /// `tslib.array_to_datetime(values, errors, utc=utc, creso=creso,
 /// unit_for_numerics=unit)`: the int64 values (UTC where aware), their unit and the zone
 /// found in the values.
-fn array_to_datetime(
+pub(crate) fn array_to_datetime(
     values: &[Element],
     errors: &str,
     utc: bool,
@@ -894,6 +895,178 @@ fn array_to_datetime_warned(
         return Ok((out, state.creso.unwrap_or(Reso::S), tz_out));
     }
     Ok((out, creso.unwrap_or(Reso::Ns), tz_out))
+}
+
+/// `tslib.array_to_datetime_with_tz(values, tz, dayfirst=False, yearfirst=False,
+/// creso)`: the UTC values of the elements in `tz` and their unit. A string (but `"now"`
+/// and `"today"`) is parsed without the zone; its wall time is localized with the others
+/// in one `tz_localize_to_utc` (`ambiguous="raise"`), and a wall time `dateutil` parsed
+/// is localized by its `fold` like a `datetime`. Numbers are UTC epochs in nanoseconds.
+pub(crate) fn array_to_datetime_with_tz(
+    values: &[Element],
+    tz: &Zone,
+    creso: Option<Reso>,
+    warned_quarter: &mut bool,
+) -> PdResult<(Vec<i64>, Reso)> {
+    let infer = creso.is_none();
+    let abbrev_reso = creso.unwrap_or(Reso::Ns);
+    let abbrev = abbrev_reso.abbrev();
+    let mut state = ParseState::new(creso);
+    let mut creso_now = creso;
+    let mut result = Vec::with_capacity(values.len());
+    let mut wall_mask = vec![false; values.len()];
+    for (i, item) in values.iter().enumerate() {
+        let mut is_wall = false;
+        let mut ival = NAT;
+        if !is_null(item) {
+            let mut obj = match item {
+                Element::Str(text) if text != "now" && text != "today" => {
+                    let mut obj =
+                        crate::parse::convert_str_to_tsobject(text, None, Some(warned_quarter))?;
+                    is_wall = obj.tz.is_none();
+                    if is_wall && crate::parse::parsed_by_dateutil(text) {
+                        let dts = obj.dts;
+                        let naive = Naive::new(
+                            dts.year,
+                            i64::from(dts.month),
+                            i64::from(dts.day),
+                            i64::from(dts.hour),
+                            i64::from(dts.min),
+                            i64::from(dts.sec),
+                            i64::from(dts.us),
+                        )?;
+                        let fields = DtFields::of_naive(naive, obj.fold, None);
+                        obj = convert_datetime_to_tsobject(
+                            &fields,
+                            Some(tz),
+                            dts.ps / 1000,
+                            obj.reso,
+                        )?;
+                        is_wall = false;
+                    }
+                    obj
+                }
+                Element::Str(text) => {
+                    crate::parse::convert_str_to_tsobject(text, Some(tz), Some(warned_quarter))?
+                }
+                other => convert_to_tsobject_out(
+                    &ts_input(other)?,
+                    Some(tz),
+                    Some(abbrev),
+                    0,
+                    Some(abbrev_reso),
+                )?,
+            };
+            if obj.value != NAT {
+                state.update_creso(obj.reso);
+                if infer {
+                    creso_now = state.creso;
+                }
+                ensure_reso(&mut obj, creso_now.unwrap_or(Reso::Ns), item)?;
+            }
+            ival = obj.value;
+            if is_wall && ival != NAT {
+                let target = creso_now.unwrap_or(Reso::Ns);
+                let margin = 2 * target.per_day();
+                if ival > i64::MAX - margin || ival < i64::MIN + margin {
+                    // Localizing could overflow int64: the conversion of the element with
+                    // the zone, which checks for overflows.
+                    let input = ts_input(item)?;
+                    let mut obj = match &input {
+                        TsInput::Str(text) => crate::parse::convert_str_to_tsobject(
+                            text,
+                            Some(tz),
+                            Some(warned_quarter),
+                        )?,
+                        _ => convert_to_tsobject_out(&input, Some(tz), Some(abbrev), 0, None)?,
+                    };
+                    ensure_reso(&mut obj, target, item)?;
+                    ival = obj.value;
+                } else {
+                    wall_mask[i] = true;
+                }
+            }
+        }
+        result.push(ival);
+    }
+    if infer && state.creso_ever_changed {
+        return array_to_datetime_with_tz(values, tz, state.creso, warned_quarter);
+    }
+    let reso = creso_now.unwrap_or(Reso::S);
+    if wall_mask.iter().any(|&w| w) {
+        let walls: Vec<i64> = result
+            .iter()
+            .zip(&wall_mask)
+            .filter(|(_, w)| **w)
+            .map(|(v, _)| *v)
+            .collect();
+        let utc = crate::zone::tz_localize_to_utc(
+            &walls,
+            Some(tz),
+            &Ambiguous::Raise,
+            &Nonexistent::Raise,
+            reso,
+        )?;
+        let mut localized = utc.into_iter();
+        for (value, _) in result.iter_mut().zip(&wall_mask).filter(|(_, w)| **w) {
+            *value = localized.next().unwrap_or(NAT);
+        }
+    }
+    Ok((result, reso))
+}
+
+/// The `TsInput` of an element that is not null; `TypeError` for a `bool`, as
+/// `convert_to_tsobject` raises it.
+fn ts_input(item: &Element) -> PdResult<TsInput> {
+    Ok(match item {
+        Element::None | Element::NaT => TsInput::Null,
+        Element::Int(i) => TsInput::Int(*i),
+        Element::Float(f) => TsInput::Float(*f),
+        Element::Str(s) => TsInput::Str(s.clone()),
+        Element::DateTime(d) => TsInput::DateTime(d.clone()),
+        Element::Date(d) => TsInput::Date(*d),
+        Element::Timestamp(t) => TsInput::Timestamp(t.clone()),
+        Element::Bool(b) => {
+            let text = if *b { "True" } else { "False" };
+            return Err(PdError::type_error(format!(
+                "Cannot convert input [{text}] of type <class 'bool'> to Timestamp"
+            )));
+        }
+    })
+}
+
+/// `_TSObject.ensure_reso(creso, val, round_ok=True)`.
+fn ensure_reso(obj: &mut TsObject, creso: Reso, item: &Element) -> PdResult<()> {
+    if obj.reso != creso {
+        obj.value = convert_reso(obj.value, obj.reso, creso, true).map_err(|err| {
+            if err.is_overflow_error() {
+                PdError::oob_datetime(format!(
+                    "Out of bounds {} timestamp: {}",
+                    creso.attrname(),
+                    item_str(item)
+                ))
+                .from_cause(err)
+            } else {
+                err
+            }
+        })?;
+        obj.reso = creso;
+    }
+    Ok(())
+}
+
+/// `str(val)` of an element.
+fn item_str(item: &Element) -> String {
+    match item {
+        Element::None => "None".to_owned(),
+        Element::NaT => "NaT".to_owned(),
+        Element::Bool(b) => if *b { "True" } else { "False" }.to_owned(),
+        Element::Int(i) => i.to_string(),
+        Element::Float(f) => eos_numeric::pyfmt::float_repr(*f),
+        Element::Str(s) => s.clone(),
+        Element::Date(d) => d.isoformat(),
+        Element::DateTime(_) | Element::Timestamp(_) => element_str(item),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]

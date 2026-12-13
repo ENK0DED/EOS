@@ -2,10 +2,12 @@
 //! `Timedelta`, `NaT`, the offsets `Hour` to `Nano`, `Day` and `DateOffset(days=n)`, and the
 //! operators between them and Python numbers; the data of `DatetimeIndex` and
 //! `TimedeltaIndex` (int64 values, a unit, a zone) with their element-wise operations and
-//! operators; `pd.date_range` and `pd.to_datetime` for the inputs EOS passes.
+//! operators; `pd.date_range`, `pd.to_datetime`, `pd.DatetimeIndex(list)` and
+//! `pd.Index(list)` for the inputs EOS passes.
 //!
 //! Zones come from `eos-time`. See `PORTING.md` for the rules and what is left out.
 
+pub mod construct;
 pub mod dts;
 pub mod error;
 pub mod index;

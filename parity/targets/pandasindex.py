@@ -232,6 +232,42 @@ def guess_datetime_format(ctx: dict[str, Any], text: str, warned: list[dict[str,
     return _call(ctx, run)
 
 
+def construct(
+    ctx: dict[str, Any],
+    how: str,
+    data: Any,
+    kwargs: dict[str, Any],
+    warned: list[dict[str, str]],
+) -> Any:
+    """``pd.DatetimeIndex(data, **kwargs)``, ``pd.Index(data)`` or ``data.date`` by ``how``.
+
+    ``how`` is ``"DatetimeIndex"``, ``"Index"`` or ``"date"`` (``data`` an index
+    descriptor). An ``Index`` that is no ``DatetimeIndex`` is recorded as its dtype and the
+    elements of ``tolist()``, ``date`` as the elements of the object array. The clock is
+    frozen for ``"now"`` and ``"today"``; the warnings of the call are appended to
+    ``warned``.
+    """
+
+    def run() -> Any:
+        with _frozen_type_clock(), _warnings_into(warned):
+            value = decode(data)
+            if how == "date":
+                return {"kind": "dates", "values": [encode(d) for d in value.date]}
+            if how == "DatetimeIndex":
+                return encode(pd.DatetimeIndex(value, **decode(kwargs)))
+            index = pd.Index(value)
+            if isinstance(index, pd.DatetimeIndex):
+                return encode(index)
+            return {
+                "kind": "Index",
+                "dtype": str(index.dtype),
+                "values": [encode(item) for item in index.tolist()],
+            }
+
+    with dtu_target._context(ctx):
+        return run()
+
+
 _UNARY: dict[str, Callable[[Any], Any]] = {"neg": lambda a: -a, "abs": lambda a: abs(a)}
 
 
@@ -1715,6 +1751,11 @@ def _to_datetime_case() -> Case:
         ):
             text = " ".join(f"{k}={v}" for k, v in kwargs.items())
             calls.append((f"objects {name} {text}", _container("list", values), kwargs))
+    # The lists of the constructor case.
+    for name, values in _construct_elements().items():
+        for kwargs in _kwargs_list([{}, {"utc": True}]):
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            calls.append((f"objects {name} {text}", _container("list", values), kwargs))
     # Numeric arrays and Series, with and without unit.
     presence = [1711843200.0 + 900 * k + 450.0 for k in range(6)]
     smard = [1711843200000 + 3600000 * k for k in range(4)]
@@ -1990,6 +2031,123 @@ def _guess_case() -> Case:
 # ---------------------------------------------------------------- zones
 
 
+def _construct_elements() -> dict[str, list[Any]]:
+    """Lists around the inference of the constructors, beyond ``_datetime_elements``."""
+    pendulum = dtu_target_dt("2024-03-31 01:30", _PENDULUM_BERLIN, "pendulum")
+    pendulum_utc = dtu_target_dt("2024-03-31 01:30", {"type": "Timezone", "key": "UTC"}, "pendulum")
+    zoneinfo_berlin = dtu_target_dt("2024-01-01 12:00", BERLIN, "stdlib")
+    timezone_utc = dtu_target_dt("2024-01-01 12:00", _fixed(0), "stdlib")
+    naive = pt_target._dt(2024, 1, 1, 12, 0, 0, 123)
+    fold0 = pt_target._dt(2024, 10, 27, 2, 30, 0, 0)
+    fold1 = pt_target._dt(2024, 10, 27, 2, 30, 0, 0, fold=1)
+    gap = pt_target._dt(2024, 3, 31, 2, 30, 0, 0)
+    date = {"kind": "date", "class": "stdlib", "fields": [2024, 1, 1]}
+    far_date = {"kind": "date", "class": "stdlib", "fields": [2500, 1, 1]}
+    ts_ns = _endpoint("2024-01-01 10:00:00.000000001", "ns")
+    return {
+        "empty": [],
+        "one pendulum": [pendulum],
+        "one naive": [naive],
+        "none": [None],
+        "nat": [NAT],
+        "nat and none": [NAT, None],
+        "nan": [float("nan")],
+        "nat and nan": [NAT, float("nan")],
+        "none and pendulum": [None, pendulum],
+        "nat and naive": [NAT, naive],
+        "nan and naive": [float("nan"), naive],
+        "none and naive": [None, naive],
+        "pendulum berlin and utc": [pendulum, pendulum_utc],
+        "zoneinfo and pendulum berlin": [zoneinfo_berlin, pendulum],
+        # Not `timezone.utc` with `ZoneInfo("UTC")`: pandas takes a `ZoneInfo("UTC")`
+        # for UTC only if it is the object pandas cached first (`is_utc_zoneinfo`),
+        # which the zone cache cleared for the recording is not.
+        "pendulum utc and timezone utc": [pendulum_utc, timezone_utc],
+        "aware and int": [pendulum, 1],
+        "int and aware": [1, pendulum],
+        "int and naive": [1, naive],
+        "naive and int": [naive, 1],
+        "naive and date": [naive, date],
+        "nat and int": [NAT, 1],
+        "int and none": [1, None],
+        "ints and float": [1, 2.5],
+        "float and none": [1.5, None],
+        "bools": [True, False],
+        "bool and none": [True, None],
+        "bool and int": [True, 1],
+        "strings": ["2024-01-01", "2024-01-02 10:00"],
+        "string and none": ["2024-01-01", None],
+        "string and nan": ["2024-01-01", float("nan")],
+        "string and nat": ["2024-01-01", NAT],
+        "string and naive": ["2024-01-01", naive],
+        "offset strings": ["2024-01-01 10:00+01:00", "2024-01-01 10:00+02:00"],
+        "offset string": ["2024-01-01 10:00+01:00"],
+        "fold datetimes": [fold0, fold1],
+        "gap datetime": [gap],
+        "ambiguous string": ["2024-10-27 02:30"],
+        "ambiguous dateutil string": ["27.10.2024 02:30"],
+        "gap string": ["2024-03-31 02:30"],
+        "gap dateutil string": ["31.03.2024 02:30"],
+        "now": ["now"],
+        "today and string": ["today", "2024-01-01"],
+        "near max string": ["2262-04-11 23:47:16.854775807"],
+        "near min string": ["1677-09-21 00:12:43.145224193"],
+        # Berlin's offset in 1677 is +00:53:28: the first lands on the NaT sentinel.
+        "berlin nat sentinel string": ["1677-09-21 01:06:11.145224192"],
+        "berlin past nat sentinel string": ["1677-09-21 01:06:11.145224193"],
+        "far date and nanoseconds": [far_date, ts_ns],
+        "far date and int": [far_date, 1],
+        "far timestamp and nanoseconds": [_endpoint("3000-01-01", "s"), ts_ns],
+        "far aware timestamp and nanoseconds": [
+            _endpoint("3000-01-01", "s", "UTC"),
+            _endpoint("2024-01-01", "ns", "UTC"),
+        ],
+        "quarter strings": ["2024Q1", "2024Q2"],
+    }
+
+
+_CONSTRUCT_TZ: dict[str, dict[str, Any]] = {
+    "no tz": {},
+    "tz none": {"tz": None},
+    "tz utc": {"tz": "UTC"},
+    "tz berlin": {"tz": "Europe/Berlin"},
+    "tz zoneinfo berlin": {"tz": _zone(BERLIN)},
+    "tz pendulum berlin": {"tz": _zone(_PENDULUM_BERLIN)},
+}
+
+
+def _construct_case() -> Case:
+    case = dtu_target._case(
+        "pandasindex/construct",
+        construct,
+        "pd.DatetimeIndex(list, tz=...) and pd.Index(list) of datetimes, Timestamps, "
+        "strings, numbers and missing values, and DatetimeIndex.date.",
+    )
+    for name, values in {**_datetime_elements(), **_construct_elements()}.items():
+        for tz_name, kwargs in _CONSTRUCT_TZ.items():
+            label = f"construct DatetimeIndex {name} {tz_name}"
+            case.call(label, CTX, how="DatetimeIndex", data=values, kwargs=kwargs, warned=[])
+        case.call(f"construct Index {name}", CTX, how="Index", data=values, kwargs={}, warned=[])
+    # 23:30 UTC before and after the change to summer time, and NaT.
+    points = [*_hourly_utc("2024-03-30 23:30", 2, 86400, "us"), None]
+    s_max = (2**63 - 1) // 2
+    indexes = {
+        "naive": _dti(points, "us"),
+        "utc": _dti(points, "us", UTC_ZI),
+        "berlin": _dti(points, "us", BERLIN),
+        "pendulum berlin": _dti(points, "us", _PENDULUM_BERLIN),
+        "kolkata": _dti(points, "us", KOLKATA),
+        "empty": _dti([], "ns"),
+        "nat": _dti([None], "s"),
+        "year 10000": _dti([253402300800], "s"),
+        "year 0": _dti([-62135596800 - 86400], "s"),
+        "beyond int": _dti([s_max], "s"),
+    }
+    for name, index in indexes.items():
+        case.call(f"construct date {name}", CTX, how="date", data=index, kwargs={}, warned=[])
+    return case
+
+
 def _zone_object(tz: Any) -> Any:
     """Class, ``repr`` and ``str`` of a zone object, ``None`` for no zone."""
     if tz is None:
@@ -2103,4 +2261,5 @@ def record() -> list[Case]:
             _to_datetime_case(),
             _guess_case(),
             _zone_case(),
+            _construct_case(),
         ]

@@ -30,7 +30,7 @@ fn timedeltas() -> Vec<TimedeltaIndex> {
 #[test]
 fn a_name_the_datetime_index_lacks_raises_whatever_the_values() {
     for index in datetimes() {
-        for name in ["bogus", "days", "week", "weekofyear", "daysinmonth", "date"] {
+        for name in ["bogus", "days", "week", "weekofyear"] {
             for err in [index.field(name).err(), index.bool_field(name).err()] {
                 let err = err.map(|e| (e.class, e.message));
                 assert_eq!(
@@ -44,9 +44,23 @@ fn a_name_the_datetime_index_lacks_raises_whatever_the_values() {
                 );
             }
         }
+        // pandas has these: `date` is `DatetimeIndex::date`, the others are refused.
+        for (name, class) in [
+            ("date", "ValueError"),
+            ("daysinmonth", "NotImplementedError"),
+            ("time", "NotImplementedError"),
+            ("timetz", "NotImplementedError"),
+        ] {
+            for err in [index.field(name).err(), index.bool_field(name).err()] {
+                assert_eq!(err.map(|e| e.class), Some(class), "{name}");
+            }
+        }
         for name in DATETIME_INT_FIELDS {
             assert!(index.field(name).is_ok(), "{name}");
-            assert!(index.bool_field(name).is_err(), "{name}");
+            assert_eq!(
+                index.bool_field(name).err().map(|e| e.class),
+                Some("ValueError")
+            );
         }
         for name in DATETIME_BOOL_FIELDS {
             assert!(index.bool_field(name).is_ok(), "{name}");

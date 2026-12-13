@@ -13,6 +13,7 @@
 
 use std::cmp::Ordering;
 
+use eos_time::datetime::{Date, DateClass};
 use eos_time::pyint::{floor_div, modulo};
 
 use crate::dts::Dts;
@@ -121,6 +122,17 @@ pub(crate) fn add_overflowsafe(left: &[i64], right: impl Fn(usize) -> i64) -> Pd
         }
     }
     Ok(out)
+}
+
+/// The error of a name that is no int and no bool field of a `DatetimeIndex`.
+fn other_datetime_field(name: &str) -> PdError {
+    match name {
+        "date" => PdError::value("date is an object field: DatetimeIndex::date"),
+        "daysinmonth" | "time" | "timetz" => {
+            PdError::not_implemented(format!("DatetimeIndex.{name} is not ported"))
+        }
+        _ => no_attribute("DatetimeIndex", name),
+    }
 }
 
 /// numpy's name of a unit in `str(np.timedelta64(v, unit))`.
@@ -641,10 +653,11 @@ impl DatetimeIndex {
     ///
     /// # Errors
     ///
-    /// `AttributeError("'DatetimeIndex' object has no attribute '{name}'")` for another
-    /// name, whatever the values (the deprecated `daysinmonth` and the object arrays
-    /// `date`, `time` and `timetz` are not ported), `ValueError` for a bool field, the
-    /// errors of the zone, and `ValueError` for a `year` beyond int32.
+    /// `AttributeError("'DatetimeIndex' object has no attribute '{name}'")` for a name
+    /// the class lacks, whatever the values; `ValueError` for a bool field and for
+    /// `date` ([`date`](Self::date)); `NotImplementedError` for the deprecated
+    /// `daysinmonth` and the object arrays `time` and `timetz`; the errors of the zone,
+    /// and `ValueError` for a `year` beyond int32.
     pub fn field(&self, name: &str) -> PdResult<Field> {
         if DATETIME_BOOL_FIELDS.contains(&name) {
             return Err(PdError::value(format!(
@@ -652,7 +665,7 @@ impl DatetimeIndex {
             )));
         }
         if !DATETIME_INT_FIELDS.contains(&name) {
-            return Err(no_attribute("DatetimeIndex", name));
+            return Err(other_datetime_field(name));
         }
         let local = self.local()?;
         let mut values = Vec::with_capacity(local.len());
@@ -696,16 +709,51 @@ impl DatetimeIndex {
         Ok(Field::new(values, "int32"))
     }
 
+    /// `date`: the `datetime.date` of each wall time (`ints_to_pydatetime(...,
+    /// box="date")`), `None` for `NaT`.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of `date(year, month, day)` for a year outside 1..9999, the
+    /// `OverflowError` of a year beyond a C `int`, and the errors of the zone.
+    pub fn date(&self) -> PdResult<Vec<Option<Date>>> {
+        let local = self.local()?;
+        let mut out = Vec::with_capacity(local.len());
+        for &v in &local {
+            if v == NAT {
+                out.push(None);
+                continue;
+            }
+            let d = Dts::from_value(v, self.reso);
+            out.push(Some(
+                Date::new(
+                    d.year,
+                    i64::from(d.month),
+                    i64::from(d.day),
+                    DateClass::Stdlib,
+                )
+                .map_err(PdError::from)?,
+            ));
+        }
+        Ok(out)
+    }
+
     /// A bool field of the wall times, one of [`DATETIME_BOOL_FIELDS`]
     /// (`get_start_end_field` without a business frequency, and `is_leap_year`): a numpy
     /// bool array, false for `NaT`.
     ///
     /// # Errors
     ///
-    /// `AttributeError` for another name, whatever the values, and the errors of the zone.
+    /// `ValueError` for an int field, the errors of [`field`](Self::field) for another
+    /// name, whatever the values, and the errors of the zone.
     pub fn bool_field(&self, name: &str) -> PdResult<Vec<bool>> {
+        if DATETIME_INT_FIELDS.contains(&name) {
+            return Err(PdError::value(format!(
+                "{name} is an int field: DatetimeIndex::field"
+            )));
+        }
         if !DATETIME_BOOL_FIELDS.contains(&name) {
-            return Err(no_attribute("DatetimeIndex", name));
+            return Err(other_datetime_field(name));
         }
         let local = self.local()?;
         Ok(local
