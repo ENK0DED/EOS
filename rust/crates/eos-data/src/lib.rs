@@ -8,6 +8,7 @@
 //! - [`provider`] and [`container`]: `DataProvider` and `DataContainer`,
 //! - [`measurement`], [`batterycapacity`], [`quality`]: the measurement sequence.
 
+pub mod batterycapacity;
 pub mod container;
 pub mod difflib;
 pub mod error;

@@ -234,7 +234,9 @@ version = "0.0.0"
 dependencies = [
  "eos-core",
  "eos-coremodel",
+ "eos-devsettings",
  "eos-measurement",
+ "eos-numeric",
  "eos-parity",
  "eos-providersettings",
  "eos-pydantic",

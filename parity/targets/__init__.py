@@ -638,5 +638,11 @@ TARGETS = {
             "parity.targets.measurementdata",
             "akkudoktoreos.measurement.measurement: samples, energy and balances",
         ),
+        Target(
+            "data_battery",
+            "data/battery",
+            "parity.targets.batterycapacity",
+            "akkudoktoreos.measurement.batterycapacity: estimates and requests",
+        ),
     )
 }

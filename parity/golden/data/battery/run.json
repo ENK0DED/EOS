@@ -1,0 +1,5573 @@
+{
+ "format": "eos-golden/3",
+ "case": "data/battery/run",
+ "function": "parity.targets.batterycapacity:run",
+ "description": "Effective capacity from independent SoC and signed power.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "direct",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:00:00Z",
+    "end": "2024-10-27T00:00:00Z",
+    "soc_reference": "bms",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40ac55b0e4639b8f", "repr": "3626.8454924704924"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c03f91a6e6e8cbef", "repr": "-31.56895297225486"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404e878121208f9e", "repr": "61.05862821664708"},
+    "model_soc_error_percentage_points": {"$f64": "c032f0fdbdbee0c4", "repr": "-18.94137178335292"},
+    "charge_energy_wh": {"$f64": "40a26f71c71c71c7", "repr": "2359.722222222222"},
+    "discharge_energy_wh": {"$f64": "404ddc71c71c71c7", "repr": "59.72222222222222"},
+    "stored_energy_change_wh": {"$f64": "40a10036ef6ef6ef", "repr": "2176.1072954822953"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged."]
+   }
+  },
+  {
+   "label": "stored",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "stored",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:00:00Z",
+    "end": "2024-10-27T00:00:00Z",
+    "soc_reference": "bms",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40ac55b0e4639b8f", "repr": "3626.8454924704924"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c03f91a6e6e8cbef", "repr": "-31.56895297225486"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404e878121208f9e", "repr": "61.05862821664708"},
+    "model_soc_error_percentage_points": {"$f64": "c032f0fdbdbee0c4", "repr": "-18.94137178335292"},
+    "charge_energy_wh": {"$f64": "40a26f71c71c71c7", "repr": "2359.722222222222"},
+    "discharge_energy_wh": {"$f64": "404ddc71c71c71c7", "repr": "59.72222222222222"},
+    "stored_energy_change_wh": {"$f64": "40a10036ef6ef6ef", "repr": "2176.1072954822953"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged."]
+   }
+  },
+  {
+   "label": "missing",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "missing",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Require exactly one configured battery with this device_id."]
+   }
+  },
+  {
+   "label": "unset",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "unset",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Configure devices.batteries[device_id].capacity_estimation first."]
+   }
+  },
+  {
+   "label": "start 2024-01-01",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-01-01",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "timezone_aware",
+      ["start"],
+      "Input should have timezone info"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "end 2024-10-26T22:00:00+00:00",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-26T22:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "value_error",
+      [],
+      "Value error, end must be after start."
+     ]
+    ]
+   }
+  },
+  {
+   "label": "end None",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": null,
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "datetime_type",
+      ["end"],
+      "Input should be a valid datetime"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "start_soc_percentage -1",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": -1,
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "greater_than_equal",
+      ["start_soc_percentage"],
+      "Input should be greater than or equal to 0"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "end_soc_percentage 102",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": 102,
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "less_than_equal",
+      ["end_soc_percentage"],
+      "Input should be less than or equal to 100"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "soc_reference bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bad"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "literal_error",
+      ["soc_reference"],
+      "Input should be 'bms', 'external_calibration' or 'voltage_current_anchor'"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "extra True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms",
+      "extra": true
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "extra_forbidden",
+      ["extra"],
+      "Extra inputs are not permitted"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "store_estimate bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms",
+      "store_estimate": "bad"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "bool_parsing",
+      ["store_estimate"],
+      "Input should be a valid boolean, unable to interpret input"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "empty",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {},
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "validation": [
+     [
+      "missing",
+      ["start"],
+      "Field required"
+     ],
+     [
+      "missing",
+      ["end"],
+      "Field required"
+     ],
+     [
+      "missing",
+      ["start_soc_percentage"],
+      "Field required"
+     ],
+     [
+      "missing",
+      ["soc_reference"],
+      "Field required"
+     ]
+    ]
+   }
+  },
+  {
+   "label": "default full",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:00:00Z",
+    "end": "2024-10-27T00:00:00Z",
+    "soc_reference": "bms",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4059000000000000", "repr": "100.0"},
+    "estimated_capacity_wh": {"$f64": "40a54044ab4ab4aa", "repr": "2720.1341193528688"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c048569e96974c7a", "repr": "-48.67671472919115"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404e878121208f9e", "repr": "61.05862821664708"},
+    "model_soc_error_percentage_points": {"$f64": "c043787ededf7062", "repr": "-38.94137178335292"},
+    "charge_energy_wh": {"$f64": "40a26f71c71c71c7", "repr": "2359.722222222222"},
+    "discharge_energy_wh": {"$f64": "404ddc71c71c71c7", "repr": "59.72222222222222"},
+    "stored_energy_change_wh": {"$f64": "40a10036ef6ef6ef", "repr": "2176.1072954822953"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged."]
+   }
+  },
+  {
+   "label": "small change",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": 25,
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Independent SoC change is too small; full-to-full cannot identify capacity."]
+   }
+  },
+  {
+   "label": "duration",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging",
+      "max_duration_hours": 1
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Requested period exceeds capacity_estimation.max_duration_hours."]
+   }
+  },
+  {
+   "label": "capacity",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Configured capacity must be positive and finite."]
+   }
+  },
+  {
+   "label": "efficiency",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3ff199999999999a", "repr": "1.1"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Battery efficiencies must be finite and in (0, 1]."]
+   }
+  },
+  {
+   "label": "energy direct",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "cumulative_energy",
+      "unit": "kWh"
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Capacity estimation requires signed battery DC power in W or kW."]
+   }
+  },
+  {
+   "label": "energy stored",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "stored",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "cumulative_energy",
+      "unit": "kWh"
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Capacity estimation requires a battery DC power channel."]
+   }
+  },
+  {
+   "label": "gap",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 900
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Incomplete power coverage or sample gap exceeds max_gap_seconds."]
+   }
+  },
+  {
+   "label": "opposite",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Energy flow disagrees with SoC change; check polarity and anchors."]
+   }
+  },
+  {
+   "label": "duplicates",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Duplicate power sample timestamps."]
+   }
+  },
+  {
+   "label": "start missing",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Incomplete power coverage or sample gap exceeds max_gap_seconds."]
+   }
+  },
+  {
+   "label": "end missing",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Incomplete power coverage; no extrapolation to the SoC anchors."]
+   }
+  },
+  {
+   "label": "no points",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": []
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Incomplete power coverage; no extrapolation to the SoC anchors."]
+   }
+  },
+  {
+   "label": "intermediate full",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       4,
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       4,
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       4,
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       -3,
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       -3,
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Fitted SoC leaves 0..100% within the period; check anchors and use the first full point."]
+   }
+  },
+  {
+   "label": "quality 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       null,
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Capacity estimation requires finite measured power samples throughout."]
+   }
+  },
+  {
+   "label": "quality 1",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       false,
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Capacity estimation requires finite measured power samples throughout."]
+   }
+  },
+  {
+   "label": "quality 2",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       1,
+       {
+        "reset": true
+       }
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Power sensor reset or generation change within the period."]
+   }
+  },
+  {
+   "label": "quality 3",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       1,
+       {
+        "generation": "new"
+       }
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Power sensor reset or generation change within the period."]
+   }
+  },
+  {
+   "label": "quality 4",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       1,
+       {
+        "status": "estimated"
+       }
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Capacity estimation requires finite measured power samples throughout."]
+   }
+  },
+  {
+   "label": "quality 5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:00:00+00:00",
+      "end": "2024-10-27T00:00:00+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "bms"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       1,
+       {
+        "status": "invalid"
+       }
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff999999999999a", "repr": "1.6"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003333333333333", "repr": "2.4"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Capacity estimation requires finite measured power samples throughout."]
+   }
+  },
+  {
+   "label": "clipped 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe0ee7eeebfc3d0", "repr": "0.5291132605617523"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c003e50c72337015", "repr": "-2.4868401452968194"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00a580aee615212", "repr": "-3.292989599556912"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff31c3afe845d9e", "repr": "-1.1943921987602617"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c006f54f580b91ed", "repr": "-2.8697802427798167"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40b8aae057b528ec", "repr": "6314.876338312617"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "4033260b50b37d38", "repr": "19.14861015684184"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4056df4e7f4e1f94", "repr": "91.48916609410509"},
+    "model_soc_error_percentage_points": {"$f64": "4026fa73fa70fca0", "repr": "11.489166094105087"},
+    "charge_energy_wh": {"$f64": "40af2e6df8b3d492", "repr": "3991.214788074206"},
+    "discharge_energy_wh": {"$f64": "4003dc93b0a8bd2b", "repr": "2.482703571462158"},
+    "stored_energy_change_wh": {"$f64": "40ad99da02d9644e", "repr": "3788.92580298757"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 1",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff407e76d132e0a", "repr": "1.2519296894778358"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfd700ee63dbc47c", "repr": "-0.35943183662227063"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4007714c6994b2f6", "repr": "2.930321526384769"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400672120f756e1a", "repr": "2.805698509951765"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400f065f751d0f24", "repr": "3.8781117581837794"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "4017c893c742b783", "repr": "5.945876229712556"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f8d1f05e6971", "repr": "-99.88781365604315"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4034113b58b702ef", "repr": "20.067311806374104"},
+    "model_soc_error_percentage_points": {"$f64": "c04df76253a47e88", "repr": "-59.93268819362589"},
+    "charge_energy_wh": {"$f64": "400e51938945483e", "repr": "3.7898321842449425"},
+    "discharge_energy_wh": {"$f64": "3f9e940377892cce", "repr": "0.02986150185669772"},
+    "stored_energy_change_wh": {"$f64": "400c8a4aef1cdc36", "repr": "3.567525737827533"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 2",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff3791f6f4ba262", "repr": "-1.2170709941366558"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c008e914341818b8", "repr": "-3.1138080663541494"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c001c12dc7c7433f", "repr": "-2.2193256004033226"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00d1212cff74d4e", "repr": "-3.633824944243009"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfeb53e317300e6a", "repr": "-0.8539901211629062"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "401dbc17179c49a5", "repr": "7.433681839860957"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f70602b06b63", "repr": "-99.8597418520781"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4034158b2cbefe47", "repr": "20.084154888753144"},
+    "model_soc_error_percentage_points": {"$f64": "c04df53a69a080dc", "repr": "-59.91584511124685"},
+    "charge_energy_wh": {"$f64": "4012c7a2cb8b210a", "repr": "4.694956951491131"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "4011d7410e2a9296", "repr": "4.460209103916574"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 3",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4001443e528b1205", "repr": "2.1583219956103243"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "40091af175a254e6", "repr": "3.13815585996291"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe5ca0b9191f00d", "repr": "-0.6809137194791234"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ffc5de57cf75ef2", "repr": "1.7729239350791741"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fc16ecacc204b48", "repr": "0.13619360892388443"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40a7fdd0eb0786b7", "repr": "3070.908043132014"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c0450777a566018d", "repr": "-42.05833880882992"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404b61eb698f98ab", "repr": "54.76499671470204"},
+    "model_soc_error_percentage_points": {"$f64": "c0393c292ce0ceaa", "repr": "-25.235003285297957"},
+    "charge_energy_wh": {"$f64": "40a23aae3607f25f", "repr": "2333.3402559741367"},
+    "discharge_energy_wh": {"$f64": "4075474f4c28846d", "repr": "340.4568597395617"},
+    "stored_energy_change_wh": {"$f64": "409cca2de6d5d4db", "repr": "1842.5448258792082"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 4",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00722a5a2731de4", "repr": "-2.8919174853688094"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00bb98f6ea9d3d6", "repr": "-3.465605606610988"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00ed3f2a10ab780", "repr": "-3.8534901219745166"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe8b9623730156c", "repr": "-0.7726298406493419"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00652d1867e9bf2", "repr": "-2.7904387004268694"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "402071b5c25b0395", "repr": "8.222089837656123"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f61249ce46a2", "repr": "-99.84486622947819"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403417d41baa89ae", "repr": "20.093080262313087"},
+    "model_soc_error_percentage_points": {"$f64": "c04df415f22abb29", "repr": "-59.90691973768691"},
+    "charge_energy_wh": {"$f64": "4014c58746580486", "repr": "5.192898844835446"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "4013bba6e93a044c", "repr": "4.933253902593673"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4003526bd915bc2b", "repr": "2.415244766212273"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfcd4135a9a23214", "repr": "-0.22855253966226086"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe8fdcc39905a78", "repr": "-0.7809811710638561"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff55672374d1ccc", "repr": "1.3336050186351711"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bf9b732720cd5100", "repr": "-0.02680646074016213"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "3fed0bc1fccbfeac", "repr": "0.9076852738798684"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fee767c6289b", "repr": "-99.98287386275699"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403402a16d579e8d", "repr": "20.01027568234581"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfeaf495430ba", "repr": "-59.98972431765419"},
+    "charge_energy_wh": {"$f64": "3fee89f96647fb5f", "repr": "0.9543425557784352"},
+    "discharge_energy_wh": {"$f64": "3fd5156e10c20be2", "repr": "0.3294329799320491"},
+    "stored_energy_change_wh": {"$f64": "3fe16d74647a659a", "repr": "0.544611164327921"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 6",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff59080c5961b82", "repr": "-1.3477790563790397"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfeb46079130e2be", "repr": "-0.8522985301743444"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe421ce81e1bc6c", "repr": "-0.6291267906907598"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00eb34cb686aa6c", "repr": "-3.8375486621710504"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c005ca5d4e54e6af", "repr": "-2.7238107795390856"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40b7ef611bd1d19e", "repr": "6127.379330743481"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "402f38cbeaefc253", "repr": "15.610930768744913"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40565775b19ec82d", "repr": "89.36655846124695"},
+    "model_soc_error_percentage_points": {"$f64": "4022bbad8cf64168", "repr": "9.366558461246953"},
+    "charge_energy_wh": {"$f64": "40ae3bd8fab83133", "repr": "3869.9237878379877"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "40acb8daee2efb8a", "repr": "3676.4275984460883"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 7",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4002cae532be947a", "repr": "2.3490699734125515"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fc138d3e7535350", "repr": "0.13454674525442067"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff60e6fd7f6eb12", "repr": "1.3785246311296686"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfd66cd48d6bdbf0", "repr": "-0.3503924733226418"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfaaf40cd40b0f70", "repr": "-0.05264320457857152"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Fitted SoC leaves 0..100% within the period; check anchors and use the first full point."]
+   }
+  },
+  {
+   "label": "clipped 8",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0094a57223eb6b8", "repr": "-3.161299006976005"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe1fa89a22f8e68", "repr": "-0.5618332069102054"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00402b6f2f130c9", "repr": "-2.5013255100112457"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0094e9fee266d72", "repr": "-3.1633909802891873"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff2f8df0d6b3976", "repr": "-1.1857595943616537"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40192dfa747623d4", "repr": "6.294900722227755"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f8660b5598b6", "repr": "-99.88122828825985"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4034123e4b32917d", "repr": "20.071263027044086"},
+    "model_soc_error_percentage_points": {"$f64": "c04df6e0da66b742", "repr": "-59.92873697295592"},
+    "charge_energy_wh": {"$f64": "400fce49d67a4834", "repr": "3.975726771933319"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "400e372c8bc0f7cb", "repr": "3.776940433336653"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 9",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfd34779feb43c7c", "repr": "-0.30123758195345096"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "40034cc103919512", "repr": "2.4124775198748774"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fdc43d6991f6354", "repr": "0.44164051965122053"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fedff1d49a6abb0", "repr": "0.9373918951508724"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400830c97a31689e", "repr": "3.0238217874840094"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40ae9e7607919e86", "repr": "3919.230526495553"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c03a0d6088495f58", "repr": "-26.05225421706504"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40501797eb8e981a", "repr": "64.36864746976099"},
+    "model_soc_error_percentage_points": {"$f64": "c02f4340a38b3f30", "repr": "-15.631352530239013"},
+    "charge_energy_wh": {"$f64": "40a3569b63189a04", "repr": "2475.303490418244"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "40a25f139e242bea", "repr": "2351.538315897332"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 10",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00434e4baeadcd8", "repr": "-2.5258268931316756"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0029812a12736ee", "repr": "-2.324254282960161"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0077a1b0a47dfab", "repr": "-2.934621887510692"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3feed271019f3759", "repr": "0.9631886512449724"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3f3e1488d618e800", "repr": "0.0004589876244583957"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "4008824b8da90859", "repr": "3.0636206690988215"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fc4cefc3f9cf", "repr": "-99.9421958364321"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403408e0f3c34211", "repr": "20.034682498140743"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfb8f861e5ef8", "repr": "-59.96531750185926"},
+    "charge_energy_wh": {"$f64": "4003f01cd8a61e48", "repr": "2.492242519921806"},
+    "discharge_energy_wh": {"$f64": "3fded5ec1369633b", "repr": "0.4818067731444448"},
+    "stored_energy_change_wh": {"$f64": "3ffd692776cad6d1", "repr": "1.8381724014592928"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 11",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfdb59b245b17232", "repr": "-0.4273496323201328"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfd343d475341380", "repr": "-0.30101500936171277"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ffd7fd1d76872d0", "repr": "1.8437059797644686"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4b698575c73a6", "repr": "1.2945788776916998"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "40073aaa4fa315ba", "repr": "2.9036451551098397"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40117a33e9a1cde8", "repr": "4.369338655949356"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fab94c1a12c6", "repr": "-99.91755964800095"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40340ca9afc16c8a", "repr": "20.049464211199428"},
+    "model_soc_error_percentage_points": {"$f64": "c04df9ab281f49bb", "repr": "-59.95053578880057"},
+    "charge_energy_wh": {"$f64": "40074e15737b4244", "repr": "2.9131268522253624"},
+    "discharge_energy_wh": {"$f64": "3fc0fd9999250a16", "repr": "0.1327392576004775"},
+    "stored_energy_change_wh": {"$f64": "4004f90b185bc3e3", "repr": "2.6216031935696136"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 12",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0016383fe26fbe8", "repr": "-2.173591600002954"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00699969ad32afa", "repr": "-2.824994287080128"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bffd380913f46808", "repr": "-1.8261805324059441"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff5b00ce0945ab2", "repr": "-1.3554810307156626"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c002bc72429995a4", "repr": "-2.3420148089523583"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40b83864ed7d983b", "repr": "6200.394248819032"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "4030fd12f8b596dc", "repr": "16.98857073243458"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40568c5c721b3d07", "repr": "90.19314243946074"},
+    "model_soc_error_percentage_points": {"$f64": "402462e390d9e838", "repr": "10.193142439460743"},
+    "charge_energy_wh": {"$f64": "40ae9813b2b997df", "repr": "3916.0384729383363"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "40ad10791cfd1d13", "repr": "3720.236549291419"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 13",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff2eff8dd9bccc8", "repr": "1.183586946161812"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfeb11b3953f8bc1", "repr": "-0.845910827160303"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe0a1cbc7bf2f9c", "repr": "0.519750490313061"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ffcbc9009f73ecc", "repr": "1.7960358037270678"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ffc494e5e3d3ad6", "repr": "1.767897003289979"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "400097cd3ee05f67", "repr": "2.0741219436858276"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fd7ed2876a35", "repr": "-99.96086562370404"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40340602d387cde7", "repr": "20.023480625777577"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfcfe963c190c", "repr": "-59.97651937422242"},
+    "charge_energy_wh": {"$f64": "3ff903eb8209326e", "repr": "1.563457019760928"},
+    "discharge_energy_wh": {"$f64": "3fcc0cb6e222c034", "repr": "0.2191380123308605"},
+    "stored_energy_change_wh": {"$f64": "3ff3e95cb1da0c15", "repr": "1.2444731662114965"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 14",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe6abeb717c8838", "repr": "0.7084862915546699"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfc5b8a536963410", "repr": "-0.16969742932670373"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00a22d8f3cfb4e4", "repr": "-3.2670153663408303"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff0aeaaa7d61fb4", "repr": "-1.0426432186231809"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfb2ab1b07e9e7a0", "repr": "-0.0729233640976461"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "400cab7fb582ac8d", "repr": "3.58373967938457"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fbac26af785a", "repr": "-99.93238227020029"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40340a62d65adf28", "repr": "20.040570637879824"},
+    "model_soc_error_percentage_points": {"$f64": "c04dface94d2906c", "repr": "-59.959429362120176"},
+    "charge_energy_wh": {"$f64": "40021b79145287ed", "repr": "2.2634145343481493"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "400133b306819abb", "repr": "2.150243807630742"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 15",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "40075b1e1f0c335c", "repr": "2.9194910455320677"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ffc9004bb1a1a38", "repr": "1.7851607617063916"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "40027a066da95f67", "repr": "2.3095825736344753"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fddf3335ce5a610", "repr": "0.4679687888334181"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fda0af7eb51d088", "repr": "0.4069194601099828"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40ad3f0adb8b60d1", "repr": "3743.521206241196"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c03d5e16146bc410", "repr": "-29.367524410543467"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404f3092f9dfab95", "repr": "62.37948535367392"},
+    "model_soc_error_percentage_points": {"$f64": "c0319eda0c40a8d6", "repr": "-17.62051464632608"},
+    "charge_energy_wh": {"$f64": "40a278a88aa8ded5", "repr": "2364.3291828891765"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "40a18c39b6ed3a17", "repr": "2246.1127237447176"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 16",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fec5db6a6ea8371", "repr": "0.8864396343306976"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fc5232824326c08", "repr": "0.16513540046148045"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0088f9198e0b7e6", "repr": "-3.0701019233301734"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff082cd8c50bc24", "repr": "-1.0319343072003528"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0029292164fd822", "repr": "-2.321567701636938"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "400c9cc645943972", "repr": "3.5765500484332557"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fbae5fa836e9", "repr": "-99.93251792361447"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40340a5d80d2af6b", "repr": "20.04048924583132"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfad13f96a84a", "repr": "-59.959510754168676"},
+    "charge_energy_wh": {"$f64": "40040ff5225249c9", "repr": "2.507791774879682"},
+    "discharge_energy_wh": {"$f64": "3fcb8b55ba61462d", "repr": "0.21518966293892686"},
+    "stored_energy_change_wh": {"$f64": "40012add5cf288de", "repr": "2.1459300290599534"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 17",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff81565a1680cba", "repr": "1.5052238755168177"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfc8c93b52351530", "repr": "-0.19364110483199104"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff4f33ee497bddc", "repr": "1.3093861512569367"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4004e4f5b22edcb2", "repr": "2.6117967529822517"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe197a3be4f0467", "repr": "-0.5497606961217912"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "4009bf56f6a20f89", "repr": "3.2184275882918354"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fc1d14af4cf9", "repr": "-99.93927495116431"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40340953ce5b4744", "repr": "20.036435029301416"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfb5618d25c5e", "repr": "-59.963564970698584"},
+    "charge_energy_wh": {"$f64": "40007160ad54020d", "repr": "2.055360178114148"},
+    "discharge_energy_wh": {"$f64": "3f941157f969f507", "repr": "0.01959741077233892"},
+    "stored_energy_change_wh": {"$f64": "3ffee59b8e5c12a4", "repr": "1.9310565529751011"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 18",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe03def676633dc", "repr": "-0.5075604457393825"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfecf6a121ba9820", "repr": "-0.9051061304824124"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff3b147d067a668", "repr": "-1.2307813778701533"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c003da521583e4a8", "repr": "-2.48160187538868"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fce852f6227a5b0", "repr": "0.2384394864341579"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40aa51937feb1e7c", "repr": "3368.7880853152"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c042380f183fdb31", "repr": "-36.43796065443019"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404d11908b0ce2e3", "repr": "58.13722360734189"},
+    "model_soc_error_percentage_points": {"$f64": "c035dcdee9e63a3a", "repr": "-21.862776392658112"},
+    "charge_energy_wh": {"$f64": "40a19ea2f6b04cca", "repr": "2255.318288335203"},
+    "discharge_energy_wh": {"$f64": "405b9751c471cd31", "repr": "110.36436568368369"},
+    "stored_energy_change_wh": {"$f64": "409f9517664d57c8", "repr": "2021.27285118912"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 19",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400e79d503858ec8", "repr": "3.8094883227475727"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfda3cf4dd125f00", "repr": "-0.4099704893974234"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe1f9dbfb6672ff", "repr": "-0.561750403419495"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe9e3d8330126c4", "repr": "0.8090630527669522"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "40013618003b5918", "repr": "2.1514129655944423"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "error": ["ValueError", "Fitted SoC leaves 0..100% within the period; check anchors and use the first full point."]
+   }
+  },
+  {
+   "label": "clipped 20",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0072668c50a8a7e", "repr": "-2.893754519828973"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00ec45db8fe91b6", "repr": "-3.8458818867386197"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfd5141136d25f98", "repr": "-0.3293498072975978"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c003fd0044d3cd78", "repr": "-2.498535669053748"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00c57ddc40ea68a", "repr": "-3.5429034535380355"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "401d65df4fa294c5", "repr": "7.349484676645436"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f72009de4c81", "repr": "-99.86133047779914"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4034154cb51daeca", "repr": "20.083201713320513"},
+    "model_soc_error_percentage_points": {"$f64": "c04df559a571289b", "repr": "-59.91679828667949"},
+    "charge_energy_wh": {"$f64": "4012912eb9085df6", "repr": "4.641779795776065"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "4011a385fc94bfa9", "repr": "4.409690805987261"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 21",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400c1aa606c1e184", "repr": "3.513011982719208"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe093d3813351ca", "repr": "-0.5180451892325035"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fd71e075bebd070", "repr": "0.3612078092257951"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff3f2ec6eaf1ed8", "repr": "1.2468075107189431"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4004acf49e127212", "repr": "2.584450945794978"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40a5dc861efaad04", "repr": "2798.261955102558"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c04799eef2bdf9f1", "repr": "-47.202604620706445"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4049d6d707f46a08", "repr": "51.678437227576126"},
+    "model_soc_error_percentage_points": {"$f64": "c03c5251f0172bf0", "repr": "-28.321562772423874"},
+    "charge_energy_wh": {"$f64": "409d4b5edbf2e8d6", "repr": "1874.842635913335"},
+    "discharge_energy_wh": {"$f64": "40573cd3dda3dc29", "repr": "92.95043126108125"},
+    "stored_energy_change_wh": {"$f64": "409a3bd4252ccf9e", "repr": "1678.9571730615348"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 22",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fbdbb183043f588", "repr": "0.11613608530384145"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bffe566ab190b15e", "repr": "-1.8960978447094798"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe0f3fbbb337568", "repr": "-0.5297831207532626"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bf88336b44294980", "repr": "-0.01181682397615158"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff4764c64fa34c6", "repr": "-1.2788814491680554"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "400584df46b2b61b", "repr": "2.689878990486944"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fcc078dd2d7a", "repr": "-99.94924756621722"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403407cbaab9f941", "repr": "20.030451460269663"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfc1a2aa30360", "repr": "-59.96954853973034"},
+    "charge_energy_wh": {"$f64": "3ffb2e934bd44458", "repr": "1.698870941360175"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "3ff9d2a58809a753", "repr": "1.6139273942921661"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 23",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400117a47cc458c0", "repr": "2.1365442035122157"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff29143f4d51056", "repr": "1.1604651988755186"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4004c74cf8a3b5e2", "repr": "2.597314779754684"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4006573d6fb0c7ec", "repr": "2.7925976491760505"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400a43baf2ea873a", "repr": "3.2830714204618774"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "401deee6652340e3", "repr": "7.483300762440396"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f6f6abf4c9e3", "repr": "-99.8588056459917"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403415affce7b513", "repr": "20.084716612404986"},
+    "model_soc_error_percentage_points": {"$f64": "c04df528018c2576", "repr": "-59.91528338759501"},
+    "charge_energy_wh": {"$f64": "4012e7b9ef08caaa", "repr": "4.726295218383408"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "4011f5bd6fe1f3bb", "repr": "4.489980457464237"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 24",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe9577bc2a21924", "repr": "0.7919291306905376"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff143bc500c995a", "repr": "-1.0790370108530483"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe27d291d7b669a", "repr": "0.5777783943005546"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c001fe6de00bc9ac", "repr": "-2.2492330077741"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bffeba538f2b37ca", "repr": "-1.920489844563678"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40a3df31e4bb4910", "repr": "2543.597448208493"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c04a00f8e222ac9b", "repr": "-52.00759531682089"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404865d111eb320a", "repr": "48.79544280990747"},
+    "model_soc_error_percentage_points": {"$f64": "c03f345ddc299bec", "repr": "-31.20455719009253"},
+    "charge_energy_wh": {"$f64": "409b5534a3c8526d", "repr": "1749.3014060306843"},
+    "discharge_energy_wh": {"$f64": "405edde103b289fb", "repr": "123.46685879168938"},
+    "stored_energy_change_wh": {"$f64": "4097d8a245ad8ae0", "repr": "1526.1584689250958"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 25",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fff02f5f97e03c8", "repr": "1.93822286088856"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfdee93a98272294", "repr": "-0.4829851613872418"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfd1c094152c9bc0", "repr": "-0.2773790556697655"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe4c71d817e1db0", "repr": "0.6493060616639266"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff784ee961e5b44", "repr": "1.4699540962225948"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "3fee69c1547f9cb1", "repr": "0.9504095697747258"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058feda32aab2bc", "repr": "-99.98206774396652"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403402c11fffeca5", "repr": "20.01075935362009"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfe9f700009ae", "repr": "-59.98924064637991"},
+    "charge_energy_wh": {"$f64": "3febe78e16530a08", "repr": "0.8720159946463477"},
+    "discharge_energy_wh": {"$f64": "3fce1252edbdb154", "repr": "0.23493420227476725"},
+    "stored_energy_change_wh": {"$f64": "3fe23f73ff7fc46a", "repr": "0.5702457418648355"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 26",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfff45f30310ff02", "repr": "-1.9545774574070838"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe77fc9858786aa", "repr": "-0.7343490226741853"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bffe7c21d3ff2cb8", "repr": "-1.9053056985019747"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00d013ae213ffec", "repr": "-3.6256005918839858"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fc2d20c4c042bc8", "repr": "0.1470351573155695"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "4013111daf07c145", "repr": "4.76671479687531"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fa3e749fb060", "repr": "-99.91006198496461"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40340dd081b3f24c", "repr": "20.05396280902123"},
+    "model_soc_error_percentage_points": {"$f64": "c04df917bf2606da", "repr": "-59.94603719097877"},
+    "charge_energy_wh": {"$f64": "4008b6d8c8179f8b", "repr": "3.089280665608333"},
+    "discharge_energy_wh": {"$f64": "3fb16c2c942ea6de", "repr": "0.06805685632448497"},
+    "stored_energy_change_wh": {"$f64": "4006e156d2094e52", "repr": "2.8600288781251857"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 27",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfe2c36113759b65", "repr": "-0.5863500003878072"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "40074f356f22af2e", "repr": "2.913676136251431"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff695930b2173d0", "repr": "1.4115171847145014"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "400e57a576c60f56", "repr": "3.7927960662072264"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfec59f414d0d6ef", "repr": "-0.8859806448515125"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40b51b5ab3a5bbd7", "repr": "5403.354303701743"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "3fff338858aca174", "repr": "1.9500812019196845"},
+    "model_end_soc_percentage_unclipped": {"$f64": "40544ae2140804b7", "repr": "81.17004872115182"},
+    "model_soc_error_percentage_points": {"$f64": "3ff2b88502012dc0", "repr": "1.1700487211518151"},
+    "charge_energy_wh": {"$f64": "40ae5e0383f411be", "repr": "3887.0068660995157"},
+    "discharge_energy_wh": {"$f64": "4079a16032c62634", "repr": "410.0859859218792"},
+    "stored_energy_change_wh": {"$f64": "40a95406712d47cf", "repr": "3242.012582221046"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 28",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff5e1101c6b612a", "repr": "-1.367447005284769"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bffdbcfd923ce1aa", "repr": "-1.8586402618803768"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00d8357c839a590", "repr": "-3.6891322748749147"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff741ade2f5b09e", "repr": "-1.4535349717726045"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bff6eec33ac61158", "repr": "-1.4332916541908016"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "4019bef6ec1519b3", "repr": "6.43648880842959"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f83a465cf4cd", "repr": "-99.8785568149353"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403412a75720e7ae", "repr": "20.072865911038825"},
+    "model_soc_error_percentage_points": {"$f64": "c04df6ac546f8c29", "repr": "-59.927134088961175"},
+    "charge_energy_wh": {"$f64": "401042b6e5f26113", "repr": "4.065150826376583"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "400ee5284e7fb870", "repr": "3.8618932850577536"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 29",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "linear",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bfec8ac4ead27879", "repr": "-0.8919396005983479"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff31ce81df3fb72", "repr": "1.1945573015252333"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3ff9a75eeceb99b0", "repr": "1.6033620123576888"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fe50d10edf89a86", "repr": "0.6578449867127609"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fd56ea575426e5c", "repr": "0.3348783154594679"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40046f5908708301", "repr": "2.5543690356574875"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058fcea5cd34122", "repr": "-99.95180435781779"},
+    "model_end_soc_percentage_unclipped": {"$f64": "403407672138307d", "repr": "20.02891738530933"},
+    "model_soc_error_percentage_points": {"$f64": "c04dfc4c6f63e7c2", "repr": "-59.97108261469067"},
+    "charge_energy_wh": {"$f64": "3ffabca596ecf1b3", "repr": "1.6710563560037428"},
+    "discharge_energy_wh": {"$f64": "3fa99217d03b1de8", "repr": "0.049942726296247575"},
+    "stored_energy_change_wh": {"$f64": "3ff8859e0a209d34", "repr": "1.5326214213944924"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 30",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "discharging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "kW",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fdd4179ac5afa84", "repr": "0.45712129432278226"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "bffc52a904282ca0", "repr": "-1.770180717695247"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fd31ecb6cd24ba4", "repr": "0.29875455500694614"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c00bd8afb198658a", "repr": "-3.4808038591988337"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "c0090d3ab3a68c10", "repr": "-3.131459620971789"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40b77cef47cda854", "repr": "6012.934689382168"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "402ae737d7757248", "repr": "13.451597912871094"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4056048a968f355f", "repr": "88.07095874772266"},
+    "model_soc_error_percentage_points": {"$f64": "40202454b479aaf8", "repr": "8.070958747722656"},
+    "charge_energy_wh": {"$f64": "40af04ddde0df99e", "repr": "3970.4333347670754"},
+    "discharge_energy_wh": {"$f64": "4062ac12a8455dde", "repr": "149.37727750347307"},
+    "stored_energy_change_wh": {"$f64": "40ac2f85895d3065", "repr": "3607.7608136293006"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "discharging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  },
+  {
+   "label": "clipped 31",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "data": {
+     "mode": "direct",
+     "request": {
+      "start": "2024-10-26T22:02:13.699999999+00:00",
+      "end": "2024-10-26T23:56:27.500000+00:00",
+      "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+      "soc_reference": "voltage_current_anchor"
+     },
+     "settings": {
+      "power_key": "dc",
+      "positive_power": "charging"
+     },
+     "channel": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 3600
+     },
+     "params": {
+      "capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     },
+     "points": [
+      [
+       {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4006bef347fd8cea", "repr": "2.843237459588285"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4005146cc2fd3639", "repr": "2.634973071434413"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4002607cdf19c143", "repr": "2.297113173459509"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "3fd9feabec260a28", "repr": "0.4061689191950415"},
+       {}
+      ],
+      [
+       {
+        "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+       },
+       {"$f64": "4002e3bd11caa3b9", "repr": "2.3612004651990586"},
+       {}
+      ]
+     ]
+    }
+   },
+   "result": {
+    "battery_id": "main",
+    "start": "2024-10-26T22:02:13.699999Z",
+    "end": "2024-10-26T23:56:27.500000Z",
+    "soc_reference": "voltage_current_anchor",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "4016d75638843701", "repr": "5.710289843625788"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c058f91ac428e694", "repr": "-99.89225868219575"},
+    "model_end_soc_percentage_unclipped": {"$f64": "4034108c8f9dd69e", "repr": "20.064644790682557"},
+    "model_soc_error_percentage_points": {"$f64": "c04df7b9b83114b1", "repr": "-59.93535520931744"},
+    "charge_energy_wh": {"$f64": "400cda1c117e9652", "repr": "3.606498848605761"},
+    "discharge_energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stored_energy_change_wh": {"$f64": "400b68cddd6b7534", "repr": "3.426173906175473"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "hold",
+    "coverage_seconds": {"$f64": "40bac5ccccdc0000", "repr": "6853.800000905991"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged.", "Voltage/current anchors depend on chemistry, temperature and operating conditions."]
+   }
+  }
+ ]
+}
