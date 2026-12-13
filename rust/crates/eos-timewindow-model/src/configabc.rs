@@ -746,10 +746,16 @@ impl WindowFields {
                 None => (None, true),
             },
         };
-        let exact = matches!(
-            field("day_of_week"),
-            Value::None | Value::Int(Int::Small(_)) | Value::Str(_)
-        ) && matches!(field("month"), Value::None | Value::Int(Int::Small(_)))
+        // A date-time start or end gives its clock to the methods, but no `Time` to hold.
+        let end_time = field("end_time");
+        let clocks = as_time(&field("start_time")).is_some()
+            && (matches!(end_time, Value::None) || as_time(&end_time).is_some());
+        let exact = clocks
+            && matches!(
+                field("day_of_week"),
+                Value::None | Value::Int(Int::Small(_)) | Value::Str(_)
+            )
+            && matches!(field("month"), Value::None | Value::Int(Int::Small(_)))
             && matches!(field("locale"), Value::None | Value::Str(_));
         // A weekday that equals no int never matches; a name keeps its text.
         let day_of_week = match field("day_of_week") {

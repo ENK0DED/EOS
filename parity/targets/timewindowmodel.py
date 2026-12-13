@@ -1173,20 +1173,71 @@ def reserve_window_percent(
 ) -> dict[str, Any]:
     """The fields of the windows and ``reserve_window_percent`` of ``optimization/reserve.py``.
 
-    ``fields`` are ``getattr(window, name, None)`` of :data:`WINDOW_FIELDS` for each window,
-    what a conversion of the sequence to the plain types must keep; ``bridge`` names the
-    conversion the replay takes (``plain``, ``values``, ``cycles`` or ``reserve``).
+    ``fields`` are ``getattr(window, name, None)`` of :data:`WINDOW_FIELDS` for each window
+    (without ``value`` for ``plain``), what a conversion of the sequence to the plain types
+    must keep; ``bridge`` names the conversion the replay takes (``plain``, ``values``,
+    ``cycles`` or ``reserve``; its ``value`` is ``float(value)`` as the reserve reads it).
+    ``bridged`` is False, and nothing else is recorded, when a window has a field the plain
+    types do not hold (:func:`_bridged`).
     """
     with _context(ctx):
         cls = MODELS[model]
         given = decode(data, MODELS)
         instance: Any = cls.model_construct(**given) if construct else cls.model_validate(given)
-        fields = [[encode(getattr(window, name, None)) for name in WINDOW_FIELDS]
+        if not all(_bridged(window, bridge) for window in instance.windows):
+            return {"bridged": False}
+        names = WINDOW_FIELDS[:-1] if bridge == "plain" else WINDOW_FIELDS
+        fields = [[encode(_field(window, name, bridge)) for name in names]
                   for window in instance.windows]  # fmt: skip
         percent = reserve.reserve_window_percent(
             instance, reserve_percent, decode(slot0, MODELS), start_slot, end_slot, slot_seconds
         )
-        return {"fields": fields, "reserve": percent}
+        return {"bridged": True, "fields": fields, "reserve": percent}
+
+
+def _field(window: Any, name: str, bridge: str) -> Any:
+    """``getattr(window, name, None)``, a ``value`` of the reserve bridge as ``float()``."""
+    field = getattr(window, name, None)
+    if bridge == "reserve" and name == "value" and field is not None:
+        return float(field)
+    return field
+
+
+def _small_int(value: Any) -> bool:
+    """Whether ``value`` is an int (no bool) of the range of a Rust ``i64``."""
+    return type(value) is int and -(2**63) <= value < 2**63
+
+
+def _bridged(window: Any, bridge: str) -> bool:
+    """Whether the plain types of eos-timewindow hold every field of ``window``.
+
+    The plain window holds a ``Time`` start and end (no date-time), a ``timedelta``
+    duration, a ``date`` (no date-time), a weekday as an int or a str, a month as an int
+    and a locale as a str. The value window of ``values`` and ``cycles`` holds a float or
+    ``None`` value; the reserve takes any int, bool or float, and ``None`` for a window
+    without value. A conversion gives no sequence for a window it cannot hold.
+    """
+    if not isinstance(window, configabc.TimeWindow):
+        return False
+    fields = window.__dict__
+    end, date = fields.get("end_time"), fields.get("date")
+    day, month, locale = fields.get("day_of_week"), fields.get("month"), fields.get("locale")
+    plain = (
+        isinstance(fields.get("start_time"), datetime.time)
+        and (end is None or isinstance(end, datetime.time))
+        and isinstance(fields.get("duration"), datetime.timedelta)
+        and (date is None or isinstance(date, datetime.date))
+        and not isinstance(date, datetime.datetime)
+        and (day is None or type(day) is str or _small_int(day))
+        and (month is None or _small_int(month))
+        and (locale is None or type(locale) is str)
+    )
+    value = fields.get("value")
+    if bridge in ("values", "cycles"):
+        return plain and "value" in fields and (value is None or type(value) is float)
+    if bridge == "reserve":
+        return plain and (value is None or type(value) in (bool, float) or _small_int(value))
+    return plain
 
 
 def _bridge_case() -> Case:
@@ -1222,6 +1273,39 @@ def _bridge_case() -> Case:
         ("windows", "TimeWindowSequence", False, ["plain", "reserve"],
          {"windows": [{"start_time": "08:00", "duration": "1 hour"}, full]}),
     ]  # fmt: skip
+
+    def constructed(cls: Any, **fields: Any) -> Any:
+        given = {"start_time": dtu.Time(8), "duration": pendulum_dt.Duration(hours=2)}
+        return cls.model_construct(**{**given, **fields})
+
+    foreign: list[tuple[str, dict[str, Any]]] = [
+        ("a float weekday", {"day_of_week": 0.0}),
+        ("a bool weekday", {"day_of_week": False}),
+        ("a weekday beyond i64", {"day_of_week": 2**70}),
+        ("a bool month", {"month": True}),
+        ("a float month", {"month": 1.0}),
+        ("an int locale", {"locale": 5}),
+        ("a date-time start", {"start_time": pendulum.datetime(2025, 1, 6, 8, tz="UTC")}),
+        ("a date-time end", {"end_time": pendulum.datetime(2025, 1, 6, 9, tz="UTC")}),
+        ("a date-time date", {"date": pendulum.datetime(2025, 1, 6, tz="UTC")}),
+    ]
+    for label, fields in foreign:
+        sequences.append((f"{label} of a window", "TimeWindowSequence", True,
+                          ["plain", "reserve"],
+                          {"windows": [constructed(configabc.TimeWindow, **fields)]}))  # fmt: skip
+        sequences.append((label, "ValueTimeWindowSequence", True, ["values", "reserve"],
+                          {"windows": [constructed(configabc.ValueTimeWindow, value=1.0,
+                                                   **fields)]}))  # fmt: skip
+    for label, value in [("an int value", 2), ("a bool value", True),
+                         ("a value beyond i64", 2**70)]:  # fmt: skip
+        sequences.append((label, "ValueTimeWindowSequence", True, ["values", "reserve"],
+                          {"windows": [constructed(configabc.ValueTimeWindow,
+                                                   value=value)]}))  # fmt: skip
+    plain_item = constructed(configabc.TimeWindow, duration=pendulum_dt.Duration(hours=1))
+    sequences.append(("a window without value", "ValueTimeWindowSequence", True,
+                      ["values", "reserve"],
+                      {"windows": [plain_item, constructed(configabc.ValueTimeWindow,
+                                                           value=1.0)]}))  # fmt: skip
     slot0 = pendulum.datetime(2025, 1, 6, 7, tz="UTC")
     for label, model, construct, bridges, data in sequences:
         for bridge in bridges:

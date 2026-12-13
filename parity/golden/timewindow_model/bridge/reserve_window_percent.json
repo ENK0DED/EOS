@@ -94,6 +94,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -193,6 +194,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -280,6 +282,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -383,6 +386,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -486,6 +490,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -589,6 +594,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -693,6 +699,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -791,6 +798,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -889,6 +897,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -987,6 +996,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1092,6 +1102,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1163,6 +1174,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1234,6 +1246,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1305,6 +1318,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1367,6 +1381,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1377,7 +1392,6 @@
        null
       ],
       ["duration", "pydantic", 0, 3600, 0, 0, 0],
-      null,
       null,
       null,
       null,
@@ -1407,8 +1421,7 @@
        [2025, 1, 6]
       ],
       1,
-      "de",
-      null
+      "de"
      ]
     ],
     "reserve": [
@@ -1463,6 +1476,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1473,7 +1487,6 @@
        null
       ],
       ["duration", "pydantic", 0, 3600, 0, 0, 0],
-      null,
       null,
       null,
       null,
@@ -1503,8 +1516,7 @@
        [2025, 1, 6]
       ],
       1,
-      "de",
-      null
+      "de"
      ]
     ],
     "reserve": [null, null, null, null, null, null, null]
@@ -1551,6 +1563,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1647,6 +1660,7 @@
     "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
    },
    "result": {
+    "bridged": true,
     "fields": [
      [
       [
@@ -1692,6 +1706,5008 @@
      ]
     ],
     "reserve": [null, null, null, null, null, null, null]
+   }
+  },
+  {
+   "label": "a float weekday of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float weekday of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float weekday of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float weekday of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float weekday: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float weekday: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float weekday: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float weekday: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": {"$f64": "0000000000000000", "repr": "0.0"},
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool weekday: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": false,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64 of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64 of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64 of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64 of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["day_of_week", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a weekday beyond i64: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": ["int", "1180591620717411303424"],
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["day_of_week", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool month: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": true,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null
+       },
+       ["duration", "month", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a float month: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "month", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5
+       },
+       ["duration", "locale", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5
+       },
+       ["duration", "locale", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5
+       },
+       ["duration", "locale", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5
+       },
+       ["duration", "locale", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "locale", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "locale", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "locale", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int locale: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": 5,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "locale", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time start: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 8, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "end_time", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "end_time", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "end_time", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "end_time", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "end_time", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "end_time", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "end_time", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time end: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 9, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "end_time", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date of a window: plain 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null
+       },
+       ["date", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date of a window: plain None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null
+       },
+       ["date", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "plain",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date of a window: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null
+       },
+       ["date", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date of a window: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null
+       },
+       ["date", "duration", "start_time"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["date", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["date", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["date", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a date-time date: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": [
+         "datetime",
+         "pendulum",
+         [2025, 1, 6, 0, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["date", "duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int value: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": 2
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int value: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": 2
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "an int value: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": 2
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": true,
+    "fields": [
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 7200, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ],
+    "reserve": [
+     null,
+     {"$f64": "4000000000000000", "repr": "2.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"},
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "label": "an int value: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": 2
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": true,
+    "fields": [
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 7200, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ],
+    "reserve": [
+     null,
+     {"$f64": "4000000000000000", "repr": "2.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"},
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "label": "a bool value: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": true
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool value: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": true
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a bool value: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": true
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": true,
+    "fields": [
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 7200, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "reserve": [
+     null,
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "label": "a bool value: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": true
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": true,
+    "fields": [
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 7200, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "reserve": [
+     null,
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "label": "a value beyond i64: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["int", "1180591620717411303424"]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a value beyond i64: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["int", "1180591620717411303424"]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a value beyond i64: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["int", "1180591620717411303424"]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a value beyond i64: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": ["int", "1180591620717411303424"]
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a window without value: values 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ],
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a window without value: values None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ],
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "values",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": false
+   }
+  },
+  {
+   "label": "a window without value: reserve 20.0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ],
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": true,
+    "fields": [
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 3600, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 7200, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "reserve": [
+     null,
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "label": "a window without value: reserve None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ValueTimeWindowSequence",
+    "data": {
+     "windows": [
+      "list",
+      [
+       "model",
+       "TimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null
+       },
+       ["duration", "start_time"],
+       null
+      ],
+      [
+       "model",
+       "ValueTimeWindow",
+       {
+        "start_time": [
+         "time",
+         "eos",
+         [8, 0, 0, 0],
+         0,
+         null
+        ],
+        "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+        "end_time": null,
+        "day_of_week": null,
+        "date": null,
+        "month": null,
+        "locale": null,
+        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["duration", "start_time", "value"],
+       null
+      ]
+     ]
+    },
+    "construct": true,
+    "bridge": "reserve",
+    "reserve_percent": null,
+    "slot0": [
+     "datetime",
+     "pendulum",
+     [2025, 1, 6, 7, 0, 0, 0],
+     1,
+     ["Timezone", "UTC"]
+    ],
+    "start_slot": 0,
+    "end_slot": 7,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {
+    "bridged": true,
+    "fields": [
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 3600, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      [
+       "time",
+       "eos",
+       [8, 0, 0, 0],
+       0,
+       null
+      ],
+      ["duration", "pydantic", 0, 7200, 0, 0, 0],
+      null,
+      null,
+      null,
+      null,
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "reserve": [
+     null,
+     null,
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     null,
+     null,
+     null,
+     null
+    ]
    }
   }
  ]

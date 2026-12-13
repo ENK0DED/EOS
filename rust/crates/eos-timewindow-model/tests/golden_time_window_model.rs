@@ -948,11 +948,15 @@ fn transform_to_duration() -> Result<(), Error> {
         .map_err(|_| Error::Value("the replay thread panicked".into()))?
 }
 
-/// The fields of a plain window as `getattr(window, name, None)` of the target gives them.
-fn plain_fields(window: &eos_timewindow::configabc::TimeWindow, value: Option<f64>) -> Golden {
+/// The fields of a plain window as `getattr(window, name, None)` of the target gives them,
+/// with `value` for a value window (`Some`).
+fn plain_fields(
+    window: &eos_timewindow::configabc::TimeWindow,
+    value: Option<Option<f64>>,
+) -> Golden {
     use eos_timewindow::configabc::DayOfWeek;
     let optional = |value: Option<Value>| value.as_ref().map_or(Golden::Null, encode);
-    Golden::List(vec![
+    let mut fields = vec![
         encode(&from_time(window.start_time.clone())),
         encode(&from_duration(window.duration.clone())),
         optional(window.end_time.clone().map(from_time)),
@@ -963,8 +967,11 @@ fn plain_fields(window: &eos_timewindow::configabc::TimeWindow, value: Option<f6
         optional(window.date.map(from_date)),
         optional(window.month.map(|m| Value::Int(Int::Small(m)))),
         optional(window.locale.clone().map(Value::Str)),
-        optional(value.map(Value::Float)),
-    ])
+    ];
+    if let Some(value) = value {
+        fields.push(optional(value.map(Value::Float)));
+    }
+    Golden::List(fields)
 }
 
 /// The bridges to the plain types: every field of every window, in order, and the reserve
@@ -1003,11 +1010,12 @@ fn bridge() -> Result<(), Error> {
             };
             let fields = SequenceFields::of(model).map_err(|e| raised(&e))?;
             let slot0 = as_datetime(&slot0).ok_or_else(|| PyError::new("TypeError", "slot0"))?;
-            let none = || PyError::new("LookupError", format!("no {bridge} bridge"));
             let reserve_error = |e: eos_timewindow::Error| raised(&configabc::exception(&e));
             let (windows, reserve) = match bridge {
                 "plain" => {
-                    let plain = fields.to_plain().ok_or_else(none)?;
+                    let Some(plain) = fields.to_plain() else {
+                        return Ok(Golden::map([("bridged", Golden::Bool(false))]));
+                    };
                     let reserve =
                         reserve_window_percent(&plain, percent, slot0, start, end, seconds);
                     let windows = plain
@@ -1018,23 +1026,26 @@ fn bridge() -> Result<(), Error> {
                     (windows, reserve.map_err(reserve_error)?)
                 }
                 _ => {
-                    let plain = match bridge {
+                    let bridged = match bridge {
                         "values" => fields.to_plain_values().map(|s| s.sequence),
                         "cycles" => fields.to_plain_cycles().map(|s| s.sequence.sequence),
                         _ => fields.to_reserve_windows(),
-                    }
-                    .ok_or_else(none)?;
+                    };
+                    let Some(plain) = bridged else {
+                        return Ok(Golden::map([("bridged", Golden::Bool(false))]));
+                    };
                     let reserve =
                         reserve_window_percent(&plain, percent, slot0, start, end, seconds);
                     let windows = plain
                         .windows
                         .iter()
-                        .map(|w| plain_fields(&w.window, w.value))
+                        .map(|w| plain_fields(&w.window, Some(w.value)))
                         .collect();
                     (windows, reserve.map_err(reserve_error)?)
                 }
             };
             Ok(Golden::map([
+                ("bridged", Golden::Bool(true)),
                 ("fields", Golden::List(windows)),
                 (
                     "reserve",
