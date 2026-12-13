@@ -9111,6 +9111,7 @@ left out or of another type) is `Error::Unported`, never a panic.
 | `min_length=1`, `max_length=2048` of the point lists | `Meta` constraints of the list fields | Lengths 0, 1, 2048 and 2049 of each list, in the three modes. | `validate_repeated` |
 | `validate_frost_ramps`, `require_explicit_electrical_boundary`, `require_ordered_curve`, `require_named_source` | the struct's method of the same name | `x or 0.0` of an optional value: `None` and 0 alike, NaN is true but cannot reach it. | `validate` "zeros", "standby without boundary", "warm-up above 900"; `startup_modelled` |
 | `HeatPumpElectricalSettings.startup_modelled` | `startup_modelled()` | Also on constructed instances with negative, NaN and -0.0 values. | `startup_modelled` "constructed ..." |
+| `PydanticBaseModel.__hash__`: `hash(self._uuid)` | `eos_coremodel::pydantic::model_hash` | Every instance is hashable, also a constructed one with a list or dict attribute; a copy keeps the hash; a second instance of the same state has another hash and is not equal (the private UUID differs). The value is random and not recorded. | `heatpump/models/hashable` |
 | `model_construct()` | `model::model_construct` | Defaults are set, required fields left out; no validator runs. | `construct` |
 | `model_dump()`, `model_dump(mode="json")`, `model_dump_json()`, `repr` | `eos-coremodel` `model_dump`, `model_dump_json` | The overrides of `PydanticBaseModel`. | `dump` |
 | titles, descriptions, examples, `Literal`s of the JSON schema | the class declarations | Compared with `describe`, the same description of a class as for `eos-pydantic`. | `describe` (`declarations_match_the_field_descriptions`) |
@@ -9201,3 +9202,57 @@ case). Five changes found no case because they give the same answer:
 levels reach it), `<` instead of `<=` for the heats within the bounds (a heat equal to a
 bound is the same set item), and two NaN loads for a one-point corner (the first NaN load
 raises, whatever follows).
+
+### The inverse and the catalog
+
+The golden cases are recorded by the targets `heatpump_inverse`
+(`parity/golden/heatpump/inverse/`: 53 single calls, 8 seeded sweeps with 4,800 calls) and
+`heatpump_catalog` (`parity/golden/heatpump/catalog/`: the package catalog, every preset and
+unknown identifiers, and 144 calls on catalog files of the cases).
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| the checks of `infer_thermal_power_from_electric` | the same order | Electricity and delivery finite, electricity nonnegative (-0.0 passes and reaches the zero base), the source temperature (its value unused), a modelled startup refused. | `infer_thermal_power_from_electric` "electric -0.0", "electric nan and delivery nan", "water without source", "startup modelled", "startup zero" |
+| `flags` a set, `tuple(sorted(flags))` | `BTreeSet<String>` | The unmodelled extras skip the startup energy when a warm-up is set, also a warm-up of 0. | "startup warm-up zero only" |
+| the standby band (`<= standby + 1e-8`), `base = electric - (standby or 0.0) - (auxiliary or 0.0)`, `base < -1e-8`, `base < 0` then `base == 0` | the same | A base within the tolerance below 0 is set to 0 and then refused as a zero input: the tolerance flag never reaches a result. | "standby band tolerance", "above standby band", "auxiliary tolerance", "auxiliary only, tolerance", "at auxiliary" |
+| a COP profile: `evaluate_heat_pump(...)`, `base * cop`, the 1e-5 W bounds | [`evaluate_heat_pump`] without load and defrost | Unsupported conditions are refused; the rating's flags join the estimate's. | "cop profile", "cop profile outside map", "cop profile above max", "cop profile below min", "preset unsupported" |
+| operating points: the support with 1e-8, `min(last, max(first, base))`, exact points by `abs(...) <= 1e-8`, segments `lower <= base <= upper`, plateaus `<= 1e-8` | the same, `py::min`/`py::max` | The first candidate is the estimate; candidates further apart than 1e-5 are refused. | "operating tolerance at the start", "near the first point", "spread candidates", "plateau", "near plateau", "constructed ambiguous", "constructed equal points" |
+| `files("akkudoktoreos").joinpath(name).read_text("utf-8")` | `CatalogFiles`, `PackageFolder` (eos-core `Fs::read_text`) | The files in their order; a missing file is `FileNotFoundError` with its path; not UTF-8 is `UnicodeDecodeError`. | `read_catalog` "first missing", "second missing", "not utf-8", "truncated utf-8", "crlf" |
+| `json.loads` | `eos_coremodel::pyjson::loads` | `JSONDecodeError` texts, the BOM, a duplicate key keeps its first place and its last value, a nesting of 30,000 brackets is `RecursionError` (run on a 2 MiB stack). | "not json", "empty file", "bom", "duplicate key in a file", "duplicate profiles key", "deep nesting", "deep profiles" |
+| `data["profiles"].items()` | `profiles`, the type names of Python's messages | `KeyError('profiles')`; `TypeError` of a list, str, int, float, bool or None; `AttributeError` of a profiles value that is not a dict. | "no profiles", "list", "string", "int", "float", "true", "null", "profiles list", "profiles null" |
+| `if key in result: raise ValueError(...)`, `HeatPumpProfile.model_validate(value)` | the same | Duplicates across the two files; the `ValidationError` of a profile (also one deep nesting below the limit, with pydantic's truncated input). | "duplicate across files", "invalid profile", "profile not a dict", "profile with an extra key", "deep profile", "invalid after valid" |
+| `tuple(sorted(_read_catalog()))` | `sort` of `String`s | Code point order. | "ids beyond ascii"; `list_heat_pump_presets` |
+| `try: return _read_catalog()[preset_id] except KeyError as error: raise ValueError(...) from error` | `get_heat_pump_preset` | Every `KeyError` in the `try` becomes the `ValueError`, also the `KeyError('profiles')` of a broken file. | `get_heat_pump_preset` "unknown", "empty"; `read_catalog` "no profiles: get a" |
+
+The replay reads the files of a case from an absolute temporary folder and puts
+`hp-catalog` in place of it in the messages, as the recording names the folder.
+
+### Checked by deliberate changes (eos-heatpump, inverse and catalog)
+
+Each change below was made alone and found by a case; after it the file was restored:
+`<` without tolerance for the standby band, no tolerance below 0, a zero base allowed, no
+skip of the startup energy flag with a warm-up, no boundary flag, strict exact matches, a
+plateau tolerance of 0, open segments, the last candidate, a uniqueness of 1e-3 (all
+`infer_thermal_power_from_electric`), the base without the auxiliary power (and its
+sweep), a `profiles` key of any case, no duplicate check, `KeyError` not turned into the
+`ValueError`, no cause, the files in reverse order (`read_catalog`), and unsorted
+identifiers (`read_catalog`, `list_heat_pump_presets`).
+
+### What is not ported, and the stand-ins
+
+- `WeatherDataRecord` (`prediction/weatherabc.py`) is not ported: `WeatherRecord` and
+  `WeatherAttributes` stand for its three attributes (`// WAITING (weatherabc)`). A record
+  built by `model_construct` with an int, bool or str attribute is not expressible.
+- The float arguments of the functions are `f64`: the bool that `_finite` refuses and the
+  int beyond 2**53 or beyond the float range that `float()` rounds or refuses are the
+  caller's; the running states of `evaluate_heat_pump_electricity` are `bool`, so its
+  `ValueError` for other states cannot arise.
+- Inputs whose answer depends on object addresses are `Error::Unported`: a NaN among numbers
+  in `sorted(set(...))` (`bracket`, the common loads). The port treats every NaN as an
+  object of its own; the same NaN object twice in a profile (only `model_construct` can
+  build it) compares equal to itself in Python's tuples, dict keys and sets.
+- An instance whose attribute does not have the type of its field (`model_construct`
+  of a str for a float) is `Error::Unported` when a function reads it.
+- The exact slice of `get_heat_pump_operating_points` returns the profile's points as
+  typed structs, without their `model_fields_set` and private UUID.
+- `hash()` values (random, from the private UUID) are not reproduced, only their behaviour.

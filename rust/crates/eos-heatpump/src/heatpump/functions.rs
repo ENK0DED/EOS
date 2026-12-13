@@ -12,8 +12,8 @@ use eos_pydantic::value::Value;
 
 use super::models::{
     HeatPumpDefrostSettings, HeatPumpElectricalBreakdown, HeatPumpElectricalSettings,
-    HeatPumpOperatingPoint, HeatPumpPerformance, HeatPumpProfile, Validated, WaterHeatingCurve,
-    WaterHeatingCurveResult, or_zero, sort_by_float,
+    HeatPumpOperatingPoint, HeatPumpPerformance, HeatPumpProfile, HeatPumpThermalEstimate,
+    Validated, WaterHeatingCurve, WaterHeatingCurveResult, or_zero, sort_by_float,
 };
 use super::pyops::{self, max_of};
 use crate::error::{Error, Result};
@@ -887,4 +887,190 @@ fn common_loads(
         }
     }
     pyops::sorted_set(&loads)
+}
+
+// --------------------------------------------------------------------------------------
+// The inverse
+// --------------------------------------------------------------------------------------
+
+/// The tolerance of `infer_thermal_power_from_electric` [W].
+const INVERSE_TOLERANCE_W: f64 = 1e-8;
+
+fn estimate(
+    thermal_power_w: f64,
+    flags: &std::collections::BTreeSet<String>,
+) -> Result<Validated<HeatPumpThermalEstimate>> {
+    Validated::new(vec![
+        ("thermal_power_w", Value::Float(thermal_power_w)),
+        ("quality_flags", strs(flags.iter().cloned())),
+    ])
+}
+
+/// `infer_thermal_power_from_electric(profile, weather, delivery_temperature_c,
+/// electric_power_w, electrical, source_temperature_c=...)`: the heat of an electrical
+/// snapshot after the declared non-thermal consumption, by the fixed COP of a COP profile
+/// or by inverting the exact operating-point slice.
+///
+/// # Errors
+///
+/// The `ValueError`s of the reference in its order, the errors of [`evaluate_heat_pump`] and
+/// [`get_heat_pump_operating_points`], and the `ValidationError` of an estimate that is not
+/// finite or is negative.
+pub fn infer_thermal_power_from_electric(
+    profile: &HeatPumpProfile,
+    weather: &impl WeatherRecord,
+    delivery_temperature_c: f64,
+    electric_power_w: f64,
+    electrical: &HeatPumpElectricalSettings,
+    source_temperature_c: Option<f64>,
+) -> Result<Validated<HeatPumpThermalEstimate>> {
+    let electric = finite(electric_power_w, "Electrical power")?;
+    let delivery = finite(delivery_temperature_c, "Delivery temperature")?;
+    if electric < 0.0 {
+        return Err(Error::value(
+            "Electrical input must be nonnegative; declare idle noise upstream",
+        ));
+    }
+    source_temperature(profile, weather, source_temperature_c)?;
+    if electrical.startup_modelled() {
+        return Err(Error::value(
+            "Positive startup energy cannot be separated from an electrical snapshot",
+        ));
+    }
+    let mut flags: std::collections::BTreeSet<String> = [
+        "thermal_power_inferred_from_electricity_not_measured".to_owned(),
+        "no_transient_or_stored_device_heat_identified".to_owned(),
+        format!("provenance:{}", profile.provenance.quality),
+        format!(
+            "electric_power_basis:{}",
+            profile.provenance.electric_power_basis
+        ),
+    ]
+    .into_iter()
+    .collect();
+    for (name, value) in [
+        ("standby_power_w", electrical.standby_power_w),
+        (
+            "running_auxiliary_power_w",
+            electrical.running_auxiliary_power_w,
+        ),
+        ("startup_energy_wh", electrical.startup_energy_wh),
+    ] {
+        if name == "startup_energy_wh" && electrical.startup_warmup_seconds.is_some() {
+            continue;
+        }
+        if value.is_none() {
+            flags.insert(format!("unmodelled_electricity:{name}"));
+        }
+    }
+    if electrical.extras_are_outside_cop
+        && let Some(standby) = electrical.standby_power_w
+        && electric <= standby + INVERSE_TOLERANCE_W
+    {
+        flags.insert("electric_snapshot_in_declared_off_standby_band".to_owned());
+        return estimate(0.0, &flags);
+    }
+    let mut base = electric
+        - or_zero(electrical.standby_power_w)
+        - or_zero(electrical.running_auxiliary_power_w);
+    if base < -INVERSE_TOLERANCE_W {
+        return Err(Error::value(
+            "Electrical input is below declared running auxiliary consumption",
+        ));
+    }
+    if base < 0.0 {
+        base = 0.0;
+        flags.insert("electric_boundary_roundoff_tolerance_1e-8_w".to_owned());
+    }
+    if base == 0.0 {
+        return Err(Error::value(
+            "Zero active input requires an explicitly declared OFF/standby band",
+        ));
+    }
+    if electrical.extras_are_outside_cop {
+        flags.insert("declared_nonthermal_electricity_subtracted".to_owned());
+    }
+    if profile.operating_points.is_empty() {
+        let performance =
+            evaluate_heat_pump(profile, weather, delivery, None, None, source_temperature_c)?;
+        let performance = performance.value();
+        if !performance.supported {
+            return Err(Error::value(
+                "Thermal inference requires supported heat-pump map conditions",
+            ));
+        }
+        let thermal = base * performance.cop;
+        if thermal > performance.max_thermal_power_w + POWER_TOLERANCE_W
+            || performance
+                .min_thermal_power_w
+                .is_some_and(|minimum| thermal < minimum - POWER_TOLERANCE_W)
+        {
+            return Err(Error::value(
+                "Electrical snapshot is outside the supported modulation range",
+            ));
+        }
+        flags.extend(performance.quality_flags.iter().cloned());
+        flags.insert("fixed_cop_inverse_estimate_at_declared_rating".to_owned());
+        return estimate(thermal, &flags);
+    }
+    let points = get_heat_pump_operating_points(profile, weather, delivery, source_temperature_c)?;
+    let (Some(first), Some(last)) = (points.first(), points.last()) else {
+        return Err(Error::value(
+            "No exact operating-point weather/delivery slice for thermal inference",
+        ));
+    };
+    if base < first.electric_power_w - INVERSE_TOLERANCE_W
+        || base > last.electric_power_w + INVERSE_TOLERANCE_W
+    {
+        return Err(Error::value(
+            "Electrical snapshot is outside the paired operating-point support",
+        ));
+    }
+    let bounded = py::min(last.electric_power_w, py::max(first.electric_power_w, base));
+    #[allow(clippy::float_cmp)]
+    if bounded != base {
+        flags.insert("electric_boundary_roundoff_tolerance_1e-8_w".to_owned());
+    }
+    let base = bounded;
+    let mut candidates: Vec<f64> = Vec::new();
+    for point in &points {
+        if (base - point.electric_power_w).abs() <= INVERSE_TOLERANCE_W {
+            candidates.push(point.thermal_power_w);
+            flags.extend(point.quality_flags.iter().cloned());
+            flags.insert(format!("inverse_point:{}", point.point_id));
+        }
+    }
+    for pair in points.windows(2) {
+        let (lower, upper) = (&pair[0], &pair[1]);
+        if lower.electric_power_w <= base && base <= upper.electric_power_w {
+            if upper.electric_power_w - lower.electric_power_w <= INVERSE_TOLERANCE_W {
+                return Err(Error::value(
+                    "Ambiguous electrical plateau has different possible heat outputs",
+                ));
+            }
+            let fraction = div(
+                base - lower.electric_power_w,
+                upper.electric_power_w - lower.electric_power_w,
+            )?;
+            candidates.push(
+                lower.thermal_power_w + fraction * (upper.thermal_power_w - lower.thermal_power_w),
+            );
+            for point in [lower, upper] {
+                flags.extend(point.quality_flags.iter().cloned());
+                flags.insert(format!("inverse_point:{}", point.point_id));
+            }
+        }
+    }
+    let Some(&candidate) = candidates.first() else {
+        return Err(no_unique_inverse());
+    };
+    if max_of(candidates.iter().copied())? - pyops::min_of(candidates.iter().copied())? > 1e-5 {
+        return Err(no_unique_inverse());
+    }
+    flags.insert("paired_operating_points_inverse_interpolation".to_owned());
+    estimate(candidate, &flags)
+}
+
+fn no_unique_inverse() -> Error {
+    Error::value("Electrical snapshot has no unique supported thermal inverse")
 }

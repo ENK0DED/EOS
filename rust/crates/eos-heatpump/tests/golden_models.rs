@@ -239,3 +239,30 @@ fn startup_modelled() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+#[test]
+fn hashable() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("heatpump/models/hashable")?.calls {
+        let first = value(call.arg("value")?);
+        let second = value(call.arg("value")?);
+        let hash = eos_coremodel::pydantic::model_hash(&first);
+        let copied = model::model_copy(&first, None, false);
+        let copy_hash = eos_coremodel::pydantic::model_hash(&copied);
+        let twin_hash = eos_coremodel::pydantic::model_hash(&second);
+        let outcome = match (hash, copy_hash, twin_hash) {
+            (Ok(hash), Ok(copy_hash), Ok(twin_hash)) => Golden::map(vec![
+                ("hash", Golden::Str("int".to_owned())),
+                ("copy_same_hash", Golden::Bool(copy_hash == hash)),
+                ("twin_same_hash", Golden::Bool(twin_hash == hash)),
+                ("twin_equal", Golden::Bool(py_eq(&second, &first))),
+            ]),
+            (Err(error), ..) | (_, Err(error), _) | (.., Err(error)) => {
+                Golden::Str(format!("{}: {}", error.class, error.message))
+            }
+        };
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}

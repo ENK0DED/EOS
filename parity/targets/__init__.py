@@ -366,6 +366,18 @@ TARGETS = {
             "the curve, electricity, dew-point and frost functions of devices.heatpump",
         ),
         Target(
+            "heatpump_catalog",
+            "heatpump/catalog",
+            "parity.targets.heatpumpcatalog",
+            "the preset catalog of devices.heatpump: package files and broken files",
+        ),
+        Target(
+            "heatpump_inverse",
+            "heatpump/inverse",
+            "parity.targets.heatpumpinverse",
+            "infer_thermal_power_from_electric of devices.heatpump",
+        ),
+        Target(
             "heatpump_maps",
             "heatpump/maps",
             "parity.targets.heatpumpmaps",

@@ -181,6 +181,23 @@ def copy(model: str, data: Any, update: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def hashable(value: Any) -> Any:
+    """Return how ``hash()`` of a model instance behaves.
+
+    ``PydanticBaseModel.__hash__`` is ``hash(self._uuid)``: any instance is hashable (also
+    with a list attribute), a copy keeps the hash, and a second instance of the same state
+    has a hash of its own (a new random UUID), though the two may be equal. The hash value
+    itself is random and not recorded.
+    """
+    first, second = decode(value, {}, MODELS), decode(value, {}, MODELS)
+    return {
+        "hash": type(hash(first)).__name__,
+        "copy_same_hash": hash(first.model_copy()) == hash(first),
+        "twin_same_hash": hash(second) == hash(first),
+        "twin_equal": second == first,
+    }
+
+
 def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
     """Return the outcome of ``model_construct(**values)``, each observation on its own."""
     instance = MODELS[model].model_construct(**decode(values, {}, MODELS))
@@ -889,6 +906,40 @@ def _construct_case() -> Case:
     return case
 
 
+def _hash_case() -> Case:
+    """Return the case of ``hashable``: frozen models, and constructed ones with a list."""
+    case = Case(
+        "heatpump/models/hashable",
+        hashable,
+        "hash() of heat-pump models (PydanticBaseModel hashes the private UUID): validated "
+        "frozen models, and constructed ones whose attribute is a list or a dict.",
+    )
+    flags: dict[str, Any] = {**OPERATING, "quality_flags": ["a"]}
+    mapping: dict[str, Any] = {**COP, "cop": {"a": 1}}
+    listed: dict[str, Any] = {**COP, "cop": [1]}
+    samples: list[tuple[str, Any]] = [
+        ("cop point", hp.HeatPumpCOPPoint.model_validate(COP)),
+        ("profile", hp.HeatPumpProfile.model_validate(PROFILE)),
+        ("performance", hp.HeatPumpPerformance.model_validate(PERFORMANCE)),
+        ("curve", hp.WaterHeatingCurve.model_validate(CURVE)),
+        ("defrost", hp.HeatPumpDefrostSettings()),
+        (
+            "constructed list flags",
+            hp.HeatPumpOperatingPoint.model_construct(**flags),
+        ),
+        ("constructed dict cop", hp.HeatPumpCOPPoint.model_construct(**mapping)),
+        (
+            "constructed list in a nested point",
+            hp.HeatPumpProfile.model_validate(PROFILE).model_copy(
+                update={"cop_points": (hp.HeatPumpCOPPoint.model_construct(**listed),)}
+            ),
+        ),
+    ]
+    for label, instance in samples:
+        case.call(label, encode(instance))
+    return case
+
+
 def _dump_case() -> Case:
     """Return the case of ``dump``."""
     case = Case(
@@ -963,6 +1014,7 @@ def record() -> list[Case]:
         _assign_case(),
         _copy_case(),
         _construct_case(),
+        _hash_case(),
         _dump_case(),
         _describe_case(),
         _startup_case(),
