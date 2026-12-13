@@ -15,6 +15,7 @@ use std::collections::BTreeMap;
 
 use eos_numeric::py;
 use eos_pydantic::value::{Dict, EnumKind, Int, Value, py_eq};
+use eos_pydantic_time::value::to_input;
 use eos_time::datetime::{Date, DateTime, Units};
 use eos_time::datetimeutil::{Formatted, Input, to_aware_iso_datetime, to_datetime, to_iso_date};
 use eos_time::timedelta::Num;
@@ -242,8 +243,20 @@ fn day_of(value: &Input) -> Result<Date> {
     Ok(to_iso_date(value)?)
 }
 
+/// The `eos-time` input of a date, time, date-time, duration or zone object of the archive
+/// (an extension value of `eos-pydantic-time`), read as a typed argument is.
+fn time_object(value: &Value) -> Option<Input> {
+    match value {
+        Value::Ext(_) => to_input(value),
+        _ => None,
+    }
+}
+
 /// `_day(key)` of a key of the archive.
 fn day_of_value(value: &Value) -> Result<Date> {
+    if let Some(input) = time_object(value) {
+        return day_of(&input);
+    }
     match value {
         Value::Str(text) => day_of(&Input::Str(text.clone())),
         // `date.fromisoformat` of anything else; a str enum member is a str.
@@ -271,6 +284,9 @@ fn time_of(value: &Input) -> Result<DateTime> {
 
 /// `_time(value)` of a value of the archive.
 fn time_of_value(value: &Value) -> Result<DateTime> {
+    if let Some(input) = time_object(value) {
+        return time_of(&input);
+    }
     match value {
         Value::Str(text) => time_of(&Input::Str(text.clone())),
         Value::Bytes(_) => Err(Error::type_error(

@@ -735,6 +735,22 @@ def _observed_case() -> Case:  # noqa: PLR0915
     spring_days = _days("2026-03-29", 10)
     call("over the spring", _spec(24, spring_days), _price_spec(25, spring_days[0], spring_days[-1]),
          day="2026-04-04", window=None)  # fmt: skip
+    # Date and time objects inside the archive read as the typed arguments do.
+    one = _spec(23, ["2026-03-25"])
+    for label, value in (
+        ("an hour a date", datetime.date(1970, 1, 1)),
+        ("an hour a time", datetime.time(0, 0)),
+        ("an hour an aware date-time", datetime.datetime(1970, 1, 1, tzinfo=UTC)),
+        ("an hour a naive date-time", datetime.datetime(1970, 1, 1)),
+    ):
+        edits = [[["entries", "2026-03-25", "hours_utc", 0], "set", encode(value)]]
+        call(label, {**one, "edits": edits}, encode({}), day=None, window=None)
+    for label, key in (
+        ("an entry key a date", datetime.date(1970, 1, 1)),
+        ("an entry key a date-time", datetime.datetime(1970, 1, 1, tzinfo=UTC)),
+    ):
+        archive = {"schema_version": 1, "basis_version": "b1", "entries": {key: {}}}
+        call(label, encode(archive), encode({}), day=None, window=None)
     return case
 
 

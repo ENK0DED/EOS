@@ -7603,12 +7603,20 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 
 ### Differences in the crates this one builds on
 
-- `eos_time::datetimeutil::to_aware_iso_datetime` raises `AttributeError("'date' object
-  has no attribute 'replace'")` for a `date` or a `time`; Python calls their `replace("Z",
-  "+00:00")`, whose first parameter is an int, and raises `TypeError("'str' object cannot
-  be interpreted as an integer")`. `calibration::time_of` raises Python's error for those
-  two kinds before it calls eos-time (marked there; `archive_raw` `issued_at a date`,
-  `issued_at a time`, `hours as dates`). eos-time is unchanged.
+- `eos_time::datetimeutil::to_aware_iso_datetime` raises `AttributeError("'datetime.date'
+  object has no attribute 'replace'")` for a `date` and the same with `'datetime.time'`
+  for a `time`; Python calls their `replace("Z", "+00:00")`, whose first parameter is an
+  int, and raises `TypeError("'str' object cannot be interpreted as an integer")`.
+  `calibration::time_of` raises Python's error for those two kinds before it calls
+  eos-time (marked there; `archive_raw` `issued_at a date`, `issued_at a time`, `hours as
+  dates`, `observed_entries` `an hour a date`, `an hour a time`; without it these 5
+  comparisons differ). eos-time is unchanged.
+- Date, time and date-time objects inside the archive (an hour of `hours_utc`, a key of
+  `entries`) are extension values of eos-pydantic-time; `time_of` and `day_of` read them
+  through `eos_pydantic_time::value::to_input`, as the typed arguments (`observed_entries`
+  `an hour a date`, `an hour a time`, `an hour an aware date-time`, `an hour a naive
+  date-time`, `an entry key a date`, `an entry key a date-time`; reading them as values
+  without `.replace` fails all six).
 - `eos_pydantic::value::Dict` has no mutable lookup, so `archive_raw` takes the entries
   and the keys after them out of the archive and puts them back in order (`insert_entry`):
   linear in the number of keys after `entries`, which the archives of `new_archive` and
