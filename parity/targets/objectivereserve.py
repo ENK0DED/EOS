@@ -260,6 +260,16 @@ def _reserve_window_cases(rng: np.random.Generator) -> list[Case]:
         3600,
     )
     mask.call("product beyond 64 bits", ctx, windows, slot0, 2**62, 2**62 + 1, 4)
+    # The lookup of `add` raises before the product is converted for `add(seconds=...)`.
+    mask.call(
+        "stdlib origin, product beyond 64 bits",
+        ctx,
+        windows,
+        _dt((2024, 1, 1, 0, 0, 0), _tz("UTC"), "stdlib"),
+        2,
+        3,
+        2**62,
+    )
     mask.call("negative product beyond 64 bits", ctx, windows, slot0, -(2**62), -(2**62) + 1, 4)
     mask.call("product of 2**63 - 1", ctx, windows, slot0, 2**63 - 1, 2**63 - 1, 1)
     mask.call("product far out", ctx, windows, slot0, 2**40, 2**40 + 1, 3600)
@@ -331,6 +341,16 @@ def _reserve_window_cases(rng: np.random.Generator) -> list[Case]:
         0,
         2,
         3600,
+    )
+    percent.call(
+        "stdlib origin, product beyond 64 bits",
+        ctx,
+        VALUE_WINDOWS["values"],
+        8.0,
+        _dt((2024, 1, 1, 0, 0, 0), _tz("UTC"), "stdlib"),
+        2,
+        3,
+        2**62,
     )
     percent.call(
         "product beyond 64 bits",

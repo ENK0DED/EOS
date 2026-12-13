@@ -46,10 +46,19 @@ pub(crate) fn plus_timedelta(dt: &DateTime, delta: TimeDelta) -> Result<DateTime
     dt.plus_duration(&Duration::timedelta(delta))
 }
 
+/// `dt.add(seconds=slot * slot_seconds)`: Python looks `add` up before it evaluates the
+/// argument, so a `datetime.datetime` raises its `AttributeError` before the product.
+pub(crate) fn add_slot(dt: &DateTime, slot: i64, slot_seconds: Num) -> Result<DateTime, PyError> {
+    if dt.class == DtClass::Stdlib {
+        return Err(no_attribute("add"));
+    }
+    add_seconds(dt, slot_offset(slot, slot_seconds)?)
+}
+
 /// `slot * slot_seconds` of an int slot and an int or float slot duration: an int product
 /// beyond 64 bits is an int of Python that `add(seconds=...)` refuses with the
 /// `OverflowError` of `timedelta` ("Python int too large to convert to C int").
-pub(crate) fn slot_offset(slot: i64, slot_seconds: Num) -> Result<Num, PyError> {
+fn slot_offset(slot: i64, slot_seconds: Num) -> Result<Num, PyError> {
     match slot_seconds {
         Num::Int(seconds) => slot
             .checked_mul(seconds)

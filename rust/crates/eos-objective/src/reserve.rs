@@ -68,7 +68,8 @@ pub fn default_reserve_time_windows() -> eos_timewindow::Result<TimeWindowSequen
 /// # Errors
 ///
 /// The errors of the date-time arithmetic and of the windows; `AttributeError` for a
-/// `datetime.datetime` (it has no `add`) when there is a slot.
+/// `datetime.datetime` (it has no `add`) when there is a slot, raised before the product
+/// `slot * slot_seconds` is converted for `add`.
 pub fn reserve_window_mask<W: AsWindow>(
     windows: &TimeWindowSequence<W>,
     slot0_datetime: &DateTime,
@@ -78,8 +79,7 @@ pub fn reserve_window_mask<W: AsWindow>(
 ) -> eos_timewindow::Result<Vec<bool>> {
     let mut mask = Vec::new();
     for slot in start_slot..end_slot {
-        let moment =
-            datetimes::add_seconds(slot0_datetime, datetimes::slot_offset(slot, slot_seconds)?)?;
+        let moment = datetimes::add_slot(slot0_datetime, slot, slot_seconds)?;
         mask.push(windows.contains(&moment, None)?);
     }
     Ok(mask)
@@ -123,8 +123,7 @@ pub fn reserve_window_percent<W: ReserveWindow>(
 ) -> eos_timewindow::Result<Vec<Option<f64>>> {
     let mut percent = Vec::new();
     for slot in start_slot..end_slot {
-        let moment =
-            datetimes::add_seconds(slot0_datetime, datetimes::slot_offset(slot, slot_seconds)?)?;
+        let moment = datetimes::add_slot(slot0_datetime, slot, slot_seconds)?;
         let mut value = None;
         for window in &windows.windows {
             if window.window().contains(&moment, None)? {

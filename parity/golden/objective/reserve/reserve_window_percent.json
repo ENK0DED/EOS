@@ -1454,6 +1454,76 @@
    }
   },
   {
+   "label": "stdlib origin, product beyond 64 bits",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "4041c00000000000", "repr": "35.5"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     }
+    ],
+    "reserve_percent": {"$f64": "4020000000000000", "repr": "8.0"},
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 2,
+    "end_slot": 3,
+    "slot_seconds": 4611686018427387904
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'add'"
+   }
+  },
+  {
    "label": "product beyond 64 bits",
    "args": {
     "ctx": {
