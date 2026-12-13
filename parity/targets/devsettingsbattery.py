@@ -1439,6 +1439,26 @@ def _method_cases() -> list[Case]:
                     42.5,
                     vehicle,
                 )
+    # Charge rates of both signs of zero: np.unique keeps -0.0 here, and the storage
+    # parameters carry it.
+    signed_zeros = {
+        **BATTERY,
+        "charge_rates": [0.0015907543070319274, 0.0, 1.0, 0.8550050755441595, -0.0],
+    }
+    for snapshot, tables, vehicle in (
+        ("resolved", True, False),
+        ("resolved", False, False),
+        ("defaults", True, False),
+    ):
+        storage.call(
+            f"signed zeros lfp-10k {snapshot} {tables} vehicle={vehicle}",
+            _with_profile(signed_zeros, "lfp-10k"),
+            snapshot,
+            POINTS[3],
+            tables,
+            42.5,
+            vehicle,
+        )
     return [nominal, check, full, strict, defaults, curves, uses, storage]
 
 
