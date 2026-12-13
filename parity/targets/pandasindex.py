@@ -1066,6 +1066,36 @@ def _date_range_case() -> Case:
         ("freq -1h end", {"start": _shifted(berlin, 36000), "end": berlin, "freq": "-1h"}),
         ("freq -1h periods", {"start": berlin, "periods": 4, "freq": "-1h"}),
         ("freq -1h end periods", {"end": berlin, "periods": 4, "freq": "-1h"}),
+        # A descending range whose end is off the grid: `(end - start) // stride` floors.
+        *[
+            (
+                f"descending off grid {freq} {inclusive} {tz}",
+                {
+                    "start": "2024-01-02 04:15",
+                    "end": "2024-01-02 01:45",
+                    "freq": freq,
+                    "inclusive": inclusive,
+                    "tz": tz,
+                },
+            )
+            for freq in ["-1h", "-90min", "-7min"]
+            for inclusive in ["both", "left", "right", "neither"]
+            for tz in [None, "Europe/Berlin"]
+        ],
+        *[
+            (
+                f"descending ns {start} {end} {freq}",
+                {"start": _raw_ts(start, "ns"), "end": _raw_ts(end, "ns"), "freq": freq},
+            )
+            for start, end, freq in [
+                (100, 0, "-7ns"),
+                (10, 0, "-3ns"),
+                (10, -1, "-3ns"),
+                (0, -100, "-7ns"),
+                (9, 0, "-3ns"),
+                (100, 0, "7ns"),
+            ]
+        ],
         ("freq 1ns unit s", {"start": berlin, "periods": 3, "freq": "1ns", "unit": "s"}),
         ("freq 1500ms unit s", {"start": berlin, "periods": 3, "freq": "1500ms", "unit": "s"}),
         ("start after end", {"start": _shifted(berlin, 7200), "end": berlin, "freq": "h"}),

@@ -352,9 +352,20 @@
   "s308": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "APQbST8lBgAAVPNmUyUGAAC0yoRnJQYAABSionslBgAAdHnAjyUGAADUUN6jJQYAADQo/LclBgAAlP8ZzCUGAA=="}},
   "s309": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APQdCucUBgAAmLHg5xQGAAA8RbfoFAYA"}},
   "s310": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "ALTKhGclBgAAWF5baCUGAAD88TFpJQYA"}},
-  "s311": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAIACAAAAAAAAgAMAAAAAAACA"}},
-  "s312": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIjlcd8NBgAAiOVx3w0GAACI5XHfDQYA"}},
-  "s313": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}}
+  "s311": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APnrve4NBgAAVVjn7Q0GAACxxBDtDQYA"}},
+  "s312": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AFVY5+0NBgAAscQQ7Q0GAAANMTrsDQYA"}},
+  "s313": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AFVY5+0NBgAAscQQ7Q0GAA=="}},
+  "s314": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ALHEEO0NBgAADTE67A0GAA=="}},
+  "s315": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "APnrve4NBgAAgw587Q0GAA=="}},
+  "s316": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AFVY5+0NBgAA33ql7A0GAA=="}},
+  "s317": {"$nd": {"dtype": "<i8", "shape": [22], "b64": "APnrve4NBgAASOOk7g0GAACX2ovuDQYAAObRcu4NBgAANclZ7g0GAACEwEDuDQYAANO3J+4NBgAAIq8O7g0GAABxpvXtDQYAAMCd3O0NBgAAD5XD7Q0GAABejKrtDQYAAK2Dke0NBgAA/Hp47Q0GAABLcl/tDQYAAJppRu0NBgAA6WAt7Q0GAAA4WBTtDQYAAIdP++wNBgAA1kbi7A0GAAAlPsnsDQYAAHQ1sOwNBgA="}},
+  "s318": {"$nd": {"dtype": "<i8", "shape": [22], "b64": "AFVY5+0NBgAApE/O7Q0GAADzRrXtDQYAAEI+nO0NBgAAkTWD7Q0GAADgLGrtDQYAAC8kUe0NBgAAfhs47Q0GAADNEh/tDQYAABwKBu0NBgAAawHt7A0GAAC6+NPsDQYAAAnwuuwNBgAAWOeh7A0GAACn3ojsDQYAAPbVb+wNBgAARc1W7A0GAACUxD3sDQYAAOO7JOwNBgAAMrML7A0GAACBqvLrDQYAANCh2esNBgA="}},
+  "s319": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AEjjpO4NBgAAl9qL7g0GAADm0XLuDQYAADXJWe4NBgAAhMBA7g0GAADTtyfuDQYAACKvDu4NBgAAcab17Q0GAADAndztDQYAAA+Vw+0NBgAAXoyq7Q0GAACtg5HtDQYAAPx6eO0NBgAAS3Jf7Q0GAACaaUbtDQYAAOlgLe0NBgAAOFgU7Q0GAACHT/vsDQYAANZG4uwNBgAAJT7J7A0GAAB0NbDsDQYA"}},
+  "s320": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AKRPzu0NBgAA80a17Q0GAABCPpztDQYAAJE1g+0NBgAA4Cxq7Q0GAAAvJFHtDQYAAH4bOO0NBgAAzRIf7Q0GAAAcCgbtDQYAAGsB7ewNBgAAuvjT7A0GAAAJ8LrsDQYAAFjnoewNBgAAp96I7A0GAAD21W/sDQYAAEXNVuwNBgAAlMQ97A0GAADjuyTsDQYAADKzC+wNBgAAgary6w0GAADQodnrDQYA"}},
+  "s321": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "CgAAAAAAAAAHAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAA="}},
+  "s322": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAIACAAAAAAAAgAMAAAAAAACA"}},
+  "s323": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIjlcd8NBgAAiOVx3w0GAACI5XHfDQYA"}},
+  "s324": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}}
  },
  "calls": [
   {
@@ -55556,6 +55567,780 @@
    }
   },
   {
+   "label": "descending off grid -1h both None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "both",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s311"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -1h both Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "both",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s312"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -1h left None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "left",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s311"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -1h left Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "left",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s312"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -1h right None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "right",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s313"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -1h right Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "right",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s314"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -1h neither None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "neither",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s313"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -1h neither Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-1h",
+     "inclusive": "neither",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s314"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -90min both None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "both",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s315"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -90min both Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "both",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s316"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -90min left None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "left",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s315"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -90min left Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "left",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s316"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -90min right None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "right",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AIMOfO0NBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -90min right Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "right",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AN96pewNBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -90min neither None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "neither",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AIMOfO0NBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -90min neither Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-90min",
+     "inclusive": "neither",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AN96pewNBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -7min both None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "both",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s317"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -7min both Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "both",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s318"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -7min left None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "left",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s317"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -7min left Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "left",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s318"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -7min right None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "right",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s319"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -7min right Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "right",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s320"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending off grid -7min neither None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "neither",
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s319"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "descending off grid -7min neither Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-01-02 04:15",
+     "end": "2024-01-02 01:45",
+     "freq": "-7min",
+     "inclusive": "neither",
+     "tz": "Europe/Berlin"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s320"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "descending ns 100 0 -7ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 100,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "-7ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [15], "b64": "ZAAAAAAAAABdAAAAAAAAAFYAAAAAAAAATwAAAAAAAABIAAAAAAAAAEEAAAAAAAAAOgAAAAAAAAAzAAAAAAAAACwAAAAAAAAAJQAAAAAAAAAeAAAAAAAAABcAAAAAAAAAEAAAAAAAAAAJAAAAAAAAAAIAAAAAAAAA"}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "descending ns 10 0 -3ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 10,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "-3ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s321"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "descending ns 10 -1 -3ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 10,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": -1,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "-3ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s321"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "descending ns 0 -100 -7ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": -100,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "-7ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [15], "b64": "AAAAAAAAAAD5//////////L/////////6//////////k/////////93/////////1v/////////P/////////8j/////////wf////////+6/////////7P/////////rP////////+l/////////57/////////"}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "descending ns 9 0 -3ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 9,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "-3ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "CQAAAAAAAAAGAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAA="}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "descending ns 100 0 7ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 100,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 0,
+      "unit": "ns",
+      "tz": null
+     },
+     "freq": "7ns"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
    "label": "freq 1ns unit s",
    "args": {
     "ctx": {
@@ -56012,7 +56797,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s311"},
+    "values": {"$shared": "s322"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -56038,7 +56823,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s311"},
+    "values": {"$shared": "s322"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -56222,7 +57007,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s312"},
+    "values": {"$shared": "s323"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -56245,7 +57030,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s312"},
+    "values": {"$shared": "s323"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -56268,7 +57053,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s312"},
+    "values": {"$shared": "s323"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -56321,7 +57106,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s313"},
+    "values": {"$shared": "s324"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -56349,7 +57134,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s313"},
+    "values": {"$shared": "s324"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",

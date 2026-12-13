@@ -485,9 +485,11 @@ fn regular_range(
             }
             let b = i128::from(s);
             let span = i128::from(e) - b;
+            // `b + (iend - b) // stride * stride + stride // 2 + 1`: Python's floor
+            // division, for a negative stride too.
             (
                 b,
-                b + span.div_euclid(stride) * stride + stride.div_euclid(2) + 1,
+                b + floor_div(span, stride) * stride + floor_div(stride, 2) + 1,
             )
         }
         (Some(s), _, Some(n)) => {
@@ -607,6 +609,16 @@ fn overflow_safe_signed(endpoint: i128, periods: i64, stride: i128, side: &str) 
         }
     }
     Err(oob())
+}
+
+/// Python's `a // b` (towards negative infinity), `b` not zero.
+fn floor_div(a: i128, b: i128) -> i128 {
+    let q = a / b;
+    if a % b != 0 && ((a < 0) != (b < 0)) {
+        q - 1
+    } else {
+        q
+    }
 }
 
 /// `np.linspace(0, end - start, periods, dtype="int64") + start`.
