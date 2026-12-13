@@ -373,3 +373,37 @@ fn the_body_limit_applies_only_to_data_the_route_reads() {
     assert!(send(&server, "/missing", oversized).starts_with("HTTP/1.1 404 "));
     assert!(send(&start(None), "/", "Content-Length: 5\r\n\r\nabcde").ends_with("abcde<closed>"));
 }
+
+fn assert_bad_framing(fields_and_body: &str) {
+    let server = common::Server::start(false);
+    let request = format!("POST /x HTTP/1.1\r\nHost: x\r\n{fields_and_body}");
+    let answer = server.exchange(request.as_bytes(), std::time::Duration::from_secs(1));
+    assert!(
+        answer.starts_with(b"HTTP/1.1 400 Bad Request\r\n"),
+        "{answer:?}"
+    );
+    assert!(answer.ends_with(b"Invalid HTTP request received.<closed>"));
+}
+
+#[test]
+fn chunked_may_appear_only_once_across_all_fields() {
+    for coding in ["chunked, CHUNKED", "chunked\r\nTransfer-Encoding: chunked"] {
+        assert_bad_framing(&format!("Transfer-Encoding: {coding}\r\n\r\n0\r\n\r\n"));
+    }
+}
+
+#[test]
+fn trailers_cannot_frame_a_message() {
+    for field in ["Content-Length: 0", "tRaNsFeR-Encoding: chunked"] {
+        assert_bad_framing(&format!(
+            "Transfer-Encoding: chunked\r\n\r\n0\r\nX: y\r\n{field}\r\n\r\n"
+        ));
+        // Split every field name across reads.
+        let mut state = parse::BodyState::new(parse::Framing::Chunked);
+        let mut out = Vec::new();
+        for byte in format!("0\r\n{field}").bytes().take_while(|&b| b != b':') {
+            assert_eq!(parse::read_body(&mut state, &[byte], &mut out), Some(1));
+        }
+        assert_eq!(parse::read_body(&mut state, b":", &mut out), None);
+    }
+}

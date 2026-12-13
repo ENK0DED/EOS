@@ -624,8 +624,8 @@ fn headers(cursor: &mut Cursor<'_>) -> Step<Vec<(Vec<u8>, Vec<u8>)>> {
 /// `content-length` twice, one that is not digits with optional white space after
 /// them (probes "content-length plus", "negative content-length", "content-length huge",
 /// "two content-lengths"), `transfer-encoding` together with `content-length`
-/// (probe "chunked and content-length"), a `transfer-encoding` whose last coding is not
-/// `chunked` (probes "gzip transfer-encoding", "chunked then gzip").
+/// (probe "chunked and content-length"), or transfer codings without exactly one
+/// `chunked` in last position (probes "gzip then chunked", "chunked then gzip").
 fn framing(headers: &[(Vec<u8>, Vec<u8>)]) -> Option<Framing> {
     let mut length: Option<u64> = None;
     let mut chunked: Option<bool> = None;
@@ -653,8 +653,13 @@ fn framing(headers: &[(Vec<u8>, Vec<u8>)]) -> Option<Framing> {
             }
             length = Some(number);
         } else if name == b"transfer-encoding" {
-            let last = value.split(|&byte| byte == b',').next_back().map(trim_ows);
-            chunked = Some(last.is_some_and(|coding| coding.eq_ignore_ascii_case(b"chunked")));
+            // A second field continues the list. Nothing may follow chunked.
+            for coding in value.split(|&byte| byte == b',') {
+                if chunked == Some(true) {
+                    return None;
+                }
+                chunked = Some(trim_ows(coding).eq_ignore_ascii_case(b"chunked"));
+            }
         }
     }
     match (chunked, length) {
@@ -709,6 +714,37 @@ pub struct TrailerLines {
     line: FieldLine,
     /// The bytes of the trailers so far.
     length: usize,
+    /// Only a name short enough to be a framing field needs to be kept.
+    name: [u8; b"transfer-encoding".len()],
+    name_len: usize,
+}
+
+impl TrailerLines {
+    fn step(&mut self, byte: u8) -> FieldStep {
+        if self.line == FieldLine::Start {
+            self.name_len = 0;
+        }
+        let step = self.line.step(byte);
+        match step {
+            FieldStep::Next(FieldLine::Name) => {
+                if let Some(slot) = self.name.get_mut(self.name_len) {
+                    *slot = byte.to_ascii_lowercase();
+                }
+                self.name_len += 1;
+            }
+            FieldStep::Next(FieldLine::Spaces)
+                if self.line == FieldLine::Name
+                    && matches!(
+                        self.name.get(..self.name_len),
+                        Some(b"content-length" | b"transfer-encoding")
+                    ) =>
+            {
+                return FieldStep::Invalid;
+            }
+            _ => {}
+        }
+        step
+    }
 }
 
 /// The state of a body being read.
@@ -816,6 +852,8 @@ pub(crate) fn read_body_limited(
                         BodyState::Trailers(TrailerLines {
                             line: FieldLine::Start,
                             length: 0,
+                            name: [0; b"transfer-encoding".len()],
+                            name_len: 0,
                         })
                     } else {
                         BodyState::ChunkData(size)
@@ -831,7 +869,7 @@ pub(crate) fn read_body_limited(
                 if trailers.length > MAX_TRAILERS {
                     return Err(BodyError::Invalid);
                 }
-                match trailers.line.step(byte) {
+                match trailers.step(byte) {
                     FieldStep::Next(line) => trailers.line = line,
                     FieldStep::End => *state = BodyState::Done,
                     FieldStep::Invalid => return Err(BodyError::Invalid),
