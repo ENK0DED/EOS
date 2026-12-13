@@ -120,6 +120,18 @@ fn env_keys(path: &str) -> Vec<FileKey> {
         .collect()
 }
 
+/// One open or close of an environment at a time in this process: the check that the
+/// files are not open, `mdb_env_open` and the registration of the files are one step,
+/// and so are `mdb_env_close` and forgetting the files. LMDB forbids opening one
+/// environment twice in a process.
+static LIFECYCLE: Mutex<()> = Mutex::new(());
+
+fn lifecycle() -> std::sync::MutexGuard<'static, ()> {
+    LIFECYCLE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 fn open_keys() -> std::sync::MutexGuard<'static, Vec<FileKey>> {
     OPEN_ENV_KEYS
         .lock()
@@ -195,6 +207,9 @@ fn to_i64(value: usize) -> i64 {
 pub struct Environment {
     env: *mut ffi::MDB_env,
     keys: Vec<FileKey>,
+    /// Whether the files are registered as open; an environment that failed to open
+    /// is closed without the lifecycle lock, which its `open` holds.
+    registered: bool,
 }
 
 impl Environment {
@@ -207,6 +222,7 @@ impl Environment {
     /// refusal for files of the data format of LMDB 1.0, which py-lmdb opens with its
     /// LMDB 1.0 engine.
     pub fn open(path: &str, map_size: usize, max_dbs: c_uint) -> DbResult<Self> {
+        let _lifecycle = lifecycle();
         let mut folder = std::fs::DirBuilder::new();
         std::os::unix::fs::DirBuilderExt::mode(&mut folder, 0o755);
         if let Err(error) = folder.create(path)
@@ -244,6 +260,7 @@ impl Environment {
         let environment = Self {
             env,
             keys: Vec::new(),
+            registered: false,
         };
         // SAFETY: `env` is the new handle, not yet open; `name` is NUL-terminated.
         let code = unsafe {
@@ -285,6 +302,7 @@ impl Environment {
         let mut environment = environment;
         environment.keys = env_keys(path);
         open_keys().extend(environment.keys.iter().copied());
+        environment.registered = true;
         Ok(environment)
     }
 
@@ -386,13 +404,15 @@ impl Environment {
 impl Drop for Environment {
     /// `env.close()`: `mdb_env_close`, and the files are no longer open.
     fn drop(&mut self) {
-        let mut keys = open_keys();
-        let mine: HashSet<FileKey> = self.keys.iter().copied().collect();
-        keys.retain(|key| !mine.contains(key));
-        drop(keys);
+        let lifecycle = self.registered.then(lifecycle);
         // SAFETY: the handle is open and closed once; every transaction borrows the
         // environment, so none outlives it.
         unsafe { ffi::mdb_env_close(self.env) };
+        if self.registered {
+            let mine: HashSet<FileKey> = self.keys.iter().copied().collect();
+            open_keys().retain(|key| !mine.contains(key));
+        }
+        drop(lifecycle);
     }
 }
 
