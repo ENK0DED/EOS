@@ -633,6 +633,8 @@ struct PlanDesc {
     missing_runs: Int,
     strict_rule: bool,
     open_orders: Option<OpenOrders>,
+    run_slots: Option<i64>,
+    run_energy_wh: Option<Vec<f64>>,
 }
 
 fn plan_desc(value: &Value) -> Result<PlanDesc, eos_parity::Error> {
@@ -646,6 +648,18 @@ fn plan_desc(value: &Value) -> Result<PlanDesc, eos_parity::Error> {
         missing_runs: int_of(value.get("missing_runs")?)?,
         strict_rule: value.get("strict_rule")?.as_bool()?,
         open_orders: optional(value.get("open_orders")?, orders_of)?,
+        run_slots: value
+            .get("fields")?
+            .as_map()?
+            .get("run_slots")
+            .map(Value::as_i64)
+            .transpose()?,
+        run_energy_wh: value
+            .get("fields")?
+            .as_map()?
+            .get("run_energy_wh")
+            .map(f64_list)
+            .transpose()?,
     })
 }
 
@@ -658,16 +672,23 @@ fn estimate(
 ) -> Replayed {
     let mut inputs = Vec::with_capacity(plans.len());
     for plan in plans {
+        let mut model = ApplianceTimes::new(
+            &plan.settings,
+            plan.slot_duration_h,
+            plan.total_slots,
+            plan.completed_cycles,
+            None,
+            false,
+            false,
+        )?;
+        if let Some(run_slots) = plan.run_slots {
+            model.run_slots = run_slots;
+        }
+        if let Some(energy) = &plan.run_energy_wh {
+            model.run_energy_wh.clone_from(energy);
+        }
         inputs.push(AppliancePlanInput {
-            model: ApplianceTimes::new(
-                &plan.settings,
-                plan.slot_duration_h,
-                plan.total_slots,
-                plan.completed_cycles,
-                None,
-                false,
-                false,
-            )?,
+            model,
             runs: plan.runs.clone(),
             min_gap_slots: plan.min_gap_slots.clone(),
             missing_runs: plan.missing_runs.clone(),

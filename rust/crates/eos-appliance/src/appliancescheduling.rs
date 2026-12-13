@@ -1780,7 +1780,10 @@ fn pin_relaxed_runs(runs: &[ApplianceRun], separation: &Int) -> Result<Vec<Appli
     Ok(result)
 }
 
-/// `estimate[a:b] += values[:c]` of numpy, with Python's slices.
+/// `estimate[a:b] += values[:c]` of numpy, with Python's slices and numpy's broadcasting
+/// (measured): equal lengths add, one value is added to every slot, and otherwise a
+/// target of one slot is a "non-broadcastable output operand" and any other target
+/// "operands could not be broadcast together".
 fn add_slice(estimate: &mut [f64], a: i128, b: i128, values: &[f64], c: i128) -> Result<()> {
     let clamp = |index: i128, len: usize| -> usize {
         let len_i = i128::try_from(len).unwrap_or(i128::MAX);
@@ -1794,16 +1797,30 @@ fn add_slice(estimate: &mut [f64], a: i128, b: i128, values: &[f64], c: i128) ->
     let (start, end) = (clamp(a, estimate.len()), clamp(b, estimate.len()));
     let target_len = end.saturating_sub(start);
     let source = &values[..clamp(c, values.len())];
-    if source.len() != target_len {
-        return Err(not_ported(format!(
-            "adding {} values to a slice of {target_len} (numpy broadcasting)",
-            source.len()
-        )));
+    let source_len = source.len();
+    if source_len == target_len {
+        for (slot, value) in estimate[start..end].iter_mut().zip(source) {
+            *slot += value;
+        }
+        return Ok(());
     }
-    for (slot, value) in estimate[start..end].iter_mut().zip(source) {
-        *slot += value;
+    if let [value] = source {
+        for slot in &mut estimate[start..end] {
+            *slot += value;
+        }
+        return Ok(());
     }
-    Ok(())
+    Err(value_error(&if target_len == 1 {
+        format!(
+            "non-broadcastable output operand with shape (1,) doesn't match the broadcast \
+             shape ({source_len},)"
+        )
+    } else {
+        format!(
+            "operands could not be broadcast together with shapes ({target_len},) \
+             ({source_len},) ({target_len},) "
+        )
+    }))
 }
 
 /// `estimate_daily_load(inputs, slot0, start_slot, end_slot, skip_planned_days=...)`:

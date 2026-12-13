@@ -433,21 +433,31 @@ def estimate_daily_load(
 
     Each plan is an ``AppliancePlanInput`` of an ``ApplianceTimes`` of ``settings``,
     ``slot_duration_h``, ``total_slots`` and ``completed_cycles``, with its ``runs``,
-    ``min_gap_slots``, ``missing_runs``, ``strict_rule`` and ``open_orders``.
+    ``min_gap_slots``, ``missing_runs``, ``strict_rule`` and ``open_orders``. A caller may
+    set ``run_slots`` and ``run_energy_wh`` of the model afterwards (``fields``).
     """
+
+    def model(plan: dict[str, Any]) -> sch.ApplianceTimes:
+        times = _times(
+            _settings(plan["settings"]),
+            plan["slot_duration_h"],
+            plan["total_slots"],
+            plan["completed_cycles"],
+            None,
+            False,
+            False,
+        )
+        fields = plan["fields"]
+        if "run_slots" in fields:
+            times.run_slots = fields["run_slots"]
+        if "run_energy_wh" in fields:
+            times.run_energy_wh = np.array(fields["run_energy_wh"], dtype=float)
+        return times
 
     def run() -> Any:
         inputs = [
             sch.AppliancePlanInput(
-                model=_times(
-                    _settings(plan["settings"]),
-                    plan["slot_duration_h"],
-                    plan["total_slots"],
-                    plan["completed_cycles"],
-                    None,
-                    False,
-                    False,
-                ),
+                model=model(plan),
                 runs=tuple(_run_of(item) for item in plan["runs"]),
                 min_gap_slots=int_of(plan["min_gap_slots"]),
                 missing_runs=int_of(plan["missing_runs"]),
@@ -1593,8 +1603,10 @@ def _plan_desc(
     total_slots: int = 8,
     completed_cycles: int = 0,
     open_orders: Optional[dict[str, Any]] = None,
+    fields: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     return {
+        "fields": fields or {},
         "settings": settings,
         "slot_duration_h": slot_duration_h,
         "total_slots": total_slots,
@@ -1743,6 +1755,19 @@ def _direct_cases() -> list[Case]:
         30,
         True,
     )
+    long = _appliance_settings(
+        "long", schedule_mode="DAILY", num_cycles=1, duration_h=3, consumption_wh=3000
+    )
+    for label, fields in (
+        ("one energy value for three slots", {"run_energy_wh": [1000.0]}),
+        ("two energy values for three slots", {"run_energy_wh": [500.0, 500.0]}),
+        ("no energy values", {"run_energy_wh": []}),
+        ("one slot, no energy values", {"run_slots": 1, "run_energy_wh": []}),
+        ("five slots, three energy values", {"run_slots": 5}),
+        ("no slots", {"run_slots": 0}),
+        ("-1 slots", {"run_slots": -1}),
+    ):
+        estimate.call(label, ctx, [_plan_desc(long, [], 1, fields=fields)], zero, 0, 30, False)
     return [fitting, choose, estimate]
 
 
