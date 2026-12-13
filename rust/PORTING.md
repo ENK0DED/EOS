@@ -7661,38 +7661,36 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   `an hour a date`, `an hour a time`, `an hour an aware date-time`, `an hour a naive
   date-time`, `an entry key a date`, `an entry key a date-time`; reading them as values
   without `.replace` fails all six).
-- `eos_pydantic::value::Dict` has no mutable lookup, so `insert_entry` changes
-  `archive["entries"]` in one of two ways, neither of which moves or compares another
-  key: entries that are the archive's last key (as `new_archive` and the engine make
-  them) are taken out, given the entry and put back at the end; otherwise a copy of them
-  (`Clone`, which compares no key) given the entry replaces them in place. Both find
-  `"entries"` by comparing a `str` with each key, which recurses into none
-  (`deep_archive` `deep_keys_after_the_entries_on_a_small_stack`, the review's archive
-  with two keys of 12 000 and 50 000 nested tuples after the entries, returns `True` as
-  Python does on a 2 MiB stack; rebuilding the archive by `Dict::insert`, as before,
-  overflows it). Measured in release on this machine with the `plain day` call: 2.2 ms
-  for the archive of `new_archive`, 2.3 ms with 10 000 entries of 600 values each, 2.0
-  ms with 10 000 int keys after the entries and none in them, 184 ms with those 10 000
-  entries and one key after them (the copy); Python takes 1.1 ms in all of them.
-- `Clone` and `Drop` of a `Value` recurse (eos-pydantic), so the copy is made only of
-  entries nested at most `NESTING = 500` levels: deeper entries with a key after them
-  raise `NotImplementedError("archive entries nested deeper than 500 levels with keys
-  after them are not ported")` before the archive changes; Python returns `True`
-  (`deep_entries_on_a_small_stack`, 12 000 and 50 000 nested dicts in an entry; without
-  the check the copy overflows the stack; entries that are the last key take the day at
-  any depth, and without that way they are refused). The rule and its bound are those of
-  eos-server's `KEY_NESTING` and wait for the same requests of the rebase round.
-- Otherwise the functions here clone, drop and compare no part of the archive by
-  recursion: they read it, compare `str`s with its keys and move the entries. JSON
-  archives of the engine are four levels deep; a caller drops a deeper archive as it
-  would drop any other `Value`.
+- `insert_entry` changes `archive["entries"]` where it is (`Dict::get_mut`), one lookup
+  as Python's, and touches no other key (`deep_archive`
+  `deep_keys_after_the_entries_on_a_small_stack`, the review's archive with two keys of
+  12 000 and 50 000 nested tuples after the entries, and
+  `deep_entries_on_a_small_stack`, entries holding 12 000 and 50 000 nested dicts with
+  and without a key after them: each returns `True` as Python does, on a 2 MiB stack;
+  moving the entries to the end of the archive fails both and `archive_raw`, 2
+  comparisons).
+- The functions here clone, drop and compare no part of the archive by recursion: they
+  read it, look up its keys by hash and change the entries in place. JSON archives of
+  the engine are four levels deep; a caller drops a deeper archive as it would drop any
+  other `Value` (eos-pydantic's drop recurses until its last round).
 
-### For the rebase round
+### Stopgaps gone with eos-pydantic part 2
 
-- eos-pydantic: a mutable lookup on `Dict` (`get_mut`, or a replace of a value in place
-  by key), so `insert_entry` changes `archive["entries"]` where it is, without the copy
-  and without `NESTING`, and costs what Python's does, one lookup; and `Drop`, `Clone`
-  and `py_eq` of `Value` without recursion (see the rebase round of eos-server).
+- The two ways of `insert_entry` (the entries taken out and put back when they were the
+  last key, else a copy of them put in their place) and with them `NESTING` and its
+  `NotImplementedError` for deep entries with a key after them: `Dict::get_mut`. The
+  copy cost 184 ms for an archive of 10 000 entries and one key after them, where Python
+  takes 1.1 ms.
+- `EnumKind::IntMixin` no longer stands for `IntEnum` too: an `int` enum member of
+  either kind is a number of the archive and of the prices (`real`).
+- `tests/common/mod.rs` is again a copy of `eos-thermal/tests/common/mod.rs` as
+  eos-thermal has it now (no replays of `round_trip` and the zone validators, the
+  `OverflowError` of a dump, the `timedelta` fields of a duration).
+
+### What remains
+
+- Nothing of this crate waits for eos-pydantic. The tests take deep values apart without
+  recursion (`dismantle`) until eos-pydantic's drop is iterative.
 
 ### Left out
 

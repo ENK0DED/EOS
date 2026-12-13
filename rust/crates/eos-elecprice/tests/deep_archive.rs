@@ -1,5 +1,5 @@
-//! `archive_raw` on archives that hold values nested far deeper than JSON gives: eos-pydantic
-//! compares, clones and drops a `Value` by recursion, so these run on a 2 MiB stack.
+//! `archive_raw` on archives that hold values nested far deeper than JSON gives, on a 2 MiB
+//! stack: eos-pydantic drops a `Value` by recursion, so the tests take them apart without.
 
 use eos_elecprice::calibration;
 use eos_pydantic::value::{Dict, Value, py_eq};
@@ -19,7 +19,8 @@ fn dicts(depth: usize, leaf: Value) -> Value {
     })
 }
 
-/// Drops a value without recursion: dropping a `Value` recurses (eos-pydantic).
+/// Drops a value without recursion: dropping a `Value` recurses (eos-pydantic; its last
+/// round makes the drop iterative).
 fn dismantle(value: Value) {
     let mut todo = vec![value];
     while let Some(value) = todo.pop() {
@@ -37,16 +38,6 @@ fn dismantle(value: Value) {
             _ => {}
         }
     }
-}
-
-/// Builds a value on a thread with a large stack: `Dict::insert` compares deep keys by
-/// recursion.
-fn built_on_a_large_stack(build: impl FnOnce() -> Value + Send + 'static) -> Value {
-    let worker = std::thread::Builder::new().stack_size(1 << 30).spawn(build);
-    worker
-        .map(std::thread::JoinHandle::join)
-        .expect("the builder starts")
-        .expect("the builder returns")
 }
 
 /// Runs `check` on a thread with a 2 MiB stack.
@@ -99,17 +90,14 @@ fn shape(archive: &Value) -> Vec<String> {
 #[test]
 fn deep_keys_after_the_entries_on_a_small_stack() {
     for depth in [12_000, 50_000] {
-        let archive = built_on_a_large_stack(move || {
+        on_small_stack(move || {
             let Ok(Value::Dict(mut dict)) = calibration::new_archive("b") else {
                 panic!("an archive");
             };
             for i in [0_i64, 1] {
                 dict.insert(tuples(depth, i.into()), (i + 1).into());
             }
-            Value::Dict(dict)
-        });
-        on_small_stack(move || {
-            let mut archive = archive;
+            let mut archive = Value::Dict(dict);
             assert_eq!(add_a_day(&mut archive), Ok(true), "{depth}");
             assert_eq!(
                 shape(&archive),
@@ -131,64 +119,40 @@ fn deep_keys_after_the_entries_on_a_small_stack() {
 /// An archive whose entries hold a value of `depth` nested dicts, with a key `"tail"`
 /// after the entries if `tail`.
 fn deep_entries(depth: usize, tail: bool) -> Value {
-    built_on_a_large_stack(move || {
-        let Ok(Value::Dict(mut dict)) = calibration::new_archive("b") else {
-            panic!("an archive");
-        };
-        let mut entries = Dict::new();
-        entries.insert("x".into(), dicts(depth, 0.into()));
-        dict.insert("entries".into(), Value::Dict(entries));
-        if tail {
-            dict.insert("tail".into(), 1.into());
-        }
-        Value::Dict(dict)
-    })
+    let Ok(Value::Dict(mut dict)) = calibration::new_archive("b") else {
+        panic!("an archive");
+    };
+    let mut entries = Dict::new();
+    entries.insert("x".into(), dicts(depth, 0.into()));
+    dict.insert("entries".into(), Value::Dict(entries));
+    if tail {
+        dict.insert("tail".into(), 1.into());
+    }
+    Value::Dict(dict)
 }
 
-/// Deep entries that are the last key take the day as they are; with a key after them the
-/// port would have to copy and drop them by recursion (`Dict` has no mutable lookup), so
-/// it refuses and leaves the archive unchanged. Python returns True in both.
+/// Deep entries take the day where they are, whether they are the last key of the archive
+/// or a key follows them; Python returns True in both.
 #[test]
 fn deep_entries_on_a_small_stack() {
     for depth in [12_000, 50_000] {
-        let last = deep_entries(depth, false);
-        let before_tail = deep_entries(depth, true);
-        on_small_stack(move || {
-            let mut archive = last;
-            assert_eq!(add_a_day(&mut archive), Ok(true), "{depth}");
-            assert_eq!(
-                shape(&archive),
-                [
+        for tail in [false, true] {
+            on_small_stack(move || {
+                let mut archive = deep_entries(depth, tail);
+                assert_eq!(add_a_day(&mut archive), Ok(true), "{depth} {tail}");
+                let mut expected = vec![
                     "schema_version",
                     "basis_version",
                     "entries",
                     "entry 'x'",
-                    "entry '2026-01-01'"
-                ],
-                "{depth}"
-            );
-            dismantle(archive);
-            let mut archive = before_tail;
-            let refused = add_a_day(&mut archive).map_err(|error| (error.class, error.message));
-            let message = "archive entries nested deeper than 500 levels with keys after them \
-                           are not ported";
-            assert_eq!(
-                refused,
-                Err(("NotImplementedError", message.to_owned())),
-                "{depth}"
-            );
-            assert_eq!(
-                shape(&archive),
-                [
-                    "schema_version",
-                    "basis_version",
-                    "entries",
-                    "entry 'x'",
-                    "tail"
-                ],
-                "{depth}"
-            );
-            dismantle(archive);
-        });
+                    "entry '2026-01-01'",
+                ];
+                if tail {
+                    expected.push("tail");
+                }
+                assert_eq!(shape(&archive), expected, "{depth} {tail}");
+                dismantle(archive);
+            });
+        }
     }
 }
