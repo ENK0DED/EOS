@@ -1417,7 +1417,8 @@ def _wide_case() -> Case:
         "Validated settings without an upper bound: 64, 65 and 200 cycles (masks beyond 64 "
         "bits), a cycle window value of 1e20, gaps of 2**61 and 2**63 hours, a profile "
         "interval of 921600 s with a gap near 2**61, a consumption of 2**63 Wh, a "
-        "horizon end of -2**63, 2**70 completed cycles, and pinning with 0 s slots.",
+        "horizon end of -2**63, 2**70 completed cycles, pinning with 0 s slots, and a power "
+        "at a rounding midpoint with a remainder.",
     )
     ctx = _ctx("UTC")
     zero = _at(UTC, (2024, 1, 1, 0, 0, 0))
@@ -1593,6 +1594,23 @@ def _wide_case() -> Case:
         "consumption 10**400 Wh",
         ctx,
         _appliance_settings("huge", consumption_wh=py_int(10**400)),
+        1.0,
+        8,
+        0,
+        None,
+        False,
+        False,
+        [["fields"]],
+    )
+    # 9223372036854777601 / 3 lies 1/3 above a midpoint of the floats near 2**61.4 (whose
+    # spacing is 512): the remainder rounds the power up, to 3.0744573456182595e18 W.
+    _call(
+        case,
+        "consumption 9223372036854777601 Wh over 3 h",
+        ctx,
+        _appliance_settings(
+            "midpoint", duration_h=3, consumption_wh=py_int(9223372036854777601)
+        ),
         1.0,
         8,
         0,
