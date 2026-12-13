@@ -314,7 +314,8 @@
   "s270": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "iAGg1MaNGIgAAAAAAAAAgA=="}},
   "s271": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AACxHR2y/38AAAAAAAAAgA=="}},
   "s272": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AABP4uJNAIAAAAAAAAAAgA=="}},
-  "s273": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAD5/////////wAAAAAAAAAA"}}
+  "s273": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAID/////////fwAAAAAAAAAAAAAAAAAAAIA="}},
+  "s274": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAD5/////////wAAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -245308,6 +245309,1730 @@
    }
   },
   {
+   "label": "big ends ns naive add Day 106751",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "106751D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub Day 106751",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "106751D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add Day 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "106752D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 106752 days 00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub Day 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "106752D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast -106752 days +00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add Day 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "100000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub Day 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "100000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast -100000000000000 days +00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add Day 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "200000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "seconds=17280000000000000000000000000, milliseconds=0, microseconds=0, nanoseconds=0",
+    "cause": {
+     "type": "OverflowError",
+     "message": "int too big to convert"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub Day 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "200000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "seconds=17280000000000000000000000000, milliseconds=0, microseconds=0, nanoseconds=0",
+    "cause": {
+     "type": "OverflowError",
+     "message": "int too big to convert"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add DateOffset 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 106752
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 106752 days 00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub DateOffset 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 106752
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast -106752 days +00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add DateOffset 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 100000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub DateOffset 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 100000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast -100000000000000 days +00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add DateOffset 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 200000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "seconds=17280000000000000000000000000, milliseconds=0, microseconds=0, nanoseconds=0",
+    "cause": {
+     "type": "OverflowError",
+     "message": "int too big to convert"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub DateOffset 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 200000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "seconds=17280000000000000000000000000, milliseconds=0, microseconds=0, nanoseconds=0",
+    "cause": {
+     "type": "OverflowError",
+     "message": "int too big to convert"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add DateOffset 1e10 times 1e10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 10000000000,
+     "days": 10000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub DateOffset 1e10 times 1e10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 10000000000,
+     "days": 10000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive add DateOffset n min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": -9223372036854775808,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub DateOffset n min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": -9223372036854775808,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "big ends ns naive add DateOffset n max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 9223372036854775807,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns naive sub DateOffset n max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 9223372036854775807,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC add Day 106751",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "106751D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC sub Day 106751",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "106751D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC add Day 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "106752D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "big ends ns UTC sub Day 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "106752D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "big ends ns UTC add Day 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "100000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "big ends ns UTC sub Day 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "100000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "big ends ns UTC add Day 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "200000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "big ends ns UTC sub Day 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "200000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "big ends ns UTC add DateOffset 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 106752
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 106752 days 00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC sub DateOffset 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 106752
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast -106752 days +00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC add DateOffset 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 100000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC sub DateOffset 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 100000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast -100000000000000 days +00:00:00 to unit='ns' without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC add DateOffset 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 200000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "seconds=17280000000000000000000000000, milliseconds=0, microseconds=0, nanoseconds=0",
+    "cause": {
+     "type": "OverflowError",
+     "message": "int too big to convert"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC sub DateOffset 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 200000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "seconds=17280000000000000000000000000, milliseconds=0, microseconds=0, nanoseconds=0",
+    "cause": {
+     "type": "OverflowError",
+     "message": "int too big to convert"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC add DateOffset 1e10 times 1e10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 10000000000,
+     "days": 10000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC sub DateOffset 1e10 times 1e10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 10000000000,
+     "days": 10000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC add DateOffset n min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": -9223372036854775808,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC sub DateOffset n min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": -9223372036854775808,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "big ends ns UTC add DateOffset n max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 9223372036854775807,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns UTC sub DateOffset n max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 9223372036854775807,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Overflow in int64 multiplication",
+    "cause": {
+     "type": "OverflowError",
+     "message": "Python int too large to convert to C long"
+    }
+   }
+  },
+  {
+   "label": "big ends ns Berlin add Day 106751",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "106751D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub Day 106751",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "106751D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add Day 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "106752D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub Day 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "106752D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add Day 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "100000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub Day 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "100000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add Day 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "offset",
+     "freq": "200000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub Day 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "offset",
+     "freq": "200000000000000D"
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add DateOffset 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 106752
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub DateOffset 106752",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 106752
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add DateOffset 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 100000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub DateOffset 1e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 100000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add DateOffset 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 200000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub DateOffset 2e14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 1,
+     "days": 200000000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add DateOffset 1e10 times 1e10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 10000000000,
+     "days": 10000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub DateOffset 1e10 times 1e10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 10000000000,
+     "days": 10000000000
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add DateOffset n min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": -9223372036854775808,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub DateOffset n min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": -9223372036854775808,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "big ends ns Berlin add DateOffset n max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "add",
+    "right": {
+     "kind": "DateOffset",
+     "n": 9223372036854775807,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
+   "label": "big ends ns Berlin sub DateOffset n max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "left": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s273"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "sub",
+    "right": {
+     "kind": "DateOffset",
+     "n": 9223372036854775807,
+     "days": 1
+    }
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 2262-04-11 23:47:16 to Europe/Berlin overflows past 2262-04-11 23:47:16.854775807"
+   }
+  },
+  {
    "label": "big tdi add DateOffset n min",
    "args": {
     "ctx": {
@@ -245412,7 +247137,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "truediv",
@@ -245432,7 +247157,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "floordiv",
@@ -245452,7 +247177,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "truediv",
@@ -245472,7 +247197,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "floordiv",
@@ -245492,7 +247217,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "truediv",
@@ -245512,7 +247237,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "floordiv",
@@ -245532,7 +247257,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "truediv",
@@ -245554,7 +247279,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "floordiv",
@@ -245576,7 +247301,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "truediv",
@@ -245598,7 +247323,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "floordiv",
@@ -245620,7 +247345,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "truediv",
@@ -245640,7 +247365,7 @@
     },
     "left": {
      "kind": "TimedeltaIndex",
-     "values": {"$shared": "s273"},
+     "values": {"$shared": "s274"},
      "unit": "ns"
     },
     "op": "floordiv",

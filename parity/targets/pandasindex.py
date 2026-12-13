@@ -756,6 +756,12 @@ def _index_binary_case() -> Case:
             for label, offset in big_offsets:
                 for op in ["add", "sub"]:
                     case.call(f"big {unit} {zone_name} {op} {label}", CTX, index, op, offset)
+    # The ends of int64: the wall times overflow before the offset's shift is computed.
+    for zone_name, zone in [("naive", None), ("UTC", UTC_ZI), ("Berlin", BERLIN)]:
+        index = _dti([-(2**63) + 1, 2**63 - 1, 0, None], "ns", zone)
+        for label, offset in big_offsets:
+            for op in ["add", "sub"]:
+                case.call(f"big ends ns {zone_name} {op} {label}", CTX, index, op, offset)
     # `-offset` comes before the refusal of `DateOffset` by a timedelta array.
     for label, offset in big_offsets[-2:]:
         for op in ["add", "sub"]:

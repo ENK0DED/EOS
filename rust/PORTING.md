@@ -3768,8 +3768,13 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
   `_pd_timedelta` is not taken) [`dti3 add s18`]: the product raises
   `OutOfBoundsTimedelta("Overflow in int64 multiplication")`, the cast to a finer unit
   "Cannot cast 106752 days 00:00:00 to unit='ns' without overflow." [`big ns naive add
-  DateOffset 106752`]. On a `TimedeltaIndex` it raises "cannot add the type DateOffset to
-  a TimedeltaArray", after `-offset` for `-` [`big tdi sub DateOffset n min`].
+  DateOffset 106752`]. The wall times of an aware index come first (`_add_offset` calls
+  `tz_localize(None)` before the shift is computed, after `-offset` for `-`): at the ends
+  of int64 their `OutOfBoundsDatetime` ("Converting 2262-04-11 23:47:16 to Europe/Berlin
+  overflows past ...") is raised before the shift's errors [`big ends ns Berlin add Day
+  106752`, `big ends ns Berlin sub DateOffset 106752`]. On a `TimedeltaIndex` it raises
+  "cannot add the type DateOffset to a TimedeltaArray", after `-offset` for `-` [`big tdi
+  sub DateOffset n min`].
 - `scalar - index` is `-(index - scalar)` for a `DatetimeIndex` (`__rsub__`), and
   "cannot subtract DatetimeArray from Timedelta" (the short class name) where that
   difference is a `DatetimeIndex`; for a `TimedeltaIndex` it is `(-index) + scalar`

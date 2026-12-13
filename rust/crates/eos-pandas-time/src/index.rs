@@ -844,23 +844,25 @@ impl DatetimeIndex {
         if tick_like && let Some(td) = offset_timedelta(offset, negate)? {
             return self.add_timedelta(Some(&td), false);
         }
+        // `__sub__` negates the offset before `_add_offset`.
         let offset = if negate {
             offset.neg()?
         } else {
             offset.clone()
         };
+        self.add_wall_offset(&offset)
+    }
+
+    /// `_add_offset` (`Day` on an aware index and `DateOffset`): the wall times
+    /// (`tz_localize(None)`), then `offset._apply_array`, the shift in the unit of the
+    /// index added to them, then `tz_localize(tz)`.
+    fn add_wall_offset(&self, offset: &Offset) -> PdResult<DatetimeIndex> {
+        let wall = self.local()?;
         let delta = match offset {
-            Offset::DateOffset { n, days } => date_offset_shift(n, days, self.reso)?,
+            Offset::DateOffset { n, days } => date_offset_shift(*n, *days, self.reso)?,
             // `Day` on an aware index.
             other => day_shift(other.n(), self.reso)?,
         };
-        self.add_wall_delta(delta)
-    }
-
-    /// `offset._add_datetime_ndarray` on the wall times (`Day` on an aware index and
-    /// `DateOffset`): `delta` added in the unit of the index, then `tz_localize(tz)`.
-    fn add_wall_delta(&self, delta: i64) -> PdResult<DatetimeIndex> {
-        let wall = self.local()?;
         let values = add_overflowsafe(&wall, |_| delta)?;
         let result = DatetimeIndex::new(values, self.reso, None);
         match &self.tz {
