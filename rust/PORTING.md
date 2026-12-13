@@ -4663,6 +4663,11 @@ that was made to the port, and the first call that then failed.
   target as it was). The input of a validator's error is the target in its state then,
   after a handler changed it as well. Cases `assign` and `validate_assignment`
   (`Chained`, `OtherThenMark`, `WrapCopy`, `FailWrap`, `ReturnsOther`).
+- **`setattr` of a computed field**: a computed field is a property without a setter, so
+  `setattr` raises `AttributeError` "property 'doubled' of 'AssignComputed' object has no
+  setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares
+  no property setter (`git grep -n '\.setter' src/akkudoktoreos`). Case `assign`
+  (`AssignComputed`, `NeedsField`, `FrozenComputed`).
 - **`model_construct`, `model_copy`, equality, `repr`**: cases `construct`, `copy`,
   `equal`. `repr` and `str` fetch every computed field with `repr` before they write
   a field's repr (`BaseModel.__repr_args__` builds the computed list first), so a

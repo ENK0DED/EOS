@@ -778,6 +778,107 @@
    }
   },
   {
+   "label": "AssignComputed doubled=4",
+   "args": {
+    "model": "AssignComputed",
+    "data": {},
+    "field": "doubled",
+    "value": 4
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property 'doubled' of 'AssignComputed' object has no setter"
+   }
+  },
+  {
+   "label": "AssignComputed doubled='x'",
+   "args": {
+    "model": "AssignComputed",
+    "data": {},
+    "field": "doubled",
+    "value": "x"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property 'doubled' of 'AssignComputed' object has no setter"
+   }
+  },
+  {
+   "label": "NeedsField doubled=4",
+   "args": {
+    "model": "NeedsField",
+    "data": {
+     "required": 1
+    },
+    "field": "doubled",
+    "value": 4
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property 'doubled' of 'NeedsField' object has no setter"
+   }
+  },
+  {
+   "label": "FrozenComputed doubled=4",
+   "args": {
+    "model": "FrozenComputed",
+    "data": {},
+    "field": "doubled",
+    "value": 4
+   },
+   "result": {
+    "error": {
+     "title": "FrozenComputed",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "doubled"],
+       "msg": "Instance is frozen",
+       "input": 4,
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for FrozenComputed\ndoubled\n  Instance is frozen [type=frozen_instance, input_value=4, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"doubled\"],\"msg\":\"Instance is frozen\",\"input\":4,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "FrozenComputed(n=1, doubled=2)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "FrozenComputed",
+      {
+       "n": 1
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 1,
+       "doubled": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 1,
+       "doubled": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":1,\"doubled\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "GrowAfter xs=[1]",
    "args": {
     "model": "GrowAfter",

@@ -555,6 +555,42 @@ class Frozen(BaseModel):
     a: int = 0
 
 
+class AssignComputed(BaseModel):
+    """A read-only computed property, ``validate_assignment`` and a before model validator."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    n: int = 1
+
+    @model_validator(mode="before")
+    @classmethod
+    def refuse_strings(cls, data: Any) -> Any:
+        """Refuse a str (assignment hands the model's dict with the new value)."""
+        if isinstance(data, dict) and any(isinstance(value, str) for value in data.values()):
+            raise ValueError("no strings")
+        return data
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def doubled(self) -> int:
+        """Twice ``n``."""
+        return self.n * 2
+
+
+class FrozenComputed(BaseModel):
+    """A read-only computed property of a frozen model."""
+
+    model_config = ConfigDict(frozen=True)
+
+    n: int = 1
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def doubled(self) -> int:
+        """Twice ``n``."""
+        return self.n * 2
+
+
 class ExtraNested(BaseModel):
     """``extra="forbid"`` around a nested model that forbids as well."""
 
@@ -1199,7 +1235,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        BeforeModelEnum, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        BeforeModelEnum, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -2640,6 +2676,17 @@ def record() -> list[Case]:
     assignment.call("IntField x='not validated'", "IntField", {"x": 1}, "x", "not validated")
     assignment.call("IntField y=1", "IntField", {"x": 1}, "y", 1)
     assignment.call("ExtraAllow c=1", "ExtraAllow", {}, "c", 1)
+    # A read-only property raises AttributeError before any validator, after the frozen check.
+    for computed_target, computed_value in (
+        ("AssignComputed", 4), ("AssignComputed", "x"), ("NeedsField", 4), ("FrozenComputed", 4),
+    ):  # fmt: skip
+        assignment.call(
+            f"{computed_target} doubled={computed_value!r}",
+            computed_target,
+            {"required": 1} if computed_target == "NeedsField" else {},
+            "doubled",
+            encode(computed_value),
+        )
     for target, start, attribute, assigned in (
         ("GrowAfter", {}, "xs", [1]),
         ("GrowAfter", {}, "xs", [3, 4]),

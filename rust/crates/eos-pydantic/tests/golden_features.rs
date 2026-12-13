@@ -882,6 +882,37 @@ fn registry() -> &'static Registry {
                 Field::default(Value::Tuple(Vec::new())),
             )
             .build();
+        let doubled = |model: &ModelInstance| match model.get("n") {
+            Some(Value::Int(n)) => Value::Int(Int::from_big(n.to_big() * 2)),
+            _ => Value::None,
+        };
+        let assign_computed = ModelBuilder::new("AssignComputed")
+            .config(Config {
+                validate_assignment: true,
+                ..Config::default()
+            })
+            .field("n", Type::Int, Field::default(1))
+            .model_validator(
+                "refuse_strings",
+                ModelValidatorFn::Before(Arc::new(|data: &Value, _| {
+                    if let Value::Dict(dict) = data
+                        && dict.iter().any(|(_, value)| matches!(value, Value::Str(_)))
+                    {
+                        return Err(FnError::Value("no strings".into()));
+                    }
+                    Ok(data.clone())
+                })),
+            )
+            .computed_field("doubled", Type::Int, None, doubled)
+            .build();
+        let frozen_computed = ModelBuilder::new("FrozenComputed")
+            .config(Config {
+                frozen: true,
+                ..Config::default()
+            })
+            .field("n", Type::Int, Field::default(1))
+            .computed_field("doubled", Type::Int, None, doubled)
+            .build();
         let frozen = ModelBuilder::new("Frozen")
             .config(Config {
                 frozen: true,
@@ -1611,6 +1642,8 @@ fn registry() -> &'static Registry {
             &any_containers,
             &enum_kinds,
             &before_model_enum,
+            &assign_computed,
+            &frozen_computed,
             &inf_nan_leaf_constants,
             &inf_nan_leaf_strings,
             &inf_nan_null,

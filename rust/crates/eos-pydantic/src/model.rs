@@ -608,7 +608,8 @@ pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Re
 /// # Errors
 ///
 /// The `ValidationError` of a frozen model or field or of an invalid value (with
-/// `validate_assignment`), or `ValueError` for an unknown field.
+/// `validate_assignment`), `AttributeError` for a computed field (a property without a
+/// setter), or `ValueError` for an unknown field.
 pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Error> {
     let Value::Model(model) = instance else {
         return Err(Error::Raised(PyErrorValue {
@@ -647,6 +648,14 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
     }
     if class.field(name).is_some_and(|f| f.field.frozen) {
         return Err(frozen_error("frozen_field"));
+    }
+    // A computed field is a property without a setter: `property.__set__` raises after the
+    // frozen check and before any validator.
+    if class.computed.iter().any(|computed| computed.name == name) {
+        return Err(Error::Raised(PyErrorValue {
+            class: "AttributeError".into(),
+            message: format!("property '{name}' of '{}' object has no setter", class.name),
+        }));
     }
     if class.config.validate_assignment {
         // `BaseModel.__setattr__` discards what the core entry returns.
