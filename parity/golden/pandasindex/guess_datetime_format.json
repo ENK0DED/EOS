@@ -1530,6 +1530,30 @@
    "result": "%Y-%m-%dT%H:%M:%S%z"
   },
   {
+   "label": "guess_datetime_format '2024-10-27T01:30:00+02:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T01:30:00+02:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-10-27T01:45:00+02:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T01:45:00+02:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
    "label": "guess_datetime_format '2024-10-27T02:00:00+01:00'",
    "args": {
     "ctx": {
@@ -1549,6 +1573,78 @@
      "now": 1718446830123456
     },
     "text": "2024-10-27T02:00:00+02:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-10-27T02:15:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T02:15:00+01:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-10-27T02:15:00+02:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T02:15:00+02:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-10-27T02:30:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T02:30:00+01:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-10-27T02:30:00+02:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T02:30:00+02:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-10-27T02:45:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T02:45:00+01:00",
+    "warned": []
+   },
+   "result": "%Y-%m-%dT%H:%M:%S%z"
+  },
+  {
+   "label": "guess_datetime_format '2024-10-27T02:45:00+02:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "text": "2024-10-27T02:45:00+02:00",
     "warned": []
    },
    "result": "%Y-%m-%dT%H:%M:%S%z"

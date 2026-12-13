@@ -233,20 +233,24 @@ pub(crate) fn convert_listlike(values: &Values, opts: &Options) -> PdResult<Date
             ))
         }
         Values::Floats(f) => {
-            // `maybe_convert_dtype`: `astype("M8[ns]").view("i8")`, numpy's cast.
+            // `maybe_convert_dtype`: `astype("M8[ns]").view("i8")`, numpy's cast: `NaN` is
+            // `NaT`, a float is truncated, and one beyond int64 (infinities included)
+            // gives the int64 minimum, `NaT`, as x86-64's `cvttsd2si` does, with one
+            // `RuntimeWarning` for the cast.
             let mut ints = Vec::with_capacity(f.len());
+            let mut invalid = false;
             for &x in f {
                 if x.is_nan() {
                     ints.push(Element::Int(NAT));
-                } else if x.is_finite()
-                    && (-9.223_372_036_854_776e18..9.223_372_036_854_776e18).contains(&x)
-                {
+                } else if (-9.223_372_036_854_776e18..9.223_372_036_854_776e18).contains(&x) {
                     ints.push(Element::Int(eos_numeric::py::int(x.trunc()).unwrap_or(NAT)));
                 } else {
-                    return Err(not_ported(
-                        "a float beyond int64 without unit (numpy's cast is undefined)",
-                    ));
+                    invalid = true;
+                    ints.push(Element::Int(NAT));
                 }
+            }
+            if invalid {
+                warn::warn("RuntimeWarning", "invalid value encountered in cast");
             }
             objects(&ints, opts)
         }

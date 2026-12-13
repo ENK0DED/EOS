@@ -22,6 +22,7 @@ from typing import Any, Callable, Iterator, Optional
 
 import numpy as np
 import pandas as pd
+import pendulum
 from pandas.tseries.api import guess_datetime_format as pandas_guess_datetime_format
 
 from parity.case import Case
@@ -139,8 +140,8 @@ def _to_datetime_arg(desc: dict[str, Any]) -> Any:
     ``{"container": "scalar", "value": v}``, or ``{"container": "list" | "array" |
     "index" | "series", "dtype": dtype, "values": [...]}`` with ``dtype`` one of
     ``object``, ``int64``, ``float64``, ``bool``, ``M8`` with a ``DatetimeIndex``
-    descriptor as ``values``, or ``str``: ``pd.Series(values)``, whose inferred dtype is
-    ``str``.
+    descriptor as ``values``, or ``str``: ``pd.Series(values)`` or ``pd.Index(values)``,
+    whose inferred dtype is ``str``.
     """
     container = desc["container"]
     if container == "scalar":
@@ -152,7 +153,7 @@ def _to_datetime_arg(desc: dict[str, Any]) -> Any:
     if container == "list":
         return values
     if desc["dtype"] == "str":
-        return pd.Series(values)
+        return pd.Index(values) if container == "index" else pd.Series(values)
     array = np.empty(len(values), dtype=object)
     array[:] = values
     if desc["dtype"] != "object":
@@ -1471,6 +1472,13 @@ def _str_series(values: list[Any]) -> dict[str, Any]:
     return _container("series", values, "str")
 
 
+def _str_index(values: list[Any]) -> dict[str, Any]:
+    """An ``Index`` of ``values`` with the ``str`` dtype pandas infers (see ``_str_series``)."""
+    if not _infers_str(values) or pd.Index(values).dtype != "str":
+        raise ValueError(f"pandas infers no str dtype for {values!r}")
+    return _container("index", values, "str")
+
+
 def _infers_str(values: list[Any]) -> bool:
     """``pd.Series(values)`` has the ``str`` dtype: strings, with ``None`` among them."""
     if any(not (isinstance(v, str) or v is None) for v in values):
@@ -1483,10 +1491,21 @@ def _berlin_isoformats(start: str, periods: int, freq: str) -> list[str]:
     return [stamp.isoformat() for stamp in stamps]
 
 
+def _tibber_isoformats() -> list[str]:
+    """The strings of ``prediction/elecpricetibber.py:327``.
+
+    ``isoformat()`` of pendulum ``DateTime``s in Berlin, quarter-hours across the end of
+    summer time.
+    """
+    start = pendulum.datetime(2024, 10, 27, 1, 30, tz="Europe/Berlin")
+    return [start.add(minutes=15 * i).isoformat() for i in range(10)]
+
+
 STRING_SETS: dict[str, list[Any]] = {
     "openmeteo": [f"2024-03-31T{h:02d}:{m:02d}" for h in range(0, 4) for m in (0, 15, 30, 45)],
     "isoformat berlin": _berlin_isoformats("2024-03-30 22:00", 6, "h"),
     "isoformat berlin fall": _berlin_isoformats("2024-10-27 00:00", 5, "h"),
+    "tibber pendulum isoformat": _tibber_isoformats(),
     "isoformat utc fraction": [
         "2024-06-01T12:00:00+00:00",
         "2024-06-01T12:00:00.123000+00:00",
@@ -1784,6 +1803,9 @@ def _to_datetime_case() -> Case:
                 continue
             text = " ".join(f"{k}={v}" for k, v in kwargs.items())
             calls.append((f"strings {name} str series {text}", _str_series(values), kwargs))
+        if _infers_str(values):
+            # The index `read_csv(index_col=0)` gives (`elecpriceresidualloaddata.py:165`).
+            calls.append((f"strings {name} str index utc", _str_index(values), {"utc": True}))
         calls.append(
             (f"strings {name} array mixed", _container("array", values), {"format": "mixed"})
         )
@@ -1862,6 +1884,12 @@ def _to_datetime_case() -> Case:
         "floats nat": ("float64", [float(NPY_NAT)]),
         "floats tiny": ("float64", [1e-10, 123456.789012345]),
         "floats negative": ("float64", [-1.5, -1e9]),
+        # Below 2**63, 2**63, -2**63 and the float below it: numpy's cast gives the
+        # int64 minimum beyond int64 (x86-64 `cvttsd2si`).
+        "floats int64 bounds": (
+            "float64",
+            [9.223372036854775e18, 2.0**63, -(2.0**63), -9.223372036854777e18, float("-inf")],
+        ),
         "bools": ("bool", [True, False]),
     }
     for name, (dtype, values) in numeric.items():
@@ -1872,14 +1900,6 @@ def _to_datetime_case() -> Case:
                     kwargs["unit"] = unit
                 if dtype == "bool" and unit is not None:
                     continue
-                if (
-                    dtype == "float64"
-                    and unit is None
-                    and any(v != v or abs(v) >= 9.2e18 for v in values)
-                ):
-                    # numpy's cast of NaN and out-of-range floats without unit
-                    if any(abs(v) >= 9.2e18 for v in values if v == v):
-                        continue
                 text = " ".join(f"{k}={v}" for k, v in kwargs.items())
                 for container in ["array", "series"]:
                     calls.append(

@@ -3833,12 +3833,12 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
 `range::date_range` is `pd.date_range` (`DatetimeIndex.__new__` through
 `DatetimeArray._generate_range`, `_maybe_localize_point`, `_infer_tz_from_endpoints`,
 `generate_regular_range` and `_generate_range_overflow_safe` of `core/arrays/_ranges.py`,
-numpy's `linspace` for `freq=None`). Cases: 1,809 calls [date_range]: the forms EOS
+numpy's `linspace` for `freq=None`). Cases: 1,880 calls [date_range]: the forms EOS
 writes (below) on a summer day and on both days the clock changes in Berlin, a matrix of
 12 endpoints (naive, `UTC`, Berlin, New York, in `s`/`ms`/`us`/`ns`, Python, pendulum and
 `ZoneInfo` datetimes) by 10 frequencies by `start`/`end`/`periods` and `inclusive`/
-`unit`/`normalize`, naive wall times with `tz=` in six zones (Berlin, New York, Lord
-Howe, UTC, Kolkata) across their changes with every `ambiguous` and `nonexistent`, Sao Paulo's missing midnight, and 60 errors and edges.
+`unit`/`normalize`, naive wall times with `tz=` of six zone inputs (Berlin by name and as
+a `ZoneInfo`, New York, Lord Howe, UTC, Kolkata as a fixed +05:30) across their changes with every `ambiguous` and `nonexistent`, Sao Paulo's missing midnight, and 60 errors and edges.
 
 The calls in `src/akkudoktoreos` and the case that holds their form:
 
@@ -3897,18 +3897,18 @@ The calls in `src/akkudoktoreos` and the case that holds their form:
 `parse_iso_8601_datetime` of `np_datetime_strings.c` and the regex fallback
 `_parse_with_format` with `TimeRE`; `conversion.cast_from_unit_vectorized`). An input is
 `Input::Scalar`, `List`, `Array`, `Index` or `Series` of `Values` (`Objects` of
-`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 6,793 calls [to_datetime] of
-76 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
+`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 6,975 calls [to_datetime] of
+77 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
 `errors="coerce"`) as a list and a `Series`, by 9 ISO formats with `exact` and
 `errors`, 83 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
 `bool` values, int64, float64 and bool arrays and Series with each unit, `datetime64`
 values of 5 zones and units in an `Index`, a `Series` and an array, 16 scalars, the
 argument errors, and 786 calls of the cache (21 patterns repeated to 50, 51 and 52
 values as a list, an array, an `Index` and a `Series`, 4 with `unit=`, 4 with a format,
-4 lists around the share of distinct values); and 152 calls [guess_datetime_format].
+4 lists around the share of distinct values); and 160 calls [guess_datetime_format].
 
-Every call in `src/akkudoktoreos` (30, by `grep "pd.to_datetime("`; the match at
-`prediction/elecpricetibber.py:326` is a comment), with what it is fed (read at the call
+Every call in `src/akkudoktoreos` (31 matches of `grep "pd.to_datetime("`, 30 calls: the
+match at `prediction/elecpricetibber.py:326` is a comment), with what it is fed (read at the call
 and where the values come from) and the case of that form:
 
 | Call | Fed | Arguments | Case |
@@ -3920,7 +3920,8 @@ and where the values come from) and the case of that form:
 | `prediction/pvakkuadaptstore.py:511`, `prediction/pvakkuadapt.py:344` | Open-Meteo's `minutely_15.time`, a list of naive `"2024-03-31T00:15"` strings (asked with `"timezone": "UTC"`, `pvforecastakkudoktorlocal.py:656`) | `utc=True` | `strings openmeteo list utc=True` |
 | `prediction/elecpriceresidualloaddata.py:124` | a Series of Open-Meteo `hourly.time` strings (previous-runs API, `"timezone": "UTC"`, line 108) | `utc=True` | `strings openmeteo series utc=True` |
 | `prediction/elecpricerevisionlive.py:60`, `:197` | `doc["hours"]`, a list of `Timestamp.isoformat()` strings with the offsets of their zone (`:180`) | `utc=True` | `strings isoformat berlin list utc=True` |
-| `prediction/elecpriceresidualloaddata.py:165` | the object `Index` `read_csv` gives for a UTC index `to_csv` wrote (`"2024-01-01 00:00:00+00:00"`) | `utc=True` | `strings csv utc index utc` |
+| `prediction/elecpriceresidualloaddata.py:165` | the `str` `Index` `read_csv(index_col=0)` gives for a UTC index `to_csv` wrote (`"2024-01-01 00:00:00+00:00"`) | `utc=True` | `strings csv utc str index utc` |
+| `prediction/elecpricetibber.py:327` | `[to_datetime(index).isoformat() for index in series.index]`: pendulum `DateTime`s of the supplier's `startsAt` in the configured zone (`:306-310`), written with their offsets, quarter-hours or hours, both offsets around a change of the clock | `utc=True` | `strings tibber pendulum isoformat list utc=True` |
 | `prediction/pvakkuadaptmodel.py:56`, `:186`, `:244`, `prediction/pvakkuadapttrend.py:48`, `:110` | `available_at`, the row-wise `max` of the `_available` columns, `to_datetime(pd.Index(list of Timestamp(ms, unit="ms", tz="UTC") and NaT), utc=True)`: `datetime64[us, UTC]` with `datetime.timezone.utc`, naive `datetime64[s]` before the conversion where every value is `NaT` (`pvakkuadapt.py:498-504`, `:593`) | `utc=True, format="mixed"` | `datetime64 pv timestamps series utc=True format=mixed`, `datetime64 pv nat only index utc=True` |
 | `prediction/pvakkuadapttrend.py:153`, `:154`, `:155`, `:187`, `:197` | `issue`, `time`, `target_available_at` of the training frame, `Timestamp(ms, unit="ms", tz="UTC")` columns, `datetime64[us, UTC]` with `datetime.timezone.utc` (`pvakkuadaptstore.py:663-666`) | `utc=True, format="mixed"` | `datetime64 pv series series utc=True format=mixed` |
 | `prediction/pvakkuadapttrend.py:156`, `:235` | `feature_available_at`: from the JSON features `isoformat()` strings or `None` (`pvakkuadaptstore.py:387-388`), else `Timestamp`s | `utc=True, format="mixed"` | `strings available series format=mixed utc=True`, `datetime64 pv series series utc=True format=mixed` |
@@ -3972,12 +3973,13 @@ and where the values come from) and the case of that form:
   '2024-01-01'] `]. Not issued: CPython's `DeprecationWarning` for a format with a day of
   the month and no year, which `TimeRE.pattern` gives where pandas compiles the format,
   once per process and format (`_regex_cache`); no recorded format lacks a year.
-- The `str` dtype (`read_csv` without `dtype`, a `Series` of provider strings): the
-  recorder builds `pd.Series(values)` and refuses a set whose inferred dtype is not
-  `str` (`_str_series`); pandas reads it through `ensure_object`, the strings with `NaN`
-  for a missing value, which is how the replay feeds it to Rust (`Values::Objects`,
-  `None` as `Element::Float(NaN)`) [`strings day month name str series `, `strings
-  available str series errors=coerce`].
+- The `str` dtype (the index and the columns of `read_csv` without `dtype`, a `Series`
+  of provider strings): the recorder builds `pd.Series(values)` or `pd.Index(values)`
+  and refuses a set whose inferred dtype is not `str` (`_str_series`, `_str_index`);
+  pandas reads it through `ensure_object`, the strings with `NaN` for a missing value,
+  which is how the replay feeds it to Rust (`Values::Objects`, `None` as
+  `Element::Float(NaN)`) [`strings day month name str series `, `strings available str
+  series errors=coerce`, `strings csv utc str index utc`].
 - Units: each value's own (`Timestamp._creso`, microseconds for a `datetime`, seconds
   for a `date`, at least microseconds for strings through `array_strptime`, nanoseconds
   for ints and non-round floats); where a later value needs a finer unit the whole array
@@ -4014,7 +4016,9 @@ and where the values come from) and the case of that form:
   `OverflowError("int too big to convert")` of `np.datetime64(int(ts), unit)`, with the
   other units from "Python int too large to convert to C long" [`numbers unit 'Y'
   objects huge float utc=True`]. Floats without unit are cast to `M8[ns]` (truncated)
-  first. A divisor of zero in the unit (`"s/0"`) is refused: numpy divides by it and the
+  first; a float array or `Series` beyond int64 (infinities too) gives the int64 minimum,
+  `NaT`, as x86-64's `cvttsd2si` does, with one `RuntimeWarning` "invalid value
+  encountered in cast" per cast [`numbers floats int64 bounds array `]. A divisor of zero in the unit (`"s/0"`) is refused: numpy divides by it and the
   process dies of `SIGFPE`, so it has no Python result.
 - `datetime64` input comes back as it is, with `utc=True` converted to UTC; `format`
   and `unit` are not looked at.
@@ -4067,7 +4071,7 @@ and where the values come from) and the case of that form:
   for one only where the probe of the second meets the slot of the first, which depends
   on the table's size and on the other keys' hashes, those of strings on the process's
   hash seed (test `to_datetime_cache_of_equal_timestamps_with_unequal_hashes_is_not_ported`);
-  floats beyond int64 without unit (numpy's cast is undefined); `dayfirst`, `yearfirst`,
+  `dayfirst`, `yearfirst`,
   `origin`, `cache=False`, a dict or `DataFrame`, pyarrow and extension dtypes,
   `np.datetime64` elements, Python ints beyond int64.
 - Sensitivity: of 20 breaks of `todatetime.rs`, 19 failed a test; the twentieth (the C
@@ -4191,17 +4195,17 @@ does.
 ### Not ported
 
 - Not ported yet: unit inference of arrays outside `to_datetime`, the forms of the index
-  constructors named in their section, `freq` of an index, `argsort` of equal values (see "Arrays"), the limits of
-  `date_range` and `to_datetime` (see their sections).
+  constructors named in their section, `freq` of an index, `argsort` of equal values
+  (see "Arrays"), the limits of `date_range` and `to_datetime` (see their sections). Where
+  EOS reaches them: "Reachability from EOS" below.
 - Offset classes other than `Tick`, `Day` and `DateOffset(days=…)` (`MS`, `ME`, `W`,
   `B`, `QE`, `YE`, …): `NotImplementedError`. Their deprecation errors (`M`, `Y`, `Q`,
   `BM`) are ported.
 - dateutil `tzlocal` and `tzfile` zones, `Timestamp.replace`, a `datetime.timedelta` as
   `nonexistent` (a `Timedelta` is ported), a float times a non-tick offset,
   `NaT.asm8`/`to_numpy`/`resolution`: `NotImplementedError`.
-- Strings that read the clock (see `Timestamp.now`).
-- None of the three items above is reached from `src/akkudoktoreos` (by `grep`, checked
-  at each match). The frequencies are `"1h"`, `"h"`, `"15min"`, `f"{n}min"` and
+- Neither item above is reached from `src/akkudoktoreos` (by `grep`, checked at each
+  match). The frequencies are `"1h"`, `"h"`, `"15min"`, `f"{n}min"` and
   `f"{n}s"`, in `date_range`, `floor`, `ceil`, `resample("1h")`
   (`prediction/elecpriceresidualload.py:165`) and `resample(f"{n}min", origin="epoch")`
   (`prediction/pvforecastakkudoktorlocal.py:1378,1397`). There is no `Grouper`,
@@ -4227,6 +4231,75 @@ does.
     at 01:15Z on 2023-10-29; not ported);
   - 3 `Timestamp(ts, ...)` of an existing timestamp with `fold=0`, `fold=1` or
     `tz="UTC"`, which goes through `Timestamp.replace` (not ported).
+
+### Reachability from EOS
+
+Per call site of `src/akkudoktoreos` (the tables of the third review, each site read
+again): what can arrive there and which refusal of this crate it can reach. A refusal
+stays only where no REST body, provider answer, configuration or file content reaches
+it. The refusals that remain are those of the "Not ported" lists of `to_datetime`,
+`date_range`, the index constructors and the arrays, and the list above.
+
+**`pd.to_datetime`** (30 calls). What makes each refusal of `to_datetime` unreachable
+everywhere: EOS passes no `format=` but `"mixed"`, and a guessed format names each field
+once (`guess_datetime_format` skips an attribute it has placed), so no format names a
+directive twice; two equal timestamps with unequal hashes need `Timestamp` objects in an
+object container, which only `pvakkuadapt.py:504,578` feeds, all UTC (no fold) and in
+one unit; no call passes `dayfirst`, `yearfirst`, `origin`, `cache`, a dict or a
+`DataFrame`, and no data has a pyarrow or extension dtype or `np.datetime64` elements.
+
+| Sites | What arrives | Refusal reached |
+|---|---|---|
+| `weatherclearoutside.py:312` | pendulum `DateTime`s built at `:303` | none |
+| `core/dataabc.py:1214` | pendulum `DateTime`s of validated records, `utc=True`; above 50 values the cache, which takes a `fold=1` value for the `fold=0` one of its zone as pandas does | none |
+| `presence.py:271` | a float64 array of slot starts, `unit="s"` | none |
+| `elecpriceresidualloaddata.py:84` | a `Series` of SMARD JSON values (provider): ints, floats, `None`, strings, `"now"`, `unit="ms"` | none |
+| `pvakkuadaptstore.py:511`, `pvakkuadapt.py:344` | Open-Meteo's `time` list (provider): any strings, a guessed format of any directives, `"now"`/`"today"`, mixed lists, the cache | none |
+| `elecpriceresidualloaddata.py:124` | a `Series` of previous-runs `hourly.time` (provider): strings, or numbers, float64 with a missing value, beyond int64 `NaT` as numpy gives | none |
+| `elecpriceresidualloaddata.py:165` | the `str` index of a local CSV (file), any strings | none |
+| `elecpricerevisionlive.py:60,197` | `isoformat()` strings of a local snapshot (file), any strings | none |
+| `elecpricetibber.py:327` | pendulum `isoformat()` strings of the supplier's `startsAt` | none |
+| `pvakkuadapt.py:504,578` | `pd.Index` of `Timestamp(ms, unit="ms", tz="UTC")` and `NaT` (database) | none |
+| `pvakkuadaptmodel.py:56,186,244`, `pvakkuadapttrend.py:48,110,153,154,155,187,197` | `datetime64` columns with `NaT` | none |
+| `pvakkuadapttrend.py:156,235` | ISO strings or `None` of stored features (file), `format="mixed"` | none |
+| `optimization/forecast.py:40`, `server/dash/prediction.py:302` | a `DatetimeIndex`, a `datetime64` `Series` | none |
+| `core/pydantic.py:1221`, `server/dash/plan.py:815,1566` | a column of a REST body declared `datetime64` and not in `datetime_columns`: JSON strings, ints, floats, bools, `null`, any mix | none; an int beyond int64 (a `uint64` or object column) has no form in `Element` or `Values`: pandas raises `OutOfBoundsDatetime` "cannot convert input 9223372036854775808 with the unit 'ns'" for each such column (probed for `uint64` and object), which the port of the caller has to give |
+
+**`pd.date_range`** (10 calls). The frequencies are `"15min"`, `"1h"`, `f"{n}s"`,
+`f"{n}min"` and a `Timedelta`, so no calendar offset or `DateOffset` arrives; every
+endpoint is a computed or a parsed timestamp, never `NaT`.
+
+| Sites | Endpoints | Refusal reached |
+|---|---|---|
+| `elecpriceresidualload.py:87,117`, `elecpriceresidualloadcore.py:151,321` | configured local days, supplier epochs, SMARD's first and last hour (filtered at `SMARD_START`) | none |
+| `weatherbrightsky.py:256`, `weatheropenmeteo.py:363`, `pvakkuadapt.py:461`, `optimization/solution.py:313`, `pvforecastakkudoktorlocal.py:1381` | the EMS start and the configured forecast end, the first and last supplied hour, a cutoff and its history days, the task grid, a measurement window | none |
+| `priceabc.py:232` | the first and last time of a fee-free slice of the price history (provider answers, stored records), 15 minutes apart | the length limit (`MAX_RANGE_LEN`, 100,000,000 values) only for a slice spanning more than 2,853 years, where pandas' allocation (800 MB and more, then `union`, `reindex` and `ffill` of that size) depends on the machine |
+
+**Index constructors and operations.** `pd.DatetimeIndex(index)` of a `DatetimeIndex`
+(`elecpriceresidualloadcore.py:161,192,233,303,457,566,918`, `priceabc.py:57`,
+`feedintariffenergycharts.py:83`, `pvakkuadapt.py:402,447,905`,
+`pvakkuadaptresponse.py:78-92`, `pvakkuadaptquality.py:137`, `elecpricerevision.py:74`,
+`weatheropenmeteo.py:362`, `weatherbrightsky.py:255`) is that index; of a list
+(`config/configabc.py:838,1131`, `pvforecastakkudoktorlocal.py:707,757`,
+`core/dataabc.py:1369,1382,1395`, `elecpriceresidualload.py:229`,
+`elecpriceresidualloadcore.py:583`, `pvforecastakkudoktorlocal.py:1468,1498`) it is
+`construct::datetime_index`, and `pd.Index(m.index)` (`elecpriceresidualloadcore.py:922`)
+`construct::index`; `name=` (`pvforecastakkudoktorlocal.py:707,757`) is the caller's
+label. The fields EOS reads (`hour`, `minute`, `weekday`, `date` and the others of the
+market and PV code) are ported; `daysinmonth`, `time`, `timetz` and `components` have no
+match. `sort_values` orders equal values without a refusal; no call takes `argsort` of
+an index with equal values, reads `freq`, multiplies a `TimedeltaIndex` by an offset or
+rounds to a calendar frequency. So no refusal of the arrays is reached.
+
+For the joining part (container operations, not of this crate): `searchsorted`
+(`elecpriceresidualloadcore.py:583`), `equals` (`elecpricerevisionlive.py:198`,
+`elecpricerevision.py:79`, `core/dataabc.py:2894`), `drop_duplicates` (`priceabc.py:57`,
+`feedintariffenergycharts.py:83`), `duplicated` (`priceabc.py:222`, PV model and trend),
+`append` (`elecpriceresidualloadcore.py:233`, `elecpricerevision.py:74`), the set
+operations (`union` at `priceabc.py:234`), `groupby` (`elecpricetibber.py:330`),
+`reindex` (`priceabc.py:221,234,237,279`), `sort_index` of rows with equal timestamps
+(numpy's unstable sort orders them), and the `.dt` accessor and aggregations of the
+dashboard, at the sites above and `core/dataabc.py:1377`, `optimization/forecast.py:39`.
 
 ### What EOS uses (INVENTORY "(b) Dates", checked against `src/akkudoktoreos`)
 
