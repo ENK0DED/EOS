@@ -698,7 +698,7 @@ pub fn urlunparse(scheme: &str, netloc: &str, path: &str, query: &str, fragment:
     url
 }
 
-const USES_NETLOC: [&str; 26] = [
+pub(crate) const USES_NETLOC: [&str; 26] = [
     "", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms", "https", "shttp",
     "snews", "prospero", "rtsp", "rtsps", "rtspu", "rsync", "svn", "svn+ssh", "sftp", "nfs", "git",
     "git+ssh", "ws", "wss",

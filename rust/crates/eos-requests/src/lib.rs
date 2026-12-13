@@ -13,6 +13,7 @@
 pub mod codecs;
 mod decoders;
 pub mod error;
+pub mod fixtures;
 pub mod headers;
 pub mod inflate;
 pub mod prepare;
@@ -23,6 +24,7 @@ pub mod url;
 mod wire;
 
 pub use error::{Class, Error, Result};
+pub use fixtures::{Fixture, FixtureAnswer, Fixtures};
 pub use headers::Headers;
 pub use prepare::{Arguments, ParamValue, Params, PreparedRequest, prepare_request};
 pub use response::Response;

@@ -10823,8 +10823,29 @@ the body is an `SSLError`. A close without `close_notify` ends the body (Python'
 `suppress_ragged_eofs`). The tests run a TLS server of their own on 127.0.0.1 with
 certificates made by rcgen, trusted through `Network::trusting_also_for_tests`.
 
+### Fixture transport (`requests/client/fixture_exchange`)
+
+`Fixtures` is the second `Transport`: the answers of the parity contract that a server
+under test gets for its outgoing requests instead of the network (`EOS_PARITY_FIXTURES`,
+`Fixtures::from_env`; `_pin_network` of `parity/rest/harness.py`). The recorder calls
+`requests.request` with that very harness function in place (and restores
+`HTTPAdapter.send` and the sockets after the call); the Rust replay calls `request` with
+`Fixtures`. The first calls are every outgoing request the REST cases recorded, and every
+fixture URL, against the fixtures of their case (`a/legacy`, `d/update`; the other
+cases repeat these answers).
+
+| Rule | Case (label) |
+|---|---|
+| A fixture is found by the method (upper-cased on both sides) and the URL of the request without query and fragment (`urlunsplit` of `urlsplit`); the URL of the fixture is compared as written, so a default port named in the request, another path or a trailing slash finds nothing. Of fixtures with the same key the last counts. | `<rest case>: GET ...`, `query ignored`, `params added`, `fragment ignored`, `host upper case`, `default port named`, `other path`, `trailing slash`, `other method`, `fixture method lower case`, `last fixture wins` |
+| Without a fixture: `ConnectionError: EOS parity: no network and no fixture for METHOD URL` (the URL with its query); an `error` fixture: `ConnectionError: EOS parity: fixture fails METHOD URL`; `error: null` is a fixture of the defaults (200, `content-type: application/json`, no body). Every request is noted in `outgoing` (`take_outgoing` as `PINS.take_outgoing`), one without a fixture also in `unanswered`. | `no fixtures`, `fixture fails`, `fixture error null`, `a/legacy: ...` |
+| The answer: the status of the fixture, the reason `OK` below 400 and `Error` from 400 (so `raise_for_status` says `404 Client Error: Error for url: ...`), the headers as `CaseInsensitiveDict(dict(headers))` (an exact repeat keeps its place and takes the last value, then names that differ in case only keep the first place and take the last spelling and value), the body as the content without decoding (`Content-Encoding` is not applied), the encoding from the headers. The timeout is neither applied nor validated. | `status 201` to `status 503`, `headers dict then case-insensitive`, `no headers`, `text latin-1 charset`, `gzip header not applied`, `timeout not looked at`, `with headers and timeout`, `POST json`, `home assistant states` |
+| Redirects of fixtures are followed by the session as over the network, also after `Set-Cookie` (an answer of a fixture has no cookies). | `redirect followed`, `redirect after POST is GET`, `redirect to no fixture`, `redirect with set-cookie`, `redirect not followed` |
+
+A fixtures file that is not a JSON list of `Fixture.to_json` objects (a missing or
+mistyped field, a status outside 0 to 65535) is refused with a `ValueError`; the
+harness of the reference fails at the start with a `KeyError` or later with a
+`TypeError`.
+
 ### Still to port
 
-- The fixture transport of the REST cases (`EOS_PARITY_FIXTURES`, `parity/rest/harness.py`)
-  as a second `Transport`.
 - `urllib.request` of `core/ems.py` (the notification POST).

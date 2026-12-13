@@ -7,7 +7,7 @@ pub mod server;
 
 use eos_parity::{Error, Value as Golden};
 use eos_pydantic::value::{Dict, Int, Value};
-use eos_requests::{Arguments, ParamValue, Params, Seconds, Timeout};
+use eos_requests::{Arguments, ParamValue, Params, Response, Seconds, Timeout};
 
 /// A JSON-like value of the recorder as a Python value of `eos-pydantic`.
 pub fn to_py(golden: &Golden) -> Value {
@@ -302,4 +302,58 @@ pub fn replay_entries(
     report.finish();
     assert!(wrong.is_empty(), "{case}:\n{}", wrong.join("\n"));
     Ok(())
+}
+
+/// `_headers(headers, norm)` of the recorder.
+pub fn headers(items: &[(String, String)], norm: &dyn Fn(&str) -> String) -> Golden {
+    Golden::list(items.iter().map(|(name, value)| {
+        Golden::list([Golden::from(name.as_str()), Golden::from(norm(value))])
+    }))
+}
+
+/// `_response(response, norm)` of the recorder.
+pub fn response(response: &Response, norm: &dyn Fn(&str) -> String) -> Answer {
+    let request = &response.request;
+    Ok(Golden::map([
+        ("status_code", Golden::Int(i64::from(response.status_code))),
+        ("reason", Golden::from(response.reason.as_str())),
+        ("ok", Golden::Bool(response.ok())),
+        ("url", Golden::from(norm(&response.url))),
+        ("headers", headers(response.headers.items(), norm)),
+        ("headers_repr", Golden::from(norm(&response.headers.repr()))),
+        (
+            "encoding",
+            response
+                .encoding
+                .as_deref()
+                .map_or(Golden::Null, Golden::from),
+        ),
+        ("content", Golden::Bytes(response.content.clone())),
+        ("text", attempt(response.text().map(Golden::from), norm)?),
+        ("json", attempt(response.json().map(|v| from_py(&v)), norm)?),
+        (
+            "raise_for_status",
+            attempt(response.raise_for_status().map(|()| Golden::Null), norm)?,
+        ),
+        ("repr", Golden::from(response.repr())),
+        (
+            "history",
+            Golden::list(response.history.iter().map(|item| {
+                Golden::list([
+                    Golden::Int(i64::from(item.status_code)),
+                    Golden::from(norm(&item.url)),
+                ])
+            })),
+        ),
+        (
+            "request",
+            Golden::map([
+                ("method", Golden::from(request.method.as_str())),
+                ("url", Golden::from(norm(&request.url))),
+                ("headers", headers(request.headers.items(), norm)),
+                ("headers_repr", Golden::from(norm(&request.headers.repr()))),
+                ("body", optional_bytes(request.body.as_deref())),
+            ]),
+        ),
+    ]))
 }

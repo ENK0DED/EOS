@@ -44,6 +44,7 @@ import zlib
 from typing import Any, Optional
 
 import requests
+import requests.adapters
 import requests.utils
 from requests.structures import CaseInsensitiveDict
 
@@ -1988,10 +1989,288 @@ def _record_redirects() -> Case:
     return case
 
 
+class _Unchanged:
+    """The normalization of the fixture cases: nothing depends on the run."""
+
+    def text(self, value: Optional[str]) -> Optional[str]:
+        return value
+
+    def data(self, value: bytes) -> bytes:
+        return value
+
+
+def _rest_fixtures(rest_case: str) -> list[dict[str, Any]]:
+    """The fixtures of a recorded REST case (``setup.fixtures``)."""
+    from parity.rest import format as rest_format
+
+    fixtures: list[dict[str, Any]] = rest_format.load(rest_case)["setup"]["fixtures"]
+    return fixtures
+
+
+def fixture_exchange(
+    rest_case: Optional[str],
+    fixtures: list[dict[str, Any]],
+    method: str,
+    url: str,
+    options: dict[str, Any],
+    reads: str,
+) -> dict[str, Any]:
+    """A call of ``requests.request`` answered by the fixture harness of the REST cases.
+
+    ``parity.rest.harness._pin_network`` itself answers: it replaces
+    ``HTTPAdapter.send`` (and refuses sockets) for the call; both are restored after it.
+
+    Args:
+        rest_case: The REST case whose fixtures answer (``parity/rest/golden``), or
+            ``None`` for ``fixtures``.
+        fixtures: The fixtures as a fixtures file holds them (``Fixture.to_json``).
+        method: The method.
+        url: The URL.
+        options: Keyword arguments of the call, as for ``exchange``.
+        reads: ``"all"``: everything a caller reads (``_response``); ``"content"``: what
+            the providers of the REST cases read (status, headers, content).
+
+    Returns:
+        ``outcome``: the response or ``raised``; ``outgoing`` and ``unanswered``: what the
+        harness noted.
+    """
+    from parity.rest import harness
+
+    table = _rest_fixtures(rest_case) if rest_case is not None else fixtures
+    saved_send = requests.adapters.HTTPAdapter.send
+    saved_socket = (socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex)
+    harness.PINS.outgoing = []
+    harness.PINS.unanswered = []
+    norm: Any = _Unchanged()
+    try:
+        harness._pin_network([harness.Fixture.from_json(item) for item in table])
+        try:
+            response = requests.request(method, url, **_options(options))  # noqa: S113
+            if reads == "all":
+                outcome: dict[str, Any] = {"response": _response(response, norm)}
+            else:
+                outcome = {
+                    "response": {
+                        "status_code": response.status_code,
+                        "reason": response.reason,
+                        "ok": response.ok,
+                        "url": response.url,
+                        "headers": _headers(response.headers, norm),
+                        "encoding": response.encoding,
+                        "content": response.content,
+                        "raise_for_status": _attempt(norm, response.raise_for_status),
+                        "history": [[r.status_code, r.url] for r in response.history],
+                    }
+                }
+        except Exception as error:  # noqa: BLE001 - every exception is a result here
+            outcome = {"raised": _exception(error, norm)}
+    finally:
+        requests.adapters.HTTPAdapter.send = saved_send  # type: ignore[method-assign]
+        socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex = saved_socket  # type: ignore[method-assign]
+    return {
+        "outcome": outcome,
+        "outgoing": list(harness.PINS.outgoing),
+        "unanswered": list(harness.PINS.unanswered),
+    }
+
+
+def _fixture(
+    method: str,
+    url: str,
+    status: int = 200,
+    headers: Optional[list[list[str]]] = None,
+    body: str = "",
+) -> dict[str, Any]:
+    return {
+        "method": method,
+        "url": url,
+        "status": status,
+        "headers": [["content-type", "application/json"]] if headers is None else headers,
+        "body": body,
+    }
+
+
+def _record_fixtures() -> Case:
+    """The fixture transport: the fixtures of the REST cases, then what the call sites use."""
+    from parity.rest import format as rest_format
+
+    case = Case(
+        "requests/client/fixture_exchange",
+        fixture_exchange,
+        "Calls of requests answered by the fixture harness of the REST cases "
+        "(parity/rest/harness.py): every outgoing request the REST cases recorded, "
+        "against the fixtures of their case, then matching, errors, headers, statuses "
+        "and redirects as the call sites meet them.",
+    )
+    seen: set[tuple[str, str]] = set()
+    for name in rest_format.case_names():
+        data = rest_format.load(name)
+        fixtures = data["setup"].get("fixtures") or []
+        if not fixtures:
+            continue
+        requests_made = list(data["startup"].get("outgoing") or [])
+        for exchange_data in data["exchanges"]:
+            requests_made += exchange_data.get("outgoing") or []
+        requests_made += [f"{item['method']} {item['url']}" for item in fixtures]
+        for shown in requests_made:
+            method, url = shown.split(" ", 1)
+            path = url.split("?", 1)[0]
+            matched = [f for f in fixtures if f["method"] == method and f["url"] == path]
+            key = (shown, repr(matched[-1:]))
+            if key in seen:
+                continue
+            seen.add(key)
+            case.call(f"{name}: {shown}", name, [], method, url, {}, "content")
+    base = "https://api.example.test/data"
+    json_body = '{"a": 1, "b": [1.5, null]}'
+    one = [_fixture("GET", base, body=json_body)]
+    calls: list[tuple[str, list[dict[str, Any]], str, str, dict[str, Any]]] = [
+        ("query ignored", one, "GET", base + "?x=1&y=2", {}),
+        ("params added", one, "GET", base, {"params": {"lat": 52.5, "hours": 48}}),
+        ("fragment ignored", one, "GET", base + "#part", {}),
+        (
+            "with headers and timeout",
+            one,
+            "GET",
+            base,
+            {
+                "headers": {"Authorization": "Bearer t", "Accept": "application/json"},
+                "timeout": [5, 30],
+            },
+        ),
+        ("timeout not looked at", one, "GET", base, {"timeout": 0}),
+        ("host upper case", one, "GET", "https://API.Example.TEST/data", {}),
+        ("default port named", one, "GET", "https://api.example.test:443/data", {}),
+        ("other path", one, "GET", "https://api.example.test/other", {}),
+        ("trailing slash", one, "GET", base + "/", {}),
+        ("other method", one, "POST", base, {"json": {"q": 1}}),
+        ("no fixtures", [], "GET", base, {}),
+        ("fixture method lower case", [_fixture("get", base, body="[]")], "GET", base, {}),
+        (
+            "fixture fails",
+            [{"method": "GET", "url": base, "error": "connection"}],
+            "GET",
+            base + "?q=1",
+            {},
+        ),
+        (
+            "fixture error null",
+            [{"method": "GET", "url": base, "error": None}],
+            "GET",
+            base,
+            {},
+        ),
+        (
+            "last fixture wins",
+            [_fixture("GET", base, body="[1]"), _fixture("GET", base, 500, body="[2]")],
+            "GET",
+            base,
+            {},
+        ),
+        (
+            "headers dict then case-insensitive",
+            [
+                _fixture(
+                    "GET",
+                    base,
+                    headers=[
+                        ["Content-Type", "text/plain"],
+                        ["X-Count", "1"],
+                        ["content-type", "application/json; charset=utf-8"],
+                        ["Content-Type", "text/html"],
+                        ["X-Count", "2"],
+                    ],
+                    body="<p>x</p>",
+                )
+            ],
+            "GET",
+            base,
+            {},
+        ),
+        ("no headers", [_fixture("GET", base, headers=[], body="plain")], "GET", base, {}),
+        (
+            "text latin-1 charset",
+            [
+                _fixture(
+                    "GET",
+                    base,
+                    headers=[["Content-Type", "text/plain; charset=latin-1"]],
+                    body="äöü",
+                )
+            ],
+            "GET",
+            base,
+            {},
+        ),
+        (
+            "gzip header not applied",
+            [_fixture("GET", base, headers=[["Content-Encoding", "gzip"]], body=json_body)],
+            "GET",
+            base,
+            {},
+        ),
+        (
+            "POST json",
+            [_fixture("POST", "http://127.0.0.1:1880/eos/optimization", body='{"ok": true}')],
+            "POST",
+            "http://127.0.0.1:1880/eos/optimization",
+            {"json": {"stage": "optimization", "values": [1, 2.5]}, "timeout": 5},
+        ),
+        (
+            "home assistant states",
+            [
+                _fixture(
+                    "GET",
+                    "http://homeassistant.local:8123/api/states/sensor.pv",
+                    body='{"entity_id": "sensor.pv", "state": "1234.5"}',
+                )
+            ],
+            "GET",
+            "http://homeassistant.local:8123/api/states/sensor.pv",
+            {"headers": {"Authorization": "Bearer token", "Content-Type": "application/json"}},
+        ),
+    ]
+    for status in (201, 204, 399, 400, 404, 429, 500, 503):
+        calls.append(
+            (f"status {status}", [_fixture("GET", base, status, body="{}")], "GET", base, {})
+        )
+    nxt = "https://api.example.test/next"
+    redirect = _fixture("GET", base, 302, headers=[["Location", nxt]])
+    calls += [
+        ("redirect followed", [redirect, _fixture("GET", nxt, body="[3]")], "GET", base, {}),
+        (
+            "redirect after POST is GET",
+            [
+                _fixture("POST", base, 303, headers=[["Location", nxt]]),
+                _fixture("GET", nxt, body="[]"),
+            ],
+            "POST",
+            base,
+            {"json": {"a": 1}},
+        ),
+        ("redirect to no fixture", [redirect], "GET", base, {}),
+        (
+            "redirect with set-cookie",
+            [
+                _fixture("GET", base, 302, headers=[["Location", nxt], ["Set-Cookie", "a=1"]]),
+                _fixture("GET", nxt, body="[4]"),
+            ],
+            "GET",
+            base,
+            {},
+        ),
+        ("redirect not followed", [redirect], "GET", base, {"allow_redirects": False}),
+    ]
+    for label, fixtures, method, url, options in calls:
+        case.call(label, None, fixtures, method, url, options, "all")
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases."""
     cases = [_record_prepare(), _record_inflate(), *_record_text(), _record_codec_lookup()]
     cases += [_record_responses(), _record_encodings(), _record_redirects(), _record_failures()]
+    cases += [_record_fixtures()]
     case = Case(
         "requests/client/hierarchy",
         hierarchy,
