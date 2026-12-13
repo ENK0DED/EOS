@@ -1,0 +1,344 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/pv/normalize",
+ "function": "parity.targets.providersettings:normalize",
+ "description": "normalize_akkudoktor_settings of legacy and current PV settings, with other provider entries next to the legacy one: the migrated dict or the ValueError.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "not a dict",
+   "args": {
+    "data": "x"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "none",
+   "args": {
+    "data": null
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "empty",
+   "args": {
+    "data": {}
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "current only",
+   "args": {
+    "data": {
+     "akkudoktor": {
+      "backend": "local"
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "akkudoktor": {
+      "backend": "local"
+     }
+    }
+   }
+  },
+  {
+   "label": "other provider settings",
+   "args": {
+    "data": {
+     "provider_settings": {
+      "PVForecastVrm": {
+       "x": 1
+      }
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "provider_settings": {
+      "PVForecastVrm": {
+       "x": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy empty",
+   "args": {
+    "data": {
+     "provider_settings": {
+      "PVForecastAkkudoktorLocal": {}
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "akkudoktor": {}
+    }
+   }
+  },
+  {
+   "label": "legacy none",
+   "args": {
+    "data": {
+     "provider_settings": {
+      "PVForecastAkkudoktorLocal": null
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "provider_settings": {
+      "PVForecastAkkudoktorLocal": null
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy not a dict",
+   "args": {
+    "data": {
+     "provider_settings": {
+      "PVForecastAkkudoktorLocal": 5
+     }
+    }
+   },
+   "result": {
+    "raised": ["ValueError", "PVForecastAkkudoktorLocal settings must be an object"]
+   }
+  },
+  {
+   "label": "legacy and others",
+   "args": {
+    "data": {
+     "provider_settings": {
+      "PVForecastVrm": {
+       "x": 1
+      },
+      "PVForecastAkkudoktorLocal": {
+       "a": 1
+      },
+      "y": null
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "provider_settings": {
+      "PVForecastVrm": {
+       "x": 1
+      },
+      "y": null
+     },
+     "akkudoktor": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy selected",
+   "args": {
+    "data": {
+     "provider": "PVForecastAkkudoktorLocal"
+    }
+   },
+   "result": {
+    "ok": {
+     "provider": "PVForecastAkkudoktor",
+     "akkudoktor": {
+      "backend": "local"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy selected settings not a dict",
+   "args": {
+    "data": {
+     "provider": "PVForecastAkkudoktorLocal",
+     "provider_settings": ["list", 1]
+    }
+   },
+   "result": {
+    "ok": {
+     "provider": "PVForecastAkkudoktor",
+     "provider_settings": ["list", 1],
+     "akkudoktor": {
+      "backend": "local"
+     }
+    }
+   }
+  },
+  {
+   "label": "current not a dict",
+   "args": {
+    "data": {
+     "provider": "PVForecastAkkudoktorLocal",
+     "akkudoktor": 5
+    }
+   },
+   "result": {
+    "raised": ["ValueError", "pvforecast.akkudoktor settings must be an object"]
+   }
+  },
+  {
+   "label": "current not a dict unselected",
+   "args": {
+    "data": {
+     "provider_settings": {
+      "PVForecastAkkudoktorLocal": {}
+     },
+     "akkudoktor": ["list"]
+    }
+   },
+   "result": {
+    "raised": ["ValueError", "pvforecast.akkudoktor settings must be an object"]
+   }
+  },
+  {
+   "label": "current wins",
+   "args": {
+    "data": {
+     "akkudoktor": {
+      "backend": "remote",
+      "b": 2
+     },
+     "provider_settings": {
+      "PVForecastAkkudoktorLocal": {
+       "backend": "local",
+       "a": 1,
+       "b": 1
+      },
+      "Other": 1
+     },
+     "provider": "PVForecastAkkudoktorLocal",
+     "planes": ["list"]
+    }
+   },
+   "result": {
+    "ok": {
+     "akkudoktor": {
+      "backend": "remote",
+      "a": 1,
+      "b": 2
+     },
+     "provider_settings": {
+      "Other": 1
+     },
+     "provider": "PVForecastAkkudoktor",
+     "planes": ["list"]
+    }
+   }
+  },
+  {
+   "label": "selected current backend",
+   "args": {
+    "data": {
+     "provider": "PVForecastAkkudoktorLocal",
+     "akkudoktor": {
+      "backend": "remote"
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "provider": "PVForecastAkkudoktor",
+     "akkudoktor": {
+      "backend": "remote"
+     }
+    }
+   }
+  },
+  {
+   "label": "other provider",
+   "args": {
+    "data": {
+     "provider": "PVForecastAkkudoktor",
+     "provider_settings": {
+      "PVForecastAkkudoktorLocal": {}
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "provider": "PVForecastAkkudoktor",
+     "akkudoktor": {}
+    }
+   }
+  },
+  {
+   "label": "non-str keys",
+   "args": {
+    "data": {
+     "provider_settings": [
+      "dict",
+      [
+       "PVForecastAkkudoktorLocal",
+       [
+        "dict",
+        [1, "a"]
+       ]
+      ],
+      [2, "b"]
+     ]
+    }
+   },
+   "result": {
+    "ok": {
+     "provider_settings": [
+      "dict",
+      [2, "b"]
+     ],
+     "akkudoktor": [
+      "dict",
+      [1, "a"]
+     ]
+    }
+   }
+  }
+ ]
+}

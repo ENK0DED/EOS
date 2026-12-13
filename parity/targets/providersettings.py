@@ -92,6 +92,7 @@ from akkudoktoreos.prediction.pvforecast import PVForecastCommonSettings, PVFore
 from akkudoktoreos.prediction.pvforecastabc import PVForecastProvider
 from akkudoktoreos.prediction.pvforecastakkudoktorlocal import (
     PVForecastAkkudoktorLocalCommonSettings,
+    normalize_akkudoktor_settings,
 )
 from akkudoktoreos.prediction.pvforecastforecastsolar import (
     PVForecastForecastSolarCommonSettings,
@@ -289,6 +290,15 @@ def computed(model: str, data: Any) -> dict[str, Any]:
         name: attempt(lambda name=name: encode(getattr(instance, name)))  # type: ignore[misc]
         for name in type(instance).model_computed_fields
     }
+
+
+def normalize(data: Any) -> dict[str, Any]:
+    """Return ``normalize_akkudoktor_settings(data)`` encoded, or what it raises.
+
+    Called directly: the PV settings model ignores an extra ``provider_settings`` that
+    the migration should have removed, so validation does not show it.
+    """
+    return attempt(lambda: encode(normalize_akkudoktor_settings(_decode(data))))
 
 
 def validate_power(model: str, field: str, exponent: int, sign: int) -> dict[str, Any]:
@@ -1800,6 +1810,53 @@ def _computed_case() -> Case:
     return case
 
 
+_LEGACY = "PVForecastAkkudoktorLocal"
+
+NORMALIZE_INPUTS: list[tuple[str, Any]] = [
+    ("not a dict", "x"),
+    ("none", None),
+    ("empty", {}),
+    ("current only", {"akkudoktor": {"backend": "local"}}),
+    ("other provider settings", {"provider_settings": {"PVForecastVrm": {"x": 1}}}),
+    ("legacy empty", {"provider_settings": {_LEGACY: {}}}),
+    ("legacy none", {"provider_settings": {_LEGACY: None}}),
+    ("legacy not a dict", {"provider_settings": {_LEGACY: 5}}),
+    (
+        "legacy and others",
+        {"provider_settings": {"PVForecastVrm": {"x": 1}, _LEGACY: {"a": 1}, "y": None}},
+    ),
+    ("legacy selected", {"provider": _LEGACY}),
+    ("legacy selected settings not a dict", {"provider": _LEGACY, "provider_settings": [1]}),
+    ("current not a dict", {"provider": _LEGACY, "akkudoktor": 5}),
+    ("current not a dict unselected", {"provider_settings": {_LEGACY: {}}, "akkudoktor": []}),
+    (
+        "current wins",
+        {
+            "akkudoktor": {"backend": "remote", "b": 2},
+            "provider_settings": {_LEGACY: {"backend": "local", "a": 1, "b": 1}, "Other": 1},
+            "provider": _LEGACY,
+            "planes": [],
+        },
+    ),
+    ("selected current backend", {"provider": _LEGACY, "akkudoktor": {"backend": "remote"}}),
+    ("other provider", {"provider": "PVForecastAkkudoktor", "provider_settings": {_LEGACY: {}}}),
+    ("non-str keys", {"provider_settings": {_LEGACY: {1: "a"}, 2: "b"}}),
+]
+
+
+def _normalize_case() -> Case:
+    """``normalize_akkudoktor_settings`` called directly, legacy entries among others."""
+    case = Case(
+        "providersettings/pv/normalize",
+        normalize,
+        "normalize_akkudoktor_settings of legacy and current PV settings, with other "
+        "provider entries next to the legacy one: the migrated dict or the ValueError.",
+    )
+    for label, data in NORMALIZE_INPUTS:
+        case.call(label, encode(data))
+    return case
+
+
 def _power_cases() -> list[Case]:
     """``resolution_minutes`` set to ints of more than 4300 digits, by their exponent.
 
@@ -1936,6 +1993,7 @@ def record() -> list[Case]:
             _pv_field_values,
         ),
         *_power_cases(),
+        _normalize_case(),
         *_step_cases(
             "prediction",
             PREDICTION_MODELS,

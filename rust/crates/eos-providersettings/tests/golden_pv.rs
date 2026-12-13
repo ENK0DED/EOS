@@ -41,3 +41,8 @@ fn validation_of_resolution_minutes_past_the_digits_of_str() -> Result<(), Error
 fn assignment_of_resolution_minutes_past_the_digits_of_str() -> Result<(), Error> {
     support::replay_assign_power("providersettings/pv/assign_power")
 }
+
+#[test]
+fn migration_of_legacy_pv_settings_called_directly() -> Result<(), Error> {
+    support::replay_normalize("providersettings/pv/normalize")
+}

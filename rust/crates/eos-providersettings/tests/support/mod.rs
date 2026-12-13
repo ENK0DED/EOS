@@ -997,3 +997,26 @@ pub fn replay_initialized_homeassistant(name: &str) -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// Replays `normalize(data)`: `normalize_akkudoktor_settings` called directly.
+pub fn replay_normalize(name: &str) -> Result<(), Error> {
+    use eos_providersettings::prediction::pvforecastakkudoktorlocal::normalize_akkudoktor_settings;
+    use eos_pydantic::validate::FnError;
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let data = decode(call.arg("data")?, registry());
+        let outcome = normalize_akkudoktor_settings(&data)
+            .map(|value| encode(&value))
+            .map_err(|error| match error {
+                FnError::Value(message) => PyErrorValue {
+                    class: "ValueError".to_owned(),
+                    message,
+                },
+                FnError::Other(error) => error,
+                other => panic!("an error of another kind: {other:?}"),
+            });
+        report.add(call.compare_result(common::attempt_py(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
