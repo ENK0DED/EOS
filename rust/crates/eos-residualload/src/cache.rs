@@ -282,6 +282,10 @@ impl DataCache {
         }
         r.0.is_empty().then_some(records)
     }
+    pub(crate) fn archive_missing(&self) -> bool {
+        std::fs::symlink_metadata(self.folder.join(format!("calibration_{BASIS_VERSION}.rl")))
+            .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+    }
     pub(crate) fn archive(&self) -> Option<Vec<u8>> {
         self.load(&format!("calibration_{BASIS_VERSION}.rl"), 8 << 20)
     }

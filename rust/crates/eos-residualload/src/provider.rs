@@ -6,6 +6,7 @@ use crate::{
     engine::{ForecastOutcome, ResidualLoadEngine},
     frame::Series,
 };
+use eos_coremodel::pyjson;
 use eos_data::{
     DataError, Result,
     sequence::DataSequence,
@@ -17,7 +18,7 @@ use eos_pricefeed::{
     elecpricesmard as sm,
     priceabc::{self, MAX_SLOTS, US_PER_SECOND, resolution_seconds},
 };
-use eos_pydantic::value::ModelInstance;
+use eos_pydantic::value::{Dict, ModelInstance, Value};
 use eos_requests::Transport;
 use eos_time::{
     context,
@@ -57,6 +58,33 @@ fn bad_span() -> DataError {
     DataError::not_supported("residual load price grid exceeds limits")
 }
 
+// The two requests catch only requests.RequestException and ValueError.
+// DataError carries the exception name after crossing the cache boundary.
+fn source_outage(e: &DataError) -> bool {
+    e.is_value_error()
+        || matches!(
+            e.class.as_str(),
+            "RequestException"
+                | "ConnectionError"
+                | "ProxyError"
+                | "SSLError"
+                | "Timeout"
+                | "ConnectTimeout"
+                | "ReadTimeout"
+                | "HTTPError"
+                | "TooManyRedirects"
+                | "InvalidURL"
+                | "MissingSchema"
+                | "InvalidSchema"
+                | "InvalidHeader"
+                | "InvalidJSONError"
+                | "ChunkedEncodingError"
+                | "ContentDecodingError"
+                | "RetryError"
+                | "UnicodeEncodeError"
+        )
+}
+
 /// Only complete market days may extend the published horizon.
 pub fn request_forecast(
     inputs: &mut PriceInputs<'_>,
@@ -77,7 +105,7 @@ pub fn request_forecast(
             .get("bidding_zone")
             .and_then(|v| v.as_str_like())
             .is_some_and(|z| z != "DE-LU")
-        || primary.as_ref().is_err_and(|e| e.class == "NotSupported")
+        || primary.as_ref().is_err_and(|e| !source_outage(e))
     {
         return primary;
     }
@@ -113,8 +141,10 @@ pub fn request_forecast(
         state: inputs.state,
         wait: inputs.wait,
     };
-    let Ok(other) = ec::request_forecast(&mut fallback, start, transport) else {
-        return primary;
+    let other = match ec::request_forecast(&mut fallback, start, transport) {
+        Ok(other) => other,
+        Err(e) if source_outage(&e) => return primary,
+        Err(e) => return Err(e),
     };
     if other.unit.split_whitespace().collect::<String>() != "EUR/MWh"
         || other.price.len() != other.unix_seconds.len()
@@ -324,6 +354,76 @@ pub fn uncertainty(out: &ForecastOutcome) -> Json {
     })
 }
 
+// serde_json uses sorted maps. Restore the insertion order of the three
+// Python dictionaries at the file boundary, including json.dumps spacing.
+fn sidecar_text(out: &ForecastOutcome) -> Result<String> {
+    fn reorder(value: &mut Value, fields: &[&str]) {
+        if let Value::Dict(values) = value {
+            let mut ordered = Dict::new();
+            for &name in fields {
+                let key = Value::from(name);
+                if let Some(item) = values.remove(&key) {
+                    ordered.insert(key, item);
+                }
+            }
+            for (key, item) in std::mem::take(values).into_pairs() {
+                ordered.insert(key, item);
+            }
+            *values = ordered;
+        }
+    }
+    let mut doc = pyjson::loads(&uncertainty(out).to_string()).map_err(DataError::from_core)?;
+    reorder(
+        &mut doc,
+        &[
+            "provider",
+            "unit",
+            "issued_at",
+            "model_day",
+            "model_month",
+            "quantile_levels",
+            "hours_utc",
+            "point",
+            "quantiles",
+            "reason",
+            "model_basis",
+            "calibration",
+            "revision",
+        ],
+    );
+    if let Value::Dict(fields) = &mut doc {
+        if let Some(calibration) = fields.get_mut(&Value::from("calibration")) {
+            reorder(
+                calibration,
+                &[
+                    "method",
+                    "window_days",
+                    "outward_only",
+                    "sample_days",
+                    "first_issue",
+                    "last_issue",
+                    "status",
+                    "corrections",
+                    "basis_version",
+                ],
+            );
+        }
+        if let Some(revision) = fields.get_mut(&Value::from("revision")) {
+            reorder(
+                revision,
+                &[
+                    "status",
+                    "basis_version",
+                    "observed_at",
+                    "had_previous",
+                    "week",
+                ],
+            );
+        }
+    }
+    pyjson::dumps(&doc, &Default::default()).map_err(DataError::from_core)
+}
+
 fn apply_model(
     forecast: impl FnOnce(
         &mut ResidualLoadEngine,
@@ -372,7 +472,7 @@ fn apply_model(
     }
     atomic(
         &inputs.engine.cache.folder.join("uncertainty.json"),
-        uncertainty(&out).to_string().as_bytes(),
+        sidecar_text(&out)?.as_bytes(),
     )
     .map_err(|e| DataError::new(e.class, e.message))?;
     Ok(None)

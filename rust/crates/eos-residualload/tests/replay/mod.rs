@@ -252,10 +252,33 @@ fn run_update(now: i64, hours: i64, fixtures: &Fixtures, model: bool, cache: Dat
         ])
     }));
     assert_eq!(path.exists(), model);
-    let mut side: Json = fs::read(path)
-        .map(|b| serde_json::from_slice(&b).unwrap())
-        .unwrap_or_else(|_| json!({}));
-    side.sort_all_objects();
+    // The recorded result is canonicalized. Check the actual sidecar before
+    // parsing it into serde_json's sorted map for the golden comparison.
+    let text = fs::read_to_string(path).unwrap_or_else(|_| "{}".into());
+    if model {
+        let mut rest = text.as_str();
+        for key in [
+            "provider",
+            "unit",
+            "issued_at",
+            "model_day",
+            "model_month",
+            "quantile_levels",
+            "hours_utc",
+            "point",
+            "quantiles",
+            "reason",
+            "model_basis",
+            "calibration",
+            "revision",
+        ] {
+            rest = rest
+                .split_once(&format!("\"{key}\": "))
+                .expect("sidecar field order")
+                .1;
+        }
+    }
+    let side: Json = serde_json::from_str(&text).unwrap();
     G::list([
         error,
         G::list(fixtures.outgoing()),
@@ -703,4 +726,105 @@ fn refresh_short_history_and_reuse() {
     assert!(stage.has_month(month));
     assert!(stage.models.values().all(Option::is_none));
     fs::remove_dir_all(cache.folder).unwrap();
+}
+
+#[test]
+fn calibration_distinguishes_missing_and_damaged_archives() {
+    let cache = folder("calibration");
+    let policy = json!({"basis_version":BASIS_VERSION,"window_days":60.0,"mode":"normalized"});
+    fs::write(
+        cache
+            .folder
+            .join(format!("calibration_policy_{BASIS_VERSION}.json")),
+        policy.to_string(),
+    )
+    .unwrap();
+    let mut engine = ResidualLoadEngine::new(cache.clone(), None).unwrap();
+    let mut issue = |date: &str| {
+        let day = Day::parse(date).unwrap();
+        let out = fixed(&mut engine, day, &Series::default(), day)
+            .unwrap()
+            .0
+            .unwrap();
+        let raw = (0..5)
+            .map(|i| vec![i as f64; out.forecast.point.len()])
+            .collect();
+        let mut calibration = Calibration::load(&cache).unwrap();
+        let (q, diagnostic) = calibration.calibrate(
+            &cache,
+            &raw,
+            &Inputs::default(),
+            &out.forecast,
+            out.model_month,
+        );
+        assert_eq!(q, raw);
+        diagnostic
+    };
+    let first = issue("2026-10-21");
+    assert_eq!(first["status"], "insufficient_history");
+    assert_eq!(first["window_days"], json!(60.0));
+    assert_eq!(issue("2026-02-01")["status"], "insufficient_history");
+    let doc: Json = serde_json::from_slice(&cache.archive().unwrap()).unwrap();
+    assert!(doc["entries"]["2026-10-21"].is_object());
+    assert!(doc["entries"]["2026-02-01"].is_object());
+    cache
+        .save_archive(br#"{"schema_version":1,"basis_version":"old","entries":{}}"#.to_vec())
+        .unwrap();
+    assert_eq!(issue("2026-02-02")["status"], "unconfigured");
+    fs::write(
+        cache.folder.join(format!("calibration_{BASIS_VERSION}.rl")),
+        b"truncated",
+    )
+    .unwrap();
+    assert_eq!(issue("2026-02-03")["status"], "unconfigured");
+    fs::remove_dir_all(cache.folder).unwrap();
+}
+
+#[test]
+fn fallback_propagates_unexpected_source_failures() {
+    use eos_requests::Fixture;
+    let Value::Model(smard) =
+        model_validate_json(&elec_price_smard_common_settings(), "{}", None).unwrap()
+    else {
+        panic!()
+    };
+    let Value::Model(energy) = model_validate_json(
+        &elec_price_energy_charts_common_settings(&energy_charts_bidding_zones()),
+        "{}",
+        None,
+    )
+    .unwrap() else {
+        panic!()
+    };
+    let start = datetime_in(1_733_785_200_000_000, "Europe/Berlin").unwrap();
+    let mut state = State::default();
+    let mut prices = PriceInputs {
+        cache: None,
+        settings: &smard,
+        timezone: "Europe/Berlin",
+        start: Some(&start),
+        hours: Some(48),
+        force_update: false,
+        fees: None,
+        state: &mut state,
+        wait: &|_| {},
+    };
+    let fixtures = Fixtures::new(vec![
+        Fixture::reply(
+            "GET",
+            "https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json",
+            503,
+            b"",
+        ),
+        Fixture::reply(
+            "GET",
+            "https://api.energy-charts.info/price",
+            200,
+            &[b'['; 25],
+        ),
+    ]);
+    assert!(
+        matches!(request_forecast(&mut prices, &energy, None, &fixtures), Err(e) if e.class == "NotSupported")
+    );
+    assert_eq!(fixtures.outgoing().len(), 2);
 }

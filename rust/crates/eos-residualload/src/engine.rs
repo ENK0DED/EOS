@@ -40,6 +40,15 @@ pub struct ForecastOutcome {
     pub revision: Json,
 }
 
+const MAX_ISSUES: usize = 366;
+
+fn window_days(value: &Json) -> Option<Num> {
+    match value.as_f64()? {
+        days @ (60.0 | 120.0) => Some(value.as_i64().map_or(Num::Float(days), Num::Int)),
+        _ => None,
+    }
+}
+
 fn policy(cache: &DataCache) -> Option<Json> {
     let bytes = read(
         &cache
@@ -50,7 +59,7 @@ fn policy(cache: &DataCache) -> Option<Json> {
     let policy: Json = serde_json::from_slice(&bytes).ok()?;
     (policy["basis_version"] == BASIS_VERSION
         && matches!(policy["mode"].as_str(), Some("additive" | "normalized"))
-        && matches!(policy["window_days"].as_i64(), Some(60 | 120))
+        && window_days(&policy["window_days"]).is_some()
         && policy.get("outward_only").is_none_or(Json::is_boolean))
     .then_some(policy)
 }
@@ -63,7 +72,7 @@ fn archive(cache: &DataCache) -> Option<Value> {
     if doc.as_object()?.len() != 3
         || doc["schema_version"] != calibration::SCHEMA_VERSION
         || doc["basis_version"] != BASIS_VERSION
-        || doc["entries"].as_object()?.len() > 366
+        || doc["entries"].as_object()?.len() > MAX_ISSUES
     {
         return None;
     }
@@ -115,11 +124,18 @@ pub struct Calibration {
 }
 
 impl Calibration {
-    /// A damaged archive starts empty. A missing policy retains uncalibrated U3.
+    /// A missing archive starts empty. A damaged one also disables calibration
+    /// for the lifetime of this engine, as in _load_calibration.
     pub fn load(cache: &DataCache) -> Result<Self> {
+        let archived = archive(cache);
+        let policy = if archived.is_some() || cache.archive_missing() {
+            policy(cache)
+        } else {
+            None
+        };
         Ok(Self {
-            raw: archive(cache).unwrap_or(calibration::new_archive(BASIS_VERSION)?),
-            policy: policy(cache),
+            raw: archived.unwrap_or(calibration::new_archive(BASIS_VERSION)?),
+            policy,
             dirty: false,
         })
     }
@@ -135,7 +151,7 @@ impl Calibration {
         let day = Input::Str(fc.day.iso());
         let time = |t: &Ns| Input::Str(iso_utc(*t));
         let hours = fc.point.index.iter().map(time).collect::<Vec<_>>();
-        self.dirty |= calibration::archive_raw(
+        let added = calibration::archive_raw(
             &mut self.raw,
             q,
             &hours,
@@ -145,24 +161,26 @@ impl Calibration {
             &time(&now()),
             "live",
         )?;
-        if self.dirty {
+        if self.dirty || added {
             let cutoff = fc.day.plus_days(-150).iso();
             if let Value::Dict(raw) = &mut self.raw
                 && let Some(Value::Dict(entries)) = raw.get_mut(&Value::from("entries"))
             {
                 let mut retained = Dict::new();
-                // Bound future entries too if an old issue is requested repeatedly.
-                let latest = fc.day.plus_days(150).iso();
+                // Replaying an older issue must not discard newer issues. Bound
+                // the archive by its load limit even when time runs backwards.
                 for (key, value) in std::mem::take(entries).into_pairs() {
-                    if key
-                        .as_str_like()
-                        .is_some_and(|s| s >= cutoff.as_str() && s <= latest.as_str())
-                    {
+                    if key.as_str_like().is_some_and(|s| s >= cutoff.as_str()) {
                         retained.insert(key, value)
                     }
                 }
                 *entries = retained;
+                if entries.len() > MAX_ISSUES {
+                    entries.remove(&Value::from(fc.day.iso()));
+                    return Err(Error::value("calibration archive exceeds issue limit"));
+                }
             }
+            self.dirty = true;
             cache.save_archive(json_text(&self.raw)?.into_bytes())?;
             self.dirty = false;
         }
@@ -187,7 +205,8 @@ impl Calibration {
             &self.raw,
             &prices,
             BASIS_VERSION,
-            Num::Int(p["window_days"].as_i64().unwrap_or(0)),
+            window_days(&p["window_days"])
+                .ok_or_else(|| Error::value("invalid calibration window"))?,
             p["mode"].as_str().unwrap_or(""),
             p["outward_only"].as_bool().unwrap_or(false),
         )?;
