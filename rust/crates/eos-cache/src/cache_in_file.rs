@@ -367,15 +367,15 @@ impl CacheInFile {
 
     /// `switch_context`: use `context_hash` from now on.
     fn switch_context(registry: &Registry, base_key: &str, context_hash: &str) -> PyResult<()> {
+        let states = states(registry);
+        let mut states = states.0.lock().unwrap_or_else(PoisonError::into_inner);
+        // `_hold_now()` under `_key_context_lock`: a thread that waited for the lock
+        // starts its hold when it gets it.
         let now = filestore::now()?;
-        states(registry)
-            .0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(
-                base_key.to_owned(),
-                (context_hash.to_owned(), Some(now), None),
-            );
+        states.insert(
+            base_key.to_owned(),
+            (context_hash.to_owned(), Some(now), None),
+        );
         Ok(())
     }
 
@@ -571,5 +571,66 @@ impl CacheInFile {
             }
         }
         Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eos_time::context::{Clock, Context, Environ, now_us, with_context};
+    use eos_time::tzdb::TzSource;
+
+    /// `cache.py:1122–1125`: `switch_context` reads `_hold_now()` under
+    /// `_key_context_lock`. While another thread holds the lock and reads the clock
+    /// (one second a read), a waiting switch is dated after the last of those reads.
+    ///
+    /// A switch that read the clock before it waited would be dated among those reads
+    /// whenever its thread runs before they end, which the many reads make all but
+    /// certain; the order of the port passes every time.
+    #[test]
+    fn a_switch_is_dated_when_it_gets_the_lock() {
+        const START: i64 = 1_718_452_800;
+        let registry = Arc::new(Registry::new());
+        let base = Context::new(
+            TzSource::Bundled,
+            Environ::tz("UTC"),
+            Clock::Advancing {
+                start: START * 1_000_000,
+                step: 1_000_000,
+            },
+        );
+        let shared = states(&registry);
+        let held = shared.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let (started, start) = std::sync::mpsc::channel();
+        let (worker, clock) = (registry.clone(), base.clone());
+        let switcher = std::thread::spawn(move || {
+            with_context(clock, || {
+                let _ = started.send(());
+                CacheInFile::switch_context(&worker, "base", "new")
+            })
+        });
+        start.recv().expect("switcher started");
+        with_context(base.clone(), || {
+            for _ in 0..200_000 {
+                now_us();
+            }
+        });
+        let reads = base.clock_reads();
+        drop(held);
+        switcher.join().expect("switcher").expect("switch");
+        let state = shared
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get("base")
+            .cloned()
+            .expect("state");
+        let switched_at =
+            with_context(base, || state.1.expect("dated").int_timestamp()).expect("timestamp");
+        assert!(
+            switched_at >= START + reads - 1,
+            "dated at read {} of {reads}",
+            switched_at - START
+        );
     }
 }

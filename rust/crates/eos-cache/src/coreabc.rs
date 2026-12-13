@@ -336,12 +336,16 @@ impl Registry {
     /// created with their defaults on first use, shared by every user of the registry,
     /// and kept by [`Registry::reset_instance`], as class variables outlive instances.
     pub fn class_vars<S: Default + Send + Sync + 'static>(&self) -> Arc<S> {
-        let mut vars = lock(&self.class_vars);
-        let handle = vars
-            .entry(TypeId::of::<S>())
-            .or_insert_with(|| Arc::new(S::default()))
-            .clone();
-        drop(vars);
+        let key = TypeId::of::<S>();
+        let found = lock(&self.class_vars).get(&key).cloned();
+        let handle = match found {
+            Some(handle) => handle,
+            None => {
+                // `S::default()` runs without the lock: it may use the registry.
+                let created: Handle = Arc::new(S::default());
+                lock(&self.class_vars).entry(key).or_insert(created).clone()
+            }
+        };
         // The entry of `TypeId::of::<S>()` holds an `S`.
         handle
             .downcast::<S>()
@@ -468,11 +472,14 @@ impl Registry {
             *lock(&self.init_config_eos) = entries.clone();
         }
         self.config_setup_running.store(true, Ordering::SeqCst);
+        // `try: _config_eos = ConfigEOS() finally: _config_eos_setup_running = False`:
+        // the configuration is published before the flag is cleared.
         let constructed = self.construct(Global::Config);
+        if let Ok(handle) = &constructed {
+            lock(&self.globals)[Global::Config.index()] = Some(handle.clone());
+        }
         self.config_setup_running.store(false, Ordering::SeqCst);
-        let handle = constructed?;
-        lock(&self.globals)[Global::Config.index()] = Some(handle.clone());
-        Ok(handle)
+        constructed
     }
 
     /// [`Registry::get`] with the handle downcast to `T`.

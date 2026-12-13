@@ -10,7 +10,8 @@
 //! temporary folder of the system, as the reference does for any exception there.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::ThreadId;
 
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pyjson::{self, DumpsOptions, Indent};
@@ -261,10 +262,66 @@ impl CacheFileRecord {
 
 // ---------------------------------------------------------------- the store
 
+/// `threading.RLock`: a lock the thread that holds it can take again (a path hook that
+/// reads `current_store()` while `create` runs).
+#[derive(Debug, Default)]
+struct RLock {
+    owner: Mutex<(Option<ThreadId>, usize)>,
+    released: Condvar,
+}
+
+/// The held [`RLock`]; dropping it releases one level.
+struct RLockGuard<'a>(&'a RLock);
+
+impl RLock {
+    /// `with lock:`: waits while another thread holds the lock.
+    fn acquire(&self) -> RLockGuard<'_> {
+        let me = std::thread::current().id();
+        let mut owner = lock(&self.owner);
+        loop {
+            match owner.0 {
+                None => {
+                    *owner = (Some(me), 1);
+                    break;
+                }
+                Some(holder) if holder == me => {
+                    owner.1 = owner.1.saturating_add(1);
+                    break;
+                }
+                Some(_) => {
+                    owner = self
+                        .released
+                        .wait(owner)
+                        .unwrap_or_else(PoisonError::into_inner);
+                }
+            }
+        }
+        RLockGuard(self)
+    }
+}
+
+impl Drop for RLockGuard<'_> {
+    fn drop(&mut self) {
+        let mut owner = lock(&self.0.owner);
+        owner.1 = owner.1.saturating_sub(1);
+        if owner.1 == 0 {
+            owner.0 = None;
+            drop(owner);
+            self.0.released.notify_one();
+        }
+    }
+}
+
 /// `CacheFileStore`: the singleton; `_store` is its own (a new instance after
-/// `reset_instance` starts empty), `_store_lock` is the mutex around it.
+/// `reset_instance` starts empty), `_store_lock` the re-entrant lock around it.
+///
+/// Every operation holds `store_lock` as the reference holds `_store_lock`; the records
+/// themselves are borrowed only while no code of another crate runs (the path hook of
+/// `create` and the configuration it reads run with `store_lock` held but the records
+/// free, so they can come back into the store).
 #[derive(Debug, Default)]
 pub struct CacheFileStore {
+    store_lock: RLock,
     store: Mutex<Vec<(String, CacheFileRecord)>>,
 }
 
@@ -686,8 +743,9 @@ impl CacheFileStore {
         options: &CreateOptions,
     ) -> PyResult<Arc<PyFile>> {
         let (file_key, until, ttl) = Self::file_key(key, &options.validity)?;
-        let mut records = self.records();
-        let existing = records
+        let _held = self.store_lock.acquire();
+        let existing = self
+            .records()
             .iter()
             .find(|(k, _)| *k == file_key)
             .map(|(_, r)| r.cache_file.clone());
@@ -709,11 +767,10 @@ impl CacheFileStore {
                     &folder,
                 )?);
                 let record = CacheFileRecord::new(file.clone(), &until, ttl.as_ref())?;
-                records.push((file_key, record));
+                self.records().push((file_key, record));
                 file
             }
         };
-        drop(records);
         file.seek(0)?;
         Ok(file)
     }
@@ -732,6 +789,7 @@ impl CacheFileStore {
         validity: &Validity,
     ) -> PyResult<()> {
         let (file_key, until, ttl) = Self::file_key(key, validity)?;
+        let _held = self.store_lock.acquire();
         let mut records = self.records();
         if let Some(index) = records.iter().position(|(k, _)| *k == file_key) {
             let has_ttl = ttl.as_ref().is_some_and(|t| t.td.is_nonzero());
@@ -741,14 +799,8 @@ impl CacheFileStore {
                 return Err(PyError::value(format!("Key already in store: `{key}`.")));
             }
             // `self.delete(key=cache_file_key)`: the hashed key, which is never found.
-            Self::delete_locked(
-                registry,
-                &mut records,
-                &file_key,
-                &Input::None,
-                &Input::None,
-                &Input::None,
-            )?;
+            let before = Self::delete_cutoff(&Input::None, &Input::None, &Input::None)?;
+            Self::delete_locked(registry, &mut records, &file_key, &Input::None, before)?;
         }
         let record = CacheFileRecord::new(file, &until, ttl.as_ref())?;
         match records.iter().position(|(k, _)| *k == file_key) {
@@ -781,6 +833,7 @@ impl CacheFileStore {
         } else {
             When::of(&filter.until_datetime)
         };
+        let _held = self.store_lock.acquire();
         let records = self.records();
         let found = Self::search(
             registry,
@@ -794,15 +847,13 @@ impl CacheFileStore {
         Ok(found.map(|(_, record)| record.cache_file))
     }
 
-    fn delete_locked(
-        registry: &Registry,
-        records: &mut Vec<(String, CacheFileRecord)>,
-        key: &str,
+    /// The cutoff of `delete`, computed before the lock as the reference does.
+    fn delete_cutoff(
         until_date: &Input,
         until_datetime: &Input,
         before_datetime: &Input,
-    ) -> PyResult<()> {
-        let before = if until_datetime.truthy() || until_date.truthy() {
+    ) -> PyResult<DateTime> {
+        Ok(if until_datetime.truthy() || until_date.truthy() {
             // `until_datetime = self._until_datetime_by_options(...)`: a tuple, which
             // `to_datetime` in `_search` refuses.
             let validity = Validity {
@@ -823,7 +874,17 @@ impl CacheFileStore {
                     ..Units::default()
                 })?
                 .start_of("day")?
-        };
+        })
+    }
+
+    /// The search and removal of `delete` under the lock, with the cutoff `before`.
+    fn delete_locked(
+        registry: &Registry,
+        records: &mut Vec<(String, CacheFileRecord)>,
+        key: &str,
+        until_datetime: &Input,
+        before: DateTime,
+    ) -> PyResult<()> {
         let found = Self::search(
             registry,
             records,
@@ -888,15 +949,10 @@ impl CacheFileStore {
         until_datetime: &Input,
         before_datetime: &Input,
     ) -> PyResult<()> {
+        let before = Self::delete_cutoff(until_date, until_datetime, before_datetime)?;
+        let _held = self.store_lock.acquire();
         let mut records = self.records();
-        Self::delete_locked(
-            registry,
-            &mut records,
-            key,
-            until_date,
-            until_datetime,
-            before_datetime,
-        )
+        Self::delete_locked(registry, &mut records, key, until_datetime, before)
     }
 
     /// `clear(clear_all, before_datetime)`: removes all records, or those valid only
@@ -921,6 +977,7 @@ impl CacheFileStore {
         } else {
             Some(datetime_of(before_datetime)?)
         };
+        let _held = self.store_lock.acquire();
         let mut records = self.records();
         let mut delete_keys = Vec::new();
         for (file_key, record) in records.iter() {
@@ -1013,12 +1070,14 @@ impl CacheFileStore {
     /// `list(store._store.keys())`: the hashed keys in their order.
     #[must_use]
     pub fn keys(&self) -> Vec<String> {
+        let _held = self.store_lock.acquire();
         self.records().iter().map(|(key, _)| key.clone()).collect()
     }
 
     /// The files of the records in their order (`record.cache_file`).
     #[must_use]
     pub fn files(&self) -> Vec<Arc<PyFile>> {
+        let _held = self.store_lock.acquire();
         self.records()
             .iter()
             .map(|(_, record)| record.cache_file.clone())
@@ -1033,6 +1092,7 @@ impl CacheFileStore {
     /// `AttributeError` for an in-memory file (it has no `mode`); `Unported` for a zero
     /// ttl or a name that is not UTF-8.
     pub fn current_store(&self) -> PyResult<Value> {
+        let _held = self.store_lock.acquire();
         Self::current_locked(&self.records())
     }
 
@@ -1046,6 +1106,7 @@ impl CacheFileStore {
         let Some(store_file) = Self::store_file(registry) else {
             return Ok(Value::Dict(Dict::new()));
         };
+        let _held = self.store_lock.acquire();
         let records = self.records();
         pyfile::mkdir_parents(&pyfile::pathlib_parent(&store_file))?;
         let current = Self::current_locked(&records)?;
@@ -1077,6 +1138,7 @@ impl CacheFileStore {
         let Some(store_file) = Self::store_file(registry) else {
             return Ok(Value::Dict(Dict::new()));
         };
+        let _held = self.store_lock.acquire();
         let mut records = self.records();
         let mut loaded = Dict::new();
         if !pyfile::path_exists(&store_file)? {

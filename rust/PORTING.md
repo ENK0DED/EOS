@@ -9938,6 +9938,28 @@ in one value, `coreabc::Registry`, so that a test is a process of its own:
   share an `Arc<Registry>`.
 - **Logging.** What the reference logs goes to the registry (`Registry::log`,
   `take_logs`) as level and message; the cases record loguru's records the same way.
+- **Locks held while code of another crate runs.** Each is the reference's, and of the
+  same kind (`tests/store_locking.rs`):
+  - `CacheFileStore`'s `_store_lock` is an `RLock`: `create` holds it across the path
+    hook (`config.cache.path()`) and `get_config` (which may construct the
+    configuration), and the thread that holds it can come back into the store (a hook
+    reading `current_store()` sees the store without the new record, as Python's `{}`).
+    The records are borrowed only while no foreign code runs. `seek(0)` of `create`
+    stays under the lock.
+  - The per-key lock of a function of the in-memory store (cachebox's
+    `threading.Lock`) is held across the function's body: a body that calls its own
+    function with the same key on the same thread waits for itself, in Python too.
+  - `_key_context_lock` is held across reads of the clock only.
+  - `SingletonMixin._lock` (a `threading.Lock`) is held across `Singleton::blank`
+    (`object.__new__`, which runs no code of the class): `blank` must not use the
+    registry. Constructors (`Factory`), the EMS start, the configuration probe and the
+    `Default` of class variables run without a lock of the registry.
+
+  The orders of the reference are kept: `delete` computes its cutoff before it waits
+  for the lock, `switch_context` reads the clock under the lock, and `get_config`
+  publishes the configuration before it clears the setup flag (a race of two statements
+  that the test repeats; the other two are forced by threads that wait for each other's
+  reads of the clock).
 
 ### `coreabc.py`
 
