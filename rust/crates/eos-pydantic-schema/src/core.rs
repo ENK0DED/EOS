@@ -2250,13 +2250,14 @@ impl Constraint {
         let allowed: &[&str] = match self {
             Self::Number("multiple_of", _) => &["int", "float", "timedelta"],
             Self::Number(..) => &["int", "float", "date", "time", "datetime", "timedelta"],
-            Self::Length(..) => &["str", "bytes", "list", "tuple", "set", "dict"],
+            Self::Length(..) => &["str", "bytes", "list", "tuple", "set", "frozenset", "dict"],
             Self::Strict(_) => &[
                 "str",
                 "bytes",
                 "list",
                 "tuple",
                 "set",
+                "frozenset",
                 "dict",
                 "float",
                 "int",
