@@ -2085,12 +2085,15 @@ fn parses_as_float(text: &str) -> bool {
     !t.is_empty() && !t.contains('_') && t.parse::<f64>().is_ok()
 }
 
-/// `guess_datetime_format(dt_str, dayfirst=False)`.
+/// `guess_datetime_format(dt_str, dayfirst=False)`: the guess of any directives, ISO
+/// 8601 or not (`"14 March 2024"` is `"%d %B %Y"`), checked by `array_strptime` with it.
 ///
 /// # Errors
 ///
-/// `NotImplementedError` where the guess is not an ISO 8601 format (its check needs
-/// `strptime` with that format).
+/// What pandas does not catch: the errors of dateutil's parse but `ValueError`,
+/// `OverflowError`, `TypeError` and `InvalidOperation`, those of `strftime` of the parsed
+/// value and of filling its tokens, and those of the check but `ValueError`
+/// (`OutOfBoundsDatetime` included).
 pub fn guess_datetime_format(dt_str: &str) -> PdResult<Option<String>> {
     let parsed = match dateutil_parse_for_guess(dt_str) {
         Ok(p) => p,

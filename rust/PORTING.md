@@ -3766,12 +3766,14 @@ one resolution, `NPY_NAT` for `NaT`, and for an aware index its zone with the va
 UTC. A recorded index is built the same way (`M8[unit]` of the int64 values, localized to
 UTC and converted to the zone), so a case can hold any int64. The methods are those of
 the index (`DatetimeIndex.as_unit(unit)` passes `round_ok=True`); `indexops::binary`,
-`compare` and `unary` dispatch the operators as Python does. Cases: 10,055 calls of the
-operator matrix (10 datetime and 7 timedelta indexes against 26 scalars in both orders,
-and 23 pairs of indexes) [index_binary], 2,690 method calls on 21 datetime and 8
+`compare` and `unary` dispatch the operators as Python does. Cases: 10,275 calls
+[index_binary]: 10,055 of the operator matrix (10 datetime and 7 timedelta indexes
+against 26 scalars in both orders, and 23 pairs of indexes), 160 of `Day`, `DateOffset`
+and divisors at the int64 limits [`big s …`, `big ns …`, `big divisor …`] and 60 of
+offsets added to the int64 ends [`big ends …`]; 3,182 method calls on 21 datetime and 8
 timedelta indexes [index_method], 20 [index_unary], and seeded sweeps over indexes of
 600 random values (most in 1900..2100, a fifth anywhere in int64, 5 % `NaT`) [
-index_method_sweep, 892 calls] and of 200 values in every pair of units
+index_method_sweep, 1,132 calls] and of 200 values in every pair of units
 [index_binary_sweep, 3,840 calls].
 
 - Overflow: `add_overflowsafe` raises `OverflowError("Overflow in int64 addition")`
@@ -3866,12 +3868,13 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
 `range::date_range` is `pd.date_range` (`DatetimeIndex.__new__` through
 `DatetimeArray._generate_range`, `_maybe_localize_point`, `_infer_tz_from_endpoints`,
 `generate_regular_range` and `_generate_range_overflow_safe` of `core/arrays/_ranges.py`,
-numpy's `linspace` for `freq=None`). Cases: 1,880 calls [date_range]: the forms EOS
+numpy's `linspace` for `freq=None`). Cases: 1,894 calls [date_range]: the forms EOS
 writes (below) on a summer day and on both days the clock changes in Berlin, a matrix of
 12 endpoints (naive, `UTC`, Berlin, New York, in `s`/`ms`/`us`/`ns`, Python, pendulum and
 `ZoneInfo` datetimes) by 10 frequencies by `start`/`end`/`periods` and `inclusive`/
 `unit`/`normalize`, naive wall times with `tz=` of six zone inputs (Berlin by name and as
-a `ZoneInfo`, New York, Lord Howe, UTC, Kolkata as a fixed +05:30) across their changes with every `ambiguous` and `nonexistent`, Sao Paulo's missing midnight, and 60 errors and edges.
+a `ZoneInfo`, New York, Lord Howe, UTC, Kolkata as a fixed +05:30) across their changes with every `ambiguous` and `nonexistent`, Sao Paulo's missing midnight, 4 spans opposite to the
+step, and 141 errors and edges (the last calls, from `zones differ`).
 
 The calls in `src/akkudoktoreos` and the case that holds their form:
 
@@ -3931,15 +3934,18 @@ The calls in `src/akkudoktoreos` and the case that holds their form:
 `_parse_with_format` with `TimeRE`; `conversion.cast_from_unit_vectorized`). An input is
 `Input::Scalar`, `List`, `Array`, `Index` or `Series` of `Values` (`Objects` of
 `Element`s, `Ints`, `UInts`, `Floats`, `Bools`, `Datetimes`); an `Element::BigInt` is a
-Python int beyond int64. Cases: 7,007 calls [to_datetime] of
-77 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
+Python int beyond int64. Cases: 9,571 calls [to_datetime] of
+79 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
 `errors="coerce"`) as a list and a `Series`, by 9 ISO formats with `exact` and
-`errors`, 83 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
+`errors`, 86 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
 `bool` values, int64, float64 and bool arrays and Series with each unit, `datetime64`
 values of 5 zones and units in an `Index`, a `Series` and an array, 16 scalars, the
-argument errors, and 786 calls of the cache (21 patterns repeated to 50, 51 and 52
-values as a list, an array, an `Index` and a `Series`, 4 with `unit=`, 4 with a format,
-4 lists around the share of distinct values); and 160 calls [guess_datetime_format].
+argument errors, 2,022 calls of ints beyond int64 (9 values by 14 keyword sets as a
+scalar and in 5 lists as a list, an array and a `Series`, and 6 above 50 values), 168
+of uint64 arrays, `Index` and `Series`, and 1,034 calls of the cache (27 patterns
+repeated to 50, 51 and 52 values as a list, an array, an `Index` and a `Series`, 4 with
+`unit=`, 4 with a format, 4 lists around the share of distinct values, 8 of the sample
+`set`); and 182 calls [guess_datetime_format].
 
 Every call in `src/akkudoktoreos` (31 matches of `grep "pd.to_datetime("`, 30 calls: the
 match at `prediction/elecpricetibber.py:326` is a comment), with what it is fed (read at the call
@@ -4179,15 +4185,16 @@ and where the values come from) and the case of that form:
 `tslib.array_to_datetime_with_tz`), `construct::index` is `pd.Index(list)`
 (`sanitize_array` with `lib.maybe_convert_objects(..., convert_non_numeric=True,
 dtype_if_all_nat=M8[s])`), and `construct::maybe_convert_objects` is that function with
-`convert_numeric` given. Cases: 591 calls [construct] of the 32 lists of
-`_datetime_elements` and 51 more (empty and one-value lists, `None`, `NaT`, `NaN`,
+`convert_numeric` given. Cases: 654 calls [construct] of the 32 lists of
+`_datetime_elements` and 54 more (empty and one-value lists, `None`, `NaT`, `NaN`,
 pendulum `UTC` with pendulum Berlin, `ZoneInfo` and pendulum Berlin, numbers next to
 datetimes, bools, strings with missing values, the fold and the gap of Berlin as
 `datetime`s, ISO and `dateutil` strings, `"now"` and `"today"`, strings at the bounds of
 int64, a far `date` or `Timestamp` next to nanoseconds, quarters) without `tz`, with
 `tz=None`, `"UTC"`, `"Europe/Berlin"`, `ZoneInfo` and pendulum Berlin, and as
-`pd.Index`; 10 indexes for `date`. The 51 lists also go to `to_datetime` with and
-without `utc=True` [to_datetime `objects … `].
+`pd.Index`; 7 lists with ints beyond int64 for `DatetimeIndex` only; 10 indexes for
+`date`. The 54 lists also go to `to_datetime` with and without `utc=True` [to_datetime
+`objects … `].
 
 - Without `tz` (and with `tz=None`) the values go through `array_to_datetime` as in
   `to_datetime` with `format="mixed"`, no format guessed: the unit is inferred, the zone
@@ -4298,7 +4305,8 @@ does.
   `BM`) are ported.
 - dateutil `tzlocal` and `tzfile` zones, `Timestamp.replace`, a `datetime.timedelta` as
   `nonexistent` (a `Timedelta` is ported), a float times a non-tick offset,
-  `NaT.asm8`/`to_numpy`/`resolution`, a unit that numpy reads as a structured dtype, a
+  `NaT.asm8`/`to_numpy`/`to_datetime64`/`resolution`, a unit that numpy reads as a
+  structured dtype (`as_unit`, test `as_unit_structured_dtype_is_not_ported`), a
   repeat count or a nested comma-separated item in such a unit: `NotImplementedError`.
 - Neither item above is reached from `src/akkudoktoreos` (by `grep`, checked at each
   match). The frequencies are `"1h"`, `"h"`, `"15min"`, `f"{n}min"` and
@@ -4320,7 +4328,7 @@ does.
     classes (`0.5MS`, `-.5W`, `-1.25QE`), a count ending in a dot (`1.ME`), an unknown
     suffix (`W-XYZ` with every count, `ME-XYZ`, `QS-BOGUS`) and `ME1s`; `QS` is a
     calendar class too, refused with the others;
-  - 38 `strftime("%s")`, 19 of a naive and 19 of an aware value (glibc `mktime` in the
+  - 38 `strftime("%s")`, 18 of a naive and 20 of an aware value (glibc `mktime` in the
     process zone, not ported);
   - 13 `strftime` with `%Z` under a flag, width or modifier (`%EZ`) of an aware value,
     which glibc answers from its own `tzname` (Python gives `"UTC"` for `%EZ` of Berlin
