@@ -1,0 +1,5 @@
+build_from:
+  amd64: debian:trixie-slim
+  aarch64: debian:trixie-slim
+args:
+  START_USER: "0:0"

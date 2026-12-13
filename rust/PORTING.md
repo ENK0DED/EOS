@@ -11989,3 +11989,13 @@ NoDB and in separate files under `adaptive-pv/` for SQLite and LMDB settings.
 It reports the actual SQLite storage for both. It leaves Python's legacy file
 and backend namespaces untouched. Cache formats and random latitude offsets
 are specific to the Rust implementation.
+
+## Wattwerk packaging
+
+`packaging/prepare.sh` assembles an offline build context for Docker and the
+local Home Assistant app. `packaging/check.sh` checks the staged inputs and
+launcher. See [packaging/README.md](packaging/README.md). One native server
+serves the dashboard and API on 8503. Keep the Supervisor environment intact
+for Home Assistant detection, the adapter and the fixed `/data/config` path.
+Load tables compile into the binary. Profiles, solar data and the web bundle
+are read-only runtime assets. No EOSdash process or Python runtime is needed.

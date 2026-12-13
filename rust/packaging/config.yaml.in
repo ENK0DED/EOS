@@ -1,0 +1,22 @@
+name: Wattwerk
+slug: wattwerk
+version: "0.1.0"
+description: Local energy forecasts, optimization and device schedules
+url: https://github.com/ENK0DED/EOS
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+homeassistant_api: true
+ingress: true
+ingress_port: 8503
+ingress_stream: true
+panel_icon: mdi:home-lightning-bolt
+ports:
+  8503/tcp: null
+ports_description:
+  8503/tcp: Optional direct HTTP access to the dashboard and EOS API
+options: {}
+schema: {}
