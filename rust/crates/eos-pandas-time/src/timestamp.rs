@@ -897,12 +897,16 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// `OutOfBoundsDatetime` where the wall time leaves the bounds of the resolution.
+    /// `OutOfBoundsDatetime` where the wall time leaves the bounds of the resolution;
+    /// first the `ValueError` of a `datetime.timezone` of a day or more
+    /// ([`checked_zone`](crate::zone::checked_zone)).
     pub fn from_value_and_reso(
         value: i64,
         reso: Reso,
         tz: Option<&Zone>,
     ) -> PdResult<Option<Timestamp>> {
+        // A zone Python cannot make is refused before anything else.
+        tz.map(crate::zone::check_zone).transpose()?;
         if value == NAT {
             return Ok(None);
         }

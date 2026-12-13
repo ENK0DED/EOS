@@ -245,10 +245,20 @@ fn std_timezone(offset: TimeDelta) -> PdResult<Zone> {
 ///
 /// The `ValueError` of `datetime.timezone(offset)`.
 pub fn checked_zone(zone: &Zone) -> PdResult<Zone> {
+    check_zone(zone)?;
+    Ok(zone.clone())
+}
+
+/// [`checked_zone`] without the copy.
+///
+/// # Errors
+///
+/// The `ValueError` of `datetime.timezone(offset)`.
+pub(crate) fn check_zone(zone: &Zone) -> PdResult<()> {
     if let Zone::Py(Tz::Std(s)) = zone {
         std_timezone(s.offset)?;
     }
-    Ok(zone.clone())
+    Ok(())
 }
 
 /// `timezone(timedelta(hours=hours, minutes=minutes))`.
@@ -885,7 +895,8 @@ fn dst_hours(vals: &[i64], result_a: &[i64], result_b: &[i64], reso: Reso) -> Pd
 /// `ValueError` for an ambiguous or a nonexistent time the options do not resolve, for a
 /// bool array of another length and for a shift that lands on a nonexistent time;
 /// `OutOfBoundsDatetime` past the range of `int64`; `NotImplementedError` where a value
-/// outside the range of `datetime` must be asked of the zone.
+/// outside the range of `datetime` must be asked of the zone; first the `ValueError` of
+/// a `datetime.timezone` of a day or more ([`checked_zone`]).
 pub fn tz_localize_to_utc(
     vals: &[i64],
     zone: Option<&Zone>,
@@ -893,6 +904,8 @@ pub fn tz_localize_to_utc(
     nonexistent: &Nonexistent,
     reso: Reso,
 ) -> PdResult<Vec<i64>> {
+    // A zone Python cannot make is refused before anything else.
+    zone.map(check_zone).transpose()?;
     let Some(zone_ref) = zone.filter(|z| !z.is_utc()) else {
         return Ok(vals.to_vec());
     };
@@ -1053,6 +1066,8 @@ pub fn tz_localize_to_utc_single(
     let Some(z) = zone else {
         return Ok(val);
     };
+    // A zone Python cannot make is refused before anything else.
+    check_zone(z)?;
     if val == NAT || z.is_utc() {
         return Ok(val);
     }

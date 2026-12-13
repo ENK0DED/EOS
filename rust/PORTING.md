@@ -3513,6 +3513,11 @@ below.
 
 ### Timestamp
 
+- A `datetime.timezone` of a day or more, which Python refuses to make, is the
+  `ValueError` of its construction wherever a zone comes in, before anything else: every
+  `tz=` (`maybe_get_tz`) and the functions that take a `Zone` (`tz_localize_to_utc`,
+  `tz_localize_to_utc_single`, `Timestamp::from_value_and_reso`) [tests
+  `zone_limits.rs`]. `DatetimeIndex::new` holds the zone it is given.
 - Strings: the ISO parser of `np_datetime_strings.c` first (byte for byte, with its
   unit inference: `.1234567` is ns, `.123` ms) [timestamp `str '2024-06-15T10:20:30.1234567'`],
   digits past nanoseconds are dropped [`str '2024-06-15T10:20:30.123456789123'`], an offset
