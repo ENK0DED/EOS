@@ -665,19 +665,65 @@ fn framing(headers: &[(Vec<u8>, Vec<u8>)]) -> Option<Framing> {
     }
 }
 
+/// The longest chunk-size line, its extension included, without its CR LF. The reference
+/// has no bound (llhttp skips an extension without keeping it); the port refuses a longer
+/// line as malformed. Chunk extensions are not used by any client of EOS.
+pub const MAX_CHUNK_LINE: usize = 64 << 10;
+
+/// The most bytes of the trailer fields of a chunked body, the empty line included. The
+/// reference has no bound (uvicorn appends each field to the headers of the request); the
+/// port refuses more as malformed.
+pub const MAX_TRAILERS: usize = 64 << 10;
+
+/// Where a chunk-size line is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChunkPart {
+    /// The hex digits of the size.
+    Digits,
+    /// The extension after `;`.
+    Extension,
+    /// The LF at the end of the line.
+    Lf,
+}
+
+/// A chunk-size line, read as its bytes arrive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChunkLine {
+    part: ChunkPart,
+    size: u64,
+    /// The bytes of the line so far, without its LF.
+    length: usize,
+}
+
+impl ChunkLine {
+    const START: Self = Self {
+        part: ChunkPart::Digits,
+        size: 0,
+        length: 0,
+    };
+}
+
+/// The trailer fields, read as their bytes arrive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TrailerLines {
+    line: FieldLine,
+    /// The bytes of the trailers so far.
+    length: usize,
+}
+
 /// The state of a body being read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BodyState {
     /// `n` more bytes of a body of known length.
     Length(u64),
-    /// Before the size line of a chunk.
-    ChunkSize,
+    /// In the size line of a chunk.
+    ChunkSize(ChunkLine),
     /// `n` more bytes of the data of a chunk.
     ChunkData(u64),
     /// The CR LF after the data of a chunk.
     ChunkEnd,
     /// The trailer fields after the last chunk.
-    Trailers,
+    Trailers(TrailerLines),
     /// The body is complete.
     Done,
 }
@@ -688,23 +734,27 @@ impl BodyState {
         match framing {
             Framing::None | Framing::Length(0) => Self::Done,
             Framing::Length(length) => Self::Length(length),
-            Framing::Chunked => Self::ChunkSize,
+            Framing::Chunked => Self::ChunkSize(ChunkLine::START),
         }
     }
 }
 
 /// Read as much of a body as `data` holds: the body bytes go to `out`. Returns the number
 /// of bytes of `data` used, `None` for a body llhttp refuses (probes "bad chunk size",
-/// "chunk size with space", "chunk without CRLF after data").
+/// "chunk size with space", "chunk without CRLF after data") and for a chunk-size line or
+/// trailers beyond [`MAX_CHUNK_LINE`] or [`MAX_TRAILERS`].
+///
+/// A chunk-size line and the trailers are taken byte by byte as they arrive, so that only
+/// the CR after the data of a chunk is ever left in `data`.
 pub fn read_body(state: &mut BodyState, data: &[u8], out: &mut Vec<u8>) -> Option<usize> {
     let mut used = 0;
     loop {
-        let rest = &data[used..];
+        let rest = data.get(used..).unwrap_or_default();
         match state {
             BodyState::Done => return Some(used),
             BodyState::Length(left) => {
                 let take = usize::try_from(*left).map_or(rest.len(), |left| left.min(rest.len()));
-                out.extend_from_slice(&rest[..take]);
+                out.extend_from_slice(rest.get(..take).unwrap_or_default());
                 used += take;
                 *left -= take as u64;
                 if *left == 0 {
@@ -714,7 +764,7 @@ pub fn read_body(state: &mut BodyState, data: &[u8], out: &mut Vec<u8>) -> Optio
             }
             BodyState::ChunkData(left) => {
                 let take = usize::try_from(*left).map_or(rest.len(), |left| left.min(rest.len()));
-                out.extend_from_slice(&rest[..take]);
+                out.extend_from_slice(rest.get(..take).unwrap_or_default());
                 used += take;
                 *left -= take as u64;
                 if *left > 0 {
@@ -726,74 +776,83 @@ pub fn read_body(state: &mut BodyState, data: &[u8], out: &mut Vec<u8>) -> Optio
                 [] | [b'\r'] => return Some(used),
                 [b'\r', b'\n', ..] => {
                     used += 2;
-                    *state = BodyState::ChunkSize;
+                    *state = BodyState::ChunkSize(ChunkLine::START);
                 }
                 _ => return None,
             },
-            BodyState::ChunkSize => match chunk_size(rest) {
-                Parsed::Incomplete => return Some(used),
-                Parsed::Invalid => return None,
-                Parsed::Complete(size, taken) => {
-                    used += taken;
+            BodyState::ChunkSize(line) => {
+                let Some(&byte) = rest.first() else {
+                    return Some(used);
+                };
+                used += 1;
+                if let Some(size) = chunk_line_step(line, byte)? {
                     *state = if size == 0 {
-                        BodyState::Trailers
+                        BodyState::Trailers(TrailerLines {
+                            line: FieldLine::Start,
+                            length: 0,
+                        })
                     } else {
                         BodyState::ChunkData(size)
                     };
                 }
-            },
-            BodyState::Trailers => {
-                let mut cursor = Cursor { data: rest, at: 0 };
-                match headers(&mut cursor) {
-                    Ok(_) => {
-                        used += cursor.at;
-                        *state = BodyState::Done;
-                    }
-                    Err(true) => return Some(used),
-                    Err(false) => return None,
+            }
+            BodyState::Trailers(trailers) => {
+                let Some(&byte) = rest.first() else {
+                    return Some(used);
+                };
+                used += 1;
+                trailers.length += 1;
+                if trailers.length > MAX_TRAILERS {
+                    return None;
+                }
+                match trailers.line.step(byte) {
+                    FieldStep::Next(line) => trailers.line = line,
+                    FieldStep::End => *state = BodyState::Done,
+                    FieldStep::Invalid => return None,
                 }
             }
         }
     }
 }
 
-/// A chunk size line: hex digits, an optional extension after `;`, CR LF.
-fn chunk_size(data: &[u8]) -> Parsed<u64> {
-    let mut cursor = Cursor { data, at: 0 };
-    let mut size: u64 = 0;
-    let mut digits = 0;
-    let result: Step<u64> = (|| {
-        loop {
-            let byte = cursor.peek()?;
-            let Some(value) = (byte as char).to_digit(16) else {
-                break;
-            };
-            size = size
-                .checked_mul(16)
-                .and_then(|size| size.checked_add(u64::from(value)))
-                .ok_or(false)?;
-            digits += 1;
-            cursor.at += 1;
-        }
-        if digits == 0 {
-            return Err(false);
-        }
-        if cursor.peek()? == b';' {
-            while cursor.peek()? != b'\r' {
-                let byte = cursor.next()?;
-                if !is_value_byte(byte) {
-                    return Err(false);
-                }
+/// One byte of a chunk-size line: hex digits, an optional extension after `;`, CR LF.
+/// `Some(Some(size))` at the end of the line, `Some(None)` before it, `None` where llhttp
+/// refuses the byte or the line is longer than [`MAX_CHUNK_LINE`].
+fn chunk_line_step(line: &mut ChunkLine, byte: u8) -> Option<Option<u64>> {
+    if line.part == ChunkPart::Lf {
+        return (byte == b'\n').then_some(Some(line.size));
+    }
+    line.length += 1;
+    if line.length > MAX_CHUNK_LINE + 1 {
+        return None;
+    }
+    match line.part {
+        ChunkPart::Digits => {
+            if let Some(value) = (byte as char).to_digit(16) {
+                line.size = line
+                    .size
+                    .checked_mul(16)
+                    .and_then(|size| size.checked_add(u64::from(value)))?;
+            } else if line.length == 1 {
+                return None;
+            } else if byte == b';' {
+                line.part = ChunkPart::Extension;
+            } else if byte == b'\r' {
+                line.part = ChunkPart::Lf;
+            } else {
+                return None;
             }
         }
-        cursor.crlf()?;
-        Ok(size)
-    })();
-    match result {
-        Ok(size) => Parsed::Complete(size, cursor.at),
-        Err(true) => Parsed::Incomplete,
-        Err(false) => Parsed::Invalid,
+        ChunkPart::Extension => {
+            if byte == b'\r' {
+                line.part = ChunkPart::Lf;
+            } else if !is_value_byte(byte) {
+                return None;
+            }
+        }
+        ChunkPart::Lf => {}
     }
+    Some(None)
 }
 
 /// Whether the bytes after a request head are a valid beginning: the rest of its body

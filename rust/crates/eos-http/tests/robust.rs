@@ -100,3 +100,47 @@ fn a_head_received_in_small_pieces_is_looked_at_once() {
         head.len()
     );
 }
+
+/// Feed `start`, then `fill` repeated in 1 KiB pieces up to 1 MiB, to a chunked body.
+/// Returns the bytes fed when the body was refused; every piece before is used whole, so
+/// the connection keeps none of it.
+fn refused_after(start: &[u8], fill: u8) -> usize {
+    let mut state = parse::BodyState::new(parse::Framing::Chunked);
+    let mut out = Vec::new();
+    let piece = [fill; 1024];
+    let mut fed = 0;
+    for data in std::iter::once(start).chain(std::iter::repeat_n(&piece[..], 1024)) {
+        fed += data.len();
+        match parse::read_body(&mut state, data, &mut out) {
+            Some(used) => assert_eq!(used, data.len(), "a piece was kept"),
+            None => return fed,
+        }
+    }
+    panic!("1 MiB of {fill:?} after {start:?} was taken");
+}
+
+#[test]
+fn chunk_lines_and_trailers_are_bounded() {
+    // An extension of 1 MiB, a size of 1 MiB of zeros, 1 MiB of trailer fields: refused
+    // within one piece after the bound.
+    let line = parse::MAX_CHUNK_LINE + 1024 + 2;
+    assert!(refused_after(b"5;", b'a') <= line);
+    assert!(refused_after(b"", b'0') <= line);
+    assert!(refused_after(b"0\r\nX-Trailer: ", b'a') <= parse::MAX_TRAILERS + 1024 + 3);
+    // The server answers 400 and closes.
+    let server = common::Server::start(false);
+    let mut sent = b"POST /x HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n5;".to_vec();
+    sent.resize(sent.len() + parse::MAX_CHUNK_LINE, b'a');
+    sent.extend_from_slice(b"\r\n");
+    let answer = server.exchange(&sent, std::time::Duration::from_secs(5));
+    assert!(
+        answer.starts_with(b"HTTP/1.1 400 Bad Request\r\n"),
+        "{:?}",
+        String::from_utf8_lossy(&answer)
+    );
+    assert!(
+        answer.ends_with(b"<closed>"),
+        "{:?}",
+        String::from_utf8_lossy(&answer)
+    );
+}
