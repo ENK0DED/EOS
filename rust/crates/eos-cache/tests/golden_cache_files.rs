@@ -681,6 +681,13 @@ fn run_script_with(
             .registry
             .take_logs()
             .into_iter()
+            // The recorder keeps the records of `akkudoktoreos.core.cache`; the reset of
+            // a singleton is one of `coreabc` (a body that resets the store).
+            .filter(|record| {
+                !record
+                    .message
+                    .ends_with(" singleton instance has been reset.")
+            })
             .map(|record| {
                 let message = script.text(&record.message);
                 Value::list([record.level.name(), message.as_str()])
@@ -791,6 +798,15 @@ fn cached_functions(
             },
         ),
         ("cached_wrapper", vec![x()], Options::default()),
+        (
+            "cached_reset",
+            vec![x()],
+            Options {
+                mode: "w+".to_owned(),
+                suffix: Some(".txt".to_owned()),
+                ..Options::default()
+            },
+        ),
     ];
     specs
         .into_iter()
@@ -874,6 +890,10 @@ impl Script {
             "cached_context" => {
                 let context = self.context.lock().map(|v| v.clone()).unwrap_or(Py::None);
                 Py::List(vec![x, context, int(n)])
+            }
+            "cached_reset" => {
+                self.registry.reset_instance::<CacheFileStore>();
+                x
             }
             _ => Py::List(vec![
                 Py::Tuple(args.to_vec()),

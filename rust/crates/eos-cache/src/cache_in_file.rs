@@ -519,14 +519,15 @@ impl CacheInFile {
             }
             key = format!("{base_key}{use_hash}");
         }
-        let store = CacheFileStore::new(registry)?;
+        // `CacheFileStore()` at each use, as the reference: a body, a key context or another
+        // thread may reset the singleton in between.
         let filter = Self::filter(&expiry);
-        let mut cache_file = store.get(registry, &key, &filter)?;
+        let mut cache_file = CacheFileStore::new(registry)?.get(registry, &key, &filter)?;
         if use_hash != context_hash {
             if cache_file.is_none() {
                 Self::switch_context(registry, &base_key, &context_hash)?;
                 key = format!("{base_key}{context_hash}");
-                cache_file = store.get(registry, &key, &filter)?;
+                cache_file = CacheFileStore::new(registry)?.get(registry, &key, &filter)?;
             } else {
                 self.report_held(registry, &base_key, &context_hash)?;
             }
@@ -555,7 +556,7 @@ impl CacheInFile {
                 Level::Debug,
                 format!("Created cache file for function: {}", self.func.name),
             );
-            let file = store.create(
+            let file = CacheFileStore::new(registry)?.create(
                 registry,
                 &key,
                 &CreateOptions {
@@ -567,7 +568,13 @@ impl CacheInFile {
             )?;
             if let Err(error) = self.write_result(&file, &result) {
                 registry.log(Level::Info, format!("Write failed: {}", error.message));
-                store.delete(registry, &key, &Input::None, &Input::None, &Input::None)?;
+                CacheFileStore::new(registry)?.delete(
+                    registry,
+                    &key,
+                    &Input::None,
+                    &Input::None,
+                    &Input::None,
+                )?;
             }
         }
         Ok(result)

@@ -1840,6 +1840,18 @@ def cached_context(x: Any) -> Any:
     return [x, _KEY_CONTEXT["value"], len(_CACHED_CALLS)]
 
 
+@cache_in_file(mode="w+", suffix=".txt")
+def cached_reset(x: Any) -> Any:
+    """Resets the store singleton in its body; an int is no text, its write fails.
+
+    The wrapper calls ``CacheFileStore()`` afresh for ``create`` and ``delete``: both go
+    to the new store.
+    """
+    _CACHED_CALLS.append("cached_reset")
+    CacheFileStore.reset_instance()
+    return x
+
+
 def _wrapped_inner(x: Any) -> Any:
     return x
 
@@ -1860,6 +1872,7 @@ CACHED_FUNCTIONS: dict[str, Any] = {
     "cached_deep": cached_deep,
     "cached_context": cached_context,
     "cached_wrapper": cached_wrapper,
+    "cached_reset": cached_reset,
 }
 
 
@@ -2016,6 +2029,18 @@ def _cached_case() -> Case:
             ["clear", {"clear_all": True}],
             ["context", "h"],
             call("cached_context", [1]),
+            ["keys"],
+        ],
+    )
+    case.call(
+        "the store is taken afresh for create and delete: a body that resets the singleton",
+        [
+            call("cached_reset", ["a"]),
+            ["keys"],
+            call("cached_reset", ["a"]),
+            ["keys"],
+            ["set", "other", {"bytes_io": "00"}, {}],
+            call("cached_reset", [1]),
             ["keys"],
         ],
     )
