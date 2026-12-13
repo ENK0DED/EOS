@@ -17,7 +17,6 @@ pub use settings::{Settings, local_plane, pvlib_plane};
 
 const HOUR: i64 = 3_600_000_000;
 const MINUTE: i64 = 60_000_000;
-const DAY: i64 = 24 * HOUR;
 const MAX_ROWS: usize = 16_384;
 const MAX_CELLS: usize = 1_048_576;
 const NO_PLANES: &str = "Requested PV forecast, but no planes configured.";

@@ -163,9 +163,12 @@ class _Measurement:
     ``ValueError``. Every question is noted in ``calls``.
     """
 
-    def __init__(self, meters: dict[str, list[list[float]]], fail: Optional[str]) -> None:
+    def __init__(
+        self, meters: dict[str, list[list[float]]], fail: Optional[str], zone: str = "UTC"
+    ) -> None:
         self.meters = meters
         self.fail = fail
+        self.zone = zone
         self.calls: list[list[Any]] = []
 
     async def keys_common_period(self, keys: list[str], consumer: str) -> Optional[MeterPeriod]:
@@ -183,7 +186,12 @@ class _Measurement:
         if first >= last:
             return None
         last_key = next(key for stamp, key in lasts if stamp == last)
-        return MeterPeriod(first=_datetime(first), last=_datetime(last), last_key=last_key)
+        # keys_first_datetime and keys_last_datetime return the installation's zone.
+        return MeterPeriod(
+            first=_datetime(first).in_timezone(self.zone),
+            last=_datetime(last).in_timezone(self.zone),
+            last_key=last_key,
+        )
 
     async def keys_valid_datetimes(
         self, keys: list[str], start_datetime: Any, end_datetime: Any
@@ -496,7 +504,7 @@ def forecast_frame(
     calibrate: bool,
 ) -> dict[str, Any]:
     """``_forecast_frame(data, calibrate)``: the frame and what the store was asked."""
-    measurement = _Measurement(meters, fail)
+    measurement = _Measurement(meters, fail, place["timezone"])
     provider: Any = _Local(_config(settings, planes, place, keys), ems_start_us, measurement)
     frame = asyncio.run(provider._forecast_frame(json.loads(data), calibrate=calibrate))
     return {"frame": _frame_columns(frame), "calls": _calls(measurement)}
@@ -572,7 +580,7 @@ def fit_calibration(
     fail: Optional[str],
 ) -> dict[str, Any]:
     """``_fit_calibration(frame, pv_window)`` with the window the store gives."""
-    measurement = _Measurement(meters, fail)
+    measurement = _Measurement(meters, fail, place["timezone"])
     provider: Any = _Local(_config(settings, planes, place, keys), ems_start_us, measurement)
     columns = {name: values for name, values in frame.items() if name != "index"}
     model = pd.DataFrame(
@@ -612,7 +620,7 @@ def update_local_data(
     as ``[us, dc, ac]`` in time order, ``update_datetime`` (``None`` where the update ended
     before), what the store was asked, the requests sent and the sleeps.
     """
-    measurement = _Measurement(meters, None)
+    measurement = _Measurement(meters, None, place["timezone"])
     before = {
         int(stamp): {"pvforecast_dc_power": dc, "pvforecast_ac_power": ac}
         for stamp, dc, ac in records
@@ -1167,6 +1175,11 @@ def _fit_cases(place: dict[str, Any]) -> list[Case]:
             ("partial", {}, max(4, 720 // step)),
             ("all", {}, len(stamps)),
             ("no filter", dict(calibration_outage_filter_enabled=False), len(stamps)),
+            (
+                "seven local days span 167 hours",
+                dict(calibration_outage_filter_enabled=False, calibration_days=7),
+                len(stamps),
+            ),
             ("no candidates", dict(calibration_min_healthy_days=15), len(stamps)),
             ("global", dict(calibration_azimuth_bin_degrees=0), len(stamps)),
         ):

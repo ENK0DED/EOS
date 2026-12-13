@@ -1,14 +1,15 @@
 //! Meter slots and daily and azimuth fits of `pvforecastakkudoktorlocal.py`.
 
-use crate::{DAY, HOUR, MAX_ROWS, MINUTE, Settings, bounds, local::Frame};
+use crate::{HOUR, MAX_ROWS, MINUTE, Settings, bounds, local::Frame};
 use eos_data::{
     DataError, Result, resample,
     series::Column,
-    timestamp::{datetime_in, floor_div},
+    timestamp::{datetime_in, floor_div, instant_us},
 };
 use eos_numeric::{np, py};
 use eos_pvlib::npmath::remainder;
 use eos_scipy::openblas::ddot;
+use eos_time::{datetime::Units, timedelta::Num};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Whole UTC slots, end exclusive. All fields are microseconds.
@@ -124,6 +125,16 @@ fn validate(meters: &[Meter]) -> Result<()> {
 
 pub(crate) type Period = Option<(i64, i64)>;
 
+// Measurement.keys_last_datetime returns a zoned timestamp. Subtract calendar
+// days there before snapping back to UTC slots, including on 23/25-hour days.
+fn lookback_start(last: i64, days: i64, zone: &str) -> Result<i64> {
+    let start = datetime_in(last, zone)?.subtract(&Units {
+        days: Num::Int(days),
+        ..Default::default()
+    })?;
+    instant_us(&start)
+}
+
 impl Measurements<'_> {
     /// `_pv_measurement_window`: intersection, shared by snow and calibration.
     pub fn period(&self) -> Result<Period> {
@@ -172,6 +183,7 @@ impl Measurements<'_> {
         period: Period,
         first: i64,
         snow: bool,
+        zone: &str,
     ) -> Result<Option<(Window, Vec<f64>)>> {
         let Some((min, last)) = period else {
             return Ok(None);
@@ -189,7 +201,7 @@ impl Measurements<'_> {
                 s.history(),
             )
         };
-        let lower = last - days * DAY;
+        let lower = lookback_start(last, days, zone)?;
         let minutes = self.interval(min.max(lower), last, s.minutes);
         let Some(grid) = slot_window(minutes, lower, last, &[first, min]) else {
             return Ok(None);
@@ -393,7 +405,7 @@ pub(crate) fn fit(
         return Ok(None);
     }
     let starts = frame.starts(s)?;
-    let Some((grid, energy)) = meters.samples(s, period, starts[0], false)? else {
+    let Some((grid, energy)) = meters.samples(s, period, starts[0], false, zone)? else {
         return Ok(None);
     };
     let from = starts.partition_point(|&t| t < grid.start);
@@ -445,7 +457,7 @@ pub(crate) fn fit(
             angle,
         });
     }
-    let mut first = day(grid.end, zone)? - s.days;
+    let mut first = day(lookback_start(grid.end, s.days, zone)?, zone)?;
     if s.filter {
         let healthy = healthy_days(s, &samples, capacity);
         samples.retain(|v| healthy.contains(&v.day));

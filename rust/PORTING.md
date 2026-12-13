@@ -11265,7 +11265,8 @@ days and 5,300,000 minutes per Solcast period. No missing days are generated.
   one decimal place. A failed request can keep even a single future zero AC
   reading. Errors building the frame still propagate (`pvlocal/update_local_data`).
   An empty time list fails during zone conversion (`pvlocal/weather_frame`).
-- Calibration uses whole UTC meter slots and local calendar days. With no outage
+- Look back in local calendar days before rounding to whole UTC meter slots.
+  Seven days across the spring clock change can span 167 hours. With no outage
   days, every sampled day survives the subtraction (`pvlocal/fit_calibration`).
   Snow feedback changes coverage from the next row (`pvlocal/simulate_snow_coverage`).
   The caller supplies valid cumulative readings and slot conversion for meters

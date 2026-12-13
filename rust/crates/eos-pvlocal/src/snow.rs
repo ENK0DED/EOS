@@ -160,12 +160,13 @@ pub(crate) fn observations(
     meters: &Measurements<'_>,
     period: Period,
     peak: f64,
+    zone: &str,
 ) -> Result<Vec<Observation>> {
     if !s.feedback || period.is_none() || frame.times.is_empty() {
         return Ok(Vec::new());
     }
     let starts = frame.starts(s)?;
-    let Some((grid, energy)) = meters.samples(s, period, starts[0], true)? else {
+    let Some((grid, energy)) = meters.samples(s, period, starts[0], true, zone)? else {
         return Ok(Vec::new());
     };
     let ceiling = 1.1 * peak / 1000.0 * (grid.step as f64 / HOUR as f64);

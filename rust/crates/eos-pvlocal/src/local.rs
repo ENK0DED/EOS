@@ -221,7 +221,7 @@ pub fn forecast_frame(inputs: &LocalInputs<'_>, data: &Value, calibrate: bool) -
     if let Some(w) = weather.snow
         && !planes.is_empty()
     {
-        let observations = snow::observations(s, &frame, meters, period, peak)?;
+        let observations = snow::observations(s, &frame, meters, period, peak, zone)?;
         let coverage = snow::simulate_snow_coverage(s, &w, temp, &planes, &observations, peak)?;
         snow::apply(&mut frame, &planes, coverage);
     }
