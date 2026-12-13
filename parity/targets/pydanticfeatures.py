@@ -1240,7 +1240,7 @@ class Dumped(BaseModel):
     raw: bytes = b"\x00ab"
     color: Color = Color.GREEN
     pair: tuple[int, ...] = (1, 2)
-    numbers: set[int] = Field(default_factory=lambda: {3, 1, 2})
+    numbers: set[int] = Field(default_factory=lambda: set([3, 1, 2]))
     path: Path = Path("/var/x")
     inner: Optional[Inner] = None
     mapping: dict[str, Any] = Field(default_factory=dict)
@@ -3031,7 +3031,7 @@ def record() -> list[Case]:
         [b"x", b"", b"\xff", "x", b"a" * 20], [*Level, *Color, *Priority, *Mode, "a", "b", 1, 2],
         [(1, "a"), ("a", 1), "zz", 3.5, None, True],
         [frozenset(), frozenset({1}), frozenset({"a", "b"}), frozenset({frozenset({2}), 3}),
-         (frozenset({1}),), "q", 7, frozenset({-1, 2.5, None})],
+         (frozenset({1}),), "q", 7, frozenset([-1, 2.5, None])],
     ]  # fmt: skip
     _calls(
         containers,
@@ -3070,7 +3070,13 @@ def record() -> list[Case]:
     _calls(
         containers,
         "BareContainers",
-        [("floats=[nan, 1]", {"floats": [math.nan, 1]}), ("floats=[inf]", {"floats": [math.inf]})],
+        # One NaN only: CPython hashes a NaN by its address, so the order of a set that holds
+        # a NaN and another item changes from object to object.
+        [
+            ("floats=[nan]", {"floats": [math.nan]}),
+            ("floats=[2.5, 1]", {"floats": [2.5, 1]}),
+            ("floats=[inf]", {"floats": [math.inf]}),
+        ],
     )
     for text in ('{"frozen": [1, 2, 2]}', '{"frozen": [1, "2"]}', '{"bounded": []}', '{"bounded": [1, 2, 3]}',
                  '{"bare_frozenset": [1, [2]]}', '{"bare_tuple": [1, "x"]}', '{"bare_dict": {"a": [1]}}',
@@ -3278,7 +3284,7 @@ def record() -> list[Case]:
     )
     dumped_inputs = [{}, {"number": math.nan}, {"number": math.inf, "count": 10**30}, {"number": 1e16},
                      {"number": 1e-7, "raw": b"a\"\\\n\x7f"}, {"text": "é \x00\"\\/"},
-                     {"numbers": {-1, 7, 3, 100, 0}}, {"numbers": [5, 2**40, -(2**40)]},
+                     {"numbers": set([-1, 7, 3, 100, 0])}, {"numbers": [5, 2**40, -(2**40)]},
                      {"mapping": {"f": 0.1, "t": (1, "x"), "s": {"a"}, "n": None, "b": b"x", "e": Color.RED}},
                      {"inner": {"a": 1}, "path": "rel/p"}, {"number": 123456789.0, "count": -5}, {"raw": b"\xff"}]  # fmt: skip
     _calls(serialization, "Dumped", [(repr(v), v) for v in dumped_inputs])
@@ -3601,7 +3607,7 @@ def record() -> list[Case]:
         ((1, 2), (1, 2.0)), ((float("nan"),), (float("nan"),)), (("a", [1]), ("a", [2])), ((1,), [1]),
         ([1, 2], [1, 3]), ([2], [1, 5]), ([], [0]), ([1, None], [1, None]), ([None], [1]),
         ([{1}], [{1, 2}]), ([Celsius(1.0)], [Celsius(2.0)]), ([Celsius(nan)], [Celsius(1.0)]),
-        ({1, 2}, {1, 2, 3}), ({1}, {2}), ({1, 2}, {2, 1}), ({1}, frozenset({1, 2})),
+        ({1, 2}, set([1, 2, 3])), ({1}, {2}), ({1, 2}, {2, 1}), ({1}, frozenset({1, 2})),
         (frozenset({1, 2}), {1}), ({1}, [1]), (set(), set()),
         (None, None), ({"a": 1}, {"a": 1}), (1, "a"), ("a", 1), (1, None),
         (UUID(int=1), UUID(int=2)), (UUID(int=2), UUID(int=2)), (UUID(int=1), "a"),
@@ -3815,7 +3821,7 @@ def record() -> list[Case]:
         dumps.call(
             f"Dumped {rule!r}",
             "Dumped",
-            encode({"numbers": {1, 2, 3}}),
+            encode({"numbers": set([1, 2, 3])}),
             {k: encode(v) for k, v in rule.items()},
         )
     tuples = {"x": {(1, 2), (3, 4)}}

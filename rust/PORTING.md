@@ -5045,6 +5045,17 @@ that was made to the port, and the first call that then failed.
 - The order of a set of values whose hash the crate does not compute (frozen models,
   extension values without `ExtObject::py_hash`): such items keep the order they were
   added in, after the hashed ones.
+- The order of a set or frozenset that holds a NaN next to other items: CPython hashes a
+  NaN by its address (`_Py_HashPointer`), so `frozenset([nan, 1.0])` iterates as
+  `{1.0, nan}` or `{nan, 1.0}` depending on where the float object lies, also with
+  `PYTHONHASHSEED=0`. The port hashes every NaN as 0, which gives one of the two orders.
+  A set that holds one NaN alone, or no NaN, has its order (cases `containers/validate`
+  "floats=[nan]" and "floats=[2.5, 1]"); `parity/test_stableorder.py` checks that no
+  recorded set holds a NaN next to another item, and that the targets build sets of three
+  or more constants from lists at run time (a set display of constants is a frozenset
+  constant whose order the `.pyc` keeps from the process that wrote it). One field of EOS
+  is a set of floats, `fitness_score` (`optimization/optimization.py:362`): a NaN score
+  next to others has no fixed order in Python either.
 - What Python decides by identity: a value that holds itself, and `[nan] == [nan]`, true
   in Python for the same object and false here (the targets use distinct NaN objects).
   A `Value` has no identity: the same Python object at two places is two values here, and
