@@ -260,16 +260,18 @@ fn python_error(class: &str, message: &str) -> PyErrorValue {
 }
 
 /// The items of `for value in values` after `len(values)`: a sequence, the characters of a
-/// text, the ints of bytes, the keys of a dict.
+/// text (a `str` or a member of a `StrEnum`), the ints of bytes, the keys of a dict.
 fn py_items(values: &Value) -> Result<Vec<Value>, PyErrorValue> {
+    if let Some(text) = values.as_str_like() {
+        return Ok(text
+            .chars()
+            .map(|character| Value::from(character.to_string()))
+            .collect());
+    }
     match values {
         Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
             Ok(items.iter().map(clone_deep).collect())
         }
-        Value::Str(text) => Ok(text
-            .chars()
-            .map(|character| Value::from(character.to_string()))
-            .collect()),
         Value::Bytes(bytes) => Ok(bytes
             .iter()
             .map(|byte| Value::from(i64::from(*byte)))

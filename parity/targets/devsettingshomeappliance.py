@@ -276,6 +276,7 @@ def _load_definition_case() -> Case:
         ("profile tuple", ((1, 2.5), None, None, None)),
         ("profile bytes", (b"ab", None, None, None)),
         ("profile false", (False, None, None, None)),
+        ("profile enum", (ConsumerScheduleMode.DAILY, 1, None, None)),
     ):
         case.call(label, *(encode(arg) for arg in args))
     return case

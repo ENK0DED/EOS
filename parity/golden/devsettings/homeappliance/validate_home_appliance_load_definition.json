@@ -574,6 +574,19 @@
     "type": "TypeError",
     "message": "object of type 'bool' has no len()"
    }
+  },
+  {
+   "label": "profile enum",
+   "args": {
+    "load_profile_power_w": ["enum", "ConsumerScheduleMode", "DAILY"],
+    "load_profile_interval_seconds": 1,
+    "consumption_wh": null,
+    "duration_h": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not str"
+   }
   }
  ]
 }
