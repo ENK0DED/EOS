@@ -405,7 +405,11 @@ impl Pickler {
             self.write(b")");
             return Ok(());
         }
-        let key = key.expect("a tuple with items has a memo key");
+        let Some(key) = key else {
+            return Err(PickleError::Unsupported(
+                "a tuple with items and without a memo key".to_owned(),
+            ));
+        };
         if items.len() <= 3 {
             for item in items {
                 self.save(item)?;

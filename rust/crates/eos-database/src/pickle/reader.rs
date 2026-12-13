@@ -79,6 +79,11 @@ fn unsupported<T>(what: impl Into<String>) -> Result<T, PickleError> {
     Err(PickleError::Unsupported(what.into()))
 }
 
+/// The eight bytes of a float (`read(8)` and the checked length give eight).
+fn eight_bytes(bytes: &[u8]) -> Result<[u8; 8], PickleError> {
+    <[u8; 8]>::try_from(bytes).or_else(|_| unsupported("a float of other than eight bytes"))
+}
+
 struct Unpickler<'a> {
     data: &'a [u8],
     index: usize,
@@ -382,7 +387,10 @@ impl Unpickler<'_> {
         if self.stack.len() <= self.fence() {
             return self.underflow();
         }
-        Ok(self.stack.pop().expect("above the fence"))
+        match self.stack.pop() {
+            Some(value) => Ok(value),
+            None => self.underflow(),
+        }
     }
 
     fn top(&self) -> Result<Value, PickleError> {
@@ -583,7 +591,7 @@ impl Unpickler<'_> {
                     self.stack.push(Value::Int(decode_long(&bytes)));
                 }
                 b'G' => {
-                    let bytes: [u8; 8] = self.read(8)?.try_into().expect("8 bytes");
+                    let bytes = eight_bytes(self.read(8)?)?;
                     self.stack.push(Value::Float(f64::from_be_bytes(bytes)));
                 }
                 0x8c => {
@@ -863,7 +871,7 @@ fn call(callable: &Value, args: &Value) -> Result<Value, PickleError> {
         },
         Known::Scalar => match items.as_slice() {
             [Value::Dtype(dtype), Value::Bytes(data)] if dtype.built.get() && data.len() == 8 => {
-                let bytes: [u8; 8] = data.as_slice().try_into().expect("8 bytes");
+                let bytes = eight_bytes(data)?;
                 Ok(Value::Float64(Rc::new(f64::from_le_bytes(bytes))))
             }
             _ => unsupported("a numpy scalar other than float64"),
