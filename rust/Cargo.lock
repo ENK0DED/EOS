@@ -299,6 +299,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-providersettings"
+version = "0.0.0"
+dependencies = [
+ "eos-core",
+ "eos-coremodel",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-time",
+ "num-bigint",
+]
+
+[[package]]
 name = "eos-pvlib"
 version = "0.0.0"
 dependencies = [

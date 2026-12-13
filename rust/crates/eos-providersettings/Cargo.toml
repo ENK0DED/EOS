@@ -1,0 +1,26 @@
+[package]
+name = "eos-providersettings"
+description = "The settings models of the forecast providers, measurements and adapters of akkudoktoreos, on eos-pydantic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The base model (`PydanticBaseModel`) the settings models build on.
+eos-coremodel.workspace = true
+# `pathlib.Path.resolve` and `Path.is_file` of the import file validators.
+eos-core.workspace = true
+eos-pydantic.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-numeric.workspace = true
+eos-parity.workspace = true
+# The replay helpers of `eos-pydantic/tests/common`, which this crate's tests include.
+num-bigint.workspace = true

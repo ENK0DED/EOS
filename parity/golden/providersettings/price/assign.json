@@ -1,0 +1,2075 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/price/assign",
+ "function": "parity.targets.providersettings:assign",
+ "description": "Assignment with validate_assignment: validators, nested models, computed fields and unknown attributes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "ElecPriceCommonSettings provider='ElecPriceSMARD'",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "ElecPriceSMARD"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ElecPriceCommonSettings(provider='ElecPriceSMARD', akkudoktor=ElecPriceAkkudoktorCommonSettings(), elecpricefixed=ElecPriceFixedCommonSettings(elecprice_marketprice_amt_kwh=ValueTimeWindowSequence(windows=[])), elecpriceimport=ElecPriceImportCommonSettings(import_file_path=None, import_json=None), energycharts=ElecPriceEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=ElecPriceSMARDCommonSettings(filter_id=4169, region='DE'), tibber=ElecPriceTibberCommonSettings(access_token=None, home_id=None), providers=['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "ElecPriceCommonSettings",
+      {
+       "provider": "ElecPriceSMARD",
+       "akkudoktor": [
+        "model",
+        "ElecPriceAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ],
+       "elecpricefixed": [
+        "model",
+        "ElecPriceFixedCommonSettings",
+        {
+         "elecprice_marketprice_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecpriceimport": [
+        "model",
+        "ElecPriceImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "ElecPriceEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "ElecPriceSMARDCommonSettings",
+        {
+         "filter_id": 4169,
+         "region": "DE"
+        },
+        [],
+        null
+       ],
+       "tibber": [
+        "model",
+        "ElecPriceTibberCommonSettings",
+        {
+         "access_token": null,
+         "home_id": null
+        },
+        [],
+        null
+       ]
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "ElecPriceSMARD",
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "ElecPriceSMARD",
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"ElecPriceSMARD\",\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings provider='SMARD'",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "SMARD"
+   },
+   "result": {
+    "error": {
+     "title": "ElecPriceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Value error, Provider 'SMARD' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'].",
+       "input": "SMARD",
+       "ctx": {
+        "error": ["exception", "ValueError", "Provider 'SMARD' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber']."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ElecPriceCommonSettings\nprovider\n  Value error, Provider 'SMARD' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber']. [type=value_error, input_value='SMARD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider 'SMARD' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'].\",\"input\":\"SMARD\",\"ctx\":{\"error\":\"Provider 'SMARD' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ElecPriceCommonSettings(provider=None, akkudoktor=ElecPriceAkkudoktorCommonSettings(), elecpricefixed=ElecPriceFixedCommonSettings(elecprice_marketprice_amt_kwh=ValueTimeWindowSequence(windows=[])), elecpriceimport=ElecPriceImportCommonSettings(import_file_path=None, import_json=None), energycharts=ElecPriceEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=ElecPriceSMARDCommonSettings(filter_id=4169, region='DE'), tibber=ElecPriceTibberCommonSettings(access_token=None, home_id=None), providers=['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ElecPriceCommonSettings",
+      {
+       "provider": null,
+       "akkudoktor": [
+        "model",
+        "ElecPriceAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ],
+       "elecpricefixed": [
+        "model",
+        "ElecPriceFixedCommonSettings",
+        {
+         "elecprice_marketprice_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecpriceimport": [
+        "model",
+        "ElecPriceImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "ElecPriceEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "ElecPriceSMARDCommonSettings",
+        {
+         "filter_id": 4169,
+         "region": "DE"
+        },
+        [],
+        null
+       ],
+       "tibber": [
+        "model",
+        "ElecPriceTibberCommonSettings",
+        {
+         "access_token": null,
+         "home_id": null
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings provider=None",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ElecPriceCommonSettings(provider=None, akkudoktor=ElecPriceAkkudoktorCommonSettings(), elecpricefixed=ElecPriceFixedCommonSettings(elecprice_marketprice_amt_kwh=ValueTimeWindowSequence(windows=[])), elecpriceimport=ElecPriceImportCommonSettings(import_file_path=None, import_json=None), energycharts=ElecPriceEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=ElecPriceSMARDCommonSettings(filter_id=4169, region='DE'), tibber=ElecPriceTibberCommonSettings(access_token=None, home_id=None), providers=['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "ElecPriceCommonSettings",
+      {
+       "provider": null,
+       "akkudoktor": [
+        "model",
+        "ElecPriceAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ],
+       "elecpricefixed": [
+        "model",
+        "ElecPriceFixedCommonSettings",
+        {
+         "elecprice_marketprice_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecpriceimport": [
+        "model",
+        "ElecPriceImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "ElecPriceEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "ElecPriceSMARDCommonSettings",
+        {
+         "filter_id": 4169,
+         "region": "DE"
+        },
+        [],
+        null
+       ],
+       "tibber": [
+        "model",
+        "ElecPriceTibberCommonSettings",
+        {
+         "access_token": null,
+         "home_id": null
+        },
+        [],
+        null
+       ]
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings tibber={'access_token': 'x'}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "tibber",
+    "value": {
+     "access_token": "x"
+    }
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ElecPriceCommonSettings(provider=None, akkudoktor=ElecPriceAkkudoktorCommonSettings(), elecpricefixed=ElecPriceFixedCommonSettings(elecprice_marketprice_amt_kwh=ValueTimeWindowSequence(windows=[])), elecpriceimport=ElecPriceImportCommonSettings(import_file_path=None, import_json=None), energycharts=ElecPriceEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=ElecPriceSMARDCommonSettings(filter_id=4169, region='DE'), tibber=ElecPriceTibberCommonSettings(access_token='x', home_id=None), providers=['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'])"
+     },
+     "fields_set": ["tibber"],
+     "value": [
+      "model",
+      "ElecPriceCommonSettings",
+      {
+       "provider": null,
+       "akkudoktor": [
+        "model",
+        "ElecPriceAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ],
+       "elecpricefixed": [
+        "model",
+        "ElecPriceFixedCommonSettings",
+        {
+         "elecprice_marketprice_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecpriceimport": [
+        "model",
+        "ElecPriceImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "ElecPriceEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "ElecPriceSMARDCommonSettings",
+        {
+         "filter_id": 4169,
+         "region": "DE"
+        },
+        [],
+        null
+       ],
+       "tibber": [
+        "model",
+        "ElecPriceTibberCommonSettings",
+        {
+         "access_token": "x",
+         "home_id": null
+        },
+        ["access_token"],
+        null
+       ]
+      },
+      ["tibber"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": "x",
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": "x",
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":\"x\",\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings smard={'filter_id': 0}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "smard",
+    "value": {
+     "filter_id": 0
+    }
+   },
+   "result": {
+    "error": {
+     "title": "ElecPriceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "smard", "filter_id"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for ElecPriceCommonSettings\nsmard.filter_id\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"smard\",\"filter_id\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ElecPriceCommonSettings(provider=None, akkudoktor=ElecPriceAkkudoktorCommonSettings(), elecpricefixed=ElecPriceFixedCommonSettings(elecprice_marketprice_amt_kwh=ValueTimeWindowSequence(windows=[])), elecpriceimport=ElecPriceImportCommonSettings(import_file_path=None, import_json=None), energycharts=ElecPriceEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=ElecPriceSMARDCommonSettings(filter_id=4169, region='DE'), tibber=ElecPriceTibberCommonSettings(access_token=None, home_id=None), providers=['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ElecPriceCommonSettings",
+      {
+       "provider": null,
+       "akkudoktor": [
+        "model",
+        "ElecPriceAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ],
+       "elecpricefixed": [
+        "model",
+        "ElecPriceFixedCommonSettings",
+        {
+         "elecprice_marketprice_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecpriceimport": [
+        "model",
+        "ElecPriceImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "ElecPriceEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "ElecPriceSMARDCommonSettings",
+        {
+         "filter_id": 4169,
+         "region": "DE"
+        },
+        [],
+        null
+       ],
+       "tibber": [
+        "model",
+        "ElecPriceTibberCommonSettings",
+        {
+         "access_token": null,
+         "home_id": null
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings providers=['x']",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "providers",
+    "value": ["list", "x"]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property 'providers' of 'ElecPriceCommonSettings' object has no setter"
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings unknown=1",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "field": "unknown",
+    "value": 1
+   },
+   "result": {
+    "error": {
+     "title": "ElecPriceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "no_such_attribute",
+       "loc": ["tuple", "unknown"],
+       "msg": "Object has no attribute 'unknown'",
+       "input": 1,
+       "ctx": {
+        "attribute": "unknown"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/no_such_attribute"
+      }
+     ],
+     "str": "1 validation error for ElecPriceCommonSettings\nunknown\n  Object has no attribute 'unknown' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ElecPriceCommonSettings(provider=None, akkudoktor=ElecPriceAkkudoktorCommonSettings(), elecpricefixed=ElecPriceFixedCommonSettings(elecprice_marketprice_amt_kwh=ValueTimeWindowSequence(windows=[])), elecpriceimport=ElecPriceImportCommonSettings(import_file_path=None, import_json=None), energycharts=ElecPriceEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=ElecPriceSMARDCommonSettings(filter_id=4169, region='DE'), tibber=ElecPriceTibberCommonSettings(access_token=None, home_id=None), providers=['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ElecPriceCommonSettings",
+      {
+       "provider": null,
+       "akkudoktor": [
+        "model",
+        "ElecPriceAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ],
+       "elecpricefixed": [
+        "model",
+        "ElecPriceFixedCommonSettings",
+        {
+         "elecprice_marketprice_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecpriceimport": [
+        "model",
+        "ElecPriceImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "ElecPriceEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "ElecPriceSMARDCommonSettings",
+        {
+         "filter_id": 4169,
+         "region": "DE"
+        },
+        [],
+        null
+       ],
+       "tibber": [
+        "model",
+        "ElecPriceTibberCommonSettings",
+        {
+         "access_token": null,
+         "home_id": null
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "akkudoktor": {},
+       "elecpricefixed": {
+        "elecprice_marketprice_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "elecpriceimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {
+        "filter_id": 4169,
+        "region": "DE"
+       },
+       "tibber": {
+        "access_token": null,
+        "home_id": null
+       },
+       "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings bidding_zone='FR'",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "field": "bidding_zone",
+    "value": "FR"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ElecPriceEnergyChartsCommonSettings(bidding_zone='FR')"
+     },
+     "fields_set": ["bidding_zone"],
+     "value": [
+      "model",
+      "ElecPriceEnergyChartsCommonSettings",
+      {
+       "bidding_zone": "FR"
+      },
+      ["bidding_zone"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "bidding_zone": "FR"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "bidding_zone": "FR"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"bidding_zone\":\"FR\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings bidding_zone='fr'",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "field": "bidding_zone",
+    "value": "fr"
+   },
+   "result": {
+    "error": {
+     "title": "ElecPriceEnergyChartsCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "bidding_zone"],
+       "msg": "Input should be 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
+       "input": "fr",
+       "ctx": {
+        "expected": "'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for ElecPriceEnergyChartsCommonSettings\nbidding_zone\n  Input should be 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI' [type=enum, input_value='fr', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"bidding_zone\"],\"msg\":\"Input should be 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'\",\"input\":\"fr\",\"ctx\":{\"expected\":\"'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ElecPriceEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ElecPriceEnergyChartsCommonSettings",
+      {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "bidding_zone": "DE-LU"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"bidding_zone\":\"DE-LU\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings import_file_path='/etc/passwd'",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "field": "import_file_path",
+    "value": "/etc/passwd"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ElecPriceImportCommonSettings(import_file_path=PosixPath('/etc/passwd'), import_json=None)"
+     },
+     "fields_set": ["import_file_path"],
+     "value": [
+      "model",
+      "ElecPriceImportCommonSettings",
+      {
+       "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+       "import_json": null
+      },
+      ["import_file_path"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+       "import_json": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "import_file_path": "/etc/passwd",
+       "import_json": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"import_file_path\":\"/etc/passwd\",\"import_json\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings import_file_path='/etc'",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "field": "import_file_path",
+    "value": "/etc"
+   },
+   "result": {
+    "error": {
+     "title": "ElecPriceImportCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "import_file_path"],
+       "msg": "Value error, Import file path '/etc' is not a file.",
+       "input": "/etc",
+       "ctx": {
+        "error": ["exception", "ValueError", "Import file path '/etc' is not a file."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ElecPriceImportCommonSettings\nimport_file_path\n  Value error, Import file path '/etc' is not a file. [type=value_error, input_value='/etc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"import_file_path\"],\"msg\":\"Value error, Import file path '/etc' is not a file.\",\"input\":\"/etc\",\"ctx\":{\"error\":\"Import file path '/etc' is not a file.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ElecPriceImportCommonSettings(import_file_path=None, import_json=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ElecPriceImportCommonSettings",
+      {
+       "import_file_path": null,
+       "import_json": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "import_file_path": null,
+       "import_json": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "import_file_path": null,
+       "import_json": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"import_file_path\":null,\"import_json\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings filter_id='12'",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "field": "filter_id",
+    "value": "12"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ElecPriceSMARDCommonSettings(filter_id=12, region='DE')"
+     },
+     "fields_set": ["filter_id"],
+     "value": [
+      "model",
+      "ElecPriceSMARDCommonSettings",
+      {
+       "filter_id": 12,
+       "region": "DE"
+      },
+      ["filter_id"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "filter_id": 12,
+       "region": "DE"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "filter_id": 12,
+       "region": "DE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"filter_id\":12,\"region\":\"DE\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings region='X'",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "field": "region",
+    "value": "X"
+   },
+   "result": {
+    "error": {
+     "title": "ElecPriceSMARDCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "region"],
+       "msg": "String should have at least 2 characters",
+       "input": "X",
+       "ctx": {
+        "min_length": 2
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for ElecPriceSMARDCommonSettings\nregion\n  String should have at least 2 characters [type=string_too_short, input_value='X', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"region\"],\"msg\":\"String should have at least 2 characters\",\"input\":\"X\",\"ctx\":{\"min_length\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ElecPriceSMARDCommonSettings(filter_id=4169, region='DE')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ElecPriceSMARDCommonSettings",
+      {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "filter_id": 4169,
+       "region": "DE"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "filter_id": 4169,
+       "region": "DE"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"filter_id\":4169,\"region\":\"DE\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings provider='ElecFeeImport'",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "ElecFeeImport"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ElecFeeCommonSettings(provider='ElecFeeImport', elecfeefixed=ElecFeeFixedCommonSettings(consumption_amt_kwh=ValueTimeWindowSequence(windows=[]), consumption_percent_amt=ValueTimeWindowSequence(windows=[]), feedin_amt_kwh=ValueTimeWindowSequence(windows=[]), feedin_percent_amt=ValueTimeWindowSequence(windows=[])), elecfeeimport=ElecFeeImportCommonSettings(import_file_path=None, import_json=None), providers=['ElecFeeFixed', 'ElecFeeImport'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "ElecFeeCommonSettings",
+      {
+       "provider": "ElecFeeImport",
+       "elecfeefixed": [
+        "model",
+        "ElecFeeFixedCommonSettings",
+        {
+         "consumption_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ],
+         "consumption_percent_amt": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ],
+         "feedin_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ],
+         "feedin_percent_amt": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecfeeimport": [
+        "model",
+        "ElecFeeImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ]
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "ElecFeeImport",
+       "elecfeefixed": {
+        "consumption_amt_kwh": {
+         "windows": ["list"]
+        },
+        "consumption_percent_amt": {
+         "windows": ["list"]
+        },
+        "feedin_amt_kwh": {
+         "windows": ["list"]
+        },
+        "feedin_percent_amt": {
+         "windows": ["list"]
+        }
+       },
+       "elecfeeimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "ElecFeeImport",
+       "elecfeefixed": {
+        "consumption_amt_kwh": {
+         "windows": ["list"]
+        },
+        "consumption_percent_amt": {
+         "windows": ["list"]
+        },
+        "feedin_amt_kwh": {
+         "windows": ["list"]
+        },
+        "feedin_percent_amt": {
+         "windows": ["list"]
+        }
+       },
+       "elecfeeimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"ElecFeeImport\",\"elecfeefixed\":{\"consumption_amt_kwh\":{\"windows\":[]},\"consumption_percent_amt\":{\"windows\":[]},\"feedin_amt_kwh\":{\"windows\":[]},\"feedin_percent_amt\":{\"windows\":[]}},\"elecfeeimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"ElecFeeFixed\",\"ElecFeeImport\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings provider='x'",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "ElecFeeCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Value error, Provider 'x' is not a valid electricity fees provider: ['ElecFeeFixed', 'ElecFeeImport'].",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "Provider 'x' is not a valid electricity fees provider: ['ElecFeeFixed', 'ElecFeeImport']."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ElecFeeCommonSettings\nprovider\n  Value error, Provider 'x' is not a valid electricity fees provider: ['ElecFeeFixed', 'ElecFeeImport']. [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider 'x' is not a valid electricity fees provider: ['ElecFeeFixed', 'ElecFeeImport'].\",\"input\":\"x\",\"ctx\":{\"error\":\"Provider 'x' is not a valid electricity fees provider: ['ElecFeeFixed', 'ElecFeeImport'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ElecFeeCommonSettings(provider=None, elecfeefixed=ElecFeeFixedCommonSettings(consumption_amt_kwh=ValueTimeWindowSequence(windows=[]), consumption_percent_amt=ValueTimeWindowSequence(windows=[]), feedin_amt_kwh=ValueTimeWindowSequence(windows=[]), feedin_percent_amt=ValueTimeWindowSequence(windows=[])), elecfeeimport=ElecFeeImportCommonSettings(import_file_path=None, import_json=None), providers=['ElecFeeFixed', 'ElecFeeImport'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ElecFeeCommonSettings",
+      {
+       "provider": null,
+       "elecfeefixed": [
+        "model",
+        "ElecFeeFixedCommonSettings",
+        {
+         "consumption_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ],
+         "consumption_percent_amt": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ],
+         "feedin_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ],
+         "feedin_percent_amt": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "elecfeeimport": [
+        "model",
+        "ElecFeeImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "elecfeefixed": {
+        "consumption_amt_kwh": {
+         "windows": ["list"]
+        },
+        "consumption_percent_amt": {
+         "windows": ["list"]
+        },
+        "feedin_amt_kwh": {
+         "windows": ["list"]
+        },
+        "feedin_percent_amt": {
+         "windows": ["list"]
+        }
+       },
+       "elecfeeimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "elecfeefixed": {
+        "consumption_amt_kwh": {
+         "windows": ["list"]
+        },
+        "consumption_percent_amt": {
+         "windows": ["list"]
+        },
+        "feedin_amt_kwh": {
+         "windows": ["list"]
+        },
+        "feedin_percent_amt": {
+         "windows": ["list"]
+        }
+       },
+       "elecfeeimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"elecfeefixed\":{\"consumption_amt_kwh\":{\"windows\":[]},\"consumption_percent_amt\":{\"windows\":[]},\"feedin_amt_kwh\":{\"windows\":[]},\"feedin_percent_amt\":{\"windows\":[]}},\"elecfeeimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"ElecFeeFixed\",\"ElecFeeImport\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings direct_marketing_enabled='on'",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {},
+    "field": "direct_marketing_enabled",
+    "value": "on"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "FeedInTariffCommonSettings(direct_marketing_enabled=True, provider=None, feedintarifffixed=FeedInTariffFixedCommonSettings(feed_in_tariff_amt_kwh=ValueTimeWindowSequence(windows=[])), feedintariffimport=FeedInTariffImportCommonSettings(import_file_path=None, import_json=None), dvhubonline=FeedInTariffDvhubOnlineCommonSettings(base_url='https://dvhub.online', zone='DE-LU'), energycharts=FeedInTariffEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=FeedInTariffSMARDCommonSettings(), providers=['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber'])"
+     },
+     "fields_set": ["direct_marketing_enabled"],
+     "value": [
+      "model",
+      "FeedInTariffCommonSettings",
+      {
+       "direct_marketing_enabled": true,
+       "provider": null,
+       "feedintarifffixed": [
+        "model",
+        "FeedInTariffFixedCommonSettings",
+        {
+         "feed_in_tariff_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "feedintariffimport": [
+        "model",
+        "FeedInTariffImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "dvhubonline": [
+        "model",
+        "FeedInTariffDvhubOnlineCommonSettings",
+        {
+         "base_url": "https://dvhub.online",
+         "zone": "DE-LU"
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "FeedInTariffEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "FeedInTariffSMARDCommonSettings",
+        {},
+        [],
+        null
+       ]
+      },
+      ["direct_marketing_enabled"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "direct_marketing_enabled": true,
+       "provider": null,
+       "feedintarifffixed": {
+        "feed_in_tariff_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "feedintariffimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "dvhubonline": {
+        "base_url": "https://dvhub.online",
+        "zone": "DE-LU"
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {},
+       "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "direct_marketing_enabled": true,
+       "provider": null,
+       "feedintarifffixed": {
+        "feed_in_tariff_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "feedintariffimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "dvhubonline": {
+        "base_url": "https://dvhub.online",
+        "zone": "DE-LU"
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {},
+       "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"direct_marketing_enabled\":true,\"provider\":null,\"feedintarifffixed\":{\"feed_in_tariff_amt_kwh\":{\"windows\":[]}},\"feedintariffimport\":{\"import_file_path\":null,\"import_json\":null},\"dvhubonline\":{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{},\"providers\":[\"FeedInTariffAkkudoktor\",\"FeedInTariffDvhubOnline\",\"FeedInTariffEnergyCharts\",\"FeedInTariffFixed\",\"FeedInTariffImport\",\"FeedInTariffSMARD\",\"FeedInTariffTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings provider='FeedInTariffTibber'",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "FeedInTariffTibber"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "FeedInTariffCommonSettings(direct_marketing_enabled=False, provider='FeedInTariffTibber', feedintarifffixed=FeedInTariffFixedCommonSettings(feed_in_tariff_amt_kwh=ValueTimeWindowSequence(windows=[])), feedintariffimport=FeedInTariffImportCommonSettings(import_file_path=None, import_json=None), dvhubonline=FeedInTariffDvhubOnlineCommonSettings(base_url='https://dvhub.online', zone='DE-LU'), energycharts=FeedInTariffEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=FeedInTariffSMARDCommonSettings(), providers=['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "FeedInTariffCommonSettings",
+      {
+       "direct_marketing_enabled": false,
+       "provider": "FeedInTariffTibber",
+       "feedintarifffixed": [
+        "model",
+        "FeedInTariffFixedCommonSettings",
+        {
+         "feed_in_tariff_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "feedintariffimport": [
+        "model",
+        "FeedInTariffImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "dvhubonline": [
+        "model",
+        "FeedInTariffDvhubOnlineCommonSettings",
+        {
+         "base_url": "https://dvhub.online",
+         "zone": "DE-LU"
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "FeedInTariffEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "FeedInTariffSMARDCommonSettings",
+        {},
+        [],
+        null
+       ]
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "direct_marketing_enabled": false,
+       "provider": "FeedInTariffTibber",
+       "feedintarifffixed": {
+        "feed_in_tariff_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "feedintariffimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "dvhubonline": {
+        "base_url": "https://dvhub.online",
+        "zone": "DE-LU"
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {},
+       "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "direct_marketing_enabled": false,
+       "provider": "FeedInTariffTibber",
+       "feedintarifffixed": {
+        "feed_in_tariff_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "feedintariffimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "dvhubonline": {
+        "base_url": "https://dvhub.online",
+        "zone": "DE-LU"
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {},
+       "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"direct_marketing_enabled\":false,\"provider\":\"FeedInTariffTibber\",\"feedintarifffixed\":{\"feed_in_tariff_amt_kwh\":{\"windows\":[]}},\"feedintariffimport\":{\"import_file_path\":null,\"import_json\":null},\"dvhubonline\":{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{},\"providers\":[\"FeedInTariffAkkudoktor\",\"FeedInTariffDvhubOnline\",\"FeedInTariffEnergyCharts\",\"FeedInTariffFixed\",\"FeedInTariffImport\",\"FeedInTariffSMARD\",\"FeedInTariffTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings provider='FeedInTariffResidual'",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "FeedInTariffResidual"
+   },
+   "result": {
+    "error": {
+     "title": "FeedInTariffCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Value error, Provider 'FeedInTariffResidual' is not a valid feed in tariff provider: ['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber'].",
+       "input": "FeedInTariffResidual",
+       "ctx": {
+        "error": ["exception", "ValueError", "Provider 'FeedInTariffResidual' is not a valid feed in tariff provider: ['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber']."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FeedInTariffCommonSettings\nprovider\n  Value error, Provider 'FeedInTariffResidual' is not a valid feed in tariff provider: ['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber']. [type=value_error, input_value='FeedInTariffResidual', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider 'FeedInTariffResidual' is not a valid feed in tariff provider: ['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber'].\",\"input\":\"FeedInTariffResidual\",\"ctx\":{\"error\":\"Provider 'FeedInTariffResidual' is not a valid feed in tariff provider: ['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "FeedInTariffCommonSettings(direct_marketing_enabled=False, provider=None, feedintarifffixed=FeedInTariffFixedCommonSettings(feed_in_tariff_amt_kwh=ValueTimeWindowSequence(windows=[])), feedintariffimport=FeedInTariffImportCommonSettings(import_file_path=None, import_json=None), dvhubonline=FeedInTariffDvhubOnlineCommonSettings(base_url='https://dvhub.online', zone='DE-LU'), energycharts=FeedInTariffEnergyChartsCommonSettings(bidding_zone=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>), smard=FeedInTariffSMARDCommonSettings(), providers=['FeedInTariffAkkudoktor', 'FeedInTariffDvhubOnline', 'FeedInTariffEnergyCharts', 'FeedInTariffFixed', 'FeedInTariffImport', 'FeedInTariffSMARD', 'FeedInTariffTibber'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "FeedInTariffCommonSettings",
+      {
+       "direct_marketing_enabled": false,
+       "provider": null,
+       "feedintarifffixed": [
+        "model",
+        "FeedInTariffFixedCommonSettings",
+        {
+         "feed_in_tariff_amt_kwh": [
+          "model",
+          "ValueTimeWindowSequence",
+          {
+           "windows": ["list"]
+          },
+          [],
+          null
+         ]
+        },
+        [],
+        null
+       ],
+       "feedintariffimport": [
+        "model",
+        "FeedInTariffImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "dvhubonline": [
+        "model",
+        "FeedInTariffDvhubOnlineCommonSettings",
+        {
+         "base_url": "https://dvhub.online",
+         "zone": "DE-LU"
+        },
+        [],
+        null
+       ],
+       "energycharts": [
+        "model",
+        "FeedInTariffEnergyChartsCommonSettings",
+        {
+         "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+        },
+        [],
+        null
+       ],
+       "smard": [
+        "model",
+        "FeedInTariffSMARDCommonSettings",
+        {},
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "direct_marketing_enabled": false,
+       "provider": null,
+       "feedintarifffixed": {
+        "feed_in_tariff_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "feedintariffimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "dvhubonline": {
+        "base_url": "https://dvhub.online",
+        "zone": "DE-LU"
+       },
+       "energycharts": {
+        "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+       },
+       "smard": {},
+       "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "direct_marketing_enabled": false,
+       "provider": null,
+       "feedintarifffixed": {
+        "feed_in_tariff_amt_kwh": {
+         "windows": ["list"]
+        }
+       },
+       "feedintariffimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "dvhubonline": {
+        "base_url": "https://dvhub.online",
+        "zone": "DE-LU"
+       },
+       "energycharts": {
+        "bidding_zone": "DE-LU"
+       },
+       "smard": {},
+       "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"direct_marketing_enabled\":false,\"provider\":null,\"feedintarifffixed\":{\"feed_in_tariff_amt_kwh\":{\"windows\":[]}},\"feedintariffimport\":{\"import_file_path\":null,\"import_json\":null},\"dvhubonline\":{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{},\"providers\":[\"FeedInTariffAkkudoktor\",\"FeedInTariffDvhubOnline\",\"FeedInTariffEnergyCharts\",\"FeedInTariffFixed\",\"FeedInTariffImport\",\"FeedInTariffSMARD\",\"FeedInTariffTibber\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings zone=5",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {},
+    "field": "zone",
+    "value": 5
+   },
+   "result": {
+    "error": {
+     "title": "FeedInTariffDvhubOnlineCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "zone"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for FeedInTariffDvhubOnlineCommonSettings\nzone\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"zone\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "FeedInTariffDvhubOnlineCommonSettings(base_url='https://dvhub.online', zone='DE-LU')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "FeedInTariffDvhubOnlineCommonSettings",
+      {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"}"
+     }
+    }
+   }
+  }
+ ]
+}

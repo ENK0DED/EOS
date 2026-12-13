@@ -1,0 +1,4137 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/price/dump",
+ "function": "parity.targets.providersettings:dump",
+ "description": "The overridden model_dump and model_dump_json of PydanticBaseModel with the options callers pass: mode, by_alias, exclude_unset, exclude_defaults, exclude_none, include_computed_fields, indent.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceAkkudoktorCommonSettings #0 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "DE-LU"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #1 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"bidding_zone\": \"DE-LU\"\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceEnergyChartsCommonSettings #2 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceEnergyChartsCommonSettings",
+    "data": {
+     "bidding_zone": "AT"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"bidding_zone\": \"AT\"\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #3 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"import_file_path\": null,\n  \"import_json\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": "/etc/passwd",
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": "/etc/passwd",
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #4 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd",
+     "import_json": "{}"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"import_file_path\": \"/etc/passwd\",\n  \"import_json\": \"{}\"\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": "/proc/version",
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"]
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"]
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"]
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": "/proc/version"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/proc/version\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceImportCommonSettings #5 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceImportCommonSettings",
+    "data": {
+     "import_file_path": ["path", "PosixPath", "/proc/version"]
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/proc/version"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"import_file_path\": \"/proc/version\",\n  \"import_json\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 4169,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 4169, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 4169,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 4169, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 4169,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 4169, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 4169,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 4169, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 4169,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 4169, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 4169,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 4169, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #6 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 4169,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"filter_id\": 4169,\n  \"region\": \"DE\"\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7, \"region\": \"DE\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7
+     }
+    },
+    "json": {
+     "ok": "{\"filter_id\": 7}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceSMARDCommonSettings #7 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceSMARDCommonSettings",
+    "data": {
+     "filter_id": "7"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "filter_id": 7,
+      "region": "DE"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"filter_id\": 7,\n  \"region\": \"DE\"\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret",
+      "home_id": null
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\", \"home_id\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret",
+      "home_id": null
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\", \"home_id\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret",
+      "home_id": null
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\", \"home_id\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret"
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret"
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret"
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret",
+      "home_id": null
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\", \"home_id\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret",
+      "home_id": null
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\", \"home_id\": null}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret"
+     }
+    },
+    "json": {
+     "ok": "{\"access_token\": \"secret\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceTibberCommonSettings #8 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceTibberCommonSettings",
+    "data": {
+     "access_token": "secret"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "access_token": "secret",
+      "home_id": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"access_token\": \"secret\",\n  \"home_id\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": null
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": null}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": "DE-LU"
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": null
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": null}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": null
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": null}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {}
+      },
+      "elecpriceimport": {},
+      "energycharts": {},
+      "smard": {},
+      "tibber": {},
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {},
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {},
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": null
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": null}}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": null
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": null}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {}
+      },
+      "elecpriceimport": {},
+      "energycharts": {},
+      "smard": {},
+      "tibber": {},
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #9 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": null
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": null,\n  \"akkudoktor\": {},\n  \"elecpricefixed\": {\n    \"elecprice_marketprice_amt_kwh\": {\n      \"windows\": []\n    }\n  },\n  \"elecpriceimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"energycharts\": {\n    \"bidding_zone\": \"DE-LU\"\n  },\n  \"smard\": {\n    \"filter_id\": 4169,\n    \"region\": \"DE\"\n  },\n  \"tibber\": {\n    \"access_token\": null,\n    \"home_id\": null\n  },\n  \"providers\": [\n    \"ElecPriceAkkudoktor\",\n    \"ElecPriceEnergyCharts\",\n    \"ElecPriceFixed\",\n    \"ElecPriceImport\",\n    \"ElecPriceResidualLoad\",\n    \"ElecPriceSMARD\",\n    \"ElecPriceTibber\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'mode': 'json'}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": "DE-LU"
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'by_alias': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "tibber": {
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"tibber\": {\"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {}
+      },
+      "elecpriceimport": {},
+      "energycharts": {},
+      "smard": {},
+      "tibber": {
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {\"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {},
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": "h"
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": \"h\"}}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {}
+      },
+      "elecpriceimport": {},
+      "energycharts": {},
+      "smard": {},
+      "tibber": {
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecPriceTibber\", \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {\"home_id\": \"h\"}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecPriceCommonSettings #10 {'indent': 2}",
+   "args": {
+    "model": "ElecPriceCommonSettings",
+    "data": {
+     "provider": "ElecPriceTibber",
+     "tibber": {
+      "home_id": "h"
+     }
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecPriceTibber",
+      "akkudoktor": {},
+      "elecpricefixed": {
+       "elecprice_marketprice_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {
+       "filter_id": 4169,
+       "region": "DE"
+      },
+      "tibber": {
+       "access_token": null,
+       "home_id": "h"
+      },
+      "providers": ["list", "ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceFixed", "ElecPriceImport", "ElecPriceResidualLoad", "ElecPriceSMARD", "ElecPriceTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": \"ElecPriceTibber\",\n  \"akkudoktor\": {},\n  \"elecpricefixed\": {\n    \"elecprice_marketprice_amt_kwh\": {\n      \"windows\": []\n    }\n  },\n  \"elecpriceimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"energycharts\": {\n    \"bidding_zone\": \"DE-LU\"\n  },\n  \"smard\": {\n    \"filter_id\": 4169,\n    \"region\": \"DE\"\n  },\n  \"tibber\": {\n    \"access_token\": null,\n    \"home_id\": \"h\"\n  },\n  \"providers\": [\n    \"ElecPriceAkkudoktor\",\n    \"ElecPriceEnergyCharts\",\n    \"ElecPriceFixed\",\n    \"ElecPriceImport\",\n    \"ElecPriceResidualLoad\",\n    \"ElecPriceSMARD\",\n    \"ElecPriceTibber\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {
+        "windows": ["list"]
+       },
+       "consumption_percent_amt": {
+        "windows": ["list"]
+       },
+       "feedin_amt_kwh": {
+        "windows": ["list"]
+       },
+       "feedin_percent_amt": {
+        "windows": ["list"]
+       }
+      },
+      "elecfeeimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": []}, \"consumption_percent_amt\": {\"windows\": []}, \"feedin_amt_kwh\": {\"windows\": []}, \"feedin_percent_amt\": {\"windows\": []}}, \"elecfeeimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'mode': 'json'}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {
+        "windows": ["list"]
+       },
+       "consumption_percent_amt": {
+        "windows": ["list"]
+       },
+       "feedin_amt_kwh": {
+        "windows": ["list"]
+       },
+       "feedin_percent_amt": {
+        "windows": ["list"]
+       }
+      },
+      "elecfeeimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": []}, \"consumption_percent_amt\": {\"windows\": []}, \"feedin_amt_kwh\": {\"windows\": []}, \"feedin_percent_amt\": {\"windows\": []}}, \"elecfeeimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'by_alias': True}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {
+        "windows": ["list"]
+       },
+       "consumption_percent_amt": {
+        "windows": ["list"]
+       },
+       "feedin_amt_kwh": {
+        "windows": ["list"]
+       },
+       "feedin_percent_amt": {
+        "windows": ["list"]
+       }
+      },
+      "elecfeeimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": []}, \"consumption_percent_amt\": {\"windows\": []}, \"feedin_amt_kwh\": {\"windows\": []}, \"feedin_percent_amt\": {\"windows\": []}}, \"elecfeeimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {},
+       "consumption_percent_amt": {},
+       "feedin_amt_kwh": {},
+       "feedin_percent_amt": {}
+      },
+      "elecfeeimport": {},
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {}, \"consumption_percent_amt\": {}, \"feedin_amt_kwh\": {}, \"feedin_percent_amt\": {}}, \"elecfeeimport\": {}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'exclude_none': True}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {
+        "windows": ["list"]
+       },
+       "consumption_percent_amt": {
+        "windows": ["list"]
+       },
+       "feedin_amt_kwh": {
+        "windows": ["list"]
+       },
+       "feedin_percent_amt": {
+        "windows": ["list"]
+       }
+      },
+      "elecfeeimport": {},
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": []}, \"consumption_percent_amt\": {\"windows\": []}, \"feedin_amt_kwh\": {\"windows\": []}, \"feedin_percent_amt\": {\"windows\": []}}, \"elecfeeimport\": {}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {
+        "windows": ["list"]
+       },
+       "consumption_percent_amt": {
+        "windows": ["list"]
+       },
+       "feedin_amt_kwh": {
+        "windows": ["list"]
+       },
+       "feedin_percent_amt": {
+        "windows": ["list"]
+       }
+      },
+      "elecfeeimport": {
+       "import_file_path": null,
+       "import_json": null
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": []}, \"consumption_percent_amt\": {\"windows\": []}, \"feedin_amt_kwh\": {\"windows\": []}, \"feedin_percent_amt\": {\"windows\": []}}, \"elecfeeimport\": {\"import_file_path\": null, \"import_json\": null}}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {
+        "windows": ["list"]
+       },
+       "consumption_percent_amt": {
+        "windows": ["list"]
+       },
+       "feedin_amt_kwh": {
+        "windows": ["list"]
+       },
+       "feedin_percent_amt": {
+        "windows": ["list"]
+       }
+      },
+      "elecfeeimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": []}, \"consumption_percent_amt\": {\"windows\": []}, \"feedin_amt_kwh\": {\"windows\": []}, \"feedin_percent_amt\": {\"windows\": []}}, \"elecfeeimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {},
+       "consumption_percent_amt": {},
+       "feedin_amt_kwh": {},
+       "feedin_percent_amt": {}
+      },
+      "elecfeeimport": {},
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"ElecFeeFixed\", \"elecfeefixed\": {\"consumption_amt_kwh\": {}, \"consumption_percent_amt\": {}, \"feedin_amt_kwh\": {}, \"feedin_percent_amt\": {}}, \"elecfeeimport\": {}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeCommonSettings #11 {'indent': 2}",
+   "args": {
+    "model": "ElecFeeCommonSettings",
+    "data": {
+     "provider": "ElecFeeFixed"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "ElecFeeFixed",
+      "elecfeefixed": {
+       "consumption_amt_kwh": {
+        "windows": ["list"]
+       },
+       "consumption_percent_amt": {
+        "windows": ["list"]
+       },
+       "feedin_amt_kwh": {
+        "windows": ["list"]
+       },
+       "feedin_percent_amt": {
+        "windows": ["list"]
+       }
+      },
+      "elecfeeimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "ElecFeeFixed", "ElecFeeImport"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": \"ElecFeeFixed\",\n  \"elecfeefixed\": {\n    \"consumption_amt_kwh\": {\n      \"windows\": []\n    },\n    \"consumption_percent_amt\": {\n      \"windows\": []\n    },\n    \"feedin_amt_kwh\": {\n      \"windows\": []\n    },\n    \"feedin_percent_amt\": {\n      \"windows\": []\n    }\n  },\n  \"elecfeeimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"providers\": [\n    \"ElecFeeFixed\",\n    \"ElecFeeImport\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'mode': 'json'}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'by_alias': True}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'exclude_unset': True}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'exclude_defaults': True}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'exclude_none': True}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'include_computed_fields': False}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"[]\"}"
+    }
+   }
+  },
+  {
+   "label": "ElecFeeImportCommonSettings #12 {'indent': 2}",
+   "args": {
+    "model": "ElecFeeImportCommonSettings",
+    "data": {
+     "import_json": "[]"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "[]"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"import_file_path\": null,\n  \"import_json\": \"[]\"\n}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "base_url": "https://dvhub.online",
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"base_url\": \"https://dvhub.online\", \"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'mode': 'json'}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "base_url": "https://dvhub.online",
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"base_url\": \"https://dvhub.online\", \"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'by_alias': True}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "base_url": "https://dvhub.online",
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"base_url\": \"https://dvhub.online\", \"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'exclude_unset': True}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'exclude_defaults': True}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'exclude_none': True}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "base_url": "https://dvhub.online",
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"base_url\": \"https://dvhub.online\", \"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'include_computed_fields': False}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "base_url": "https://dvhub.online",
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"base_url\": \"https://dvhub.online\", \"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "base_url": "https://dvhub.online",
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"base_url\": \"https://dvhub.online\", \"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\"zone\": \"AT\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffDvhubOnlineCommonSettings #13 {'indent': 2}",
+   "args": {
+    "model": "FeedInTariffDvhubOnlineCommonSettings",
+    "data": {
+     "zone": "AT"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "base_url": "https://dvhub.online",
+      "zone": "AT"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"base_url\": \"https://dvhub.online\",\n  \"zone\": \"AT\"\n}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'mode': 'json'}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": "DE-LU"
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'by_alias': True}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'exclude_unset': True}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'exclude_defaults': True}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'exclude_none': True}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'include_computed_fields': False}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\"bidding_zone\": \"DE-LU\"}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffEnergyChartsCommonSettings #14 {'indent': 2}",
+   "args": {
+    "model": "FeedInTariffEnergyChartsCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"bidding_zone\": \"DE-LU\"\n}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "provider": null,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "feedintariffimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "dvhubonline": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"provider\": null, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": []}}, \"feedintariffimport\": {\"import_file_path\": null, \"import_json\": null}, \"dvhubonline\": {\"base_url\": \"https://dvhub.online\", \"zone\": \"DE-LU\"}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {}, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'mode': 'json'}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "provider": null,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "feedintariffimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "dvhubonline": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      "energycharts": {
+       "bidding_zone": "DE-LU"
+      },
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"provider\": null, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": []}}, \"feedintariffimport\": {\"import_file_path\": null, \"import_json\": null}, \"dvhubonline\": {\"base_url\": \"https://dvhub.online\", \"zone\": \"DE-LU\"}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {}, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'by_alias': True}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "provider": null,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "feedintariffimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "dvhubonline": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"provider\": null, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": []}}, \"feedintariffimport\": {\"import_file_path\": null, \"import_json\": null}, \"dvhubonline\": {\"base_url\": \"https://dvhub.online\", \"zone\": \"DE-LU\"}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {}, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'exclude_unset': True}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'exclude_defaults': True}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {}
+      },
+      "feedintariffimport": {},
+      "dvhubonline": {},
+      "energycharts": {},
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'exclude_none': True}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "feedintariffimport": {},
+      "dvhubonline": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": []}}, \"feedintariffimport\": {}, \"dvhubonline\": {\"base_url\": \"https://dvhub.online\", \"zone\": \"DE-LU\"}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {}, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'include_computed_fields': False}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "provider": null,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "feedintariffimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "dvhubonline": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {}
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"provider\": null, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": []}}, \"feedintariffimport\": {\"import_file_path\": null, \"import_json\": null}, \"dvhubonline\": {\"base_url\": \"https://dvhub.online\", \"zone\": \"DE-LU\"}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {}}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "provider": null,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "feedintariffimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "dvhubonline": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"provider\": null, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": []}}, \"feedintariffimport\": {\"import_file_path\": null, \"import_json\": null}, \"dvhubonline\": {\"base_url\": \"https://dvhub.online\", \"zone\": \"DE-LU\"}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {}, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {}
+      },
+      "feedintariffimport": {},
+      "dvhubonline": {},
+      "energycharts": {},
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\"direct_marketing_enabled\": true, \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}, \"providers\": [\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]}"
+    }
+   }
+  },
+  {
+   "label": "FeedInTariffCommonSettings #15 {'indent': 2}",
+   "args": {
+    "model": "FeedInTariffCommonSettings",
+    "data": {
+     "direct_marketing_enabled": true
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "direct_marketing_enabled": true,
+      "provider": null,
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": ["list"]
+       }
+      },
+      "feedintariffimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "dvhubonline": {
+       "base_url": "https://dvhub.online",
+       "zone": "DE-LU"
+      },
+      "energycharts": {
+       "bidding_zone": ["enum", "EnergyChartsBiddingZones", "DE_LU"]
+      },
+      "smard": {},
+      "providers": ["list", "FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"direct_marketing_enabled\": true,\n  \"provider\": null,\n  \"feedintarifffixed\": {\n    \"feed_in_tariff_amt_kwh\": {\n      \"windows\": []\n    }\n  },\n  \"feedintariffimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"dvhubonline\": {\n    \"base_url\": \"https://dvhub.online\",\n    \"zone\": \"DE-LU\"\n  },\n  \"energycharts\": {\n    \"bidding_zone\": \"DE-LU\"\n  },\n  \"smard\": {},\n  \"providers\": [\n    \"FeedInTariffAkkudoktor\",\n    \"FeedInTariffDvhubOnline\",\n    \"FeedInTariffEnergyCharts\",\n    \"FeedInTariffFixed\",\n    \"FeedInTariffImport\",\n    \"FeedInTariffSMARD\",\n    \"FeedInTariffTibber\"\n  ]\n}"
+    }
+   }
+  }
+ ]
+}

@@ -530,5 +530,11 @@ TARGETS = {
             "parity.targets.emplanplan",
             "EnergyManagementPlan and ResourceStatus of akkudoktoreos.core.emplan",
         ),
+        Target(
+            "providersettings",
+            "providersettings",
+            "parity.targets.providersettings",
+            "the settings models of the forecast providers, measurements and adapters",
+        ),
     )
 }

@@ -9499,3 +9499,65 @@ nesting depth of the JSON reader (`optimization/validate_json_limits`, skipped).
 - `_ignored_search_settings` is a static set of the crate, as the module global is one of
   the process (`ignored_search_settings`, `set_ignored_search_settings` read and replace
   it).
+## Settings models of the providers, measurements and adapters (`eos-providersettings`)
+
+The `SettingsBaseModel` classes of `prediction/`, `measurement/` and `adapter/`, with the
+enums, constants and module functions their types, defaults, validators and computed
+fields use; not the providers, containers and adapters of the same files. One Rust module
+per Python module, one function per model that returns its class; `Classes::new` builds
+them all once (a nested class must be the same `Arc` wherever it is a field type).
+`SettingsBaseModel` is a stand-in (`base::settings_base_model`, marked `WAITING
+(eos-commonsettings)`): `PydanticBaseModel` with its config and `_uuid`, the class
+variable `config` being no field. Docstrings are declared as `inspect.cleandoc` gives
+them (`ModelBuilder::doc`, the description of a JSON Schema).
+
+Recorded by `parity/targets/providersettings.py` (golden `parity/golden/providersettings`)
+against the real singletons of the reference, per step of the port: `validate` (labelled
+inputs, Python and JSON), `validate_field` (every field alone with values of every JSON
+type and the strings of an environment variable: `None`, bools, `0`, `1`, `-1`, `2**63`,
+`1.5`, `-0.0`, NaN, infinity, `""`, `"1"`, `"true"`, `"off"`, `" 5 "`, `"null"`, `"None"`,
+JSON text of a list and a dict, `[]`, `["a"]`, `{}`, `{"a": 1}`, in Python and JSON
+input), `assign` (`validate_assignment`), `dump` (the overridden `model_dump` and
+`model_dump_json` of `PydanticBaseModel` with `mode`, `by_alias`, `exclude_unset`,
+`exclude_defaults`, `exclude_none`, `include_computed_fields`, `exclude_computed_fields`,
+`indent`) and `describe` (`describe_class` of the pydantic models target, the docstring,
+and the fields again without the values of their factories); `provider_ids` records the
+lists the stand-in of the seam returns. The tests include the replay helpers of
+`eos-pydantic/tests/common` (`#[path]`) and add their own in `tests/support`.
+
+**Seams** (`src/seams.rs`; one trait per source, the closures of a class keep it):
+
+| Trait | Python | Implemented by |
+|---|---|---|
+| `PredictionProviderIds::prediction_provider_ids(&self, kind: ProviderKind) -> Vec<String>` | `prediction/prediction.py:prediction_provider_ids(provider_type)`: the `provider_id()` of the classes of `PredictionProviderType` derived from the base class, in the order of the union; `elecprice_provider_ids()`, `elecfee_provider_ids()`, `feedintariff_provider_ids()` | `WAITING (eos-prediction)`, the provider classes |
+
+**Rules that are not obvious from the source**, each with the case that fails without it
+(a deliberate change of the port and the test that then failed):
+
+| Rule | Case |
+|---|---|
+| An enum default stays the member (`EnergyChartsBiddingZones.DE_LU`): defaults are not validated, so `use_enum_values` does not apply; `repr` shows `<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>`, `model_dump` the member, and a validated input is the str value. | `price/dump`, `validate`, `assign`, `describe` (the default as the value `"DE-LU"` fails all five) |
+| `Optional[Union[str, Path]]` is `Union[str, Path, None]`; the smart union keeps a str a str (also bytes, which lax str takes), a `Path` a `Path`; the validator then makes a `Path`. | `price/validate` ("path bytes", "path object ..."), `describe` (str and `Path` swapped fails `describe`, `validate`, `validate_field`) |
+| The import file validators: `Path(value)` normalizes (`/etc/passwd/` and `/etc/./passwd` are `/etc/passwd`, `//etc//passwd` keeps its two leading slashes, `..` stays, `""` is `.`), `resolve()` is called for its errors only (`realpath(strict=False)`: every `OSError` ignored, a NUL byte raises `ValueError: lstat: embedded null character in path`, a `value_error`), `is_file()` ignores not found, not a folder, bad descriptor and link loops and raises every other `OSError` out of the validation (`PermissionError` of `/root/x`, `OSError: [Errno 36] File name too long`); the message shows the normalized path. One function, `base::import_file_path`, for all five copies. | `price/validate` ("path ..."; dropping `resolve()` fails it, `exists()` for `is_file()` fails `validate`, `validate_field` and `assign`, the message of the original value fails the same three) |
+| `realpath` asks `os.getcwd()` for a relative path only: an absolute path never reads the working folder. | not pinned by a case (a removed working folder) |
+| The provider validators compare with `==` (case and white space count) and name the ids in the message as the Python list (`['ElecPriceAkkudoktor', ...]`); `None` passes. | `price/validate` ("provider lower", "provider padded"; a case-insensitive comparison fails it; a changed message fails `validate` and `validate_field`) |
+| `providers` is a computed field (`-> list[str]`, its docstring the description): it is in `repr`, in the dumps unless `include_computed_fields=False` and an explicit `exclude_computed_fields=False` wins; assigning to it raises `AttributeError` ("property 'providers' of ... has no setter"), and an input key `providers` is an ignored extra. | `price/dump`, `assign` ("providers=['x']"), `validate` ("computed given"), `describe` (another docstring fails `describe`) |
+| A nested settings field has the class as `default_factory`: `Class()` validates an empty input; `exclude_defaults` compares the dumped value with a new instance. | `price/dump`, `describe` (a changed default fails all but `provider_ids`) |
+| Secrets are plain `Optional[str]` (`ElecPriceTibberCommonSettings.access_token`), no `SecretStr`: `repr` and every dump show them. The masking of the REST layer is another package. | `price/dump` ("ElecPriceTibberCommonSettings #8") |
+| `FeedInTariffCommonSettings` declares no field for `FeedInTariffAkkudoktorCommonSettings` and `FeedInTariffTibberCommonSettings`: an input key `akkudoktor` is an ignored extra. | `price/validate` ("akkudoktor extra") |
+| The field order is the class order (dumps, `repr`, errors). | `price/describe` (two fields swapped fails it) |
+
+**Waiting for dates** (`DATE_FIELDS_WAITING`, `// DATE FIELDS WAITING` at each place): the
+fields typed `ValueTimeWindowSequence` (`config/configabc.py`, windows of times and
+durations; the class itself is `WAITING (eos-commonsettings)`) are not declared:
+`ElecPriceFixedCommonSettings.elecprice_marketprice_amt_kwh`,
+`ElecFeeFixedCommonSettings.consumption_amt_kwh`, `consumption_percent_amt`,
+`feedin_amt_kwh`, `feedin_percent_amt`, `FeedInTariffFixedCommonSettings.feed_in_tariff_amt_kwh`.
+The three models have no other field, and their instances, and those of the models that
+nest them (`ElecPriceCommonSettings`, `ElecFeeCommonSettings`,
+`FeedInTariffCommonSettings`), differ from the reference until they are ported. The
+cases hold them as Python has them; the tests compare every error outcome of these
+models, check that a recorded success is a success of the port too and skip its
+comparison (`call.skip` with the reason), skip their dumps and assignments after
+checking the kind of the outcome, and compare their field descriptions without the
+values of the factories.
