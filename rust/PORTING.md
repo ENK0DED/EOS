@@ -2074,6 +2074,120 @@ rounding each value of `to_array` through `f32` fails `to_array_sweep` and
 express: taking the first instead of the last remaining part as Babel's variant (with
 more than one part left the identifier is refused either way).
 
+## The time window models (`eos-timewindow-model`)
+
+`crates/eos-timewindow-model` ports `config/configabc.py` lines 83-1280 as pydantic models
+on `eos-pydantic` and `eos-pydantic-time`: `TimeWindow`, `ValueTimeWindow`,
+`TimeWindowSequence`, `TimeWindowSequence[ValueTimeWindow]`, `ValueTimeWindowSequence`
+and `CycleTimeWindowSequence` (`configabc::models()` for the C weekday names,
+`Models::new(names)` for those of another `LC_TIME`). The declarations give the fields,
+the defaults, the `json_schema_extra`, the before-validators `require_naive_time` and
+`transform_to_duration`, the model validator `validate_day_of_week_with_locale` and the
+duration serializer, so validation from Python and JSON values, every error text, the
+dumps, equality, `model_copy` and assignment are those of `eos-pydantic`. The methods
+take the instance (`WindowFields::of`, `SequenceFields::of`) and call `eos-timewindow`.
+Golden cases: `parity/targets/timewindowmodel.py`, in `parity/golden/timewindow_model/`
+(`describe`, `time_window/{validate, construct, validate_day_of_week_with_locale,
+assign, equal, method}`, `sequence/sequence_method`, `value_sequence/sequence_method`).
+
+**Interface for the users.** The settings that hold these models
+(`homeappliancesettings`: `time_windows: TimeWindowSequence`, `cycle_time_windows:
+CycleTimeWindowSequence` and `num_cycles`; `batterysettings`: `ValueTimeWindowSequence`;
+`elecpricefixed`, `elecfeefixed`, `feedintarifffixed`: `ValueTimeWindowSequence` and its
+`to_series`; `optimizecompatmodels`: `TimeWindowSequence` and `CycleTimeWindowSequence`;
+`server/dash/components.py`, not ported) declare the fields with these classes. The
+computing ports take the plain types of `eos-timewindow`: `eos-objective`'s `reserve`
+takes `TimeWindowSequence<W: AsWindow>` (`contains`), `eos-appliance`'s
+`appliancescheduling` and `appliancemasks` take `CycleTimeWindowSequence` and
+`&[TimeWindow]`. An instance becomes their input with `SequenceFields::of(instance)` and
+`to_plain()`, `to_plain_values()` (its `sequence` is the
+`TimeWindowSequence<ValueTimeWindow>`) or `to_plain_cycles()`, and a window with
+`WindowFields::of(instance).window()`: `Some` for every validated instance, `None` when
+`model_construct` left a foreign value (then the methods of this crate give the
+reference's behaviour) [`plain_sequences` test].
+
+### Rules
+
+- **Validated instances go to `eos-timewindow`.** A window whose fields are all of the
+  validated types is the plain `TimeWindow`; a sequence whose items are all such windows
+  (with a float or `None` `value` for the value methods) is the plain sequence, whose
+  method is called [`sequence/sequence_method`, `value_sequence/sequence_method`: the
+  validated sequences].
+- **Foreign values of `model_construct`** (or of `model_copy(update=...)`, or of an
+  assignment that failed halfway) are read as the reference reads them, never panicking.
+  A window method makes the reference's attribute reads and operations in its order:
+  `contains` reads `duration.total_seconds()` before anything else, a foreign `start_time`
+  or `duration` raises only once a start date matches, the `TypeError` of `+` names the
+  left operand's type [`time_window/method` "constructed ..."]. A sequence method first
+  makes the calls on the items in order and raises the first error; when none raises, a
+  foreign item has answered "does not apply", and the plain sequence with a window that
+  never matches in its place gives the result. The grids (`to_array`, `to_series`) walk
+  the steps with `eos_timewindow::configabc::context_grid` and call the items at each
+  step [`sequence/sequence_method` "text start second", "never reached", "a str and an
+  int"].
+- An item that is no window raises `AttributeError: '<type>' object has no attribute
+  '<method>'` when it is reached; a `TimeWindow` in a value sequence raises it for
+  `value` [`value_sequence/sequence_method` "a time window", "a str item"].
+- **`get_value_for_datetime`** returns `window.value or 0.0`: the value itself, of any
+  type (an int 3 stays 3, `"x"` stays `"x"`), `0.0` for a falsy one (`0`, `""`, `-0.0`)
+  ["a zero int and an empty str", "a text value"].
+- **`ValueTimeWindowSequence.to_array` and `to_series`** convert the values after the
+  walk, as `np.array(result, dtype=np.float64)` does: a bool is 1.0 or 0.0, an int its
+  nearest float ["constructed numbers"]. `to_array` and `to_series` follow the class of
+  the instance: `TimeWindowSequence[ValueTimeWindow]` has the coverage grid, the value
+  classes the value grid.
+- **Cycles** are `int(value)` (`Cycle::of`): a bool is 0 or 1, a float is truncated
+  toward zero (-2.5 is -2), NaN and inf raise ["constructed numbers", "a nan value", "an
+  inf value"], a float beyond 64 bits is a big int [`cycles` "matrix day": `[0, 1, 100000000000000000000]`].
+  `cycle_to_array` builds `TimeWindowSequence[ValueTimeWindow]` of the windows of the
+  cycle; pydantic does not revalidate instances, so constructed windows pass as they are.
+  With a foreign item `cycles_to_matrix` takes each part from plain sequences in the
+  reference's order (the floor of the start, the cycles, the sorted cycles, the number of
+  steps, `np.zeros`) and builds the rows with `cycle_to_array` from the floored start
+  ["a text month: matrix unaligned"].
+- A method of a subclass on another class is the `AttributeError` of pydantic's
+  `__getattr__` [`values: num_cycles`, `the base class: value morning`].
+- **`validate_day_of_week_with_locale`** sets `day_of_week` through the instance's
+  `__setattr__` (with `validate_assignment`), so on a `model_construct` instance it adds
+  `day_of_week` to `model_fields_set` [`validate_day_of_week_with_locale` "name, day not
+  in the fields set"]; an assignment that fails keeps the old value [`assign`].
+  `UnknownLocaleError` of Babel is no `ValueError`: it leaves pydantic unwrapped.
+- **`transform_to_duration`** of a list or tuple adds the components in the order days,
+  seconds, minutes, hours, with Python's errors for each type ("can't concat int to
+  bytes", "unsupported operand type(s) for +", "unsupported type for timedelta ...
+  component"); `inf` gives an `OverflowError` that pydantic does not wrap [`validate`
+  "duration list ..."].
+- **The duration serializer** calls `total_seconds()` on what the field holds: a
+  constructed text duration dumps as `AttributeError` ["TimeWindow text duration"].
+- `add_window` validates nothing; `sort_windows_by_start_time` is a stable sort that
+  makes the key calls on every item first and leaves the order as it is on an error
+  [`sequence/sequence_method` "sort ...", "add a str"].
+
+### Not ported
+
+- `model_validate_strings` (EOS never calls it; `eos-pydantic` has none).
+- `windows` that is no list or tuple (only `model_construct` puts one there):
+  `NotImplementedError`. A model instance in `windows` that is no `TimeWindow` is treated
+  as any value that is no window.
+- Values of a value sequence other than float, int, bool and `None` in `to_array`,
+  `to_series` and the cycle methods (what numpy and `int()` make of a str), and ints
+  beyond 2**53 in the cycle methods (beyond 64 bits everywhere): `NotImplementedError`.
+- The `pd.Series` of `to_series` (WAITING eos-pandas-time): the methods return the
+  timestamps and the values that the reference hands to pandas.
+- `SettingsBaseModel` is a stand-in (`settings_base_model`) without the `config`
+  property of the settings mixins (WAITING eos-commonsettings).
+- Missing optional fields of a constructed instance (`date`, `day_of_week`, `month`,
+  `locale`, `end_time`) are read as `None` where the reference would raise
+  `AttributeError`; `model_construct` always fills them with their defaults.
+- A list of `windows` shared after `model_copy()` (Python's shallow copy shares it, so
+  `add_window` on the copy changes the original); the Rust copy has its own list.
+
+### Mismatch in `eos-pydantic`
+
+- `Union[int, str]` (`day_of_week`) dumps `True` as `true` in mode `json`, pydantic as
+  `1` (plain `int` and `Optional[int]` are right). The call
+  `validate_day_of_week_with_locale` "true" is skipped (WAITING eos-pydantic).
+
 ## The REST interface
 
 The Rust server must answer HTTP requests as the Python server
