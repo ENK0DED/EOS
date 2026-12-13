@@ -1,0 +1,1718 @@
+//! `config/configmigrate.py`: the migration of the configuration of an older version, as
+//! data ([`migrate_config_data`], [`migrate_file_data`]) and as file
+//! ([`migrate_config_file`]).
+//!
+//! The data is JSON of a file or of a client: it is walked with stacks of its own, never
+//! by recursion. The counts of the migration (`mapped_count`, `auto_count`,
+//! `skipped_paths`) are module globals in Python that only the log reads; here they are in
+//! the result of [`migrate_config_data`].
+//!
+//! Python iterates the device collections of a file from before device profiles in the
+//! order of a set (`FORMER_FIELDS.keys() & devices.keys()`), which only decides which error
+//! comes first when several collections hold one; the port iterates them as Python does
+//! with `PYTHONHASHSEED=0` (see `eos_devsettings::formersettings`).
+
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use eos_coremodel::pydantic::{PrivateStore, set_nested_value};
+use eos_devsettings::formersettings::{
+    FORMER_GROUPS, PROFILE_KEYS, convert_former_device, has_former_fields, is_former_version,
+    move_former_import_limit, uses_direct_marketing,
+};
+use eos_pydantic::model;
+use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::value::{Dict, Value, py_eq};
+
+use crate::base::new_instance;
+use crate::classes::Classes;
+use crate::error::{
+    Error, from_core, from_fn, from_former, from_settings, os_error, os_error2, raised, value_error,
+};
+
+/// `_DEVICE_KEY_PREFIXES`: the device collections that were lists, with the prefix of the
+/// key of a device without `device_id`.
+pub const DEVICE_KEY_PREFIXES: [(&str, &str); 4] = [
+    ("batteries", "bat"),
+    ("electric_vehicles", "ev"),
+    ("inverters", "inv"),
+    ("home_appliances", "appliance"),
+];
+
+fn prefix_of(group: &str) -> Option<&'static str> {
+    DEVICE_KEY_PREFIXES
+        .iter()
+        .find(|(name, _)| *name == group)
+        .map(|(_, prefix)| *prefix)
+}
+
+/// `_BATTERY_FIELDS_NOW_COMPUTED`.
+const BATTERY_FIELDS_NOW_COMPUTED: [&str; 2] = ["charging_efficiency", "discharging_efficiency"];
+
+/// `_BATTERY_FIELDS_TO_ADJUSTMENT`: (legacy name, field of the profile adjustment).
+const BATTERY_FIELDS_TO_ADJUSTMENT: [(&str, &str); 7] = [
+    ("capacity_wh", "nominal_capacity_wh"),
+    ("max_charge_power_w", "max_charge_power_w"),
+    ("nominal_capacity_wh", "nominal_capacity_wh"),
+    ("max_charge_power_limit_w", "max_charge_power_w"),
+    ("max_discharge_power_limit_w", "max_discharge_power_w"),
+    ("full_charge_interval_days", "full_charge_interval_days"),
+    (
+        "full_charge_detect_percentage",
+        "full_charge_detect_percentage",
+    ),
+];
+
+/// `_BATTERY_FIELDS_NOW_IN_PROFILE`.
+const BATTERY_FIELDS_NOW_IN_PROFILE: [&str; 1] = ["cell_chemistry"];
+
+/// `_BATTERY_PROFILE_KEYS`.
+const BATTERY_PROFILE_KEYS: [&str; 5] = [
+    "battery_profile",
+    "profile_adjustment",
+    "nominal_capacity_wh",
+    "max_charge_power_limit_w",
+    "max_discharge_power_limit_w",
+];
+
+/// `_INVERTER_FIELDS_TO_ADJUSTMENT`.
+const INVERTER_FIELDS_TO_ADJUSTMENT: [(&str, &str); 2] = [
+    ("max_power_w", "nominal_power_w"),
+    ("max_ac_charge_power_w", "max_ac_charge_power_w"),
+];
+
+/// `_INVERTER_FIELDS_NOW_IN_PROFILE`.
+const INVERTER_FIELDS_NOW_IN_PROFILE: [&str; 4] = [
+    "ac_to_dc_efficiency",
+    "dc_to_ac_efficiency",
+    "dc_to_ac_efficiency_curve",
+    "ac_charge_limits_total_charge",
+];
+
+/// The former field and the field of the profile adjustment of `FORMER_FIELDS["batteries"]`
+/// (`formersettings.py`), which `eos-devsettings` keeps private.
+const FORMER_BATTERY_ADJUSTMENT: [(&str, &str); 4] = [
+    ("capacity_wh", "nominal_capacity_wh"),
+    ("max_charge_power_w", "max_charge_power_w"),
+    ("charging_efficiency", "charge_efficiency"),
+    ("discharging_efficiency", "discharge_efficiency"),
+];
+
+/// The same of `FORMER_FIELDS["inverters"]`.
+const FORMER_INVERTER_ADJUSTMENT: [(&str, &str); 6] = [
+    ("max_power_w", "nominal_power_w"),
+    ("max_ac_charge_power_w", "max_ac_charge_power_w"),
+    ("ac_to_dc_efficiency", "ac_to_dc_efficiency"),
+    ("dc_to_ac_efficiency", "dc_to_ac_efficiency"),
+    ("dc_to_ac_efficiency_curve", "dc_to_ac_efficiency_curve"),
+    (
+        "ac_charge_limits_total_charge",
+        "ac_charge_limits_total_charge",
+    ),
+];
+
+fn key(name: &str) -> Value {
+    Value::Str(name.to_owned())
+}
+
+fn log(level: &str, message: &str) {
+    eos_commonsettings::runtime::log(level, message);
+}
+
+/// `bool(value)`.
+#[must_use]
+pub fn truthy(value: &Value) -> bool {
+    match value {
+        Value::None => false,
+        Value::Bool(flag) => *flag,
+        Value::Int(int) => !int.is_zero(),
+        Value::Float(float) => *float != 0.0,
+        Value::Str(text) => !text.is_empty(),
+        Value::Bytes(bytes) => !bytes.is_empty(),
+        Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+            !items.is_empty()
+        }
+        Value::Dict(dict) => !dict.is_empty(),
+        _ => true,
+    }
+}
+
+/// `dict.pop(name, None)`.
+fn pop(dict: &mut Dict, name: &str) -> Option<Value> {
+    dict.remove(&key(name))
+}
+
+/// `dict.setdefault(name, value)`.
+fn setdefault(dict: &mut Dict, name: &str, value: Value) {
+    if dict.get_str(name).is_none() {
+        dict.insert(key(name), value);
+    }
+}
+
+/// `str.isdecimal()`.
+fn isdecimal(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .chars()
+            .all(|c| eos_time::pystr::decimal_value(c).is_some())
+}
+
+/// `int(text)` of a decimal text, `None` beyond `u64`.
+fn decimal_index(text: &str) -> Option<u64> {
+    let mut index: u64 = 0;
+    for c in text.chars() {
+        let digit = u64::from(eos_time::pystr::decimal_value(c)?);
+        index = index.checked_mul(10)?.checked_add(digit)?;
+    }
+    Some(index)
+}
+
+/// `_device_key(item, prefix, index)`: `item.get("device_id") or f"{prefix}{index}"`.
+fn device_key(item: &Dict, prefix: &str, index: u64) -> Value {
+    match item.get_str("device_id") {
+        Some(id) if truthy(id) => id.clone(),
+        _ => Value::Str(format!("{prefix}{index}")),
+    }
+}
+
+/// The item migration of a device collection.
+#[derive(Debug, Clone, Copy)]
+enum ItemMigration {
+    None,
+    Battery,
+    Inverter,
+}
+
+/// `_list_to_device_dict(prefix, migrate_item)(value)`.
+fn list_to_device_dict(
+    prefix: &str,
+    migrate: ItemMigration,
+    value: &Value,
+) -> Result<Value, Error> {
+    let entries: Vec<(Value, &Value)> = match value {
+        Value::List(items) => items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| (Value::from(i64::try_from(index).unwrap_or(i64::MAX)), item))
+            .collect(),
+        Value::Dict(items) => items.iter().map(|(k, v)| (k.clone(), v)).collect(),
+        other => return Ok(other.clone()),
+    };
+    let is_list = matches!(value, Value::List(_));
+    let mut result = Dict::new();
+    for (index, original) in entries {
+        let Value::Dict(original) = original else {
+            return Err(value_error("Device settings must be an object"));
+        };
+        let mut item = original.clone();
+        let device_id = if is_list {
+            let position = match &index {
+                Value::Int(int) => int
+                    .as_i64()
+                    .and_then(|i| u64::try_from(i).ok())
+                    .unwrap_or(0),
+                _ => 0,
+            };
+            device_key(&item, prefix, position)
+        } else {
+            index
+        };
+        let Value::Str(id) = &device_id else {
+            return Err(value_error("Device identifiers must be strings"));
+        };
+        if result.get(&device_id).is_some() {
+            return Err(value_error(format!(
+                "Duplicate device_id: {}",
+                Value::Str(id.clone()).repr()
+            )));
+        }
+        setdefault(&mut item, "device_id", device_id.clone());
+        if let Some(cost) = pop(&mut item, "levelized_cost_of_storage_kwh") {
+            setdefault(&mut item, "levelized_cost_of_storage_amt_kwh", cost);
+        }
+        match migrate {
+            ItemMigration::None => {}
+            ItemMigration::Battery => migrate_battery_item(&mut item),
+            ItemMigration::Inverter => migrate_inverter_item(&mut item),
+        }
+        result.insert(device_id, Value::Dict(item));
+    }
+    Ok(Value::Dict(result))
+}
+
+/// The profile adjustment of an item: a copy of its dict, `{}` otherwise.
+fn adjustment_of(item: &Dict) -> Dict {
+    match item.get_str("profile_adjustment") {
+        Some(Value::Dict(adjustment)) => adjustment.clone(),
+        _ => Dict::new(),
+    }
+}
+
+/// `_migrate_battery_item(item)`.
+fn migrate_battery_item(item: &mut Dict) {
+    let mut adjustment = adjustment_of(item);
+    for (legacy, new) in BATTERY_FIELDS_TO_ADJUSTMENT {
+        if let Some(value) = pop(item, legacy)
+            && !matches!(value, Value::None)
+        {
+            setdefault(&mut adjustment, new, value);
+        }
+    }
+    for name in BATTERY_FIELDS_NOW_COMPUTED {
+        if let Some(value) = pop(item, name)
+            && !matches!(value, Value::None)
+        {
+            log(
+                "ERROR",
+                &format!(
+                    "Battery '{}': '{name}' {} is no longer a setting; the efficiency of the \
+                     battery profile applies. Adapt the battery profile if needed.",
+                    item.get_str("device_id")
+                        .map_or_else(|| "None".to_owned(), Value::str),
+                    value.str()
+                ),
+            );
+        }
+    }
+    for name in BATTERY_FIELDS_NOW_IN_PROFILE {
+        pop(item, name);
+    }
+    if !adjustment.is_empty() {
+        item.insert(key("profile_adjustment"), Value::Dict(adjustment));
+    }
+}
+
+/// `_migrate_inverter_item(item)`.
+fn migrate_inverter_item(item: &mut Dict) {
+    let mut adjustment = adjustment_of(item);
+    for (legacy, new) in INVERTER_FIELDS_TO_ADJUSTMENT {
+        if let Some(value) = pop(item, legacy)
+            && !matches!(value, Value::None)
+        {
+            setdefault(&mut adjustment, new, value);
+        }
+    }
+    if item
+        .get_str("ac_to_dc_efficiency")
+        .is_some_and(|v| py_eq(v, &Value::from(0)))
+    {
+        adjustment.insert(key("max_ac_charge_power_w"), Value::from(0));
+    }
+    let dropped: Vec<&str> = INVERTER_FIELDS_NOW_IN_PROFILE
+        .into_iter()
+        .filter(|name| item.get_str(name).is_some())
+        .collect();
+    for name in &dropped {
+        pop(item, name);
+    }
+    if !dropped.is_empty() {
+        log(
+            "ERROR",
+            &format!(
+                "Inverter '{}': dropped {}; the values of the inverter profile apply. Adapt \
+                 the inverter profile if needed.",
+                item.get_str("device_id")
+                    .map_or_else(|| "None".to_owned(), Value::str),
+                dropped.join(", ")
+            ),
+        );
+    }
+    if !adjustment.is_empty() {
+        item.insert(key("profile_adjustment"), Value::Dict(adjustment));
+    }
+}
+
+/// The parts of `path.strip("/").split("/")` of a key that is a `str`, none otherwise.
+fn parts_of(path: &Value) -> Vec<String> {
+    match path {
+        Value::Str(text) => text
+            .trim_matches('/')
+            .split('/')
+            .map(str::to_owned)
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// `_migrate_config_entity_ids(value)`.
+fn migrate_config_entity_ids(value: &Value) -> Value {
+    let Value::Dict(entries) = value else {
+        return value.clone();
+    };
+    // `dict(_BATTERY_FIELDS_TO_ADJUSTMENT)` updated by the former battery fields.
+    let mut moved: Vec<(&str, &str)> = Vec::new();
+    for (name, field) in BATTERY_FIELDS_TO_ADJUSTMENT
+        .into_iter()
+        .chain(FORMER_BATTERY_ADJUSTMENT)
+    {
+        match moved.iter_mut().find(|(n, _)| *n == name) {
+            Some(entry) => entry.1 = field,
+            None => moved.push((name, field)),
+        }
+    }
+    let lookup = |table: &[(&str, &'static str)], name: &str| -> Option<&'static str> {
+        table.iter().find(|(n, _)| *n == name).map(|(_, f)| *f)
+    };
+    let mut result = Dict::new();
+    for (path, entity_id) in entries.iter() {
+        let parts = parts_of(path);
+        let mut path = path.clone();
+        if parts.len() == 4
+            && parts[0] == "devices"
+            && parts[1] == "inverters"
+            && let Some(field) = lookup(&FORMER_INVERTER_ADJUSTMENT, &parts[3])
+        {
+            path = Value::Str(format!(
+                "{}/{}/{}/profile_adjustment/{field}",
+                parts[0], parts[1], parts[2]
+            ));
+        }
+        if parts.len() == 4
+            && parts[0] == "devices"
+            && (parts[1] == "batteries" || parts[1] == "electric_vehicles")
+        {
+            let field = moved.iter().find(|(n, _)| *n == parts[3]).map(|(_, f)| *f);
+            if let Some(field) = field {
+                path = Value::Str(format!(
+                    "{}/{}/{}/profile_adjustment/{field}",
+                    parts[0], parts[1], parts[2]
+                ));
+            } else if BATTERY_FIELDS_NOW_IN_PROFILE.contains(&parts[3].as_str()) {
+                log(
+                    "WARNING",
+                    &format!(
+                        "Dropping Home Assistant config entity '{}' for '{}': the value comes \
+                         from the battery profile now.",
+                        entity_id.str(),
+                        path.str()
+                    ),
+                );
+                continue;
+            }
+        }
+        if let Value::Str(text) = &path {
+            let canonical = eos_commonsettings::optimization::planning_setting_path(text);
+            if canonical != *text && entries.get_str(&canonical).is_some() {
+                continue;
+            }
+            path = Value::Str(canonical);
+        }
+        result.insert(path, entity_id.clone());
+    }
+    for (path, entity_id) in entries.iter() {
+        let parts = parts_of(path);
+        if parts.len() == 4
+            && parts[0] == "devices"
+            && (parts[1] == "batteries" || parts[1] == "electric_vehicles")
+            && parts[3] == "max_charge_power_w"
+        {
+            let discharge = format!(
+                "{}/{}/{}/profile_adjustment/max_discharge_power_w",
+                parts[0], parts[1], parts[2]
+            );
+            if result.get_str(&discharge).is_none() {
+                result.insert(Value::Str(discharge), entity_id.clone());
+            }
+        }
+    }
+    Value::Dict(result)
+}
+
+/// `_migrate_config_entity_device_positions(config_data)`.
+fn migrate_config_entity_device_positions(config_data: Dict) -> Dict {
+    let entity_ids = match config_data.get_str("adapter") {
+        Some(Value::Dict(adapter)) => match adapter.get_str("homeassistant") {
+            Some(Value::Dict(homeassistant)) => match homeassistant.get_str("config_entity_ids") {
+                Some(Value::Dict(entity_ids)) => entity_ids.clone(),
+                _ => return config_data,
+            },
+            _ => return config_data,
+        },
+        _ => return config_data,
+    };
+    let empty = Dict::new();
+    let devices = match config_data.get_str("devices") {
+        Some(Value::Dict(devices)) => devices,
+        _ => &empty,
+    };
+    let mut result = Dict::new();
+    let mut by_position = Dict::new();
+    for (path, entity_id) in entity_ids.iter() {
+        let parts = parts_of(path);
+        let addressed = parts.len() >= 3
+            && parts[0] == "devices"
+            && prefix_of(&parts[1]).is_some()
+            && isdecimal(&parts[2])
+            && !matches!(devices.get_str(&parts[1]), Some(Value::Dict(_)));
+        if !addressed {
+            result.insert(path.clone(), entity_id.clone());
+            continue;
+        }
+        let prefix = prefix_of(&parts[1]).unwrap_or_default();
+        let index = decimal_index(&parts[2]);
+        let item = match (devices.get_str(&parts[1]), index) {
+            (Some(Value::List(items)), Some(index)) => {
+                usize::try_from(index).ok().and_then(|i| items.get(i))
+            }
+            _ => None,
+        };
+        let device_id = match (item, index) {
+            (Some(Value::Dict(item)), Some(index)) => Some(device_key(item, prefix, index)),
+            _ => None,
+        };
+        let Some(Value::Str(device_id)) = device_id else {
+            log(
+                "WARNING",
+                &format!(
+                    "Home Assistant config entity '{}' for '{}': there is no device at list \
+                     position {}. Address the device by its device_id.",
+                    entity_id.str(),
+                    path.str(),
+                    parts[2]
+                ),
+            );
+            result.insert(path.clone(), entity_id.clone());
+            continue;
+        };
+        let mut new_parts = vec!["devices".to_owned(), parts[1].clone(), device_id];
+        new_parts.extend(parts[3..].iter().cloned());
+        by_position.insert(Value::Str(new_parts.join("/")), entity_id.clone());
+    }
+    for (path, entity_id) in by_position.into_pairs() {
+        result.insert(path, entity_id);
+    }
+    let mut config_data = config_data;
+    if let Some(Value::Dict(adapter)) = config_data.get_mut(&key("adapter"))
+        && let Some(Value::Dict(homeassistant)) = adapter.get_mut(&key("homeassistant"))
+    {
+        homeassistant.insert(key("config_entity_ids"), Value::Dict(result));
+    }
+    config_data
+}
+
+/// `FORMER_FIELDS.keys() & devices.keys()` in the order Python iterates it with
+/// `PYTHONHASHSEED=0`: `_PyDictView_Intersect` walks the smaller view (the right one when
+/// both are as long) and adds the keys the other holds to a new set.
+fn former_groups(devices: &Dict) -> Vec<&'static str> {
+    let walked: Vec<&'static str> = if devices.len() > FORMER_GROUPS.len() {
+        FORMER_GROUPS
+            .into_iter()
+            .filter(|group| devices.get_str(group).is_some())
+            .collect()
+    } else {
+        devices
+            .iter()
+            .filter_map(|(k, _)| {
+                let k = k.as_str_like()?;
+                FORMER_GROUPS.into_iter().find(|group| *group == k)
+            })
+            .collect()
+    };
+    let set = eos_devsettings::pyset::StrSet::from_items(walked);
+    set.iter()
+        .filter_map(|k| FORMER_GROUPS.into_iter().find(|group| *group == k))
+        .collect()
+}
+
+/// `_convert_devices_before_profiles(config_data)`.
+fn convert_devices_before_profiles(config_data: Dict) -> Result<Dict, Error> {
+    let Some(Value::Dict(devices)) = config_data.get_str("devices") else {
+        return Ok(config_data);
+    };
+    let whole = Value::Dict(config_data.clone());
+    let former_version = is_former_version(&whole);
+    let direct_marketing = uses_direct_marketing(&whole, None);
+    let has_version = matches!(
+        config_data.get_str("general"),
+        Some(Value::Dict(general)) if general.get_str("version").is_some_and(truthy)
+    );
+    let convert = |group: &str, item: &Value| -> Result<Value, Error> {
+        let Value::Dict(fields) = item else {
+            return Ok(item.clone());
+        };
+        if PROFILE_KEYS.iter().any(|k| fields.get_str(k).is_some()) {
+            return Ok(item.clone());
+        }
+        if former_version || has_former_fields(group, item) {
+            return convert_former_device(group, fields, true, direct_marketing)
+                .map(Value::Dict)
+                .map_err(from_former);
+        }
+        if !has_version
+            && (group == "batteries" || group == "electric_vehicles")
+            && !BATTERY_PROFILE_KEYS
+                .iter()
+                .any(|k| fields.get_str(k).is_some())
+        {
+            let mut converted = fields.clone();
+            converted.insert(
+                key("profile_adjustment"),
+                Value::Dict(Dict::from_str_pairs(vec![
+                    ("nominal_capacity_wh".into(), Value::from(8000)),
+                    ("max_charge_power_w".into(), Value::Float(5000.0)),
+                    ("max_discharge_power_w".into(), Value::Float(5000.0)),
+                ])),
+            );
+            return Ok(Value::Dict(converted));
+        }
+        Ok(item.clone())
+    };
+    let mut devices = devices.clone();
+    for group in former_groups(&devices) {
+        let converted = match devices.get_str(group) {
+            Some(Value::Dict(items)) => {
+                let mut out = Dict::new();
+                for (k, item) in items.iter() {
+                    out.insert(k.clone(), convert(group, item)?);
+                }
+                Value::Dict(out)
+            }
+            Some(Value::List(items)) => Value::List(
+                items
+                    .iter()
+                    .map(|item| convert(group, item))
+                    .collect::<Result<_, _>>()?,
+            ),
+            _ => continue,
+        };
+        devices.insert(key(group), converted);
+    }
+    let devices = match move_former_import_limit(&devices).map_err(from_former)? {
+        Some(moved) => moved,
+        None => devices,
+    };
+    let mut config_data = config_data;
+    config_data.insert(key("devices"), Value::Dict(devices));
+    Ok(config_data)
+}
+
+/// A transformation of `MIGRATION_MAP`.
+#[derive(Debug, Clone, Copy)]
+enum Transform {
+    /// `lambda v: v if isinstance(v, list) else None`.
+    OnlyList,
+    /// `_migrate_config_entity_ids`.
+    ConfigEntityIds,
+    /// `_list_to_device_dict(prefix, migrate_item)`.
+    Devices(&'static str, ItemMigration),
+    /// The fixed feed-in tariff as one time window of 24 hours.
+    FeedInTariff,
+    /// `lambda v: [x / 100 for x in v]`.
+    Percent,
+}
+
+/// A value of `MIGRATION_MAP`.
+#[derive(Debug, Clone, Copy)]
+enum Mapping {
+    /// `None`: dropped.
+    Drop,
+    /// A new path.
+    Rename(&'static str),
+    /// A new path and a transformation.
+    Transform(&'static str, Transform),
+    /// A new path and `_KEEP_DEFAULT`.
+    KeepDefault(&'static str),
+}
+
+/// `MIGRATION_MAP` in its order.
+const MIGRATION_MAP: [(&str, Mapping); 59] = [
+    (
+        "adapter/homeassistant/optimization_solution_entity_ids",
+        Mapping::Transform(
+            "adapter/homeassistant/solution_entity_ids",
+            Transform::OnlyList,
+        ),
+    ),
+    (
+        "adapter/homeassistant/config_entity_ids",
+        Mapping::Transform(
+            "adapter/homeassistant/config_entity_ids",
+            Transform::ConfigEntityIds,
+        ),
+    ),
+    (
+        "devices/batteries",
+        Mapping::Transform(
+            "devices/batteries",
+            Transform::Devices("bat", ItemMigration::Battery),
+        ),
+    ),
+    ("devices/batteries/0/initial_soc_percentage", Mapping::Drop),
+    (
+        "devices/electric_vehicles",
+        Mapping::Transform(
+            "devices/electric_vehicles",
+            Transform::Devices("ev", ItemMigration::Battery),
+        ),
+    ),
+    (
+        "devices/electric_vehicles/0/initial_soc_percentage",
+        Mapping::Drop,
+    ),
+    (
+        "devices/inverters",
+        Mapping::Transform(
+            "devices/inverters",
+            Transform::Devices("inv", ItemMigration::Inverter),
+        ),
+    ),
+    (
+        "devices/home_appliances",
+        Mapping::Transform(
+            "devices/home_appliances",
+            Transform::Devices("appliance", ItemMigration::None),
+        ),
+    ),
+    ("elecprice/charges_kwh", Mapping::Drop),
+    ("elecprice/vat_rate", Mapping::Drop),
+    (
+        "elecprice/elecpricefixed/time_windows",
+        Mapping::Rename("elecprice/elecpricefixed/elecprice_marketprice_amt_kwh"),
+    ),
+    (
+        "elecprice/provider_settings/ElecPriceImport/import_file_path",
+        Mapping::Rename("elecprice/elecpriceimport/import_file_path"),
+    ),
+    (
+        "elecprice/provider_settings/ElecPriceImport/import_json",
+        Mapping::Rename("elecprice/elecpriceimport/import_json"),
+    ),
+    (
+        "elecprice/provider_settings/import_file_path",
+        Mapping::Rename("elecprice/elecpriceimport/import_file_path"),
+    ),
+    (
+        "elecprice/provider_settings/import_json",
+        Mapping::Rename("elecprice/elecpriceimport/import_json"),
+    ),
+    (
+        "feedintariff/feedintarifffixed/feed_in_tariff_kwh",
+        Mapping::Transform(
+            "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh",
+            Transform::FeedInTariff,
+        ),
+    ),
+    (
+        "feedintariff/provider_settings/FeedInTariffFixed/feed_in_tariff_kwh",
+        Mapping::Transform(
+            "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh",
+            Transform::FeedInTariff,
+        ),
+    ),
+    (
+        "feedintariff/provider_settings/FeedInTariffImport/import_file_path",
+        Mapping::Rename("feedintariff/feedintariffimport/import_file_path"),
+    ),
+    (
+        "feedintariff/provider_settings/FeedInTariffImport/import_json",
+        Mapping::Rename("feedintariff/feedintariffimport/import_json"),
+    ),
+    (
+        "general/data_folder_path",
+        Mapping::KeepDefault("general/data_folder_path"),
+    ),
+    (
+        "load/provider_settings/LoadAkkudoktor/loadakkudoktor_year_energy_kwh",
+        Mapping::Rename("load/loadakkudoktor/loadakkudoktor_year_energy_kwh"),
+    ),
+    (
+        "load/provider_settings/loadakkudoktor_year_energy",
+        Mapping::Rename("load/loadakkudoktor/loadakkudoktor_year_energy_kwh"),
+    ),
+    (
+        "load/loadvrm/load_vrm_idsite",
+        Mapping::Rename("load/vrm/site_id"),
+    ),
+    (
+        "load/loadvrm/load_vrm_token",
+        Mapping::Rename("load/vrm/token"),
+    ),
+    (
+        "load/provider_settings/load_vrm_idsite",
+        Mapping::Rename("load/vrm/site_id"),
+    ),
+    (
+        "load/provider_settings/load_vrm_token",
+        Mapping::Rename("load/vrm/token"),
+    ),
+    (
+        "load/provider_settings/LoadVrm/load_vrm_idsite",
+        Mapping::Rename("load/vrm/site_id"),
+    ),
+    (
+        "load/provider_settings/LoadVrm/load_vrm_token",
+        Mapping::Rename("load/vrm/token"),
+    ),
+    (
+        "load/provider_settings/LoadImport/import_file_path",
+        Mapping::Rename("load/loadimport/import_file_path"),
+    ),
+    (
+        "load/provider_settings/LoadImport/import_json",
+        Mapping::Rename("load/loadimport/import_json"),
+    ),
+    (
+        "load/provider_settings/import_file_path",
+        Mapping::Rename("load/loadimport/import_file_path"),
+    ),
+    (
+        "load/provider_settings/import_json",
+        Mapping::Rename("load/loadimport/import_json"),
+    ),
+    ("logging/level", Mapping::Rename("logging/console_level")),
+    ("logging/root_level", Mapping::Drop),
+    (
+        "measurement/load0_name",
+        Mapping::Rename("measurement/load_emr_keys/0"),
+    ),
+    (
+        "measurement/load1_name",
+        Mapping::Rename("measurement/load_emr_keys/1"),
+    ),
+    (
+        "measurement/load2_name",
+        Mapping::Rename("measurement/load_emr_keys/2"),
+    ),
+    (
+        "measurement/load3_name",
+        Mapping::Rename("measurement/load_emr_keys/3"),
+    ),
+    (
+        "measurement/load4_name",
+        Mapping::Rename("measurement/load_emr_keys/4"),
+    ),
+    ("optimization/interval", Mapping::Drop),
+    (
+        "optimization/ev_available_charge_rates_percent",
+        Mapping::Transform(
+            "devices/electric_vehicles/ev0/charge_rates",
+            Transform::Percent,
+        ),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastVrm/pvforecast_vrm_token",
+        Mapping::Rename("pvforecast/vrm/token"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastVrm/pvforecast_vrm_idsite",
+        Mapping::Rename("pvforecast/vrm/site_id"),
+    ),
+    (
+        "pvforecast/provider_settings/load_vrm_idsite",
+        Mapping::Rename("pvforecast/vrm/site_id"),
+    ),
+    (
+        "pvforecast/provider_settings/load_vrm_token",
+        Mapping::Rename("pvforecast/vrm/token"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastPVNode/api_key",
+        Mapping::Rename("pvforecast/pvnode/api_key"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastPVNode/site_id",
+        Mapping::Rename("pvforecast/pvnode/site_id"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastPVNode/forecast_days",
+        Mapping::Rename("pvforecast/pvnode/forecast_days"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastForecastSolar/api_key",
+        Mapping::Rename("pvforecast/forecastsolar/api_key"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastSolcast/api_key",
+        Mapping::Rename("pvforecast/solcast/api_key"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastSolcast/site_id",
+        Mapping::Rename("pvforecast/solcast/site_id"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastImport/import_file_path",
+        Mapping::Rename("pvforecast/pvforecastimport/import_file_path"),
+    ),
+    (
+        "pvforecast/provider_settings/PVForecastImport/import_json",
+        Mapping::Rename("pvforecast/pvforecastimport/import_json"),
+    ),
+    (
+        "pvforecast/provider_settings/import_file_path",
+        Mapping::Rename("pvforecast/pvforecastimport/import_file_path"),
+    ),
+    (
+        "pvforecast/provider_settings/import_json",
+        Mapping::Rename("pvforecast/pvforecastimport/import_json"),
+    ),
+    (
+        "weather/provider_settings/WeatherImport/import_file_path",
+        Mapping::Rename("weather/weatherimport/import_file_path"),
+    ),
+    (
+        "weather/provider_settings/WeatherImport/import_json",
+        Mapping::Rename("weather/weatherimport/import_json"),
+    ),
+    (
+        "weather/provider_settings/import_file_path",
+        Mapping::Rename("weather/weatherimport/import_file_path"),
+    ),
+    (
+        "weather/provider_settings/import_json",
+        Mapping::Rename("weather/weatherimport/import_json"),
+    ),
+];
+
+/// `float(v)` of a JSON value.
+fn float_of(value: &Value) -> Result<f64, Error> {
+    match value {
+        Value::Bool(flag) => Ok(if *flag { 1.0 } else { 0.0 }),
+        Value::Int(int) => int
+            .to_f64()
+            .ok_or_else(|| raised("OverflowError", "int too large to convert to float")),
+        Value::Float(float) => Ok(*float),
+        Value::Str(text) => eos_time::pystr::float(text).map_err(|e| value_error(e.message)),
+        other => Err(raised(
+            "TypeError",
+            format!(
+                "float() argument must be a string or a real number, not '{}'",
+                other.type_name()
+            ),
+        )),
+    }
+}
+
+/// `[x / 100 for x in v]`.
+fn percent_of(value: &Value) -> Result<Value, Error> {
+    let items: Vec<Value> = match value {
+        Value::List(items) | Value::Tuple(items) => items.clone(),
+        Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
+        Value::Dict(dict) => dict.iter().map(|(k, _)| k.clone()).collect(),
+        other => {
+            return Err(raised(
+                "TypeError",
+                format!("'{}' object is not iterable", other.type_name()),
+            ));
+        }
+    };
+    items
+        .iter()
+        .map(|item| match item {
+            Value::Bool(_) | Value::Int(_) | Value::Float(_) => {
+                Ok(Value::Float(float_of(item)? / 100.0))
+            }
+            other => Err(raised(
+                "TypeError",
+                format!(
+                    "unsupported operand type(s) for /: '{}' and 'int'",
+                    other.type_name()
+                ),
+            )),
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(Value::List)
+}
+
+/// `_get_json_nested_value(data, path)`.
+#[must_use]
+pub fn get_json_nested_value<'a>(data: &'a Dict, path: &str) -> Option<&'a Value> {
+    let mut current: &Value = data.get_str(path.trim_matches('/').split('/').next()?)?;
+    for part in path.trim_matches('/').split('/').skip(1) {
+        current = match current {
+            Value::List(items) => {
+                let index = eos_time::pystr::int(part).ok()?;
+                let index = index.to_i64()?;
+                let len = i64::try_from(items.len()).ok()?;
+                let position = if index < 0 { index + len } else { index };
+                items.get(usize::try_from(position).ok()?)?
+            }
+            Value::Dict(dict) => dict.get_str(part)?,
+            _ => return None,
+        };
+    }
+    Some(current)
+}
+
+/// `remove_empty(obj)`: empty settings pruned, except the battery rates, where an empty
+/// list controls the plan. The levels are walked with a stack of their own.
+#[must_use]
+pub fn remove_empty(obj: Value) -> Value {
+    enum Level {
+        Dict(std::vec::IntoIter<(Value, Value)>, Dict, Option<Value>),
+        List(std::vec::IntoIter<Value>, Vec<Value>),
+    }
+    fn empty(value: &Value) -> bool {
+        match value {
+            Value::None => true,
+            Value::Dict(dict) => dict.is_empty(),
+            Value::List(items) => items.is_empty(),
+            _ => false,
+        }
+    }
+    let mut stack: Vec<Level> = Vec::new();
+    let mut next = Some(obj);
+    let mut done: Option<Value> = None;
+    loop {
+        if let Some(value) = next.take() {
+            match value {
+                Value::Dict(dict) => stack.push(Level::Dict(
+                    dict.into_pairs().into_iter(),
+                    Dict::new(),
+                    None,
+                )),
+                Value::List(items) => stack.push(Level::List(items.into_iter(), Vec::new())),
+                other => done = Some(other),
+            }
+        }
+        let Some(level) = stack.last_mut() else {
+            return done.unwrap_or(Value::None);
+        };
+        if let Some(value) = done.take() {
+            match level {
+                Level::Dict(_, out, pending) => {
+                    if let Some(k) = pending.take() {
+                        let kept_rates = matches!(&k, Value::Str(name)
+                            if name == "discharge_rates" || name == "grid_export_rates")
+                            && matches!(&value, Value::List(items) if items.is_empty());
+                        if !empty(&value) || kept_rates {
+                            out.insert(k, value);
+                        }
+                    }
+                }
+                Level::List(_, out) => {
+                    if !empty(&value) {
+                        out.push(value);
+                    }
+                }
+            }
+        }
+        match level {
+            Level::Dict(items, _, pending) => {
+                if let Some((k, v)) = items.next() {
+                    *pending = Some(k);
+                    next = Some(v);
+                    continue;
+                }
+            }
+            Level::List(items, _) => {
+                if let Some(v) = items.next() {
+                    next = Some(v);
+                    continue;
+                }
+            }
+        }
+        done = match stack.pop() {
+            Some(Level::Dict(_, out, _)) => Some(Value::Dict(out)),
+            Some(Level::List(_, out)) => Some(Value::List(out)),
+            None => None,
+        };
+    }
+}
+
+/// The model class a field annotation holds, as `_unwrap_model_type` finds it: the model
+/// itself, the first one of the members of a union, of the arguments of a generic (also
+/// the key and value types of a dict).
+fn unwrap_model_type(annotation: &Type) -> Option<Arc<ModelClass>> {
+    let mut stack: Vec<&Type> = vec![annotation];
+    // Depth-first in the order of the arguments.
+    while let Some(ty) = stack.pop() {
+        match ty {
+            Type::Model(class) => return Some(Arc::clone(class)),
+            Type::Optional(inner)
+            | Type::List(inner)
+            | Type::TupleOf(inner)
+            | Type::Set(inner)
+            | Type::FrozenSet(inner)
+            | Type::Annotated(inner, _)
+            | Type::Bare(inner) => stack.push(inner),
+            Type::Union(members) | Type::Tuple(members) => {
+                stack.extend(members.iter().rev());
+            }
+            Type::Dict(k, v) => {
+                stack.push(v);
+                stack.push(k);
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The annotation of a field as `FieldInfo.annotation` holds it: without `Annotated`.
+fn field_annotation(annotation: &Type) -> &Type {
+    let mut ty = annotation;
+    while let Type::Annotated(inner, _) = ty {
+        ty = inner;
+    }
+    ty
+}
+
+/// `_strip_computed_fields(data, model)`: the computed fields of the model hierarchy
+/// removed from the data. It follows the declared models, not the data.
+#[must_use]
+pub fn strip_computed_fields(data: &Value, model: &Arc<ModelClass>) -> Value {
+    let Value::Dict(dict) = data else {
+        return data.clone();
+    };
+    let mut cleaned = dict.clone();
+    for computed in &model.computed {
+        cleaned.remove(&key(&computed.name));
+    }
+    for field in &model.fields {
+        let Some(value) = cleaned.get_str(&field.name).cloned() else {
+            continue;
+        };
+        let annotation = field_annotation(&field.annotation);
+        if let (Type::Dict(_, entry), Value::Dict(entries)) = (annotation, &value) {
+            if let Some(entry_type) = unwrap_model_type(entry) {
+                let mut stripped = Dict::new();
+                for (k, entry) in entries.iter() {
+                    stripped.insert(k.clone(), strip_computed_fields(entry, &entry_type));
+                }
+                cleaned.insert(key(&field.name), Value::Dict(stripped));
+            }
+            continue;
+        }
+        if let Some(nested) = unwrap_model_type(annotation)
+            && matches!(value, Value::Dict(_))
+        {
+            cleaned.insert(key(&field.name), strip_computed_fields(&value, &nested));
+            continue;
+        }
+        if let Type::List(item) = annotation
+            && let Some(nested) = unwrap_model_type(item)
+            && let Value::List(items) = &value
+        {
+            let stripped = items
+                .iter()
+                .map(|v| {
+                    if matches!(v, Value::Dict(_)) {
+                        strip_computed_fields(v, &nested)
+                    } else {
+                        v.clone()
+                    }
+                })
+                .collect();
+            cleaned.insert(key(&field.name), Value::List(stripped));
+        }
+    }
+    Value::Dict(cleaned)
+}
+
+/// The class of the model a field of `class` holds (`Optional`, a dict of models).
+#[must_use]
+pub fn field_model(class: &ModelClass, name: &str) -> Option<Arc<ModelClass>> {
+    class
+        .fields
+        .iter()
+        .find(|f| f.name == name)
+        .and_then(|f| unwrap_model_type(&f.annotation))
+}
+
+/// `dict(config_data)`.
+fn dict_of(config_data: &Value) -> Result<Dict, Error> {
+    let items = match config_data {
+        Value::Dict(dict) => return Ok(dict.clone()),
+        Value::List(items) | Value::Tuple(items) => items.clone(),
+        Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
+        other => {
+            return Err(raised(
+                "TypeError",
+                format!("'{}' object is not iterable", other.type_name()),
+            ));
+        }
+    };
+    let mut result = Dict::new();
+    for (position, item) in items.iter().enumerate() {
+        let pair: Vec<Value> = match item {
+            Value::List(items) | Value::Tuple(items) => items.clone(),
+            Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
+            Value::Dict(dict) => dict.iter().map(|(k, _)| k.clone()).collect(),
+            _ => {
+                return Err(raised(
+                    "TypeError",
+                    format!(
+                        "cannot convert dictionary update sequence element #{position} to a \
+                         sequence"
+                    ),
+                ));
+            }
+        };
+        let [k, v] = <[Value; 2]>::try_from(pair).map_err(|pair| {
+            value_error(format!(
+                "dictionary update sequence element #{position} has length {}; 2 is required",
+                pair.len()
+            ))
+        })?;
+        result.try_insert(k, v).map_err(Error::Raised)?;
+    }
+    Ok(result)
+}
+
+/// What a migration did besides its result, which Python logs.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Migration {
+    /// `mapped_count`.
+    pub mapped_count: usize,
+    /// `auto_count`.
+    pub auto_count: usize,
+    /// `skipped_paths`.
+    pub skipped_paths: Vec<String>,
+}
+
+/// A `SettingsEOSDefaults` being migrated into.
+struct Target<'a> {
+    instance: Value,
+    store: PrivateStore,
+    classes: &'a Classes,
+}
+
+impl Target<'_> {
+    fn set(&mut self, path: &str, value: &Value) -> Result<(), Error> {
+        set_nested_value(&mut self.instance, &mut self.store, path, value)
+            .map_err(|e| from_core(&e))
+    }
+
+    fn get(&self, path: &str) -> Option<Value> {
+        eos_coremodel::pydantic::get_nested_value(&self.instance, path).ok()
+    }
+}
+
+/// `_migrate_matching_fields(source, target_model, migrated_source_paths, skipped_paths)`,
+/// walked with a stack: the number of fields migrated.
+fn migrate_matching_fields(
+    source: &Dict,
+    target: &mut Target<'_>,
+    migrated: &[String],
+    skipped: &mut Vec<String>,
+) -> usize {
+    let mut count = 0;
+    type Level<'a> = (Vec<(&'a Value, &'a Value)>, usize, String);
+    let mut stack: Vec<Level<'_>> = vec![(source.iter().collect(), 0, String::new())];
+    while let Some((items, at, prefix)) = stack.last_mut() {
+        let Some(&(k, value)) = items.get(*at) else {
+            stack.pop();
+            continue;
+        };
+        *at += 1;
+        let full_path = format!("{prefix}/{}", k.str()).trim_matches('/').to_owned();
+        if migrated.contains(&full_path) {
+            continue;
+        }
+        if let Value::Dict(inner) = value
+            && !inner.iter().any(|(k, _)| k.str().contains('/'))
+        {
+            stack.push((inner.iter().collect(), 0, full_path));
+            continue;
+        }
+        match target.set(&full_path, value) {
+            Ok(()) => count += 1,
+            Err(_) => skipped.push(full_path),
+        }
+    }
+    count
+}
+
+/// `migrate_config_data(config_data)`: the settings of the current version, a
+/// `SettingsEOSDefaults`, and what the migration did. `version` is `__version__`.
+///
+/// # Errors
+///
+/// The `ValidationError` of the optimization or of the local PV forecast settings, the
+/// `ValueError` of a device collection that can not be migrated, what the final validation
+/// raises.
+pub fn migrate_config_data(
+    classes: &Classes,
+    config_data: &Value,
+    version: &str,
+) -> Result<(Value, Migration), Error> {
+    let mut migrated: Vec<String> = Vec::new();
+    let mut stats = Migration::default();
+    let mut data = dict_of(config_data)?;
+    let pv_settings =
+        eos_providersettings::prediction::pvforecastakkudoktorlocal::normalize_akkudoktor_settings(
+            data.get_str("pvforecast").unwrap_or(&Value::None),
+        )
+        .map_err(|e| from_fn(e, "PVForecastCommonSettings"))?;
+    if let Value::Dict(_) = pv_settings {
+        data.insert(key("pvforecast"), pv_settings.clone());
+    }
+    let data = migrate_config_entity_device_positions(data);
+    let data = convert_devices_before_profiles(data)?;
+
+    let mut target = Target {
+        instance: new_instance(&classes.settings_eos_defaults).map_err(Error::Raised)?,
+        store: PrivateStore::new(),
+        classes,
+    };
+    if let Some(Value::Dict(optimization)) = data.get_str("optimization") {
+        let genetic0 = optimization.get_str("genetic0");
+        if optimization
+            .get_str("algorithm")
+            .is_some_and(|a| py_eq(a, &Value::from("GENETIC0")))
+            && matches!(genetic0, Some(Value::Dict(g)) if g.get_str("horizon_hours").is_some())
+        {
+            log(
+                "WARNING",
+                "optimization.genetic0.horizon_hours is not used as planning horizon: GENETIC0 \
+                 planned up to the end of the forecasts, and the value only limited the \
+                 charging of the vehicle. Set optimization.horizon_hours to change the planning \
+                 horizon.",
+            );
+        }
+        let planning = model::model_validate(
+            eos_commonsettings::optimization::optimization_common_settings(),
+            &Value::Dict(optimization.clone()),
+            None,
+        )?;
+        target.set("optimization", &planning)?;
+        migrated.push("optimization".into());
+        stats.mapped_count += 1;
+    }
+    if let Value::Dict(pv) = &pv_settings
+        && let Some(akkudoktor) = pv.get_str("akkudoktor")
+    {
+        let class = classes
+            .section("pvforecast")
+            .and_then(|pvforecast| field_model(pvforecast, "akkudoktor"))
+            .ok_or_else(|| raised("AttributeError", "PVForecastCommonSettings.akkudoktor"))?;
+        let local = model::model_validate(&class, akkudoktor, None)?;
+        target.set("pvforecast/akkudoktor", &local)?;
+        migrated.push("pvforecast/akkudoktor".into());
+        stats.mapped_count += 1;
+    }
+    for path in [
+        "measurement/channels",
+        "presence/zones",
+        "thermal/zones",
+        "devices/heat_sources",
+    ] {
+        if let Some(value) = get_json_nested_value(&data, path)
+            && !matches!(value, Value::None)
+        {
+            target.set(path, value)?;
+            migrated.push(path.into());
+            stats.mapped_count += 1;
+        }
+    }
+
+    for (old_path, mapping) in MIGRATION_MAP {
+        let stripped = old_path.trim_matches('/').to_owned();
+        let (new_path, transform) = match mapping {
+            Mapping::Drop => {
+                migrated.push(stripped);
+                continue;
+            }
+            Mapping::Rename(path) | Mapping::KeepDefault(path) => (path.to_owned(), None),
+            Mapping::Transform(path, transform) => (path.to_owned(), Some(transform)),
+        };
+        let old_value = match get_json_nested_value(&data, old_path) {
+            Some(value) if !matches!(value, Value::None) => value.clone(),
+            _ => {
+                migrated.push(stripped);
+                stats.mapped_count += 1;
+                continue;
+            }
+        };
+        let result = apply_mapping(&mut target, old_path, &new_path, transform, &old_value);
+        match result {
+            Ok(()) => {
+                migrated.push(stripped);
+                stats.mapped_count += 1;
+            }
+            Err(error) => {
+                if DEVICE_KEY_PREFIXES
+                    .iter()
+                    .any(|(group, _)| old_path == format!("devices/{group}"))
+                {
+                    return Err(error);
+                }
+                log(
+                    "WARNING",
+                    &format!("Failed mapped migration '{old_path}' -> '{new_path}': {error}"),
+                );
+            }
+        }
+    }
+
+    stats.auto_count +=
+        migrate_matching_fields(&data, &mut target, &migrated, &mut stats.skipped_paths);
+    model::model_validate(&classes.settings_eos_defaults, &target.instance, None)?;
+    if let Err(error) = target.set("general/version", &Value::from(version)) {
+        log(
+            "WARNING",
+            &format!("Could not set version on new configuration model: {error}"),
+        );
+    }
+    Ok((target.instance, stats))
+}
+
+/// One entry of `MIGRATION_MAP` with a value.
+fn apply_mapping(
+    target: &mut Target<'_>,
+    old_path: &str,
+    new_path: &str,
+    transform: Option<Transform>,
+    old_value: &Value,
+) -> Result<(), Error> {
+    let value = match transform {
+        None => old_value.clone(),
+        Some(Transform::OnlyList) => match old_value {
+            Value::List(_) => old_value.clone(),
+            _ => Value::None,
+        },
+        Some(Transform::ConfigEntityIds) => migrate_config_entity_ids(old_value),
+        Some(Transform::Devices(prefix, migrate)) => {
+            list_to_device_dict(prefix, migrate, old_value)?
+        }
+        Some(Transform::FeedInTariff) => {
+            let window = Dict::from_str_pairs(vec![
+                ("start_time".into(), Value::from("00:00")),
+                ("duration".into(), Value::from("24 hours")),
+                ("value".into(), Value::Float(float_of(old_value)?)),
+            ]);
+            Value::Dict(Dict::from_str_pairs(vec![(
+                "windows".into(),
+                Value::List(vec![Value::Dict(window)]),
+            )]))
+        }
+        Some(Transform::Percent) => percent_of(old_value)?,
+    };
+    let mut new_path = new_path.to_owned();
+    if old_path == "optimization/ev_available_charge_rates_percent" {
+        let vehicles = target
+            .get("devices/electric_vehicles")
+            .unwrap_or(Value::None);
+        let vehicles = if truthy(&vehicles) {
+            vehicles
+        } else {
+            let vehicle = model::model_validate(
+                &target.classes.battery,
+                &Value::Dict(Dict::from_str_pairs(vec![(
+                    "device_id".into(),
+                    Value::from("ev0"),
+                )])),
+                None,
+            )?;
+            let vehicles = Value::Dict(Dict::from_str_pairs(vec![("ev0".into(), vehicle)]));
+            set_attribute(target, "devices", "electric_vehicles", vehicles.clone())?;
+            vehicles
+        };
+        let device_id = match &vehicles {
+            Value::Dict(dict) => dict.iter().next().map(|(k, _)| k.str()),
+            _ => None,
+        }
+        .ok_or_else(|| raised("StopIteration", ""))?;
+        new_path = format!("devices/electric_vehicles/{device_id}/charge_rates");
+    }
+    target.set(&new_path, &value)
+}
+
+/// `instance.<section>.<name> = value`, validated as the assignment validates it.
+fn set_attribute(
+    target: &mut Target<'_>,
+    section: &str,
+    name: &str,
+    value: Value,
+) -> Result<(), Error> {
+    let Value::Model(instance) = &mut target.instance else {
+        return Err(raised("TypeError", "the settings are no model"));
+    };
+    let mut section_value = instance
+        .get(section)
+        .cloned()
+        .ok_or_else(|| raised("AttributeError", section.to_owned()))?;
+    model::setattr(&mut section_value, name, value)?;
+    model::setattr(&mut target.instance, section, section_value)
+}
+
+/// `migrate_file_data(config_data)`: the content of a configuration file, migrated, as the
+/// JSON data of the settings without computed fields, defaults and `None`.
+///
+/// # Errors
+///
+/// What [`migrate_config_data`] raises, and the errors of the dump.
+pub fn migrate_file_data(
+    classes: &Classes,
+    config_data: &Value,
+    version: &str,
+) -> Result<Value, Error> {
+    let stripped = strip_computed_fields(config_data, &classes.settings_eos_defaults);
+    let (settings, _) = migrate_config_data(classes, &stripped, version)?;
+    Ok(remove_empty(settings_json_data(&settings)?))
+}
+
+/// `json.loads(model.model_dump_json(exclude_computed_fields=True, exclude_defaults=True,
+/// exclude_none=True, by_alias=True))`.
+///
+/// # Errors
+///
+/// The `PydanticSerializationError` of the dump.
+// WAITING (eos-pydantic exclude_defaults): the dump of a field with a field serializer.
+pub fn settings_json_data(settings: &Value) -> Result<Value, Error> {
+    let options = eos_pydantic::serialize::DumpOptions {
+        by_alias: true,
+        exclude_defaults: true,
+        exclude_none: true,
+        exclude_computed_fields: true,
+        ..eos_pydantic::serialize::DumpOptions::default()
+    };
+    eos_pydantic::serialize::model_dump_json_mode(settings, &options)
+        .map_err(|e| raised(e.class, e.message))
+}
+
+/// Where the files of the configuration are: relative names count from `cwd`.
+#[derive(Debug, Clone)]
+pub struct Files {
+    /// `Path.cwd()`.
+    pub cwd: PathBuf,
+}
+
+impl Files {
+    /// The name the system gets for `path`.
+    #[must_use]
+    pub fn on_disk(&self, path: &str) -> PathBuf {
+        eos_settings::json::on_disk(&self.cwd, path)
+    }
+
+    /// `open(path, encoding="utf-8").read()` (universal newlines).
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` of `open` and `read`, `UnicodeDecodeError`.
+    pub fn read_text(&self, path: &str) -> Result<String, Error> {
+        let bytes = std::fs::read(self.on_disk(path)).map_err(|e| os_error(&e, path))?;
+        let text = eos_settings::json::decode_utf8(&bytes).map_err(from_settings)?;
+        Ok(eos_settings::json::universal_newlines(&text))
+    }
+
+    /// `json.load(open(path, encoding="utf-8"))`.
+    ///
+    /// # Errors
+    ///
+    /// As [`Files::read_text`], and what `json.loads` raises.
+    pub fn read_json(&self, path: &str) -> Result<Value, Error> {
+        let text = self.read_text(path)?;
+        eos_settings::pyjson::loads(&text).map_err(|e| from_settings(e.into()))
+    }
+
+    /// `Path(path).exists()`.
+    ///
+    /// # Errors
+    ///
+    /// An `OSError` other than "not there".
+    pub fn exists(&self, path: &str) -> Result<bool, Error> {
+        eos_settings::fs::exists(&self.on_disk(path), OsStr::new(path)).map_err(from_settings)
+    }
+
+    /// `shutil.copy2(source, target)`: the content, the permission bits and the times.
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` of a step.
+    pub fn copy2(&self, source: &str, target: &str) -> Result<(), Error> {
+        let from = self.on_disk(source);
+        let to = self.on_disk(target);
+        if std::fs::canonicalize(&from)
+            .ok()
+            .is_some_and(|f| std::fs::canonicalize(&to).ok() == Some(f))
+        {
+            return Err(raised(
+                "SameFileError",
+                format!(
+                    "{} and {} are the same file",
+                    eos_time::pystr::repr(source),
+                    eos_time::pystr::repr(target)
+                ),
+            ));
+        }
+        std::fs::copy(&from, &to).map_err(|e| os_error2(&e, source, target))?;
+        let metadata = std::fs::metadata(&from).map_err(|e| os_error(&e, source))?;
+        let times = std::fs::FileTimes::new()
+            .set_accessed(metadata.accessed().map_err(|e| os_error(&e, source))?)
+            .set_modified(metadata.modified().map_err(|e| os_error(&e, source))?);
+        let file = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&to)
+            .map_err(|e| os_error(&e, target))?;
+        file.set_times(times).map_err(|e| os_error(&e, target))?;
+        Ok(())
+    }
+
+    /// `_replace_config_file(config_file, content, backup_file)`: the content written to a
+    /// temporary file next to the configuration file, which then replaces it; in place where
+    /// it can not be replaced and there is a backup, restored from the backup if that fails.
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` of a step.
+    pub fn replace_config_file(
+        &self,
+        config_file: &str,
+        content: &str,
+        backup_file: Option<&str>,
+    ) -> Result<(), Error> {
+        use std::io::Write;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let on_disk = self.on_disk(config_file);
+        let parent = on_disk
+            .parent()
+            .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
+        let name = on_disk
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let (tmp, mut file) = temporary_file(&parent, &name)?;
+        let shown = tmp.to_string_lossy().into_owned();
+        let result = (|| -> Result<(), Error> {
+            file.write_all(content.as_bytes())
+                .and_then(|()| file.flush())
+                .and_then(|()| file.sync_all())
+                .map_err(|e| crate::error::os_error_unnamed(&e))?;
+            drop(file);
+            let mode = std::fs::metadata(&on_disk)
+                .map_err(|e| os_error(&e, config_file))?
+                .permissions()
+                .mode()
+                & 0o7777;
+            std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(mode))
+                .map_err(|e| os_error(&e, &shown))?;
+            if let Err(error) = std::fs::rename(&tmp, &on_disk) {
+                let Some(backup) = backup_file else {
+                    return Err(os_error2(&error, &shown, config_file));
+                };
+                let written = std::fs::OpenOptions::new()
+                    .write(true)
+                    .truncate(true)
+                    .create(true)
+                    .mode(0o666)
+                    .open(&on_disk)
+                    .and_then(|mut f| f.write_all(content.as_bytes()));
+                if let Err(error) = written {
+                    std::fs::copy(self.on_disk(backup), &on_disk)
+                        .map_err(|e| os_error2(&e, backup, config_file))?;
+                    return Err(os_error(&error, config_file));
+                }
+            }
+            Ok(())
+        })();
+        match std::fs::remove_file(&tmp) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                result.and(Err(os_error(&error, &shown)))
+            }
+            _ => result,
+        }
+    }
+}
+
+/// `tempfile.mkstemp(dir=parent, prefix=f".{name}.", suffix=".tmp")`: a new file of mode
+/// 0600 with a name no other file has.
+fn temporary_file(parent: &Path, name: &str) -> Result<(PathBuf, std::fs::File), Error> {
+    use std::hash::{BuildHasher, Hasher};
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut last = None;
+    for attempt in 0..100u32 {
+        let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+        hasher.write_u32(attempt);
+        hasher.write_u32(std::process::id());
+        let random = format!("{:016x}", hasher.finish());
+        let path = parent.join(format!(".{name}.{}.tmp", &random[..8]));
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&path)
+        {
+            Ok(file) => return Ok((path, file)),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => last = Some(error),
+            Err(error) => return Err(os_error(&error, &path.to_string_lossy())),
+        }
+    }
+    let error = last.unwrap_or_else(|| std::io::Error::from(std::io::ErrorKind::AlreadyExists));
+    Err(os_error(&error, &parent.to_string_lossy()))
+}
+
+/// `migrate_config_file(config_file, backup_file)`: whether the file is up to date or was
+/// migrated. Only a successful migration replaces the file; the old file is copied to the
+/// backup file right before.
+///
+/// # Errors
+///
+/// What reading the file raises, other than a missing file and a `JSONDecodeError`
+/// (which give `false`): `PermissionError`, `IsADirectoryError`, `UnicodeDecodeError`, the
+/// `RecursionError` and the `ValueError` of a too long int of `json.load`.
+pub fn migrate_config_file(
+    classes: &Classes,
+    files: &Files,
+    config_file: &str,
+    backup_file: &str,
+    version: &str,
+) -> Result<bool, Error> {
+    let config_data = match files.read_json(config_file) {
+        Ok(data) => data,
+        Err(Error::Raised(error))
+            if error.class == "FileNotFoundError" || error.class == "JSONDecodeError" =>
+        {
+            log(
+                "ERROR",
+                &format!(
+                    "Failed to read configuration file '{config_file}': {}",
+                    error.message
+                ),
+            );
+            return Ok(false);
+        }
+        Err(error) => return Err(error),
+    };
+    if let Value::Dict(data) = &config_data
+        && let Some(Value::Dict(general)) = data.get_str("general")
+        && let Some(v) = general.get_str("version")
+        && py_eq(v, &Value::from(version))
+    {
+        return Ok(true);
+    }
+    let migrated = match migrate_file_data(classes, &config_data, version) {
+        Ok(migrated) => migrated,
+        Err(error) => {
+            log(
+                "ERROR",
+                &format!("Unexpected error during migration: {error}"),
+            );
+            return Ok(false);
+        }
+    };
+    let options = eos_coremodel::pyjson::DumpsOptions {
+        indent: Some(eos_coremodel::pyjson::Indent::Width(4)),
+        ensure_ascii: false,
+        ..eos_coremodel::pyjson::DumpsOptions::default()
+    };
+    let json_str = match eos_coremodel::pyjson::dumps(&migrated, &options) {
+        Ok(text) => text,
+        Err(error) => {
+            log(
+                "ERROR",
+                &format!("Unexpected error during migration: {}", error.message),
+            );
+            return Ok(false);
+        }
+    };
+    let backed_up = match files.copy2(config_file, backup_file) {
+        Ok(()) => Some(backup_file),
+        Err(error) => {
+            log(
+                "WARNING",
+                &format!("Failed to backup existing config ({error}). Continuing without backup."),
+            );
+            None
+        }
+    };
+    if let Err(error) = files.replace_config_file(config_file, &json_str, backed_up) {
+        log(
+            "ERROR",
+            &format!("Failed to write migrated configuration to '{config_file}': {error}"),
+        );
+        return Ok(false);
+    }
+    Ok(true)
+}

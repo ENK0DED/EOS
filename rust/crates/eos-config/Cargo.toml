@@ -1,0 +1,30 @@
+[package]
+name = "eos-config"
+description = "The configuration of Akkudoktor-EOS (ConfigEOS, the migration of old files), on eos-settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The section models.
+eos-commonsettings.workspace = true
+eos-devsettings.workspace = true
+eos-providersettings.workspace = true
+# `PydanticBaseModel`, `deep_merge`, `merge_models` and the nested values.
+eos-coremodel.workspace = true
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+# The sources of pydantic-settings and the file and folder logic of `config.py`.
+eos-settings.workspace = true
+# Time zones of a location, dates of backups.
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+eos-profile.workspace = true
