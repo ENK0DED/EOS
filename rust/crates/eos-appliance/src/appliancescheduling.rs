@@ -26,7 +26,7 @@ use eos_time::tz::TzArg;
 use eos_timewindow::configabc::{TimeWindow, ValueTimeWindow};
 
 use crate::appliancehistory::{OpenOrders, exact_rule_applies, safe_choices, touched_orders};
-use crate::appliancemasks::{OrderMasks, opens_on, shift};
+use crate::appliancemasks::{OrderMasks, check_day, check_moment, check_span, opens_on, shift};
 use crate::pynum::{Int, Mask};
 
 /// `STALE_RUN_FACTOR`: a run in progress whose start is more than this many run durations
@@ -501,6 +501,12 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         ignore_deadline: bool,
         ignore_gap: bool,
     ) -> Result<Self> {
+        let moments = [
+            settings.earliest_start_datetime(),
+            settings.deadline_datetime(),
+            run_started.as_ref(),
+        ];
+        moments.into_iter().flatten().try_for_each(check_moment)?;
         if !slot_duration_h.is_finite() || slot_duration_h <= 0.0 {
             return Err(value_error("Slot duration must be finite and positive."));
         }
@@ -604,6 +610,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
     ///
     /// The errors of `to_duration`, of the windows and of the date-time arithmetic.
     pub fn order_mask(&self, start: &DateTime, whole_run: bool) -> Result<Mask> {
+        self.check_fields(&[start])?;
         let duration = if whole_run {
             duration_text(self.run_duration_seconds)?
         } else {
@@ -634,6 +641,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
     ///
     /// The errors of [`ApplianceTimes::order_mask`].
     pub fn order_masks(&self, start: &DateTime) -> Result<BTreeSet<Mask>> {
+        self.check_fields(&[start])?;
         let mut touched = Mask::zero();
         let mut offset = 0.0;
         while offset < self.run_duration_seconds {
@@ -657,6 +665,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         &self,
         now: &DateTime,
     ) -> Result<(Vec<BTreeSet<Mask>>, Int, BTreeSet<Mask>, Int)> {
+        self.check_fields(&[now])?;
         let day = now.date();
         let midnight = start_of_day(now)?;
         let once = self.schedule_mode == ScheduleMode::Once;
@@ -790,6 +799,29 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         Ok(end >= moment.timestamp()?)
     }
 
+    /// The date-times of the public fields and of the arguments are those of Python values
+    /// ([`check_moment`]); the reference cannot hold others.
+    fn check_fields(&self, arguments: &[&DateTime]) -> Result<()> {
+        let fields = [
+            self.earliest_start_datetime.as_ref(),
+            self.deadline_datetime.as_ref(),
+            self.run_started.as_ref(),
+            self.pinned_start_datetime.as_ref(),
+            self.pinned_end_datetime.as_ref(),
+            self.planning_time.as_ref(),
+        ];
+        fields
+            .into_iter()
+            .flatten()
+            .chain(&self.reported_starts)
+            .chain(arguments.iter().copied())
+            .try_for_each(check_moment)?;
+        if let Some(date) = &self.pinned_run_date {
+            check_day(date)?;
+        }
+        Ok(())
+    }
+
     /// `run_in_progress`: whether a run in progress is pinned.
     #[must_use]
     pub fn run_in_progress(&self) -> bool {
@@ -822,6 +854,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
     /// The `ValueError` of a slot origin without a time zone, the errors of the date-time
     /// arithmetic and numpy's `IndexError`.
     pub fn pin_run_in_progress(&mut self, slot0: &DateTime, observation: &DateTime) -> Result<()> {
+        self.check_fields(&[slot0, observation])?;
         self.planning_time = Some(observation.clone());
         self.pinned_load = zeros(&Int::from(self.total_slots))?;
         self.pinned_end_slot = Int::zero();
@@ -1010,6 +1043,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         apply_deadline: bool,
         run_slots: Option<i64>,
     ) -> Result<Vec<i64>> {
+        self.check_fields(&[slot0])?;
         let mut duration_seconds = self.run_duration_seconds;
         let run_slots = match run_slots {
             None => self.run_slots,
@@ -1126,6 +1160,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
     ///
     /// The errors of the date-time arithmetic.
     pub fn run_end_datetime(&self, start_slot: i64, slot0: &DateTime) -> Result<DateTime> {
+        self.check_fields(&[slot0])?;
         if start_slot == 0
             && let Some(planning) = &self.planning_time
         {
@@ -1149,6 +1184,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
     /// The `ValueError` of a slot origin without a time zone and the errors of the
     /// date-time arithmetic.
     pub fn deadline_missed(&self, starts: &[i64], slot0: &DateTime) -> Result<bool> {
+        self.check_fields(&[slot0])?;
         let Some(deadline) = &self.deadline_datetime else {
             return Ok(false);
         };
@@ -1193,6 +1229,8 @@ pub fn windows_allow_run(
     duration: &Duration,
     merge: bool,
 ) -> Result<bool> {
+    check_moment(start)?;
+    check_span(duration)?;
     let mut intervals: Vec<(f64, f64)> = Vec::new();
     let run_end = plus(start, duration)?;
     let run_seconds = seconds_between(&run_end, start)?;
@@ -1373,6 +1411,7 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
     allow_missing: bool,
     strict: bool,
 ) -> Result<AppliancePlanInput<'a, S>> {
+    model.check_fields(&[slot0])?;
     let first_date = slot0.date();
     let completed = model.completed_cycles_on(&first_date);
     let earliest_slot = Int::from(start_slot).max(model.next_cycle_earliest_slot()?);
@@ -1723,6 +1762,7 @@ pub fn daily_run_has_no_room<S: ApplianceSettings + ?Sized>(
     slot0: &DateTime,
 ) -> Result<bool> {
     let model = &planned.model;
+    model.check_fields(&[slot0])?;
     if model.schedule_mode != ScheduleMode::Daily {
         return Ok(false);
     }
@@ -1837,6 +1877,7 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
     end_slot: i64,
     skip_planned_days: bool,
 ) -> Result<Vec<f64>> {
+    check_moment(slot0)?;
     let mut estimate = zeros(&Int::from(
         (i128::from(end_slot) - i128::from(start_slot)).max(0),
     ))?;

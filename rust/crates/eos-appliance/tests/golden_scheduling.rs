@@ -21,6 +21,7 @@ use eos_appliance::appliancescheduling::{
     windows_allow_run,
 };
 use eos_appliance::pynum::Int;
+use eos_numeric::PyException;
 use eos_parity::{Call, Case, Mismatch, Report, Value};
 use eos_time::context::with_context;
 use eos_time::datetime::{Date, DateClass, DateTime};
@@ -843,4 +844,84 @@ fn household_wide_matches_python() -> Result<(), eos_parity::Error> {
 #[test]
 fn household_sweep_matches_python() -> Result<(), eos_parity::Error> {
     replay_household("appliance/scheduling/household_sweep")
+}
+
+// ---------------------------------------------------------------- fields of no Python value
+
+/// 2024-01-01 00:00 UTC with month 13: the public fields hold it, no Python value does.
+fn month_13() -> DateTime {
+    let mut n = eos_time::datetime::Naive::new(2024, 1, 1, 0, 0, 0, 0).expect("a date-time");
+    n.month = 13;
+    DateTime::new(
+        n,
+        0,
+        Some(eos_time::tz::utc()),
+        eos_time::datetime::DtClass::Pendulum,
+    )
+}
+
+fn plain_settings() -> TestSettings {
+    TestSettings {
+        device_id: "washer".to_owned(),
+        schedule_mode: ScheduleMode::Daily,
+        earliest_start_datetime: None,
+        deadline_datetime: None,
+        deadline_policy: DeadlinePolicy::BestEffort,
+        num_cycles: Int::from(1_i64),
+        min_cycle_gap_h: Int::zero(),
+        time_windows: None,
+        cycle_time_windows: None,
+        load_profile_power_w: None,
+        load_profile_interval_seconds: None,
+        duration_h: Some(1),
+        consumption_wh: Some(Int::from(1000_i64)),
+    }
+}
+
+/// The reference cannot hold these values; the port refuses them with
+/// `NotImplementedError` instead of indexing its calendar by them.
+#[test]
+fn fields_no_python_value_has_are_refused() {
+    let not_ported = |result: Result<(), Error>| match result {
+        Err(e) => assert_eq!(e.class_name(), "NotImplementedError", "{e}"),
+        Ok(()) => panic!("expected NotImplementedError"),
+    };
+    let settings = plain_settings();
+    let valid = {
+        let mut dt = month_13();
+        dt.n.month = 1;
+        dt
+    };
+    not_ported(
+        ApplianceTimes::new(&settings, 1.0, 8, 0, Some(month_13()), false, false).map(|_| ()),
+    );
+    let mut times = ApplianceTimes::new(&settings, 1.0, 8, 0, None, false, false).expect("times");
+    not_ported(times.pin_run_in_progress(&month_13(), &valid));
+    not_ported(times.pin_run_in_progress(&valid, &month_13()));
+    not_ported(times.order_mask(&month_13(), true).map(|_| ()));
+    not_ported(times.order_masks(&month_13()).map(|_| ()));
+    not_ported(times.open_orders(&month_13()).map(|_| ()));
+    not_ported(
+        times
+            .allowed_start_slots(&month_13(), &Int::zero(), 8, Some(0))
+            .map(|_| ()),
+    );
+    not_ported(
+        times
+            .open_start_slots(&month_13(), &Int::zero(), 8, 0)
+            .map(|_| ()),
+    );
+    not_ported(times.run_end_datetime(0, &month_13()).map(|_| ()));
+    let one_hour = eos_time::duration::Duration::from_seconds(eos_time::timedelta::Num::Int(3600))
+        .expect("a duration");
+    not_ported(windows_allow_run(&[], &month_13(), &one_hour, false).map(|_| ()));
+    times.reported_starts = vec![month_13()];
+    not_ported(times.open_orders(&valid).map(|_| ()));
+    times.reported_starts = Vec::new();
+    times.planning_time = Some(month_13());
+    not_ported(times.run_end_datetime(0, &valid).map(|_| ()));
+    times.planning_time = None;
+    let fresh = ApplianceTimes::new(&settings, 1.0, 8, 0, None, false, false).expect("times");
+    not_ported(plan_appliance(fresh, &month_13(), 0, true, false).map(|_| ()));
+    not_ported(estimate_daily_load::<TestSettings>(&[], &month_13(), 0, 8, false).map(|_| ()));
 }

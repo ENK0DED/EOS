@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use eos_numeric::pyfmt::float_repr;
-use eos_time::datetime::{DateTime, DtClass, Units};
+use eos_time::datetime::{Date, DateTime, DtClass, Units};
 use eos_time::datetimeutil::{Formatted, Input, start_of_day, to_duration};
 use eos_time::duration::Duration;
 use eos_time::error::{Kind, PyError};
@@ -76,12 +76,57 @@ fn c_long(value: &Int) -> std::result::Result<i64, PyError> {
         .ok_or_else(|| PyError::overflow("Python int too large to convert to C int"))
 }
 
+/// [`check_moment`] as an error of this module.
+fn checked_moment(moment: &DateTime) -> Result<()> {
+    Ok(check_moment(moment)?)
+}
+
+/// The `PyError` of a check of `eos_timewindow` (always one).
+fn checked(result: crate::Result<()>) -> std::result::Result<(), PyError> {
+    result.map_err(|error| match error {
+        eos_timewindow::Error::Py(error) => error,
+        other => PyError::new(Kind::NotImplementedError, other.to_string()),
+    })
+}
+
+/// The fields of `moment` are those of a Python date-time
+/// ([`eos_timewindow::configabc::check_datetime`]): the public fields of `eos_time` can
+/// hold others, which its calendar indexes by.
+///
+/// # Errors
+///
+/// `NotImplementedError("no Python datetime has these fields: ...")`.
+pub fn check_moment(moment: &DateTime) -> std::result::Result<(), PyError> {
+    checked(eos_timewindow::configabc::check_datetime(moment))
+}
+
+/// The fields of `date` are those of a Python date
+/// ([`eos_timewindow::configabc::check_date`]).
+///
+/// # Errors
+///
+/// `NotImplementedError("no Python date has these fields: ...")`.
+pub fn check_day(date: &Date) -> std::result::Result<(), PyError> {
+    checked(eos_timewindow::configabc::check_date(date))
+}
+
+/// The fields of `duration` are those of a Python value
+/// ([`eos_timewindow::configabc::check_duration`]).
+///
+/// # Errors
+///
+/// `NotImplementedError` for an end of its interval that no Python value has.
+pub fn check_span(duration: &Duration) -> std::result::Result<(), PyError> {
+    checked(eos_timewindow::configabc::check_duration(duration))
+}
+
 /// `_us(moment)`: the moment in whole microseconds, `round(moment.timestamp() * SECOND)`.
 ///
 /// # Errors
 ///
-/// The errors of `timestamp()`.
+/// The errors of `timestamp()`; [`check_moment`].
 pub fn us(moment: &DateTime) -> std::result::Result<Int, PyError> {
+    check_moment(moment)?;
     Int::round_f64(moment.timestamp()? * 1e6)
 }
 
@@ -242,6 +287,7 @@ impl OrderMasks {
     ///
     /// `AttributeError` for a `datetime.datetime`; the errors of the date-time arithmetic.
     pub fn openings(windows: &[TimeWindow], day: &DateTime) -> Result<Openings> {
+        checked_moment(day)?;
         let mut result = Vec::new();
         let one = Int::from(1_i64);
         for window in windows {
@@ -404,6 +450,7 @@ impl OrderMasks {
     ///
     /// The errors of the date-time arithmetic.
     pub fn whole(&mut self, start: &DateTime) -> Result<Mask> {
+        checked_moment(start)?;
         let end = if start.class == DtClass::Stdlib {
             start.add_td(&self.duration.td)?
         } else {
@@ -494,5 +541,37 @@ impl OrderMasks {
                 .1,
         );
         Ok(masks)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use eos_time::datetime::{DateTime, DtClass, Naive};
+    use eos_time::error::Kind;
+    use eos_time::tz;
+
+    use super::*;
+
+    /// 2024-01-01 00:00 UTC with month 13: the public fields hold it, no Python value does.
+    fn month_13() -> DateTime {
+        let mut n = Naive::new(2024, 1, 1, 0, 0, 0, 0).expect("a date-time");
+        n.month = 13;
+        DateTime::new(n, 0, Some(tz::utc()), DtClass::Pendulum)
+    }
+
+    #[test]
+    fn fields_no_python_value_has_are_refused() {
+        let error = us(&month_13()).unwrap_err();
+        assert_eq!(error.kind, Kind::NotImplementedError);
+        let mut masks =
+            OrderMasks::new::<TimeWindow, TimeWindow>(None, &[], 3600.0).expect("masks");
+        for result in [
+            masks.of_run(&month_13()).map(|_| ()),
+            masks.whole(&month_13()).map(|_| ()),
+            masks.of_past(&month_13(), &month_13()).map(|_| ()),
+            OrderMasks::openings(&[], &month_13()).map(|_| ()),
+        ] {
+            assert!(result.is_err());
+        }
     }
 }

@@ -257,7 +257,11 @@ fn outside_python(what: &str, reason: &str) -> Error {
 /// month, a clock of 0..23, 0..59, 0..59, 0..999999, a fold of 0 or 1 and a zone of
 /// [`check_zone`]); the public fields of `eos_time` can hold others, which its calendar
 /// indexes by.
-fn check_datetime(dt: &DateTime) -> Result<()> {
+///
+/// # Errors
+///
+/// `NotImplementedError("no Python datetime has these fields: ...")`.
+pub fn check_datetime(dt: &DateTime) -> Result<()> {
     let n = &dt.n;
     eos_time::calendar::check_date(n.year, i64::from(n.month), i64::from(n.day))
         .and_then(|()| {
@@ -301,7 +305,12 @@ fn check_reference(dt: Option<&DateTime>) -> Result<()> {
 
 /// The end points of an `Interval` are Python values ([`check_datetime`],
 /// [`check_date`]); the numbers of a duration are ints, which Python holds all of.
-fn check_duration(duration: &Duration) -> Result<()> {
+///
+/// # Errors
+///
+/// `NotImplementedError("no Python datetime has these fields: ...")` for an end of its
+/// interval.
+pub fn check_duration(duration: &Duration) -> Result<()> {
     if let Some(interval) = &duration.interval {
         for end in [&interval.start, &interval.end] {
             match end {
@@ -339,7 +348,11 @@ fn check_input(input: &Input) -> Result<()> {
 }
 
 /// The fields of `date` are those of a Python `date`.
-fn check_date(date: &Date) -> Result<()> {
+///
+/// # Errors
+///
+/// `NotImplementedError("no Python date has these fields: ...")`.
+pub fn check_date(date: &Date) -> Result<()> {
     eos_time::calendar::check_date(date.year, i64::from(date.month), i64::from(date.day))
         .map_err(|reason| outside_python("date", &reason))
 }
