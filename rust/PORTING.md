@@ -9898,6 +9898,7 @@ changed here):
   value and warns `PydanticSerializationUnexpectedValue` in Python; `eos_pydantic::serialize`
   writes the same value and warns nothing. `measurement/dump` holds that household; its
   dumps are compared, the warning is not recorded.
+
 ## The singleton registry and the caches (`eos-cache`)
 
 `crates/eos-cache` ports `core/coreabc.py`, `core/cache.py` and `core/cachesettings.py`.
