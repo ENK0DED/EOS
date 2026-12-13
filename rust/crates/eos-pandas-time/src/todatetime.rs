@@ -21,7 +21,7 @@ use regex::Regex;
 
 use crate::dts::{Dts, days_in_month, is_leapyear, ymd_to_days};
 use crate::error::{PdError, PdResult};
-use crate::index::{DatetimeIndex, astype_overflowsafe};
+use crate::index::DatetimeIndex;
 use crate::parse::{IsoParsed, dateutil_parse_for_guess, parse_iso_8601};
 use crate::timedelta::is_nat_string;
 use crate::timestamp::{
@@ -404,38 +404,130 @@ fn with_unit(values: &Values, unit: &str, opts: &Options) -> PdResult<DatetimeIn
     }
 }
 
-/// The int64 branch of `_to_datetime_with_unit`: `astype(M8[unit])`, then to the default
-/// unit for units other than `us` and `ns`.
+/// The int64 branch of `_to_datetime_with_unit`: `astype(f"datetime64[{unit}]")`, then
+/// for units other than `us` and `ns` `astype_overflowsafe` to the default unit
+/// (`get_default_reso`: microseconds, nanoseconds for the units finer than them).
 fn ints_with_unit(ints: &[i64], unit: &str) -> PdResult<(Vec<i64>, Reso)> {
-    let npy = npy_unit(unit)?;
+    crate::unit::dtype_unit("datetime64", unit)?;
     if let Some(reso) = Reso::from_abbrev(unit).filter(|r| matches!(r, Reso::Us | Reso::Ns)) {
         return Ok((ints.to_vec(), reso));
     }
+    let npy = npy_unit(unit)?;
     let out = default_reso(npy);
-    let Some(from) = Reso::from_abbrev(unit) else {
-        return Err(not_ported(&format!("int64 values with unit={unit:?}")));
-    };
-    let values = astype_overflowsafe(ints, from, out, false, false)?;
+    let values = npy_astype_overflowsafe(ints, npy, out)?;
     Ok((values, out))
+}
+
+/// `pandas_datetime_to_datetimestruct(value, unit)`, the week multiplied by 7 with
+/// int64's wrapping as in C.
+fn npy_dts(value: i64, unit: NpyUnit) -> Dts {
+    let from_days = |days: i64, hour: i64, min: i64| {
+        let (year, month, day) = crate::dts::days_to_ymd(days);
+        // `hour` and `min` are remainders below 24 and 60.
+        let field = |v: i64| i32::try_from(v).unwrap_or(0);
+        Dts::new(year, month, day, field(hour), field(min), 0, 0)
+    };
+    match unit {
+        NpyUnit::Year => Dts::new(1970_i64.wrapping_add(value), 1, 1, 0, 0, 0, 0),
+        NpyUnit::Month => {
+            let (years, month) = crate::unit::floor_divmod(value, 12);
+            let month = i32::try_from(month).unwrap_or(0) + 1;
+            Dts::new(1970_i64.wrapping_add(years), month, 1, 0, 0, 0, 0)
+        }
+        NpyUnit::Week => from_days(value.wrapping_mul(7), 0, 0),
+        NpyUnit::Day => from_days(value, 0, 0),
+        NpyUnit::Hour => {
+            let (days, hour) = crate::unit::floor_divmod(value, 24);
+            from_days(days, hour, 0)
+        }
+        NpyUnit::Minute => {
+            let (days, rest) = crate::unit::floor_divmod(value, 1440);
+            from_days(days, rest / 60, rest % 60)
+        }
+        NpyUnit::Second => Dts::from_value(value, Reso::S),
+        NpyUnit::Milli => Dts::from_value(value, Reso::Ms),
+        NpyUnit::Micro => Dts::from_value(value, Reso::Us),
+        _ => Dts::from_value(value, Reso::Ns),
+    }
+}
+
+/// `astype_overflowsafe(values.astype(f"M8[{from}]"), M8[to])`: floor division to a
+/// coarser unit; years and months through the date and its bounds
+/// (`_astype_overflowsafe_to_larger_unit_via_dts`); the other units multiplied, the
+/// values beyond `int64` refused with the date of the value.
+///
+/// # Errors
+///
+/// `OutOfBoundsDatetime("Out of bounds {attrname} timestamp: {date}")`.
+fn npy_astype_overflowsafe(values: &[i64], from: NpyUnit, to: Reso) -> PdResult<Vec<i64>> {
+    let to_npy = to.npy();
+    if from == to_npy {
+        return Ok(values.to_vec());
+    }
+    let keep_nat = |f: &dyn Fn(i64) -> PdResult<i64>| -> PdResult<Vec<i64>> {
+        values
+            .iter()
+            .map(|&v| if v == NAT { Ok(NAT) } else { f(v) })
+            .collect()
+    };
+    if from > to_npy {
+        let mult = crate::timestamp::conversion_factor(to_npy, from)?;
+        return keep_nat(&|v| Ok(crate::unit::floor_divmod(v, mult).0));
+    }
+    if matches!(from, NpyUnit::Year | NpyUnit::Month) {
+        return keep_nat(&|v| {
+            let dts = npy_dts(v, from);
+            dts.check_bounds(to)?;
+            dts.to_value(to)
+        });
+    }
+    let mult = crate::timestamp::conversion_factor(from, to_npy)?;
+    let limit = i64::MAX / mult;
+    keep_nat(&|v| {
+        if v > limit || v < -limit {
+            return Err(PdError::oob_datetime(format!(
+                "Out of bounds {} timestamp: {}",
+                to.attrname(),
+                npy_dts(v, from).iso_string()
+            )));
+        }
+        Ok(v * mult)
+    })
 }
 
 /// `cast_from_unit_vectorized(values, unit)` (to nanoseconds).
 fn cast_from_unit_vectorized(values: &[f64], unit: &str) -> PdResult<Vec<i64>> {
+    let nat_f = -9.223_372_036_854_776e18;
+    let bound = 9.223_372_036_854_776e18;
+    // `_raise_if_outside_int64`.
+    let outside = || -> PdResult<()> {
+        for &x in values {
+            if !x.is_nan() && x != nat_f && (x >= bound || x < nat_f) {
+                return Err(PdError::oob_datetime(format!(
+                    "cannot convert input {} with the unit '{unit}'",
+                    eos_numeric::pyfmt::float_repr(x)
+                )));
+            }
+        }
+        Ok(())
+    };
     if matches!(unit, "Y" | "M") {
-        return Err(not_ported("non-round floats with the unit Y or M"));
+        if !values.iter().all(|x| !x.is_finite() || x.fract() == 0.0) {
+            return Err(PdError::value(format!(
+                "Conversion of non-round float with unit={unit} is ambiguous"
+            )));
+        }
+        outside()?;
+        // `values.astype(f"M8[{unit}]")`: NaN is `NaT`, the rest within int64.
+        let ints: Vec<i64> = values
+            .iter()
+            .map(|&x| eos_numeric::py::int(x).unwrap_or(NAT))
+            .collect();
+        return npy_astype_overflowsafe(&ints, npy_unit(unit)?, Reso::Ns);
     }
     let npy = npy_unit(unit)?;
     let (m, p) = precision_from_unit(npy, NpyUnit::Nano)?;
-    let nat_f = -9.223_372_036_854_776e18;
-    let bound = 9.223_372_036_854_776e18;
-    for &x in values {
-        if !x.is_nan() && x != nat_f && (x >= bound || x < nat_f) {
-            return Err(PdError::oob_datetime(format!(
-                "cannot convert input {} with the unit '{unit}'",
-                eos_numeric::pyfmt::float_repr(x)
-            )));
-        }
-    }
+    outside()?;
     let mut out = Vec::with_capacity(values.len());
     let mut estimates = Vec::with_capacity(values.len());
     #[allow(clippy::cast_precision_loss)]

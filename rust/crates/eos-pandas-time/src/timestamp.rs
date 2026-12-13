@@ -512,11 +512,9 @@ pub(crate) fn cast_from_unit(ts: Number, unit: Option<&str>, out: Reso) -> PdRes
                         "Conversion of non-round float with unit={u} is ambiguous"
                     )));
                 }
-                eos_numeric::py::int(f).ok_or_else(|| {
-                    oob().from_cause(PdError::overflow(
-                        "Python int too large to convert to C long",
-                    ))
-                })?
+                // `np.datetime64(int(ts), unit)` of an int beyond int64.
+                eos_numeric::py::int(f)
+                    .ok_or_else(|| oob().from_cause(PdError::overflow("int too big to convert")))?
             }
         };
         if ival == NAT {

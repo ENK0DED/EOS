@@ -1567,6 +1567,56 @@ def _to_datetime_case() -> Case:
                             kwargs,
                         )
                     )
+    # Every kind of unit text: numpy parses it in `astype(f"datetime64[{unit}]")` first on
+    # the int path, pandas in `abbrev_to_npy_unit` on the others.
+    unit_values: dict[str, tuple[str, list[Any]]] = {
+        "ints": ("int64", [5, -7, 0]),
+        "ints big": ("int64", [2**62, 1]),
+        "ints empty": ("int64", []),
+        "floats round": ("float64", [5.0, -7.0, float("nan")]),
+        "floats fraction": ("float64", [1.5, -0.25]),
+        "floats huge": ("float64", [1e20, 1.0]),
+        "floats huge fraction": ("float64", [1e20, 1.2]),
+    }
+    units = ["bogus", "µs", "μs", "", "ps", "fs", "as", "Y", "M", "W", "D", "h", "m"]
+    units += ["generic", "10s", "2D", "S", "min", "Y2"]
+    for name, (dtype, values) in unit_values.items():
+        for unit in units:
+            for extra in [{"utc": True}, {"errors": "coerce"}]:
+                text = " ".join(f"{k}={v}" for k, v in extra.items())
+                calls.append(
+                    (
+                        f"numbers unit {unit!r} {name} {text}",
+                        _container("array", values, dtype),
+                        {**extra, "unit": unit},
+                    )
+                )
+    for unit in units:
+        calls.append(
+            (
+                f"numbers unit {unit!r} objects",
+                _container("list", [5, "2024-01-01"]),
+                {"unit": unit, "utc": True},
+            )
+        )
+    # Numbers beyond the unit's range among other objects: `cast_from_unit` goes through
+    # `np.datetime64(int(ts), unit)` for Y and M, through `<int64_t>ts` otherwise.
+    unit_objects = {
+        "huge float": [1e20, "2024-01-01"],
+        "big int": [2**62, "2024-01-01"],
+        "fraction": [1.5, "2024-01-01"],
+    }
+    for name, values in unit_objects.items():
+        for unit in ["Y", "M", "W", "D", "s", "ps"]:
+            for extra in [{"utc": True}, {"errors": "coerce"}]:
+                text = " ".join(f"{k}={v}" for k, v in extra.items())
+                calls.append(
+                    (
+                        f"numbers unit {unit!r} objects {name} {text}",
+                        _container("list", values),
+                        {**extra, "unit": unit},
+                    )
+                )
     calls.append(
         (
             "numbers ints format and unit",

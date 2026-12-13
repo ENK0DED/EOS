@@ -3933,14 +3933,29 @@ and where the values come from) and the case of that form:
   or "Cannot mix tz-aware with tz-naive values". With `errors="coerce"` the value that
   raised is `NaT` and the zone found before it stays [`objects datetimes two zones
   errors=coerce`].
-- `unit=`: int64 values are read in the unit and converted to microseconds (`s`, `ms`)
-  or kept (`us`, `ns`), with "Out of bounds microsecond timestamp" beyond; float64 values
-  that are all whole numbers (or NaN) take the same path, others are cast to nanoseconds
-  by `cast_from_unit_vectorized` (integer and fraction apart, the fraction rounded to the
-  digits of the unit) and raise "cannot convert input with unit 's'" from "cannot
-  convert input 1e+20 with the unit 's'"; with `errors="coerce"` they go element by
-  element. Objects with `unit=` go through `array_to_datetime` with that unit for the
-  numbers. Floats without unit are cast to `M8[ns]` (truncated) first.
+- `unit=`: int64 values go through numpy's `astype(f"datetime64[{unit}]")` first, so
+  numpy's parse of the metadata raises for any unit text it does not read (`TypeError`
+  'Invalid datetime unit in metadata string "[bogus]"', 'Invalid datetime metadata
+  string "[]"', also for `"µs"` with the micro sign, `"S"`, `"min"`) and pandas' "Unrecognized
+  unit" follows for the texts numpy reads but pandas does not (`"μs"` with the Greek mu,
+  `"generic"`, `"10s"`) [to_datetime `numbers unit 'bogus' ints utc=True`]. The values
+  are then kept (`us`, `ns`) or converted by `astype_overflowsafe` to microseconds (from
+  `Y` to `ms`; years and months through the date) or, from `ps`, `fs` and `as`, to
+  nanoseconds by floor division (`[5, -7, 0]` in `ps` is `[0, -1, 0]`), with "Out of
+  bounds microsecond timestamp: {date}" beyond, the date read from the value as numpy
+  does (weeks times 7 wrap in int64) [`numbers unit 'W' ints big utc=True`]. float64
+  values that are all whole numbers (or NaN) take the same path, others are cast to
+  nanoseconds by `cast_from_unit_vectorized` (integer and fraction apart, the fraction
+  rounded to the digits of the unit) and raise "cannot convert input with unit 's'" from
+  "cannot convert input 1e+20 with the unit 's'"; with `Y` and `M` a fraction raises
+  "Conversion of non-round float with unit=Y is ambiguous"; with `errors="coerce"` they
+  go element by element. Objects with `unit=` go through `array_to_datetime` with that
+  unit for the numbers; there a float beyond int64 with `Y` or `M` raises from numpy's
+  `OverflowError("int too big to convert")` of `np.datetime64(int(ts), unit)`, with the
+  other units from "Python int too large to convert to C long" [`numbers unit 'Y'
+  objects huge float utc=True`]. Floats without unit are cast to `M8[ns]` (truncated)
+  first. A divisor of zero in the unit (`"s/0"`) is refused: numpy divides by it and the
+  process dies of `SIGFPE`, so it has no Python result.
 - `datetime64` input comes back as it is, with `utc=True` converted to UTC; `format`
   and `unit` are not looked at.
 - Not ported (`NotImplementedError`, tests `to_datetime_cache_of_mixed_types_is_not_ported`):
@@ -3948,8 +3963,7 @@ and where the values come from) and the case of that form:
   `"%b %d %Y"`, `"%Y-%m-%dT%H:%M%z"`; EOS writes none, the recorder skips them);
   `"now"` and `"today"` (they read the clock); more than 50 values that mix `int`,
   `float` and `bool`, or `datetime` and `Timestamp` (the cache of unique values merges
-  equal values of different types); int64 values with a unit coarser than seconds and
-  float64 values with `Y` or `M`; floats beyond int64 without unit (numpy's cast is
+  equal values of different types); floats beyond int64 without unit (numpy's cast is
   undefined); `dayfirst`, `yearfirst`, `origin`, `cache=False`, a dict or `DataFrame`,
   pyarrow and extension dtypes, `np.datetime64` elements, Python ints beyond int64.
 - Sensitivity: of 20 breaks of `todatetime.rs`, 19 fail a test; the one that does not
