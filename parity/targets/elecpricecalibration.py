@@ -521,6 +521,12 @@ def _quantile_case() -> Case:
         for upper in (False, True):
             case.call(f"[1, 2], p={probability!r}, upper={upper}", np.array([1.0, 2.0]),
                       probability, upper)  # fmt: skip
+    # One ulp above and below a whole rank: (3 + 1) * p is 1 and 2.
+    for whole in (0.25, 0.5):
+        for probability in (math.nextafter(whole, 0.0), whole, math.nextafter(whole, 1.0)):
+            for upper in (False, True):
+                case.call(f"[1, 2, 3], p={probability!r}, upper={upper}",
+                          np.array([1.0, 2.0, 3.0]), probability, upper)  # fmt: skip
     return case
 
 

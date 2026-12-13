@@ -7583,7 +7583,11 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   outside the sample is clamped before it is narrowed (`[1, 2], p=nan, ...`, `p=inf`,
   `p=1e+308`, `p=-1e+30`, `p=-9.223372036854776e+18`; without the NaN check 2
   comparisons differ, without the infinity check 10, narrowing to 64 bits first
-  overflows on `rank - 1`). The element is that of
+  overflows on `rank - 1`). A product one ulp off a whole number is taken as it is
+  (`[1, 2, 3], p=0.24999999999999997, ...` to `p=0.5000000000000001, ...`: the rank 1
+  and 2 and one ulp on each side; subtracting `1e-12` from the product before
+  `ceil` makes 2 comparisons differ, adding it before `floor` 1, neither of which the
+  other calls notice). The element is that of
   `sorted(values)` as CPython sorts it: with NaN the result is the arrangement CPython's
   comparisons leave (`quantile` `1000 with NaN, lower`, `fit_parameters` `infinite rows,
   normalized, ...`; a total order fails 10 calls). `sort` proves the port of the sort
