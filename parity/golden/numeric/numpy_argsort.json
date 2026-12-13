@@ -608,6 +608,14 @@
    "result": {"$shared": "s9"}
   },
   {
+   "label": "int64, 300 sorted values with ties, two of different runs at 150 swapped",
+   "args": {
+    "values": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpjYBhcgHGUxkozjdJE0cyjNArNMsxoVhz8oUqzjdIoNPsQozlGCM05SpNFAwBymAVq"}},
+    "dtype": "int64"
+   },
+   "result": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpV1VV0EAQUgOHBiAEjNnLUgMHY6EZKujukBUQaAZGQBqUbpbtDUelGUkK6Q0KRbqRBAR/8ePC+fOeec899/QMC/psYjMlAxmJsxmFcBjEe4zMBkzCEiZmICRnMDMzIzMzCSGZlFKOZiRFMy3RMz3DmYV7mY34WYBiTMpRpmJrZmJ05mJO5mJspmJLJmJypWJCFWJgfsAiLshiLswQ/ZEnWYm3WYV3W40eszwZsyEaswqqsxuqswZosxdIsw7Isx/KswIqsxMpszCZsyo/ZjM35ObvyC3Zjd/ZgT37JXuzNPuzLz9iJndmFLfgJW/JTtmJrtmFbtmN7dmBH9mN/DuBAjuc4juUYjuYojuQIDucwDuUQDubX/IqDOIHf8FtO5CRO5lRO4TRO5wzO5CzO5hzO5TzO5wIu5CIu5hIu5TJ+x++5nD/wR/7EFVzJVVzNNVzLdVzPDdzITdzMLdzKn7mN23mUR3iYh3iQB/gr93Mf93IPf+Fu7uJO7uAxHudV/skr/IMXeYmX+Ttv8gav8xrP8gxP8xRP8gTP8xwv8Dc+4l+8x/t8wIe8xdu8w7vveyvEb+xv+S7g/6GOwZgM5D/OnvE5X/AlX/E1/+ZTPuHj913zPysjGc0oZmcmZmQGhjM90zEtg5iA8RifcRiXsRnBzMzCNEzNlEzBMKZiMBMyERMzCUMYyqRMxuT8F3v1g18="}}
+  },
+  {
    "label": "float64, 2 values of 2 kinds",
    "args": {
     "values": {"$shared": "s0"},
@@ -1134,6 +1142,14 @@
     "dtype": "float64"
    },
    "result": {"$shared": "s9"}
+  },
+  {
+   "label": "float64, 300 sorted values with ties, two of different runs at 136 swapped",
+   "args": {
+    "values": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpjYBhZgHGI0UyjNFaaeZjQLEOcZsXBHyk02wih2UdprDTHKE0UzTlCaQDuGAWJ"}},
+    "dtype": "float64"
+   },
+   "result": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpV1lV0EAQUBmAGDNgQGDFgGzmaIUgo3SmCdHdKKEgLSHenoBLS3Q3SJY00CqJIN0gr4QPfHrgv37nn3Htf/xsjxrsKYEzGYmwGMg7jMh6DGMz4TMXUTMZQpmBKhjGcEUzExAxhQn7ABEzCpEzONEzLj5ibeZiXGZmJmZmFWZmN2RnFHPyQOZmL6ZiekczAfPyYnzA/C7AgC7Ewi7Aoi7E4q7Iaq7MGa7IWa7M8K/BTVuRnrMTK/JxVWIIlWYqlWYZlWY51WJf1WJ8N2JCN2JhN2JTN2Jwt2JKt2JpfsA3bsh3b80t+xQ7syK/ZiZ3ZhV3Zjd3Zg9+wJ3uxN79lH/ZlPw7jUA7hYA7iQA7gCPbnOI7hWI7iSA7naM7ibM7hXM7jd5zCqfyeP/BHjudkTuBETuJCLuB8TuN0zuBM/sSVXMHlXMalXMLFXMQd3M5t3MqfuYWbuYkbuYHruYrruJpruJZ7uJu7uJN7eYRHeYzH+StP8CRP8TTP8CzP8Tx/4++8wCv8m5f5Fy/yD17in7zB67zGq/yF+7mPB3iQh3mI//E5n/Epn/Ax/+VLvuAD3uc93o3OYQEdyDiMy3gMYjBjMT7/ce8RH/Imb/E270Tnq/2YDAh4/3F4q33D13wVnaPmMjEzszArszE7o5iKqZmGaZmO6RnJDEzGCIYxnCmYnKFMyQRMyEQMYRImZlL+DzKHg18="}}
   },
   {
    "label": "datetime64[ns], 2 values of 2 kinds",
@@ -1664,6 +1680,14 @@
    "result": {"$shared": "s24"}
   },
   {
+   "label": "datetime64[ns], 300 sorted values with ties, two of different runs at 152 swapped",
+   "args": {
+    "values": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpjYBgFpADGEUozDVOaeZjRLCOMZsXBH2402ygNBuyjNBhwjDCac4jSAODaBRg="}},
+    "dtype": "datetime64[ns]"
+   },
+   "result": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpV1UV8EAQYxuENRo0csI0eMGIDpJFuEKSlW0ClRAlp6W4J6Qbp7pCSVgQlVZAOlW6QPvBw4Ls8v+/23v4BAW8vlGEMZwqmZGqmYXKmZQTTMwMzMpKZmJnpmIypGMJAJmVMBjEWYzMO4zIGgxmfCZiQiZiYSRiPBVmIhVmERVmMpViCJVmaZViWH7I4C7Ac8zE/szKK0czG7MzCD5iTuZibeZiXOVibdViX9VifjdmQjdiETVmLDViTn7IGy/MjVmBFfsxPWJlVWJXVWJ2V2J4d2JGd+A27sgu7sTu/Zmf24Ff8ku3YjM35GT9nC7ZkK7ZmG7blF/yOIzmKozmGYzmV4zmB33MSJ3MEx3E4J3Ioe7IXh7E3+7Avv2V/DuBADuJgDmE/LuUyLucKruRaruYaruN6LuEqLuYizuAC/sD5nMe5nMPZnMWZnM5pnMKFPMRfeIAH+St/5mGe5G/8nUd5jMd5gke4n5u4l/u4kZu5hVv5I7dxA3dwJ3fxJ+7mHm7nf7zOG7zJW7zNO3zMe7zPB3zIR/yXd/kPT/Mqr/EP/sm/eIZ/8yxP8Twv8CIv8TKv8Ny7rgliMOMzARMyCRMzhEmZjMkZh4kYm/EYxFh8Ys//fMbnfMGnfMXXAe+HPZAx+PJd5/0ZGclMzMysjGI0MzAL0zMF0zEt0zA1UzElwxnGUGZjBLPzDZBmg18="}}
+  },
+  {
    "label": "bool, 2 values of 2 kinds",
    "args": {
     "values": {"$shared": "s10"},
@@ -2192,6 +2216,14 @@
    "result": {"$shared": "s26"}
   },
   {
+   "label": "bool, 300 sorted values with ties, two of different runs at 32 swapped",
+   "args": {
+    "values": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpjYBjZgBEHf5TGTjMNM5p5lMZKswxzmnWI02wjhGYfpfHSHMOU5hwmNAC08gUO"}},
+    "dtype": "bool"
+   },
+   "result": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpV1FV4EGQUBuCN3qgxurcBg4EICkq3lHRIt9KCSAjSHdIl3Y1KKUhLIyndoIQ0UtJ5wbsL/pv3+W/OxTnfOQEB7144MzA90zEt0zA1UzElUzA5kzEpQ5mEGZmYgYzBmIzFEMZhXMZmEIMZnwmYkIkYj8d5jEd5hIe5l3/xIA9wP/fxBA/xJP/maZ7hWZ7jeV7gP7zIS7zMK/yXV7mHp/gnf+cuLuYSLuVP/Jm/cBmXcwVXchV/5W9czd1cw7Vcx/XcwI3cxM38g1u4ldu4nTu4k9d4nU95MzovApmIiRnCJAxlUiZjcqZgSqZiaqZhWqZjemZgRoYxnBHMxMzMwkhmZTZGMQHjM5hBvKUft3mH//Eu7/E+H/Ah/+cjPuYTLuINPuMLvuQrvuabgPcPSCBjMCZjMTbjMC7j8blyCzmR81mKn7E0y7Asy7E8P2cFVmQlVmYVVmU1VmcN1uQXrMXarMO6rMf6bMCGbMTGLMkSLM5iDGMEMzEzszCSWZmNUczOHPyAOfkhmzAXP+LHzMO8/ISfMh/zswALshALswiLMjebshm/5GAO4VAO4w8czhEcyVEczTEcy3Ecz0GcwB85iZM5hVM5jdM5gzM5i7M5h3M5L3pu9mWB/0D251dszhZsyVZszTZsy6/Zju35DTvwWw5gR3ZmF37HruzG79mdPdiTvdibfdiX/dgpOsf68hY5Y4Nf"}}
+  },
+  {
    "label": "str, 2 values of 2 kinds",
    "args": {
     "values": {"$shared": "s0"},
@@ -2718,6 +2750,14 @@
     "dtype": "str"
    },
    "result": {"$shared": "s28"}
+  },
+  {
+   "label": "str, 300 sorted values with ties, two of different runs at 156 swapped",
+   "args": {
+    "values": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpjYBgFIMA4zGimUZosmnmE0izDlGbFwR9qNNsoDQbsQ4zmGKVRaM4RRgMAKTkFLA=="}},
+    "dtype": "str"
+   },
+   "result": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNpV1kV8EGQcx+HBRucYbKOkNhjdoaA0EpLSXdINioSC0i2NSqd0d3epdIfSoZQ0gnjg2YH38nx+t//t+wYEvHvpmY4fMC3TMDVTMSXDGcYUTM4QJmMwQ5mEMZiUgQxiLMZmHMZkPMZnAiZkIiZmXOZhXuZjfhZgERZiYX7Ij5ibBZmLmZmDOZmBGRnBSGZiFkYxK7MxO+uwBj9nTdZibVZnXTZmfTZgQzZiEzZlM1ZjPVZlOVZmFRZlMX7C4izBkizF0vyYZfkZP2V5VmBFVmIZ9uCX/Io9+TV7sS/78Bt+y37szv7szW7sxC7syhZsyS/Yiq3ZnG3Zju3ZgR3ZmW04luM4nhM4iT9xCn/kz5zGHziZYziRo/gdB3AgB3Ewh/B7DuUwDucIjuRoLuFSLuNyruJKruYaLuYKLuJCzuACzuc8zuUczuYszuR0TuUvPMxD3M8D/JUH+RtP8giP8hiP8wRP8Xfu43ru4Vqu415u4EZu4hZu5jZu5w7u5C7u5lZe5zX+xRu8ylu8zTu8y5u8wkv8g2d4lud4mhd4kZd5nn9G90rQ3ga8H7gYjMlABjE+4zIe/4vump2QiRiHb6I7af9rv+Y93ucDPuQj/sO/+YRP+YzP+YIv+Zivov8V7knH9MzAjMzMCEYyC6OYlWmZiWmYnKmYkuEMYyhTMITJGMykTMLEzMbUzM7/AXOhg18="}}
   },
   {
    "label": "float64, 17 zeros of both signs and ones",

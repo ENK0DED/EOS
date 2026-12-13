@@ -415,6 +415,13 @@ def numpy_argsort(values: np.ndarray, dtype: str) -> np.ndarray:
     return np.argsort(values.astype(dtype))
 
 
+def _argsort_keys(values: np.ndarray, dtype: str) -> list[Any]:
+    """Return the values ``numpy_argsort`` sorts for ``values`` and ``dtype``."""
+    if dtype == "str":
+        return [f"k{int(v):08d}" for v in values]
+    return list(values.astype(dtype))
+
+
 def njit_argsort_mergesort(values: np.ndarray) -> np.ndarray:
     """Return ``np.argsort(values, kind="mergesort")`` as compiled code computes it."""
     return np.asarray(_njit_argsort(values))
@@ -1690,6 +1697,22 @@ def _argsort_cases(rng: np.random.Generator) -> list[Case]:
         swapped[[100, 101]] = swapped[[101, 100]]
         case.call(f"{dtype}, 300 sorted values with ties, two swapped", swapped, dtype)
         case.call(f"{dtype}, 300 sorted values with ties", np.sort(swapped), dtype)
+        # The swap above exchanges equal values; this one exchanges the two values at the
+        # boundary of two runs next to the middle, as the sort sees them.
+        ordered = np.sort(swapped)
+        keys = _argsort_keys(ordered, dtype)
+        boundaries = [i for i in range(len(keys) - 1) if keys[i] < keys[i + 1]]
+        boundary = min(boundaries, key=lambda i: abs(i - 150))
+        crossed = ordered.copy()
+        crossed[[boundary, boundary + 1]] = crossed[[boundary + 1, boundary]]
+        turned = _argsort_keys(crossed, dtype)
+        if not turned[boundary] > turned[boundary + 1]:
+            raise ValueError(f"the swap at {boundary} of {dtype} keys is no inversion")
+        case.call(
+            f"{dtype}, 300 sorted values with ties, two of different runs at {boundary} swapped",
+            crossed,
+            dtype,
+        )
     for length in (17, 40, 300):
         zeros = rng.choice(np.array([0.0, -0.0, 1.0]), length)
         case.call(f"float64, {length} zeros of both signs and ones", zeros, "float64")
