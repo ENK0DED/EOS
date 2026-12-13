@@ -1,0 +1,32 @@
+[package]
+name = "eos-adapter"
+description = "Home Assistant and Node-RED adapters for the EOS management cycle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-commonsettings.workspace = true
+eos-config.workspace = true
+eos-coremodel.workspace = true
+eos-data.workspace = true
+eos-emplan.workspace = true
+eos-loadfeed.workspace = true
+eos-optimization.workspace = true
+eos-providersettings.workspace = true
+eos-pydantic.workspace = true
+eos-requests.workspace = true
+eos-time.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+eos-ems.workspace = true
+eos-parity.workspace = true
+eos-pvfeed.workspace = true

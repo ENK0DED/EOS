@@ -11908,3 +11908,27 @@ the new folder's cache, keeping at most one engine per registry.
 The port omits OpenBLAS thread scheduling, Python-only input types, process
 singletons, log throttling and worker priority. It reads its own model caches
 and archives. Python CSV and joblib model files are outside this interface.
+
+## Home Assistant and Node-RED (`eos-adapter`)
+
+The worker owns `Adapter` and supplies its transport and optional supervisor token.
+Install `runtime` and `ProviderIds` in the provider seams and `ems_runtime` in the
+common settings. Call `acquire` with mutable configuration before prediction and
+`dispatch` with the published energy management plan and solution. The two
+operations are also available through `update_data`. Read `diagnostics` after
+each stage for per-entity errors and legacy key warnings.
+
+Device readings use the observation instant. The four cumulative kWh meter
+groups use the slot start, and register missing keys even on a failed read.
+Node-RED receives a JSON body even on GET, uses the spelling `data_aquisition`
+and splits instruction IDs at the first @. Home Assistant uses the last @,
+lowercases modes and publishes the latest started solution row before expiry.
+The configuration and PV tests replay `providersettings/initialized_homeassistant`,
+`providersettings/adapter_provider_ids` and `pvfeed/homeassistant/update_data`.
+
+Exclusive worker access replaces Python singleton locks. Rust cannot substitute
+a non-adapter for the Home Assistant provider. Entity discovery reads only IDs
+from UTF-8 JSON. Individual reads, PV responses and Node-RED JSON use the feed
+size limits. Configuration permits up to 1,024 mapped entities across fields
+and paths of 64 components. Diagnostics retain 256 messages of 4,096 characters
+per stage. No library-level callback, logger or traceback parity is intended.

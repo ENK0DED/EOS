@@ -177,6 +177,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-adapter"
+version = "0.0.0"
+dependencies = [
+ "eos-commonsettings",
+ "eos-config",
+ "eos-coremodel",
+ "eos-data",
+ "eos-emplan",
+ "eos-ems",
+ "eos-loadfeed",
+ "eos-optimization",
+ "eos-parity",
+ "eos-providersettings",
+ "eos-pvfeed",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-time",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-appliance"
 version = "0.0.0"
 dependencies = [
