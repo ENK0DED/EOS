@@ -236,6 +236,10 @@ pub fn encode_tz(tz: Option<&Tz>) -> Value {
             ("offset_us", int(us(&t.offset))),
             ("name", s(t.default_name())),
         ]),
+        Some(Tz::Core(c)) => map(vec![
+            ("type", s("TzInfo")),
+            ("offset", int(i64::from(c.seconds))),
+        ]),
     }
 }
 

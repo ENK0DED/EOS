@@ -69,10 +69,17 @@ pub fn zone_value(tz: &Tz) -> Result<Value, PickleError> {
                 from_cache: Value::int(1),
             }
         }
-        Tz::Fixed(fixed) => ZoneObj::Fixed {
-            offset: Value::int(fixed.offset),
-            name: Value::str(&fixed.name),
-            utcoffset: delta_value(0, fixed.offset, 0),
+        Tz::Fixed(fixed) => fixed_zone(fixed),
+        // `pydantic_core.TzInfo` is a fixed offset: written as the pendulum
+        // `FixedTimezone` of that offset, as a fixed zone is, so it reads back as one
+        // (equal offset, equal date-times; Python pickles its own class).
+        Tz::Core(core) => match eos_time::tz::fixed(i64::from(core.seconds), None) {
+            Tz::Fixed(fixed) => fixed_zone(&fixed),
+            _ => {
+                return Err(PickleError::Unsupported(
+                    "a pydantic-core zone that is no fixed offset".to_owned(),
+                ));
+            }
         },
         Tz::Std(std) => ZoneObj::Std {
             offset: delta_value(
@@ -83,6 +90,15 @@ pub fn zone_value(tz: &Tz) -> Result<Value, PickleError> {
             name: std.name.as_deref().map(Value::str),
         },
     })))
+}
+
+/// The pickle value of a pendulum `FixedTimezone`.
+fn fixed_zone(fixed: &eos_time::tz::FixedTz) -> ZoneObj {
+    ZoneObj::Fixed {
+        offset: Value::int(fixed.offset),
+        name: Value::str(&fixed.name),
+        utcoffset: delta_value(0, fixed.offset, 0),
+    }
 }
 
 /// A `datetime.timedelta` of normalized parts.

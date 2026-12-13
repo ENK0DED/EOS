@@ -10602,6 +10602,9 @@ refused with `NotImplementedError`.
   no singletons.
 - Files of LMDB data version 3 (LMDB 1.0) and `TEXT` columns or non-blob keys in SQLite
   (files EOS does not write) are refused.
+- A date-time whose zone is `pydantic_core.TzInfo` (`Tz::Core`) is written as the
+  pendulum `FixedTimezone` of its offset and reads back as that zone: the same offset
+  and instant (`tests/pickle_core_tz.rs`). Python pickles `TzInfo` as its own class.
 
 **Outside the parity bar.** Under the bar of 2026-12-13 the database files are the
 port's own; these differences stay as they are:
