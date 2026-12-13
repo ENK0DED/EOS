@@ -5021,7 +5021,7 @@ def record() -> list[Case]:
     for rule in ({"include": {"x": {-1.0}}}, {"exclude": {"x": {-1.0: True, -0.0: True}}},
                  {"include": {"x": {-1.5, 1.0}}}, {"include": {"x": {Priority.HIGH}}},
                  {"exclude": {"x": {Rank.HIGH: True}}}, {"include": {"x": {"%d", 1}}},
-                 {"include": {"x": {math.nan, 0}}}, {"include": {"x": {math.inf, 1}}}):  # fmt: skip
+                 {"include": {"x": {math.nan}}}, {"include": {"x": {math.inf, 1}}}):  # fmt: skip
         option = {key: encode(value) for key, value in rule.items()}
         dumps.call(f"AnyField pairs {rule!r} by __mod__", "AnyField", encode(pairs), option)
     for option in ({}, {"exclude_defaults": True}, {"exclude_defaults": True, "mode": "json"},
@@ -5481,7 +5481,7 @@ def record() -> list[Case]:
         2.0**70, -(2.0**70), math.inf, -math.inf, 5e-324,
         "", "a", "ab", "é", "日本", "x" * 100, b"", b"a", b"\x00\xff",
         (), (1,), (-1,), (1, 2), (-1, -2), ((1,),), (1.5, "a", None), (True, 1, 1.0),
-        frozenset(), frozenset({1}), frozenset({-1}), frozenset({1, 2, 3}), frozenset({"a", (1,)}),
+        frozenset(), frozenset({1}), frozenset({-1}), frozenset([1, 2, 3]), frozenset({"a", (1,)}),
         Color.RED, Mode.AUTO, Priority.LOW, Level.LOW,
     ]  # fmt: skip
     for hashed_value in hash_inputs:

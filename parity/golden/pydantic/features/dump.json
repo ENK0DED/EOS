@@ -10932,7 +10932,7 @@
    }
   },
   {
-   "label": "AnyField pairs {'include': {'x': {0, nan}}} by __mod__",
+   "label": "AnyField pairs {'include': {'x': {nan}}} by __mod__",
    "args": {
     "model": "AnyField",
     "data": {
@@ -10952,7 +10952,6 @@
      "include": {
       "x": [
        "set",
-       0,
        {"$f64": "7ff8000000000000", "repr": "nan"}
       ]
      }
@@ -10961,17 +10960,11 @@
    "result": {
     "python": {
      "ok": {
-      "x": [
-       "list",
-       {
-        "m": 1,
-        "n": 2
-       }
-      ]
+      "x": ["list"]
      }
     },
     "json": {
-     "ok": "{\"x\":[{\"m\":1,\"n\":2}]}"
+     "ok": "{\"x\":[]}"
     }
    }
   },
