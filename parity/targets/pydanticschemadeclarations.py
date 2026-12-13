@@ -346,9 +346,11 @@ ADAPTERS: dict[str, Any] = {
     "string_constraints": Annotated[str, StringConstraints(min_length=1, pattern="^a")],
     "discriminator_in_list": list[Annotated[Union[Cat, Dog], Field(discriminator="pet_type")]],
     "tagged_alias_union": Annotated[Union[TagA, TagB], Field(discriminator="kind")],
+    "discriminator_frozenset": Annotated[Union[TagA, frozenset[int]], Field(discriminator="kind")],
     "refused_bound": list[Annotated[int, Field(gt=1.5)]],
     "refused_pattern": dict[str, Annotated[str, Field(pattern="(")]],
     "refused_inf_nan": Annotated[int, Field(allow_inf_nan=True)],
+    "refused_pattern_field": Annotated[str, Field(pattern="(")],
 }
 
 

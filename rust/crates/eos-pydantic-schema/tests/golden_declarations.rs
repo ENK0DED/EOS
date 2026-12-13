@@ -562,6 +562,13 @@ fn adapter(key: &str) -> (Type, Option<Field>) {
             ]),
             Some(Field::required().discriminator("kind")),
         ),
+        "discriminator_frozenset" => (
+            Type::Union(vec![
+                model(classes.model("TagA")),
+                Type::frozenset(Type::Int),
+            ]),
+            Some(Field::required().discriminator("kind")),
+        ),
         "refused_bound" => (
             Type::list(annotated(
                 Type::Int,
@@ -577,6 +584,7 @@ fn adapter(key: &str) -> (Type, Option<Field>) {
             None,
         ),
         "refused_inf_nan" => (Type::Int, Some(Field::required().allow_inf_nan(true))),
+        "refused_pattern_field" => (Type::Str, Some(Field::required().pattern("("))),
         other => panic!("no adapter {other}"),
     }
 }

@@ -393,6 +393,30 @@
    }
   },
   {
+   "label": "discriminator_frozenset validation",
+   "args": {
+    "annotation": "discriminator_frozenset",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "The core schema type 'frozenset' is not a valid discriminated union variant.",
+    "warnings": []
+   }
+  },
+  {
+   "label": "discriminator_frozenset serialization",
+   "args": {
+    "annotation": "discriminator_frozenset",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "The core schema type 'frozenset' is not a valid discriminated union variant.",
+    "warnings": []
+   }
+  },
+  {
    "label": "refused_bound validation",
    "args": {
     "annotation": "refused_bound",
@@ -461,6 +485,30 @@
    "result": {
     "error": "RuntimeError",
     "message": "Unable to apply constraint 'allow_inf_nan' to schema of type 'int'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_pattern_field validation",
+   "args": {
+    "annotation": "refused_pattern_field",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "SchemaError",
+    "message": "Error building \"str\" validator:\n  SchemaError: regex parse error:\n    (\n    ^\nerror: unclosed group",
+    "warnings": []
+   }
+  },
+  {
+   "label": "refused_pattern_field serialization",
+   "args": {
+    "annotation": "refused_pattern_field",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "SchemaError",
+    "message": "Error building \"str\" validator:\n  SchemaError: regex parse error:\n    (\n    ^\nerror: unclosed group",
     "warnings": []
    }
   }

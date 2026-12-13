@@ -153,8 +153,8 @@ class Defaults(BaseModel):
     t: tuple[int, ...] = (1, 2)
     lst: list[str] = ["a"]
     factory: list[int] = Field(default_factory=list)
-    st: set[int] = {3, 1, 2}
-    names: set[str] = {"b", "a", "c"}
+    st: set[int] = set([3, 1, 2])
+    names: set[str] = set(["b", "a", "c"])
     color: Color = Color.RED
     level: Level = Level.LOW
     size: Size = Size.L

@@ -203,9 +203,9 @@ class Kwrap(BaseModel):
 # Defaults, enums, lengths and metadata
 # --------------------------------------------------------------------------------------
 class SetDefaults(BaseModel):
-    blobs: set[bytes] = {b"z", b"a", b"c"}
-    pairs: set[tuple[int, str]] = {(2, "b"), (1, "a"), (1, "B")}
-    lengths: set[bytes] = {b"ab", b"a", b"b"}
+    blobs: set[bytes] = set([b"z", b"a", b"c"])
+    pairs: set[tuple[int, str]] = set([(2, "b"), (1, "a"), (1, "B")])
+    lengths: set[bytes] = set([b"ab", b"a", b"b"])
 
 
 class Empty(enum.Enum):
@@ -414,7 +414,7 @@ ADAPTERS: dict[str, Any] = {
     "default_nan_set": Annotated[Any, Field(default={_NAN})],
     "default_nan_frozenset": Annotated[Any, Field(default=frozenset({_NAN}))],
     "default_nan_tuple_set": Annotated[Any, Field(default={(_NAN,)})],
-    "default_inf_set": Annotated[Any, Field(default={_INF, 1.0})],
+    "default_inf_set": Annotated[Any, Field(default=set([_INF, 1.0]))],
 }
 
 # The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`
