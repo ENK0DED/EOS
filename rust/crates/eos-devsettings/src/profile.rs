@@ -6,8 +6,9 @@
 //! `inverterprofile.py:InverterProfile`), their curves (`profilecurve.py:PrecomputedCurve`)
 //! and the store (`profilestore.py:get_profile_store`, which reads the global configuration
 //! for its folders) belong to another package of the port. The settings read them through
-//! these traits; `eos-profile` implements them. Every method names the attribute of the
-//! reference it stands for.
+//! these traits; the adapters of `eos-profile` to them are pending (no type of
+//! `eos-profile` implements them yet). Every method names the attribute of the reference
+//! it stands for.
 
 use std::sync::Arc;
 
