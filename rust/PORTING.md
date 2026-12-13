@@ -9328,8 +9328,10 @@ The settings models that belong to no device and no forecast provider, each with
 fields (type, default, constraints, `json_schema_extra`), validators, computed fields,
 error texts and dumps, and the functions of their modules: `config/configabc.py` without
 the time windows, `core/emsettings.py`, `core/logsettings.py` with `core/logabc.py`,
-`UtilsCommonSettings` of `utils/utils.py`, `optimization/searchsettings.py` and
-`optimization/optimization.py` without `OptimizationSolution`. Built on
+`UtilsCommonSettings` of `utils/utils.py`, `optimization/searchsettings.py`,
+`optimization/optimization.py` without `OptimizationSolution`, and `ServerCommonSettings`
+of `server/server.py` with `ipaddress.ip_address` and `urllib.parse.urlsplit` of CPython
+3.13.13. Built on
 `eos-pydantic` (validation, dumps) and `eos-coremodel` (`PydanticBaseModel`: config,
 `_uuid`, the overridden `model_dump` and `model_dump_json`).
 
@@ -9393,3 +9395,29 @@ the same inputs (`optimization/validate`), assignments and dumps.
 | `migration` | `normalize_optimization_settings(value, migration)` | Only with migration `GENETIC0` sets `interval_sec=3600` and `measurement_max_age_seconds=86400`; `client_optimization_settings` is the call without. | `client_optimization_settings_observed` "algorithm GENETIC0" (defaults without migration fail calls 7, 8 and `normalize_...` 20, 22) |
 | `penalties` `default_factory=lambda: dict(...)`, `search` `default_factory=SearchCommonSettings` | `Field::factory("OptimizationCommonSettings.<lambda>", ...)`, `Field::try_factory("SearchCommonSettings", ...)` | The factory name is the qualified name; the default dict is not validated (`10` stays an int, `1.0` a float). | `describe` call 5 |
 | `GridInterpolatorBackend` of `utils/gridinterpolator.py` | `optimization::grid_interpolator_backend` | A StrEnum class of this crate for the field; `eos-core` has the backend as a Rust enum without the pydantic class. | `enum_members`, `optimization/validate` |
+
+### Server settings (`server/server.py`)
+
+`ServerCommonSettings` checks its hosts with `validate_ip_or_hostname` (an address of
+`ipaddress.ip_address`, else a host name of the pattern that `socket.gethostbyname`
+finds), its ports with `int()` of any value, `eosdash_public_url` with `urlsplit` and
+`run_as_user` with `pwd.getpwnam`. `crate::ipaddress` and `crate::urlparse` port the two
+standard library functions as far as the validators use them; the host lookup and the
+user database are traits of the runtime (`HostLookup`, `UserDatabase`). In the target and
+the replays they are stand-ins with the same table (`HOSTS`, `USERS`); a call records the
+names asked and the answers (`lookups`, `users`), so the order and number of lookups are
+compared too. `validate` of a host that is unknown raises `gaierror` out of
+`model_validate`, as in Python.
+
+| Python | Rust | What to know | Case |
+|---|---|---|---|
+| `ipaddress.ip_address(text)` | `ipaddress::ip_address` | `IPv4Address` then `IPv6Address`: octets of 1 to 3 ASCII digits without leading zero, at most 255; hextets of 1 to 4 ASCII hex digits, one `::`, an IPv4 suffix, a zone after `%` that is non-empty and holds no `%`, no `/`. The limit of 45 characters of `_ip_int_from_string` changes no outcome (no valid address is longer), it only picks the message, which `ip_address` replaces. | `server/ip_address_version` (a leading zero fails calls 4, 5, 40; an empty zone call 45 and `urlsplit_parts` call 54; one `::` part too many call 32) |
+| `urlsplit(url)` | `urlparse::urlsplit` | Leading C0 controls and spaces stripped, `\t\r\n` removed anywhere; a scheme of `scheme_chars` that starts with an ASCII letter, lower case; brackets checked (`Invalid IPv6 URL`, `IPvFuture address is invalid` for `v` hosts, `An IPv4 address cannot be in brackets`, the message of `ip_address`). | `server/urlsplit_parts` (no strip of `\x20` fails calls 35, 74; the scheme's case calls 18, 19, 84; an empty IPvFuture tail call 43) |
+| `_checknetloc` with `unicodedata.normalize('NFKC', ...)` | `urlparse::NFKC_DELIMITER_CHARACTERS` | The 19 characters whose NFKC form holds one of `/?#@:` (Unicode 15.1, e.g. `℀`, `＠`, `﹖`); none of the five delimiters starts a composition, so the check per character equals the check of the normalized netloc. | `server/netloc_nfkc_delimiters` (the table recorded over all code points); `urlsplit_parts` "'http://a＠b'" (one entry missing fails it, call 60) |
+| `SplitResult.hostname`, `.port`, `.username`, `.password` | `SplitResult` | `hostname` is `str.lower()` up to `%`, the zone kept as given; `port` takes ASCII digits only (`¹` and `٣` are refused although `isdigit`), `0` to `65535`; a user name is present wherever the netloc holds `@` (also empty). | `urlsplit_parts` (the hostname not lowered fails calls 4, 85, 86; the range calls 9 and `validate` 695) |
+| `validate_eosdash_public_url` | `server::validate_eosdash_public_url` | The URL is refused with one message for a wrong scheme, no host, a user or password, query, fragment, `?`, `#`, `\`, a white space of `str.isspace` or a character below U+0020; the port error of `urlsplit` comes after that check, a port of 0 last; trailing slashes are stripped. | `server/validate` "eosdash_public_url ..." (control characters allowed fails call 722; one slash stripped calls 689, 811) |
+| `hostname_regex` (`[A-Z\d-]` with `re.IGNORECASE`) | `server::hostname_matches`, `is_hostname_character` | The class holds the 680 decimal digits of Unicode and `İ`, `ı`, `ſ`, the Kelvin sign besides ASCII letters and `-`: 737 characters. Labels of 1 to 63, not starting or ending with `-`, one optional trailing dot, at most 253 characters (checked twice in the reference, once before the pattern). | `server/hostname_characters` (the class recorded over all code points; without the Kelvin sign it fails); `validate_ip_or_hostname_observed` (a label ending in `-` fails calls 15, 18; both limits at 254 calls 11 to 13) |
+| `socket.gethostbyname(value)` | `runtime::HostLookup`, `SystemHostLookup`, `idna_encode_ascii` | CPython encodes the name with the codec idna first; its ASCII path is ported (`label empty`, `label too long` with their positions), its nameprep and punycode for other names are not: `SystemHostLookup` refuses a name that is not ASCII with the typed `Unported` error, and the stand-ins of target and replay answer such names as unknown. `SystemHostLookup` asks `getaddrinfo` through the standard library and takes the first IPv4 address; it is not replayed. | `server/idna_encode_ascii` (a limit of 65 fails calls 8, 10, 11) |
+| `int(value)` of `validate_server_port`, `validate_eosdash_port` | `server::py_int` | Python's `int()`: a str with `pystr::int` (Unicode digits and white space, underscores, 4300 digits), bytes with ASCII only, floats truncated (NaN `ValueError`, infinity `OverflowError`, which propagates), the `repr` of a str enum member in the message; other types raise `TypeError`, which propagates. In an add-on the port must be the default. | `server/validate` "port ..." (bytes with UTF-8 digits fail calls 769, 770, 794; the member's text instead of its repr calls 772, 797; no add-on check `assign` call 13, `validate` calls 776, 777) |
+| `pwd.getpwnam` of `validate_user` | `runtime::UserDatabase`, `SystemUserDatabase` | `KeyError` becomes `User '<name>' does not exist.`; the `ValueError` of a NUL character (`embedded null byte`) becomes a `value_error` of its own. `SystemUserDatabase` reads `/etc/passwd`; Python asks the name service switch, which may know users of other sources. `pwd` missing (not on Unix) is not ported. | `server/validate` "run_as_user 'a\x00b'" (taking NUL as unknown user fails call 808) |
+| `get_host_ip`, `_is_port_available`, `wait_for_port_free`, `drop_root_privileges`, `fix_data_directories_permissions` | not ported | Process and network helpers, no part of the settings (lines 39, 98, 154, 210, 310 of `server.py`). | |

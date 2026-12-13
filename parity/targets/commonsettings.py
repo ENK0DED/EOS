@@ -15,10 +15,14 @@ log records of loguru. Values are in the tagged form of ``parity/pydanticcodec.p
 """
 
 import contextlib
+import ipaddress
 import math
 import os
 import pwd
 import socket
+import re
+import unicodedata
+import urllib.parse
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -34,6 +38,8 @@ from akkudoktoreos.core.logsettings import LoggingCommonSettings
 from akkudoktoreos.optimization import optimization
 from akkudoktoreos.optimization.optimization import OptimizationCommonSettings, TerminalValueMode
 from akkudoktoreos.optimization.searchsettings import SearchCommonSettings, SearchEffort
+from akkudoktoreos.server import server
+from akkudoktoreos.server.server import ServerCommonSettings
 from akkudoktoreos.utils.gridinterpolator import GridInterpolatorBackend
 from akkudoktoreos.utils.utils import UtilsCommonSettings
 from parity.case import Case
@@ -49,6 +55,7 @@ MODELS: dict[str, type[BaseModel]] = {
         UtilsCommonSettings,
         SearchCommonSettings,
         OptimizationCommonSettings,
+        ServerCommonSettings,
     )
 }
 ENUMS: dict[str, Any] = {
@@ -140,7 +147,13 @@ def _runtime(context: dict[str, Any] | None) -> Iterator[dict[str, list[Any]]]:
         observed["logs"].append([record["level"].name, record["message"]])
 
     def gethostbyname(name: str) -> str:
-        # `socket.gethostbyname` takes the name with the codec `idna` ("et" format).
+        # `socket.gethostbyname` takes the name with the codec `idna` ("et" format). The
+        # stand-in encodes ASCII names only and knows no other name: the port refuses
+        # non-ASCII names at the system lookup (see `idna_encode_ascii`).
+        if not name.isascii():
+            unknown = socket.gaierror(-2, "Name or service not known")
+            observed["lookups"].append([name, ["raised", type(unknown).__name__, str(unknown)]])
+            raise unknown
         try:
             name.encode("idna")
         except UnicodeError as encode_error:
@@ -375,6 +388,74 @@ def optimization_constants() -> dict[str, Any]:
         "GENETIC0_MEASUREMENT_MAX_AGE_SECONDS": optimization.GENETIC0_MEASUREMENT_MAX_AGE_SECONDS,
         "FORMER_SEARCH_SETTINGS": list(optimization.FORMER_SEARCH_SETTINGS),
     }
+
+
+def validate_ip_or_hostname_observed(value: str, context: Any = None) -> dict[str, Any]:
+    """Return ``validate_ip_or_hostname(value)`` or its exception, with the lookups."""
+    return _observed_call(lambda: server.validate_ip_or_hostname(value), context)
+
+
+def ip_address_version(text: str) -> int:
+    """Return the version of ``ipaddress.ip_address(text)``."""
+    return ipaddress.ip_address(text).version
+
+
+def urlsplit_parts(url: str) -> dict[str, Any]:
+    """Return the parts of ``urlsplit(url)`` and the properties of its result.
+
+    ``port`` is the outcome of the property, which may raise.
+    """
+    parts = urllib.parse.urlsplit(url)
+    return {
+        "scheme": parts.scheme,
+        "netloc": parts.netloc,
+        "path": parts.path,
+        "query": parts.query,
+        "fragment": parts.fragment,
+        "username": parts.username,
+        "password": parts.password,
+        "hostname": parts.hostname,
+        "port": attempt(lambda: parts.port),
+    }
+
+
+def idna_encode_ascii(name: str) -> str:
+    """Return ``name.encode("idna")`` of an ASCII name as text."""
+    return name.encode("idna").decode("ascii")
+
+
+def netloc_nfkc_delimiters() -> list[int]:
+    """Return the code points other than ``/?#@:`` whose NFKC form holds one of them."""
+    return [
+        code
+        for code in range(0x110000)
+        if not 0xD800 <= code < 0xE000
+        and chr(code) not in "/?#@:"
+        and any(c in unicodedata.normalize("NFKC", chr(code)) for c in "/?#@:")
+    ]
+
+
+def hostname_characters() -> list[list[int]]:
+    r"""Return the ranges of the code points ``[A-Z\d-]`` with ``re.IGNORECASE`` matches.
+
+    The character class of the host name pattern of ``validate_ip_or_hostname``; each range
+    is ``[first, last]``.
+    """
+    pattern = re.compile(r"[A-Z\d-]", re.IGNORECASE)
+    ranges: list[list[int]] = []
+    for code in range(0x110000):
+        if 0xD800 <= code < 0xE000 or not pattern.fullmatch(chr(code)):
+            continue
+        if ranges and ranges[-1][1] == code - 1:
+            ranges[-1][1] = code
+        else:
+            ranges.append([code, code])
+    return ranges
+
+
+def server_defaults() -> list[Any]:
+    """Return ``get_default_host()`` and ``get_default_port()``."""
+    return [server.get_default_host(), server.get_default_port()]
 
 
 # --------------------------------------------------------------------------------------
@@ -947,6 +1028,377 @@ def _optimization_cases() -> list[Case]:
     return [case, assign_case, normalize, client, former, ignore, paths, constants]
 
 
+SERVER_FIELDS = [
+    "host",
+    "port",
+    "verbose",
+    "startup_eosdash",
+    "eosdash_host",
+    "eosdash_port",
+    "eosdash_public_url",
+    "eosdash_supervise_interval_sec",
+    "run_as_user",
+    "reload",
+]
+
+# Host names for validate_ip_or_hostname: addresses, names the stand-in of gethostbyname
+# knows and does not know, and the limits of the pattern.
+HOST_NAMES = [
+    "127.0.0.1",
+    "::1",
+    "fe80::1%eth0",
+    "1.2.3.4/32",
+    "localhost",
+    "LOCALHOST",
+    "eos.local",
+    "EOS.LOCAL.",
+    "a" * 63,
+    "a" * 64,
+    ".".join(["a" * 63] * 3) + "." + "a" * 61,
+    ".".join(["a" * 63] * 3) + "." + "a" * 62,
+    ".".join(["a" * 63] * 3) + "." + "a" * 61 + ".",
+    "a." * 127,
+    "-a",
+    "a-",
+    "a--b",
+    "a.-b",
+    "a-.b",
+    "a_b",
+    "a..b",
+    ".a",
+    "a.",
+    "a..",
+    ".",
+    "",
+    " a",
+    "a\n",
+    "a\nb",
+    "١٢٣",
+    "İ",
+    "ı",
+    "ſ",
+    "K",
+    "é",
+    "1.2.3",
+    "300.1.1.1",
+    "a b",
+    "xn--bcher-kva",
+]
+
+PUBLIC_URLS = [
+    "https://energy.example.com/dashboard",
+    "http://a",
+    "http://a/",
+    "http://a///",
+    "https://A.Example.COM/Path/",
+    "https://a:8080/x/",
+    "http://a:0",
+    "http://a:00080",
+    "http://a:65535",
+    "http://a:65536",
+    "http://a:99999999999999999999",
+    "http://a:-1",
+    "http://a:x",
+    "http://a:",
+    "http://a:٣",
+    "http://a:¹",
+    "http://a:8080:90",
+    "ftp://a",
+    "HTTP://a",
+    "Https://a",
+    "http:/a",
+    "http:a",
+    "http://",
+    "http:///x",
+    "http://@a",
+    "http://u@a",
+    "http://u:p@a",
+    "http://:@a",
+    "http://a?x",
+    "http://a?",
+    "http://a#f",
+    "http://a#",
+    "http://a\\b",
+    "http://a b",
+    "http://a\tb",
+    " http://a",
+    "http://a\x00",
+    "http://\u00a0a",
+    "http://a\u2028",
+    "http://[::1]",
+    "http://[::1]:8080/",
+    "http://[1.2.3.4]",
+    "http://[v1.x]",
+    "http://[v1.]",
+    "http://[vz.x]",
+    "http://[V1.x]",
+    "http://[::1",
+    "http://::1]",
+    "http://a[::1]",
+    "http://[::1]x",
+    "http://[::1]:x",
+    "http://[]",
+    "http://[",
+    "http://[fe80::1%eth0]",
+    "http://[fe80::1%]",
+    "http://[::ffff:1.2.3.4]",
+    "http://u@[::1]:1",
+    "http://℀",
+    "http://ａ.com",
+    "http://a／b",
+    "http://a＠b",
+    "https://例え.jp",
+    "http://a.b..c",
+    "1http://a",
+    "h_t://a",
+    "",
+    "/",
+    "http://a%2F",
+]
+
+URL_PARTS = PUBLIC_URLS + [
+    "http:",
+    "mailto:x",
+    "//a",
+    ":a",
+    "a:b:c",
+    "\x00http://a",
+    "\x1f http://a",
+    "ht\ttp://a",
+    "\nhttp://a",
+    "http://a/b?c#d",
+    "http://a#b?c",
+    "http://a?b#c?d",
+    "http://u:p:q@h:1",
+    "http://a@b@c:2",
+    "http://[::1]@a",
+    "http://h:1/p;x?q",
+    "HTTP+S.x-y://h",
+    "http://H%ZONE",
+    "http://[FE80::1%ZoNe]",
+    "http://İ",
+    "http://ẞ",
+    "http://a\r\n/b",
+    "http://a/\x85",
+]
+
+IP_TEXTS = [
+    "1.2.3.4",
+    "0.0.0.0",  # noqa: S104 - a text to parse, nothing binds
+    "255.255.255.255",
+    "256.0.0.1",
+    "01.2.3.4",
+    "0.0.0.00",
+    "1.2.3",
+    "1.2.3.4.5",
+    "1.2.3.",
+    "1..3.4",
+    "١.٢.٣.٤",
+    "1.2.3.4/32",
+    "1234.1.1.1",
+    " 1.2.3.4",
+    "1.2.3.4 ",
+    "+1.2.3.4",
+    "",
+    "::",
+    "::1",
+    "1::",
+    ":1",
+    "1:",
+    ":::",
+    "1::2::3",
+    "1:2:3:4:5:6:7:8",
+    "1:2:3:4:5:6:7:8:9",
+    "1:2:3:4:5:6:7:8:9:10:11",
+    "1:2:3:4:5:6:7::",
+    "::1:2:3:4:5:6:7",
+    "1:2:3:4:5:6:7:8::",
+    "::1:2:3:4:5:6:7:8",
+    "1::2:3:4:5:6:7",
+    "1::2:3:4:5:6:7:8",
+    "1:2:3:4:5:6:7",
+    ":1:2:3:4:5:6:7:8",
+    "1:2:3:4:5:6:7:8:",
+    "::ffff:1.2.3.4",
+    "::1.2.3.4",
+    "1.2.3.4::",
+    "::ffff:1.2.3",
+    "::ffff:01.2.3.4",
+    "1:2:3:4:5:6:1.2.3.4",
+    "1:2:3:4:5:6:7:1.2.3.4",
+    "::1:2:3:4:5:6:1.2.3.4",
+    "fe80::1%eth0",
+    "fe80::1%",
+    "fe80::1%a%b",
+    "fe80::1%/",
+    "%eth0",
+    "::%x",
+    "12345::",
+    "g::",
+    "Ab:CD::eF",
+    "::0000",
+    "::00000",
+    "::١",
+    "1:2:3:4:5:6:7:8%" + "z" * 50,
+    "0000:0000:0000:0000:0000:0000:0000:0000",
+    "0000:0000:0000:0000:0000:0000:0000:00000",
+    "0000:0000:0000:0000:0000:0000:255.255.255.255",
+    "::" + "0" * 44,
+    "::" + "0" * 43,
+    "a" * 120,
+]
+
+IDNA_NAMES = [
+    "",
+    "a",
+    "a.",
+    "a..b",
+    ".",
+    "..",
+    ".a",
+    "a" * 63,
+    "a" * 64,
+    "a" * 63 + ".",
+    "a" * 64 + ".b",
+    "b." + "a" * 64,
+    "b." + "a" * 70 + ".c",
+    "-",
+    "A.B",
+    "a b",
+    "a\x00b",
+]
+
+
+def _server_cases() -> list[Case]:
+    model = "ServerCommonSettings"
+    case = _validate_case("server", model, SERVER_FIELDS)
+    addon = {"env": {"HASSIO_TOKEN": "x"}}
+    for host in HOST_NAMES:
+        for field in ("host", "eosdash_host"):
+            case.call(f"{field} {host!r}", model, {field: host}, "python")
+    for url in PUBLIC_URLS:
+        case.call(f"eosdash_public_url {url!r}", model, {"eosdash_public_url": url}, "python")
+    for field in ("port", "eosdash_port"):
+        for value in [
+            "8503",
+            " 8504 ",
+            "٨٥٠٣",
+            "8_503",
+            "8__503",
+            8503.9,
+            1023,
+            1024,
+            49151,
+            49152,
+            -0.5,
+            b" 8503\n",
+            b"8_503",
+            b"\x1c8503",
+            b"8503\x00",
+            b"\xc2\x85 8503",
+            b"\xd9\xa3",
+            b"x",
+            SearchEffort.LOW,
+            "1" * 4301,
+        ]:
+            case.call(f"{field} {value!r:.60}", model, encode({field: value}), "python")
+        for value in [None, 8503, 8504, 8000, "8504"]:
+            case.call(f"{field} {value!r} add-on", model, encode({field: value}), "python", addon)
+    for user in ["root", "eos", "nobody2", "", "a\x00b", " root"]:
+        case.call(f"run_as_user {user!r}", model, {"run_as_user": user}, "python")
+    case.call("defaults add-on", model, {}, "python", addon)
+    case.call(
+        "all fields",
+        model,
+        {
+            "host": "eos.local",
+            "port": "9000",
+            "verbose": "yes",
+            "startup_eosdash": None,
+            "eosdash_host": "::1",
+            "eosdash_port": 9001.0,
+            "eosdash_public_url": "https://e.example/x//",
+            "eosdash_supervise_interval_sec": "5",
+            "run_as_user": "eos",
+            "reload": 0,
+        },
+        "python",
+    )
+
+    assign_case = Case(
+        "commonsettings/server/assign",
+        assign,
+        "Assignment to the fields of ServerCommonSettings: the validators run on assignment.",
+    )
+    for field, value in [
+        ("host", "localhost"),
+        ("host", "unknown.host"),
+        ("host", "a b"),
+        ("port", "8600"),
+        ("port", None),
+        ("port", 80),
+        ("eosdash_port", 49151),
+        ("eosdash_public_url", "https://x/"),
+        ("eosdash_public_url", "x"),
+        ("eosdash_public_url", None),
+        ("run_as_user", "root"),
+        ("run_as_user", "nobody2"),
+        ("verbose", None),
+    ]:
+        assign_case.call(f"{field} {value!r}", model, {}, field, encode(value))
+    assign_case.call("port add-on", model, {}, "port", 9000, addon)
+
+    hostname = Case(
+        "commonsettings/server/validate_ip_or_hostname_observed",
+        validate_ip_or_hostname_observed,
+        "validate_ip_or_hostname: IP addresses, host names within and beyond the pattern, "
+        "known and unknown to the stand-in of gethostbyname.",
+    )
+    for host in HOST_NAMES:
+        hostname.call(repr(host), host)
+    ip = Case(
+        "commonsettings/server/ip_address_version",
+        ip_address_version,
+        "ipaddress.ip_address of texts at the rules of IPv4Address and IPv6Address.",
+    )
+    for text in IP_TEXTS:
+        ip.call(repr(text), text)
+    parts = Case(
+        "commonsettings/server/urlsplit_parts",
+        urlsplit_parts,
+        "urllib.parse.urlsplit: the parts, user name, password, host name and port.",
+    )
+    for url in URL_PARTS:
+        parts.call(repr(url), url)
+    idna = Case(
+        "commonsettings/server/idna_encode_ascii",
+        idna_encode_ascii,
+        "The codec idna of ASCII names, as socket.gethostbyname encodes a host name.",
+    )
+    for name in IDNA_NAMES:
+        idna.call(repr(name), name)
+    tables = [
+        Case(
+            "commonsettings/server/netloc_nfkc_delimiters",
+            netloc_nfkc_delimiters,
+            "The characters _checknetloc refuses: their NFKC form holds one of /?#@:.",
+        ),
+        Case(
+            "commonsettings/server/hostname_characters",
+            hostname_characters,
+            "The character class [A-Z\\d-] of the host name pattern with re.IGNORECASE.",
+        ),
+        Case(
+            "commonsettings/server/server_defaults",
+            server_defaults,
+            "get_default_host and get_default_port.",
+        ),
+    ]
+    for table in tables:
+        table.call("all")
+    return [case, assign_case, hostname, ip, parts, idna, *tables]
+
+
 DUMP_OPTIONS: list[tuple[str, dict[str, Any]]] = [
     ("plain", {}),
     ("json mode", {"mode": "json"}),
@@ -996,6 +1448,20 @@ def _dump_cases() -> list[Case]:
         "SearchCommonSettings": [
             ("defaults", {}),
             ("values", {"time_budget_seconds": 0.1, "effort": "HIGH"}),
+        ],
+        "ServerCommonSettings": [
+            ("defaults", {}),
+            (
+                "values",
+                {
+                    "host": "localhost",
+                    "port": 9000,
+                    "verbose": None,
+                    "eosdash_public_url": "http://[::1]:8080/eos/",
+                    "run_as_user": "eos",
+                    "reload": True,
+                },
+            ),
         ],
         "OptimizationCommonSettings": [
             ("defaults", {}),
@@ -1127,6 +1593,7 @@ def record() -> list[Case]:
         *_logging_cases(),
         *_search_cases(),
         *_optimization_cases(),
+        *_server_cases(),
         *_dump_cases(),
         *_module_cases(),
         _describe_case(),

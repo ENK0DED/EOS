@@ -2616,6 +2616,812 @@
    }
   },
   {
+   "label": "ServerCommonSettings defaults plain",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": null,
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": null,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults json mode",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": null,
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": null,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults exclude_unset",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults exclude_defaults",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults exclude_none",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_supervise_interval_sec": 10,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_supervise_interval_sec\": 10, \"reload\": false}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults by_alias",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": null,
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": null,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults json exclude_unset",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults no computed",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": null,
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": null,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults exclude computed false",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": null,
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": null,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults include",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults exclude",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": null,
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": null,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings defaults indent 2",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": null,
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": null,
+      "reload": false
+     }
+    },
+    "json": {
+     "ok": "{\n  \"host\": \"127.0.0.1\",\n  \"port\": 8503,\n  \"verbose\": false,\n  \"startup_eosdash\": true,\n  \"eosdash_host\": \"127.0.0.1\",\n  \"eosdash_port\": 8504,\n  \"eosdash_public_url\": null,\n  \"eosdash_supervise_interval_sec\": 10,\n  \"run_as_user\": null,\n  \"reload\": false\n}"
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings values plain",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values json mode",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values exclude_unset",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values exclude_defaults",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values exclude_none",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values by_alias",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values json exclude_unset",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values no computed",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values exclude computed false",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values include",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values exclude",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
+   "label": "ServerCommonSettings values indent 2",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": 9000,
+     "verbose": null,
+     "eosdash_public_url": "http://[::1]:8080/eos/",
+     "run_as_user": "eos",
+     "reload": true
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": 9000,
+      "verbose": null,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_public_url": "http://[::1]:8080/eos",
+      "eosdash_supervise_interval_sec": 10,
+      "run_as_user": "eos",
+      "reload": true
+     }
+    },
+    "json": {
+     "ok": "{\n  \"host\": \"localhost\",\n  \"port\": 9000,\n  \"verbose\": null,\n  \"startup_eosdash\": true,\n  \"eosdash_host\": \"127.0.0.1\",\n  \"eosdash_port\": 8504,\n  \"eosdash_public_url\": \"http://[::1]:8080/eos\",\n  \"eosdash_supervise_interval_sec\": 10,\n  \"run_as_user\": \"eos\",\n  \"reload\": true\n}"
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ],
+    "users": [
+     ["eos", true]
+    ]
+   }
+  },
+  {
    "label": "OptimizationCommonSettings defaults plain",
    "args": {
     "model": "OptimizationCommonSettings",

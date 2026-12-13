@@ -21,7 +21,6 @@ use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_pydantic::adapter::TypeAdapter;
-use eos_pydantic::errors::ErrorKind;
 use eos_pydantic::model::{self, Error, ValidateOptions};
 use eos_pydantic::schema::{Field, Meta, ModelClass, ModelValidatorFn, Type};
 use eos_pydantic::validate::FnError;
@@ -515,20 +514,12 @@ pub fn client_optimization_settings(optimization: &Value) -> Result<Value, Error
 }
 
 /// What the model validator `normalize_legacy_settings` raises, as pydantic-core converts
-/// it: a `ValidationError` gives its line errors, a `ValueError` (also `JSONDecodeError`) a
-/// `value_error` with the exception, anything else propagates.
+/// it: a `ValidationError` gives its line errors, the others as
+/// [`crate::raised_in_validator`].
 fn validator_error(error: Error) -> FnError {
     match error {
         Error::Validation(error) => FnError::Validation(error.errors),
-        Error::Raised(error)
-            if matches!(error.class.as_str(), "ValueError" | "JSONDecodeError") =>
-        {
-            FnError::Known(Box::new(ErrorKind::new(
-                "value_error",
-                vec![("error", Value::Exception(error))],
-            )))
-        }
-        Error::Raised(error) => FnError::Other(error),
+        Error::Raised(error) => crate::raised_in_validator(error),
     }
 }
 

@@ -12,16 +12,41 @@
 //! - [`utils`][]: `UtilsCommonSettings` of `utils/utils.py`.
 //! - [`searchsettings`][]: `optimization/searchsettings.py`.
 //! - [`optimization`][]: `optimization/optimization.py` without `OptimizationSolution`.
+//! - [`server`][]: `ServerCommonSettings` of `server/server.py` and what its validators call,
+//!   [`ipaddress`][] (`ipaddress.ip_address`) and [`urlparse`][] (`urllib.parse.urlsplit`).
 
 pub mod configabc;
 pub mod emsettings;
+pub mod ipaddress;
 pub mod logsettings;
 pub mod optimization;
 pub mod runtime;
 pub mod searchsettings;
+pub mod server;
+pub mod urlparse;
 pub mod utils;
 
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::errors::ErrorKind;
+use eos_pydantic::validate::FnError;
+use eos_pydantic::value::{Dict, PyErrorValue, Value};
+
+/// What a validator function that raised `error` gives, as pydantic-core's `convert_err`
+/// converts it: a `ValueError` (also its subclasses `JSONDecodeError`, `UnicodeError` and
+/// `UnicodeEncodeError`) becomes a `value_error` that keeps the exception's class in
+/// `ctx.error`; any other exception propagates.
+pub(crate) fn raised_in_validator(error: PyErrorValue) -> FnError {
+    if matches!(
+        error.class.as_str(),
+        "ValueError" | "JSONDecodeError" | "UnicodeError" | "UnicodeEncodeError"
+    ) {
+        FnError::Known(Box::new(ErrorKind::new(
+            "value_error",
+            vec![("error", Value::Exception(error))],
+        )))
+    } else {
+        FnError::Other(error)
+    }
+}
 
 /// `json_schema_extra={"description": ..., "examples": [...]}` (without `examples` where
 /// the reference gives none).

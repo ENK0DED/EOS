@@ -1,0 +1,1638 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/server/urlsplit_parts",
+ "function": "parity.targets.commonsettings:urlsplit_parts",
+ "description": "urllib.parse.urlsplit: the parts, user name, password, host name and port.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'https://energy.example.com/dashboard'",
+   "args": {
+    "url": "https://energy.example.com/dashboard"
+   },
+   "result": {
+    "scheme": "https",
+    "netloc": "energy.example.com",
+    "path": "/dashboard",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "energy.example.com",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a'",
+   "args": {
+    "url": "http://a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a/'",
+   "args": {
+    "url": "http://a/"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "/",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a///'",
+   "args": {
+    "url": "http://a///"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "///",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'https://A.Example.COM/Path/'",
+   "args": {
+    "url": "https://A.Example.COM/Path/"
+   },
+   "result": {
+    "scheme": "https",
+    "netloc": "A.Example.COM",
+    "path": "/Path/",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a.example.com",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'https://a:8080/x/'",
+   "args": {
+    "url": "https://a:8080/x/"
+   },
+   "result": {
+    "scheme": "https",
+    "netloc": "a:8080",
+    "path": "/x/",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": 8080
+    }
+   }
+  },
+  {
+   "label": "'http://a:0'",
+   "args": {
+    "url": "http://a:0"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:0",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": 0
+    }
+   }
+  },
+  {
+   "label": "'http://a:00080'",
+   "args": {
+    "url": "http://a:00080"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:00080",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": 80
+    }
+   }
+  },
+  {
+   "label": "'http://a:65535'",
+   "args": {
+    "url": "http://a:65535"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:65535",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": 65535
+    }
+   }
+  },
+  {
+   "label": "'http://a:65536'",
+   "args": {
+    "url": "http://a:65536"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:65536",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "raised": ["ValueError", "Port out of range 0-65535"]
+    }
+   }
+  },
+  {
+   "label": "'http://a:99999999999999999999'",
+   "args": {
+    "url": "http://a:99999999999999999999"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:99999999999999999999",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "raised": ["ValueError", "Port out of range 0-65535"]
+    }
+   }
+  },
+  {
+   "label": "'http://a:-1'",
+   "args": {
+    "url": "http://a:-1"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:-1",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "raised": ["ValueError", "Port could not be cast to integer value as '-1'"]
+    }
+   }
+  },
+  {
+   "label": "'http://a:x'",
+   "args": {
+    "url": "http://a:x"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:x",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "raised": ["ValueError", "Port could not be cast to integer value as 'x'"]
+    }
+   }
+  },
+  {
+   "label": "'http://a:'",
+   "args": {
+    "url": "http://a:"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a:\u0663'",
+   "args": {
+    "url": "http://a:\u0663"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:\u0663",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "raised": ["ValueError", "Port could not be cast to integer value as '\u0663'"]
+    }
+   }
+  },
+  {
+   "label": "'http://a:\u00b9'",
+   "args": {
+    "url": "http://a:\u00b9"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:\u00b9",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "raised": ["ValueError", "Port could not be cast to integer value as '\u00b9'"]
+    }
+   }
+  },
+  {
+   "label": "'http://a:8080:90'",
+   "args": {
+    "url": "http://a:8080:90"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a:8080:90",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "raised": ["ValueError", "Port could not be cast to integer value as '8080:90'"]
+    }
+   }
+  },
+  {
+   "label": "'ftp://a'",
+   "args": {
+    "url": "ftp://a"
+   },
+   "result": {
+    "scheme": "ftp",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'HTTP://a'",
+   "args": {
+    "url": "HTTP://a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'Https://a'",
+   "args": {
+    "url": "Https://a"
+   },
+   "result": {
+    "scheme": "https",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http:/a'",
+   "args": {
+    "url": "http:/a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "",
+    "path": "/a",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http:a'",
+   "args": {
+    "url": "http:a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "",
+    "path": "a",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://'",
+   "args": {
+    "url": "http://"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http:///x'",
+   "args": {
+    "url": "http:///x"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "",
+    "path": "/x",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://@a'",
+   "args": {
+    "url": "http://@a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "@a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": "",
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://u@a'",
+   "args": {
+    "url": "http://u@a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "u@a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": "u",
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://u:p@a'",
+   "args": {
+    "url": "http://u:p@a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "u:p@a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": "u",
+    "password": "p",
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://:@a'",
+   "args": {
+    "url": "http://:@a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": ":@a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": "",
+    "password": "",
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a?x'",
+   "args": {
+    "url": "http://a?x"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "x",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a?'",
+   "args": {
+    "url": "http://a?"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a#f'",
+   "args": {
+    "url": "http://a#f"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "f",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a#'",
+   "args": {
+    "url": "http://a#"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a\\\\b'",
+   "args": {
+    "url": "http://a\\b"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a\\b",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a\\b",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a b'",
+   "args": {
+    "url": "http://a b"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a b",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a b",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a\\tb'",
+   "args": {
+    "url": "http://a\tb"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "ab",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "ab",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "' http://a'",
+   "args": {
+    "url": " http://a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a\\x00'",
+   "args": {
+    "url": "http://a\u0000"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a\u0000",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a\u0000",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://\\xa0a'",
+   "args": {
+    "url": "http://\u00a0a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "\u00a0a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "\u00a0a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a\\u2028'",
+   "args": {
+    "url": "http://a\u2028"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a\u2028",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a\u2028",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://[::1]'",
+   "args": {
+    "url": "http://[::1]"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "[::1]",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "::1",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://[::1]:8080/'",
+   "args": {
+    "url": "http://[::1]:8080/"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "[::1]:8080",
+    "path": "/",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "::1",
+    "port": {
+     "ok": 8080
+    }
+   }
+  },
+  {
+   "label": "'http://[1.2.3.4]'",
+   "args": {
+    "url": "http://[1.2.3.4]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "An IPv4 address cannot be in brackets"
+   }
+  },
+  {
+   "label": "'http://[v1.x]'",
+   "args": {
+    "url": "http://[v1.x]"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "[v1.x]",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "v1.x",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://[v1.]'",
+   "args": {
+    "url": "http://[v1.]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "IPvFuture address is invalid"
+   }
+  },
+  {
+   "label": "'http://[vz.x]'",
+   "args": {
+    "url": "http://[vz.x]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "IPvFuture address is invalid"
+   }
+  },
+  {
+   "label": "'http://[V1.x]'",
+   "args": {
+    "url": "http://[V1.x]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'V1.x' does not appear to be an IPv4 or IPv6 address"
+   }
+  },
+  {
+   "label": "'http://[::1'",
+   "args": {
+    "url": "http://[::1"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "label": "'http://::1]'",
+   "args": {
+    "url": "http://::1]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "label": "'http://a[::1]'",
+   "args": {
+    "url": "http://a[::1]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "label": "'http://[::1]x'",
+   "args": {
+    "url": "http://[::1]x"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "label": "'http://[::1]:x'",
+   "args": {
+    "url": "http://[::1]:x"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "[::1]:x",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "::1",
+    "port": {
+     "raised": ["ValueError", "Port could not be cast to integer value as 'x'"]
+    }
+   }
+  },
+  {
+   "label": "'http://[]'",
+   "args": {
+    "url": "http://[]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'' does not appear to be an IPv4 or IPv6 address"
+   }
+  },
+  {
+   "label": "'http://['",
+   "args": {
+    "url": "http://["
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "label": "'http://[fe80::1%eth0]'",
+   "args": {
+    "url": "http://[fe80::1%eth0]"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "[fe80::1%eth0]",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "fe80::1%eth0",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://[fe80::1%]'",
+   "args": {
+    "url": "http://[fe80::1%]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'fe80::1%' does not appear to be an IPv4 or IPv6 address"
+   }
+  },
+  {
+   "label": "'http://[::ffff:1.2.3.4]'",
+   "args": {
+    "url": "http://[::ffff:1.2.3.4]"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "[::ffff:1.2.3.4]",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "::ffff:1.2.3.4",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://u@[::1]:1'",
+   "args": {
+    "url": "http://u@[::1]:1"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "u@[::1]:1",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": "u",
+    "password": null,
+    "hostname": "::1",
+    "port": {
+     "ok": 1
+    }
+   }
+  },
+  {
+   "label": "'http://\u2100'",
+   "args": {
+    "url": "http://\u2100"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "netloc '\u2100' contains invalid characters under NFKC normalization"
+   }
+  },
+  {
+   "label": "'http://\uff41.com'",
+   "args": {
+    "url": "http://\uff41.com"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "\uff41.com",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "\uff41.com",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a\uff0fb'",
+   "args": {
+    "url": "http://a\uff0fb"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "netloc 'a\uff0fb' contains invalid characters under NFKC normalization"
+   }
+  },
+  {
+   "label": "'http://a\uff20b'",
+   "args": {
+    "url": "http://a\uff20b"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "netloc 'a\uff20b' contains invalid characters under NFKC normalization"
+   }
+  },
+  {
+   "label": "'https://\u4f8b\u3048.jp'",
+   "args": {
+    "url": "https://\u4f8b\u3048.jp"
+   },
+   "result": {
+    "scheme": "https",
+    "netloc": "\u4f8b\u3048.jp",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "\u4f8b\u3048.jp",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a.b..c'",
+   "args": {
+    "url": "http://a.b..c"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a.b..c",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a.b..c",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'1http://a'",
+   "args": {
+    "url": "1http://a"
+   },
+   "result": {
+    "scheme": "",
+    "netloc": "",
+    "path": "1http://a",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'h_t://a'",
+   "args": {
+    "url": "h_t://a"
+   },
+   "result": {
+    "scheme": "",
+    "netloc": "",
+    "path": "h_t://a",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "''",
+   "args": {
+    "url": ""
+   },
+   "result": {
+    "scheme": "",
+    "netloc": "",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'/'",
+   "args": {
+    "url": "/"
+   },
+   "result": {
+    "scheme": "",
+    "netloc": "",
+    "path": "/",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a%2F'",
+   "args": {
+    "url": "http://a%2F"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a%2F",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a%2F",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http:'",
+   "args": {
+    "url": "http:"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'mailto:x'",
+   "args": {
+    "url": "mailto:x"
+   },
+   "result": {
+    "scheme": "mailto",
+    "netloc": "",
+    "path": "x",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'//a'",
+   "args": {
+    "url": "//a"
+   },
+   "result": {
+    "scheme": "",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "':a'",
+   "args": {
+    "url": ":a"
+   },
+   "result": {
+    "scheme": "",
+    "netloc": "",
+    "path": ":a",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'a:b:c'",
+   "args": {
+    "url": "a:b:c"
+   },
+   "result": {
+    "scheme": "a",
+    "netloc": "",
+    "path": "b:c",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": null,
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'\\x00http://a'",
+   "args": {
+    "url": "\u0000http://a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'\\x1f http://a'",
+   "args": {
+    "url": "\u001f http://a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'ht\\ttp://a'",
+   "args": {
+    "url": "ht\ttp://a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'\\nhttp://a'",
+   "args": {
+    "url": "\nhttp://a"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a/b?c#d'",
+   "args": {
+    "url": "http://a/b?c#d"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "/b",
+    "query": "c",
+    "fragment": "d",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a#b?c'",
+   "args": {
+    "url": "http://a#b?c"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "",
+    "fragment": "b?c",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a?b#c?d'",
+   "args": {
+    "url": "http://a?b#c?d"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "",
+    "query": "b",
+    "fragment": "c?d",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://u:p:q@h:1'",
+   "args": {
+    "url": "http://u:p:q@h:1"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "u:p:q@h:1",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": "u",
+    "password": "p:q",
+    "hostname": "h",
+    "port": {
+     "ok": 1
+    }
+   }
+  },
+  {
+   "label": "'http://a@b@c:2'",
+   "args": {
+    "url": "http://a@b@c:2"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a@b@c:2",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": "a@b",
+    "password": null,
+    "hostname": "c",
+    "port": {
+     "ok": 2
+    }
+   }
+  },
+  {
+   "label": "'http://[::1]@a'",
+   "args": {
+    "url": "http://[::1]@a"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'a' does not appear to be an IPv4 or IPv6 address"
+   }
+  },
+  {
+   "label": "'http://h:1/p;x?q'",
+   "args": {
+    "url": "http://h:1/p;x?q"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "h:1",
+    "path": "/p;x",
+    "query": "q",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "h",
+    "port": {
+     "ok": 1
+    }
+   }
+  },
+  {
+   "label": "'HTTP+S.x-y://h'",
+   "args": {
+    "url": "HTTP+S.x-y://h"
+   },
+   "result": {
+    "scheme": "http+s.x-y",
+    "netloc": "h",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "h",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://H%ZONE'",
+   "args": {
+    "url": "http://H%ZONE"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "H%ZONE",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "h%ZONE",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://[FE80::1%ZoNe]'",
+   "args": {
+    "url": "http://[FE80::1%ZoNe]"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "[FE80::1%ZoNe]",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "fe80::1%ZoNe",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://\u0130'",
+   "args": {
+    "url": "http://\u0130"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "\u0130",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "i\u0307",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://\u1e9e'",
+   "args": {
+    "url": "http://\u1e9e"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "\u1e9e",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "\u00df",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a\\r\\n/b'",
+   "args": {
+    "url": "http://a\r\n/b"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "/b",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  },
+  {
+   "label": "'http://a/\\x85'",
+   "args": {
+    "url": "http://a/\u0085"
+   },
+   "result": {
+    "scheme": "http",
+    "netloc": "a",
+    "path": "/\u0085",
+    "query": "",
+    "fragment": "",
+    "username": null,
+    "password": null,
+    "hostname": "a",
+    "port": {
+     "ok": null
+    }
+   }
+  }
+ ]
+}

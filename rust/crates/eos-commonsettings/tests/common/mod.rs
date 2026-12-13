@@ -14,9 +14,12 @@ use std::ffi::OsString;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_commonsettings::runtime::{
-    self, EnergyManagement, FixedEnvironment, LogSink, Runtime, SettingsConfig,
+    self, EnergyManagement, FixedEnvironment, HostLookup, LogSink, Runtime, SettingsConfig,
+    UserDatabase,
 };
-use eos_commonsettings::{configabc, emsettings, logsettings, optimization, searchsettings, utils};
+use eos_commonsettings::{
+    configabc, emsettings, logsettings, optimization, searchsettings, server, utils,
+};
 use eos_coremodel::pydantic::{DumpArgs, model_dump, model_dump_json};
 use eos_coremodel::pyjson::Indent;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
@@ -59,6 +62,7 @@ pub fn registry() -> &'static Registry {
             utils::utils_common_settings(),
             searchsettings::search_common_settings(),
             optimization::optimization_common_settings(),
+            server::server_common_settings(),
         ] {
             registry
                 .models
@@ -479,9 +483,99 @@ pub fn runtime_of(context: Option<&Golden>) -> (Runtime, Arc<Observed>) {
         config,
         documentation_mode,
         ems,
+        hosts: Arc::new(StubHosts(Arc::clone(&observed))),
+        users: Arc::new(StubUsers(Arc::clone(&observed))),
         log: Arc::new(RecordingLog(Arc::clone(&observed))),
     };
     (runtime, observed)
+}
+
+/// The answers of the stand-in of `socket.gethostbyname`, by name (`HOSTS` of the target).
+const HOSTS: [(&str, &str); 3] = [
+    ("localhost", "127.0.0.1"),
+    ("eos.local", "192.168.1.5"),
+    ("EOS.LOCAL.", "192.168.1.5"),
+];
+
+/// The users of the stand-in of `pwd.getpwnam` (`USERS` of the target).
+const USERS: [&str; 2] = ["root", "eos"];
+
+/// The answer `["raised", class, message]` of an observation.
+fn raised_answer(error: &PyErrorValue) -> Golden {
+    Golden::List(vec![
+        Golden::Str("raised".to_owned()),
+        Golden::Str(error.class.clone()),
+        Golden::Str(error.message.clone()),
+    ])
+}
+
+/// The stand-in of `socket.gethostbyname` of the target: non-ASCII names are unknown, ASCII
+/// names pass the codec idna and are looked up in `HOSTS`.
+struct StubHosts(Arc<Observed>);
+
+impl HostLookup for StubHosts {
+    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
+        let unknown = PyErrorValue {
+            class: "gaierror".to_owned(),
+            message: "[Errno -2] Name or service not known".to_owned(),
+        };
+        let result = if name.is_ascii() {
+            runtime::idna_encode_ascii(name).and_then(|()| {
+                HOSTS
+                    .iter()
+                    .find(|(known, _)| *known == name)
+                    .map(|(_, address)| (*address).to_owned())
+                    .ok_or(unknown)
+            })
+        } else {
+            Err(unknown)
+        };
+        let answer = match &result {
+            Ok(address) => Golden::Str(address.clone()),
+            Err(error) => raised_answer(error),
+        };
+        self.0
+            .lookups
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(Golden::List(vec![Golden::Str(name.to_owned()), answer]));
+        result
+    }
+}
+
+/// The stand-in of `pwd.getpwnam` of the target.
+struct StubUsers(Arc<Observed>);
+
+impl UserDatabase for StubUsers {
+    fn getpwnam(&self, name: &str) -> Result<(), PyErrorValue> {
+        let result = if name.contains('\0') {
+            Err(PyErrorValue {
+                class: "ValueError".to_owned(),
+                message: "embedded null byte".to_owned(),
+            })
+        } else if USERS.contains(&name) {
+            Ok(())
+        } else {
+            let message = format!(
+                "getpwnam(): name not found: {}",
+                eos_time::pystr::repr(name)
+            );
+            Err(PyErrorValue {
+                class: "KeyError".to_owned(),
+                message: eos_time::pystr::repr(&message),
+            })
+        };
+        let answer = match &result {
+            Ok(()) => Golden::Bool(true),
+            Err(error) => raised_answer(error),
+        };
+        self.0
+            .users
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(Golden::List(vec![Golden::Str(name.to_owned()), answer]));
+        result
+    }
 }
 
 /// The stand-in of `get_ems()` of `_get_ems` of the target.

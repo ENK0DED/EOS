@@ -91,6 +91,10 @@ pub struct Runtime {
     pub documentation_mode: bool,
     /// `get_ems()`; `None` where it raises (no EMS yet).
     pub ems: Option<Arc<dyn EnergyManagement>>,
+    /// `socket.gethostbyname`.
+    pub hosts: Arc<dyn HostLookup>,
+    /// `pwd.getpwnam`.
+    pub users: Arc<dyn UserDatabase>,
     /// loguru's `logger`.
     pub log: Arc<dyn LogSink>,
 }
@@ -104,6 +108,8 @@ impl Runtime {
             config: None,
             documentation_mode: false,
             ems: None,
+            hosts: Arc::new(SystemHostLookup),
+            users: Arc::new(SystemUserDatabase),
             log: Arc::new(DiscardLog),
         }
     }
@@ -128,6 +134,132 @@ pub trait EnergyManagement: Send + Sync {
     ///
     /// The exception the EMS raises; the computed field `keys` lets it propagate.
     fn optimization_solution_columns(&self) -> Result<Option<Vec<String>>, PyErrorValue>;
+}
+
+/// `socket.gethostbyname(name)`: the IPv4 address of a host name.
+pub trait HostLookup: Send + Sync {
+    /// The address as text (`"127.0.0.1"`).
+    ///
+    /// # Errors
+    ///
+    /// `UnicodeEncodeError` of the codec idna, `gaierror` of an unknown name (`[Errno -2]
+    /// Name or service not known`).
+    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue>;
+}
+
+/// An exception of the class `class` with the message `message`.
+fn exception(class: &str, message: impl Into<String>) -> PyErrorValue {
+    PyErrorValue {
+        class: class.to_owned(),
+        message: message.into(),
+    }
+}
+
+/// `name.encode("idna")` of an ASCII name (the fast path of `encodings/idna.py`): every
+/// label but the last must be non-empty, every label shorter than 64 characters.
+///
+/// # Errors
+///
+/// `UnicodeEncodeError` with the position of the label, as the codec gives it.
+pub fn idna_encode_ascii(name: &str) -> Result<(), PyErrorValue> {
+    let labels: Vec<&str> = name.split('.').collect();
+    let offset = |i: usize| labels[..i].iter().map(|l| l.len()).sum::<usize>() + i;
+    if !name.is_empty() {
+        for (i, label) in labels[..labels.len() - 1].iter().enumerate() {
+            if label.is_empty() {
+                let at = offset(i);
+                let code = name.as_bytes()[at];
+                return Err(exception(
+                    "UnicodeEncodeError",
+                    format!(
+                        "'idna' codec can't encode character '\\x{code:02x}' in position {at}: \
+                         label empty"
+                    ),
+                ));
+            }
+        }
+        for (i, label) in labels.iter().enumerate() {
+            if label.len() >= 64 {
+                let at = offset(i);
+                return Err(exception(
+                    "UnicodeEncodeError",
+                    format!(
+                        "'idna' codec can't encode characters in position {at}-{}: label too long",
+                        at + label.len() - 1
+                    ),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The lookup of the operating system (`getaddrinfo` through the standard library), for
+/// ASCII names. A name that is not ASCII, empty or holds a NUL is the typed error
+/// `Unported`: the codec idna (nameprep and punycode) is not ported, and CPython handles
+/// the empty name and NUL characters before the lookup.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct SystemHostLookup;
+
+impl HostLookup for SystemHostLookup {
+    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
+        use std::net::{SocketAddr, ToSocketAddrs};
+        if !name.is_ascii() || name.is_empty() || name.contains('\0') {
+            return Err(exception(
+                "Unported",
+                format!("gethostbyname of {}", eos_time::pystr::repr(name)),
+            ));
+        }
+        idna_encode_ascii(name)?;
+        let unknown = || exception("gaierror", "[Errno -2] Name or service not known");
+        let addresses = (name, 0).to_socket_addrs().map_err(|_| unknown())?;
+        addresses
+            .filter_map(|address| match address {
+                SocketAddr::V4(v4) => Some(v4.ip().to_string()),
+                SocketAddr::V6(_) => None,
+            })
+            .next()
+            .ok_or_else(unknown)
+    }
+}
+
+/// `pwd.getpwnam(name)`: whether the user exists.
+pub trait UserDatabase: Send + Sync {
+    /// `Ok` for a user of the database.
+    ///
+    /// # Errors
+    ///
+    /// `KeyError` (`getpwnam(): name not found: '<name>'`) for an unknown user,
+    /// `ValueError` (`embedded null byte`) for a name with a NUL character.
+    fn getpwnam(&self, name: &str) -> Result<(), PyErrorValue>;
+}
+
+/// The users of `/etc/passwd`. Python asks the name service switch, which may know users
+/// of other sources (LDAP, systemd); the port reads the file only.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct SystemUserDatabase;
+
+impl UserDatabase for SystemUserDatabase {
+    fn getpwnam(&self, name: &str) -> Result<(), PyErrorValue> {
+        if name.contains('\0') {
+            return Err(exception("ValueError", "embedded null byte"));
+        }
+        let found = std::fs::read_to_string("/etc/passwd").is_ok_and(|passwd| {
+            passwd
+                .lines()
+                .any(|line| line.split(':').next() == Some(name) && !name.is_empty())
+        });
+        if found {
+            Ok(())
+        } else {
+            // `str(KeyError(message))` is the `repr` of the message.
+            let message = format!(
+                "getpwnam(): name not found: {}",
+                eos_time::pystr::repr(name)
+            );
+            Err(exception("KeyError", eos_time::pystr::repr(&message)))
+        }
+    }
 }
 
 /// The runtime of the process; `None` until one is installed.
