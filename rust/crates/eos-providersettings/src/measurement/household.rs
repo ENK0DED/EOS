@@ -311,13 +311,18 @@ fn validate_topology(instance: &Value) -> Result<(), FnError> {
             "Duplicate measurement key or physical branch in household balance.".into(),
         ));
     }
-    let roles: Vec<Value> = py_set_of(&attributes(
-        &py_iter(py_getattr(instance, "inputs")?)?,
-        "role",
-    )?)?
-    .into_iter()
-    .filter(|role| !in_strs(role, &["ev", "device"]))
-    .collect();
+    // `{item.role for item in self.inputs}` adds each role as it reads it: a role without
+    // a hash raises before the next input is read.
+    let mut read_roles = Vec::new();
+    for item in py_iter(py_getattr(instance, "inputs")?)? {
+        let role = py_getattr(&item, "role")?;
+        check_hashable(role)?;
+        read_roles.push(role.clone());
+    }
+    let roles: Vec<Value> = py_set(read_roles)
+        .into_iter()
+        .filter(|role| !in_strs(role, &["ev", "device"]))
+        .collect();
     let topology = py_getattr(instance, "topology")?;
     check_hashable(topology)?;
     let allowed: &[&str] = if py_eq(topology, &Value::from("direct")) {

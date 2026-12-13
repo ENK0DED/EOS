@@ -1363,6 +1363,13 @@ def _reused_households() -> list[tuple[str, BaseModel]]:
     household = HouseholdSettings(topology="direct", inputs=[first, second])
     first.key, second.key = 1, True  # type: ignore[assignment]
     reused.append(("reused keys 1 and True", household))
+    # The set comprehension of the roles hashes each role as it reads it: the first role
+    # raises TypeError before the second input, which has no role, is read.
+    first = HouseholdInput.model_validate(_SITE)
+    household = HouseholdSettings(topology="direct", inputs=[first])
+    first.role = []  # type: ignore[assignment]
+    household.inputs = [first, HouseholdInput.model_construct(key="ev", branch="b")]  # type: ignore[call-arg]
+    reused.append(("reused role [] before an input without role", household))
     return reused
 
 

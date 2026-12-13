@@ -4867,6 +4867,52 @@
    }
   },
   {
+   "label": "HouseholdSettings python reused role [] before an input without role",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": ["list"],
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ],
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "ev",
+         "branch": "b",
+         "polarity": 1
+        },
+        ["branch", "key"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
    "label": "MeasurementChannelSettings python empty",
    "args": {
     "model": "MeasurementChannelSettings",
@@ -13586,6 +13632,55 @@
       "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Duplicate measurement key or physical branch in household balance.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":1,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1},{\"key\":true,\"branch\":\"b\",\"role\":\"ev\",\"polarity\":1}]},\"ctx\":{\"error\":\"Duplicate measurement key or physical branch in household balance.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role [] before an input without role",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": ["list"],
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ],
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "ev",
+          "branch": "b",
+          "polarity": 1
+         },
+         ["branch", "key"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
    }
   },
   {
