@@ -922,6 +922,55 @@ fn registry() -> &'static Registry {
                 Field::default(Value::Tuple(Vec::new())),
             )
             .build();
+        let bare_containers = ModelBuilder::new("BareContainers")
+            .field(
+                "frozen",
+                Type::frozenset(Type::Int),
+                Field::default(Value::FrozenSet(Vec::new())),
+            )
+            .field(
+                "bounded",
+                Type::frozenset(Type::Int),
+                Field::default(Value::FrozenSet(vec![Value::from(1)]))
+                    .min_length(1)
+                    .max_length(2),
+            )
+            .field(
+                "floats",
+                Type::frozenset(Type::Float),
+                Field::default(Value::FrozenSet(Vec::new())),
+            )
+            .field(
+                "bare_frozenset",
+                Type::bare_frozenset(),
+                Field::default(Value::FrozenSet(Vec::new())),
+            )
+            .field(
+                "bare_set",
+                Type::bare_set(),
+                Field::factory("set", || Value::Set(Vec::new())),
+            )
+            .field(
+                "bare_list",
+                Type::bare_list(),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field(
+                "bare_dict",
+                Type::bare_dict(),
+                Field::factory("dict", || Value::Dict(Dict::new())),
+            )
+            .field(
+                "bare_tuple",
+                Type::bare_tuple(),
+                Field::default(Value::Tuple(Vec::new())),
+            )
+            .field(
+                "maybe",
+                Type::optional(Type::frozenset(Type::Int)),
+                Field::default(Value::None),
+            )
+            .build();
         let doubled = |model: &ModelInstance| match model.get("n") {
             Some(Value::Int(n)) => Value::Int(Int::from_big(n.to_big() * 2)),
             _ => Value::None,
@@ -1844,6 +1893,7 @@ fn registry() -> &'static Registry {
             &needs_field,
             &tuple_set,
             &any_containers,
+            &bare_containers,
             &enum_kinds,
             &before_model_enum,
             &assign_computed,

@@ -403,6 +403,20 @@ class AnyContainers(BaseModel):
     anytuple: tuple[Any, ...] = ()
 
 
+class BareContainers(BaseModel):
+    """``frozenset[int]``, a bounded frozenset, and containers without parameters."""
+
+    frozen: frozenset[int] = frozenset()
+    bounded: frozenset[int] = Field(frozenset({1}), min_length=1, max_length=2)
+    floats: frozenset[float] = frozenset()
+    bare_frozenset: frozenset = frozenset()
+    bare_set: set = Field(default_factory=set)
+    bare_list: list = Field(default_factory=list)
+    bare_dict: dict = Field(default_factory=dict)
+    bare_tuple: tuple = ()
+    maybe: Optional[frozenset[int]] = None
+
+
 def _passed(value: Any) -> Any:
     """Return ``value``: a before validator that hands the input on as a Python object."""
     return value
@@ -1353,7 +1367,7 @@ MODELS: dict[str, type[BaseModel]] = {
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         BeforeModelEnum, Series, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
-        SerializerReturns, SerializerReturnsConstants, ComputedInfo,
+        SerializerReturns, SerializerReturnsConstants, ComputedInfo, BareContainers,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
@@ -2658,6 +2672,59 @@ def record() -> list[Case]:
         "Containers",
         [("pair=(1, 2, 3)", {"pair": (1, 2, 3)}), ("pair=[5]", {"pair": [5]})],
     )
+    # The order of a set follows ``hash``: of a str and of bytes under PYTHONHASHSEED=0
+    # (one, two and four bytes a character, past one SipHash block, the empty string),
+    # of a plain enum member its name, of a str or int enum member its value.
+    hashed: list[Any] = [
+        ["b", "a", "c", "x", "é", "ж", "😀", ""], ["a" * 9, "a" * 16, "a" * 300, "ab", "ba"],
+        ["é", "ü", "ß", "àb", "ÿ", "café", "naïve", "é" * 9, "\x80", "ñ"],
+        ["ж", "€", "日本", "ж" * 5, "😀", "a😀", "\U0010ffff", "Ω"],
+        [b"x", b"", b"\xff", "x", b"a" * 20], [*Level, *Color, *Priority, *Mode, "a", "b", 1, 2],
+        [(1, "a"), ("a", 1), "zz", 3.5, None, True],
+    ]  # fmt: skip
+    _calls(
+        containers,
+        "AnyContainers",
+        [(f"anyset={v!r}", {"anyset": v}) for v in hashed],
+        ("python",),
+    )
+    _calls(
+        containers,
+        "BareContainers",
+        [(f"bare_frozenset={v!r}", {"bare_frozenset": v}) for v in hashed],
+        ("python",),
+    )
+    for field in (
+        "frozen",
+        "bounded",
+        "bare_frozenset",
+        "bare_set",
+        "bare_list",
+        "bare_tuple",
+        "maybe",
+    ):
+        _calls(
+            containers,
+            "BareContainers",
+            [(f"{field}={v!r}", {field: v}) for v in [*sequences, [[1]], [1, 2, 3]]],
+            ("python", "strict"),
+        )
+    for field in ("bare_dict",):
+        _calls(
+            containers,
+            "BareContainers",
+            [(f"{field}={v!r}", {field: v}) for v in [{}, {1: [2]}, {"a": None}, [("a", 1)], "ab"]],
+            ("python", "strict"),
+        )
+    _calls(
+        containers,
+        "BareContainers",
+        [("floats=[nan, 1]", {"floats": [math.nan, 1]}), ("floats=[inf]", {"floats": [math.inf]})],
+    )
+    for text in ('{"frozen": [1, 2, 2]}', '{"frozen": [1, "2"]}', '{"bounded": []}', '{"bounded": [1, 2, 3]}',
+                 '{"bare_frozenset": [1, [2]]}', '{"bare_tuple": [1, "x"]}', '{"bare_dict": {"a": [1]}}',
+                 '{"frozen": {"a": 1}}', '{"maybe": [3]}', '{"floats": [1, 2.5]}'):  # fmt: skip
+        _calls(containers, "BareContainers", [(f"json {text}", text)], ("json", "json_strict"))
     mappings = [{}, {"a": 1}, {"a": "1", "b": "x"}, {1: 2}, {"1": 2.5, 1: 3}, {(1,): 1}, [("a", 1)], None,
                 {"a": True}, {"x": 1.0}, {"x": 1.5}]  # fmt: skip
     for field in ("mapping", "by_int"):
@@ -2829,7 +2896,8 @@ def record() -> list[Case]:
         "model_fields, model_computed_fields and the decorators of the feature models, as "
         "the Rust declarations state them.",
     )
-    for model in ("Computed", "SerializerReturns", "SerializerReturnsConstants", "ComputedInfo"):
+    for model in ("Computed", "SerializerReturns", "SerializerReturnsConstants", "ComputedInfo",
+                  "BareContainers"):  # fmt: skip
         descriptions.call(model, model)
     cases.append(descriptions)
     reprs = Case(

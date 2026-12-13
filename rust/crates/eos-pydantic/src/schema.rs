@@ -64,6 +64,8 @@ pub enum Type {
     TupleOf(Box<Type>),
     /// `set[T]`.
     Set(Box<Type>),
+    /// `frozenset[T]`.
+    FrozenSet(Box<Type>),
     /// `dict[K, V]`.
     Dict(Box<Type>, Box<Type>),
     /// A model class.
@@ -75,6 +77,11 @@ pub enum Type {
     /// A type variable of a generic class that the class leaves open (`T` of
     /// `class Base(BaseModel, Generic[T])`).
     TypeVar(Arc<TypeVar>),
+    /// A container written without parameters (`list`, `dict`, `set`, `frozenset`,
+    /// `tuple`), holding its `[Any]` form (`tuple[Any, ...]` for `tuple`): it validates and
+    /// dumps as that form and differs from it only in its text. Built by [`Type::bare_list`]
+    /// and its siblings.
+    Bare(Box<Type>),
 }
 
 /// `TypeVar(name, *constraints, bound=bound)` where a generic class leaves it open
@@ -141,6 +148,42 @@ impl Type {
         Self::Set(Box::new(t))
     }
 
+    /// `frozenset[t]`.
+    #[must_use]
+    pub fn frozenset(t: Self) -> Self {
+        Self::FrozenSet(Box::new(t))
+    }
+
+    /// `list` without parameters.
+    #[must_use]
+    pub fn bare_list() -> Self {
+        Self::Bare(Box::new(Self::list(Self::Any)))
+    }
+
+    /// `dict` without parameters.
+    #[must_use]
+    pub fn bare_dict() -> Self {
+        Self::Bare(Box::new(Self::dict(Self::Any, Self::Any)))
+    }
+
+    /// `set` without parameters.
+    #[must_use]
+    pub fn bare_set() -> Self {
+        Self::Bare(Box::new(Self::set(Self::Any)))
+    }
+
+    /// `frozenset` without parameters.
+    #[must_use]
+    pub fn bare_frozenset() -> Self {
+        Self::Bare(Box::new(Self::frozenset(Self::Any)))
+    }
+
+    /// `tuple` without parameters.
+    #[must_use]
+    pub fn bare_tuple() -> Self {
+        Self::Bare(Box::new(Self::tuple_of(Self::Any)))
+    }
+
     /// `tuple[t, ...]`.
     #[must_use]
     pub fn tuple_of(t: Self) -> Self {
@@ -196,6 +239,7 @@ impl Type {
             ),
             Self::TupleOf(inner) => format!("tuple[{}, ...]", inner.text()),
             Self::Set(inner) => format!("set[{}]", inner.text()),
+            Self::FrozenSet(inner) => format!("frozenset[{}]", inner.text()),
             Self::Dict(k, v) => format!("dict[{}, {}]", k.text(), v.text()),
             Self::Model(class) => class.name.clone(),
             Self::Annotated(inner, metadata) => format!(
@@ -209,6 +253,14 @@ impl Type {
             ),
             Self::Ext(ext) => ext.name().to_owned(),
             Self::TypeVar(var) => var.name.clone(),
+            Self::Bare(form) => match &**form {
+                Self::List(_) => "list".into(),
+                Self::Dict(..) => "dict".into(),
+                Self::Set(_) => "set".into(),
+                Self::FrozenSet(_) => "frozenset".into(),
+                Self::TupleOf(_) => "tuple".into(),
+                other => other.text(),
+            },
         }
     }
 }
@@ -1535,7 +1587,15 @@ pub(crate) fn type_schema(annotation: &Type, config: &Config) -> Result<CoreSche
             item: Box::new(type_schema(item, config)?),
             lengths: Lengths::default(),
             strict,
+            frozen: false,
         },
+        Type::FrozenSet(item) => CoreSchema::Set {
+            item: Box::new(type_schema(item, config)?),
+            lengths: Lengths::default(),
+            strict,
+            frozen: true,
+        },
+        Type::Bare(form) => type_schema(form, config)?,
         Type::Dict(key, value) => CoreSchema::Dict {
             key: Box::new(type_schema(key, config)?),
             value: Box::new(type_schema(value, config)?),
@@ -1836,7 +1896,10 @@ pub(crate) fn build_error(schema: &CoreSchema) -> Option<PyErrorValue> {
             &mut choices.iter().map(|(_, choice)| choice),
         ),
         CoreSchema::List { item, .. } => first("list", &mut std::iter::once(&**item)),
-        CoreSchema::Set { item, .. } => first("set", &mut std::iter::once(&**item)),
+        CoreSchema::Set { item, frozen, .. } => first(
+            if *frozen { "frozenset" } else { "set" },
+            &mut std::iter::once(&**item),
+        ),
         CoreSchema::Tuple { items, .. } => first("tuple", &mut items.iter()),
         CoreSchema::Dict { key, value, .. } => first("dict", &mut [&**key, &**value].into_iter()),
         CoreSchema::Before { inner, .. } => {
@@ -2101,12 +2164,14 @@ fn apply_meta_checked(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyE
             item,
             mut lengths,
             strict,
+            frozen,
         } if is_length_meta(meta) => {
             let strict = length_meta(meta, &mut lengths, strict);
             CoreSchema::Set {
                 item,
                 lengths,
                 strict,
+                frozen,
             }
         }
         CoreSchema::Dict {
@@ -2249,9 +2314,12 @@ pub(crate) fn bound_repr_error(meta: &Meta) -> Option<PyErrorValue> {
 /// `typing` writes them (an `Annotated` type before its metadata).
 pub(crate) fn type_repr_error(annotation: &Type) -> Option<PyErrorValue> {
     match annotation {
-        Type::Optional(inner) | Type::List(inner) | Type::TupleOf(inner) | Type::Set(inner) => {
-            type_repr_error(inner)
-        }
+        Type::Optional(inner)
+        | Type::List(inner)
+        | Type::TupleOf(inner)
+        | Type::Set(inner)
+        | Type::FrozenSet(inner)
+        | Type::Bare(inner) => type_repr_error(inner),
         Type::Union(members) | Type::Tuple(members) => members.iter().find_map(type_repr_error),
         Type::Dict(key, value) => type_repr_error(key).or_else(|| type_repr_error(value)),
         Type::Annotated(inner, metadata) => {

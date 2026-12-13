@@ -1049,7 +1049,10 @@ pub fn bytes_repr(bytes: &[u8]) -> String {
 const HASH_MODULUS: u64 = (1 << 61) - 1;
 
 /// Returns `hash(value)` of Python 3.13 for the values whose hash this crate computes: ints,
-/// floats, bools, `None`, tuples of them and members of int enums; `None` for the others.
+/// floats, bools, `None`, strs and bytes (under `PYTHONHASHSEED=0`, see [`str_hash`]),
+/// tuples of them and enum members (`Enum.__hash__` hashes the name of a plain member; a
+/// str or int enum takes the hash of its mixed-in type, so of the value); `None` for the
+/// others.
 #[must_use]
 pub fn py_hash(value: &Value) -> Option<i64> {
     match value {
@@ -1057,11 +1060,100 @@ pub fn py_hash(value: &Value) -> Option<i64> {
         Value::Bool(b) => Some(i64::from(*b)),
         Value::Int(int) => Some(int_hash(int)),
         Value::Float(float) => Some(float_hash(*float)),
+        Value::Str(text) => Some(str_hash(text)),
+        Value::Bytes(bytes) => Some(bytes_hash(bytes)),
         Value::Tuple(items) => tuple_hash(items),
-        Value::Enum(member) if member.class.kind.is_int() => py_hash(member.value()),
+        Value::Enum(member) if member.class.kind == EnumKind::Plain => {
+            Some(str_hash(member.name()))
+        }
+        Value::Enum(member) => py_hash(member.value()),
         Value::Ext(ext) => ext.0.py_hash(),
         _ => None,
     }
+}
+
+/// One SipHash round (`HALF_ROUND` twice in `Python/pyhash.c`).
+fn sip_round(v: &mut [u64; 4]) {
+    fn half(a: &mut u64, b: &mut u64, c: &mut u64, d: &mut u64, s: u32, t: u32) {
+        *a = a.wrapping_add(*b);
+        *c = c.wrapping_add(*d);
+        *b = b.rotate_left(s) ^ *a;
+        *d = d.rotate_left(t) ^ *c;
+        *a = a.rotate_left(32);
+    }
+    let [mut v0, mut v1, mut v2, mut v3] = *v;
+    half(&mut v0, &mut v1, &mut v2, &mut v3, 13, 16);
+    half(&mut v2, &mut v1, &mut v0, &mut v3, 17, 21);
+    *v = [v0, v1, v2, v3];
+}
+
+/// `siphash13(k0, k1, src, src_sz)` of `Python/pyhash.c` with the key of
+/// `PYTHONHASHSEED=0`, which is zero.
+fn siphash13(bytes: &[u8]) -> u64 {
+    let mut v = [
+        0x736f_6d65_7073_6575_u64,
+        0x646f_7261_6e64_6f6d,
+        0x6c79_6765_6e65_7261,
+        0x7465_6462_7974_6573,
+    ];
+    let (blocks, remainder) = bytes.as_chunks::<8>();
+    for block in blocks {
+        let m = u64::from_le_bytes(*block);
+        v[3] ^= m;
+        sip_round(&mut v);
+        v[0] ^= m;
+    }
+    let mut tail = 0_u64;
+    for (i, byte) in remainder.iter().enumerate() {
+        tail |= u64::from(*byte) << (8 * i);
+    }
+    // `src_sz << 56`: the length modulo 256 in the top byte.
+    let length = u64::try_from(bytes.len() % 256).unwrap_or_default();
+    let b = (length << 56) | tail;
+    v[3] ^= b;
+    sip_round(&mut v);
+    v[0] ^= b;
+    v[2] ^= 0xff;
+    sip_round(&mut v);
+    sip_round(&mut v);
+    sip_round(&mut v);
+    v[0] ^ v[1] ^ v[2] ^ v[3]
+}
+
+/// `_Py_HashBytes`: 0 for no bytes, -1 becomes -2.
+fn hash_bytes(bytes: &[u8]) -> i64 {
+    if bytes.is_empty() {
+        return 0;
+    }
+    let hash = i64::from_ne_bytes(siphash13(bytes).to_ne_bytes());
+    if hash == -1 { -2 } else { hash }
+}
+
+/// Returns `hash(text)` of CPython 3.13 under `PYTHONHASHSEED=0`, the seed the recorder
+/// pins: SipHash-1-3 (`Py_HASH_ALGORITHM` of 64-bit builds) with the key zero over the
+/// string's internal form, one byte per character up to U+00FF, two little-endian bytes up
+/// to U+FFFF, four above. Under another seed, or the random seed Python uses by default, the
+/// hash and so the order of a set of strings differ from run to run.
+#[must_use]
+pub fn str_hash(text: &str) -> i64 {
+    let widest = text.chars().map(u32::from).max().unwrap_or(0);
+    let width = match widest {
+        0..=0xff => 1,
+        0x100..=0xffff => 2,
+        _ => 4,
+    };
+    let mut bytes = Vec::with_capacity(text.chars().count() * width);
+    for c in text.chars() {
+        bytes.extend_from_slice(&u32::from(c).to_le_bytes()[..width]);
+    }
+    hash_bytes(&bytes)
+}
+
+/// Returns `hash(data)` of a `bytes` of CPython 3.13 under `PYTHONHASHSEED=0` (as
+/// [`str_hash`], over the bytes themselves).
+#[must_use]
+pub fn bytes_hash(data: &[u8]) -> i64 {
+    hash_bytes(data)
 }
 
 /// Returns whether `hash(value)` succeeds in Python: lists, dicts, sets and models that are
@@ -1216,8 +1308,7 @@ fn tuple_hash(items: &[Value]) -> Option<i64> {
 /// slots, 9 linear probes then perturbation, growth when 3/5 full).
 ///
 /// Items whose hash this crate does not compute ([`py_hash`]) keep the order they were
-/// added in, after the hashed ones; a set of strings therefore has another order than in
-/// Python.
+/// added in, after the hashed ones.
 #[must_use]
 pub fn py_set(items: Vec<Value>) -> Vec<Value> {
     let mut table = SetTable::new();

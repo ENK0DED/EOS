@@ -434,7 +434,7 @@ pub enum CoreSchema {
         /// `strict`.
         strict: bool,
     },
-    /// `set_schema`.
+    /// `set_schema`, or `frozenset_schema` where `frozen`.
     Set {
         /// The item schema.
         item: Box<CoreSchema>,
@@ -442,6 +442,8 @@ pub enum CoreSchema {
         lengths: Lengths,
         /// `strict`.
         strict: bool,
+        /// `frozenset_schema`: a `frozenset` is the exact type and the output.
+        frozen: bool,
     },
     /// `dict_schema`.
     Dict {
@@ -568,7 +570,8 @@ impl CoreSchema {
             Self::Tagged { .. } => "tagged-union",
             Self::List { .. } => "list",
             Self::Tuple { .. } => "tuple",
-            Self::Set { .. } => "set",
+            Self::Set { frozen: false, .. } => "set",
+            Self::Set { frozen: true, .. } => "frozenset",
             Self::Dict { .. } => "dict",
             Self::Model(_) => "model",
             Self::Before { .. } => "function-before",
@@ -639,7 +642,11 @@ impl CoreSchema {
                 }
                 format!("tuple[{}]", names.join(", "))
             }
-            Self::Set { item, .. } => format!("set[{}]", item.name()),
+            Self::Set { item, frozen, .. } => format!(
+                "{}[{}]",
+                if *frozen { "frozenset" } else { "set" },
+                item.name()
+            ),
             Self::Dict { key, value, .. } => format!("dict[{},{}]", key.name(), value.name()),
             Self::Model(class) => class.name.clone(),
             Self::Before { name, inner, .. } => {
@@ -787,14 +794,15 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
             item,
             lengths,
             strict,
+            frozen,
         } => {
             let mut pairs = Vec::new();
-            let (items, exact) = sequence(
-                input,
-                state.strict_or(*strict),
-                SequenceKind::Set,
-                &mut pairs,
-            )?;
+            let (kind, field_type) = if *frozen {
+                (SequenceKind::FrozenSet, "Frozenset")
+            } else {
+                (SequenceKind::Set, "Set")
+            };
+            let (items, exact) = sequence(input, state.strict_or(*strict), kind, &mut pairs)?;
             if !exact {
                 state.floor_exactness(Exactness::Lax);
             }
@@ -802,11 +810,16 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
                 &items,
                 item,
                 lengths.max_length,
+                field_type,
                 input,
                 state,
             )?);
-            check_min_length(output.len(), lengths.min_length, "Set", input)?;
-            Ok(Value::Set(output))
+            check_min_length(output.len(), lengths.min_length, field_type, input)?;
+            Ok(if *frozen {
+                Value::FrozenSet(output)
+            } else {
+                Value::Set(output)
+            })
         }
         CoreSchema::Dict {
             key,
@@ -1756,6 +1769,7 @@ enum SequenceKind {
     List,
     Tuple,
     Set,
+    FrozenSet,
 }
 
 /// An item of a sequence input.
@@ -1788,6 +1802,7 @@ fn sequence<'a>(
         SequenceKind::List => "list_type",
         SequenceKind::Tuple => "tuple_type",
         SequenceKind::Set => "set_type",
+        SequenceKind::FrozenSet => "frozen_set_type",
     };
     match input {
         Input::Json(JsonValue::Array(items)) => Ok((items.iter().map(Item::Json).collect(), true)),
@@ -1796,7 +1811,8 @@ fn sequence<'a>(
             let (items, exact) = match (value, kind) {
                 (Value::List(items), SequenceKind::List)
                 | (Value::Tuple(items), SequenceKind::Tuple)
-                | (Value::Set(items), SequenceKind::Set) => (items, true),
+                | (Value::Set(items), SequenceKind::Set)
+                | (Value::FrozenSet(items), SequenceKind::FrozenSet) => (items, true),
                 (
                     Value::List(items)
                     | Value::Tuple(items)
@@ -1903,11 +1919,13 @@ fn validate_list_items(
     }
 }
 
-/// `validate_iter_to_set`: the length of the set is checked after every valid item.
+/// `validate_iter_to_set`: the length of the set is checked after every valid item;
+/// `field_type` names a set or a frozenset in `too_long`.
 fn validate_set_items(
     items: &[Item<'_>],
     schema: &CoreSchema,
     max_length: Option<usize>,
+    field_type: &str,
     input: Input<'_>,
     state: &mut State,
 ) -> ValResult<Vec<Value>> {
@@ -1934,7 +1952,7 @@ fn validate_set_items(
                 if let Some(max_length) = max_length
                     && distinct > max_length
                 {
-                    return Err(too_long("Set", max_length, None, input));
+                    return Err(too_long(field_type, max_length, None, input));
                 }
             }
             Err(ValError::Lines(lines)) => {

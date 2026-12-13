@@ -4692,6 +4692,26 @@ that was made to the port, and the first call that then failed.
   `repr=False` leaves the field out of `repr` and `str`, which then do not call the property.
   A deprecated computed field warns when it is read, and the warning is not ported. Cases
   `pydantic/features/describe`, `dump` and `serialization/validate` (`ComputedInfo`).
+- **`frozenset[T]` and containers without parameters** (`Type::frozenset`,
+  `Type::bare_list`, `bare_dict`, `bare_set`, `bare_frozenset`, `bare_tuple`): a frozenset
+  validates as a set does, with `frozen_set_type` "Input should be a valid frozenset",
+  "Frozenset" in `too_long` and `too_short`, a `frozenset` as the only exact Python input and
+  as the output (`CoreSchema::Set` with `frozen`); strict JSON takes an array. A bare `list`,
+  `dict`, `set`, `frozenset` or `tuple` validates and dumps as `list[Any]`, `dict[Any, Any]`,
+  `set[Any]`, `frozenset[Any]` and `tuple[Any, ...]`, and only its text differs ("list").
+  EOS declares neither in a model (`git grep -nE 'frozenset\[' src/akkudoktoreos` finds a
+  module constant and a function's return type); bare `dict` it does
+  (`prediction/pvforecastvrm.py:23`). Case `pydantic/features/containers/validate`
+  (`BareContainers`) and `pydantic/features/describe`.
+- **`hash` of a str, bytes and enum members** (`py_hash`, `str_hash`, `bytes_hash`), which
+  decides the order of a set: SipHash-1-3 with the key of `PYTHONHASHSEED=0`, the seed the
+  recorder pins, over the internal form of the str (one byte per character up to U+00FF,
+  two up to U+FFFF, four above) or over the bytes; `Enum.__hash__` hashes the name of a
+  plain member, and a str or int enum hashes its value. Under another seed, or Python's
+  default random seed, the order of a set of strings changes from run to run, so a caller
+  that compares with Python must run Python with `PYTHONHASHSEED=0`. Case
+  `pydantic/features/containers/validate` (`anyset` and `bare_frozenset` calls with strs of
+  each width, bytes and enum members).
 - **Generic models** (`TypeVar::unbound`, `TypeVar::bound`, `TypeVar::constrained`,
   `ModelBuilder::generic_of`): a field typed by a type variable validates as `Any` when
   the variable is unbound, as its bound when it has one, and as the union of its
@@ -4820,8 +4840,9 @@ that was made to the port, and the first call that then failed.
   EOS in the scope needs them.
 - The warnings of the serializer (`PydanticSerializationUnexpectedValue`): a dump returns
   what Python returns, but warns of nothing.
-- The order of a set of strings or of other values whose hash the crate does not compute
-  (Python's depends on the hash seed); such items keep the order they were added in.
+- The order of a set of values whose hash the crate does not compute (frozensets, frozen
+  models, extension values without `ExtObject::py_hash`): such items keep the order they
+  were added in, after the hashed ones.
 - What Python decides by identity: a value that holds itself, and `[nan] == [nan]`, true
   in Python for the same object and false here (the targets use distinct NaN objects).
   A `Value` has no identity: the same Python object at two places is two values here, and

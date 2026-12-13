@@ -379,7 +379,7 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
     match (annotation, value) {
         // `_unsubstituted_typevar_schema` dumps a type variable by inference.
         (Type::Any | Type::TypeVar(_), _) => Take::Inferred,
-        (Type::Annotated(inner, _), _) => take(value, Some(inner), shared),
+        (Type::Annotated(inner, _) | Type::Bare(inner), _) => take(value, Some(inner), shared),
         (Type::Optional(_), Value::None) => Take::Typed(annotation),
         (Type::Optional(inner), _) => take(value, Some(inner), shared),
         (Type::Union(choices), _) => match union_choice(value, choices) {
@@ -410,6 +410,7 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
         | (Type::List(_), Value::List(_))
         | (Type::TupleOf(_) | Type::Tuple(_), Value::Tuple(_))
         | (Type::Set(_), Value::Set(_))
+        | (Type::FrozenSet(_), Value::FrozenSet(_))
         | (Type::Dict(..), Value::Dict(_))
         | (Type::Ext(_), Value::Ext(_)) => Take::Typed(annotation),
         _ => Take::Inferred,
@@ -461,9 +462,11 @@ fn ext_serialized(
 /// The slot of the item at `index` of a container a typed serializer takes.
 fn item_slot(annotation: Option<&Type>, index: usize) -> Option<&Type> {
     match annotation? {
-        Type::List(inner) | Type::TupleOf(inner) | Type::Set(inner) | Type::Dict(_, inner) => {
-            Some(inner)
-        }
+        Type::List(inner)
+        | Type::TupleOf(inner)
+        | Type::Set(inner)
+        | Type::FrozenSet(inner)
+        | Type::Dict(_, inner) => Some(inner),
         Type::Tuple(types) => types.get(index),
         _ => None,
     }
@@ -495,6 +498,8 @@ fn shared_models(class: &Arc<ModelClass>) -> Vec<Arc<ModelClass>> {
             | Type::List(inner)
             | Type::TupleOf(inner)
             | Type::Set(inner)
+            | Type::FrozenSet(inner)
+            | Type::Bare(inner)
             | Type::Annotated(inner, _) => visit(inner, seen),
             Type::Union(types) | Type::Tuple(types) => {
                 for inner in types {
@@ -796,7 +801,7 @@ struct Entry {
 fn retries_lax(annotation: &Type) -> bool {
     match annotation {
         Type::Model(_) => true,
-        Type::Annotated(inner, _) => retries_lax(inner),
+        Type::Annotated(inner, _) | Type::Bare(inner) => retries_lax(inner),
         Type::Union(choices) => choices.iter().any(retries_lax),
         _ => false,
     }
@@ -817,12 +822,13 @@ fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
         (Type::Float, Value::Int(_)) => lax,
         // A serializer function takes every value, so the first such choice wins.
         (Type::Ext(ext), _) if ext.serializer().is_some() => true,
-        (Type::Annotated(inner, _), _) => serializes(value, inner, lax),
+        (Type::Annotated(inner, _) | Type::Bare(inner), _) => serializes(value, inner, lax),
         (Type::Optional(inner), _) => matches!(value, Value::None) || serializes(value, inner, lax),
         (Type::Union(choices), _) => choices.iter().any(|choice| serializes(value, choice, lax)),
         (Type::List(inner), Value::List(items))
         | (Type::TupleOf(inner), Value::Tuple(items))
-        | (Type::Set(inner), Value::Set(items)) => all(items, inner),
+        | (Type::Set(inner), Value::Set(items))
+        | (Type::FrozenSet(inner), Value::FrozenSet(items)) => all(items, inner),
         (Type::Tuple(types), Value::Tuple(items)) => {
             types.len() == items.len()
                 && items
@@ -913,7 +919,7 @@ fn typed_floats(
         (Type::Int, Value::Bool(b)) => Value::Int(Int::Small(i64::from(*b))),
         // The float serializer takes a bool as a float in both JSON modes.
         (Type::Float, Value::Bool(b)) => Value::Float(if *b { 1.0 } else { 0.0 }),
-        (Type::Annotated(inner, _), _) => typed_floats(value, inner, mode)?,
+        (Type::Annotated(inner, _) | Type::Bare(inner), _) => typed_floats(value, inner, mode)?,
         (Type::Optional(inner), _) if !matches!(value, Value::None) => {
             typed_floats(value, inner, mode)?
         }
@@ -927,6 +933,7 @@ fn typed_floats(
                 .collect::<Result<_, _>>()?,
         ),
         (Type::Set(inner), Value::Set(items)) => Value::Set(each(items, inner)?),
+        (Type::FrozenSet(inner), Value::FrozenSet(items)) => Value::FrozenSet(each(items, inner)?),
         (Type::Dict(_, inner), Value::Dict(dict)) => {
             let mut output = Dict::new();
             for (key, item) in dict.iter() {
