@@ -5048,6 +5048,18 @@ that was made to the port, and the first call that then failed.
     and `try_py_eq` raise it as Python does (`ValueError` in mode json and in `==`,
     wrapped in "Error serializing to JSON: " by `model_dump_json`, in "Error serializing
     ValidationError to JSON: " by `.json()`). `py_eq` takes a raised comparison as unequal.
+    A comparison of keys or items of one hash raises where Python's does: `try_py_eq` of
+    dicts looks each key up in the other dict (`dict_equal`) and of tuples compares the
+    items before the lengths (`tuplerichcompare`; lists compare the lengths first), so
+    `(stamp,) == (stamp2, 1)` raises and `[stamp] == [stamp2, 1]` is false;
+    `value::try_py_set` (validation of a set and the set of a mode python dump) and
+    `Dict::try_insert` and `Dict::try_get` raise the comparison's exception and
+    `TypeError` "unhashable type: '…'" for an unhashable item or key. Set validation
+    turns a `TypeError` of `set.add` into `set_item_not_hashable` and lets another
+    exception propagate (`validate_add`). `py_set` and `Dict::insert` stay infallible.
+    Case `pydantic/features/raising_eq` (an infallible dict lookup fails call 0, the
+    tuple's length first call 1, `py_eq` in the set table call 3, an infallible insertion
+    call 4, every set error as `set_item_not_hashable` call 6).
   - `ExtType::json_schema` (validation and serialization mode) and
     `core_schema_description` state what `__get_pydantic_json_schema__` and the core
     schema of the type give; this crate only carries them, the schema crate reads them.

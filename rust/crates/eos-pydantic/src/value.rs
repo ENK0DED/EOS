@@ -712,20 +712,24 @@ impl Dict {
     }
 
     /// Sets `dict[key] = value` as Python checks it: a key without a hash raises
-    /// `TypeError` "unhashable type: '{type}'" ([`unhashable_type`]) and the dict stays as it
-    /// was; otherwise as [`Self::insert`].
+    /// `TypeError` "unhashable type: '{type}'" ([`unhashable_type`]), a comparison with a
+    /// key of the same hash may raise, and the dict then stays as it was; otherwise as
+    /// [`Self::insert`]. A key whose hash the port does not compute ([`py_hash`]: a NaN, a
+    /// path) is hashable in Python, and is compared with every key.
     ///
     /// # Errors
     ///
-    /// `TypeError` of an unhashable key.
+    /// `TypeError` of an unhashable key, and the exception of a comparison.
     pub fn try_insert(&mut self, key: Value, value: Value) -> Result<(), PyErrorValue> {
-        if let Some(name) = unhashable_type(&key) {
-            return Err(PyErrorValue {
-                class: "TypeError".into(),
-                message: format!("unhashable type: '{name}'"),
-            });
+        check_hashable(&key)?;
+        let found = {
+            let _forget = ForgetHashes::new();
+            self.try_find(&key)?
+        };
+        match found {
+            Some(position) => self.entries[position].1 = value,
+            None => self.insert(key, value),
         }
-        self.insert(key, value);
         Ok(())
     }
 
@@ -745,13 +749,16 @@ impl Dict {
     ///
     /// `TypeError` of an unhashable key, and the exception of a comparison.
     pub fn try_get(&self, key: &Value) -> Result<Option<&Value>, PyErrorValue> {
-        if let Some(name) = unhashable_type(key) {
-            return Err(PyErrorValue {
-                class: "TypeError".into(),
-                message: format!("unhashable type: '{name}'"),
-            });
-        }
+        check_hashable(key)?;
         let _forget = ForgetHashes::new();
+        Ok(self
+            .try_find(key)?
+            .map(|position| &self.entries[position].1))
+    }
+
+    /// The position of the key equal to `key`, by the comparisons of a lookup that may
+    /// raise (see [`Self::try_get`]).
+    fn try_find(&self, key: &Value) -> Result<Option<usize>, PyErrorValue> {
         let mut positions: Vec<usize> = match py_hash(key) {
             Some(hash) => self
                 .hashed
@@ -765,13 +772,13 @@ impl Dict {
         };
         positions.sort_unstable();
         for position in positions {
-            let (existing, value) = &self.entries[position];
+            let existing = &self.entries[position].0;
             let equal = match (existing, key) {
                 (Value::Str(x), Value::Str(y)) => x == y,
                 _ => item_eq(existing, key)?,
             };
             if equal {
-                return Ok(Some(value));
+                return Ok(Some(position));
             }
         }
         Ok(None)
@@ -861,6 +868,17 @@ impl Dict {
         });
         shift(&mut self.unhashed);
         Some(self.entries.remove(removed).1)
+    }
+}
+
+/// `TypeError` "unhashable type: '{type}'" of a key or item without a hash.
+fn check_hashable(value: &Value) -> Result<(), PyErrorValue> {
+    match unhashable_type(value) {
+        Some(name) => Err(PyErrorValue {
+            class: "TypeError".into(),
+            message: format!("unhashable type: '{name}'"),
+        }),
+        None => Ok(()),
     }
 }
 
@@ -1265,15 +1283,20 @@ fn rich_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
         (Value::Str(x), _) => str_eq(b, x),
         (_, Value::Str(y)) => str_eq(a, y),
         (Value::Bytes(x), Value::Bytes(y)) => x == y,
-        (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
-            x.len() == y.len() && deep(|| all_eq(x.iter().zip(y)))?
+        // `list_richcompare` compares the lengths first, `tuplerichcompare` the items up to
+        // the shorter length, then the lengths.
+        (Value::List(x), Value::List(y)) => x.len() == y.len() && deep(|| all_eq(x.iter().zip(y)))?,
+        (Value::Tuple(x), Value::Tuple(y)) => {
+            deep(|| all_eq(x.iter().zip(y)))? && x.len() == y.len()
         }
+        // `dict_equal`: the sizes, then each key looked up in the other dict (a comparison of
+        // keys of one hash may raise), then the values.
         (Value::Dict(x), Value::Dict(y)) => {
             x.len() == y.len()
                 && deep(|| {
                     for (key, value) in x.iter() {
-                        match y.get(key) {
-                            Some(other) if item_eq(value, other)? => {}
+                        match y.try_find(key)? {
+                            Some(position) if item_eq(value, &y.entries[position].1)? => {}
                             _ => return Ok(false),
                         }
                     }
@@ -2014,6 +2037,64 @@ pub fn py_set(items: Vec<Value>) -> Vec<Value> {
     ordered
 }
 
+/// Returns the items of a new Python `set` built by adding `items` in order, as
+/// [`py_set`] does, with the errors `set.add` raises: `TypeError` "unhashable type:
+/// '{type}'" for an item without a hash ([`unhashable_type`]) and the exception of a
+/// comparison with an item of the same hash (`set_add_entry` compares with
+/// `PyObject_RichCompare`, one object being equal to itself).
+///
+/// # Errors
+///
+/// The `TypeError` of an unhashable item and the exception of a comparison.
+pub fn try_py_set(items: Vec<Value>) -> Result<Vec<Value>, PyErrorValue> {
+    let mut set = TrySet::default();
+    for item in items {
+        set.add(item)?;
+    }
+    Ok(set.into_items())
+}
+
+/// A set built item by item with the errors of `set.add` (see [`try_py_set`]).
+#[derive(Default)]
+pub(crate) struct TrySet {
+    table: Option<SetTable>,
+    unhashed: Vec<Value>,
+}
+
+impl TrySet {
+    /// `set.add(item)`.
+    pub(crate) fn add(&mut self, item: Value) -> Result<(), PyErrorValue> {
+        check_hashable(&item)?;
+        match py_hash(&item) {
+            Some(hash) => self
+                .table
+                .get_or_insert_with(SetTable::new)
+                .try_add(item, hash),
+            None => {
+                for existing in &self.unhashed {
+                    if lookup_eq(existing, &item)? {
+                        return Ok(());
+                    }
+                }
+                self.unhashed.push(item);
+                Ok(())
+            }
+        }
+    }
+
+    /// The number of distinct items.
+    pub(crate) fn len(&self) -> usize {
+        self.table.as_ref().map_or(0, |table| table.used) + self.unhashed.len()
+    }
+
+    /// The items in the order of the set.
+    pub(crate) fn into_items(self) -> Vec<Value> {
+        let mut ordered = self.table.map(SetTable::into_items).unwrap_or_default();
+        ordered.extend(self.unhashed);
+        ordered
+    }
+}
+
 struct SetTable {
     slots: Vec<Option<(Value, i64)>>,
     used: usize,
@@ -2031,22 +2112,43 @@ impl SetTable {
     }
 
     fn add(&mut self, item: Value, hash: i64) {
-        if self.lookup_insert(item, hash) {
-            self.used += 1;
-            let mask = self.slots.len() - 1;
-            if self.used * 5 >= mask * 3 {
-                let minused = if self.used > 50_000 {
-                    self.used * 2
-                } else {
-                    self.used * 4
-                };
-                self.resize(minused);
-            }
+        // `py_eq` does not raise, so neither does the insertion.
+        if let Ok(true) = self.lookup_insert(item, hash, &|a, b| Ok(py_eq(a, b))) {
+            self.grow();
         }
     }
 
-    /// Inserts an item that is not in the table; returns false if an equal one is.
-    fn lookup_insert(&mut self, item: Value, hash: i64) -> bool {
+    /// [`Self::add`] with `set_add_entry`'s comparison, which may raise; the table is
+    /// unchanged where it does.
+    fn try_add(&mut self, item: Value, hash: i64) -> Result<(), PyErrorValue> {
+        if self.lookup_insert(item, hash, &lookup_eq)? {
+            self.grow();
+        }
+        Ok(())
+    }
+
+    /// Counts an inserted item and grows the table as CPython does.
+    fn grow(&mut self) {
+        self.used += 1;
+        let mask = self.slots.len() - 1;
+        if self.used * 5 >= mask * 3 {
+            let minused = if self.used > 50_000 {
+                self.used * 2
+            } else {
+                self.used * 4
+            };
+            self.resize(minused);
+        }
+    }
+
+    /// Inserts an item that is not in the table; returns false if an equal one is, and the
+    /// exception of a comparison with an item of the same hash.
+    fn lookup_insert(
+        &mut self,
+        item: Value,
+        hash: i64,
+        eq: &dyn Fn(&Value, &Value) -> Result<bool, PyErrorValue>,
+    ) -> Result<bool, PyErrorValue> {
         let mask = self.slots.len() - 1;
         #[allow(clippy::cast_sign_loss, reason = "CPython's cast to size_t")]
         let mut perturb = hash as u64;
@@ -2066,11 +2168,11 @@ impl SetTable {
                 match &self.slots[i + j] {
                     None => {
                         self.slots[i + j] = Some((item, hash));
-                        return true;
+                        return Ok(true);
                     }
                     Some((existing, existing_hash)) => {
-                        if *existing_hash == hash && py_eq(existing, &item) {
-                            return false;
+                        if *existing_hash == hash && eq(existing, &item)? {
+                            return Ok(false);
                         }
                     }
                 }

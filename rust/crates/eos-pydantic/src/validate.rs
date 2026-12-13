@@ -15,7 +15,6 @@ use crate::json::{JsonValue, number_int};
 use crate::schema::ModelClass;
 use crate::value::{
     Dict, EnumClass, EnumKind, EnumMember, Int, PyErrorValue, Value, int_of_whole_float, py_eq,
-    py_hashable, py_set,
 };
 
 // --------------------------------------------------------------------------------------
@@ -1059,14 +1058,8 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
             if !exact {
                 state.floor_exactness(Exactness::Lax);
             }
-            let output = py_set(validate_set_items(
-                &items,
-                item,
-                lengths.max_length,
-                field_type,
-                input,
-                state,
-            )?);
+            let output =
+                validate_set_items(&items, item, lengths.max_length, field_type, input, state)?;
             check_min_length(output.len(), lengths.min_length, field_type, input)?;
             Ok(if *frozen {
                 Value::FrozenSet(output)
@@ -2220,32 +2213,29 @@ fn validate_set_items(
     input: Input<'_>,
     state: &mut State,
 ) -> ValResult<Vec<Value>> {
-    let mut output: Vec<Value> = Vec::with_capacity(items.len());
-    let mut distinct = 0;
+    let mut output = crate::value::TrySet::default();
     let mut errors = Vec::new();
     for (index, item) in items.iter().enumerate() {
         match validate(schema, item.input(), state) {
-            // `validate_add`: `set.add` raises TypeError for an item without a hash.
-            Ok(value) if !py_hashable(&value) => {
-                errors.push(
+            // `validate_add`: a `TypeError` of `set.add` (an item without a hash, or one its
+            // comparison raises) is `set_item_not_hashable`, another exception propagates.
+            Ok(value) => match output.add(value) {
+                Ok(()) => {
+                    if let Some(max_length) = max_length
+                        && output.len() > max_length
+                    {
+                        return Err(too_long(field_type, max_length, None, input));
+                    }
+                }
+                Err(error) if error.class == "TypeError" => errors.push(
                     LineError::new(
                         ErrorKind::simple("set_item_not_hashable"),
                         item.input().to_value(),
                     )
                     .with_outer(LocItem::from(index)),
-                );
-            }
-            Ok(value) => {
-                if !output.iter().any(|existing| py_eq(existing, &value)) {
-                    distinct += 1;
-                }
-                output.push(value);
-                if let Some(max_length) = max_length
-                    && distinct > max_length
-                {
-                    return Err(too_long(field_type, max_length, None, input));
-                }
-            }
+                ),
+                Err(error) => return Err(ValError::Raised(error)),
+            },
             Err(ValError::Lines(lines)) => {
                 errors.extend(
                     lines
@@ -2257,7 +2247,7 @@ fn validate_set_items(
         }
     }
     if errors.is_empty() {
-        Ok(output)
+        Ok(output.into_items())
     } else {
         Err(ValError::Lines(errors))
     }

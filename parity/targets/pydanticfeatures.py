@@ -1874,6 +1874,28 @@ def _stamp() -> Stamp:
 register_ext(Stamp, "stamp", lambda value: [], _stamp)
 
 
+def raising_eq(op: str) -> dict[str, Any]:
+    """Return the outcome of ``op`` on two new ``Stamp`` objects, whose ``==`` raises.
+
+    Both hash to 0, so a dict or set compares them: ``dict ==`` and ``tuple ==`` raise,
+    ``list ==`` compares the lengths first, ``set`` builds ``{first, second}``, ``insert``
+    sets ``second`` in ``{first: 1}`` and ``insert list`` sets ``[]`` in ``{}``; ``validate
+    set`` validates ``[first, second]`` as a ``set[Any]``.
+    """
+    first, second = _stamp(), _stamp()
+    actions: dict[str, Callable[[], Any]] = {
+        "dict ==": lambda: {first: 1} == {second: 1},
+        "tuple ==": lambda: (first,) == (second, 1),
+        "list ==": lambda: [first] == [second, 1],
+        "set": lambda: len({first, second}),
+        "insert": lambda: {first: 1}.__setitem__(second, 2),
+        "insert list": lambda: {}.__setitem__([], 1),
+        "validate set": lambda: len(TypeAdapter(set[Any]).validate_python([first, second])),
+        "validate set list": lambda: len(TypeAdapter(set[Any]).validate_python([[1]])),
+    }
+    return attempt(actions[op])
+
+
 class Samples:
     """An iterable with a length that pydantic-core knows as no sequence (as a numpy array)."""
 
@@ -4472,6 +4494,16 @@ def record() -> list[Case]:
             f"{adapted_annotation} {adapted_value!r}", adapted_annotation, encode(adapted_value)
         )
     cases.append(adapters)
+    raising = Case(
+        "pydantic/features/raising_eq",
+        raising_eq,
+        "Comparisons that raise inside dict and tuple ==, set construction, dict insertion "
+        "and set validation.",
+    )
+    for raising_op in ("dict ==", "tuple ==", "list ==", "set", "insert", "insert list",
+                       "validate set", "validate set list"):  # fmt: skip
+        raising.call(raising_op, raising_op)
+    cases.append(raising)
     early = Case(
         "pydantic/features/early_dump",
         early_dump,

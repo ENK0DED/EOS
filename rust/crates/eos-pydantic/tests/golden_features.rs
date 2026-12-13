@@ -2927,6 +2927,63 @@ fn ext_equality() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn raising_comparisons() -> Result<(), Error> {
+    use common::celsius::StampObject;
+    use eos_pydantic::value::{try_py_eq, try_py_set};
+    let single = |key: Value, value: i64| {
+        let mut dict = Dict::new();
+        dict.insert(key, Value::from(value));
+        Value::Dict(dict)
+    };
+    let set_adapter = TypeAdapter::new(&Type::Set(Box::new(Type::Any)));
+    let validate_len = |items: Vec<Value>| match set_adapter
+        .validate_python(&Value::List(items), model::ValidateOptions::default())
+    {
+        Ok(Value::Set(items)) => Ok(Golden::Int(i64::try_from(items.len()).expect("a len"))),
+        Ok(other) => panic!("no set: {other:?}"),
+        Err(model::Error::Validation(error)) => Err(PyErrorValue {
+            class: "ValidationError".into(),
+            message: error.to_string(),
+        }),
+        Err(model::Error::Raised(error)) => Err(error),
+    };
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/raising_eq")?.calls {
+        let (first, second) = (StampObject::value(), StampObject::value());
+        let outcome = match common::str_arg(call, "op")? {
+            "dict ==" => try_py_eq(&single(first, 1), &single(second, 1)).map(Golden::Bool),
+            "tuple ==" => try_py_eq(
+                &Value::Tuple(vec![first]),
+                &Value::Tuple(vec![second, Value::from(1)]),
+            )
+            .map(Golden::Bool),
+            "list ==" => try_py_eq(
+                &Value::List(vec![first]),
+                &Value::List(vec![second, Value::from(1)]),
+            )
+            .map(Golden::Bool),
+            "set" => try_py_set(vec![first, second])
+                .map(|items| Golden::Int(i64::try_from(items.len()).expect("a len"))),
+            "insert" => {
+                let Value::Dict(mut dict) = single(first, 1) else {
+                    unreachable!("a dict")
+                };
+                dict.try_insert(second, Value::from(2))
+                    .map(|()| Golden::Null)
+            }
+            "insert list" => Dict::new()
+                .try_insert(Value::List(Vec::new()), Value::from(1))
+                .map(|()| Golden::Null),
+            "validate set" => validate_len(vec![first, second]),
+            _ => validate_len(vec![Value::List(vec![Value::from(1)])]),
+        };
+        report.add(call.compare_result(common::attempt_py(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// The calls of `Early.y` (only the test `early_dumps` uses the class).
 static EARLY_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 

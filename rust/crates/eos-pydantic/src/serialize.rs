@@ -1191,15 +1191,9 @@ fn nested(options: &DumpOptions) -> DumpOptions {
 // --------------------------------------------------------------------------------------
 
 /// `PySet::new` of the dumped items: the `TypeError` of the first unhashable item (a model
-/// dumps to a dict).
+/// dumps to a dict) and the exception of a comparison of items of one hash.
 fn hashed_set(items: Vec<Value>) -> Result<Vec<Value>, SerializationError> {
-    match items.iter().find_map(unhashable_type) {
-        Some(name) => Err(SerializationError {
-            class: "TypeError",
-            message: format!("unhashable type: '{name}'"),
-        }),
-        None => Ok(py_set(items)),
-    }
+    crate::value::try_py_set(items).map_err(|error| raised(error, None))
 }
 
 fn to_python(
