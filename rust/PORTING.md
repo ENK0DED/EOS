@@ -10535,271 +10535,88 @@ again for the dump. The recorder's stability test does not look into folded tupl
 constants of a set display.
 ## The database (`eos-database`)
 
-`core/databaseabc.py` and `core/database.py`. The files are the interface: a folder that
-Python wrote is read here and the other way round, so keys, values, the pickles in the
-values and their compression are those of the reference byte for byte. Golden cases:
-`parity/targets/databasecore.py` (`database/core/...`). Values of pickles are recorded
-as descriptions of `parity/picklecodec.py`, which number every object the pickler
-memoizes: the bytes of a pickle depend on which places hold **one object**.
+`core/databaseabc.py` and `core/database.py`. The port reads back what it writes with
+the same values, and reads the folders and files Python writes. Golden cases:
+`parity/targets/database{core,records,sqlite,lmdb,wrapper}.py` (`database/...`).
 
-**Pickle (`src/pickle/`).** The writer and the reader live here: `eos-core` has no
-pickle, and the reader of `eos-scipy` is private to that crate and knows one class.
-- `dumps` is the C pickler of CPython 3.13 (`Modules/_pickle.c`), protocols 4 and 5
-  only (records use 5, the metadata the default 4); other protocols are refused. It
-  differs from `Lib/pickle.py`: a list of more than one item is written in batches of
-  1000 with `MARK ... APPENDS` also where the last batch has one item, and a dict of a
-  multiple of 1000 items ends with an empty `MARK SETITEMS` (`dumps_large` "ints 1001",
-  "dict 1000"). A frame is closed before an object once it holds 65536 bytes or more,
-  and a `str` or `bytes` payload of 65536 bytes or more is written outside a frame
-  ("str 65536", "bytes 65536"); a frame of fewer than 4 bytes gets no `FRAME`.
-- The memo is by object: a `Value` behind one `Rc` is one object. Interned strings
-  (`PyStr::interned`, `sys._is_interned`) are one object per text. A `str` of one
-  character is the interned singleton where CPython got it by indexing or decoding, and
-  a new object where `str.join` made it (`dumps_each`: two `"\n"` that are two objects):
-  the caller says which. A tuple that is reached again inside its own items is written
-  with `POP`/`POP_MARK` and `BINGET` ("tuple in its list").
-- `save_global` saves `__module__` and `__qualname__` through `save`. A static type of C
-  and a builtin function return a new `str` for `__qualname__` at each access, a class
-  of Python its interned name; `__module__` is one object per module, interned except
-  for `zoneinfo`, `builtins`, `numpy._core.multiarray` and
-  `pydantic_extra_types.pendulum_dt` (`writer::global_strings`; "class", "stdlib
-  naive"). The `__name__` of the method `_unpickle` is a new `str` ("zones shared").
-- Reduce forms: pendulum and pydantic `DateTime` as `(cls, (y, m, d, h, mi, s, us,
-  tzinfo))` without the fold; `datetime.datetime` as `(cls, (state[, tz]))` with the fold
-  in the month byte; `timedelta` and `Duration` as `(cls, (days, seconds,
-  microseconds))` (the years and months of a pendulum `Duration` are lost, "duration");
-  a zone of the IANA database as `getattr(cls, "_unpickle")(key, from_cache)`;
-  `FixedTimezone` with the state dict `_name`, `_offset`, `_utcoffset`;
-  `numpy.float64` as `scalar(dtype("f8", False, True) + state, 8 bytes)` with the dtype
-  memoized once per pickle; an `Enum` member as `(cls, (value,))`; `UNBOUND_WINDOW` as
-  a global.
-- The key of a zone counts as an interned `str`: which `str` object a zone holds as its
-  key is that of the instance the zone cache of the process made first (for `UTC` the
-  interned literal of `pendulum.UTC`). The descriptions record the key as text.
-- The reader is the C unpickler reading `bytes`, with its messages, their order and
-  the state of mark and stack (`loads`: 130 hand-made streams, every prefix of a record
-  pickle in `loads_each`). It builds only the globals a record dump holds and calls them
-  with the checks of their constructors: the date checks before the `tzinfo` check
-  ("bad tz and month"), `timezone(timedelta(0))` is the one `timezone.utc` ("utc
-  twice"), zones with `from_cache` are one object per key, `_unpickle` raises
-  `ZoneInfoNotFoundError` (it calls the C constructor, not pendulum's `__new__`). The
-  messages `BINUNICODE exceeds ...` and `BINBYTES exceeds ...` name the opcode without
-  the `8`. `EXT4` reads a signed code.
-- Refused with `NotImplementedError` (`PickleError::Unsupported`, `tests/limits.rs`):
-  other globals and importing them (Python imports any module), protocols 0 to 2 globals
-  (`fix_imports`), the text opcodes and old forms, sets, `bytearray`, buffers,
-  `NEWOBJ`, enum members, lone surrogates, a NaN dict key (its identity decides), states
-  and arguments of other forms than CPython writes.
-- Depth: CPython raises `RecursionError` at a depth that depends on the C stack of the
-  caller (4999 levels from a plain call, 4997 inside `asyncio.run`): `dumps` refuses
-  values deeper than `MAX_DEPTH` (1000). The reader does not recurse; values drop
-  without recursion (`tests/limits.rs`, a million levels on a 2 MiB stack).
+**Ported.**
+- `src/pickle/`: the pickle writer and reader of record values and metadata (protocols
+  4 and 5, the globals and reduce forms a record dump holds: pendulum and pydantic
+  `DateTime`, `datetime`, `timedelta`/`Duration`, IANA and fixed zones,
+  `numpy.float64`, `Enum` members, `UNBOUND_WINDOW`). They live here: `eos-core` has no
+  pickle, and the reader of `eos-scipy` is private to that crate.
+- `src/timestamp.rs`: `DatabaseTimestamp` and the sentinels. Python picks the
+  comparison by the left operand (`ts <= UNBOUND_START` holds for a 4-digit year);
+  `==` and the hash are those of the text, so `DatabaseTimestamp("UNBOUND_START") ==
+  UNBOUND_START`. Where the mixin asks `is UNBOUND_START`, the port asks `is_start()`.
+- `src/compression.rs`: `gzip.compress`/`decompress` over zlib 1.3.1 built from source;
+  the gzip `mtime` comes from the clock of `eos-time`.
+- `src/backend.rs`, `src/records.rs`: `DatabaseBackendABC`, `NoDB` and the record mixin
+  `DatabaseRecordProtocolMixin` (trait `DatabaseRecordProtocol`).
+- `src/sqlite3.rs`, `src/sqlitedb.rs`: the part of `sqlite3` the backend uses, over the
+  SQLite `libsqlite3-sys` bundles, and `SQLiteDatabase` with its statement texts. The
+  helpers refuse a row with a wrong number of bindings, SQL with several statements
+  and SQL with a NUL, as `sqlite3` does. The busy timeout is `sqlite3.connect`'s 5 s.
+- `src/lmdb.rs`, `src/lmdbdb.rs`: the part of py-lmdb the backend uses, over the LMDB
+  `lmdb-rkv-sys` bundles, and `LMDBDatabase` with `compact`. `rust/.cargo/config.toml`
+  sets `LIBLMDB_NO_PKG_CONFIG=1` (forced): a build in `rust/` always compiles the
+  bundled sources and links them statically, never a system `liblmdb` (a build from
+  outside `rust/` does not read that file). Opens and closes of environments are
+  serialized in the process, and a second open of an open environment raises
+  py-lmdb's "already open in this process" error. The main database is opened right
+  after `mdb_env_open`, as py-lmdb does; without it LMDB has no key compare function.
+- `src/database.rs`: `Database`, which switches to the configured provider on every
+  call (an unknown one raises `RuntimeError` before the old backend is closed), opens
+  it and passes the namespace on. `src/settings.rs`: `DatabaseCommonSettings` on
+  `pydantic_base_model` (`WAITING (configabc)` for `SettingsBaseModel`).
 
-**Timestamps (`src/timestamp.rs`).** `DatabaseTimestamp` and the sentinels both derive
-from `str`, and Python picks the comparison by the left operand: a sentinel on the left
-compares by `_is_start`, a timestamp on the left as `str` with the text of the sentinel
-(`"UNBOUND_START"`), so `ts <= UNBOUND_START` holds for a 4-digit year
-(`timestamp/compare`). `==` and `hash` are those of the text. A `bytes` key of LMDB
-compared with a sentinel calls the reflected method of the sentinel, with a timestamp
-raises `TypeError` (`compare_key`). `from_datetime` raises `AttributeError` for a
-`datetime.datetime` (no `tz`) and `ValueError` for a pendulum date-time whose zone is
-not pendulum's; `to_datetime` is `to_datetime(text, in_timezone="UTC")` of `eos-time`
-(the replay runs in the context of the recorder: `TZ=UTC`, bundled zone data).
+**Not ported.** `SingletonMixin`, `ConfigMixin` and `get_database()` (`eos-cache`): the
+caller holds one `Database` and passes the configuration (`DatabaseEnv`,
+`BackendConfig`, `WAITING (eos-cache)`). The log messages. Python's `threading.Lock` of
+a backend and the `asyncio` lock and worker threads of `Database`. Pickle forms no
+record dump holds (sets, `bytearray`, `NEWOBJ`, protocols 0 to 3, other globals) are
+refused with `NotImplementedError`.
 
-**Compression (`src/compression.rs`).** `gzip.compress` of CPython 3.13 is
-`zlib.compress(data, level, wbits=31)` with bytes 4 to 8 replaced by
-`int(time.time())` and byte 9 by 255: the port takes the time as an argument, every
-other byte comes from zlib 1.3.1 built from source (`libz-sys =1.1.22`, feature
-`static`), the zlib CPython links (`serialize_data`, levels 1 to 9). `int(mtime)` raises
-for NaN and infinities, `struct.pack("<L")` for times before 1970 and after 2106
-("mtime -1.0"). `gzip.decompress` is ported with its loop over members, the skipped
-zero padding, `BadGzipFile` (caught by `deserialize_data`, which then returns the data
-as it is) and `EOFError` and `zlib.error` (not caught; `deserialize_data`).
+**Differs from Python, and why.**
+- The port is synchronous and `&mut self` serializes the calls. The guarantee that
+  nothing else runs within a mixin call assumes what the reference assumes of its
+  callers: one event loop, no cancellation, and the caller's record and sequence
+  locks (`databaseabc.py:539-542`). The order of effects within a call is kept.
+- The sets of dirty, new and deleted timestamps iterate sorted (Python: by string
+  hash, a seed per process). Only the order of the batches a save hands to the backend
+  shows it.
+- `dumps` refuses values deeper than `MAX_DEPTH` (1000), and a global whose module and
+  name would pass that depth; Python's `RecursionError` depends on the C stack. The
+  reader and the drop of values do not recurse. `Path.mkdir` creates up to 900
+  missing folders and refuses more (Python: `RecursionError` near 1000).
+- With SQLite, `_extend_boundaries` binds the sentinels as text and SQLite orders every
+  blob after every text: `key >= 'UNBOUND_START'` holds for every key and `key <
+  'UNBOUND_END'` for none. So the left neighbour below the loaded range is found and
+  the right neighbour above it is never found, in Python and in the port.
+- With LMDB, `set_range` of a sentinel raises `TypeError`, and `count_records` tests
+  its bounds for truth (`b""` is no bound there), as py-lmdb and the reference do.
+- `Database.reset_instance()` closes the class attribute `_db`, not the instance's
+  backend: Python frees that backend at the next switch to its provider, the port drops
+  it at once; both leave the same files. After `NoDB.reset_instance()`, Python's
+  `Database.reset_instance()` deadlocks on the one `SingletonMixin._lock`; the port has
+  no singletons.
+- Files of LMDB data version 3 (LMDB 1.0) and `TEXT` columns or non-blob keys in SQLite
+  (files EOS does not write) are refused.
 
-**Backends (`src/backend.rs`).** `DatabaseBackendABC` is the trait `DatabaseBackend`;
-`NoDB` is `NoDb` (`database/records/nodb/nodb_calls`). The base class reads
-`config.general.data_folder_path` and `config.database.compression_level` through
-`ConfigMixin`; until `eos-cache` gives the configuration (`// WAITING (eos-cache)`), a
-backend holds a `BackendConfig` and the mixin gets a `DatabaseConfig` from its object.
-`serialize_data` takes the gzip `mtime` from the clock of `eos-time` (`time.time()`).
-`iterate_records` and `count_records` take a `KeyBound`: the mixin passes the sentinel
-strings themselves in `_extend_boundaries`, which a backend compares as Python does
-(`bytes < UNBOUND_START` is the reflected method of the sentinel). `NoDB()` is a
-singleton in Python whose `__init__` runs at every call (it resets
-`default_namespace`); that belongs to `Database` (the next step).
-
-**The record mixin (`src/records.rs`).** `DatabaseRecordProtocolMixin` is the trait
-`DatabaseRecordProtocol` with provided methods; the derived class gives the state
-(`RecordState`: `records`, the index, the sorted timestamps, the load phase and range,
-the dirty, new and deleted timestamps, the metadata), `database` (a `Storage`, the
-asynchronous `Database` as the mixin awaits it), the configuration, `db_namespace`,
-`record_keys_writable` and `key_to_array`; a record class implements `Record`. Golden
-cases: `parity/targets/databaserecords.py` (`database/records/mixin/...`), scripts of
-operations over a database in memory (open, closed as over `NoDB`, opening on the
-configured provider), compared after each step with the outcome, the state, the stored
-keys and values (the pickles byte for byte), the metadata (described) and the calls the
-mixin made to the database.
-- Python awaits, but nothing else runs between the steps of one call: the port is
-  synchronous. `db_iterate_records` and `db_generate_timestamps` return lists; Python
-  yields the records before a failing one first.
-- The `set`s iterate in the order of the string hashes (a seed per process); the port
-  iterates sorted. Seen only in the order of the items a save hands to the database
-  and in which of several re-timed records the `RuntimeError` names; the golden
-  database logs them sorted.
-- A record is a `Shared` (`Rc<RefCell<_>>`): Python shares the object between
-  `records`, the index and the caller. `records.remove` takes the first record that is
-  it or equals it (`Record::py_eq`).
-- The log messages are not ported; their f-strings call `db_namespace()`, whose
-  exception goes on (vacuum without a namespace raises after deleting, "no namespace").
-  An exception of `database.open` is logged and not retried; a refusal of the port goes
-  on.
-- `DateTime.fromtimestamp` of compaction is that of the `DateTime` of `datetimeutil`:
-  the pydantic class ("compaction resamples dense data"). The metadata dict holds the
-  interned keys, `provider_id` and the class name of the database as interned strings
-  (literals and a class name in Python).
-- The internal methods read attributes that only the first `_db_ensure_initialized`
-  sets: Python raises `AttributeError` before it, the port has the state from the start
-  (the scripts initialize first).
-- The clock: the target freezes `to_datetime` of `databaseabc` at
-  2024-06-15T10:20:30.123456Z, the replay runs with that frozen clock of `eos-time`.
-  `to_duration` of a text is an `Interval` from the real clock in Python; only its
-  seconds enter the results.
-
-**SQLite (`src/sqlite3.rs`, `src/sqlitedb.rs`).** `sqlite3.rs` is the part of Python's
-`sqlite3` module the backend uses, over SQLite built from the sources `libsqlite3-sys`
-bundles; `sqlitedb.rs` is `SQLiteDatabase`. Golden cases:
-`parity/targets/databasesqlite.py` (`database/sqlite/...`): scripts run in a temporary
-folder of their own on both sides, with the paths in results and messages shown as
-`<root>`, and with the bytes of the database file after the operations.
-- **Version.** The reference's Python links SQLite 3.50.4; no release of the crate
-  bundles it, 3.50.2 is the nearest. A file differs in exactly one field: bytes 96..100
-  of the header, "the version of SQLite that last wrote the file" (3050004 against
-  3050002). The test checks that the field holds 3.50.2 and puts Python's value there;
-  every other byte of every file of the scripts is Python's. The compile options that
-  differ (`DEFAULT_FOREIGN_KEYS=1`, `ENABLE_STAT4`, `ENABLE_COLUMN_METADATA` and others
-  here, `DEFAULT_RECURSIVE_TRIGGERS` and `ENABLE_GEOPOLY` there) touch nothing the
-  backend runs: no foreign keys, triggers or `ANALYZE`.
-- **Both directions.** "a file the reference wrote" opens a file of the real
-  `SQLiteDatabase` and reads it; the bytes of every file the port writes equal
-  Python's (but the version field), so Python reads them as its own. A hand check also
-  opened a file of the port with the reference: records, namespaces, metadata,
-  `pragma integrity_check` `ok`.
-- **The statements** are the texts of the reference, whitespace included: SQLite keeps
-  the text of a `CREATE` in the file ("one space less in CREATE" breaks the bytes).
-- **The sentinels.** `_extend_boundaries` passes `UNBOUND_START` and `UNBOUND_END`
-  (`str`) as bounds. `sqlite3` binds a `str` subclass as text, and SQLite orders every
-  blob after every text: `key >= 'UNBOUND_START'` holds for every key and
-  `key < 'UNBOUND_END'` for none, so with SQLite the neighbours beyond the loaded range
-  are never found. The port binds them as text.
-- **Errors** are `_pysqlite_seterror`: the class of the primary result code
-  (`OperationalError`, `DatabaseError`, ...) with `sqlite3_errmsg`. `with conn` commits,
-  or rolls back and raises; a failed commit is rolled back. `Path.mkdir(parents=True,
-  exist_ok=True)` is `backend::mkdir_parents`, without recursion, with the errno texts of
-  `os.mkdir` ("folders and files in the way"). `Path.mkdir` recurses once per missing
-  folder: Python raises `RecursionError` from 991 to 1000 missing folders on at the top
-  of a script, earlier below a deeper caller; the port creates up to 900 and refuses more
-  (`MKDIR_MAX_MISSING`, `tests/limits.rs` on a 2 MiB stack). A failed `open` after `connect` leaves the
-  connection in place without `is_open`, and the methods then use it ("file is not a
-  database"), as in Python.
-- `SQLiteDatabase` is a `SingletonMixin` singleton whose `__init__` runs again at each
-  `SQLiteDatabase()`, dropping the connection without closing it; the caller holds one
-  backend instead (`WAITING (eos-cache)`). `vacuum` has no wrapper in `Database`: it is
-  a method of `SqliteDatabase` only. Python's statement cache is not ported: a statement
-  is finalized once its rows are read, which Python resets at that point.
-- A `TEXT` column that is not UTF-8, a key or value that is not a blob (files the
-  reference does not write) are refused (`NotImplementedError`); Python raises
-  `OperationalError` or returns `str`.
-
-**LMDB (`src/lmdb.rs`, `src/lmdbdb.rs`).** `lmdb.rs` is the part of py-lmdb 3.0.0 (its C
-extension) the backend uses, over LMDB built from the sources `lmdb-rkv-sys` bundles;
-`lmdbdb.rs` is `LMDBDatabase`. Golden cases: `parity/targets/databaselmdb.py`
-(`database/lmdb/...`), scripts in temporary folders as for SQLite. With
-`writemap=True` LMDB makes `data.mdb` as large as the map (10 GiB, sparse): a script
-records its size and its pages up to the last page the two meta pages name
-(`mm_last_pg`, byte 136), never the rest of the map.
-- **Version.** py-lmdb opens new environments with LMDB 0.9.36; no crate of the local
-  registry bundles it. `lmdb-rkv-sys` bundles 0.9.24 of the same stable branch (data
-  format 1, lock format 1); `lmdb-master-sys` bundles the master branch (0.9.70, lock
-  format 2). Every recorded page of every script equals Python's, the main database,
-  named databases, overflow values, deletes and compacted copies included; no byte
-  differs. A hand check had Python hold an environment open while a process of the
-  port opened it, read Python's records and metadata and wrote a record that Python
-  then read: the lock files work across the two. The build script of `lmdb-rkv-sys`
-  asks pkg-config for a system `liblmdb` first. `rust/.cargo/config.toml` sets
-  `LIBLMDB_NO_PKG_CONFIG=1` (forced), so a build in `rust/` always compiles the bundled
-  sources and links them statically; a build from outside `rust/` does not read that
-  file. `lmdb_is_the_bundled_static_build` fails if a shared `liblmdb` is mapped.
-- **The main database** is opened right after `mdb_env_open`, as py-lmdb opens it
-  (`mdb_dbi_open(txn, NULL)`): that gives LMDB its key compare function. Without it the
-  second write into the main database dereferences NULL. The main database also holds
-  one record per named database (its name, the 48 bytes of its `MDB_db`): the default
-  namespace iterates them, as in Python.
-- **The bounds.** `cursor.set_range` of a sentinel raises `TypeError: a bytes-like
-  object is required, not '_DatabaseTimestampUnbound'`; `key >= sentinel` goes to the
-  sentinel's reflected method (`Timestamp::bytes_op`). `count_records` tests its
-  bounds for truth: `b""` is no bound there, but is one in `iterate_records`, where
-  `set_range(b"")` is `first()`. The namespace `""` raises `BadValsizeError` from
-  `mdb_dbi_open`; `namespace or self.default_namespace` of the stats can never meet it.
-- **Errors** are py-lmdb's: the class of the result code (`BadValsizeError`,
-  `InvalidError`, `ReadonlyError` for `EACCES`, `Error` for the others) and
-  `"{what}: {mdb_strerror(rc)}"`, with the path as `what` for `mdb_env_open`. py-lmdb
-  refuses to open files that are open in this process (`(st_dev, st_ino)` of
-  `data.mdb` and `lock.mdb`); the port keeps the same set. Files of data version 3
-  (LMDB 1.0, which py-lmdb opens with its second engine) are refused.
-- **`compact`** is ported with its folder steps: `shutil.rmtree` (without recursion),
-  `Path.mkdir(exist_ok=False)` and `shutil.move` by `os.rename`. Where the rename
-  fails, Python copies with `copytree`, whose `os.makedirs` raises `FileExistsError`
-  for a file in the way ("compaction with folders and files in the way": the
-  restoration then moves that file in place of the environment, which stays closed).
-  The port raises the same and refuses the copy itself (a move across file systems).
-  The logged-and-ignored errors are ignored. `open()` afterwards resets the default
-  namespace to `None`, as in Python.
-- `LMDBDatabase` is a `SingletonMixin` singleton, as `SQLiteDatabase` is
-  (`WAITING (eos-cache)`). Python's `threading.Lock` of the backend is not ported: the
-  port is synchronous and `&mut self` serializes the calls.
-
-**`Database` (`src/database.rs`) and `DatabaseCommonSettings` (`src/settings.rs`).**
-Golden cases: `parity/targets/databasewrapper.py` (`database/wrapper/...`). The database
-scripts run the real `Database` in temporary folders. They change the provider, the
-compression level and the data folder between calls, and use a provider Python does
-not know (the configuration is patched without validation). The settings cases cover
-`model_validate`, assignments, dumps and the field descriptions of pydantic.
-- **`asyncio`.** Every method of Python's `Database` takes a per-loop `asyncio.Lock`
-  and runs `open` and the backend method in worker threads (`asyncio.to_thread`); the
-  records of `iterate_records` are listed in that thread. That only moves blocking
-  work out of the event loop. The port is synchronous; `&mut self` serializes the calls
-  as the lock does. The order of effects within a call is kept:
-  1. The new backend is made, so an unknown provider raises `RuntimeError` before
-     anything is closed.
-  2. The old backend is closed, if it is open.
-  3. `open(namespace)` runs if the backend is not open or a namespace is given.
-  4. The method runs.
-- **Configuration.** The backends read `config.general.data_folder_path` and
-  `config.database.compression_level` on every access, so `Database` gives them the
-  configuration of now before every call (`DatabaseEnv`, `WAITING (eos-cache)`).
-  `storage_path`, `compression_level` and `compression` belong to the backend in use
-  and do not switch it: after the provider changes to `NoDB`, `storage_path` still
-  names the folder of the backend before.
-- **Singletons.**
-  - The backends are `SingletonMixin` singletons. Their `__init__` runs on every
-    `LMDBDatabase()` and resets them without closing anything. `Database` closes a
-    backend before it switches away from it, so the port makes a new one.
-  - `Database.reset_instance()` closes the class attribute `Database._db`, a `NoDB`,
-    and not the backend of the instance. In Python that backend stays open until the
-    next switch to its provider re-initializes the singleton; the environment or
-    connection is then freed and closed, without `sync` or `commit`. The port drops it
-    at `reset_instance`, also without `close`. Both leave the same files.
-  - `Database.reset_instance()` calls `NoDB()` while it holds `SingletonMixin._lock`,
-    one lock shared by every singleton class. `NoDB()` takes the same lock to make a
-    new instance. After `NoDB.reset_instance()`, Python therefore deadlocks there.
-    The port has no singletons; the recorder never resets `NoDB`.
-- **Settings.**
-  - `SettingsBaseModel` is `PydanticBaseModel` with the class variable `config`; until
-    `config/configabc.py` is ported, the model derives from `pydantic_base_model` of
-    `eos-coremodel` (`WAITING (configabc)`).
-  - `model_config = {"validate_assignment": True}` merges into the configuration of
-    `PydanticBaseModel`, which has it already.
-  - The provider validator's message has `repr(database_providers)` in it.
-  - `database_config` reads an instance into the `DatabaseConfig` of the backends.
-    That is glue of the port: Python reads the attributes. An int the `i64` fields
-    cannot hold (`batch_size=10**30` is valid) raises `OverflowError` there.
+**Outside the parity bar.** Under the bar of 2026-12-13 the database files are the
+port's own; these differences stay as they are:
+- the physical bytes of the files and the page statistics after a mixin save (the
+  order of its batches, see above);
+- a namespace with an embedded NUL (LMDB refuses it with `TypeError`, py-lmdb cuts the
+  name at the NUL);
+- the object identity of a fixed zone shared by two places of a record, and the bytes
+  of a negative fixed offset in a pickle (`(0, -18000, 0)` against Python's normalized
+  `(-1, 68400, 0)`); the values read back are equal;
+- `map_size` of `LMDBDatabase` (always 10 GiB; no call site of EOS passes one);
+- `configured_data` holding numpy or pandas objects (JSON cannot carry them);
+- `_db_clone_empty` (no call site; it comes with the container port);
+- the `OverflowError` of `database_config` for a `batch_size` beyond `i64`, such as a
+  31-digit string;
+- the versions of the bundled libraries: SQLite 3.50.2 (Python links 3.50.4; files
+  differ in header bytes 96..100) and LMDB 0.9.24 (py-lmdb uses 0.9.36, same data and
+  lock format).
