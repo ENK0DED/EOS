@@ -196,6 +196,15 @@ fn replay(call: &Call, profiles: &Arc<EosProfileStore>) -> Result<OptResult<Valu
         Ok(d) => d,
         Err(e) => return Ok(Err(e)),
     };
+    // Like the charge dates below, supply the window sequence separately
+    // until the device settings include it.
+    for battery in &mut devices.batteries {
+        let id = &battery.device.settings.device_id;
+        if let Some(windows) = document["batteries"][id]["reserve_soc_time_windows"].as_object() {
+            assert!(windows["windows"].as_array().unwrap().is_empty());
+            battery.windows = Some(eos_timewindow::configabc::TimeWindowSequence::new(vec![]));
+        }
+    }
     let date = |name| -> Result<Option<DateTime>, Error> {
         Ok(match call.arg(name)? {
             Value::Null => None,

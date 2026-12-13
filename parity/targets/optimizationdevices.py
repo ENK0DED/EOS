@@ -467,6 +467,10 @@ def record() -> list[Case]:
         call("duplicate", {**base, "electric_vehicles": {"bat": ev}})
         for label, fields in (
             ("reserve", {"reserve_soc_percentage": 40}),
+            (
+                "empty reserve windows",
+                {"reserve_soc_percentage": 30, "reserve_soc_time_windows": {"windows": []}},
+            ),
             ("full", {"full_charge_allow_grid": True}),
             (
                 "hold",

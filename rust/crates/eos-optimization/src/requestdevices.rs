@@ -586,7 +586,9 @@ impl DeviceResolver<'_> {
     fn reserve(&self, s: &Storage, unit: &mut StorageParams) -> Result<Option<ReserveTargets>> {
         let g = self.grid;
         let interval = Num::Int(g.interval_seconds);
-        let values = if let Some(windows) = &s.windows {
+        // Python's `windows or default_reserve_time_windows()` uses the
+        // sequence length, so an explicit empty schedule also selects defaults.
+        let values = if let Some(windows) = s.windows.as_ref().filter(|w| !w.is_empty()) {
             reserve_window_percent(windows, s.reserve, &g.start, 0, g.control_slots, interval)
         } else if s.reserve.is_some() {
             let windows = default_reserve_time_windows().map_err(|e| Error::of(&e))?;
