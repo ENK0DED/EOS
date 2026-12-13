@@ -11,3 +11,11 @@
 pub mod priceabc;
 
 pub use eos_data::error::{DataError, Result};
+
+pub mod elecprice;
+pub mod elecpriceabc;
+pub mod elecpriceakkudoktor;
+pub mod elecpriceenergycharts;
+pub mod elecpricesmard;
+pub mod elecpricetibber;
+mod service;

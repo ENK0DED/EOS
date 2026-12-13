@@ -1,0 +1,235 @@
+//! `prediction/elecpriceenergycharts.py`: published horizon and native-slot forecast.
+use crate::{
+    DataError, Result,
+    elecpriceabc::*,
+    priceabc::{US_PER_SECOND, resolution_seconds, sorted_unique},
+    service::*,
+};
+use eos_data::{
+    sequence::DataSequence,
+    series::Series,
+    timestamp::{datetime_in, datetime_utc, instant_us, to_local},
+};
+use eos_pydantic::schema::Type;
+use eos_requests::{Arguments, Seconds, Timeout, Transport};
+use eos_time::{
+    datetime::{DateTime, Units},
+    datetimeutil::Input,
+    timedelta::Num,
+};
+use std::collections::BTreeMap;
+
+/// Provider id in the prediction registry.
+pub const PROVIDER_ID: &str = "ElecPriceEnergyCharts";
+/// `historic_hours_min` for both day-ahead services.
+pub const HISTORIC_HOURS_MIN: i64 = 840;
+
+/// The validated prices used also by the residual-load engine.
+pub struct EnergyChartsElecPrice {
+    /// Source and licence.
+    pub license_info: String,
+    /// Interval starts.
+    pub unix_seconds: Vec<i64>,
+    /// EUR/MWh quotes.
+    pub price: Vec<f64>,
+    /// Unit supplied by the service.
+    pub unit: String,
+    /// Service deprecation notice.
+    pub deprecated: bool,
+}
+
+/// `_validate_data`. The two arrays need not have the same length.
+pub fn validate_data(body: &[u8]) -> Result<EnergyChartsElecPrice> {
+    let class = required(
+        "EnergyChartsElecPrice",
+        [
+            ("license_info", Type::Str),
+            ("unix_seconds", Type::list(Type::Int)),
+            ("price", Type::list(Type::Float)),
+            ("unit", Type::Str),
+            ("deprecated", Type::Bool),
+        ],
+    );
+    let data = validate(body, &class, None)?;
+    Ok(EnergyChartsElecPrice {
+        license_info: field(&data, "license_info").str(),
+        unix_seconds: list(field(&data, "unix_seconds"))
+            .iter()
+            .map(integer)
+            .collect::<Result<_>>()?,
+        price: list(field(&data, "price"))
+            .iter()
+            .map(number)
+            .collect::<Result<_>>()?,
+        unit: field(&data, "unit").str(),
+        deprecated: matches!(
+            field(&data, "deprecated"),
+            eos_pydantic::value::Value::Bool(true)
+        ),
+    })
+}
+
+/// `_parse_data`: zip to the shorter length and convert EUR/MWh to EUR/Wh.
+pub fn parse_data(data: &EnergyChartsElecPrice, zone: &str) -> Result<Series> {
+    let mut points = BTreeMap::new();
+    for (&stamp, &price) in data.unix_seconds.iter().zip(&data.price) {
+        let dt = date(Input::Int(stamp), zone)?;
+        points.insert(instant_us(&dt)?, price / 1e6);
+    }
+    Ok(series(points))
+}
+
+/// `_coverage_resolution_seconds`: four matching recent deltas override the median.
+pub fn coverage_resolution_seconds(stamps: &[i64]) -> i64 {
+    let index = sorted_unique(stamps);
+    let Some(last) = index.last() else {
+        return 3600;
+    };
+    let recent =
+        &index[index.partition_point(|t| *t < last.saturating_sub(86400 * US_PER_SECOND))..];
+    let deltas: Vec<_> = recent
+        .windows(2)
+        .rev()
+        .take(5)
+        .filter_map(|pair| match pair {
+            [a, b] => Some(b - a),
+            _ => None,
+        })
+        .collect();
+    for d in &deltas {
+        if 3600 * US_PER_SECOND % d == 0 && deltas.iter().filter(|v| *v == d).count() >= 4 {
+            return d / US_PER_SECOND;
+        }
+    }
+    resolution_seconds(recent)
+}
+
+/// `_has_complete_published_horizon`: before 14:00 only today is required.
+pub fn complete(now: &DateTime, highest: i64, resolution: i64) -> Result<bool> {
+    let days = if now.n.hour < 14 { 1 } else { 2 };
+    let required = now.start_of("day")?.add(&Units {
+        days: Num::Int(days),
+        ..Units::default()
+    })?;
+    Ok(highest.saturating_add(resolution.saturating_mul(US_PER_SECOND)) >= instant_us(&required)?)
+}
+
+/// Fetch a validated forecast from Energy-Charts.
+pub fn request_forecast(
+    inputs: &mut PriceInputs<'_>,
+    start_date: Option<&str>,
+    transport: &dyn Transport,
+) -> Result<EnergyChartsElecPrice> {
+    let first = match start_date {
+        Some(s) => s.to_owned(),
+        None => to_local(&past(inputs.start_time()?)?)?.to_date_string()?,
+    };
+    let zone = inputs
+        .settings
+        .get("bidding_zone")
+        .and_then(|v| v.as_str_like())
+        .unwrap_or("DE-LU");
+    let url = format!(
+        "https://api.energy-charts.info/price?bzn={zone}&start={first}&end={}",
+        inputs.end_date()?
+    );
+    let args = Arguments {
+        timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(60))),
+        ..Arguments::default()
+    };
+    let data = validate_data(&get(transport, &url, &args, inputs.wait)?)?;
+    inputs.fetched()?;
+    Ok(data)
+}
+
+type Request =
+    fn(&mut PriceInputs<'_>, Option<&str>, &dyn Transport) -> Result<EnergyChartsElecPrice>;
+
+pub(crate) fn update_from(
+    sequence: &mut DataSequence,
+    inputs: &mut PriceInputs<'_>,
+    transport: &dyn Transport,
+    request: Request,
+) -> Result<()> {
+    let now = datetime_in(eos_time::context::now_us(), inputs.timezone)?;
+    let start = inputs.start_time()?;
+    let mut gross_start = instant_us(start)?;
+    let past = past(start)?;
+    let mut first = Some(&past);
+    let mut highest = inputs
+        .state
+        .highest_orig_datetime
+        .as_ref()
+        .map(instant_us)
+        .transpose()?;
+    if let Some(last) = highest {
+        let raw = sequence.key_to_raw_series(
+            KEYS.raw,
+            None,
+            Some(&datetime_utc(gross_start.max(last + US_PER_SECOND))?),
+            true,
+        )?;
+        let from = instant_us(&past)?;
+        let history: Vec<_> = raw
+            .index
+            .iter()
+            .copied()
+            .filter(|&t| t >= from && t < gross_start)
+            .collect();
+        let threshold = 336 * (3600 / resolution_seconds(&history));
+        if history.len() as i64 > threshold && !inputs.force_update {
+            let source = &raw.index[..raw.index.partition_point(|t| *t <= last)];
+            first = if complete(&now, last, coverage_resolution_seconds(source))? {
+                None
+            } else {
+                Some(start)
+            };
+        }
+    }
+    if let Some(first) = first {
+        let day = to_local(first)?.to_date_string()?;
+        let fetched = request(inputs, Some(&day), transport)
+            .and_then(|data| parse_data(&data, inputs.timezone))
+            .and_then(|prices| {
+                let Some((&from, &last)) = prices.index.first().zip(prices.index.last()) else {
+                    return Err(DataError::value(
+                        "No Energy-Charts electricity price data available",
+                    ));
+                };
+                inputs.state.highest_orig_datetime = Some(to_local(&datetime_utc(last)?)?);
+                highest = Some(last);
+                store(sequence, &prices)?;
+                gross_start = from;
+                Ok(())
+            });
+        if highest.is_none() {
+            fetched?;
+        }
+    }
+    let last =
+        highest.ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
+    let raw = sequence.key_to_raw_series(
+        KEYS.raw,
+        None,
+        Some(&datetime_utc(last + US_PER_SECOND)?),
+        true,
+    )?;
+    finish(
+        sequence,
+        inputs,
+        gross_start,
+        last,
+        resolution_seconds(&raw.index),
+        false,
+    )
+}
+
+// WAITING (eos-data provider)
+/// Refresh the published horizon if needed and extrapolate through the EMS window.
+pub fn update(
+    sequence: &mut DataSequence,
+    inputs: &mut PriceInputs<'_>,
+    transport: &dyn Transport,
+) -> Result<()> {
+    update_from(sequence, inputs, transport, request_forecast)
+}

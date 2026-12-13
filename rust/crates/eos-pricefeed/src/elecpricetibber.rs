@@ -1,0 +1,282 @@
+//! `prediction/elecpricetibber.py`: GraphQL fallback and native-resolution prices.
+use crate::{
+    DataError, Result,
+    elecpriceabc::*,
+    priceabc::{MAX_SLOTS, holtwinters_error, predict_median, resolution_seconds},
+    service::*,
+};
+use eos_data::{sequence::DataSequence, series::Series, timestamp::instant_us};
+use eos_pydantic::{
+    schema::{Field, ModelBuilder, Type},
+    value::{Dict, Value},
+};
+use eos_requests::{Arguments, Seconds, Timeout, Transport};
+use eos_time::datetimeutil::Input;
+use std::collections::BTreeMap;
+
+/// Provider id in the prediction registry.
+pub const PROVIDER_ID: &str = "ElecPriceTibber";
+/// Minimum history retained for weekly extrapolation.
+pub const HISTORIC_HOURS_MIN: i64 = 840;
+/// Endpoint for both requests.
+pub const URL: &str = "https://api.tibber.com/v1-beta/gql";
+/// Hourly fallback query.
+pub const QUERY: &str = "
+query TibberPriceInfo {
+  viewer {
+    homes {
+      id
+      currentSubscription {
+        priceInfo {
+          today {
+            startsAt
+            total
+            energy
+          }
+          tomorrow {
+            startsAt
+            total
+            energy
+          }
+        }
+        priceInfoRange(resolution: QUARTER_HOURLY, last: 672) {
+          nodes {
+            startsAt
+            total
+            energy
+          }
+        }
+      }
+    }
+  }
+}
+";
+
+fn points(name: &str, keys: &[&str], ty: &Type) -> Type {
+    Type::Model(
+        keys.iter()
+            .fold(ModelBuilder::new(name), |builder, key| {
+                builder.field(
+                    key,
+                    Type::list(ty.clone()),
+                    Field::factory("list", || Value::List(Vec::new())),
+                )
+            })
+            .build(),
+    )
+}
+
+/// Validate all homes before checking for GraphQL errors.
+pub fn validate_data(body: &[u8]) -> Result<Value> {
+    let point = Type::Model(
+        ModelBuilder::new("TibberPricePoint")
+            .field("startsAt", Type::Str, Field::required())
+            .field("total", Type::Float, Field::required())
+            .field(
+                "energy",
+                Type::optional(Type::Float),
+                Field::default(Value::None),
+            )
+            .build(),
+    );
+    let info = points("TibberPriceInfo", &["today", "tomorrow"], &point);
+    let range = points("TibberPriceConnection", &["nodes"], &point);
+    let sub = ModelBuilder::new("TibberSubscription")
+        .field(
+            "priceInfo",
+            Type::optional(info),
+            Field::default(Value::None),
+        )
+        .field(
+            "priceInfoRange",
+            Type::optional(range),
+            Field::default(Value::None),
+        )
+        .build();
+    let home = ModelBuilder::new("TibberHome")
+        .field("id", Type::Str, Field::required())
+        .field(
+            "currentSubscription",
+            Type::optional(Type::Model(sub)),
+            Field::default(Value::None),
+        )
+        .build();
+    let viewer = points("TibberViewer", &["homes"], &Type::Model(home));
+    let data = required("TibberData", [("viewer", viewer)]);
+    let error = required("TibberGraphQLError", [("message", Type::Str)]);
+    let class = ModelBuilder::new("TibberGraphQLResponse")
+        .field(
+            "data",
+            Type::optional(Type::Model(data)),
+            Field::default(Value::None),
+        )
+        .field(
+            "errors",
+            Type::optional(Type::list(Type::Model(error))),
+            Field::default(Value::None),
+        )
+        .build();
+    let response = validate(body, &class, None)?;
+    let errors = list(field(&response, "errors"));
+    if !errors.is_empty() {
+        let messages = errors
+            .iter()
+            .map(|e| field(e, "message").str())
+            .collect::<Vec<_>>()
+            .join("; ");
+        return Err(DataError::value(format!(
+            "Tibber GraphQL error: {messages}"
+        )));
+    }
+    Ok(response)
+}
+
+/// The selected subscription's history, today and tomorrow lists, in overwrite order.
+pub fn price_groups<'a>(response: &'a Value, home_id: Option<&str>) -> Result<[&'a [Value]; 3]> {
+    let data = field(response, "data");
+    if matches!(data, Value::None) {
+        return Err(DataError::value("Tibber response does not contain data"));
+    }
+    let id = home_id.filter(|s| !s.is_empty());
+    for home in list(field(field(data, "viewer"), "homes")) {
+        if let Some(id) = id
+            && field(home, "id").as_str_like() != Some(id)
+        {
+            continue;
+        }
+        let sub = field(home, "currentSubscription");
+        if matches!(sub, Value::None) {
+            if let Some(id) = id {
+                return Err(DataError::value(format!(
+                    "Tibber home '{id}' has no current subscription"
+                )));
+            }
+            continue;
+        }
+        let info = field(sub, "priceInfo");
+        return Ok([
+            list(field(field(sub, "priceInfoRange"), "nodes")),
+            list(field(info, "today")),
+            list(field(info, "tomorrow")),
+        ]);
+    }
+    Err(DataError::value(if id.is_some() {
+        "Tibber home_id not found"
+    } else {
+        "No Tibber home with a current subscription found"
+    }))
+}
+
+/// Parse and normalize prices. The initial assignments already collapse duplicate instants.
+pub fn parse_data(response: &Value, home_id: Option<&str>, zone: &str) -> Result<Series> {
+    let groups = price_groups(response, home_id)?;
+    let mut prices = BTreeMap::new();
+    for row in groups.into_iter().flatten() {
+        let dt = date(Input::Str(field(row, "startsAt").str()), zone)?;
+        prices.insert(instant_us(&dt)?, number(field(row, "total"))? / 1000.0);
+        if prices.len() > MAX_SLOTS {
+            return Err(DataError::not_supported("too many Tibber prices"));
+        }
+    }
+    if prices.is_empty() {
+        return Err(DataError::value("Tibber response contains no price points"));
+    }
+    prices.retain(|_, price| !price.is_nan());
+    if prices.is_empty() {
+        return Err(DataError::value(
+            "Tibber response contains no usable price points",
+        ));
+    }
+    Ok(series(prices))
+}
+
+/// Tibber uses strict thresholds of seven and thirty-five days, ignoring non-finite prices.
+pub fn predict_missing_prices(history: &[f64], slots: i64, rate: i64) -> Result<Vec<f64>> {
+    if history.len() > MAX_SLOTS || !(0..=32768).contains(&slots) || !(1..=3600).contains(&rate) {
+        return Err(DataError::not_supported("Tibber history or forecast size"));
+    }
+    let history: Vec<_> = history.iter().copied().filter(|v| v.is_finite()).collect();
+    let count = history.len() as i64;
+    let periods = if count > 840 * rate {
+        168 * rate
+    } else if count > 168 * rate {
+        24 * rate
+    } else if count > 0 {
+        return predict_median(&history, slots as usize);
+    } else {
+        return Err(DataError::value("No data available"));
+    };
+    if periods > 672 || count > 10000 {
+        return Err(DataError::not_supported("Tibber seasonal fit too large"));
+    }
+    eos_holtwinters::priceabc::predict_ets(&history, periods, slots)
+        .map_err(|e| holtwinters_error(&e))
+}
+
+/// Request quarter-hourly prices, retrying with the older query on rejection.
+pub fn request_forecast(inputs: &mut PriceInputs<'_>, transport: &dyn Transport) -> Result<Value> {
+    let token = inputs
+        .settings
+        .get("access_token")
+        .and_then(Value::as_str_like)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| DataError::value("Tibber access_token is required"))?;
+    if token.len() > 8192 {
+        return Err(DataError::not_supported("Tibber header too large"));
+    }
+    let quarter = QUERY.replace("priceInfo {", "priceInfo(resolution: QUARTER_HOURLY) {");
+    for (i, query) in [quarter.as_str(), QUERY].into_iter().enumerate() {
+        let args = Arguments {
+            headers: Some(vec![
+                ("Authorization".into(), Some(format!("Bearer {token}"))),
+                ("Content-Type".into(), Some("application/json".into())),
+            ]),
+            json: Some(Value::Dict(Dict::from_str_pairs(vec![(
+                "query".into(),
+                Value::from(query),
+            )]))),
+            timeout: Timeout::both(Seconds::Int(30)),
+            ..Arguments::default()
+        };
+        let response = eos_requests::post(transport, URL, &args).map_err(http)?;
+        if i == 0 && (!response.ok() || response.content.windows(8).any(|s| s == b"\"errors\"")) {
+            continue;
+        }
+        response.raise_for_status().map_err(http)?;
+        let data = validate_data(&response.content)?;
+        inputs.fetched()?;
+        return Ok(data);
+    }
+    Err(DataError::runtime("No Tibber GraphQL query was attempted"))
+}
+
+// WAITING (eos-data provider)
+/// Fetch and extend the total price before applying configured consumption fees.
+pub fn update(
+    sequence: &mut DataSequence,
+    inputs: &mut PriceInputs<'_>,
+    transport: &dyn Transport,
+) -> Result<()> {
+    let response = request_forecast(inputs, transport)?;
+    let start = instant_us(inputs.start_time()?)?;
+    let prices = parse_data(
+        &response,
+        inputs.settings.get("home_id").and_then(Value::as_str_like),
+        inputs.timezone,
+    )?;
+    let last = prices
+        .index
+        .last()
+        .copied()
+        .ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
+    let gross_start = start.min(prices.index.first().copied().unwrap_or(start));
+    store(sequence, &prices)?;
+    finish(
+        sequence,
+        inputs,
+        gross_start,
+        last,
+        resolution_seconds(&prices.index),
+        true,
+    )
+}

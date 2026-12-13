@@ -13,6 +13,9 @@ workspace = true
 
 [dependencies]
 eos-data.workspace = true
+eos-requests.workspace = true
+eos-providersettings.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 eos-holtwinters.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true

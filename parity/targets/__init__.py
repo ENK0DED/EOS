@@ -686,5 +686,11 @@ TARGETS = {
             "parity.targets.thermalplanninginput",
             "akkudoktoreos.thermal.planninginput: assemble the optimizer thermal device",
         ),
+        Target(
+            "pricefeed",
+            "pricefeed",
+            "parity.targets.pricefeed",
+            "Electricity price providers and revisions",
+        ),
     )
 }

@@ -1,0 +1,232 @@
+//! Replay provider requests, stored records, and bounded optimizer reads.
+use eos_data::{
+    record::RecordClass,
+    sequence::DataSequence,
+    series::Series,
+    timestamp::{datetime_in, datetime_utc, instant_us},
+};
+use eos_parity::{Case, Error, Report, Value as G};
+use eos_pricefeed::{
+    elecpriceabc::*, elecpriceakkudoktor as ak, elecpriceenergycharts as ec, elecpricesmard as sm,
+    elecpricetibber as tb, priceabc,
+};
+use eos_providersettings::prediction::{
+    elecpriceakkudoktor::*, elecpriceenergycharts::*, elecpricesmard::*, elecpricetibber::*,
+};
+use eos_pydantic::{
+    model::model_validate_json,
+    schema::{Field, Type},
+    value::Value,
+};
+use eos_requests::{Fixtures, Transport};
+use eos_time::{
+    context::{Clock, Context, Environ, with_context},
+    tzdb::TzSource,
+};
+use serde_json::Value as Json;
+use std::cell::RefCell;
+
+// optimization/forecast.py:bounded_forecast_array on the complete record set,
+// at whole-second boundaries. Never extrapolate past one native interval.
+fn optimizer(series: &Series, start: i64, step: i64) -> G {
+    let cadence = series
+        .index
+        .windows(2)
+        .map(|p| p[1] - p[0])
+        .min()
+        .unwrap_or(3_600_000_000)
+        .min(3_600_000_000);
+    let values = series.values.as_floats();
+    G::list((0..21600 / step).map(|n| {
+        let left = start + n * step * 1_000_000;
+        let width = step * 1_000_000;
+        let right = left + width;
+        let mut covered = 0;
+        let mut weighted = 0.0;
+        for (&t, &v) in series.index.iter().zip(&values) {
+            let overlap = (right.min(t + cadence) - left.max(t)).max(0);
+            if overlap > 0 && v.is_finite() {
+                covered += overlap;
+                weighted += overlap as f64 / width as f64 * v;
+            }
+        }
+        if covered == width { weighted } else { f64::NAN }
+    }))
+}
+
+type Update =
+    fn(&mut DataSequence, &mut PriceInputs<'_>, &dyn Transport) -> eos_pricefeed::Result<()>;
+
+fn run(name: &str, config: &Json, transport: &Fixtures) -> G {
+    let (schema, id, update): (_, _, Update) = match name {
+        "akkudoktor" => (
+            elec_price_akkudoktor_common_settings(),
+            ak::PROVIDER_ID,
+            ak::update,
+        ),
+        "energycharts" => (
+            elec_price_energy_charts_common_settings(&energy_charts_bidding_zones()),
+            ec::PROVIDER_ID,
+            ec::update,
+        ),
+        "smard" => (
+            elec_price_smard_common_settings(),
+            sm::PROVIDER_ID,
+            sm::update,
+        ),
+        "tibber" => (
+            elec_price_tibber_common_settings(),
+            tb::PROVIDER_ID,
+            tb::update,
+        ),
+        _ => panic!("unknown fixture"),
+    };
+    let settings =
+        serde_json::json!({"access_token":config["access_token"],"home_id":config["home_id"]});
+    let Value::Model(settings) = model_validate_json(&schema, &settings.to_string(), None).unwrap()
+    else {
+        panic!("settings")
+    };
+    let mut seq = DataSequence::new(record_class(), id);
+    let zone = config["timezone"].as_str().unwrap();
+    let now = config["now"].as_i64().unwrap() * 1_000_000;
+    let start = (!config["ems_start"].is_null()).then(|| datetime_in(now, zone).unwrap());
+    let mut state = State::default();
+    if let Some(highest) = config["highest"].as_i64() {
+        state.highest_orig_datetime = Some(datetime_in(highest * 1_000_000, zone).unwrap());
+        for pos in 0..config["history"].as_i64().unwrap() {
+            seq.update_value(
+                &datetime_utc((highest - pos * 3600) * 1_000_000).unwrap(),
+                vec![(KEYS.raw.into(), Value::Float(0.0001 + pos as f64 / 1e8))],
+            )
+            .unwrap();
+        }
+    }
+    let mut fees = config["fees"].as_array().map(|rows| {
+        let class = RecordClass::new("ElecFeeDataRecord", None, &[], |b| {
+            KEYS.fees.iter().fold(b, |b, key| {
+                b.field(
+                    key,
+                    Type::optional(Type::Float),
+                    Field::default(Value::None),
+                )
+            })
+        });
+        let mut seq = DataSequence::new(class, "ParityFee");
+        for row in rows {
+            seq.update_value(
+                &datetime_utc(row[0].as_i64().unwrap()).unwrap(),
+                KEYS.fees
+                    .iter()
+                    .enumerate()
+                    .map(|(i, k)| (k.to_string(), Value::Float(row[i + 1].as_f64().unwrap())))
+                    .collect(),
+            )
+            .unwrap();
+        }
+        seq
+    });
+    let waits = RefCell::new(Vec::new());
+    let mut inputs = PriceInputs {
+        settings: &settings,
+        timezone: zone,
+        start: start.as_ref(),
+        hours: config["hours"].as_i64(),
+        force_update: config["force"].as_bool().unwrap_or(false),
+        fees: fees.as_mut(),
+        state: &mut state,
+        wait: &|n| waits.borrow_mut().push(n as i64),
+    };
+    let error = match update(&mut seq, &mut inputs, transport) {
+        Ok(()) => G::Null,
+        Err(e) => G::list([G::Str(e.class.clone()), G::Str(e.py_str())]),
+    };
+    let class = seq.record_class().clone();
+    let records = G::list(seq.records().unwrap().iter().map(|r| {
+        let value = |k| match class.get(r, k).unwrap() {
+            Value::Float(v) => G::Float(v),
+            Value::None => G::Null,
+            _ => panic!("price"),
+        };
+        G::list([
+            G::Int(instant_us(r.date_time().unwrap()).unwrap()),
+            value(KEYS.raw),
+            value(KEYS.gross),
+            value(KWH),
+        ])
+    }));
+    let raw = seq
+        .key_to_raw_series(KEYS.gross, None, None, false)
+        .unwrap();
+    let arrays = if start.is_some() {
+        G::list([optimizer(&raw, now, 3600), optimizer(&raw, now, 900)])
+    } else {
+        G::List(vec![])
+    };
+    G::list([
+        G::from(id),
+        G::Bool(enabled(id, config["provider"].as_str())),
+        error,
+        G::list(transport.outgoing()),
+        G::list(waits.into_inner()),
+        state
+            .highest_orig_datetime
+            .map_or(G::Null, |d| G::Int(instant_us(&d).unwrap())),
+        state
+            .update_datetime
+            .map_or(G::Null, |d| G::Int(instant_us(&d).unwrap())),
+        records,
+        arrays,
+    ])
+}
+
+#[test]
+fn providers() -> Result<(), Error> {
+    let mut report = Report::new();
+    for case in [
+        "pricefeed/update_akkudoktor",
+        "pricefeed/update_energycharts",
+        "pricefeed/update_smard",
+        "pricefeed/update_tibber",
+    ] {
+        for call in &Case::load(case)?.calls {
+            let config: Json = serde_json::from_str(call.arg("config")?.as_str()?).unwrap();
+            let fixtures = Fixtures::from_json(call.arg("fixtures")?.as_str()?).unwrap();
+            let ctx = Context::new(
+                TzSource::Bundled,
+                Environ::tz("UTC"),
+                Clock::Frozen(config["now"].as_i64().unwrap() * 1_000_000),
+            );
+            let name = call.arg("name")?.as_str()?;
+            report.add(call.compare_result(with_context(ctx, || run(name, &config, &fixtures))));
+        }
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn forecast() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pricefeed/forecast")?.calls {
+        let history = call
+            .arg("history")?
+            .as_list()?
+            .iter()
+            .map(G::as_f64)
+            .collect::<Result<Vec<_>, _>>()?;
+        let predict = if call.arg("tibber")?.as_bool()? {
+            tb::predict_missing_prices
+        } else {
+            priceabc::predict
+        };
+        let result = predict(
+            &history,
+            call.arg("count")?.as_i64()?,
+            call.arg("rate")?.as_i64()?,
+        );
+        report.add(call.compare_result(result.map_or_else(|e| G::Str(e.py_str()), G::list)));
+    }
+    report.finish();
+    Ok(())
+}
