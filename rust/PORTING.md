@@ -5325,6 +5325,22 @@ that was made to the port, and the first call that then failed.
   A `Value` has no identity: the same Python object at two places is two values here, and
   `model_copy` copies the whole tree whether `deep` is set or not, so a shallow copy that
   shares a mutable list with its original in Python shares nothing here.
+- `model_copy()` without `deep`: Python copies `__dict__` with `copy.copy`, so the copy
+  and the original hold the same value objects. After `c = s.model_copy()` and
+  `c.windows.append(w)` (`add_window` of the EOS settings), `s.windows` holds `w` too, and
+  `c.windows is s.windows`; `model_copy(deep=True)` shares nothing. The port cannot express
+  the sharing: a `Value` owns its containers (`Value::List(Vec<Value>)`, `Value::Dict(Dict)`,
+  `Value::Model(Box<ModelInstance>)`), `Clone` copies the tree, and a change goes through
+  `&mut`, so no two places see one list. It would take containers behind a shared handle
+  with interior mutability (`Arc<RwLock<...>>` for list, dict, set, model and mutable
+  extension objects), so that a clone shares and a separate deep copy copies; `is` as
+  `Arc::ptr_eq`; cycle handling in `repr` (`[...]`), comparison, hashing and the dumps
+  ("Circular reference detected (id repeated)"); validation that keeps the input object
+  where pydantic keeps it (`Any`, a model instance under `revalidate_instances="never"`)
+  and builds a new one where it does; and a change of every crate that matches on the
+  containers or changes them through `&mut Value` (`Value::List(` alone is matched at 105
+  places in 21 files of `rust/crates`). Not approximated: `model_copy(deep=False)` is a deep
+  copy, and a change made through the copy does not reach the original.
 - Lone surrogates: Python keeps `"\ud800"` and `"\udfff"` in a `str` field as code points;
   `Value::Str` holds UTF-8 and cannot represent them, so such a Python input has no
   `Value`. In JSON input jiter reads a lone surrogate escape as pydantic-core does (case
