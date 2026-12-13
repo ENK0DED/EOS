@@ -782,6 +782,10 @@ impl AliasChoice {
     }
 }
 
+/// The most items of an `AliasPath` a model declares; a longer one is
+/// [`crate::errors::not_ported`].
+pub const MAX_ALIAS_PATH_ITEMS: usize = 1_000;
+
 /// `FieldInfo.validation_alias` as written: a str, an `AliasPath` or `AliasChoices`, which
 /// validate alike where they hold the same names but are different declarations.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1940,6 +1944,19 @@ impl ModelBuilder {
             .iter()
             .map(|(name, annotation, field)| {
                 let field = &field.merged(annotation)?;
+                if let Some(path) = field
+                    .effective_validation_alias()
+                    .into_iter()
+                    .flat_map(|alias| alias.paths())
+                    .find(|path| path.rest.len() >= MAX_ALIAS_PATH_ITEMS)
+                {
+                    return Err(crate::errors::not_ported(&format!(
+                        "an AliasPath of {} items (field {name:?}); the port declares at most \
+                         {MAX_ALIAS_PATH_ITEMS}, and CPython exits on a stack overflow from \
+                         10,000 while the class is defined",
+                        path.rest.len() + 1
+                    )));
+                }
                 let mut schema =
                     field_schema(annotation, field, &self.config).map_err(|error| {
                         field_schema_error(name, field, self.root, &self.model_validators, error)

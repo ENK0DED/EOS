@@ -5121,6 +5121,11 @@ that was made to the port, and the first call that then failed.
   'populate_by_name=False|validate_by_alias' src/akkudoktoreos` finds nothing).
 - An `AliasPath` item on an extension value (`PathItem.py_get_item` calls its
   `__getitem__`): the port finds no value there. EOS declares no `AliasPath`.
+- An `AliasPath` of more than 1,000 items (`schema::MAX_ALIAS_PATH_ITEMS`): the model
+  declaration raises `NotPortedError`, so that no input runs the lookup that deep. Python
+  declares and validates 5,000 items (one `missing` for `{}`) and exits with a stack
+  overflow (139) while it defines the class at 10,000. 1,000 items match Python (case
+  `aliases/validate` model `DeepAlias`, test `tests/not_ported.rs`).
 - The order of a set of values whose hash the crate does not compute (frozen models,
   extension values without `ExtObject::py_hash`): such items keep the order they were
   added in, after the hashed ones.

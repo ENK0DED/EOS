@@ -8,7 +8,9 @@ use std::sync::Arc;
 
 use eos_pydantic::errors::{ErrorKind, NOT_PORTED};
 use eos_pydantic::model::{self, Error};
-use eos_pydantic::schema::{Field, Meta, ModelBuilder, Type};
+use eos_pydantic::schema::{
+    AliasPath, Field, MAX_ALIAS_PATH_ITEMS, Meta, ModelBuilder, PathItem, Type, ValidationAlias,
+};
 use eos_pydantic::value::{Dict, ExtObject, ExtValue, PyErrorValue, Value};
 
 /// A stand-in of `Decimal('2')`: an extension value whose numeric protocol the port has not.
@@ -152,5 +154,21 @@ fn an_extension_input_of_any_with_a_number_bound_is_unable_to_apply() {
         }
         Err(Error::Validation(error)) => panic!("{error:?}"),
         Ok(value) => panic!("{}", value.repr()),
+    }
+}
+
+#[test]
+fn an_alias_path_of_more_than_a_thousand_items_is_not_ported() {
+    let path = |items: usize| {
+        Field::required().validation_alias_form(ValidationAlias::Path(AliasPath::new(
+            "x",
+            vec![PathItem::Index(0); items - 1],
+        )))
+    };
+    assert_eq!(MAX_ALIAS_PATH_ITEMS, 1_000);
+    assert!(declared(Type::Int, path(MAX_ALIAS_PATH_ITEMS)).is_ok());
+    match declared(Type::Int, path(MAX_ALIAS_PATH_ITEMS + 1)) {
+        Err(error) => assert_not_ported(&error, "AliasPath"),
+        Ok(()) => panic!("an AliasPath of 1,001 items declared"),
     }
 }

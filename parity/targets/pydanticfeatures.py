@@ -569,6 +569,15 @@ class AliasForms(BaseModel):
     required: int = Field(validation_alias=AliasPath("r", 0))
 
 
+class DeepAlias(BaseModel):
+    """An ``AliasPath`` of 1,000 items, the longest the port declares.
+
+    At 10,000 items CPython overflows its stack (exit 139) while the class is defined.
+    """
+
+    v: int = Field(validation_alias=AliasPath("x", *([0] * 999)))
+
+
 class AliasFormsAllow(AliasForms):
     """``AliasForms`` with ``extra="allow"``."""
 
@@ -1706,7 +1715,7 @@ MODELS: dict[str, type[BaseModel]] = {
         BeforeModelEnum, Series, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         SerializerReturns, SerializerReturnsConstants, ComputedInfo, BareContainers,
-        AliasForms, AliasFormsAllow, AliasFormsByName, ValidateByName, ValidateByBoth,
+        AliasForms, AliasFormsAllow, AliasFormsByName, DeepAlias, ValidateByName, ValidateByBoth,
         ValidateAliasOff, PopulateAliasOff, ByNameHolder,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -3703,6 +3712,13 @@ def record() -> list[Case]:
         '{"r": [1], "a": [1, 2], "a": [3, 4]}', '{"r": [1], "b": {"c": 1}, "b": {"x": 2}}',
         '{"r": [1], "required": 2, "path": 3}', '{"d": [{"e": 1}, {"e": 2}], "d": [{"x": 0}], "r": [1]}',
     ]  # fmt: skip
+    deep_alias_inputs: list[tuple[str, Any]] = [
+        ("{}", {}), ("x=1", {"x": 1}), ("x=[1]", {"x": [1]}), ("x=[[1]]", {"x": [[1]]}),
+    ]  # fmt: skip
+    _calls(aliases, "DeepAlias", deep_alias_inputs, ("python",))
+    _calls(
+        aliases, "DeepAlias", [(label, json.dumps(v)) for label, v in deep_alias_inputs], ("json",)
+    )
     for model in ("AliasForms", "AliasFormsAllow", "AliasFormsByName"):
         _calls(aliases, model, [(repr(v), v) for v in form_inputs])
         _calls(aliases, model, [(f"json {t}", t) for t in form_texts], ("json",))

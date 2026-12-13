@@ -658,6 +658,16 @@ fn registry() -> &'static Registry {
                 )
                 .build()
         };
+        let deep_alias = ModelBuilder::new("DeepAlias")
+            .field(
+                "v",
+                Type::Int,
+                Field::required().validation_alias_form(ValidationAlias::Path(AliasPath::new(
+                    "x",
+                    vec![PathItem::Index(0); 999],
+                ))),
+            )
+            .build();
         let alias_forms_forbid = alias_forms(
             "AliasForms",
             Config {
@@ -2656,6 +2666,7 @@ fn registry() -> &'static Registry {
             &pair_of_int_str,
             &generic_fields,
             &constrained,
+            &deep_alias,
             &inf_nan_leaf_constants,
             &inf_nan_leaf_strings,
             &inf_nan_null,
