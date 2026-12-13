@@ -165,6 +165,20 @@ impl Installation {
             .map_err(DataError::from_model)?
             .as_str_like()
             .map(str::to_owned);
+        let storage = self.refresh_storage(&paths, settings);
+        // Keep the active store and its retention settings on failure. Channel
+        // definitions, presence keys, timezone and cache are independent.
+        paths.set_cache(&self.cache);
+        let common = self.database.sequence_settings(timezone);
+        self.prediction.apply_settings(c, &common);
+        configure_measurement(&mut self.measurement, common);
+        storage?;
+        self.paths = paths;
+        self.generation = c.settings_generation();
+        Ok(())
+    }
+
+    fn refresh_storage(&mut self, paths: &Paths, settings: &Value) -> Result<()> {
         if self.paths.data != paths.data || self.paths.provider != paths.provider {
             let database = DatabaseStore::configured(&paths.data, settings)?;
             self.stores().save()?;
@@ -181,12 +195,6 @@ impl Installation {
         } else {
             self.database.reconfigure(settings)?;
         }
-        paths.set_cache(&self.cache);
-        self.paths = paths;
-        let common = self.database.sequence_settings(timezone);
-        self.prediction.apply_settings(c, &common);
-        configure_measurement(&mut self.measurement, common);
-        self.generation = c.settings_generation();
         Ok(())
     }
 }

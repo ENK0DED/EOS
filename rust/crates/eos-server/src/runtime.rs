@@ -697,6 +697,20 @@ mod settings_tests {
             "SQLite"
         );
         assert!(!app.data.measurement.sequence.db_enabled());
+        success(config(
+            &mut app,
+            "PUT",
+            "measurement/load_emr_keys",
+            r#"["new-meter"]"#,
+        ));
+        assert!(
+            app.data
+                .measurement
+                .sequence
+                .record_class()
+                .has_key("new-meter")
+        );
+        assert!(!app.data.measurement.sequence.db_enabled());
         assert!(
             matches!(config(&mut app, "PUT", "database/provider", r#""unknown""#),
             Err(Raised::Problem(problem)) if problem.status == 400)

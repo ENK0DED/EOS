@@ -11833,7 +11833,7 @@ unused decorator options and the unused database load hint referring to a missin
 configuration attribute. The store loads its namespace on first access. Offline
 tests include the provider list in REST case `a/prediction`.
 
-## Server startup and maintenance
+## Server startup and maintenance (`eos-server`)
 
 The Linux CLI source (`eos_server::startup`) passes the known server options
 to the config layer, including the default `reload=false`. The user directory
@@ -11871,7 +11871,8 @@ bindings on the source. Writes already committed to either database remain,
 including partial deferred copies that a retry can overwrite. Disabling
 storage leaves uncached rows in their original database.
 
-The scheduler receives new settings even when a log or store refresh fails.
+The scheduler, channel definitions, presence keys, time zone and cache path
+receive new settings even when a log or store refresh fails.
 Later requests and jobs retry unapplied changes and keep their own results.
 An explicit nested logging assignment runs the callback inside the setter,
 so callback failure restores the section and returns 400 as in Python.
