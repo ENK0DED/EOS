@@ -1326,6 +1326,9 @@ def _private_name_model() -> FeedInTariffAkkudoktorCommonSettings:
 # holds as they are, so no model) yields its items; a model yields its fields without the
 # names that start with an underscore, then its extras.
 _ITERATED_INPUTS: list[Any] = [Samples(), Samples({"key": "site"})]
+# Bytes, sets and dicts iterate ints (the bytes, the members, the keys), which have no
+# ``key``; the sets are built from lists when the module loads.
+_ITERATED_INTS: list[Any] = [b"x", set([1]), frozenset([1]), {1: "x"}]
 _REUSED_ITEM_VALUES: list[tuple[str, list[Any]]] = [
     ("key", [[], {}, 17, None, 1.5, *_EOS_MODELS]),
     ("branch", [[], {}, 17, *_EOS_MODELS]),
@@ -1336,7 +1339,21 @@ _REUSED_HOUSEHOLD_VALUES: list[tuple[str, list[Any]]] = [
         "topology",
         ["other", [], {}, 17, EnergyChartsBiddingZones.DE_LU, "separate_ac", *_EOS_MODELS],
     ),
-    ("inputs", [None, [{}], [3], "x", {"a": 1}, (), 5, *_ITERATED_INPUTS, _private_name_model()]),
+    (
+        "inputs",
+        [
+            None,
+            [{}],
+            [3],
+            "x",
+            {"a": 1},
+            (),
+            5,
+            *_ITERATED_INPUTS,
+            *_ITERATED_INTS,
+            _private_name_model(),
+        ],
+    ),
 ]
 
 

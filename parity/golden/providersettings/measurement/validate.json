@@ -4669,6 +4669,93 @@
    }
   },
   {
+   "label": "HouseholdSettings python reused inputs=b'x'",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": {"$bytes": "eA=="}
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs={1}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": ["set", 1]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=frozenset({1})",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": ["frozenset", 1]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs={1: 'x'}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "dict",
+       [1, "x"]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
    "label": "HouseholdSettings python reused inputs=FeedInTariffAkkudoktorCommonSettings()",
    "args": {
     "model": "HouseholdSettings",
@@ -13728,6 +13815,105 @@
    "raises": {
     "type": "AttributeError",
     "message": "'dict' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=b'x'",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": {"$bytes": "eA=="}
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs={1}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": ["set", 1]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=frozenset({1})",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": ["frozenset", 1]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs={1: 'x'}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "dict",
+        [1, "x"]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
    }
   },
   {
