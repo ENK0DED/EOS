@@ -142,8 +142,11 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     let redirects: SettingsSource = Arc::new(move || settings.borrow().server.clone());
     let web = if offline { None } else { startup::web_root() };
     let mut app = match owner.app(log.clone(), &redirects, web.as_deref()) {
-        Err(error) if web.is_some() => {
-            eprintln!("Wattwerk dashboard unavailable ({error}). Starting API only.");
+        Err(_) if web.is_some() => {
+            log.event(
+                eos_http::log::Level::Error,
+                "Wattwerk dashboard unavailable. Starting API only.",
+            );
             owner.app(log.clone(), &redirects, None)?
         }
         result => result?,
