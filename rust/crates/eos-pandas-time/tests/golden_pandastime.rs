@@ -43,76 +43,108 @@ fn timestamp_now() -> Result<(), Error> {
     })
 }
 
+/// `ts.<method>(*args, **kwargs)`, each argument bound to its parameter as Python binds
+/// it (see [`bind`]).
 fn timestamp_method_call(
     ts: &Timestamp,
     method: &str,
     args: &[Arg],
     kwargs: &[(String, Arg)],
 ) -> PdResult<Value> {
-    let str_arg = |i: usize| match args.get(i) {
-        Some(Arg::Str(t)) => Ok(t.clone()),
-        other => Err(PdError::not_implemented(format!(
-            "the replay passes only a string as argument {i}, not {other:?}"
-        ))),
-    };
+    let params = |names: &[&str]| bind(method, args, kwargs, names, names.len());
     if let Some(mode) = round_mode(method) {
-        let freq = offsets::to_offset(&str_arg(0)?)?;
-        let (ambiguous, nonexistent) = localize_args(kwargs)?;
+        let p = params(&["freq", "ambiguous", "nonexistent"])?;
+        let freq = offsets::to_offset(&str_param(
+            Some(required(method, p[0], "freq")?),
+            "freq",
+            "",
+        )?)?;
+        let (ambiguous, nonexistent) = localize_bound(p[1], p[2])?;
         return ts
             .round_to(&freq, mode, &ambiguous, &nonexistent)
             .map(|r| encode_ts(r.as_ref()));
     }
     Ok(match method {
-        "tz_convert" => encode_ts(ts.tz_convert(&tz_arg(&args[0])?)?.as_ref()),
-        "tz_localize" => {
-            let (ambiguous, nonexistent) = localize_args(kwargs)?;
+        "tz_convert" => {
+            let p = params(&["tz"])?;
             encode_ts(
-                ts.tz_localize(&tz_arg(&args[0])?, &ambiguous, &nonexistent)?
+                ts.tz_convert(&tz_arg(required(method, p[0], "tz")?)?)?
                     .as_ref(),
             )
         }
-        "normalize" => encode_ts(ts.normalize()?.as_ref()),
-        "as_unit" => encode_ts(Some(&ts.as_unit(&str_arg(0)?, bool_arg(args, 1, true)?)?)),
-        "strftime" => s(ts.strftime(&str_arg(0)?)?),
+        "tz_localize" => {
+            let p = params(&["tz", "ambiguous", "nonexistent"])?;
+            let (ambiguous, nonexistent) = localize_bound(p[1], p[2])?;
+            let tz = tz_arg(required(method, p[0], "tz")?)?;
+            encode_ts(ts.tz_localize(&tz, &ambiguous, &nonexistent)?.as_ref())
+        }
+        "as_unit" => {
+            let p = params(&["unit", "round_ok"])?;
+            let unit = cython_str(required(method, p[0], "unit")?, "unit")?;
+            encode_ts(Some(
+                &ts.as_unit(&unit, bint_param(p[1], "round_ok", true)?)?,
+            ))
+        }
+        "strftime" => {
+            let p = params(&["format"])?;
+            s(ts.strftime(&str_param(
+                Some(required(method, p[0], "format")?),
+                "format",
+                "",
+            )?)?)
+        }
         "isoformat" => {
-            let sep = if args.is_empty() {
-                Ok("T".to_owned())
-            } else {
-                str_arg(0)
-            };
-            let timespec = if args.len() < 2 {
-                Ok("auto".to_owned())
-            } else {
-                str_arg(1)
-            };
-            s(ts.isoformat(&sep?, &timespec?)?)
+            let p = params(&["sep", "timespec"])?;
+            s(ts.isoformat(
+                &str_param(p[0], "sep", "T")?,
+                &str_param(p[1], "timespec", "auto")?,
+            )?)
         }
-        "to_pydatetime" => {
-            let (n, fold, zone) = ts.to_pydatetime()?;
-            encode_pydatetime(&n, fold, zone.as_ref())?
+        _ => {
+            // The methods without parameters, and the property `value`.
+            params(&[])?;
+            match method {
+                "normalize" => encode_ts(ts.normalize()?.as_ref()),
+                "to_pydatetime" => {
+                    let (n, fold, zone) = ts.to_pydatetime()?;
+                    encode_pydatetime(&n, fold, zone.as_ref())?
+                }
+                "date" => {
+                    let d = ts.date()?;
+                    map(vec![
+                        ("kind", s("date")),
+                        ("class", s("stdlib")),
+                        (
+                            "fields",
+                            Value::list([d.year, i64::from(d.month), i64::from(d.day)]),
+                        ),
+                    ])
+                }
+                "timestamp" => Value::Float(ts.timestamp()),
+                "weekday" => int(ts.weekday()),
+                "utcoffset" => ts
+                    .utcoffset()?
+                    .as_ref()
+                    .map_or(Value::Null, encode_duration),
+                "dst" => ts.dst()?.as_ref().map_or(Value::Null, encode_duration),
+                "tzname" => ts.tzname()?.map_or(Value::Null, s),
+                "value" => int(ts.value_ns()?),
+                other => return Err(PdError::not_implemented(format!("method {other}"))),
+            }
         }
-        "date" => {
-            let d = ts.date()?;
-            map(vec![
-                ("kind", s("date")),
-                ("class", s("stdlib")),
-                (
-                    "fields",
-                    Value::list([d.year, i64::from(d.month), i64::from(d.day)]),
-                ),
-            ])
-        }
-        "timestamp" => Value::Float(ts.timestamp()),
-        "weekday" => int(ts.weekday()),
-        "utcoffset" => ts
-            .utcoffset()?
-            .as_ref()
-            .map_or(Value::Null, encode_duration),
-        "dst" => ts.dst()?.as_ref().map_or(Value::Null, encode_duration),
-        "tzname" => ts.tzname()?.map_or(Value::Null, s),
-        "value" => int(ts.value_ns()?),
-        other => return Err(PdError::not_implemented(format!("method {other}"))),
     })
+}
+
+/// `NaT.<method>(*args, **kwargs)`: `as_unit` checks its Cython-typed `unit`; every other
+/// method of `NaTType` takes any arguments (`*args, **kwargs`, or `isoformat`, which
+/// returns `"NaT"` for any), and the recorder reads a property without them.
+fn nat_method_call(method: &str, args: &[Arg], kwargs: &[(String, Arg)]) -> PdResult<Value> {
+    if method == "as_unit" {
+        let p = bind(method, args, kwargs, &["unit", "round_ok"], 2)?;
+        cython_str(required(method, p[0], "unit")?, "unit")?;
+        bint_param(p[1], "round_ok", true)?;
+    }
+    nat_attribute(method)
 }
 
 /// `NaT.<name>(...)`; a name `NaT` lacks is recorded as a result (see the recorder).
@@ -141,7 +173,7 @@ fn timestamp_method() -> Result<(), Error> {
         let (args, kwargs) = split_kwargs(arg!(call, "args"));
         Ok(match value {
             Arg::Ts(ts) => timestamp_method_call(&ts, &method, &args, &kwargs),
-            Arg::NaT => nat_attribute(&method),
+            Arg::NaT => nat_method_call(&method, &args, &kwargs),
             other => return Err(err(format!("not a timestamp: {other:?}"))),
         })
     })
@@ -165,25 +197,31 @@ fn timedelta_method() -> Result<(), Error> {
     replay("pandastime/timedelta_method", |call| {
         let value = arg!(call, "td");
         let method = call.arg("method")?.as_str()?.to_owned();
-        let (args, _) = split_kwargs(arg!(call, "args"));
+        let (args, kwargs) = split_kwargs(arg!(call, "args"));
         let td = match value {
             Arg::Td(td) => td,
-            Arg::NaT => return Ok(nat_attribute(&method)),
+            Arg::NaT => return Ok(nat_method_call(&method, &args, &kwargs)),
             other => return Err(err(format!("not a timedelta: {other:?}"))),
         };
-        let text = match args.first() {
-            Some(Arg::Str(t)) => t.clone(),
-            _ => String::new(),
-        };
         Ok((|| -> PdResult<Value> {
+            let params = |names: &[&str]| bind(&method, &args, &kwargs, names, names.len());
             if let Some(mode) = round_mode(&method) {
+                let p = params(&["freq"])?;
+                let text = str_param(Some(required(&method, p[0], "freq")?), "freq", "")?;
                 let freq = offsets::to_offset(&text)?;
                 return td.round_to(&freq, &text, mode).map(|r| encode_td(Some(&r)));
             }
+            if method == "as_unit" {
+                let p = params(&["unit", "round_ok"])?;
+                let unit = cython_str(required(&method, p[0], "unit")?, "unit")?;
+                let round_ok = bint_param(p[1], "round_ok", true)?;
+                return Ok(encode_td(Some(&td.as_unit(&unit, round_ok)?)));
+            }
+            // The methods without parameters, and the property `value`.
+            params(&[])?;
             Ok(match method.as_str() {
                 "total_seconds" => Value::Float(td.total_seconds()),
                 "isoformat" => s(td.isoformat()),
-                "as_unit" => encode_td(Some(&td.as_unit(&text, bool_arg(&args, 1, true)?)?)),
                 "to_pytimedelta" => encode_duration(&td.to_pytimedelta()?),
                 "value" => int(td.value_ns()?),
                 other => return Err(PdError::not_implemented(format!("method {other}"))),

@@ -622,10 +622,18 @@ pub fn round_mode(method: &str) -> Option<RoundTo> {
 /// `ambiguous` and `nonexistent` as given; `NotImplementedError` for an argument the
 /// replay has no Rust value for (never a silent default).
 pub fn localize_args(kwargs: &[(String, Arg)]) -> PdResult<(AmbiguousArg, NonexistentArg)> {
+    localize_bound(kwarg(kwargs, "ambiguous"), kwarg(kwargs, "nonexistent"))
+}
+
+/// [`localize_args`] of bound parameters (`None`: not given).
+pub fn localize_bound(
+    ambiguous: Option<&Arg>,
+    nonexistent: Option<&Arg>,
+) -> PdResult<(AmbiguousArg, NonexistentArg)> {
     let unsupported = |name: &str, arg: &Arg| {
         PdError::not_implemented(format!("the replay passes no {arg:?} as {name}"))
     };
-    let ambiguous = match kwarg(kwargs, "ambiguous") {
+    let ambiguous = match ambiguous {
         None => AmbiguousArg::default(),
         Some(Arg::Bool(b)) => AmbiguousArg::Bool(*b),
         Some(Arg::Str(t)) => AmbiguousArg::Str(t.clone()),
@@ -640,7 +648,7 @@ pub fn localize_args(kwargs: &[(String, Arg)]) -> PdResult<(AmbiguousArg, Nonexi
         ),
         Some(other) => return Err(unsupported("ambiguous", other)),
     };
-    let nonexistent = match kwarg(kwargs, "nonexistent") {
+    let nonexistent = match nonexistent {
         None => NonexistentArg::default(),
         Some(Arg::Str(t)) => NonexistentArg::Str(t.clone()),
         Some(Arg::Td(td)) => NonexistentArg::Timedelta(td.clone()),
@@ -661,14 +669,83 @@ pub fn split_kwargs(args: Arg) -> (Vec<Arg>, Vec<(String, Arg)>) {
     (list, kwargs)
 }
 
-/// A `bint` argument of a Cython method: a bool or an int, else the default when absent.
-pub fn bool_arg(args: &[Arg], i: usize, default: bool) -> PdResult<bool> {
-    match args.get(i) {
+/// Python's binding of the arguments of a call to the parameters of a method: `names` in
+/// order, the first `positional` of them by position or keyword, the others by keyword
+/// only; `None` for a parameter not given. A call Python would refuse (too many
+/// positional arguments, an unknown keyword, a parameter given twice) is no call the
+/// replay makes: `NotImplementedError`, which no recorded outcome matches.
+pub fn bind<'a>(
+    method: &str,
+    args: &'a [Arg],
+    kwargs: &'a [(String, Arg)],
+    names: &[&str],
+    positional: usize,
+) -> PdResult<Vec<Option<&'a Arg>>> {
+    let refused = |what: String| {
+        PdError::not_implemented(format!("the replay cannot call {method} with {what}"))
+    };
+    if args.len() > positional.min(names.len()) {
+        return Err(refused(format!("{} positional arguments", args.len())));
+    }
+    let mut bound: Vec<Option<&Arg>> = vec![None; names.len()];
+    for (slot, arg) in bound.iter_mut().zip(args) {
+        *slot = Some(arg);
+    }
+    for (key, value) in kwargs {
+        let Some(i) = names.iter().position(|name| name == key) else {
+            return Err(refused(format!("the keyword {key}")));
+        };
+        if bound[i].replace(value).is_some() {
+            return Err(refused(format!("{key} twice")));
+        }
+    }
+    Ok(bound)
+}
+
+/// A required parameter.
+pub fn required<'a>(method: &str, arg: Option<&'a Arg>, name: &str) -> PdResult<&'a Arg> {
+    arg.ok_or_else(|| PdError::not_implemented(format!("the replay calls {method} without {name}")))
+}
+
+/// A parameter the method hands on as a string (`sep`, `timespec`, `freq`, `format`):
+/// the default where absent; `NotImplementedError` for another type.
+pub fn str_param(arg: Option<&Arg>, name: &str, default: &str) -> PdResult<String> {
+    match arg {
+        None => Ok(default.to_owned()),
+        Some(Arg::Str(text)) => Ok(text.clone()),
+        Some(other) => Err(PdError::not_implemented(format!(
+            "the replay passes no {other:?} as {name}"
+        ))),
+    }
+}
+
+/// A parameter typed `str` in Cython (`as_unit(self, str unit, ...)`): Cython refuses an
+/// int, float or bool before the body runs, with this `TypeError`.
+pub fn cython_str(arg: &Arg, name: &str) -> PdResult<String> {
+    let got = match arg {
+        Arg::Str(text) => return Ok(text.clone()),
+        Arg::Int(_) => "int",
+        Arg::Float(_) => "float",
+        Arg::Bool(_) => "bool",
+        other => {
+            return Err(PdError::not_implemented(format!(
+                "the replay passes no {other:?} as {name}"
+            )));
+        }
+    };
+    Err(PdError::type_error(format!(
+        "Argument '{name}' has incorrect type (expected str, got {got})"
+    )))
+}
+
+/// A `bint` parameter of a Cython method: a bool or an int, the default where absent.
+pub fn bint_param(arg: Option<&Arg>, name: &str, default: bool) -> PdResult<bool> {
+    match arg {
         None => Ok(default),
         Some(Arg::Bool(b)) => Ok(*b),
         Some(Arg::Int(v)) => Ok(*v != 0),
         Some(other) => Err(PdError::not_implemented(format!(
-            "the replay passes no {other:?} as a bint"
+            "the replay passes no {other:?} as the bint {name}"
         ))),
     }
 }

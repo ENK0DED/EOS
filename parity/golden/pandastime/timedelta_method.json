@@ -57821,6 +57821,576 @@
     "kind": "AttributeError",
     "message": "'NaTType' object has no attribute 'components'"
    }
+  },
+  {
+   "label": "bound as_unit ['s', {'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [
+     "s",
+     {
+      "round_ok": false
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
+   "label": "NaT bound as_unit ['s', {'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     "s",
+     {
+      "round_ok": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [{'unit': 's'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 0,
+    "unit": "s",
+    "components": [0, 0, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00')",
+    "str": "0 days 00:00:00",
+    "isoformat": "P0DT0H0M0S",
+    "total_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ns": 0
+   }
+  },
+  {
+   "label": "NaT bound as_unit [{'unit': 's'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [{'unit': 's', 'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s",
+      "round_ok": false
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [{'unit': 's', 'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s",
+      "round_ok": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [{'round_ok': True, 'unit': 'ms'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "round_ok": true,
+      "unit": "ms"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 0,
+    "unit": "ms",
+    "components": [0, 0, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00')",
+    "str": "0 days 00:00:00",
+    "isoformat": "P0DT0H0M0S",
+    "total_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ns": 0
+   }
+  },
+  {
+   "label": "NaT bound as_unit [{'round_ok': True, 'unit': 'ms'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "round_ok": true,
+      "unit": "ms"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit ['s', 0]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": ["s", 0]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
+   "label": "NaT bound as_unit ['s', 0]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s", 0]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit ['s', 1]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": ["s", 1]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 0,
+    "unit": "s",
+    "components": [0, 0, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00')",
+    "str": "0 days 00:00:00",
+    "isoformat": "P0DT0H0M0S",
+    "total_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ns": 0
+   }
+  },
+  {
+   "label": "NaT bound as_unit ['s', 1]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s", 1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [3]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [3]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [3]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [3]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "bound as_unit [3, False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [3, false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [3, False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [3, false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "bound as_unit [1.5]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got float)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [1.5]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got float)"
+   }
+  },
+  {
+   "label": "bound as_unit [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1,
+     "unit": "ns"
+    },
+    "method": "as_unit",
+    "args": [true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got bool)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got bool)"
+   }
+  },
+  {
+   "label": "bound floor",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "hours": 1,
+      "minutes": 40
+     }
+    },
+    "method": "floor",
+    "args": [
+     {
+      "freq": "h"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 3600000000,
+    "unit": "us",
+    "components": [0, 1, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 01:00:00')",
+    "str": "0 days 01:00:00",
+    "isoformat": "P0DT1H0M0S",
+    "total_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+    "ns": 3600000000000
+   }
+  },
+  {
+   "label": "bound ceil",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "hours": 1,
+      "minutes": 40
+     }
+    },
+    "method": "ceil",
+    "args": [
+     {
+      "freq": "h"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 7200000000,
+    "unit": "us",
+    "components": [0, 2, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 7200,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 02:00:00')",
+    "str": "0 days 02:00:00",
+    "isoformat": "P0DT2H0M0S",
+    "total_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
+    "ns": 7200000000000
+   }
+  },
+  {
+   "label": "bound round",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "hours": 1,
+      "minutes": 40
+     }
+    },
+    "method": "round",
+    "args": [
+     {
+      "freq": "h"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 7200000000,
+    "unit": "us",
+    "components": [0, 2, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 7200,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 02:00:00')",
+    "str": "0 days 02:00:00",
+    "isoformat": "P0DT2H0M0S",
+    "total_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
+    "ns": 7200000000000
+   }
   }
  ]
 }

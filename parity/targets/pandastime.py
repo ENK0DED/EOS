@@ -293,13 +293,20 @@ def timedelta(ctx: dict[str, Any], td_input: Any, unit: Any, kwargs: dict[str, A
 
 
 def timedelta_method(ctx: dict[str, Any], td: Any, method: str, args: list[Any]) -> Any:
-    """``td.<method>(*args)``, or the property ``td.<method>``."""
+    """``td.<method>(*args)`` (a dict as the last argument: keyword arguments).
+
+    A property ``td.<method>`` is read without them.
+    """
 
     def run() -> Any:
+        arguments = decode(args)
+        kwargs: dict[str, Any] = {}
+        if arguments and isinstance(arguments[-1], dict):
+            kwargs = arguments.pop()
         attribute = _attribute(decode(td), method)
         if isinstance(attribute, _Missing):
             return attribute
-        return attribute(*decode(args)) if callable(attribute) else attribute
+        return attribute(*arguments, **kwargs) if callable(attribute) else attribute
 
     return _call(ctx, run)
 
@@ -1058,6 +1065,39 @@ def _method_case() -> Case:
         case.call(
             f"isoformat sep {args}", CTX, _ts("2024-01-02T03:04:05.123456789"), "isoformat", args
         )
+    # Arguments bind as Python binds them: by keyword (`sep`, `timespec`, `round_ok`,
+    # `tz`, `freq`, `format`) and by position (`ambiguous`, `nonexistent`); `unit` is
+    # typed `str` in Cython, which refuses an int, a float or a bool.
+    stamp = _ts("2024-01-02T03:04:05.123456789")
+    for args in (
+        [{"sep": ".."}],
+        [{"sep": " "}],
+        [{"timespec": "seconds"}],
+        [" ", {"timespec": "minutes"}],
+        [{"sep": "T", "timespec": "hours"}],
+        [{"timespec": "bad"}],
+    ):
+        case.call(f"bound isoformat {args}", CTX, stamp, "isoformat", args)
+        case.call(f"NaT bound isoformat {args}", CTX, NAT, "isoformat", args)
+    for args in BOUND_AS_UNIT:
+        case.call(f"bound as_unit {args}", CTX, _ts(1, unit="ns"), "as_unit", args)
+        case.call(f"NaT bound as_unit {args}", CTX, NAT, "as_unit", args)
+    case.call("bound strftime", CTX, stamp, "strftime", [{"format": "%Y %H"}])
+    case.call(
+        "bound tz_convert", CTX, _ts("2024-01-02", tz="UTC"), "tz_convert", [{"tz": "Asia/Tokyo"}]
+    )
+    for wall, args in (
+        ("2024-10-27T02:30:00", ["Europe/Berlin", "NaT"]),
+        ("2024-10-27T02:30:00", ["Europe/Berlin", True]),
+        ("2024-10-27T02:30:00", [{"tz": "Europe/Berlin", "ambiguous": False}]),
+        ("2024-03-31T02:30:00", ["Europe/Berlin", "raise", "shift_forward"]),
+        ("2024-03-31T02:30:00", ["Europe/Berlin", "raise", "NaT"]),
+    ):
+        case.call(f"bound tz_localize {wall} {args}", CTX, _ts(wall), "tz_localize", args)
+    for method in ("floor", "ceil", "round"):
+        for args in (["1h", True], ["1h", "NaT"], [{"freq": "1h", "ambiguous": False}]):
+            local = _ts("2024-10-27T00:30:00Z", tz="Europe/Berlin")
+            case.call(f"bound {method} {args}", CTX, local, method, args)
     # A Timedelta as `nonexistent` shifts the nonexistent wall times.
     for shift in [
         _td(hours=1),
@@ -1389,6 +1429,14 @@ def _timedelta_method_case() -> Case:
         ("components", []),
     ]:
         case.call(f"NaT {method} {args}", CTX, NAT, method, args)
+    # Arguments bind as Python binds them; `unit` is typed `str` in Cython, which
+    # refuses an int, a float or a bool.
+    one = _td(1, "ns")
+    for args in BOUND_AS_UNIT:
+        case.call(f"bound as_unit {args}", CTX, one, "as_unit", args)
+        case.call(f"NaT bound as_unit {args}", CTX, NAT, "as_unit", args)
+    for method in ("floor", "ceil", "round"):
+        case.call(f"bound {method}", CTX, _td(hours=1, minutes=40), method, [{"freq": "h"}])
     return case
 
 
@@ -1518,6 +1566,21 @@ MATRIX: list[Any] = [
 # Operands at the limits of the conversions, for every operator in both orders: ticks
 # whose `Timedelta` overflows, days beyond a `timedelta64` in seconds or a
 # `datetime.timedelta`, and offsets whose negation leaves `int64`.
+# `as_unit(unit, round_ok)` of a value that does not fit seconds, by keyword and with
+# arguments of the wrong type.
+BOUND_AS_UNIT: list[list[Any]] = [
+    ["s", {"round_ok": False}],
+    [{"unit": "s"}],
+    [{"unit": "s", "round_ok": False}],
+    [{"round_ok": True, "unit": "ms"}],
+    ["s", 0],
+    ["s", 1],
+    [3],
+    [3, False],
+    [1.5],
+    [True],
+]
+
 LIMITS: list[Any] = [
     {"kind": "offset", "freq": "1ns"},
     {"kind": "offset", "freq": "-9223372036854775808ns"},

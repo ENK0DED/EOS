@@ -197078,6 +197078,1292 @@
    }
   },
   {
+   "label": "bound isoformat [{'sep': '..'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "sep": ".."
+     }
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
+   "label": "NaT bound isoformat [{'sep': '..'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "sep": ".."
+     }
+    ]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "bound isoformat [{'sep': ' '}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "sep": " "
+     }
+    ]
+   },
+   "result": "2024-01-02 03:04:05.123456789"
+  },
+  {
+   "label": "NaT bound isoformat [{'sep': ' '}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "sep": " "
+     }
+    ]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "bound isoformat [{'timespec': 'seconds'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "timespec": "seconds"
+     }
+    ]
+   },
+   "result": "2024-01-02T03:04:05"
+  },
+  {
+   "label": "NaT bound isoformat [{'timespec': 'seconds'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "timespec": "seconds"
+     }
+    ]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "bound isoformat [' ', {'timespec': 'minutes'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [
+     " ",
+     {
+      "timespec": "minutes"
+     }
+    ]
+   },
+   "result": "2024-01-02 03:04"
+  },
+  {
+   "label": "NaT bound isoformat [' ', {'timespec': 'minutes'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": [
+     " ",
+     {
+      "timespec": "minutes"
+     }
+    ]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "bound isoformat [{'sep': 'T', 'timespec': 'hours'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "sep": "T",
+      "timespec": "hours"
+     }
+    ]
+   },
+   "result": "2024-01-02T03"
+  },
+  {
+   "label": "NaT bound isoformat [{'sep': 'T', 'timespec': 'hours'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "sep": "T",
+      "timespec": "hours"
+     }
+    ]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "bound isoformat [{'timespec': 'bad'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "timespec": "bad"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "NaT bound isoformat [{'timespec': 'bad'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": [
+     {
+      "timespec": "bad"
+     }
+    ]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "bound as_unit ['s', {'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [
+     "s",
+     {
+      "round_ok": false
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
+   "label": "NaT bound as_unit ['s', {'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     "s",
+     {
+      "round_ok": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [{'unit': 's'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 0,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:00')",
+    "str": "1970-01-01 00:00:00",
+    "isoformat": "1970-01-01T00:00:00",
+    "timestamp": {"$f64": "0000000000000000", "repr": "0.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "NaT bound as_unit [{'unit': 's'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [{'unit': 's', 'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s",
+      "round_ok": false
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [{'unit': 's', 'round_ok': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "unit": "s",
+      "round_ok": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [{'round_ok': True, 'unit': 'ms'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "round_ok": true,
+      "unit": "ms"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 0,
+    "unit": "ms",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:00')",
+    "str": "1970-01-01 00:00:00",
+    "isoformat": "1970-01-01T00:00:00",
+    "timestamp": {"$f64": "0000000000000000", "repr": "0.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "NaT bound as_unit [{'round_ok': True, 'unit': 'ms'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {
+      "round_ok": true,
+      "unit": "ms"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit ['s', 0]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s", 0]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot losslessly convert units"
+   }
+  },
+  {
+   "label": "NaT bound as_unit ['s', 0]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s", 0]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit ['s', 1]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s", 1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 0,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:00')",
+    "str": "1970-01-01 00:00:00",
+    "isoformat": "1970-01-01T00:00:00",
+    "timestamp": {"$f64": "0000000000000000", "repr": "0.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "NaT bound as_unit ['s', 1]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s", 1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound as_unit [3]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [3]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [3]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [3]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "bound as_unit [3, False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [3, false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [3, False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [3, false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got int)"
+   }
+  },
+  {
+   "label": "bound as_unit [1.5]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got float)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [1.5]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got float)"
+   }
+  },
+  {
+   "label": "bound as_unit [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": 1,
+     "kwargs": {
+      "unit": "ns"
+     }
+    },
+    "method": "as_unit",
+    "args": [true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got bool)"
+   }
+  },
+  {
+   "label": "NaT bound as_unit [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": [true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Argument 'unit' has incorrect type (expected str, got bool)"
+   }
+  },
+  {
+   "label": "bound strftime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "strftime",
+    "args": [
+     {
+      "format": "%Y %H"
+     }
+    ]
+   },
+   "result": "2024 03"
+  },
+  {
+   "label": "bound tz_convert",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "tz": "Asia/Tokyo"
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704153600000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Asia/Tokyo"
+    },
+    "fold": 0,
+    "fields": [2024, 1, 2, 9, 0, 0, 0, 0],
+    "weekday": 1,
+    "repr": "Timestamp('2024-01-02 09:00:00+0900', tz='Asia/Tokyo')",
+    "str": "2024-01-02 09:00:00+09:00",
+    "isoformat": "2024-01-02T09:00:00+09:00",
+    "timestamp": {"$f64": "41d964d480000000", "repr": "1704153600.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 32400,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound tz_localize 2024-10-27T02:30:00 ['Europe/Berlin', 'NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T02:30:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": ["Europe/Berlin", "NaT"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound tz_localize 2024-10-27T02:30:00 ['Europe/Berlin', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T02:30:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": ["Europe/Berlin", true]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729989000000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 10, 27, 2, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 02:30:00+0200', tz='Europe/Berlin')",
+    "str": "2024-10-27 02:30:00+02:00",
+    "isoformat": "2024-10-27T02:30:00+02:00",
+    "timestamp": {"$f64": "41d9c76262000000", "repr": "1729989000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound tz_localize 2024-10-27T02:30:00 [{'tz': 'Europe/Berlin', 'ambiguous': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T02:30:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "tz": "Europe/Berlin",
+      "ambiguous": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729992600000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 1,
+    "fields": [2024, 10, 27, 2, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 02:30:00+0100', tz='Europe/Berlin')",
+    "str": "2024-10-27 02:30:00+01:00",
+    "isoformat": "2024-10-27T02:30:00+01:00",
+    "timestamp": {"$f64": "41d9c765e6000000", "repr": "1729992600.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound tz_localize 2024-03-31T02:30:00 ['Europe/Berlin', 'raise', 'shift_forward']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:30:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": ["Europe/Berlin", "raise", "shift_forward"]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711846800000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 03:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 03:00:00+02:00",
+    "isoformat": "2024-03-31T03:00:00+02:00",
+    "timestamp": {"$f64": "41d9822d64000000", "repr": "1711846800.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound tz_localize 2024-03-31T02:30:00 ['Europe/Berlin', 'raise', 'NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:30:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": ["Europe/Berlin", "raise", "NaT"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound floor ['1h', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": ["1h", true]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729987200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 10, 27, 2, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 02:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-10-27 02:00:00+02:00",
+    "isoformat": "2024-10-27T02:00:00+02:00",
+    "timestamp": {"$f64": "41d9c760a0000000", "repr": "1729987200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound floor ['1h', 'NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": ["1h", "NaT"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound floor [{'freq': '1h', 'ambiguous': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     {
+      "freq": "1h",
+      "ambiguous": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729990800000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 1,
+    "fields": [2024, 10, 27, 2, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 02:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-10-27 02:00:00+01:00",
+    "isoformat": "2024-10-27T02:00:00+01:00",
+    "timestamp": {"$f64": "41d9c76424000000", "repr": "1729990800.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound ceil ['1h', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": ["1h", true]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729994400000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 10, 27, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 03:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-10-27 03:00:00+01:00",
+    "isoformat": "2024-10-27T03:00:00+01:00",
+    "timestamp": {"$f64": "41d9c767a8000000", "repr": "1729994400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound ceil ['1h', 'NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": ["1h", "NaT"]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729994400000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 10, 27, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 03:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-10-27 03:00:00+01:00",
+    "isoformat": "2024-10-27T03:00:00+01:00",
+    "timestamp": {"$f64": "41d9c767a8000000", "repr": "1729994400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound ceil [{'freq': '1h', 'ambiguous': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     {
+      "freq": "1h",
+      "ambiguous": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729994400000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 10, 27, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 03:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-10-27 03:00:00+01:00",
+    "isoformat": "2024-10-27T03:00:00+01:00",
+    "timestamp": {"$f64": "41d9c767a8000000", "repr": "1729994400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound round ['1h', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": ["1h", true]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729987200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 10, 27, 2, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 02:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-10-27 02:00:00+02:00",
+    "isoformat": "2024-10-27T02:00:00+02:00",
+    "timestamp": {"$f64": "41d9c760a0000000", "repr": "1729987200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "bound round ['1h', 'NaT']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": ["1h", "NaT"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "bound round [{'freq': '1h', 'ambiguous': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     {
+      "freq": "1h",
+      "ambiguous": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729990800000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 1,
+    "fields": [2024, 10, 27, 2, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 02:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-10-27 02:00:00+01:00",
+    "isoformat": "2024-10-27T02:00:00+01:00",
+    "timestamp": {"$f64": "41d9c76424000000", "repr": "1729990800.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
    "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
    "args": {
     "ctx": {

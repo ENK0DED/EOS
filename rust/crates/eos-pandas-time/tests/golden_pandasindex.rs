@@ -198,58 +198,122 @@ fn str_arg(args: &[Arg], i: usize) -> PdResult<String> {
     }
 }
 
-fn ascending(kwargs: &[(String, Arg)]) -> PdResult<bool> {
-    match kwarg(kwargs, "ascending") {
+/// `sort_values(*, return_indexer=False, ascending=True, na_position="last", key=None)`:
+/// only `ascending` has a Rust value.
+fn ascending(method: &str, args: &[Arg], kwargs: &[(String, Arg)]) -> PdResult<bool> {
+    let p = bind(
+        method,
+        args,
+        kwargs,
+        &["ascending", "return_indexer", "na_position", "key"],
+        0,
+    )?;
+    if let Some(other) = p[1..].iter().flatten().next() {
+        return Err(PdError::not_implemented(format!(
+            "the replay passes no {other:?} to sort_values"
+        )));
+    }
+    match p[0] {
         None => Ok(true),
         Some(Arg::Bool(b)) => Ok(*b),
         Some(other) => Err(PdError::not_implemented(format!("ascending={other:?}"))),
     }
 }
 
+/// `round(freq, ambiguous="raise", nonexistent="raise")` and `floor`, `ceil`, bound.
+fn round_params<'a>(
+    method: &str,
+    args: &'a [Arg],
+    kwargs: &'a [(String, Arg)],
+) -> PdResult<(offsets::Offset, Option<&'a Arg>, Option<&'a Arg>)> {
+    let p = bind(
+        method,
+        args,
+        kwargs,
+        &["freq", "ambiguous", "nonexistent"],
+        3,
+    )?;
+    let freq = str_param(Some(required(method, p[0], "freq")?), "freq", "")?;
+    Ok((offsets::to_offset(&freq)?, p[1], p[2]))
+}
+
+/// The methods of a `DatetimeIndex`, each argument bound as Python binds it (see
+/// [`bind`]); the fields and properties take none.
 fn datetimes_method(d: &DatetimeIndex, method: &str, args: Arg) -> PdResult<Value> {
     let (args, kwargs) = split_kwargs(args);
+    let params = |names: &[&str]| bind(method, &args, &kwargs, names, names.len());
     if let Some(mode) = round_mode(method) {
-        let freq = offsets::to_offset(&str_arg(&args, 0)?)?;
-        let (ambiguous, nonexistent) = localize_args(&kwargs)?;
+        let (freq, ambiguous, nonexistent) = round_params(method, &args, &kwargs)?;
+        let (ambiguous, nonexistent) = localize_bound(ambiguous, nonexistent)?;
         return encode_dti(&d.round_to(&freq, mode, &ambiguous, &nonexistent)?);
     }
     match method {
-        "unit" => Ok(s(d.unit())),
-        "is_monotonic_increasing" => Ok(Value::Bool(d.is_monotonic_increasing())),
-        "is_monotonic_decreasing" => Ok(Value::Bool(d.is_monotonic_decreasing())),
-        "is_unique" => Ok(Value::Bool(d.is_unique())),
-        "has_duplicates" => Ok(Value::Bool(d.has_duplicates())),
-        "argsort" => encode_positions(&d.argsort()?),
-        "sort_values" => encode_dti(&d.sort_values(ascending(&kwargs)?)),
-        "normalize" => encode_dti(&d.normalize()?),
-        "as_unit" => encode_dti(&d.as_unit(&str_arg(&args, 0)?, true)?),
-        "tz_convert" => encode_dti(&d.tz_convert(&tz_arg(args.first().unwrap_or(&Arg::None))?)?),
+        "sort_values" => encode_dti(&d.sort_values(ascending(method, &args, &kwargs)?)),
+        // `as_unit(unit)`: the index passes `round_ok=True` on.
+        "as_unit" => {
+            let p = params(&["unit"])?;
+            let unit = str_param(Some(required(method, p[0], "unit")?), "unit", "")?;
+            encode_dti(&d.as_unit(&unit, true)?)
+        }
+        "tz_convert" => {
+            let p = params(&["tz"])?;
+            encode_dti(&d.tz_convert(&tz_arg(required(method, p[0], "tz")?)?)?)
+        }
         "tz_localize" => {
-            let (ambiguous, nonexistent) = localize_args(&kwargs)?;
-            let tz = tz_arg(args.first().unwrap_or(&Arg::None))?;
+            let p = params(&["tz", "ambiguous", "nonexistent"])?;
+            let (ambiguous, nonexistent) = localize_bound(p[1], p[2])?;
+            let tz = tz_arg(required(method, p[0], "tz")?)?;
             encode_dti(&d.tz_localize(&tz, &ambiguous, &nonexistent)?)
         }
-        field => encode_field(&d.field(field)?),
+        _ => {
+            // `argsort(*args, **kwargs)` passes nothing on here; the rest take nothing.
+            params(&[])?;
+            match method {
+                "unit" => Ok(s(d.unit())),
+                "is_monotonic_increasing" => Ok(Value::Bool(d.is_monotonic_increasing())),
+                "is_monotonic_decreasing" => Ok(Value::Bool(d.is_monotonic_decreasing())),
+                "is_unique" => Ok(Value::Bool(d.is_unique())),
+                "has_duplicates" => Ok(Value::Bool(d.has_duplicates())),
+                "argsort" => encode_positions(&d.argsort()?),
+                "normalize" => encode_dti(&d.normalize()?),
+                field => encode_field(&d.field(field)?),
+            }
+        }
     }
 }
 
+/// The methods of a `TimedeltaIndex`, bound as [`datetimes_method`] binds them.
 fn timedeltas_method(t: &TimedeltaIndex, method: &str, args: Arg) -> PdResult<Value> {
     let (args, kwargs) = split_kwargs(args);
+    let params = |names: &[&str]| bind(method, &args, &kwargs, names, names.len());
     if let Some(mode) = round_mode(method) {
-        let freq = offsets::to_offset(&str_arg(&args, 0)?)?;
+        // `TimelikeOps._round` reads `ambiguous` and `nonexistent` only for an aware
+        // index: a timedelta index takes and ignores them.
+        let (freq, _, _) = round_params(method, &args, &kwargs)?;
         return Ok(encode_tdi(&t.round_to(&freq, mode)?));
     }
     match method {
-        "unit" => Ok(s(t.unit())),
-        "is_monotonic_increasing" => Ok(Value::Bool(t.is_monotonic_increasing())),
-        "is_monotonic_decreasing" => Ok(Value::Bool(t.is_monotonic_decreasing())),
-        "is_unique" => Ok(Value::Bool(t.is_unique())),
-        "has_duplicates" => Ok(Value::Bool(t.has_duplicates())),
-        "argsort" => encode_positions(&t.argsort()?),
-        "sort_values" => Ok(encode_tdi(&t.sort_values(ascending(&kwargs)?))),
-        "total_seconds" => Ok(encode_index("float64", f64_array(&t.total_seconds()))),
-        "as_unit" => Ok(encode_tdi(&t.as_unit(&str_arg(&args, 0)?, true)?)),
-        field => encode_field(&t.field(field)?),
+        "sort_values" => Ok(encode_tdi(
+            &t.sort_values(ascending(method, &args, &kwargs)?),
+        )),
+        "as_unit" => {
+            let p = params(&["unit"])?;
+            let unit = str_param(Some(required(method, p[0], "unit")?), "unit", "")?;
+            Ok(encode_tdi(&t.as_unit(&unit, true)?))
+        }
+        _ => {
+            params(&[])?;
+            match method {
+                "unit" => Ok(s(t.unit())),
+                "is_monotonic_increasing" => Ok(Value::Bool(t.is_monotonic_increasing())),
+                "is_monotonic_decreasing" => Ok(Value::Bool(t.is_monotonic_decreasing())),
+                "is_unique" => Ok(Value::Bool(t.is_unique())),
+                "has_duplicates" => Ok(Value::Bool(t.has_duplicates())),
+                "argsort" => encode_positions(&t.argsort()?),
+                "total_seconds" => Ok(encode_index("float64", f64_array(&t.total_seconds()))),
+                field => encode_field(&t.field(field)?),
+            }
+        }
     }
 }
 
