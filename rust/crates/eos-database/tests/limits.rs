@@ -109,3 +109,27 @@ fn gzip_reads_what_it_writes() {
     let compressed = gzip_compress(&data, 9, 1.0).expect("compressed");
     assert_eq!(gzip_decompress(&compressed).expect("decompressed"), data);
 }
+
+/// `Path.mkdir(parents=True, exist_ok=True)` creates [`MKDIR_MAX_MISSING`] missing folders
+/// without recursion, on a small stack, and refuses one more.
+#[test]
+fn mkdir_creates_its_most_folders_and_refuses_more() {
+    use eos_core::pathlib::{Fs, PyPath};
+    use eos_database::backend::{MKDIR_MAX_MISSING, mkdir_parents};
+    on_small_stack(|| {
+        let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("eos-mkdir-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).ok();
+        let base = root.display().to_string();
+        let fs = Fs::new("");
+        let deep = |n: usize| PyPath::new(format!("{base}/{}", vec!["a"; n].join("/")));
+        let refused = mkdir_parents(&fs, &deep(MKDIR_MAX_MISSING + 1));
+        assert!(refused.is_err_and(|e| e.unsupported));
+        assert!(std::fs::read_dir(&root).is_ok_and(|mut d| d.next().is_none()));
+        assert!(mkdir_parents(&fs, &deep(MKDIR_MAX_MISSING)).is_ok());
+        assert!(fs.is_dir(&deep(MKDIR_MAX_MISSING)).is_ok_and(|d| d));
+        assert!(mkdir_parents(&fs, &deep(MKDIR_MAX_MISSING)).is_ok());
+        let _ = std::fs::remove_dir_all(&root);
+    });
+}

@@ -147,9 +147,11 @@ dependencies = [
 name = "eos-database"
 version = "0.0.0"
 dependencies = [
+ "eos-core",
  "eos-numeric",
  "eos-parity",
  "eos-time",
+ "libsqlite3-sys",
  "libz-sys",
  "num-bigint",
  "num-traits",
@@ -543,6 +545,17 @@ name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+
+[[package]]
+name = "libsqlite3-sys"
+version = "0.35.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "133c182a6a2c87864fe97778797e46c7e999672690dc9fa3ee8e241aa4a9c13f"
+dependencies = [
+ "cc",
+ "pkg-config",
+ "vcpkg",
+]
 
 [[package]]
 name = "libz-sys"

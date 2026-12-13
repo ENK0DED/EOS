@@ -2,10 +2,13 @@
 //! `core/database.py`: the synchronous interface of a storage backend, the key bounds
 //! and statistics it works with, and the settings it reads.
 
+use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
 
+use eos_core::pathlib::{self, Fs, PyPath};
+
 use crate::compression;
-use crate::error::DbResult;
+use crate::error::{DbError, DbResult};
 use crate::timestamp::Timestamp;
 
 /// `DATABASE_METADATA_KEY`.
@@ -141,10 +144,19 @@ pub trait DatabaseBackend {
 
     /// `storage_path`: `data_folder_path / "db" / class name in lower case`.
     fn storage_path(&self) -> PathBuf {
-        self.backend_config()
-            .data_folder_path
-            .join("db")
-            .join(self.class_name().to_lowercase())
+        PathBuf::from(self.storage_py_path().as_os_str())
+    }
+
+    /// `storage_path` as `pathlib` normalizes it (`str(storage_path)`).
+    fn storage_py_path(&self) -> PyPath {
+        PyPath::new(
+            self.backend_config()
+                .data_folder_path
+                .as_os_str()
+                .as_bytes(),
+        )
+        .join("db")
+        .join(self.class_name().to_lowercase())
     }
 
     /// `compression_level`.
@@ -272,6 +284,66 @@ pub trait DatabaseBackend {
     fn deserialize_data(&self, data: &[u8]) -> DbResult<Vec<u8>> {
         compression::deserialize_data(data)
     }
+}
+
+/// The most missing folders [`mkdir_parents`] creates. `Path.mkdir` recurses once per
+/// missing folder: called at the top of a script, Python creates up to 990 of them and
+/// raises `RecursionError` from 991 to 1000 on; below a deeper caller it fails earlier.
+pub const MKDIR_MAX_MISSING: usize = 900;
+
+/// `path.mkdir(parents=True, exist_ok=True)` of `pathlib` (CPython 3.13), without
+/// recursion: the missing folders are created from the outermost one inward.
+///
+/// `os.mkdir` of a folder whose parent is missing raises `FileNotFoundError`; the
+/// parent is then made the same way and the folder made again, without `parents`
+/// (a `FileNotFoundError` there is raised). Any other `OSError` is ignored when the
+/// folder is there afterwards (`is_dir()`), as `exist_ok` asks.
+///
+/// # Errors
+///
+/// `ValueError` for a name with a NUL byte; the `OSError` of `os.mkdir` with the name
+/// of the folder it was for; the errors of `is_dir()`; a refusal for more than
+/// [`MKDIR_MAX_MISSING`] missing folders.
+pub fn mkdir_parents(fs: &Fs, path: &PyPath) -> DbResult<()> {
+    if path.as_bytes().contains(&0) {
+        return Err(DbError::value("mkdir: embedded null character in path"));
+    }
+    // The folders whose `os.mkdir` met a missing parent, innermost first.
+    let mut pending: Vec<PyPath> = Vec::new();
+    let mut current = path.clone();
+    loop {
+        match std::fs::create_dir(fs.os_path(&current)) {
+            Ok(()) => break,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                let parent = current.parent();
+                if parent == current {
+                    return Err(pathlib::os_error(&error, current.as_bytes()).into());
+                }
+                // `current` and its parent are missing.
+                if pending.len() + 2 > MKDIR_MAX_MISSING {
+                    return Err(DbError::unsupported(format!(
+                        "Path.mkdir of more than {MKDIR_MAX_MISSING} missing folders, where \
+                         Python's recursion fails at a depth that its caller decides"
+                    )));
+                }
+                pending.push(std::mem::replace(&mut current, parent));
+            }
+            Err(error) => {
+                if !fs.is_dir(&current)? {
+                    return Err(pathlib::os_error(&error, current.as_bytes()).into());
+                }
+                break;
+            }
+        }
+    }
+    while let Some(folder) = pending.pop() {
+        if let Err(error) = std::fs::create_dir(fs.os_path(&folder))
+            && (error.kind() == std::io::ErrorKind::NotFound || !fs.is_dir(&folder)?)
+        {
+            return Err(pathlib::os_error(&error, folder.as_bytes()).into());
+        }
+    }
+    Ok(())
 }
 
 /// `time.time()` on the clock of `eos-time`.

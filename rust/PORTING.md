@@ -10664,3 +10664,48 @@ mixin made to the database.
   2024-06-15T10:20:30.123456Z, the replay runs with that frozen clock of `eos-time`.
   `to_duration` of a text is an `Interval` from the real clock in Python; only its
   seconds enter the results.
+
+**SQLite (`src/sqlite3.rs`, `src/sqlitedb.rs`).** `sqlite3.rs` is the part of Python's
+`sqlite3` module the backend uses, over SQLite built from the sources `libsqlite3-sys`
+bundles; `sqlitedb.rs` is `SQLiteDatabase`. Golden cases:
+`parity/targets/databasesqlite.py` (`database/sqlite/...`): scripts run in a temporary
+folder of their own on both sides, with the paths in results and messages shown as
+`<root>`, and with the bytes of the database file after the operations.
+- **Version.** The reference's Python links SQLite 3.50.4; no release of the crate
+  bundles it, 3.50.2 is the nearest. A file differs in exactly one field: bytes 96..100
+  of the header, "the version of SQLite that last wrote the file" (3050004 against
+  3050002). The test checks that the field holds 3.50.2 and puts Python's value there;
+  every other byte of every file of the scripts is Python's. The compile options that
+  differ (`DEFAULT_FOREIGN_KEYS=1`, `ENABLE_STAT4`, `ENABLE_COLUMN_METADATA` and others
+  here, `DEFAULT_RECURSIVE_TRIGGERS` and `ENABLE_GEOPOLY` there) touch nothing the
+  backend runs: no foreign keys, triggers or `ANALYZE`.
+- **Both directions.** "a file the reference wrote" opens a file of the real
+  `SQLiteDatabase` and reads it; the bytes of every file the port writes equal
+  Python's (but the version field), so Python reads them as its own. A hand check also
+  opened a file of the port with the reference: records, namespaces, metadata,
+  `pragma integrity_check` `ok`.
+- **The statements** are the texts of the reference, whitespace included: SQLite keeps
+  the text of a `CREATE` in the file ("one space less in CREATE" breaks the bytes).
+- **The sentinels.** `_extend_boundaries` passes `UNBOUND_START` and `UNBOUND_END`
+  (`str`) as bounds. `sqlite3` binds a `str` subclass as text, and SQLite orders every
+  blob after every text: `key >= 'UNBOUND_START'` holds for every key and
+  `key < 'UNBOUND_END'` for none, so with SQLite the neighbours beyond the loaded range
+  are never found. The port binds them as text.
+- **Errors** are `_pysqlite_seterror`: the class of the primary result code
+  (`OperationalError`, `DatabaseError`, ...) with `sqlite3_errmsg`. `with conn` commits,
+  or rolls back and raises; a failed commit is rolled back. `Path.mkdir(parents=True,
+  exist_ok=True)` is `backend::mkdir_parents`, without recursion, with the errno texts of
+  `os.mkdir` ("folders and files in the way"). `Path.mkdir` recurses once per missing
+  folder: Python raises `RecursionError` from 991 to 1000 missing folders on at the top
+  of a script, earlier below a deeper caller; the port creates up to 900 and refuses more
+  (`MKDIR_MAX_MISSING`, `tests/limits.rs` on a 2 MiB stack). A failed `open` after `connect` leaves the
+  connection in place without `is_open`, and the methods then use it ("file is not a
+  database"), as in Python.
+- `SQLiteDatabase` is a `SingletonMixin` singleton whose `__init__` runs again at each
+  `SQLiteDatabase()`, dropping the connection without closing it; the caller holds one
+  backend instead (`WAITING (eos-cache)`). `vacuum` has no wrapper in `Database`: it is
+  a method of `SqliteDatabase` only. Python's statement cache is not ported: a statement
+  is finalized once its rows are read, which Python resets at that point.
+- A `TEXT` column that is not UTF-8, a key or value that is not a blob (files the
+  reference does not write) are refused (`NotImplementedError`); Python raises
+  `OperationalError` or returns `str`.

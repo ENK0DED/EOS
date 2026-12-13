@@ -9,4 +9,6 @@ pub mod compression;
 pub mod error;
 pub mod pickle;
 pub mod records;
+pub mod sqlite3;
+pub mod sqlitedb;
 pub mod timestamp;

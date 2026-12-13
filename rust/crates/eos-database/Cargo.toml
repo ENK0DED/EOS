@@ -10,7 +10,9 @@ publish.workspace = true
 
 # This crate does not inherit the workspace lints, because it binds C libraries and so
 # needs `unsafe`: zlib 1.3.1 (`src/compression.rs`), the zlib CPython links, for the
-# deflate stream of `gzip.compress` byte for byte and the errors of `gzip.decompress`.
+# deflate stream of `gzip.compress` byte for byte and the errors of `gzip.decompress`;
+# SQLite (`src/sqlite3.rs`), for the files of `SQLiteDatabase`, the statements of the
+# reference run by the same B-tree code, and the result codes and texts of `sqlite3`.
 # `unsafe` stays denied everywhere but in the modules that declare and call the C
 # functions. Keep the rest equal to `[workspace.lints]` in `rust/Cargo.toml`.
 [lints.rust]
@@ -26,6 +28,8 @@ todo = "deny"
 unimplemented = "deny"
 
 [dependencies]
+# PurePosixPath on bytes, `is_dir()` and the OSError texts of `Path.mkdir`.
+eos-core.workspace = true
 eos-numeric.workspace = true
 eos-time.workspace = true
 num-bigint.workspace = true
@@ -33,6 +37,14 @@ num-traits.workspace = true
 # zlib 1.3.1 built from its bundled sources (`static`), never a zlib of the system: the
 # version CPython 3.13 of the reference links. 1.1.23 and later bundle zlib 1.3.1.x/2.
 libz-sys = { version = "=1.1.22", default-features = false, features = ["static"] }
+# SQLite 3.50.2 built from its bundled sources, never an SQLite of the system. The
+# reference's Python links SQLite 3.50.4, which no release of the crate bundles; 3.50.2
+# is the nearest (the 3.50 patch releases fix bugs and keep the file format). The one
+# byte range of a file that shows it is the header field "SQLite version that last
+# wrote the file" (bytes 96..100).
+# The build script does not compile without the default feature (pkg-config and
+# vcpkg), even for the bundled sources; with `bundled` it never asks either of them.
+libsqlite3-sys = { version = "=0.35.0", features = ["bundled"] }
 
 [dev-dependencies]
 eos-parity.workspace = true

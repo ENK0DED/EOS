@@ -450,6 +450,12 @@ TARGETS = {
             "the record mixin DatabaseRecordProtocolMixin of core/databaseabc.py",
         ),
         Target(
+            "database_sqlite",
+            "database/sqlite",
+            "parity.targets.databasesqlite",
+            "the backend SQLiteDatabase of core/database.py and its files",
+        ),
+        Target(
             "pydantic_models",
             "pydantic/models",
             "parity.targets.pydanticmodels",
