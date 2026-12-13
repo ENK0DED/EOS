@@ -1,0 +1,26 @@
+[package]
+name = "eos-tarifffeed"
+description = "The feed-in tariff and electricity fee providers of EOS (prediction/feedintariff*.py, prediction/elecfee*.py)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-data.workspace = true
+eos-pricefeed.workspace = true
+eos-holtwinters.workspace = true
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+eos-pydantic-time.workspace = true
+eos-requests.workspace = true
+eos-time.workspace = true
+eos-timewindow.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

@@ -639,6 +639,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-tarifffeed"
+version = "0.0.0"
+dependencies = [
+ "eos-data",
+ "eos-holtwinters",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pricefeed",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-requests",
+ "eos-time",
+ "eos-timewindow",
+]
+
+[[package]]
 name = "eos-thermal"
 version = "0.0.0"
 dependencies = [
