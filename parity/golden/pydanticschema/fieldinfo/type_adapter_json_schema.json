@@ -151,6 +151,28 @@
    }
   },
   {
+   "label": "default_then_field validation",
+   "args": {
+    "annotation": "default_then_field",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": 3, \"description\": \"B\", \"title\": \"A\", \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_then_field serialization",
+   "args": {
+    "annotation": "default_then_field",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": 3, \"description\": \"B\", \"title\": \"A\", \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
    "label": "after_and_field validation",
    "args": {
     "annotation": "after_and_field",

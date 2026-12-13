@@ -9,7 +9,7 @@ use std::sync::{Arc, OnceLock};
 
 use common::outcome;
 use eos_parity::{Case, Error, Report, Value as Golden};
-use eos_pydantic::schema::{Field, Meta, ModelBuilder, ModelClass, Type};
+use eos_pydantic::schema::{Config, Field, Meta, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_schema::core::Kind;
 use eos_pydantic_schema::{
@@ -201,7 +201,37 @@ fn build() -> Classes {
             Field::default(Value::List(vec![])),
         )
         .build();
-    let models = vec![("Top", top), ("Below", below)];
+    // `repr` of a computed field of a private name is false (eos-pydantic's default), which
+    // the schema does not read.
+    let private_computed = ModelBuilder::new("PrivateComputed")
+        .module(MODULE)
+        .field("x", Type::Int, Field::default(1))
+        .computed_field("_y", Type::Int, Some("Return 2."), |_| Value::from(2))
+        .build();
+    let by_name = |name: &str, config: Config| {
+        ModelBuilder::new(name)
+            .module(MODULE)
+            .config(config)
+            .field("x", Type::Int, Field::default(1).alias("X"))
+            .build()
+    };
+    let models = vec![
+        ("Top", top),
+        ("Below", below),
+        ("PrivateComputed", private_computed),
+        ("ByNameUnset", by_name("ByNameUnset", Config::default())),
+        (
+            "ByNameFalse",
+            by_name(
+                "ByNameFalse",
+                Config::default().with_populate_by_name(false),
+            ),
+        ),
+        (
+            "ByNameTrue",
+            by_name("ByNameTrue", Config::default().with_populate_by_name(true)),
+        ),
+    ];
     let mut registry = Registry::new();
     for class in [&inner, &cat, &dog] {
         registry.model(class);
@@ -228,6 +258,18 @@ fn mode_of(text: &str) -> Mode {
         "validation" => Mode::Validation,
         "serialization" => Mode::Serialization,
         other => panic!("no mode {other}"),
+    }
+}
+
+/// The annotation of a type adapter of the target's `ADAPTERS`, and the field the port
+/// takes apart (`Annotated[annotation, *field.metadata, Field(...)]`).
+fn adapter_with_field(key: &str) -> (Type, Option<Field>) {
+    match key {
+        "default_then_field" => (
+            annotated(Type::Int, vec![info(Field::default(3).title("A"))]),
+            Some(Field::required().description("B")),
+        ),
+        other => (adapter(other), None),
     }
 }
 
@@ -322,10 +364,11 @@ fn type_adapter_json_schema_of_each_annotation() -> Result<(), Error> {
     let classes = classes();
     let mut report = Report::new();
     for call in &Case::load("pydanticschema/fieldinfo/type_adapter_json_schema")?.calls {
-        let annotation = adapter(call.arg("annotation")?.as_str()?);
+        let (annotation, field) = adapter_with_field(call.arg("annotation")?.as_str()?);
         let options = Options::mode(mode_of(call.arg("mode")?.as_str()?));
-        let result = type_adapter_json_schema(&classes.registry, &annotation, None, &options)
-            .map(|g| (Json::Object(g.schema), g.warnings));
+        let result =
+            type_adapter_json_schema(&classes.registry, &annotation, field.as_ref(), &options)
+                .map(|g| (Json::Object(g.schema), g.warnings));
         report.add(call.compare_result(outcome(result)));
     }
     report.finish();
@@ -333,7 +376,7 @@ fn type_adapter_json_schema_of_each_annotation() -> Result<(), Error> {
 }
 
 /// The members `typing` keeps of each union are the choices of the port's core schema (a
-/// union of one member is that member).
+/// union of one member is that member, a union of models is inside the definitions).
 #[test]
 fn a_union_keeps_the_members_typing_keeps() -> Result<(), Error> {
     let classes = classes();
@@ -346,7 +389,12 @@ fn a_union_keeps_the_members_typing_keeps() -> Result<(), Error> {
         for key in expected.keys() {
             let schema = type_adapter_core_schema(&classes.registry, &adapter(key), None)
                 .unwrap_or_else(|error| panic!("{key}: {error}"));
-            let members = match &schema.kind {
+            // A union of models comes inside the schema of its definitions.
+            let outer = match &schema.kind {
+                Kind::Definitions { schema, .. } => schema.as_ref(),
+                _ => &schema,
+            };
+            let members = match &outer.kind {
                 Kind::Union(choices) => choices.len(),
                 _ => 1,
             };

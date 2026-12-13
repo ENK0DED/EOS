@@ -83,6 +83,94 @@
     "schema": "{\"$defs\": {\"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"v\": {\"title\": \"V\", \"type\": \"integer\"}}, \"required\": [\"v\"], \"title\": \"Inner\", \"type\": \"object\"}}, \"properties\": {\"xs\": {\"items\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, \"title\": \"Xs\", \"type\": \"array\"}, \"d\": {\"additionalProperties\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"type\": \"integer\"}, \"title\": \"D\", \"type\": \"object\"}, \"o\": {\"anyOf\": [{\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"O\"}, \"u\": {\"anyOf\": [{\"title\": \"I\", \"type\": \"integer\"}, {\"title\": \"S\", \"type\": \"string\"}], \"title\": \"U\"}, \"ms\": {\"items\": {\"$ref\": \"#/$defs/Inner\", \"description\": \"nested\", \"title\": \"N\"}, \"title\": \"Ms\", \"type\": \"array\"}, \"dep\": {\"default\": [], \"items\": {\"deprecated\": true, \"type\": \"integer\"}, \"title\": \"Dep\", \"type\": \"array\"}, \"two\": {\"items\": {\"description\": \"W2\", \"maximum\": 3, \"minimum\": 1, \"title\": \"W\", \"type\": \"integer\"}, \"title\": \"Two\", \"type\": \"array\"}, \"defaults\": {\"default\": [], \"items\": {\"default\": 2, \"type\": \"integer\"}, \"title\": \"Defaults\", \"type\": \"array\"}}, \"required\": [\"xs\", \"d\", \"u\", \"ms\", \"two\"], \"title\": \"Below\", \"type\": \"object\"}",
     "warnings": []
    }
+  },
+  {
+   "label": "PrivateComputed validation",
+   "args": {
+    "model": "PrivateComputed",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"PrivateComputed\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "PrivateComputed serialization",
+   "args": {
+    "model": "PrivateComputed",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}, \"_y\": {\"description\": \"Return 2.\", \"readOnly\": true, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"_y\"], \"title\": \"PrivateComputed\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ByNameUnset validation",
+   "args": {
+    "model": "ByNameUnset",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"X\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ByNameUnset\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ByNameUnset serialization",
+   "args": {
+    "model": "ByNameUnset",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"X\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ByNameUnset\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ByNameFalse validation",
+   "args": {
+    "model": "ByNameFalse",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"X\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ByNameFalse\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ByNameFalse serialization",
+   "args": {
+    "model": "ByNameFalse",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"X\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ByNameFalse\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ByNameTrue validation",
+   "args": {
+    "model": "ByNameTrue",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"X\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ByNameTrue\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ByNameTrue serialization",
+   "args": {
+    "model": "ByNameTrue",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"properties\": {\"X\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"ByNameTrue\", \"type\": \"object\"}",
+    "warnings": []
+   }
   }
  ]
 }

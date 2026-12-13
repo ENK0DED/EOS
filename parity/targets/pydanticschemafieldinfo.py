@@ -11,7 +11,9 @@ discriminator, its JSON Schema updates and its default (``_annotated_schema``); 
 type adapter. Then union members whose metadata is one ``FieldInfo`` object, two equal
 ones, one beside a bare constraint, one validator function twice or two functions of one
 name, and two equal ``Discriminator`` objects: ``typing`` merges members that compare
-equal, and a ``FieldInfo`` compares by identity.
+equal, and a ``FieldInfo`` compares by identity. Last, two settings the same round of
+eos-pydantic changed: a computed field of a private name (``repr`` false by default, in the
+schema all the same) and ``populate_by_name`` not given, given ``False`` and ``True``.
 """
 
 import types
@@ -19,7 +21,15 @@ import warnings
 from typing import Annotated, Any, Optional, Union
 
 from annotated_types import Ge
-from pydantic import AfterValidator, BaseModel, Discriminator, Field, TypeAdapter
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Discriminator,
+    Field,
+    TypeAdapter,
+    computed_field,
+)
 from pydantic.json_schema import JsonSchemaMode
 from pydantic.warnings import UnsupportedFieldAttributeWarning
 
@@ -81,7 +91,40 @@ with warnings.catch_warnings():
         defaults: list[Annotated[int, Field(default=1), Field(default=2)]] = []
 
 
-MODELS: dict[str, type[BaseModel]] = {"Top": Top, "Below": Below}
+class PrivateComputed(BaseModel):
+    x: int = 1
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def _y(self) -> int:
+        """Return 2."""
+        return 2
+
+
+class ByNameUnset(BaseModel):
+    x: int = Field(1, alias="X")
+
+
+class ByNameFalse(BaseModel):
+    model_config = ConfigDict(populate_by_name=False)
+
+    x: int = Field(1, alias="X")
+
+
+class ByNameTrue(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    x: int = Field(1, alias="X")
+
+
+MODELS: dict[str, type[BaseModel]] = {
+    "Top": Top,
+    "Below": Below,
+    "PrivateComputed": PrivateComputed,
+    "ByNameUnset": ByNameUnset,
+    "ByNameFalse": ByNameFalse,
+    "ByNameTrue": ByNameTrue,
+}
 
 # One `FieldInfo` object used twice.
 _shared = Field(ge=1)
@@ -93,6 +136,9 @@ ADAPTERS: dict[str, Any] = {
     "model": Annotated[Inner, Field(description="nested", title="N")],
     "two": Annotated[int, Field(ge=1, title="A"), Field(description="B")],
     "default": Annotated[int, Field(default=3, title="A")],
+    # As the port's type adapter of an annotation and a field: the annotation's `Field(...)`
+    # with its default, then one of the field's attributes.
+    "default_then_field": Annotated[int, Field(default=3, title="A"), Field(description="B")],
     "after_and_field": Annotated[int, AfterValidator(_same), Field(ge=1, title="A")],
     "union_one_object": Union[Annotated[float, _shared], Annotated[float, _shared]],
     "union_two_objects": Union[Annotated[float, Field(ge=1)], Annotated[float, Field(ge=1)]],
