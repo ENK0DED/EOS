@@ -181,3 +181,62 @@ macro_rules! model_class {
     };
 }
 pub(crate) use model_class;
+
+#[cfg(test)]
+mod tests {
+    use eos_pydantic::model::model_construct;
+    use eos_pydantic::value::ModelInstance;
+
+    use super::*;
+
+    fn iterated(value: &Value) -> PyResult<String> {
+        python_iter(value).map(|items| Value::List(items).repr())
+    }
+
+    #[test]
+    fn a_model_iterates_as_name_value_tuples_in_the_order_of_its_dict() {
+        // `list(PowerValue.model_construct(value=5, commodity_quantity="x")
+        // .model_copy(update={"_hidden": 5}))` in Python 3.13 with pydantic 2.
+        let mut constructed = model_construct(
+            values::power_value(),
+            vec![
+                ("value".to_owned(), Value::from(5)),
+                ("commodity_quantity".to_owned(), Value::from("x")),
+            ],
+        );
+        let add = |value: &mut Value, change: fn(&mut ModelInstance)| match value {
+            Value::Model(instance) => change(instance),
+            _ => panic!("an instance"),
+        };
+        add(&mut constructed, |instance| {
+            instance.dict.push(("_hidden".to_owned(), Value::from(5)));
+        });
+        assert_eq!(
+            iterated(&constructed).map_err(|e| e.message),
+            Ok("[('commodity_quantity', 'x'), ('value', 5)]".to_owned())
+        );
+        // The extra follows the fields, names starting with "_" included.
+        add(&mut constructed, |instance| {
+            instance.extra = Some(vec![("_more".to_owned(), Value::from(1))]);
+        });
+        assert_eq!(
+            iterated(&constructed).map_err(|e| e.message),
+            Ok("[('commodity_quantity', 'x'), ('value', 5), ('_more', 1)]".to_owned())
+        );
+    }
+
+    #[test]
+    fn containers_iterate_their_items_in_order() {
+        let items = || vec![Value::from(1), Value::from("a"), Value::None];
+        for container in [Value::Tuple(items()), Value::List(items())] {
+            assert_eq!(
+                iterated(&container).map_err(|e| e.message),
+                Ok("[1, 'a', None]".to_owned())
+            );
+        }
+        assert_eq!(
+            iterated(&Value::from(1)).map_err(|e| e.message),
+            Err("'int' object is not iterable".to_owned())
+        );
+    }
+}
