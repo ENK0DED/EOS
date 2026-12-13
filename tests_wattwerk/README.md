@@ -15,12 +15,14 @@ uv pip install --python /var/tmp/wattwerk-venv/bin/python \
 /var/tmp/wattwerk-venv/bin/python -m pytest tests_wattwerk -q
 ```
 
-Run the commands from the root of the repository. Lint and types:
+Run the commands from the root of the repository. The empty mypy configuration
+argument skips the EOS server plugins in the root project file. The integration
+has its own dependencies.
 
 ```bash
 uvx ruff@0.16.3 check custom_components tests_wattwerk
 uvx ruff@0.16.3 format --check custom_components tests_wattwerk
-/var/tmp/wattwerk-venv/bin/mypy custom_components/wattwerk
+/var/tmp/wattwerk-venv/bin/mypy --config-file= custom_components/wattwerk
 ```
 
 ## Record the answers again

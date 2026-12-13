@@ -34,6 +34,24 @@ dashboard links, profiles and notices. They also run the non-root entrypoint
 against an argument recorder, including its probe and failure paths. They do
 not build an image, run a native server or contact Home Assistant.
 
+## Exercise the native server locally
+
+Run these commands as an ordinary user after preparation. They use the staged
+sources and a temporary data directory. They leave the build outside the
+context so Docker does not copy native build artifacts.
+
+```fish
+set build (mktemp -d /var/tmp/wattwerk-build.XXXXXXXX)
+pushd "$context/rust"
+env CARGO_HOME="$build/cargo" CARGO_TARGET_DIR="$build/target" cargo build --offline --locked --release -p eos-server --bin wattwerk
+popd
+uv run --frozen --no-sync python rust/packaging/smoke.py "$context" "$build/target/release/wattwerk"
+```
+
+The check starts the packaged entrypoint on loopback with scheduling disabled.
+It exercises the health probe, dashboard, provider list, configuration save,
+restart and shutdown. It needs no Docker daemon or Home Assistant instance.
+
 ## Standalone Docker
 
 The build needs locally available `rust:1.99.1-trixie` and `debian:trixie-slim`
