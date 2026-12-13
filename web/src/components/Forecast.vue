@@ -1,140 +1,275 @@
 <script setup lang="ts">
-import { computed, shallowRef, useId } from "vue";
-import { Array as Arr } from "effect";
-import { hours, now, time, today } from "../plan";
+import { computed, shallowRef, watch, useId, useTemplateRef } from "vue";
+import { useElementSize } from "@vueuse/core";
+import { useI18n } from "vue-i18n";
+import { useHome } from "@/state";
+import { useFormat } from "@/format";
 import { ChartContainer } from "./ui/chart";
+import { Button } from "./ui/button";
 import Choices from "./Choices.vue";
+import { chart, colors, metrics, origin, value, type Channel, type Metric } from "./chart";
+import { segments, type Slot } from "@/domain";
 
-const props = defineProps<{ large?: boolean; price?: boolean }>();
-const chartId = useId();
-const mode = shallowRef(props.price ? "Price" : "Power");
-const power = computed(() => mode.value === "Power");
-const cursor = defineModel<number>({ default: now });
-const reading = computed(() => hours.value[cursor.value]);
-const config = {
-  pv: { label: "Solar", color: "var(--sun)" },
-  load: { label: "Consumption", color: "var(--usage)" },
-  price: { label: "Grid price", color: "var(--tariff)" },
-};
-type Series = keyof typeof config;
-const series = computed<Series[]>(() => (power.value ? ["pv", "load"] : ["price"]));
-const scale = computed(() => (power.value ? 8 : 40));
-const y = (key: Series, hour: number) => 200 - (hours.value[hour][key] * 200) / scale.value;
-function curve(key: Series) {
-  return Arr.map(hours.value, (_, i) => {
-    const height = y(key, i);
-    return i === 0
-      ? "M0 " + height
-      : `C${i * 40 - 22} ${y(key, i - 1)} ${i * 40 - 18} ${height} ${i * 40} ${height}`;
-  }).join(" ");
+const props = defineProps<{ large?: boolean; initial?: string }>();
+const { t, te } = useI18n();
+const { model, now } = useHome();
+const { num, money, stamp, time, day, shortDate } = useFormat();
+const id = useId();
+const metric = shallowRef<Metric>(props.initial === "prices" ? "prices" : "power");
+const modes = computed<Metric[]>(() =>
+  props.large ? ["power", "prices", "soc", "grid", "money"] : ["power", "prices"],
+);
+const options = computed(() => modes.value.map((m) => t("ui." + m)));
+const choice = computed({
+  get: () => t("ui." + metric.value),
+  set: (label: string) => {
+    metric.value = modes.value[options.value.indexOf(label)] ?? "power";
+  },
+});
+const slots = computed(() => {
+  const all = model.value.slots;
+  if (props.large) return all;
+  const today = day(now.value);
+  return all.filter((slot) => day(slot.start) === today);
+});
+const plot = computed(() => chart(slots.value, metric.value));
+const instant = shallowRef<number | null>(null);
+const position = computed({
+  get: () => {
+    const at = instant.value ?? now.value;
+    const i = slots.value.findIndex((s) => at < s.end);
+    return i === -1 ? Math.max(0, slots.value.length - 1) : i;
+  },
+  set: (i: number) => {
+    instant.value = slots.value[i]?.start ?? null;
+  },
+});
+watch(slots, () => {
+  if (instant.value != null && !slots.value.some((s) => s.start === instant.value))
+    instant.value = null;
+});
+const selected = computed(() => slots.value[position.value]);
+const keys = computed<readonly Channel[]>(() => metrics[metric.value]);
+const config = computed(() =>
+  Object.fromEntries(keys.value.map((k) => [k, { label: t("ui." + k), color: colors[k] }])),
+);
+const section = useTemplateRef("section");
+const { width } = useElementSize(section);
+const labels = computed(() => {
+  const { start, end } = plot.value;
+  const count = width.value > 740 ? 6 : width.value > 430 ? 4 : 2;
+  const times = slots.value.map((s) => s.start).concat(end);
+  const ticks = [start];
+  for (let i = 1; i < count; i++) {
+    const at = start + ((end - start) * i) / count;
+    const gap = (end - start) / count;
+    const near = times.filter((ms) => Math.abs(ms - at) <= gap * 0.2);
+    const rounded = near.filter((ms) => time(ms).endsWith("00"));
+    const tick = (rounded.length ? rounded : near).sort(
+      (a, b) => Math.abs(a - at) - Math.abs(b - at),
+    )[0];
+    if (tick !== undefined) ticks.push(tick);
+  }
+  return ticks.concat(end);
+});
+function text(s: Slot, k: Channel) {
+  const n = value(s, k);
+  if (n == null) return "–";
+  if (k === "price" || k === "tariff") return money(n, 3) + "/kWh";
+  if (k === "cost" || k === "revenue") return money(n, 3);
+  return k === "soc" ? num(n, 1) + " %" : num(n) + " kW";
 }
-const percent = computed(() => (cursor.value * 100) / 24 + "%");
+const cursor = computed(() => (selected.value ? plot.value.x(selected.value.start) : 0));
+const devices = computed(() =>
+  model.value.devices
+    .filter((d) => d.entries.length)
+    .map((d) => ({ ...d, entries: segments(d.entries, true) })),
+);
+const table = shallowRef(false);
+const tableKeys = Object.values(metrics).flat();
+function inspect(e: PointerEvent) {
+  if (e.type === "pointerdown") (e.currentTarget as HTMLElement).focus({ preventScroll: true });
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  const { start, end } = plot.value;
+  const at = start + ((end - start) * (e.clientX - rect.left)) / rect.width;
+  const i = slots.value.findIndex((s) => at < s.end);
+  position.value = i < 0 ? slots.value.length - 1 : i;
+}
 </script>
-
 <template>
-  <section class="forecast" :class="{ large }">
+  <section ref="section" class="forecast" :class="{ large }">
     <div class="line">
-      <h2>{{ large ? "Hourly forecast" : "Energy forecast" }}</h2>
-      <Choices label="Chart metric" v-model="mode" :options="['Power', 'Price']" />
+      <h2>{{ t("ui.energy") }}</h2>
+      <Choices :label="t('ui.forecast')" v-model="choice" :options="options" />
     </div>
-    <div class="legend">
-      <span v-for="key in series" :key="key"
-        ><i :style="{ background: config[key].color }" />{{ config[key].label }}
-        <strong
-          >{{ reading[key].toFixed(key === "price" ? 1 : 2) }} {{ power ? "kW" : "ct/kWh" }}</strong
-        ></span
-      >
-      <b>{{ time(cursor) }}</b>
-    </div>
-    <ChartContainer :config="config" class="plot">
-      <div
-        v-for="tick in [0, 1, 2, 3, 4]"
-        :key="tick"
-        class="rule"
-        :style="{ bottom: tick * 25 + '%' }"
-      >
-        <span>{{ (tick * scale) / 4 }}</span>
+    <div v-if="!selected || plot.empty" class="empty">{{ t("ui.missing") }}</div>
+    <template v-if="selected">
+      <div v-if="!plot.empty" class="legend">
+        <span v-for="k in keys" :key="k"
+          ><i :style="{ background: colors[k] }" />{{
+            t("ui." + (k === "load" ? "consumption" : k))
+          }}
+          <strong>{{ text(selected, k) }}</strong>
+          <small>{{ t("ui." + origin(selected, k)) }}</small>
+        </span>
+        <b>{{ stamp(selected.start) }}</b>
       </div>
-      <svg viewBox="0 0 960 200" preserveAspectRatio="none" aria-hidden="true">
-        <g v-for="key in series" :key="key">
-          <defs>
-            <linearGradient :id="chartId + key" x2="0" y2="1">
-              <stop :stop-color="'var(--color-' + key + ')'" stop-opacity=".38" />
-              <stop offset="1" :stop-color="'var(--color-' + key + ')'" stop-opacity=".02" />
-            </linearGradient>
-          </defs>
-          <path :d="curve(key) + 'H960V200H0Z'" :fill="'url(#' + chartId + key + ')'" />
-          <path
-            :d="curve(key) + 'H960'"
-            fill="none"
-            :stroke="'var(--color-' + key + ')'"
-            stroke-width="2.7"
-            vector-effect="non-scaling-stroke"
+      <div v-if="!plot.empty || large" class="horizon">
+        <ChartContainer :config="config" class="plot">
+          <div v-for="(n, i) in plot.ticks" :key="i" class="rule" :style="{ bottom: i * 25 + '%' }">
+            <span>{{ num(n, Math.abs(n) < 1 && n !== 0 ? 3 : 1) }}</span>
+          </div>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <g v-for="s in plot.series" :key="s.key">
+              <defs>
+                <linearGradient :id="id + s.key" x2="0" y2="1">
+                  <stop :stop-color="colors[s.key]" stop-opacity=".36" />
+                  <stop offset="1" :stop-color="colors[s.key]" stop-opacity=".03" />
+                </linearGradient>
+              </defs>
+              <g v-for="(seg, index) in s.segments" :key="index">
+                <path :d="seg.area" :fill="'url(#' + id + s.key + ')'" />
+                <path
+                  :d="seg.line"
+                  :stroke="colors[s.key]"
+                  fill="none"
+                  :stroke-width="seg.source === 'measured' ? 3.5 : 2.2"
+                  vector-effect="non-scaling-stroke"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </g>
+          </svg>
+          <div class="cursor" :style="{ left: cursor + '%' }">
+            <template v-for="k in keys" :key="k">
+              <i
+                v-if="value(selected, k) != null"
+                :style="{ top: plot.y(value(selected, k) ?? 0) + '%', background: colors[k] }"
+              />
+            </template>
+          </div>
+          <input
+            type="range"
+            min="0"
+            :max="slots.length - 1"
+            :value="position"
+            :aria-label="t('ui.inspect')"
+            :aria-valuetext="
+              stamp(selected.start) +
+              ', ' +
+              keys.map((k) => t('ui.' + k) + ' ' + text(selected!, k)).join(', ')
+            "
+            @input="position = Number(($event.target as HTMLInputElement).value)"
+            @pointerdown.prevent="inspect"
+            @pointermove="
+              (e) => {
+                if (e.buttons === 1) inspect(e);
+              }
+            "
           />
-        </g>
-      </svg>
-      <div class="cursor" :style="{ left: percent }">
-        <i
-          v-for="key in series"
-          :key="key"
-          :style="{ top: y(key, cursor) / 2 + '%', background: config[key].color }"
-        />
+          <span class="hour" v-for="ms in labels" :key="ms" :style="{ left: plot.x(ms) + '%' }"
+            >{{ time(ms) }}<small v-if="large">{{ shortDate(ms) }}</small></span
+          >
+        </ChartContainer>
+        <div v-if="large && devices.length" class="schedule">
+          <h3>{{ t("ui.schedule") }}</h3>
+          <RouterLink
+            v-for="device in devices"
+            :key="device.id"
+            :to="{ name: 'device', params: { id: device.id } }"
+          >
+            <span>{{ device.name || device.id }}</span>
+            <template v-for="entry in device.entries" :key="entry.start">
+              <small v-if="entry.start <= selected.start && entry.end > selected.start">{{
+                te("ui." + entry.mode) ? t("ui." + entry.mode) : entry.mode
+              }}</small>
+            </template>
+            <div class="track">
+              <b
+                v-for="e in device.entries"
+                :key="e.start"
+                :style="{
+                  left: plot.x(e.start) + '%',
+                  width: plot.x(e.end) - plot.x(e.start) + '%',
+                }"
+                :class="{
+                  idle: ['OFF', 'IDLE', 'DEFER', 'PAUSE'].includes(e.mode),
+                  discharge: (e.peak ?? 0) < 0,
+                }"
+                :title="stamp(e.start) + ' · ' + (te('ui.' + e.mode) ? t('ui.' + e.mode) : e.mode)"
+              />
+              <i class="cursor" :style="{ left: cursor + '%' }" />
+            </div>
+          </RouterLink>
+        </div>
       </div>
-      <input
-        type="range"
-        min="0"
-        max="23"
-        v-model.number="cursor"
-        aria-label="Inspect hour"
-        :aria-valuetext="
-          time(cursor) +
-          ', ' +
-          series
-            .map(
-              (key) =>
-                config[key].label + ' ' + reading[key].toFixed(2) + (power ? ' kW' : ' ct/kWh'),
-            )
-            .join(', ')
-        "
-      />
-      <span
-        v-for="n in [0, 4, 8, 12, 16, 20, 24]"
-        :key="n"
-        class="hour"
-        :style="{ left: (n * 100) / 24 + '%' }"
-        >{{ time(n) }}</span
-      >
-    </ChartContainer>
-    <div v-if="!large" class="totals">
-      Today's forecast <b>{{ today.solar.toFixed(1) }} kWh solar</b
-      ><b>{{ today.usage.toFixed(1) }} kWh used</b>
-    </div>
+      <div v-if="large && !plot.empty" class="line foot">
+        <span class="muted">{{ t("ui.explanation") }}</span>
+        <Button variant="outline" @click="instant = null">{{ t("ui.current") }}</Button>
+      </div>
+      <div v-if="large" class="table-wrap">
+        <Button variant="outline" :aria-expanded="table" @click="table = !table">{{
+          t("ui.table")
+        }}</Button>
+        <div v-if="table" class="scroll" tabindex="0">
+          <table>
+            <caption class="sr-only">
+              {{ t("ui.table") }}
+            </caption>
+            <thead>
+              <tr>
+                <th>{{ t("ui.interval") }}</th>
+                <th v-for="k in tableKeys" :key="k">{{ t("ui." + k) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="slot in slots" :key="slot.start">
+                <th scope="row">{{ stamp(slot.start) }}</th>
+                <td v-for="k in tableKeys" :key="k">
+                  {{ text(slot, k) }}
+                  <small v-if="value(slot, k) != null">{{ t("ui." + origin(slot, k)) }}</small>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
   </section>
 </template>
-
 <style scoped>
-.legend,
-.totals {
+.forecast {
+  min-width: 0;
+}
+.line {
+  flex-wrap: wrap;
+}
+.empty {
+  font-size: 14px;
+  color: var(--quiet);
+  padding: 24px 0;
+}
+.legend {
   display: flex;
   align-items: center;
   gap: 12px 24px;
   flex-wrap: wrap;
   font-size: 13px;
   color: var(--quiet);
-  margin: 18px 0 26px;
+  margin: 18px 0 28px;
 }
 .legend span {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .legend i {
   width: 9px;
   height: 9px;
   border-radius: 50%;
 }
-.legend strong,
-.totals b {
+.legend strong {
   color: var(--foreground);
   font-weight: 650;
 }
@@ -142,16 +277,20 @@ const percent = computed(() => (cursor.value * 100) / 24 + "%");
   margin-left: auto;
   color: var(--primary);
 }
+.horizon {
+  margin: 0 23px 0 43px;
+}
 .plot {
   position: relative;
-  height: 146px;
-  width: auto;
+  height: 155px;
+  width: 100%;
   aspect-ratio: auto;
-  margin: 0 20px 38px 31px;
+  margin: 22px 0 38px;
   color: var(--quiet);
 }
 .large .plot {
-  height: 238px;
+  height: 255px;
+  margin-bottom: 62px;
 }
 .plot svg,
 .plot input {
@@ -165,8 +304,7 @@ const percent = computed(() => (cursor.value * 100) / 24 + "%");
   opacity: 0;
   cursor: crosshair;
   margin: 0;
-  width: calc(100% * 23 / 24 + 16px);
-  left: -8px;
+  touch-action: pan-y;
 }
 .plot:focus-within {
   outline: 2px solid var(--ring);
@@ -179,7 +317,7 @@ const percent = computed(() => (cursor.value * 100) / 24 + "%");
 }
 .rule span {
   position: absolute;
-  right: calc(100% + 13px);
+  right: calc(100% + 9px);
   transform: translateY(-50%);
 }
 .cursor {
@@ -199,38 +337,110 @@ const percent = computed(() => (cursor.value * 100) / 24 + "%");
   position: absolute;
   top: calc(100% + 10px);
   transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
 }
-.totals {
-  margin: 0;
-  padding-top: 16px;
+.hour small,
+td small {
+  display: block;
+  color: var(--quiet);
+}
+.schedule {
+  font-size: 14px;
+}
+.schedule h3 {
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.schedule a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.schedule small {
+  color: var(--quiet);
+}
+.schedule a:hover {
+  color: var(--primary);
+}
+.track {
+  position: relative;
+  width: 100%;
+  height: 17px;
+  background: var(--muted);
+  overflow: hidden;
+  border-radius: 5px;
+}
+.track b {
+  position: absolute;
+  inset-block: 0;
+  background: var(--usage);
+  border-right: 1px solid var(--card);
+}
+.track b.discharge {
+  background: var(--charge);
+}
+.track b.idle {
+  opacity: 0.16;
+}
+.track .cursor {
+  border-color: var(--foreground);
+  background: var(--card);
+  width: 2px;
+}
+.foot,
+.table-wrap {
   border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.scroll {
+  overflow: auto;
+  max-height: 440px;
+  margin-top: 15px;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+}
+thead {
+  position: sticky;
+  top: 0;
+  background: var(--muted);
 }
 @media (max-width: 600px) {
-  .legend,
-  .totals {
+  .legend {
     font-size: 12px;
     gap: 6px 12px;
-  }
-  .legend span {
-    gap: 4px;
-  }
-  .legend {
-    margin-top: 14px;
-  }
-  .legend strong {
-    display: block;
   }
   .legend b {
     margin-left: 0;
   }
-  .hour:nth-last-of-type(even) {
-    display: none;
-  }
-  .totals b {
-    font-size: 11px;
-  }
   .large .plot {
-    height: 165px;
+    height: 180px;
+  }
+  .horizon {
+    margin-inline: 37px 20px;
+  }
+  .large :deep([data-slot="segmented-control"]) {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .large :deep([data-slot="segmented-control-item"]) {
+    font-size: 11px;
+    padding-inline: 6px;
   }
 }
 </style>

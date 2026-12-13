@@ -1,0 +1,717 @@
+/**
+ * Effect client of the EOS REST API.
+ *
+ * {@link Transport} holds how requests go out (the `fetch` function, the base URL, the default
+ * timeout); {@link EosApi} is the service with one method per endpoint the pages use, built by
+ * {@link makeEosApi} and provided by {@link layer}. Every answer is decoded with a schema of
+ * `./schemas`; every failure is an {@link ApiError}.
+ *
+ * All URLs are relative (`v1/...` without a leading slash), so that the app works under the
+ * ingress prefix of Home Assistant: the browser resolves them against the page.
+ */
+import { Context, Effect, Layer, Schema } from "effect";
+import {
+  type ApiError,
+  DecodeError,
+  HttpError,
+  NetworkError,
+  ProblemError,
+  RequestError,
+  ValidationError,
+  type ValidationIssue,
+} from "./errors";
+import {
+  Absence,
+  Absences,
+  AbsencesEnded,
+  AdminReport,
+  Config,
+  ConfigBackups,
+  Health,
+  Keys,
+  Logs,
+  Ohmrakel42Solution,
+  Plan,
+  RestartReport,
+  Series,
+  Solution,
+  Status,
+  Thermal,
+} from "./schemas";
+
+// ---------------------------------------------------------------------------------------------
+// Transport
+
+/** How requests are sent. */
+export interface TransportShape {
+  /** The fetch function; the browser's by default, a fake one in tests. */
+  readonly fetch: (input: string, init: RequestInit) => Promise<Response>;
+  /**
+   * Prefix of every request URL. Empty (the default) means relative to the page. Any other
+   * value must end with `/`, for example `http://localhost:8503/`.
+   */
+  readonly baseUrl: string;
+  /** Default timeout of a request in milliseconds; 0 waits without limit. */
+  readonly timeoutMs: number;
+}
+
+/** The transport service of the API client. */
+export class Transport extends Context.Service<Transport, TransportShape>()(
+  "wattwerk/api/Transport",
+) {}
+
+/** Default timeout of ordinary requests. */
+export const DEFAULT_TIMEOUT_MS = 30_000;
+
+/**
+ * Build a transport.
+ *
+ * @param options - Overrides of the browser defaults.
+ * @returns A transport; throws a `RequestError` when `baseUrl` does not end with `/`.
+ */
+export function makeTransport(options: Partial<TransportShape> = {}): TransportShape {
+  const baseUrl = options.baseUrl ?? "";
+  if (baseUrl !== "" && !baseUrl.endsWith("/")) {
+    throw new RequestError({
+      status: 0,
+      argument: "baseUrl",
+      message: `The base URL must end with "/": ${baseUrl}`,
+    });
+  }
+  return {
+    fetch: options.fetch ?? ((input, init) => globalThis.fetch(input, init)),
+    baseUrl,
+    timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Arguments
+
+/** Query values; `undefined` and `null` leave the parameter out. */
+type Query = Readonly<Record<string, string | number | boolean | null | undefined>>;
+
+function refuse(argument: string, message: string): RequestError {
+  return new RequestError({ status: 0, argument, message });
+}
+
+/**
+ * Encode one path segment, refusing values that would change the path.
+ *
+ * @param argument - Name of the argument, for the error.
+ * @param value - The raw segment.
+ * @returns The encoded segment or a `RequestError`.
+ */
+export function pathSegment(argument: string, value: string): Effect.Effect<string, RequestError> {
+  if (typeof value !== "string" || value.trim() === "") {
+    return Effect.fail(refuse(argument, `${argument} must not be empty`));
+  }
+  if (value === "." || value === ".." || value.includes("/") || value.includes("\\")) {
+    return Effect.fail(refuse(argument, `${argument} is no single path segment: ${value}`));
+  }
+  return Effect.succeed(encodeURIComponent(value));
+}
+
+/**
+ * Encode a configuration path such as `devices/batteries/bat1/min_soc_percentage`.
+ *
+ * Leading and trailing slashes are dropped; every segment is encoded on its own. Empty, `.`
+ * and `..` segments are refused.
+ *
+ * @param path - Path of `/v1/config/{path}`.
+ * @returns The encoded path or a `RequestError`.
+ */
+export function configPath(path: string): Effect.Effect<string, RequestError> {
+  if (typeof path !== "string") {
+    return Effect.fail(refuse("path", "path must be a string"));
+  }
+  const trimmed = path.replace(/^\/+|\/+$/g, "");
+  if (trimmed === "") {
+    return Effect.fail(refuse("path", "path must not be empty"));
+  }
+  const segments = trimmed.split("/");
+  if (segments.some((segment) => segment.trim() === "" || segment === "." || segment === "..")) {
+    return Effect.fail(refuse("path", `path has an empty or relative segment: ${path}`));
+  }
+  return Effect.succeed(segments.map((segment) => encodeURIComponent(segment)).join("/"));
+}
+
+function nonEmpty(argument: string, value: string): Effect.Effect<string, RequestError> {
+  return typeof value === "string" && value.trim() !== ""
+    ? Effect.succeed(value)
+    : Effect.fail(refuse(argument, `${argument} must not be empty`));
+}
+
+function dateTimeArgument(
+  argument: string,
+  value: string | undefined,
+): Effect.Effect<string | undefined, RequestError> {
+  if (value === undefined) return Effect.succeed(undefined);
+  return typeof value === "string" && !Number.isNaN(Date.parse(value))
+    ? Effect.succeed(value)
+    : Effect.fail(refuse(argument, `${argument} is no date-time: ${String(value)}`));
+}
+
+function queryString(query: Query | undefined): string {
+  if (query === undefined) return "";
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) params.append(key, String(value));
+  }
+  const text = params.toString();
+  return text === "" ? "" : `?${text}`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Answers
+
+function textOf(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function validationIssues(value: unknown): readonly ValidationIssue[] | null {
+  if (!Array.isArray(value)) return null;
+  const issues: ValidationIssue[] = [];
+  for (const entry of value) {
+    if (typeof entry !== "object" || entry === null) return null;
+    const record = entry as Record<string, unknown>;
+    const loc = Array.isArray(record.loc)
+      ? record.loc.filter(
+          (part): part is string | number => typeof part === "string" || typeof part === "number",
+        )
+      : [];
+    issues.push({ loc, msg: textOf(record.msg) ?? "", type: textOf(record.type) ?? "" });
+  }
+  return issues;
+}
+
+/**
+ * Turn an error answer into an API error.
+ *
+ * @param status - HTTP status.
+ * @param statusText - HTTP reason phrase.
+ * @param text - The body.
+ * @param method - Request method.
+ * @param url - Request URL.
+ * @returns The matching tagged error.
+ */
+export function errorFromAnswer(
+  status: number,
+  statusText: string,
+  text: string,
+  method: string,
+  url: string,
+): ApiError {
+  let body: unknown = undefined;
+  try {
+    body = text.trim() === "" ? undefined : JSON.parse(text);
+  } catch {
+    body = undefined;
+  }
+  if (typeof body === "object" && body !== null && !Array.isArray(body)) {
+    const record = body as Record<string, unknown>;
+    const issues = validationIssues(record.detail);
+    if (issues !== null) {
+      const first = issues[0];
+      return new ValidationError({
+        status,
+        title: "Validation Error",
+        detail: null,
+        issues,
+        message:
+          first === undefined
+            ? "Request validation failed."
+            : `${first.loc.join(".")}: ${first.msg}`,
+        method,
+        url,
+      });
+    }
+    const title = textOf(record.title);
+    const detail = textOf(record.detail);
+    const type = textOf(record.type) ?? "about:blank";
+    if (type === "/problems/validation") {
+      const listed = validationIssues(record.errors) ?? [];
+      return new ValidationError({
+        status,
+        title: title ?? "Validation Error",
+        detail,
+        issues: listed,
+        message: detail ?? title ?? "Request validation failed.",
+        method,
+        url,
+      });
+    }
+    if (title !== null || detail !== null) {
+      return new ProblemError({
+        status,
+        type,
+        title: title ?? statusText,
+        detail,
+        instance: textOf(record.instance),
+        message: detail ?? title ?? statusText,
+        method,
+        url,
+      });
+    }
+  }
+  return new HttpError({
+    status,
+    body: text.slice(0, 500),
+    message: statusText !== "" ? `HTTP ${status} ${statusText}` : `HTTP ${status}`,
+    method,
+    url,
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Requests
+
+interface RequestSpec<S extends Schema.Top> {
+  readonly method: "GET" | "PUT" | "POST" | "DELETE";
+  /** Path relative to the base, without leading slash, already encoded. */
+  readonly path: string;
+  readonly query?: Query;
+  /** JSON body; `undefined` sends none. */
+  readonly body?: unknown;
+  readonly schema: S;
+  /** Timeout of this request; `undefined` uses the transport default, 0 waits without limit. */
+  readonly timeoutMs?: number;
+}
+
+function send<S extends Schema.Codec<unknown, unknown, never, never>>(
+  transport: TransportShape,
+  spec: RequestSpec<S>,
+): Effect.Effect<S["Type"], ApiError> {
+  const url = `${transport.baseUrl}${spec.path}${queryString(spec.query)}`;
+  const method = spec.method;
+  const timeoutMs = spec.timeoutMs ?? transport.timeoutMs;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  let body: string | undefined = undefined;
+  if (spec.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(spec.body);
+  }
+
+  const exchange = Effect.tryPromise({
+    try: async (signal) => {
+      const controller = new AbortController();
+      const abort = (): void => controller.abort();
+      signal.addEventListener("abort", abort);
+      const timer = timeoutMs > 0 ? setTimeout(abort, timeoutMs) : undefined;
+      try {
+        const response = await transport.fetch(url, {
+          method,
+          headers,
+          body,
+          signal: controller.signal,
+          credentials: "same-origin",
+        });
+        const text = await response.text();
+        return { status: response.status, statusText: response.statusText, ok: response.ok, text };
+      } catch (cause) {
+        if (controller.signal.aborted && !signal.aborted) {
+          throw new NetworkError({
+            status: 0,
+            message: `No answer within ${timeoutMs} ms`,
+            method,
+            url,
+            cause,
+          });
+        }
+        throw cause;
+      } finally {
+        if (timer !== undefined) clearTimeout(timer);
+        signal.removeEventListener("abort", abort);
+      }
+    },
+    catch: (cause) =>
+      cause instanceof NetworkError
+        ? cause
+        : new NetworkError({
+            status: 0,
+            message: cause instanceof Error ? cause.message : String(cause),
+            method,
+            url,
+            cause,
+          }),
+  });
+
+  return exchange.pipe(
+    Effect.flatMap((answer): Effect.Effect<S["Type"], ApiError> => {
+      if (!answer.ok) {
+        return Effect.fail(
+          errorFromAnswer(answer.status, answer.statusText, answer.text, method, url),
+        );
+      }
+      let json: unknown = null;
+      if (answer.text.trim() !== "") {
+        try {
+          json = JSON.parse(answer.text);
+        } catch (cause) {
+          return Effect.fail(
+            new DecodeError({
+              status: answer.status,
+              message: `The answer of ${method} ${spec.path} is no JSON`,
+              method,
+              url,
+              cause,
+            }),
+          );
+        }
+      }
+      return Schema.decodeUnknownEffect(spec.schema)(json, { errors: "all" }).pipe(
+        Effect.mapError(
+          (cause) =>
+            new DecodeError({
+              status: answer.status,
+              message: `Unexpected answer of ${method} ${spec.path}: ${cause.message}`,
+              method,
+              url,
+              cause,
+            }),
+        ),
+      );
+    }),
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Service
+
+/** Options of a series request (`GET /v1/measurement/series`, `/v1/prediction/series`). */
+export interface SeriesOptions {
+  /** Interval of the resampled series, such as `1 hour` or `15 minutes`. */
+  readonly interval?: string;
+  readonly processing?: "raw" | "resampled";
+  readonly fillMethod?: "linear" | "time" | "ffill" | "bfill";
+  readonly resampleMethod?: "first" | "mean" | "interval_mean";
+}
+
+/** Options of `GET /v1/logging/log`. */
+export interface LogOptions {
+  readonly level?: string;
+  readonly contains?: string;
+  /** Most recent entries; true by default. */
+  readonly tail?: boolean;
+}
+
+/** Options of `POST /v1/prediction/update`. */
+export interface UpdateOptions {
+  readonly forceUpdate?: boolean;
+  readonly forceEnable?: boolean;
+}
+
+/**
+ * Operations the pages may offer only when the server supports them. The reference server has
+ * none of them: there is no endpoint to skip an appliance today or to start it now, and the
+ * client never imitates one with a change of the configuration.
+ */
+export interface Capabilities {
+  /** Skip the planned run of a device today. */
+  readonly skipToday: boolean;
+  /** Start a device now. */
+  readonly startNow: boolean;
+}
+
+/** Capabilities of the current servers. */
+export const CAPABILITIES: Capabilities = { skipToday: false, startNow: false };
+
+/** Body of `POST` and `PUT /v1/thermal/absences`. */
+export interface AbsenceInput {
+  readonly start?: string | null;
+  readonly end?: string | null;
+  readonly zone_ids?: readonly string[];
+  readonly label?: string | null;
+}
+
+/** The API: one method per endpoint the pages use. */
+export interface EosApiShape {
+  /** `GET /v1/health`. */
+  readonly health: () => Effect.Effect<Health, ApiError>;
+  /** `GET /v1/config`, secrets masked. */
+  readonly config: () => Effect.Effect<Config, ApiError>;
+  /** `GET /v1/config/{path}`: one value, raw. */
+  readonly configValue: (path: string) => Effect.Effect<unknown, ApiError>;
+  /** `GET /v1/energy-management/plan`; 404 problem before the first run. */
+  readonly plan: () => Effect.Effect<Plan, ApiError>;
+  /** `GET /v1/energy-management/optimization/solution`; 404 problem before the first run. */
+  readonly solution: () => Effect.Effect<Solution, ApiError>;
+  /** `GET /v1/energy-management/optimization/solution/OHMRAKEL42`, with planning warnings. */
+  readonly ohmrakel42: () => Effect.Effect<Ohmrakel42Solution, ApiError>;
+  /** `GET /v1/energy-management/thermal-plan`; 404 without a run of OHMRAKEL42. */
+  readonly thermal: () => Effect.Effect<Thermal, ApiError>;
+  /**
+   * `POST /v1/energy-management/run` (`EnergyManagementRunRequest`). Answers when the run has
+   * ended, which can take minutes, so it has no timeout. 422 "Planning failed".
+   */
+  readonly run: (body: Readonly<Record<string, unknown>>) => Effect.Effect<Plan, ApiError>;
+  /** `GET /v1/resource/status`; 404 when the resource reported nothing. */
+  readonly status: (id: string, actuatorId?: string) => Effect.Effect<Status, ApiError>;
+  /** `GET /v1/measurement/keys`. */
+  readonly measurementKeys: () => Effect.Effect<Keys, ApiError>;
+  /** `GET /v1/measurement/series`. */
+  readonly measurement: (
+    key: string,
+    start?: string,
+    end?: string,
+    options?: SeriesOptions,
+  ) => Effect.Effect<Series, ApiError>;
+  /** `GET /v1/prediction/keys`. */
+  readonly predictionKeys: () => Effect.Effect<Keys, ApiError>;
+  /** `GET /v1/prediction/series`. */
+  readonly prediction: (
+    key: string,
+    start?: string,
+    end?: string,
+    options?: SeriesOptions,
+  ) => Effect.Effect<Series, ApiError>;
+  /** `GET /v1/prediction/providers`. */
+  readonly providers: (enabled?: boolean) => Effect.Effect<Keys, ApiError>;
+  /** `POST /v1/prediction/update[/{provider}]`; without timeout, providers can be slow. */
+  readonly update: (provider?: string, options?: UpdateOptions) => Effect.Effect<void, ApiError>;
+  /** `PUT /v1/config/{path}`: in effect at once, saved only by {@link EosApiShape.saveConfig}. */
+  readonly setConfig: (path: string, value: unknown) => Effect.Effect<Config, ApiError>;
+  /** `PUT /v1/config/file`. */
+  readonly saveConfig: () => Effect.Effect<Config, ApiError>;
+  /** `POST /v1/config/reset`. */
+  readonly resetConfig: () => Effect.Effect<Config, ApiError>;
+  /** `GET /v1/config/backup`. */
+  readonly backups: () => Effect.Effect<ConfigBackups, ApiError>;
+  /** `PUT /v1/config/revert?backup_id=`. */
+  readonly revertConfig: (backupId: string) => Effect.Effect<Config, ApiError>;
+  /** `PUT /v1/measurement/value`: enter a reading by hand. */
+  readonly setMeasurement: (
+    key: string,
+    datetime: string,
+    value: number,
+  ) => Effect.Effect<Series, ApiError>;
+  /** `GET /v1/logging/log`, the most recent entries by default. */
+  readonly logs: (limit: number, options?: LogOptions) => Effect.Effect<Logs, ApiError>;
+  /** `GET /v1/admin/cache`. */
+  readonly cache: () => Effect.Effect<AdminReport, ApiError>;
+  /** `GET /v1/admin/database/stats`. */
+  readonly database: () => Effect.Effect<AdminReport, ApiError>;
+  /** `POST /v1/admin/server/restart`. */
+  readonly restart: () => Effect.Effect<RestartReport, ApiError>;
+  /** `POST /v1/admin/cache/clear-expired`. */
+  readonly clearExpired: () => Effect.Effect<AdminReport, ApiError>;
+  /** `POST /v1/admin/database/save`. */
+  readonly saveDatabase: () => Effect.Effect<AdminReport, ApiError>;
+  /** `GET /v1/thermal/absences`. */
+  readonly absences: () => Effect.Effect<Absences, ApiError>;
+  /** `POST /v1/thermal/absences`. */
+  readonly addAbsence: (body: AbsenceInput) => Effect.Effect<Absence, ApiError>;
+  /** `PUT /v1/thermal/absences/{id}`: create or replace. */
+  readonly putAbsence: (id: string, body: AbsenceInput) => Effect.Effect<Absence, ApiError>;
+  /** `DELETE /v1/thermal/absences/{id}`. */
+  readonly deleteAbsence: (id: string) => Effect.Effect<Absence, ApiError>;
+  /** `POST /v1/thermal/absences/back`: end every running absence now. */
+  readonly back: () => Effect.Effect<AbsencesEnded, ApiError>;
+  /** Operations the server offers beyond the reference API; see {@link Capabilities}. */
+  readonly capabilities: () => Effect.Effect<Capabilities, ApiError>;
+}
+
+/** The API service. */
+export class EosApi extends Context.Service<EosApi, EosApiShape>()("wattwerk/api/EosApi") {}
+
+const AnyJson = Schema.Unknown;
+
+function seriesQuery(
+  key: string,
+  start: string | undefined,
+  end: string | undefined,
+  options: SeriesOptions | undefined,
+): Effect.Effect<Query, RequestError> {
+  return Effect.all([
+    nonEmpty("key", key),
+    dateTimeArgument("start", start),
+    dateTimeArgument("end", end),
+  ]).pipe(
+    Effect.map(([checkedKey, startDatetime, endDatetime]) => ({
+      key: checkedKey,
+      start_datetime: startDatetime,
+      end_datetime: endDatetime,
+      interval: options?.interval,
+      processing: options?.processing,
+      fill_method: options?.fillMethod,
+      resample_method: options?.resampleMethod,
+    })),
+  );
+}
+
+/**
+ * Build the API on a transport.
+ *
+ * @param transport - How requests go out.
+ * @returns The API methods; their effects need no services.
+ */
+export function makeEosApi(transport: TransportShape): EosApiShape {
+  const get = <S extends Schema.Codec<unknown, unknown, never, never>>(
+    path: string,
+    schema: S,
+    query?: Query,
+  ) => send(transport, { method: "GET", path, schema, query });
+
+  return {
+    health: () => get("v1/health", Health),
+    config: () => get("v1/config", Config),
+    configValue: (path) =>
+      configPath(path).pipe(Effect.flatMap((encoded) => get(`v1/config/${encoded}`, AnyJson))),
+    plan: () => get("v1/energy-management/plan", Plan),
+    solution: () => get("v1/energy-management/optimization/solution", Solution),
+    ohmrakel42: () =>
+      get("v1/energy-management/optimization/solution/OHMRAKEL42", Ohmrakel42Solution),
+    thermal: () => get("v1/energy-management/thermal-plan", Thermal),
+    run: (body) =>
+      typeof body !== "object" || body === null || Array.isArray(body)
+        ? Effect.fail(refuse("body", "body must be an object"))
+        : send(transport, {
+            method: "POST",
+            path: "v1/energy-management/run",
+            body,
+            schema: Plan,
+            timeoutMs: 0,
+          }),
+    status: (id, actuatorId) =>
+      nonEmpty("id", id).pipe(
+        Effect.flatMap((resourceId) =>
+          get("v1/resource/status", Status, { resource_id: resourceId, actuator_id: actuatorId }),
+        ),
+      ),
+    measurementKeys: () => get("v1/measurement/keys", Keys),
+    measurement: (key, start, end, options) =>
+      seriesQuery(key, start, end, options).pipe(
+        Effect.flatMap((query) => get("v1/measurement/series", Series, query)),
+      ),
+    predictionKeys: () => get("v1/prediction/keys", Keys),
+    prediction: (key, start, end, options) =>
+      seriesQuery(key, start, end, options).pipe(
+        Effect.flatMap((query) => get("v1/prediction/series", Series, query)),
+      ),
+    providers: (enabled) => get("v1/prediction/providers", Keys, { enabled }),
+    update: (provider, options) => {
+      const query: Query = {
+        force_update: options?.forceUpdate,
+        force_enable: options?.forceEnable,
+      };
+      const path =
+        provider === undefined
+          ? Effect.succeed("v1/prediction/update")
+          : pathSegment("provider", provider).pipe(
+              Effect.map((segment) => `v1/prediction/update/${segment}`),
+            );
+      return path.pipe(
+        Effect.flatMap((target) =>
+          send(transport, { method: "POST", path: target, query, schema: AnyJson, timeoutMs: 0 }),
+        ),
+        Effect.asVoid,
+      );
+    },
+    setConfig: (path, value) =>
+      value === undefined
+        ? Effect.fail(refuse("value", "value must not be undefined; send null to clear"))
+        : configPath(path).pipe(
+            Effect.flatMap((encoded) =>
+              send(transport, {
+                method: "PUT",
+                path: `v1/config/${encoded}`,
+                body: value,
+                schema: Config,
+              }),
+            ),
+          ),
+    saveConfig: () => send(transport, { method: "PUT", path: "v1/config/file", schema: Config }),
+    resetConfig: () => send(transport, { method: "POST", path: "v1/config/reset", schema: Config }),
+    backups: () => get("v1/config/backup", ConfigBackups),
+    revertConfig: (backupId) =>
+      nonEmpty("backupId", backupId).pipe(
+        Effect.flatMap((id) =>
+          send(transport, {
+            method: "PUT",
+            path: "v1/config/revert",
+            query: { backup_id: id },
+            schema: Config,
+          }),
+        ),
+      ),
+    setMeasurement: (key, datetime, value) =>
+      typeof value !== "number" || !Number.isFinite(value)
+        ? Effect.fail(refuse("value", `value must be a finite number: ${String(value)}`))
+        : Effect.all([nonEmpty("key", key), dateTimeArgument("datetime", datetime)]).pipe(
+            Effect.flatMap(([checkedKey, checkedDatetime]) =>
+              send(transport, {
+                method: "PUT",
+                path: "v1/measurement/value",
+                query: { datetime: checkedDatetime, key: checkedKey, value },
+                schema: Series,
+              }),
+            ),
+          ),
+    logs: (limit, options) =>
+      !Number.isInteger(limit) || limit < 1
+        ? Effect.fail(refuse("limit", `limit must be a positive integer: ${String(limit)}`))
+        : get("v1/logging/log", Logs, {
+            limit,
+            level: options?.level,
+            contains: options?.contains,
+            tail: options?.tail ?? true,
+          }),
+    cache: () => get("v1/admin/cache", AdminReport),
+    database: () => get("v1/admin/database/stats", AdminReport),
+    restart: () =>
+      send(transport, { method: "POST", path: "v1/admin/server/restart", schema: RestartReport }),
+    clearExpired: () =>
+      send(transport, {
+        method: "POST",
+        path: "v1/admin/cache/clear-expired",
+        schema: AdminReport,
+      }),
+    saveDatabase: () =>
+      send(transport, { method: "POST", path: "v1/admin/database/save", schema: AdminReport }),
+    absences: () => get("v1/thermal/absences", Absences),
+    addAbsence: (body) =>
+      send(transport, { method: "POST", path: "v1/thermal/absences", body, schema: Absence }),
+    putAbsence: (id, body) =>
+      pathSegment("id", id).pipe(
+        Effect.flatMap((segment) =>
+          send(transport, {
+            method: "PUT",
+            path: `v1/thermal/absences/${segment}`,
+            body,
+            schema: Absence,
+          }),
+        ),
+      ),
+    deleteAbsence: (id) =>
+      pathSegment("id", id).pipe(
+        Effect.flatMap((segment) =>
+          send(transport, {
+            method: "DELETE",
+            path: `v1/thermal/absences/${segment}`,
+            schema: Absence,
+          }),
+        ),
+      ),
+    back: () =>
+      send(transport, { method: "POST", path: "v1/thermal/absences/back", schema: AbsencesEnded }),
+    capabilities: () => Effect.succeed(CAPABILITIES),
+  };
+}
+
+/** The API service built on the {@link Transport} service. */
+export const EosApiLive: Layer.Layer<EosApi, never, Transport> = Layer.effect(
+  EosApi,
+  Effect.gen(function* () {
+    return makeEosApi(yield* Transport);
+  }),
+);
+
+/**
+ * The API service with its transport.
+ *
+ * @param options - Overrides of the browser defaults, such as a fake `fetch` in tests.
+ * @returns A layer without requirements.
+ */
+export function layer(options: Partial<TransportShape> = {}): Layer.Layer<EosApi> {
+  return EosApiLive.pipe(Layer.provide(Layer.succeed(Transport, makeTransport(options))));
+}

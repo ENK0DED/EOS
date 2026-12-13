@@ -1,0 +1,223 @@
+import type { Component } from "vue";
+import {
+  Archive,
+  BatteryCharging,
+  Braces,
+  CalendarClock,
+  CloudSun,
+  Euro,
+  Flame,
+  House,
+  MapPin,
+  Plug,
+  SunMedium,
+  Wand2,
+} from "@lucide/vue";
+import type { Change } from "./draft";
+import { touches } from "./draft";
+import type { Path } from "./schema";
+
+/** One part of a settings page. Paths are configuration paths, field paths are relative. */
+export type Block =
+  | { kind: "fields"; path: Path; fields: readonly string[] }
+  | { kind: "provider"; section: string }
+  | { kind: "entries"; path: Path; fields: readonly string[] }
+  | { kind: "planes" };
+
+export type SectionId =
+  | "setup"
+  | "location"
+  | "solar"
+  | "consumption"
+  | "prices"
+  | "weather"
+  | "devices"
+  | "heating"
+  | "planning"
+  | "adapters"
+  | "advanced"
+  | "backups";
+
+export interface Section {
+  id: SectionId;
+  icon: Component;
+  blocks: readonly Block[];
+}
+
+export const planeFields = [
+  "name",
+  "peakpower",
+  "surface_azimuth",
+  "surface_tilt",
+  "loss",
+  "inverter_paco",
+  "measurement_key",
+] as const;
+
+const batteryFields = [
+  "battery_profile",
+  "profile_adjustment/nominal_capacity_wh",
+  "profile_adjustment/max_charge_power_w",
+  "profile_adjustment/max_discharge_power_w",
+  "min_soc_percentage",
+  "max_soc_percentage",
+  "levelized_cost_of_storage_amt_kwh",
+];
+
+export const sections: readonly Section[] = [
+  { id: "setup", icon: Wand2, blocks: [] },
+  {
+    id: "location",
+    icon: MapPin,
+    blocks: [
+      {
+        kind: "fields",
+        path: ["general"],
+        fields: [
+          "latitude",
+          "longitude",
+          "timezone_override",
+          "config_save_mode",
+          "config_save_interval_sec",
+        ],
+      },
+    ],
+  },
+  {
+    id: "solar",
+    icon: SunMedium,
+    blocks: [{ kind: "provider", section: "pvforecast" }, { kind: "planes" }],
+  },
+  { id: "consumption", icon: House, blocks: [{ kind: "provider", section: "load" }] },
+  {
+    id: "prices",
+    icon: Euro,
+    blocks: [
+      { kind: "provider", section: "elecprice" },
+      { kind: "provider", section: "feedintariff" },
+      { kind: "provider", section: "elecfee" },
+    ],
+  },
+  { id: "weather", icon: CloudSun, blocks: [{ kind: "provider", section: "weather" }] },
+  {
+    id: "devices",
+    icon: BatteryCharging,
+    blocks: [
+      { kind: "entries", path: ["devices", "batteries"], fields: batteryFields },
+      {
+        kind: "entries",
+        path: ["devices", "electric_vehicles"],
+        fields: batteryFields.filter((field) => !field.endsWith("discharge_power_w")),
+      },
+      {
+        kind: "entries",
+        path: ["devices", "inverters"],
+        fields: [
+          "inverter_profile",
+          "battery_id",
+          "profile_adjustment/nominal_power_w",
+          "profile_adjustment/max_power_w",
+          "profile_adjustment/max_ac_charge_power_w",
+        ],
+      },
+      {
+        kind: "entries",
+        path: ["devices", "home_appliances"],
+        fields: [
+          "consumption_wh",
+          "duration_h",
+          "num_cycles",
+          "schedule_mode",
+          "time_windows",
+          "cycle_time_windows",
+          "earliest_start_datetime",
+          "deadline_datetime",
+        ],
+      },
+      {
+        kind: "fields",
+        path: ["devices", "grid_connection"],
+        fields: ["import_limit_w", "export_limit_w"],
+      },
+    ],
+  },
+  {
+    id: "heating",
+    icon: Flame,
+    blocks: [
+      {
+        kind: "entries",
+        path: ["devices", "heat_sources"],
+        fields: ["kind", "enabled", "max_electric_power_w", "min_electric_power_w", "zone_ids"],
+      },
+      {
+        kind: "entries",
+        path: ["thermal", "zones"],
+        fields: [
+          "enabled",
+          "room_temperature_measurement_key",
+          "presence_measurement_key",
+          "comfort",
+        ],
+      },
+    ],
+  },
+  {
+    id: "planning",
+    icon: CalendarClock,
+    blocks: [
+      { kind: "fields", path: ["ems"], fields: ["mode", "interval", "startup_delay"] },
+      { kind: "fields", path: ["optimization"], fields: ["horizon_hours", "interval_sec"] },
+      { kind: "fields", path: ["prediction"], fields: ["hours", "historic_hours"] },
+    ],
+  },
+  {
+    id: "adapters",
+    icon: Plug,
+    blocks: [
+      { kind: "provider", section: "adapter" },
+      { kind: "fields", path: ["adapter", "nodered"], fields: ["host", "port"] },
+    ],
+  },
+  { id: "advanced", icon: Braces, blocks: [] },
+  { id: "backups", icon: Archive, blocks: [] },
+];
+
+/** Sections whose settings a provider may read and that a settings page shows. */
+export const providerSections = [
+  "pvforecast",
+  "load",
+  "elecprice",
+  "feedintariff",
+  "elecfee",
+  "weather",
+  "measurement",
+] as const;
+
+export const sectionIds = sections.map((section) => section.id);
+
+export const isSectionId = (value: unknown): value is SectionId =>
+  typeof value === "string" && (sectionIds as readonly string[]).includes(value);
+
+/** The configuration paths a section writes, to count its open changes. */
+export function sectionPaths(
+  section: Section,
+  providerSettings: (section: string) => Path[],
+): Path[] {
+  return section.blocks.flatMap((block): Path[] => {
+    switch (block.kind) {
+      case "fields":
+        return block.fields.map((field) => [...block.path, ...field.split("/")]);
+      case "entries":
+        return [block.path];
+      case "planes":
+        return [["pvforecast", "planes"]];
+      case "provider":
+        return [[block.section, "provider"], ...providerSettings(block.section)];
+    }
+  });
+}
+
+/** The open changes that belong to one of the paths. */
+export const changesIn = (open: readonly Change[], paths: readonly Path[]): Change[] =>
+  open.filter((change) => paths.some((path) => touches(change, path)));

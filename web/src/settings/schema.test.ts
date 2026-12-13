@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import fresh from "./fixtures/config-default.json";
+import { getAt } from "./draft";
+import {
+  check,
+  entryFor,
+  keyField,
+  kindOf,
+  nodeAt,
+  problemsOf,
+  providerSettings,
+  rootNode,
+  schema,
+  template,
+  usesPlanes,
+} from "./schema";
+import { generate, repositoryRoot } from "./schemagen";
+
+describe("schema.json", () => {
+  it("is generated from the checked-in openapi.json and provider sources", () => {
+    expect(generate(repositoryRoot)).toEqual(schema);
+  });
+
+  it("knows every section and value of a recorded configuration answer", () => {
+    expect(Object.keys(rootNode().props ?? {}).sort()).toEqual(Object.keys(fresh).sort());
+    const missing: string[] = [];
+    const walk = (value: unknown, path: string[]) => {
+      if (path.length > 0 && !nodeAt(path)) missing.push(path.join("/"));
+      if (value && typeof value === "object" && !Array.isArray(value) && path.length < 3) {
+        for (const [key, item] of Object.entries(value)) walk(item, [...path, key]);
+      }
+    };
+    walk(fresh, []);
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("kinds", () => {
+  it.each([
+    [["general", "latitude"], "number"],
+    [["general", "config_save_interval_sec"], "integer"],
+    [["general", "config_save_mode"], "enum"],
+    [["ems", "mode"], "enum"],
+    [["pvforecast", "provider"], "string"],
+    [["pvforecast", "planes"], "list"],
+    [["devices", "batteries"], "map"],
+    [["devices", "batteries", "bat0"], "object"],
+    [["devices", "grid_connection"], "object"],
+    [["adapter", "provider"], "list"],
+    [["feedintariff", "direct_marketing_enabled"], "boolean"],
+  ] as const)("edits %j as %s", (path, kind) => {
+    expect(kindOf(nodeAt(path)!)).toBe(kind);
+  });
+
+  it("marks computed fields read-only", () => {
+    expect(nodeAt(["general", "timezone"])?.readOnly).toBe(true);
+    expect(nodeAt(["devices", "batteries", "x", "effective_nominal_capacity_wh"])?.readOnly).toBe(
+      true,
+    );
+    expect(nodeAt(["general", "latitude"])?.readOnly).toBeUndefined();
+  });
+});
+
+describe("check", () => {
+  it("applies the bounds of the schema before a write", () => {
+    const latitude = nodeAt(["general", "latitude"])!;
+    expect(check(latitude, 48.1)).toBeNull();
+    expect(check(latitude, 91)).toEqual({ code: "max", limit: 90 });
+    expect(check(nodeAt(["general", "config_save_interval_sec"])!, 1.5)).toEqual({
+      code: "integer",
+    });
+    expect(check(nodeAt(["ems", "mode"])!, "SOMETIMES")).toEqual({ code: "choice" });
+    expect(check(nodeAt(["general", "timezone_override"])!, null)).toBeNull();
+  });
+
+  it("finds problems deep in a written value", () => {
+    const planes = nodeAt(["pvforecast", "planes"]);
+    expect(problemsOf(planes, [{ surface_tilt: 30 }], ["pvforecast", "planes"])).toEqual([]);
+    const found = problemsOf(nodeAt(["general"]), { latitude: 200 }, ["general"]);
+    expect(found).toEqual([{ path: ["general", "latitude"], problem: { code: "max", limit: 90 } }]);
+  });
+});
+
+describe("template", () => {
+  it("creates a new device from its required, writable fields", () => {
+    expect(template(nodeAt(["devices", "batteries", "x"])!)).toEqual({});
+    expect(entryFor(nodeAt(["devices", "batteries"])!, "bat0")).toEqual({ device_id: "bat0" });
+    expect(entryFor(nodeAt(["devices", "heat_sources"])!, "hp")).toMatchObject({ device_id: "hp" });
+    expect(entryFor(nodeAt(["thermal", "zones"])!, "living")).toMatchObject({ zone_id: "living" });
+    expect(keyField(nodeAt(["measurement", "channels"])!)).toBeNull();
+    expect(template(nodeAt(["pvforecast", "planes", "0"])!)).toEqual({});
+  });
+});
+
+describe("providers", () => {
+  it("knows which providers compute the solar forecast from planes", () => {
+    for (const id of ["PVForecastAkkudoktor", "PVForecastAdaptiveAkkudoktor", "PVForecastPVLib"]) {
+      expect(usesPlanes(id)).toBe(true);
+    }
+    for (const id of ["PVForecastImport", "PVForecastHomeAssistant", "PVForecastVrm", null]) {
+      expect(usesPlanes(id)).toBe(false);
+    }
+  });
+
+  it("names the settings each provider reads", () => {
+    const paths = (id: string) =>
+      providerSettings(id, ["pvforecast", "load", "elecprice", "feedintariff"]);
+    expect(paths("PVForecastAkkudoktor")).toEqual([["pvforecast", "akkudoktor"]]);
+    expect(paths("LoadAkkudoktorAdjusted")).toEqual([["load", "loadakkudoktor"]]);
+    expect(paths("ElecPriceTibber")).toEqual([["elecprice", "tibber"]]);
+    expect(paths("FeedInTariffTibber")).toEqual([["elecprice", "tibber"]]);
+    expect(paths("ElecPriceAkkudoktor")).toEqual([]);
+  });
+
+  it("offers every provider id the server lists", () => {
+    for (const section of [
+      "pvforecast",
+      "load",
+      "elecprice",
+      "feedintariff",
+      "elecfee",
+      "weather",
+    ]) {
+      const listed = getAt(fresh, [section, "providers"]) as string[];
+      for (const id of listed) expect(Object.keys(schema.providers)).toContain(id);
+    }
+  });
+});

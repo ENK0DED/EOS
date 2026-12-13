@@ -1,48 +1,111 @@
 <script setup lang="ts">
-import { ArrowUpRight, ChevronRight, CalendarDays, Zap } from "@lucide/vue";
-import { devices, isSkipped, time, current, scheduled, type Device } from "../plan";
+import { computed, shallowRef } from "vue";
+import { useI18n } from "vue-i18n";
+import { ChevronRight, CalendarDays, Zap, CalendarPlus } from "@lucide/vue";
 import { Button } from "./ui/button";
 import Flow from "./Flow.vue";
 import Forecast from "./Forecast.vue";
-import DeviceIcon from "./DeviceIcon.vue";
-defineEmits<{ inspect: [device: Device]; plan: []; price: [] }>();
+import DeviceGlyph from "@/devices/DeviceGlyph.vue";
+import RunDialog from "@/devices/RunDialog.vue";
+import { useHome } from "@/state";
+import { useFormat } from "@/format";
+import { segments } from "@/domain";
+const { t, te } = useI18n();
+const { model, now, busy, plan, offline } = useHome();
+const { money, num, time, date, day, shortDate } = useFormat();
+const open = shallowRef(false);
+const rows = computed(() =>
+  model.value.devices
+    .filter((d) => d.kind !== "inverter" || d.entries.length)
+    .map((device) => {
+      const entries = segments(device.entries).filter(
+        (e) => e.end > now.value && (e.start <= now.value || day(e.start) === day(now.value)),
+      );
+      const entry = entries.find((e) => e.mode !== "OFF" && e.mode !== "IDLE") ?? entries[0];
+      return { device, entry };
+    }),
+);
+const today = computed(() => {
+  const slots = model.value.slots.filter(
+    (s) => day(s.start) === day(now.value) && s.cost != null && s.revenue != null,
+  );
+  if (!slots.length) return null;
+  const cost = slots.reduce((sum, s) => sum + (s.cost ?? 0), 0);
+  const revenue = slots.reduce((sum, s) => sum + (s.revenue ?? 0), 0);
+  return { cost, revenue, net: cost - revenue };
+});
 </script>
 <template>
   <div class="page-title line">
-    <h1>Home overview</h1>
-    <span><CalendarDays />Wednesday, 16 September</span>
+    <h1>{{ t("ui.title") }}</h1>
+    <span><CalendarDays />{{ date(now) }}</span>
+  </div>
+  <div v-for="notice in model.warnings" :key="notice.code + notice.message" class="notice warning">
+    {{ notice.message }}
   </div>
   <div class="overview">
     <Flow />
     <section class="panel agenda">
       <div class="line">
-        <h2>Today's plan</h2>
-        <Button variant="link" @click="$emit('plan')"
-          >Edit plan<ArrowUpRight data-icon="inline-end"
+        <h2>{{ t("ui.today") }}</h2>
+        <Button variant="link" :disabled="!!busy || offline" @click="open = true"
+          >{{ t("ui.start") }}<CalendarPlus data-icon="inline-end"
         /></Button>
       </div>
-      <p>{{ scheduled.length }} of {{ devices.length }} devices scheduled</p>
-      <button
-        v-for="device in devices"
-        :key="device.id"
-        @click="$emit('inspect', device)"
-        class="device-row"
-      >
-        <DeviceIcon :device="device" />
-        <span
-          >{{ device.name
-          }}<small>{{
-            isSkipped(device) ? "Skipped today" : time(device.start) + " – " + time(device.end)
-          }}</small></span
+      <p v-if="!plan">{{ t("ui.noPlan") }}</p>
+      <p v-else-if="!rows.some((r) => r.entry)">{{ t("ui.emptyAgenda") }}</p>
+      <div class="plans">
+        <RouterLink
+          v-for="{ device, entry } in rows"
+          :key="device.id"
+          :to="{ name: 'device', params: { id: device.id } }"
+          class="device-row"
         >
-        <ChevronRight />
-      </button>
-      <button class="tariff" @click="$emit('price')">
-        <Zap />Grid price <b>{{ current.price }} ct/kWh</b><ChevronRight />
-      </button>
+          <DeviceGlyph :kind="device.kind" />
+          <span
+            >{{ device.name || device.id }}
+            <small v-if="entry"
+              >{{ te("ui." + entry.mode) ? t("ui." + entry.mode) : entry.mode }} ·
+              {{ time(entry.start) }} – {{ time(entry.end) }}
+              {{ day(entry.start) === day(entry.end) ? "" : shortDate(entry.end) }}</small
+            >
+            <small v-else>{{ t("ui.noPlan") }}</small>
+          </span>
+          <ChevronRight />
+        </RouterLink>
+      </div>
+      <RouterLink class="tariff" to="/forecast?metric=prices"
+        ><Zap />{{ t("ui.price") }} <b>{{ money(model.current?.price, 3) }}/kWh</b><ChevronRight
+      /></RouterLink>
     </section>
     <Forecast class="panel" />
+    <section v-if="model.totals.cost != null || model.totals.revenue != null" class="panel totals">
+      <template v-if="today">
+        <h2>{{ t("ui.todayCost") }}</h2>
+        <dl>
+          <div v-for="(value, key) in today" :key="key">
+            <dt>{{ t("ui." + key) }}</dt>
+            <dd>{{ money(value) }}</dd>
+          </div>
+        </dl>
+      </template>
+      <h2>{{ t("ui.summary") }}</h2>
+      <dl>
+        <div
+          v-for="(value, key) in {
+            cost: money(model.totals.cost),
+            revenue: money(model.totals.revenue),
+            losses: num(model.totals.lossKwh) + ' kWh',
+          }"
+          :key="key"
+        >
+          <dt>{{ t("ui." + key) }}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+      </dl>
+    </section>
   </div>
+  <RunDialog v-model:open="open" />
 </template>
 <style scoped>
 .page-title span {
@@ -126,6 +189,65 @@ defineEmits<{ inspect: [device: Device]; plan: []; price: [] }>();
   }
   .page-title svg {
     display: none;
+  }
+}
+.plans {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  max-height: 355px;
+  overflow: auto;
+}
+.device-row span {
+  overflow-wrap: anywhere;
+}
+.device-row > svg {
+  flex: none;
+}
+.tariff {
+  flex-wrap: wrap;
+}
+.totals {
+  grid-column: 1/-1;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 16px;
+}
+dl + h2 {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+dt {
+  color: var(--quiet);
+  font-size: 13px;
+}
+dd {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 620px) {
+  dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  dd {
+    font-size: 18px;
+  }
+}
+@media (max-width: 390px) {
+  .agenda .line {
+    flex-wrap: wrap;
+  }
+  .tariff {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .tariff b {
+    font-size: 12px;
   }
 }
 </style>

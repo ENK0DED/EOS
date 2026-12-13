@@ -1,59 +1,159 @@
 <script setup lang="ts">
-import { BatteryCharging, House, Sun, UtilityPole } from "@lucide/vue";
-import { current, battery, exporting } from "../plan";
-import { useMediaQuery } from "@vueuse/core";
+import { computed, useTemplateRef } from "vue";
+import { useElementSize } from "@vueuse/core";
+import { useI18n } from "vue-i18n";
+import { BatteryCharging, House, Sun, UtilityPole, CarFront, Heater } from "@lucide/vue";
+import { useHome } from "@/state";
+import { useFormat } from "@/format";
 import SolarHome from "./SolarHome.vue";
-const narrow = useMediaQuery("(max-width: 480px)");
+const { t } = useI18n();
+const { model, now, offline } = useHome();
+const { num, time } = useFormat();
+const current = computed(() => model.value.current);
+const grid = computed(() => current.value?.grid);
+const storage = computed(() => current.value?.battery);
+const has = (kind: string) => model.value.devices.some((d) => d.configured && d.kind === kind);
+const scene = useTemplateRef("scene");
+const { width, height } = useElementSize(scene);
+const icons = {
+  solar: Sun,
+  load: House,
+  grid: UtilityPole,
+  battery: BatteryCharging,
+  vehicle: CarFront,
+  heat: Heater,
+};
+type Node = keyof typeof icons;
+const nodes = computed(() => {
+  const left: Node[] = [...(model.value.solarConfigured ? ["solar" as const] : []), "grid"];
+  const right: Node[] = ["load"];
+  if (has("battery")) right.push("battery");
+  if (has("vehicle")) left.splice(left.length - 1, 0, "vehicle");
+  if (has("heat")) right.splice(1, 0, "heat");
+  const w = width.value,
+    h = height.value;
+  const compact = w < 445;
+  const rows = compact ? [...left, ...right] : [];
+  const groups = compact
+    ? [rows.filter((_, i) => i % 2 === 0), rows.filter((_, i) => i % 2 === 1)]
+    : [left, right];
+  return groups.flatMap((group, side) =>
+    group.map((key, i) => {
+      const value = current.value?.[key];
+      const fraction = (i + 0.5) / group.length;
+      const x = compact ? w * fraction : side ? w - 60 : 60;
+      const y = compact ? (side ? h - 45 : 45) : h * fraction;
+      const destX = w / 2 + (x - w / 2) * 0.34;
+      const destY = h / 2 + (y - h / 2) * 0.32;
+      const path = compact
+        ? "M" + x + " " + y + " Q" + x + " " + destY + " " + destX + " " + destY
+        : "M" +
+          x +
+          " " +
+          y +
+          " C" +
+          (x + destX) / 2 +
+          " " +
+          y +
+          " " +
+          (x + destX) / 2 +
+          " " +
+          destY +
+          " " +
+          destX +
+          " " +
+          destY;
+      const towardHouse = key === "solar" || key === "grid";
+      const reverse = towardHouse ? (value ?? 0) < 0 : (value ?? 0) > 0;
+      const label = key === "grid" && value ? (value < 0 ? "exporting" : "importing") : key;
+      return { key, value, x, y, path, reverse, label, source: current.value?.sources[key] };
+    }),
+  );
+});
+const source = computed(() => {
+  const sources = new Set(
+    nodes.value
+      .filter((n) => n.value != null)
+      .map((n) => n.source)
+      .filter(Boolean),
+  );
+  return sources.size > 1 ? "mixed" : ([...sources][0] ?? "noData");
+});
 </script>
 <template>
   <section class="panel flow">
     <div class="line">
-      <h2>Energy flow</h2>
-      <span class="flow-note"><i />Solar surplus</span>
+      <h2>{{ t("ui.flow") }}</h2>
+      <span class="flow-note" :class="{ importing: (grid ?? 0) > 0 }">
+        <i v-if="grid != null" />{{
+          t(
+            "ui." +
+              (grid == null
+                ? "noData"
+                : grid > 0
+                  ? "importing"
+                  : grid < 0
+                    ? current?.solar
+                      ? "surplus"
+                      : "exporting"
+                    : "balanced"),
+          )
+        }}
+      </span>
     </div>
-    <div class="scene">
-      <SolarHome />
-      <svg class="paths" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
-        <g
-          v-for="(path, key) in narrow
-            ? {
-                sun: 'M122 39H200Q210 39 218 49L294 111H320',
-                home: 'M378 154L426 55Q434 39 453 39H505',
-                storage: 'M353 213L405 257Q411 261 422 261H506',
-                'grid-power': 'M223 201L181 249Q171 261 155 261H92',
-              }
-            : {
-                sun: 'M85 66H211Q223 66 231 75L266 110H310',
-                home: 'M358 158H378Q393 158 401 143L443 77Q451 66 466 66H528',
-                storage: 'M344 217L365 236H528',
-                'grid-power': 'M240 201L218 224Q208 236 191 236H82',
-              }"
-          :key="key"
-          :class="key"
-        >
-          <path :d="path" stroke="white" stroke-width="5" />
-          <path :d="path" stroke="currentColor" stroke-width="2.5" />
-          <path class="pulse" :d="path" stroke="white" stroke-width="2.5" stroke-dasharray="4 28" />
+    <div ref="scene" class="scene" :class="{ compact: width < 445, many: nodes.length > 4 }">
+      <SolarHome
+        :solar="model.solarConfigured"
+        :vehicle="has('vehicle')"
+        :class="{ night: current?.solar === 0 }"
+      />
+      <svg class="paths" aria-hidden="true">
+        <g v-for="node in nodes" :key="node.key" :class="[node.label, { still: !node.value }]">
+          <path :d="node.path" stroke="var(--card)" stroke-width="5" />
+          <path :d="node.path" stroke="currentColor" stroke-width="2.5" />
+          <path
+            v-if="node.value && !offline"
+            :d="node.path"
+            class="pulse"
+            :class="{ reverse: node.reverse }"
+            stroke="white"
+            stroke-width="2.5"
+            stroke-dasharray="4 28"
+          />
         </g>
       </svg>
-      <div class="reading sun">
-        <Sun />Solar <b>{{ current.pv.toFixed(2) }} <small>kW</small></b>
-      </div>
-      <div class="reading home">
-        <House />Home <b>{{ current.load.toFixed(2) }} <small>kW</small></b>
-      </div>
-      <div class="reading grid-power">
-        <UtilityPole />To grid <b>{{ exporting.toFixed(2) }} <small>kW</small></b>
-      </div>
-      <div class="reading storage">
-        <BatteryCharging />Battery <b>{{ battery.kw.toFixed(2) }} <small>kW</small></b>
+      <div
+        v-for="node in nodes"
+        :key="node.key"
+        :class="['reading', node.label]"
+        :style="{ left: node.x + 'px', top: node.y + 'px' }"
+      >
+        <span><component :is="icons[node.key]" />{{ t("ui." + node.label) }}</span>
+        <b>{{ node.value == null ? "–" : num(Math.abs(node.value)) }} <small>kW</small></b>
+        <small>{{ t("ui." + (node.source ?? "noData")) }}</small>
       </div>
     </div>
-    <div class="battery">
-      <BatteryCharging />Battery charging
-      <div><i :style="{ width: battery.percent + '%' }" /></div>
-      <strong>{{ battery.percent }}%</strong>
+    <div v-if="has('battery')" class="charge-level">
+      <BatteryCharging />{{
+        t(
+          "ui." +
+            (storage == null
+              ? "battery"
+              : storage > 0
+                ? "charging"
+                : storage < 0
+                  ? "discharging"
+                  : "idle"),
+        )
+      }}
+      <div><i :style="{ width: Math.min(100, Math.max(0, current?.soc ?? 0)) + '%' }" /></div>
+      <strong>{{ num(current?.soc, 0) }} %</strong>
+      <small v-if="current?.sources.soc">{{ t("ui." + current.sources.soc) }}</small>
     </div>
+    <p class="origin">
+      {{ t("ui." + source) }} ·
+      {{ current ? time(current.start) + " – " + time(current.end) : time(now) }}
+    </p>
   </section>
 </template>
 <style scoped>
@@ -64,7 +164,7 @@ const narrow = useMediaQuery("(max-width: 480px)");
   background: radial-gradient(ellipse at 50% 56%, var(--muted), transparent 74%), var(--card);
 }
 .flow-note,
-.battery {
+.charge-level {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -118,123 +218,162 @@ const narrow = useMediaQuery("(max-width: 480px)");
     stroke-dashoffset: -32;
   }
 }
-.sun {
+.scene {
+  max-height: 410px;
+  margin-block: auto;
+}
+.scene.many {
+  min-height: 348px;
+}
+.scene.compact {
+  min-height: 342px;
+}
+.compact .villa {
+  width: 76%;
+  left: 12%;
+  height: 62%;
+  top: 19%;
+}
+.villa.night {
+  filter: saturate(0.6) brightness(0.85);
+}
+.solar {
   --tone: var(--sun);
 }
-.home {
+.load {
   --tone: var(--usage);
 }
-.storage {
+.battery,
+.vehicle,
+.exporting {
   --tone: var(--good);
 }
-.grid-power {
+.heat {
+  --tone: #da7548;
+}
+.importing,
+.reading.grid {
   --tone: var(--tariff);
 }
-.paths g {
+.paths g,
+.reading svg {
   color: var(--tone);
+}
+.paths .still {
+  color: var(--border);
+}
+.pulse.reverse {
+  animation-direction: reverse;
+}
+.flow-note.importing {
+  color: var(--quiet);
 }
 .reading {
   position: absolute;
+  transform: translate(-50%, -50%);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
   font-size: 13px;
   font-weight: 550;
-  gap: 5px;
   color: var(--quiet);
-  width: 117px;
-  padding: 11px 13px;
+  width: 119px;
+  padding: 10px 12px;
   background: var(--card);
   box-shadow: 0 4px 14px #14305b0a;
   border: 1px solid var(--border);
   border-radius: 14px;
-  transform: translateY(-50%);
+}
+.reading span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 .reading svg {
-  width: 18px;
-  height: 18px;
-  color: var(--tone);
+  width: 17px;
+  height: 17px;
 }
 .reading b {
-  width: 100%;
-  font-size: 22px;
+  font-size: 21px;
   letter-spacing: -0.04em;
   color: var(--foreground);
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 .reading small {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
 }
-.reading.sun,
-.reading.home {
-  top: 22%;
+.compact .reading {
+  width: min(42%, 110px);
+  padding: 8px 4px;
+  font-size: 11px;
+  text-align: center;
 }
-.reading.grid-power,
-.reading.storage {
-  top: 79%;
+.compact.many .reading {
+  width: min(32%, 110px);
 }
-.reading.home,
-.reading.storage {
-  right: 0;
+.compact .reading span {
+  justify-content: center;
+  gap: 3px;
 }
-.battery {
+.compact .reading b {
+  font-size: 16px;
+}
+.compact .reading small {
+  font-size: 10px;
+}
+.compact .reading svg {
+  width: 13px;
+}
+.origin {
+  text-align: center;
+  color: var(--quiet);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.charge-level {
   border-top: 1px solid var(--border);
-  padding-top: 17px;
-  gap: 12px;
+  padding-top: 14px;
+  gap: 9px;
+  flex-wrap: wrap;
 }
-.battery svg {
+.charge-level div {
+  min-width: 50px;
+}
+.charge-level small {
+  color: var(--quiet);
+}
+.charge-level svg {
   color: var(--good);
   width: 21px;
 }
-.battery div {
+.charge-level div {
   flex: 1;
-  border-radius: 5px;
   background: var(--muted);
   height: 7px;
+  border-radius: 4px;
 }
-.battery div i {
+.charge-level div i {
   display: block;
   background: var(--charge);
   height: 100%;
   border-radius: inherit;
 }
-@media (max-width: 570px), (min-width: 901px) and (max-width: 1020px) {
-  .reading {
-    width: 90px;
-    padding: 8px;
-    font-size: 12px;
-    line-height: 1.25;
+@media (max-width: 375px) {
+  .compact .reading svg {
+    display: none;
   }
-  .reading svg {
-    width: 15px;
-  }
-  .reading b {
-    font-size: 18px;
-  }
-  .reading small {
+  .flow-note {
     font-size: 11px;
   }
-}
-@media (max-width: 480px) {
-  .scene {
-    min-height: 288px;
+  .compact .reading {
+    font-size: 10px;
   }
-  .villa {
-    left: 10%;
-    width: 80%;
-  }
-  .reading.sun,
-  .reading.home {
-    top: 13%;
-  }
-  .reading.grid-power,
-  .reading.storage {
-    top: 87%;
-  }
-  .reading {
-    background: var(--card);
+  .compact .reading b {
+    font-size: 14px;
   }
 }
 </style>

@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import configured from "./fixtures/config-configured.json";
+import fresh from "./fixtures/config-default.json";
+import { changes, getAt, pathText, rebase, setAt, writable } from "./draft";
+import { nodeAt, rootNode } from "./schema";
+import { MASK } from "./secrets";
+
+const root = rootNode();
+const edit = (base: unknown, path: string, value: unknown) => setAt(base, path.split("/"), value);
+const writes = (base: unknown, draft: unknown) =>
+  changes(root, base, draft).map((change) => [pathText(change.path), change.value]);
+
+describe("changes", () => {
+  it("writes one changed value at its own path", () => {
+    expect(writes(fresh, edit(fresh, "general/latitude", 48.1))).toEqual([
+      ["general/latitude", 48.1],
+    ]);
+  });
+
+  it("never writes a computed field", () => {
+    expect(writes(fresh, edit(fresh, "general/timezone", "Europe/Vienna"))).toEqual([]);
+    expect(writes(fresh, edit(fresh, "elecprice/providers", []))).toEqual([]);
+  });
+
+  it("never writes the mask back and writes a new secret", () => {
+    expect(getAt(fresh, ["load", "vrm", "token"])).toBe(MASK);
+    const untouched = edit(fresh, "load/vrm/site_id", 7);
+    expect(writes(fresh, untouched)).toEqual([["load/vrm/site_id", 7]]);
+    expect(writes(fresh, edit(fresh, "load/vrm/token", "example-credential"))).toEqual([
+      ["load/vrm/token", "example-credential"],
+    ]);
+    expect(writes(fresh, edit(fresh, "load/vrm/token", null))).toEqual([["load/vrm/token", null]]);
+  });
+
+  it("writes a new device map as a whole when there was none", () => {
+    expect(getAt(fresh, ["devices", "batteries"])).toBeNull();
+    const draft = edit(fresh, "devices/batteries", { bat0: { device_id: "bat0" } });
+    expect(writes(fresh, draft)).toEqual([["devices/batteries", { bat0: { device_id: "bat0" } }]]);
+  });
+
+  it("adds and changes entries of an existing map one by one, without computed fields", () => {
+    const added = edit(configured, "devices/batteries/bat3", { device_id: "bat3" });
+    expect(writes(configured, added)).toEqual([["devices/batteries/bat3", { device_id: "bat3" }]]);
+    const changed = edit(configured, "devices/batteries/bat1/max_soc_percentage", 90);
+    expect(writes(configured, changed)).toEqual([
+      ["devices/batteries/bat1/max_soc_percentage", 90],
+    ]);
+  });
+
+  it("replaces a map without a removed entry and strips its computed fields", () => {
+    const batteries = getAt(configured, ["devices", "batteries"]) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    const { bat2: _removed, ...rest } = batteries;
+    const [write] = changes(root, configured, edit(configured, "devices/batteries", rest));
+    expect(pathText(write!.path)).toBe("devices/batteries");
+    const kept = (write!.value as Record<string, Record<string, unknown>>).bat1!;
+    expect(Object.keys(write!.value as object)).toEqual(["bat1"]);
+    expect(kept.device_id).toBe("bat1");
+    expect(kept).not.toHaveProperty("effective_nominal_capacity_wh");
+    expect(kept).not.toHaveProperty("measurement_keys");
+  });
+
+  it("writes a changed list as a whole", () => {
+    const draft = edit(fresh, "pvforecast/planes", [{ peakpower: 5, surface_azimuth: 180 }]);
+    expect(writes(fresh, draft)).toEqual([
+      ["pvforecast/planes", [{ peakpower: 5, surface_azimuth: 180 }]],
+    ]);
+  });
+
+  it("finds nothing to write in an unchanged configuration", () => {
+    expect(changes(root, fresh, structuredClone(fresh))).toEqual([]);
+    expect(changes(root, configured, structuredClone(configured))).toEqual([]);
+  });
+});
+
+describe("writable", () => {
+  it("drops masked secrets and computed fields from a section", () => {
+    const vrm = getAt(fresh, ["load", "vrm"]);
+    expect(writable(nodeAt(["load", "vrm"]), vrm)).toEqual({ site_id: 12345 });
+    const value = writable(nodeAt(["general"]), getAt(fresh, ["general"])) as Record<
+      string,
+      unknown
+    >;
+    expect(value).not.toHaveProperty("timezone");
+    expect(value).toHaveProperty("latitude", 52.52);
+  });
+});
+
+describe("rebase", () => {
+  it("keeps open changes over a configuration the server changed meanwhile", () => {
+    const draft = edit(fresh, "general/latitude", 48.1);
+    const open = changes(root, fresh, draft);
+    const server = edit(fresh, "prediction/hours", 24);
+    const next = rebase(server, open);
+    expect(getAt(next, ["general", "latitude"])).toBe(48.1);
+    expect(getAt(next, ["prediction", "hours"])).toBe(24);
+    expect(changes(root, server, next).map((change) => pathText(change.path))).toEqual([
+      "general/latitude",
+    ]);
+  });
+
+  it("keeps the computed fields of a merged object", () => {
+    const open = [
+      {
+        path: ["devices", "batteries", "bat1"],
+        value: { device_id: "bat1", max_soc_percentage: 80 },
+      },
+    ];
+    const next = rebase(configured, open);
+    expect(getAt(next, ["devices", "batteries", "bat1", "max_soc_percentage"])).toBe(80);
+    expect(getAt(next, ["devices", "batteries", "bat1", "measurement_keys"])).toEqual(
+      getAt(configured, ["devices", "batteries", "bat1", "measurement_keys"]),
+    );
+  });
+});

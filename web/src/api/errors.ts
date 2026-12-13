@@ -1,0 +1,142 @@
+/**
+ * Tagged errors of the EOS REST client.
+ *
+ * Every error carries `status` (the HTTP status, 0 when no answer arrived) and a
+ * human-readable `message`, so that pages can show and localize any of them the same way.
+ * The server answers errors as RFC 7807 problem documents (`EOSProblem` in
+ * `src/akkudoktoreos/server/rest/error.py`): `type`, `title`, `status`, `detail`,
+ * `instance`. Request validation failures are problem documents with the type
+ * `/problems/validation`; FastAPI's own `{"detail": [{loc, msg, type}]}` shape is accepted too.
+ */
+import { Data } from "effect";
+
+/** One entry of a request validation failure (FastAPI `ValidationError`). */
+export interface ValidationIssue {
+  readonly loc: readonly (string | number)[];
+  readonly msg: string;
+  readonly type: string;
+}
+
+/** No answer arrived: the server is not reachable, restarting, or the request was aborted. */
+export class NetworkError extends Data.TaggedError("NetworkError")<{
+  readonly status: 0;
+  readonly message: string;
+  readonly method: string;
+  readonly url: string;
+  readonly cause?: unknown;
+}> {}
+
+/** The server answered with a problem document (`EOSProblem`, HTTP errors, 500). */
+export class ProblemError extends Data.TaggedError("ProblemError")<{
+  readonly status: number;
+  readonly message: string;
+  /** Problem type, `about:blank` for most EOS problems. */
+  readonly type: string;
+  readonly title: string;
+  readonly detail: string | null;
+  readonly instance: string | null;
+  readonly method: string;
+  readonly url: string;
+}> {}
+
+/** The server rejected the request as invalid (HTTP 422 with a validation body). */
+export class ValidationError extends Data.TaggedError("ValidationError")<{
+  readonly status: number;
+  readonly message: string;
+  readonly title: string;
+  readonly detail: string | null;
+  /** Locations and messages, when the server gave them (the reference server does not). */
+  readonly issues: readonly ValidationIssue[];
+  readonly method: string;
+  readonly url: string;
+}> {}
+
+/** The server answered with an error that is no problem document (a proxy page, plain text). */
+export class HttpError extends Data.TaggedError("HttpError")<{
+  readonly status: number;
+  readonly message: string;
+  /** Start of the body as text, at most 500 characters. */
+  readonly body: string;
+  readonly method: string;
+  readonly url: string;
+}> {}
+
+/** A successful answer did not match the expected schema, or its body was no JSON. */
+export class DecodeError extends Data.TaggedError("DecodeError")<{
+  readonly status: number;
+  readonly message: string;
+  readonly method: string;
+  readonly url: string;
+  readonly cause?: unknown;
+}> {}
+
+/** A request was refused before it was sent because an argument was invalid. */
+export class RequestError extends Data.TaggedError("RequestError")<{
+  readonly status: 0;
+  readonly message: string;
+  /** Name of the invalid argument. */
+  readonly argument: string;
+}> {}
+
+/** Every error an API method can fail with. */
+export type ApiError =
+  | NetworkError
+  | ProblemError
+  | ValidationError
+  | HttpError
+  | DecodeError
+  | RequestError;
+
+/** Tags of {@link ApiError}, for `Effect.catchTag` and switch statements. */
+export type ApiErrorTag = ApiError["_tag"];
+
+const API_ERROR_TAGS: ReadonlySet<string> = new Set<ApiErrorTag>([
+  "NetworkError",
+  "ProblemError",
+  "ValidationError",
+  "HttpError",
+  "DecodeError",
+  "RequestError",
+]);
+
+/**
+ * Tell whether a value is one of the API errors.
+ *
+ * @param value - Any value, for example the rejection of a promise.
+ * @returns True for every {@link ApiError}.
+ */
+export function isApiError(value: unknown): value is ApiError {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "_tag" in value &&
+    typeof value._tag === "string" &&
+    API_ERROR_TAGS.has(value._tag)
+  );
+}
+
+/**
+ * Tell whether an error means that the requested thing does not exist yet, such as the plan
+ * before the first run (`GET /v1/energy-management/plan` answers 404 with a problem document).
+ *
+ * @param error - An API error.
+ * @returns True for a problem or HTTP error with status 404.
+ */
+export function isNotFound(error: ApiError): boolean {
+  return (error._tag === "ProblemError" || error._tag === "HttpError") && error.status === 404;
+}
+
+/**
+ * Tell whether the server could not be reached or answered as an unavailable gateway, such as
+ * while it restarts behind the Home Assistant ingress.
+ *
+ * @param error - An API error.
+ * @returns True for network errors and HTTP 502, 503 and 504 without a problem document.
+ */
+export function isUnreachable(error: ApiError): boolean {
+  return (
+    error._tag === "NetworkError" ||
+    (error._tag === "HttpError" &&
+      (error.status === 502 || error.status === 503 || error.status === 504))
+  );
+}

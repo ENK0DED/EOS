@@ -1,0 +1,379 @@
+import { describe, expect, it } from "vitest";
+import {
+  absencesOf,
+  buildRunBody,
+  configPath,
+  configuredDevices,
+  deviceFacts,
+  initialRunForm,
+  lastPoint,
+  readingKeys,
+  readingValue,
+  roomBands,
+  runTargets,
+  segments,
+} from "./model";
+import { fromLocalInput, slotStart, toLocalInput } from "./zoned";
+
+// Trimmed from the answer of PUT /v1/config in integ/all:parity/rest/golden/e/configured.json,
+// with a heat source and a zone added in the shape of HeatSourceSettings and ThermalZoneSettings.
+const config = {
+  general: { timezone: "Europe/Berlin" },
+  optimization: { horizon_hours: 24, interval_sec: 900 },
+  devices: {
+    batteries: {
+      bat1: {
+        device_id: "bat1",
+        min_soc_percentage: 10,
+        max_soc_percentage: 100,
+        effective_nominal_capacity_wh: 8000,
+        effective_max_charge_power_w: 5000,
+        effective_max_discharge_power_w: 4000,
+        effective_min_soc_percentage: 10,
+        effective_max_soc_percentage: 100,
+        reserve_soc_percentage: null,
+        levelized_cost_of_storage_amt_kwh: 0,
+        measurement_key_soc_factor: "bat1-soc-factor",
+        measurement_key_temperature_degc: "bat1-temperature-degc",
+        measurement_key_charge_power_w: "bat1-charge-power-w",
+        measurement_key_discharge_power_w: "bat1-discharge-power-w",
+      },
+    },
+    electric_vehicles: {
+      ev1: {
+        device_id: "ev1",
+        min_soc_percentage: 80,
+        effective_nominal_capacity_wh: 60000,
+        effective_max_charge_power_w: 7000,
+        effective_min_soc_percentage: 80,
+        effective_max_soc_percentage: 100,
+        min_soc_deadline_datetime: null,
+        charge_start_datetime: null,
+        measurement_key_soc_factor: "ev1-soc-factor",
+      },
+    },
+    inverters: {
+      inv1: {
+        device_id: "inv1",
+        battery_id: "bat1",
+        effective_nominal_power_w: 8000,
+        measurement_key_temperature_degc: "inv1-temperature-degc",
+      },
+    },
+    home_appliances: {
+      dishwasher: {
+        device_id: "dishwasher",
+        consumption_wh: 1500,
+        duration_h: 2,
+        num_cycles: 1,
+        effective_num_cycles: 1,
+        schedule_mode: "ONCE",
+        time_windows: null,
+        cycles_completed_measurement_key: null,
+        measurement_keys: ["dishwasher.cycles_completed", "dishwasher.run_started_at"],
+      },
+    },
+    heat_sources: {
+      hp1: {
+        device_id: "hp1",
+        kind: "heat_pump",
+        enabled: true,
+        max_electric_power_w: 3000,
+        min_electric_power_w: 0,
+        zone_ids: ["living"],
+        electric_power_measurement_key: "hp1-power-w",
+      },
+    },
+  },
+  thermal: {
+    zones: {
+      living: { zone_id: "living", room_temperature_measurement_key: "living-temperature-degc" },
+    },
+  },
+};
+
+describe("configured devices", () => {
+  it("lists every device by kind", () => {
+    expect(configuredDevices(config)).toEqual([
+      { id: "bat1", kind: "battery" },
+      { id: "ev1", kind: "vehicle" },
+      { id: "hp1", kind: "heat" },
+      { id: "dishwasher", kind: "appliance" },
+      { id: "inv1", kind: "inverter" },
+    ]);
+    expect(configuredDevices(null)).toEqual([]);
+    expect(configuredDevices({ devices: { batteries: null } })).toEqual([]);
+  });
+
+  it("shows the effective limits and links the field the user changes", () => {
+    const facts = deviceFacts(config, "battery", "bat1");
+    expect(facts.map((fact) => fact.key)).toEqual([
+      "capacity",
+      "minSoc",
+      "maxSoc",
+      "maxCharge",
+      "maxDischarge",
+      "storageCost",
+    ]);
+    expect(facts[0]).toEqual({
+      key: "capacity",
+      value: 8000,
+      unit: "wh",
+      path: "devices/batteries/bat1/profile_adjustment/nominal_capacity_wh",
+    });
+    expect(facts[1]?.path).toBe("devices/batteries/bat1/min_soc_percentage");
+    expect(deviceFacts(config, "vehicle", "ev1").find((fact) => fact.key === "target")?.value).toBe(
+      80,
+    );
+    expect(deviceFacts(config, "heat", "hp1").find((fact) => fact.key === "zones")?.value).toEqual([
+      "living",
+    ]);
+    expect(deviceFacts(config, "battery", "missing")).toEqual([]);
+    expect(configPath("appliance", "dishwasher")).toBe("devices/home_appliances/dishwasher");
+  });
+
+  it("describes appliance windows", () => {
+    const withWindows = structuredClone(config);
+    (withWindows.devices.home_appliances.dishwasher as Record<string, unknown>).time_windows = {
+      windows: [{ start_time: "22:00", duration: "6 hours" }],
+    };
+    expect(
+      deviceFacts(withWindows, "appliance", "dishwasher").find((fact) => fact.key === "windows")
+        ?.value,
+    ).toEqual(["22:00 + 6 hours"]);
+  });
+});
+
+describe("readings", () => {
+  it("offers the configured keys with their units", () => {
+    expect(
+      readingKeys(config, "battery", "bat1").map((item) => [item.key, item.unit, item.scale]),
+    ).toEqual([
+      ["bat1-soc-factor", "percent", 0.01],
+      ["bat1-charge-power-w", "w", 1],
+      ["bat1-discharge-power-w", "w", 1],
+      ["bat1-temperature-degc", "degc", 1],
+    ]);
+    expect(readingKeys(config, "appliance", "dishwasher").map((item) => item.key)).toEqual([
+      "dishwasher.cycles_completed",
+    ]);
+    expect(readingKeys(config, "heat", "hp1").map((item) => item.key)).toEqual([
+      "hp1-power-w",
+      "living-temperature-degc",
+    ]);
+  });
+
+  it("stores a state of charge as a factor, as the recordings do", () => {
+    const [soc] = readingKeys(config, "battery", "bat1");
+    expect(readingValue(soc!, "60")).toEqual({ value: 0.6 });
+    expect(readingValue(soc!, "57,5")).toEqual({ value: 0.575 });
+    expect(readingValue(soc!, "101")).toEqual({ problem: "range" });
+    expect(readingValue(soc!, "")).toEqual({ problem: "value" });
+    const [cycles] = readingKeys(config, "appliance", "dishwasher");
+    expect(readingValue(cycles!, "1.5")).toEqual({ problem: "value" });
+  });
+
+  it("finds the latest value of a series", () => {
+    expect(
+      lastPoint({
+        data: { "2026-09-16T08:15:00Z": 0.6, "2026-09-16T07:15:00Z": 0.5 },
+        dtype: "float64",
+        tz: "UTC",
+      }),
+    ).toEqual({
+      at: Date.parse("2026-09-16T08:15:00Z"),
+      value: 0.6,
+    });
+    expect(lastPoint({ data: {}, dtype: "object", tz: null })).toBeNull();
+  });
+});
+
+describe("home time", () => {
+  it("round-trips wall-clock values in the home zone", () => {
+    const ms = Date.parse("2026-09-16T08:20:00Z");
+    expect(toLocalInput(ms, "Europe/Berlin")).toBe("2026-09-16T10:20");
+    expect(fromLocalInput("2026-09-16T10:20", "Europe/Berlin")).toBe(ms);
+    expect(fromLocalInput("2026-02-30T10:20", "Europe/Berlin")).toBeNull();
+  });
+
+  it("handles the changes of the clock", () => {
+    expect(fromLocalInput("2026-03-29T02:30", "Europe/Berlin")).toBe(
+      Date.parse("2026-03-29T01:30:00Z"),
+    );
+    expect(fromLocalInput("2026-10-25T02:30", "Europe/Berlin")).toBe(
+      Date.parse("2026-10-25T00:30:00Z"),
+    );
+  });
+
+  it("counts slots from local midnight", () => {
+    const now = Date.parse("2026-09-16T08:20:30Z");
+    expect(slotStart(now, 900, "Europe/Berlin")).toBe(Date.parse("2026-09-16T08:15:00Z"));
+    expect(slotStart(now, 3600, "Asia/Kolkata")).toBe(Date.parse("2026-09-16T07:30:00Z"));
+  });
+});
+
+describe("planning run", () => {
+  const now = Date.parse("2026-09-16T08:20:30Z");
+  const zone = "Europe/Berlin";
+  const targets = runTargets(config);
+
+  it("reads the slots and the devices from the configuration", () => {
+    expect(targets.controlSlots).toBe(96);
+    expect(targets.batteries.map((item) => [item.id, item.min, item.max])).toEqual([
+      ["bat1", 10, 100],
+      ["ev1", 80, 100],
+    ]);
+    expect(targets.changeable.map((item) => item.id)).toEqual(["bat1", "ev1", "hp1", "dishwasher"]);
+  });
+
+  it("sends nothing while no override is switched on", () => {
+    const form = initialRunForm(targets, now, zone, { bat1: 61.6 }, toLocalInput);
+    expect(form.soc.bat1?.value).toBe("62");
+    expect(buildRunBody(form, targets, now, zone)).toEqual({ body: {}, problems: [] });
+  });
+
+  it("sends the switched-on runtime values", () => {
+    const form = initialRunForm(targets, now, zone, {}, toLocalInput, ["ev1"]);
+    form.soc.ev1 = { enabled: true, value: "10" };
+    form.plugged.ev1 = { enabled: true, start: "2026-09-16T10:15", end: "2026-09-16T11:15" };
+    form.blocks.hp1 = { enabled: true, start: "2026-09-16T12:00", end: "2026-09-16T14:00" };
+    form.absence = {
+      enabled: true,
+      start: "2026-09-16T12:00",
+      end: "",
+      label: " Holiday ",
+      zones: ["living", "unknown"],
+    };
+    const { body, problems } = buildRunBody(form, targets, now, zone);
+    expect(problems).toEqual([]);
+    expect(body.soc).toEqual({ ev1: 10 });
+    const plugged = (body.vehicle_available as Record<string, boolean[]>).ev1!;
+    expect(plugged).toHaveLength(96);
+    expect(plugged.slice(0, 5)).toEqual([true, true, true, true, false]);
+    expect(body.heat_source_blocks).toEqual({
+      hp1: [{ start: "2026-09-16T10:00:00.000Z", end: "2026-09-16T12:00:00.000Z" }],
+    });
+    expect(body.absences).toEqual([
+      { start: "2026-09-16T10:00:00.000Z", end: null, zone_ids: ["living"], label: "Holiday" },
+    ]);
+    expect(body.changed_devices).toEqual(["ev1"]);
+  });
+
+  it("refuses values the server would reject", () => {
+    const form = initialRunForm(targets, now, zone, {}, toLocalInput, ["inv1"]);
+    form.soc.bat1 = { enabled: true, value: "120" };
+    form.blocks.hp1 = { enabled: true, start: "2026-09-16T14:00", end: "2026-09-16T12:00" };
+    form.plugged.ev1 = { enabled: true, start: "soon", end: "2026-09-16T12:00" };
+    const { body, problems } = buildRunBody(form, targets, now, zone);
+    expect(problems).toEqual([
+      { field: "soc.bat1", code: "soc" },
+      { field: "plugged.ev1", code: "time" },
+      { field: "blocks.hp1", code: "order" },
+    ]);
+    expect(body).toEqual({});
+  });
+});
+
+describe("absences", () => {
+  it("reads the answer of GET /v1/thermal/absences", () => {
+    // From integ/all:parity/rest/golden/a/presence.json, "list again".
+    const answer = {
+      now: "2026-09-16T10:20:30.123456+02:00",
+      timezone: "Europe/Berlin",
+      active: null,
+      next: {
+        id: "8915dcd5efb9",
+        start: "2026-09-16T12:00:00+02:00",
+        end: "2026-09-16T18:00:00+02:00",
+        zone_ids: [],
+        label: null,
+      },
+      absences: [
+        {
+          id: "8915dcd5efb9",
+          start: "2026-09-16T12:00:00+02:00",
+          end: "2026-09-16T18:00:00+02:00",
+          zone_ids: [],
+          label: null,
+        },
+        {
+          id: "trip1",
+          start: "2026-09-16T12:00:00+02:00",
+          end: null,
+          zone_ids: ["living"],
+          label: "trip",
+        },
+      ],
+    };
+    const result = absencesOf(answer);
+    expect(result.next).toBe("8915dcd5efb9");
+    expect(result.active).toBeNull();
+    expect(result.absences.map((item) => [item.id, item.end, item.label])).toEqual([
+      ["8915dcd5efb9", Date.parse("2026-09-16T16:00:00Z"), null],
+      ["trip1", null, "trip"],
+    ]);
+  });
+});
+
+describe("schedule", () => {
+  it("joins equal slots and averages their power", () => {
+    const hour = 3600000;
+    const entry = (slot: number, mode: string, power: number | null, soc: number | null) => ({
+      start: slot * hour,
+      end: (slot + 1) * hour,
+      mode,
+      factor: 1,
+      power,
+      energy: mode === "FORCED_CHARGE" ? power : null,
+      soc,
+    });
+    expect(
+      segments([
+        entry(1, "IDLE", 0, 50),
+        entry(0, "IDLE", 2, 40),
+        entry(2, "FORCED_CHARGE", 5, 80),
+      ]),
+    ).toEqual([
+      {
+        start: 0,
+        end: 2 * hour,
+        mode: "IDLE",
+        factor: 1,
+        power: 1,
+        heat: null,
+        energy: null,
+        soc: 40,
+      },
+      {
+        start: 2 * hour,
+        end: 3 * hour,
+        mode: "FORCED_CHARGE",
+        factor: 1,
+        power: 5,
+        heat: null,
+        energy: 5,
+        soc: 80,
+      },
+    ]);
+  });
+
+  it("joins the slots of a room plan", () => {
+    const slot = (start: string, end: string, target: number, heating = true) => ({
+      start_datetime: start,
+      end_datetime: end,
+      min_temperature_c: 19,
+      target_temperature_c: target,
+      max_temperature_c: 23,
+      heating_allowed: heating,
+    });
+    const bands = roomBands([
+      slot("2026-09-16T10:00:00Z", "2026-09-16T11:00:00Z", 21),
+      slot("2026-09-16T11:00:00Z", "2026-09-16T12:00:00Z", 21),
+      slot("2026-09-16T12:00:00Z", "2026-09-16T13:00:00Z", 20.5, false),
+    ]);
+    expect(bands.map((band) => [band.target, band.heating, band.end - band.start])).toEqual([
+      [21, true, 2 * 3600000],
+      [20.5, false, 3600000],
+    ]);
+  });
+});

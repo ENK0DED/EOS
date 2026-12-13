@@ -1,28 +1,64 @@
-# Wattwerk dashboard prototypes
+# Wattwerk for Akkudoktor-EOS
 
-From this directory, run `bun install --frozen-lockfile` and `bun run dev`.
-Use the floating arrows or Left and Right outside a control to change designs.
-The URL selects the starting view.
+Wattwerk displays the home's energy flow, forecast, optimizer results and device schedules.
+Use **Settings → Set-up** to select providers. **Plan now** submits runtime overrides to
+EOS. A run can take several minutes. Only one write operation runs at a time in this tab.
+Edits in Settings take effect on Apply. Save writes the config file, and EOS can also save
+automatically. Use a disposable EOS instance for development and import providers for test data.
 
-- `?variant=A` shows solar production and where the power goes.
-- `?variant=B` compares hourly demand and prices with appliance schedules.
-- `?variant=C` starts with a device and its planned run.
+## Develop and verify
 
-Try skipping the EV charge, then inspect demand at 14:00 in the planner.
-The example uses a fixed local Wednesday at noon. Each power sample represents
-one hour. Changing a future appliance run updates demand and energy totals.
-Reloading resets the schedule. The forecast is illustrative and does not
-run the optimizer or send commands to Home Assistant.
+Run these commands from `web/` with Bun 1.4.5 or compatible.
 
-## Builds
+```sh
+bun install --frozen-lockfile
+env EOS_API_ORIGIN=http://127.0.0.1:18652 bun run dev
+```
 
-- `bun run prototype` creates a standalone comparison in `dist-prototype/index.html`.
-- `bun run build` creates a static bundle in `dist/` with the switcher hidden.
-  Serve that directory at the root of the app's ingress prefix with a trailing slash.
-  Assets including DM Sans are local. The router uses the current page path.
-- `bun run typecheck` runs Bun's checker on TypeScript and vue-tsc on Vue files.
+Set the origin to the local EOS server. Vite forwards `/v1` in development only.
+Run the checks from the same directory.
 
-The frontend uses Vue 3, Vite, Tailwind, shadcn-vue and Vercel UI SDK.
-Effect handles schema decoding, schedule changes and app startup.
-Vue handles rendering and reactivity. Based on Akkudoktor-EOS and the work of
-its contributors. See the repository's LICENSE and NOTICE.
+```sh
+bun run typecheck
+bun run lint
+bun run format
+bun run test
+bun run build
+bun --bun playwright install chromium
+bun run test:e2e
+```
+
+The type check uses `bun check` for TypeScript and `vue-tsc` for Vue. Playwright loads the
+built files under a simulated Home Assistant ingress prefix and intercepts the requests.
+It needs no running server. To reuse an installed Chromium, set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to the executable and skip the browser install.
+Vitest and Playwright use Python REST recordings from `integ/all` at `aec26e25`.
+The API fixtures retain the original bodies. The domain fixture directory contains
+decompressed response bodies and is excluded from formatting to preserve their bytes.
+
+## Serve the build
+
+Serve the contents of `dist/` at the EOS app root next to `v1/`. The public URL must end
+in a slash. Hash routes such as `#/devices/bat1` survive a reload. Fonts, hashed assets
+and REST calls are relative to that root. No history fallback, CDN or inline script is needed.
+The server and Home Assistant packaging are separate from this workspace.
+
+## Data and maintenance
+
+- Vue 3, Tailwind, shadcn-vue and Vercel UI SDK render the interface. English and German
+  labels are in the message modules. Server diagnostics and provider identifiers stay intact.
+- `src/api/` decodes the wire format with Effect Schema. The Effect service returns tagged
+  errors. `src/state.ts` checks health and the plan every 30 seconds in a visible tab and
+  reloads details on change, return to the tab or after five minutes.
+- `src/domain/` builds the home-zone timeline. It converts W and interval Wh to kW and
+  per-Wh prices to per-kWh prices. Positive grid power means import and positive battery
+  power means charging. Meter intervals and fresh resource readings take priority over
+  planned values. A measurement uses a charge fraction and a run override uses percent.
+- The API has no currency setting. Like EOSdash, `src/format.ts` uses the home's time zone
+  to infer the currency. The lookup in `src/currencies.json` maps Babel CLDR zone territories
+  and aliases to their first current tender currency. Unknown territories show numbers alone.
+- `src/settings/schema.json` is generated from the repository's `openapi.json` and Python
+  provider definitions. After changing them, run `bun src/settings/schemagen.ts` then
+  `bun --bun oxfmt --write src/settings/schema.json`. The schema test checks for drift.
+
+Based on Akkudoktor-EOS and the work of its contributors. See the repository's LICENSE and NOTICE.

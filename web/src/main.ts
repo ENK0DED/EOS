@@ -1,17 +1,47 @@
 import { Effect } from "effect";
 import { createApp } from "vue";
-import { createRouter, createWebHistory, createMemoryHistory } from "vue-router";
+import { createRouter, createWebHashHistory } from "vue-router";
+import { createI18n } from "vue-i18n";
+import { translations } from "./messages";
 import App from "./App.vue";
+import Overview from "./components/Overview.vue";
+import "./style.css";
 
+const devices = () => import("./devices/Devices.vue");
 void Effect.runPromise(
   Effect.gen(function* () {
-    const local = !/^https?:$/.test(location.protocol);
     const router = createRouter({
-      history: local ? createMemoryHistory() : createWebHistory(location.pathname),
-      routes: [{ path: "/", component: App }],
+      history: createWebHashHistory(),
+      routes: [
+        { path: "/", name: "overview", component: Overview },
+        {
+          path: "/forecast",
+          name: "forecast",
+          component: () => import("./components/ForecastPage.vue"),
+        },
+        { path: "/devices", name: "devices", component: devices },
+        { path: "/devices/:id", name: "device", component: devices },
+        {
+          path: "/settings/:section?",
+          name: "settings",
+          component: () => import("./settings/Settings.vue"),
+        },
+        { path: "/system", name: "system", component: () => import("./components/System.vue") },
+        { path: "/:pathMatch(.*)*", redirect: "/" },
+      ],
+      scrollBehavior: (to) => {
+        const path = to.query.path;
+        const target = typeof path === "string" && document.getElementById("field-" + path);
+        return target ? { el: target, top: 60 } : { top: 0 };
+      },
     });
-    const app = createApp(App).use(router);
-    if (local) yield* Effect.promise(() => router.replace("/" + location.search));
+    const i18n = createI18n({
+      legacy: false,
+      locale: navigator.language.startsWith("de") ? "de" : "en",
+      fallbackLocale: "en",
+      messages: translations,
+    });
+    const app = createApp(App).use(i18n).use(router);
     yield* Effect.promise(() => router.isReady());
     app.mount("#app");
   }),

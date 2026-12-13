@@ -1,0 +1,63 @@
+/**
+ * What the root has to fetch for {@link deriveHome}.
+ */
+import { Array as Arr } from "effect";
+import { predictionKeys } from "./derive";
+import { configuredDevices, heatKey, planeKeys, storageKeys } from "./devices";
+import { at, record, texts } from "./wire";
+
+/** Keys and resources to fetch: statuses by resource id, series by key. */
+export interface Requests {
+  readonly statuses: readonly string[];
+  readonly measurements: readonly string[];
+  readonly predictions: readonly string[];
+}
+
+const EMR = [
+  "pv_production_emr_keys",
+  "load_emr_keys",
+  "grid_import_emr_keys",
+  "grid_export_emr_keys",
+] as const;
+
+/**
+ * The statuses and series the model uses.
+ *
+ * @param config - `GET /v1/config`.
+ * @param measurementKeys - `GET /v1/measurement/keys`; only keys in it are requested.
+ * @param availablePredictions - `GET /v1/prediction/keys`; only keys in it are requested.
+ */
+export function requests(
+  config: unknown,
+  measurementKeys: readonly string[],
+  availablePredictions: readonly string[],
+): Requests {
+  const settings = record(config);
+  const devices = configuredDevices(settings);
+  const wanted = [
+    ...EMR.flatMap((name) => texts(at(settings, "measurement", name))),
+    ...planeKeys(settings),
+    ...devices.flatMap((device) => {
+      if (device.kind === "battery" || device.kind === "vehicle") {
+        const keys = storageKeys(device);
+        return [keys.soc, keys.charge, keys.discharge];
+      }
+      const key = device.kind === "heat" ? heatKey(device) : null;
+      return key ? [key] : [];
+    }),
+  ];
+  const measured = new Set(measurementKeys);
+  const predicted = new Set(availablePredictions);
+  const firstAvailable = (keys: readonly string[]) =>
+    keys.filter((key) => predicted.has(key)).slice(0, 1);
+  return {
+    statuses: devices.filter((device) => device.kind !== "inverter").map((device) => device.id),
+    measurements: Arr.dedupe(wanted.filter((key) => measured.has(key))),
+    predictions: [
+      ...firstAvailable(predictionKeys.solar),
+      ...firstAvailable(predictionKeys.load),
+      ...firstAvailable(predictionKeys.price),
+      ...firstAvailable(predictionKeys.tariff),
+    ],
+  };
+}

@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { Effect } from "effect";
-import { computed, shallowRef, watchEffect } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { usePreferredDark } from "@vueuse/core";
+import { computed, watchEffect, shallowRef } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
+import { usePreferredDark, useStorage } from "@vueuse/core";
 import {
-  Moon,
   Sun,
+  Moon,
   Info,
   ChartSpline,
   LayoutDashboard,
-  PanelsTopLeft,
   Cable,
-  CircleCheck,
+  Settings,
+  Server,
+  LoaderCircle,
+  CloudOff,
+  AlertCircle,
+  X,
 } from "@lucide/vue";
-import { parseVariant, devices, isSkipped, toggle, time, type Device, type Variant } from "./plan";
+import Brand from "./components/Brand.vue";
 import { Button } from "./components/ui/button";
 import {
   Dialog,
@@ -22,169 +26,119 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./components/ui/dialog";
-import Overview from "./components/Overview.vue";
-import Planner from "./components/Planner.vue";
-import Devices from "./components/Devices.vue";
-import Forecast from "./components/Forecast.vue";
-import Flow from "./components/Flow.vue";
-import Brand from "./components/Brand.vue";
-import Switcher from "./components/Switcher.vue";
-import DeviceIcon from "./components/DeviceIcon.vue";
-import "./style.css";
+import { provideHome } from "./state";
+import { needsSetup } from "./settings/setup";
 
-const comparison = import.meta.env.DEV || import.meta.env.MODE === "prototype";
+const { t, locale } = useI18n();
+const {
+  loading,
+  config,
+  plan,
+  offline,
+  loadError,
+  error,
+  refresh,
+  busy,
+  unsaved,
+  incomplete,
+  expired,
+} = provideHome();
 const route = useRoute();
-const router = useRouter();
-const variant = computed(() => parseVariant(route.query.variant));
-const manual = shallowRef<boolean>();
-const systemDark = usePreferredDark();
-const dark = computed(() => manual.value ?? (variant.value === "B" || systemDark.value));
-const modal = shallowRef<"forecast" | "plan" | "about" | "flow" | "price" | null>(null);
-const device = shallowRef<Device>();
-const mainPage = computed(() => ({ A: "flow", B: "forecast", C: "plan" } as const)[variant.value]);
-const pages = [
-  { id: "flow", label: "Overview", icon: LayoutDashboard },
-  { id: "forecast", label: "Forecast", icon: ChartSpline },
-  { id: "plan", label: "Devices", icon: Cable },
-] as const;
-const menu = computed(() =>
-  [...pages].sort((a, b) => Number(b.id === mainPage.value) - Number(a.id === mainPage.value)),
-);
-function scrollHome() {
-  window.scrollTo(0, 0);
-}
-function inspect(d?: Device) {
-  device.value = d;
-  modal.value = "plan";
-}
-function select(value: Variant) {
-  void Effect.runPromise(
-    Effect.promise(async () => {
-      await router.replace({ query: { ...route.query, variant: value }, hash: route.hash });
-      if (location.protocol === "file:") {
-        const url = new URL(location.href);
-        url.searchParams.set("variant", value);
-        history.replaceState(null, "", url);
-      }
-      window.scrollTo(0, 0);
-    }),
-  );
-}
+const language = useStorage("wattwerk-language", locale.value);
+const theme = useStorage("wattwerk-theme", "auto");
+const preferred = usePreferredDark();
+const dark = computed(() => (theme.value === "auto" ? preferred.value : theme.value === "dark"));
+const about = shallowRef(false);
+const navigation = {
+  overview: LayoutDashboard,
+  forecast: ChartSpline,
+  devices: Cable,
+  settings: Settings,
+  system: Server,
+};
+const setup = computed(() => !plan.value && config.value && needsSetup(config.value));
 watchEffect(() => {
-  document.documentElement.dataset.design = variant.value;
+  locale.value = language.value === "de" ? "de" : "en";
+  document.documentElement.lang = locale.value;
   document.documentElement.classList.toggle("dark", dark.value);
+  document.title =
+    "Wattwerk · " + t("ui." + (route.name === "device" ? "devices" : String(route.name)));
 });
 </script>
 <template>
-  <div class="shell">
-    <header>
-      <div class="wrap header-inner">
-        <Brand />
-        <nav aria-label="Home energy">
-          <button
-            v-for="page in menu"
-            :key="page.id"
-            :aria-current="page.id === mainPage ? 'page' : undefined"
-            @click="
-              page.id === mainPage
-                ? scrollHome()
-                : page.id === 'plan'
-                  ? inspect()
-                  : (modal = page.id)
-            "
-          >
-            <component :is="page.icon" />{{
-              page.id === mainPage && variant === "B" ? "Day planner" : page.label
-            }}
-          </button>
-        </nav>
-        <div class="tools">
-          <span>Demo · 12:00</span>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            :aria-label="dark ? 'Light mode' : 'Dark mode'"
-            @click="manual = !dark"
-            ><Sun v-if="dark" /><Moon v-else
-          /></Button>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label="About Wattwerk"
-            @click="modal = 'about'"
-            ><Info
-          /></Button>
-        </div>
-      </div>
-    </header>
-    <main class="wrap">
-      <Overview
-        v-if="variant === 'A'"
-        @inspect="inspect"
-        @plan="inspect()"
-        @price="modal = 'price'"
-      />
-      <Planner v-else-if="variant === 'B'" @inspect="inspect" />
-      <Devices v-else @forecast="modal = 'forecast'" />
-    </main>
-  </div>
-  <Dialog
-    :open="modal !== null"
-    @update:open="
-      (open) => {
-        if (!open) modal = null;
-      }
-    "
-  >
-    <DialogContent
-      :class="modal === 'plan' || modal === 'about' ? 'p-6 sm:max-w-md' : 'p-6 sm:max-w-2xl'"
-    >
-      <DialogHeader>
-        <DialogTitle>{{
-          modal === "about"
-            ? "About Wattwerk"
-            : modal === "plan"
-              ? (device?.name ?? "Edit today’s plan")
-              : "Wednesday, 16 September"
-        }}</DialogTitle>
-        <DialogDescription>{{
-          modal === "about"
-            ? "A home energy dashboard based on Akkudoktor-EOS and the work of its contributors."
-            : "Demo data. Changes stay in this tab until you reload."
-        }}</DialogDescription>
-      </DialogHeader>
-      <template v-if="modal === 'about'">
-        <p>
-          Explore a simulated day with solar panels, a home battery and three flexible loads. All
-          times are local to the example home. No devices are connected.
-        </p>
-        <p v-if="comparison" class="flex gap-2">
-          <PanelsTopLeft class="size-5 shrink-0" />Use the bottom arrows or your keyboard’s left and
-          right keys to compare designs.
-        </p>
-      </template>
-      <template v-else-if="modal === 'plan'">
-        <div v-for="d in device ? [device] : devices" :key="d.id" class="edit-row">
-          <DeviceIcon :device="d" />
-          <div>
-            <b>{{ d.name }}</b>
-            <p>{{ isSkipped(d) ? "Skipped today" : time(d.start) + " – " + time(d.end) }}</p>
-          </div>
-          <Button size="lg" variant="outline" @click="toggle(d)">{{
-            isSkipped(d) ? "Restore" : "Skip today"
-          }}</Button>
-        </div>
-        <p v-if="device">
-          {{ device.reason }} The scheduled cycle uses
-          {{ (device.kw * (device.end - device.start)).toFixed(1) }} kWh.
-        </p>
-        <Button size="lg" @click="modal = null"
-          ><CircleCheck data-icon="inline-start" />Done</Button
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <RouterLink to="/"><Brand /></RouterLink>
+      <nav class="main-nav" aria-label="Wattwerk">
+        <RouterLink
+          v-for="(icon, name) in navigation"
+          :key="name"
+          :to="{ name }"
+          :class="{
+            active: route.name === name || (name === 'devices' && route.name === 'device'),
+          }"
         >
-      </template>
-      <Flow v-else-if="modal === 'flow'" />
-      <Forecast v-else :price="modal === 'price'" />
-    </DialogContent>
+          <component :is="icon" />{{ t("ui." + name)
+          }}<i v-if="name === 'settings' && unsaved" :aria-label="t('ui.dirty')" />
+        </RouterLink>
+      </nav>
+      <div class="tools">
+        <Button
+          size="icon-lg"
+          variant="ghost"
+          :aria-label="t('ui.language')"
+          @click="language = locale === 'en' ? 'de' : 'en'"
+          >{{ locale === "en" ? "DE" : "EN" }}</Button
+        >
+        <Button
+          size="icon-lg"
+          variant="ghost"
+          :aria-label="t(dark ? 'ui.light' : 'ui.dark')"
+          @click="theme = dark ? 'light' : 'dark'"
+          ><Sun v-if="dark" /><Moon v-else
+        /></Button>
+        <Button size="icon-lg" variant="ghost" :aria-label="t('ui.about')" @click="about = true"
+          ><Info
+        /></Button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" :data-page="route.path">
+    <div v-if="loading" role="status" class="notice">
+      <LoaderCircle class="animate-spin" />{{ t("ui.loading") }}
+    </div>
+    <div v-if="loadError || incomplete" role="alert" class="notice warning">
+      <CloudOff v-if="offline" /><AlertCircle v-else />
+      <span
+        >{{ loadError || t("ui.partial") }}
+        <b v-if="loadError && config">{{ t("ui.cached") }}</b></span
+      >
+      <Button variant="outline" :disabled="!!busy" @click="refresh()">{{ t("ui.retry") }}</Button>
+    </div>
+    <div v-if="error" role="alert" class="notice warning">
+      <AlertCircle /><span>{{ error }}</span
+      ><Button variant="ghost" size="icon" :aria-label="t('ui.close')" @click="error = null"
+        ><X
+      /></Button>
+    </div>
+    <div v-if="busy" class="notice" role="status">
+      <LoaderCircle class="animate-spin" />{{ t(busy === "run" ? "ui.running" : "ui.saving") }}
+    </div>
+    <template v-if="config">
+      <div v-if="setup && route.name !== 'settings'" class="notice">
+        <Settings /><span>{{ t("ui.intro") }}</span
+        ><Button as-child><RouterLink to="/settings/setup">{{ t("ui.setup") }}</RouterLink></Button>
+      </div>
+      <div v-if="expired" class="notice warning"><AlertCircle />{{ t("ui.expired") }}</div>
+      <RouterView />
+    </template>
+  </main>
+  <Dialog v-model:open="about">
+    <DialogContent
+      ><DialogHeader
+        ><DialogTitle>{{ t("ui.about") }}</DialogTitle
+        ><DialogDescription>{{ t("ui.credit") }}</DialogDescription></DialogHeader
+      ></DialogContent
+    >
   </Dialog>
-  <Switcher v-if="comparison" :variant="variant" :blocked="!!modal" @select="select" />
 </template>

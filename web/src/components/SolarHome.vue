@@ -1,3 +1,6 @@
+<script setup lang="ts">
+defineProps<{ solar: boolean; vehicle: boolean }>();
+</script>
 <template>
   <svg viewBox="0 0 400 320" aria-hidden="true" class="villa">
     <defs>
@@ -107,7 +110,7 @@
     <path d="M144 76L263 24L341 119L216 174Z" fill="url(#roof)" />
     <path d="M63 113L144 76L216 174L341 119V126L214 182L143 88L63 121Z" fill="#1b304d" />
     <path d="M64 113L144 76L216 174" fill="none" stroke="#526982" stroke-width="3" />
-    <g transform="matrix(1 -.441 .72 .94 159 80)">
+    <g v-if="solar" transform="matrix(1 -.441 .72 .94 159 80)">
       <rect y="3" width="105" height="81" fill="#0c1a32" />
       <rect width="105" height="81" fill="url(#cells)" stroke="#e1edfc" stroke-width="1.5" />
       <path d="M0 0H43L2 81H0ZM64 0H79L37 81H23Z" opacity=".13" fill="#dcf4ff" />
@@ -125,7 +128,7 @@
     <path d="M232 198l47 20 86-38-48-20Z" fill="#f6fbff" />
     <path d="M241 198l38 16 77-34-39-16Z" fill="#a4b9ce" />
     <path d="M232 198v7l47 21 86-39v-7l-86 38Z" fill="#31465f" />
-    <g transform="matrix(1 .43 0 1 246 213)">
+    <g v-if="vehicle" transform="matrix(1 .43 0 1 246 213)">
       <rect width="23" height="34" rx="3" fill="#bbc9d8" />
       <rect x="-3" y="1" width="23" height="34" rx="3" fill="white" stroke="#c7d7e5" />
       <rect x="3" y="7" width="10" height="2.5" rx="1" fill="#18bc8b" />
