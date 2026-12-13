@@ -817,6 +817,126 @@
    }
   },
   {
+   "label": "ComputedInfo {'by_alias': True}",
+   "args": {
+    "model": "ComputedInfo",
+    "data": {
+     "x": 3
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": 3,
+      "Doubled": 6,
+      "tripled": 9
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"Doubled\":6,\"tripled\":9}"
+    }
+   }
+  },
+  {
+   "label": "ComputedInfo {'by_alias': True, 'mode': 'json'}",
+   "args": {
+    "model": "ComputedInfo",
+    "data": {
+     "x": 3
+    },
+    "options": {
+     "by_alias": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": 3,
+      "Doubled": 6,
+      "tripled": 9
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"Doubled\":6,\"tripled\":9}"
+    }
+   }
+  },
+  {
+   "label": "ComputedInfo {'include': ['set', 'doubled'], 'by_alias': True}",
+   "args": {
+    "model": "ComputedInfo",
+    "data": {
+     "x": 3
+    },
+    "options": {
+     "include": ["set", "doubled"],
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "Doubled": 6
+     }
+    },
+    "json": {
+     "ok": "{\"Doubled\":6}"
+    }
+   }
+  },
+  {
+   "label": "ComputedInfo {'exclude': ['set', 'Doubled'], 'by_alias': True}",
+   "args": {
+    "model": "ComputedInfo",
+    "data": {
+     "x": 3
+    },
+    "options": {
+     "exclude": ["set", "Doubled"],
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": 3,
+      "Doubled": 6,
+      "tripled": 9
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"Doubled\":6,\"tripled\":9}"
+    }
+   }
+  },
+  {
+   "label": "ComputedInfo {'exclude': ['set', 'doubled']}",
+   "args": {
+    "model": "ComputedInfo",
+    "data": {
+     "x": 3
+    },
+    "options": {
+     "exclude": ["set", "doubled"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": 3,
+      "tripled": 9
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"tripled\":9}"
+    }
+   }
+  },
+  {
    "label": "AnyField pairs {'include': {'x': {-1}}} {}",
    "args": {
     "model": "AnyField",

@@ -118,14 +118,24 @@
      {
       "name": "area",
       "return_type": "float",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Width times height.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
       "repr": true
      },
      {
       "name": "tag_count",
       "return_type": "int",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "The number of tags.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
       "repr": true
      }
@@ -565,6 +575,70 @@
       "return_type": "Optional[float]"
      }
     ]
+   }
+  },
+  {
+   "label": "ComputedInfo",
+   "args": {
+    "model": "ComputedInfo"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "x",
+      "required": false,
+      "default": 2,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "doubled",
+      "return_type": "int",
+      "alias": "Doubled",
+      "alias_priority": 2,
+      "title": "Twice",
+      "description": "Two times x.",
+      "examples": ["list", 4],
+      "deprecated": "use x",
+      "json_schema_extra": {
+       "unit": "x"
+      },
+      "repr": false
+     },
+     {
+      "name": "tripled",
+      "return_type": "int",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Three times ``x``.",
+      "examples": null,
+      "deprecated": "True",
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {},
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   }
  ]

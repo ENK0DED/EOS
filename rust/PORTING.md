@@ -4684,6 +4684,14 @@ that was made to the port, and the first call that then failed.
   warning in Python. EOS has one field serializer, `-> str`
   (`config/configabc.py:283`). Case `pydantic/features/serialization/validate`
   (`SerializerReturns`, `SerializerReturnsConstants`) and `pydantic/features/describe`.
+- **The declaration of a computed field** (`ModelBuilder::computed_alias`, `computed_title`,
+  `computed_examples`, `computed_deprecated`, `computed_json_schema_extra`, `computed_repr`)
+  states what `@computed_field(...)` states; its description is the docstring where none is
+  given, and `alias_priority` is 2 where it has an alias. The alias is the key of a dump by
+  alias, while `include` and `exclude` name the property (`ComputedFields.serialize`);
+  `repr=False` leaves the field out of `repr` and `str`, which then do not call the property.
+  A deprecated computed field warns when it is read, and the warning is not ported. Cases
+  `pydantic/features/describe`, `dump` and `serialization/validate` (`ComputedInfo`).
 - **Generic models** (`TypeVar::unbound`, `TypeVar::bound`, `TypeVar::constrained`,
   `ModelBuilder::generic_of`): a field typed by a type variable validates as `Any` when
   the variable is unbound, as its bound when it has one, and as the union of its

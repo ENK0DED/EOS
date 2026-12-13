@@ -497,7 +497,12 @@
      {
       "name": "pv_prognose_wh",
       "return_type": "list[float]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Deprecated: Use pv_forecast_wh instead.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": {
        "deprecated": true
       },
@@ -506,7 +511,12 @@
      {
       "name": "strompreis_euro_pro_wh",
       "return_type": "list[float]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Deprecated: Use electricity_price_per_wh instead.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": {
        "deprecated": true
       },
@@ -515,7 +525,12 @@
      {
       "name": "einspeiseverguetung_euro_pro_wh",
       "return_type": "Union[list[float], float]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Deprecated: Use feed_in_tariff_per_wh instead.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": {
        "deprecated": true
       },
@@ -524,7 +539,12 @@
      {
       "name": "preis_euro_pro_wh_akku",
       "return_type": "float",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Deprecated: Use price_per_wh_battery instead.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": {
        "deprecated": true
       },
@@ -533,7 +553,12 @@
      {
       "name": "gesamtlast",
       "return_type": "list[float]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Deprecated: Use total_load instead.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": {
        "deprecated": true
       },

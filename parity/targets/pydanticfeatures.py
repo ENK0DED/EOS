@@ -1051,6 +1051,32 @@ class Computed(BaseModel):
         return ",".join(tags)
 
 
+class ComputedInfo(BaseModel):
+    """Computed fields with an alias, a title, examples, a deprecation and ``repr=False``."""
+
+    x: int = 2
+
+    @computed_field(  # type: ignore[prop-decorator]
+        alias="Doubled",
+        title="Twice",
+        description="Two times x.",
+        examples=[4],
+        deprecated="use x",
+        json_schema_extra={"unit": "x"},
+        repr=False,
+    )
+    @property
+    def doubled(self) -> int:
+        """Two times ``x``, under an alias."""
+        return 2 * self.x
+
+    @computed_field(deprecated=True)  # type: ignore[prop-decorator]
+    @property
+    def tripled(self) -> int:
+        """Three times ``x``."""
+        return 3 * self.x
+
+
 class SerializerReturns(BaseModel):
     """Field serializers that return their value, with different return annotations.
 
@@ -1327,7 +1353,7 @@ MODELS: dict[str, type[BaseModel]] = {
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         BeforeModelEnum, Series, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
-        SerializerReturns, SerializerReturnsConstants,
+        SerializerReturns, SerializerReturnsConstants, ComputedInfo,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
@@ -2785,6 +2811,7 @@ def record() -> list[Case]:
     for model in ("SerializerReturns", "SerializerReturnsConstants"):
         returns = [{key: value for key in SerializerReturns.model_fields} for value in special]
         _calls(serialization, model, [(f"all={v['typed']!r}", v) for v in returns])
+    _calls(serialization, "ComputedInfo", [("{}", {}), ("x=5", {"x": 5})])
     raising_inputs = [{}, {"n": 0}, {"tag": "bad"}, {"n": 0, "tag": "bad"}]
     _calls(serialization, "Raising", [(repr(v), v) for v in raising_inputs])
     unprintable = {"x": NeedsField.model_construct()}  # type: ignore[call-arg]
@@ -2802,7 +2829,7 @@ def record() -> list[Case]:
         "model_fields, model_computed_fields and the decorators of the feature models, as "
         "the Rust declarations state them.",
     )
-    for model in ("Computed", "SerializerReturns", "SerializerReturnsConstants"):
+    for model in ("Computed", "SerializerReturns", "SerializerReturnsConstants", "ComputedInfo"):
         descriptions.call(model, model)
     cases.append(descriptions)
     reprs = Case(
@@ -3151,6 +3178,11 @@ def record() -> list[Case]:
     for option in ({}, {"exclude_unset": True}, {"by_alias": True}, {"exclude": encode({"area"})},
                    {"exclude_computed_fields": True}, {"exclude_computed_fields": True, "mode": "json"}):  # fmt: skip
         dumps.call(f"Computed {option!r}", "Computed", {"width": 4.0}, option)
+    # An alias of a computed field is its key by alias; include and exclude name the property.
+    for option in ({"by_alias": True}, {"by_alias": True, "mode": "json"},
+                   {"include": _names("doubled"), "by_alias": True}, {"exclude": _names("Doubled"), "by_alias": True},
+                   {"exclude": _names("doubled")}):  # fmt: skip
+        dumps.call(f"ComputedInfo {option!r}", "ComputedInfo", {"x": 3}, option)
     excluded_inputs: list[Any] = [{}, {"threshold": None, "missing": {}}, {"threshold": 1.5, "missing": {"a": [1]}},
                                   {"ratio": 0}, {"ratio": -1}, {"raw": b"\xff", "ratio": 0},
                                   {"ratio": 0, "raw": b"\xff"}]  # fmt: skip

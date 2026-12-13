@@ -1705,6 +1705,94 @@
    }
   },
   {
+   "label": "ComputedInfo python {}",
+   "args": {
+    "model": "ComputedInfo",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ComputedInfo(x=2, tripled=6)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ComputedInfo",
+      {
+       "x": 2
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 2,
+       "doubled": 4,
+       "tripled": 6
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 2,
+       "doubled": 4,
+       "tripled": 6
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":2,\"doubled\":4,\"tripled\":6}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ComputedInfo python x=5",
+   "args": {
+    "model": "ComputedInfo",
+    "data": {
+     "x": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ComputedInfo(x=5, tripled=15)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "ComputedInfo",
+      {
+       "x": 5
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 5,
+       "doubled": 10,
+       "tripled": 15
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 5,
+       "doubled": 10,
+       "tripled": 15
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":5,\"doubled\":10,\"tripled\":15}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "Raising python {}",
    "args": {
     "model": "Raising",

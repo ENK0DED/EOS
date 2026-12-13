@@ -906,11 +906,19 @@ pub struct ComputedField {
     pub return_type: Type,
     /// The property: what it raises propagates out of `repr` and the dumps.
     pub func: TryInstanceFn,
+    /// `alias`: the key of a dump by alias (`include` and `exclude` name the property).
+    pub alias: Option<String>,
+    /// `title`.
+    pub title: Option<String>,
     /// `description`: given, or the docstring of the property.
     pub description: Option<String>,
+    /// `examples`.
+    pub examples: Option<Value>,
+    /// `deprecated`: the message, `"True"` for `deprecated=True`.
+    pub deprecated: Option<String>,
     /// `json_schema_extra` (a dict).
     pub json_schema_extra: Option<Value>,
-    /// `repr` (true by default).
+    /// `repr` (true by default): `repr` and `str` leave the field out where false.
     pub repr: bool,
 }
 
@@ -1165,21 +1173,61 @@ impl ModelBuilder {
             name: name.to_owned(),
             return_type,
             func: Arc::new(func),
+            alias: None,
+            title: None,
             description: description.map(str::to_owned),
+            examples: None,
+            deprecated: None,
             json_schema_extra: None,
             repr: true,
         });
         self
     }
 
+    /// Changes the computed field declared last.
+    fn last_computed(mut self, change: impl FnOnce(&mut ComputedField)) -> Self {
+        if let Some(computed) = self.computed.last_mut() {
+            change(computed);
+        }
+        self
+    }
+
+    /// `@computed_field(alias=...)`: the alias of the computed field declared last.
+    #[must_use]
+    pub fn computed_alias(self, alias: &str) -> Self {
+        self.last_computed(|c| c.alias = Some(alias.to_owned()))
+    }
+
+    /// `@computed_field(title=...)`: the title of the computed field declared last.
+    #[must_use]
+    pub fn computed_title(self, title: &str) -> Self {
+        self.last_computed(|c| c.title = Some(title.to_owned()))
+    }
+
+    /// `@computed_field(examples=[...])`: the examples of the computed field declared last.
+    #[must_use]
+    pub fn computed_examples(self, examples: Vec<Value>) -> Self {
+        self.last_computed(|c| c.examples = Some(Value::List(examples)))
+    }
+
+    /// `@computed_field(deprecated=...)`: the message of the computed field declared last,
+    /// `"True"` for `deprecated=True`.
+    #[must_use]
+    pub fn computed_deprecated(self, message: &str) -> Self {
+        self.last_computed(|c| c.deprecated = Some(message.to_owned()))
+    }
+
+    /// `@computed_field(repr=False)` for the computed field declared last.
+    #[must_use]
+    pub fn computed_repr(self, repr: bool) -> Self {
+        self.last_computed(|c| c.repr = repr)
+    }
+
     /// `@computed_field(json_schema_extra=...)`: the `json_schema_extra` of the computed
     /// field declared last.
     #[must_use]
-    pub fn computed_json_schema_extra(mut self, json_schema_extra: Value) -> Self {
-        if let Some(computed) = self.computed.last_mut() {
-            computed.json_schema_extra = Some(json_schema_extra);
-        }
-        self
+    pub fn computed_json_schema_extra(self, json_schema_extra: Value) -> Self {
+        self.last_computed(|c| c.json_schema_extra = Some(json_schema_extra))
     }
 
     /// `@field_serializer(*fields)` in mode plain.

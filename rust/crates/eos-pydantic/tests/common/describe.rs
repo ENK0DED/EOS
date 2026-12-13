@@ -97,7 +97,18 @@ pub fn description(class: &ModelClass) -> Golden {
                     "return_type",
                     Golden::Str(annotation_text(&computed.return_type)),
                 ),
+                ("alias", optional_str(computed.alias.as_ref())),
+                (
+                    "alias_priority",
+                    computed
+                        .alias
+                        .as_ref()
+                        .map_or(Golden::Null, |_| Golden::Int(2)),
+                ),
+                ("title", optional_str(computed.title.as_ref())),
                 ("description", optional_str(computed.description.as_ref())),
+                ("examples", optional_value(computed.examples.as_ref())),
+                ("deprecated", optional_str(computed.deprecated.as_ref())),
                 (
                     "json_schema_extra",
                     optional_value(computed.json_schema_extra.as_ref()),

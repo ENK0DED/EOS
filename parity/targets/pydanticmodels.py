@@ -219,7 +219,12 @@ def _computed_description(name: str, info: ComputedFieldInfo) -> dict[str, Any]:
     return {
         "name": name,
         "return_type": _type_text(info.return_type),
+        "alias": info.alias,
+        "alias_priority": info.alias_priority,
+        "title": info.title,
         "description": info.description,
+        "examples": None if info.examples is None else encode(info.examples),
+        "deprecated": None if info.deprecated is None else str(info.deprecated),
         "json_schema_extra": None
         if info.json_schema_extra is None
         else encode(info.json_schema_extra),

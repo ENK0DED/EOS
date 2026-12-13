@@ -1094,8 +1094,13 @@ fn model_entries(
             if options.exclude_none && matches!(value, Value::None) {
                 continue;
             }
+            // `ComputedField::serialize`: the alias by alias, the property name otherwise.
+            let key = match (&computed.alias, options.by_alias) {
+                (Some(alias), true) => alias.clone(),
+                _ => computed.name.clone(),
+            };
             entries.push(Ok(Entry {
-                key: computed.name.clone(),
+                key,
                 value,
                 include: next_include,
                 exclude: next_exclude,

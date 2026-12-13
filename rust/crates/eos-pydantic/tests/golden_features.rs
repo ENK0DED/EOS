@@ -1499,6 +1499,32 @@ fn registry() -> &'static Registry {
                 .field_serializer(&["optional"], "keep_optional", keep)
                 .serializer_return_type(Type::optional(Type::Float))
         };
+        let int_of = |model: &ModelInstance| match model.get("x") {
+            Some(Value::Int(x)) => x.as_i64().expect("a small int"),
+            other => panic!("not an int: {other:?}"),
+        };
+        let computed_info = ModelBuilder::new("ComputedInfo")
+            .field("x", Type::Int, Field::default(2))
+            .computed_field("doubled", Type::Int, Some("Two times x."), move |model| {
+                Value::from(2 * int_of(model))
+            })
+            .computed_alias("Doubled")
+            .computed_title("Twice")
+            .computed_examples(vec![Value::from(4)])
+            .computed_deprecated("use x")
+            .computed_json_schema_extra(Value::Dict(Dict::from_str_pairs(vec![(
+                "unit".to_owned(),
+                Value::from("x"),
+            )])))
+            .computed_repr(false)
+            .computed_field(
+                "tripled",
+                Type::Int,
+                Some("Three times ``x``."),
+                move |model| Value::from(3 * int_of(model)),
+            )
+            .computed_deprecated("True")
+            .build();
         let serializer_returns_null = serializer_returns("SerializerReturns", InfNan::Null).build();
         let serializer_returns_constants =
             serializer_returns("SerializerReturnsConstants", InfNan::Constants)
@@ -1859,6 +1885,7 @@ fn registry() -> &'static Registry {
             &computed,
             &serializer_returns_null,
             &serializer_returns_constants,
+            &computed_info,
             &dumped,
             &float_defaults,
             &depth_inner,
