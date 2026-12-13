@@ -207,20 +207,83 @@ fn cannot_subtract_datetime() -> PdError {
     PdError::type_error("Cannot subtract datetime from offset.")
 }
 
-/// `DateOffset + timedelta64`: `relativedelta` refuses the `datetime.timedelta`.
-fn date_offset_and_timedelta() -> PdError {
-    PdError::type_error("unsupported operand type(s) for +: 'DateOffset' and 'datetime.timedelta'")
+/// What `Day` adds: `np.timedelta64(n, "D")`, as `Timedelta(...)` reads it.
+enum DayDelta {
+    /// `np.timedelta64(NPY_NAT, "D")` is `NaT`.
+    NaT,
+    /// The day count in seconds (`D` is no unit of `Timedelta`).
+    Delta(Timedelta),
+    /// `n * 86400` leaves `int64`: `Timedelta(...)` raises `OutOfBoundsTimedelta`, which
+    /// the binary methods of `Timedelta` take for `NotImplemented`.
+    Beyond,
 }
 
-/// `Timedelta(np.timedelta64(n, "D"))`, which `Day` adds to a timedelta: `D` is no
-/// supported unit, so the value is cast to seconds.
-fn day_timedelta(n: i64) -> PdResult<Timedelta> {
-    let seconds = n.checked_mul(86_400).ok_or_else(|| {
-        PdError::not_implemented(format!(
-            "Day({n}) is beyond a timedelta64 in seconds: the error is not ported"
+fn day_delta(n: i64) -> PdResult<DayDelta> {
+    if n == NAT {
+        return Ok(DayDelta::NaT);
+    }
+    match n.checked_mul(86_400) {
+        Some(seconds) => Timedelta::from_value_and_reso(seconds, Reso::S).map(DayDelta::Delta),
+        None => Ok(DayDelta::Beyond),
+    }
+}
+
+/// `other + np.timedelta64(n, "D")` for a `Timedelta` (`Day._add_timedelta`):
+/// `Timedelta.__add__`, and where it refuses the day count, NumPy's `TypeError`.
+fn timedelta_plus_days(b: &Timedelta, n: i64) -> PdResult<Outcome> {
+    match day_delta(n)? {
+        DayDelta::NaT => Ok(Outcome::NaT),
+        DayDelta::Delta(days) => present_timedelta(b.add(&days)),
+        DayDelta::Beyond => Err(PdError::type_error(
+            "unsupported operand type(s) for +: 'Timedelta' and 'int'",
+        )),
+    }
+}
+
+/// `tick + np.timedelta64(n, "D")` (`Day._add_timedelta`): `Tick.__add__`, whose
+/// `_add_timedelta` converts the tick before `Timedelta.__radd__` reads the day count.
+fn tick_plus_days(tick: &Offset, n: i64) -> PdResult<Outcome> {
+    let result = tick.as_timedelta().and_then(|delta| match day_delta(n)? {
+        DayDelta::NaT => Ok(Outcome::NaT),
+        DayDelta::Delta(days) => present_timedelta(days.add(&delta)),
+        DayDelta::Beyond => Err(PdError::type_error(
+            "unsupported operand type(s) for +: 'numpy.timedelta64' and 'Timedelta'",
+        )),
+    });
+    add_overflow(tick, || Ok(format!("{n} days")), result)
+}
+
+/// `DateOffset + np.timedelta64(n, "D")`: NumPy hands `relativedelta` the value of
+/// `td64.item()`, a `datetime.timedelta` within its range of days, an int beyond, and
+/// `None` for `NaT`, and both refuse.
+fn date_offset_plus_days(n: i64) -> PdError {
+    let item = if n == NAT {
+        "NoneType"
+    } else if n.unsigned_abs() <= 999_999_999 {
+        "datetime.timedelta"
+    } else {
+        "int"
+    };
+    PdError::type_error(format!(
+        "unsupported operand type(s) for +: 'DateOffset' and '{item}'"
+    ))
+}
+
+/// The `except OverflowError` of `Tick.__add__` around `_add_dispatch`.
+fn add_overflow(
+    tick: &Offset,
+    other: impl FnOnce() -> PdResult<String>,
+    result: PdResult<Outcome>,
+) -> PdResult<Outcome> {
+    match result {
+        Err(error) if error.is_overflow_error() => Err(PdError::overflow(format!(
+            "the add operation between {} and {} will overflow",
+            tick.repr(),
+            other()?
         ))
-    })?;
-    Timedelta::from_value_and_reso(seconds, Reso::S)
+        .from_cause(error)),
+        result => result,
+    }
 }
 
 fn timestamp(result: PdResult<Option<Timestamp>>) -> PdResult<Outcome> {
@@ -239,14 +302,6 @@ fn quotient(result: PdResult<Option<i128>>) -> PdResult<Outcome> {
     result.map(|q| q.map_or(Outcome::Float(f64::NAN), Outcome::Int))
 }
 
-/// `_wrap_timedelta_result`: a timedelta quotient of a tick becomes a tick again.
-fn tick_quotient(result: PdResult<Option<Timedelta>>) -> PdResult<Outcome> {
-    match result? {
-        Some(delta) => delta_to_tick(&delta).map(Outcome::Offset),
-        None => Ok(Outcome::NaT),
-    }
-}
-
 /// `type(self)(self.n - other.n, **self.kwds)` of `BaseOffset.__sub__`.
 fn same_class_difference(left: &Offset, right: &Offset) -> PdResult<Outcome> {
     let n = offset_n(&BigInt::from(left.n()).add(&BigInt::from(right.n()).neg()))?;
@@ -257,206 +312,236 @@ fn same_class_difference(left: &Offset, right: &Offset) -> PdResult<Outcome> {
     }))
 }
 
+/// The result of one Python operator method: `None` for `NotImplemented`.
+type Slot = PdResult<Option<Outcome>>;
+
 /// `left <op> right`.
+///
+/// Python's dispatch: the method of `left` (`__add__`, ...), where it returns
+/// `NotImplemented` the reflected method of `right` (`__radd__`, ...) unless both have
+/// the same type, and the `TypeError` where neither handles the pair. An error of the
+/// first method ends the operation.
 ///
 /// # Errors
 ///
 /// The `TypeError` Python raises where neither operand supports the pair, the errors of
 /// the operation that runs, and `NotImplementedError` for arithmetic of two numbers.
 pub fn binary(left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
-    use BinOp::{Add, Mul, Sub};
     if left.is_number() && right.is_number() {
         return Err(PdError::not_implemented(
             "arithmetic of two Python numbers is not ported",
         ));
     }
-    match (left, right) {
-        (Scalar::NaT, _) => nat_left(left, op, right),
-        (_, Scalar::NaT) => nat_right(left, op, right),
-        (Scalar::Timestamp(a), _) => match (op, right) {
-            (Add, Scalar::Timedelta(b)) => timestamp(a.add_timedelta(b)),
-            (Sub, Scalar::Timedelta(b)) => timestamp(a.sub_timedelta(b)),
-            (Add, Scalar::Offset(o)) => timestamp(o.add_to(Some(a))),
-            (Sub, Scalar::Offset(o)) => timestamp(o.subtract_from(Some(a))),
-            (Sub, Scalar::Timestamp(b)) => timedelta(a.sub_timestamp(b)),
-            (Add | Sub, Scalar::Int(_)) => Err(integer_with_timestamp()),
-            _ => Err(unsupported(left, op, right)),
-        },
-        (Scalar::Timedelta(a), _) => timedelta_left(a, left, op, right),
-        (Scalar::Offset(o), _) => offset_left(o, left, op, right),
-        (Scalar::Int(k), _) => match (op, right) {
-            (Add, Scalar::Timestamp(_)) => Err(integer_with_timestamp()),
-            (Mul, Scalar::Timedelta(b)) => timedelta(b.mul(Number::Int(*k))),
-            (Mul, Scalar::Offset(o)) => o.mul_int(*k).map(Outcome::Offset),
-            _ => Err(unsupported(left, op, right)),
-        },
-        (Scalar::Float(x), _) => match (op, right) {
-            (Mul, Scalar::Timedelta(b)) => timedelta(b.mul(Number::Float(*x))),
-            // `Timedelta.__radd__` and `__rsub__` take `nan` for `NaT`.
-            (Add | Sub, Scalar::Timedelta(_)) if x.is_nan() => Ok(Outcome::NaT),
-            (Mul, Scalar::Offset(o @ Offset::Tick(..))) => o.mul_float(*x).map(Outcome::Offset),
-            _ => Err(unsupported(left, op, right)),
-        },
+    if let Some(result) = method(left, op, right, false)? {
+        return Ok(result);
+    }
+    if left.type_name() != right.type_name()
+        && let Some(result) = method(right, op, left, true)?
+    {
+        return Ok(result);
+    }
+    Err(unsupported(left, op, right))
+}
+
+/// `type(this).__op__(this, other)`, or the reflected `__rop__` where `reflected`.
+fn method(this: &Scalar, op: BinOp, other: &Scalar, reflected: bool) -> Slot {
+    match this {
+        Scalar::NaT => Ok(nat_method(op, other, reflected)),
+        Scalar::Timestamp(a) => timestamp_method(a, op, other, reflected),
+        Scalar::Timedelta(a) => timedelta_method(a, op, other, reflected),
+        Scalar::Offset(o) => offset_method(o, op, other, reflected),
+        // `int` and `float` return `NotImplemented` for every pandas operand.
+        Scalar::Int(_) | Scalar::Float(_) => Ok(None),
     }
 }
 
-/// `NaT <op> right` (`NaTType.__add__`, ...).
-fn nat_left(left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
-    match (op, right) {
-        (BinOp::Add | BinOp::Sub, Scalar::Float(_)) => Err(unsupported(left, op, right)),
-        (BinOp::Add | BinOp::Sub, _) => Ok(Outcome::NaT),
-        (BinOp::Mul | BinOp::TrueDiv | BinOp::FloorDiv, Scalar::Int(_) | Scalar::Float(_)) => {
-            Ok(Outcome::NaT)
-        }
-        (BinOp::TrueDiv, Scalar::Timedelta(_) | Scalar::NaT | Scalar::Offset(Offset::Tick(..)))
-        | (BinOp::FloorDiv, Scalar::Timedelta(_) | Scalar::NaT) => Ok(Outcome::Float(f64::NAN)),
-        _ => Err(unsupported(left, op, right)),
-    }
-}
-
-/// `left <op> NaT` for a `left` other than `NaT`.
-fn nat_right(left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
-    match (left, op) {
-        // `BaseOffset._add_dispatch`: `NaT` in, `NaT` out.
-        (Scalar::Offset(o), BinOp::Add) => timestamp(o.add_to(None)),
-        (Scalar::Timedelta(a), BinOp::TrueDiv) => a.truediv(None).map(Outcome::Float),
-        (Scalar::Timedelta(a), BinOp::FloorDiv) => quotient(a.floordiv(None)),
-        (Scalar::Timestamp(_) | Scalar::Timedelta(_), BinOp::Add | BinOp::Sub)
-        | (Scalar::Int(_), BinOp::Add | BinOp::Sub | BinOp::Mul)
-        | (Scalar::Float(_), BinOp::Mul) => Ok(Outcome::NaT),
-        (Scalar::Offset(Offset::Tick(..)), BinOp::TrueDiv) => Ok(Outcome::Float(f64::NAN)),
-        // `NaT` is a `datetime`.
-        (Scalar::Offset(_), BinOp::Sub) => Err(cannot_subtract_datetime()),
-        _ => Err(unsupported(left, op, right)),
-    }
-}
-
-/// `timedelta <op> right` for a `right` other than `NaT`.
-fn timedelta_left(a: &Timedelta, left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
-    match (op, right) {
-        (BinOp::Add, Scalar::Timedelta(b)) => present_timedelta(a.add(b)),
-        (BinOp::Sub, Scalar::Timedelta(b)) => present_timedelta(a.sub(b)),
-        // `_validate_ops_compat` takes `nan` for `NaT`.
-        (BinOp::Add | BinOp::Sub, Scalar::Float(x)) if x.is_nan() => Ok(Outcome::NaT),
-        // `Timestamp.__radd__`.
-        (BinOp::Add, Scalar::Timestamp(b)) => timestamp(b.add_timedelta(a)),
-        (BinOp::Add, Scalar::Offset(o @ Offset::Tick(..))) => {
-            present_timedelta(a.add(&o.as_timedelta()?))
-        }
-        (BinOp::Sub, Scalar::Offset(o @ Offset::Tick(..))) => {
-            present_timedelta(a.sub(&o.as_timedelta()?))
-        }
-        // `Day.__radd__` and `Day.__rsub__`: `td + np.timedelta64(±n, "D")`.
-        (BinOp::Add, Scalar::Offset(Offset::Day(n))) => {
-            present_timedelta(a.add(&day_timedelta(*n)?))
-        }
-        (BinOp::Sub, Scalar::Offset(Offset::Day(n))) => {
-            present_timedelta(a.add(&day_timedelta(Offset::Day(*n).neg()?.n())?))
-        }
-        (BinOp::Mul, Scalar::Int(_) | Scalar::Float(_)) => {
-            timedelta(a.mul(right.number().unwrap_or(Number::Int(0))))
-        }
-        (BinOp::TrueDiv, Scalar::Timedelta(b)) => a.truediv(Some(b)).map(Outcome::Float),
-        (BinOp::TrueDiv, Scalar::Offset(o @ Offset::Tick(..))) => {
-            a.truediv(Some(&o.as_timedelta()?)).map(Outcome::Float)
-        }
-        (BinOp::TrueDiv, Scalar::Int(_) | Scalar::Float(_)) => {
-            timedelta(a.div_number(right.number().unwrap_or(Number::Int(0))))
-        }
-        (BinOp::FloorDiv, Scalar::Timedelta(b)) => quotient(a.floordiv(Some(b))),
-        (BinOp::FloorDiv, Scalar::Offset(o @ Offset::Tick(..))) => {
-            quotient(a.floordiv(Some(&o.as_timedelta()?)))
-        }
-        (BinOp::FloorDiv, Scalar::Int(_) | Scalar::Float(_)) => {
-            timedelta(a.floordiv_number(right.number().unwrap_or(Number::Int(0))))
-        }
-        _ => Err(unsupported(left, op, right)),
-    }
-}
-
-/// `offset <op> right` for a `right` other than `NaT`.
-fn offset_left(o: &Offset, left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
-    match (op, right) {
-        (BinOp::Add, Scalar::Timestamp(ts)) => timestamp(o.add_to(Some(ts))),
-        (BinOp::Sub, Scalar::Timestamp(_)) => Err(cannot_subtract_datetime()),
-        (BinOp::Mul, Scalar::Int(k)) => o.mul_int(*k).map(Outcome::Offset),
-        (BinOp::Mul, Scalar::Float(x)) if matches!(o, Offset::Tick(..)) => {
-            o.mul_float(*x).map(Outcome::Offset)
-        }
-        (BinOp::Mul, Scalar::Offset(other)) => Err(PdError::type_error(format!(
-            "Cannot multiply {} with {}.",
-            offset_class(o),
-            offset_class(other)
-        ))),
-        _ => match o {
-            Offset::Tick(..) => tick_left(o, left, op, right),
-            Offset::Day(n) => day_left(*n, o, left, op, right),
-            Offset::DateOffset { .. } => match (op, right) {
-                (BinOp::Add | BinOp::Sub, Scalar::Offset(Offset::Day(_))) => {
-                    Err(date_offset_and_timedelta())
-                }
-                (BinOp::Sub, Scalar::Offset(other @ Offset::DateOffset { .. })) => {
-                    same_class_difference(o, other)
-                }
-                _ => Err(unsupported(left, op, right)),
-            },
-        },
-    }
-}
-
-/// `tick <op> right` beyond the operations every offset shares.
-fn tick_left(o: &Offset, left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
-    match (op, right) {
-        (BinOp::Add, Scalar::Offset(other @ Offset::Tick(..))) => {
-            o.add_tick(other).map(Outcome::Offset)
-        }
-        (BinOp::Sub, Scalar::Offset(other @ Offset::Tick(b, _))) => match o {
-            Offset::Tick(a, _) if a == b => same_class_difference(o, other),
-            // `other.__rsub__(self)`: `(-other) + self`.
-            _ => other.neg()?.add_tick(o).map(Outcome::Offset),
-        },
-        // `Tick._add_timedelta`: `other + self._as_pd_timedelta`.
-        (BinOp::Add, Scalar::Timedelta(b)) => present_timedelta(b.add(&o.as_timedelta()?)),
-        // `Timedelta.__rsub__`.
-        (BinOp::Sub, Scalar::Timedelta(b)) => present_timedelta(o.as_timedelta()?.sub(b)),
-        // `Day.__radd__` and `Day.__rsub__`: `np.timedelta64(±n, "D") + Timedelta(tick)`.
-        (BinOp::Add, Scalar::Offset(Offset::Day(n))) => {
-            present_timedelta(day_timedelta(*n)?.add(&o.as_timedelta()?))
-        }
-        (BinOp::Sub, Scalar::Offset(Offset::Day(n))) => {
-            present_timedelta(day_timedelta(Offset::Day(*n).neg()?.n())?.add(&o.as_timedelta()?))
-        }
-        (BinOp::TrueDiv, Scalar::Timedelta(b)) => {
-            o.as_timedelta()?.truediv(Some(b)).map(Outcome::Float)
-        }
-        (BinOp::TrueDiv, Scalar::Offset(other @ Offset::Tick(..))) => o
-            .as_timedelta()?
-            .truediv(Some(&other.as_timedelta()?))
-            .map(Outcome::Float),
-        (BinOp::TrueDiv, Scalar::Int(_) | Scalar::Float(_)) => tick_quotient(
-            o.as_timedelta()?
-                .div_number(right.number().unwrap_or(Number::Int(0))),
+/// The methods of `NaTType`: a `datetime` for `+` and `-` (`__rsub__` is `__sub__`),
+/// `_nat_divide_op` and `_nat_rdivide_op` for the divisions. A tick is no `timedelta`,
+/// so `NaT` leaves it to the tick's methods.
+fn nat_method(op: BinOp, other: &Scalar, reflected: bool) -> Option<Outcome> {
+    use Scalar as S;
+    let answers = match (op, reflected) {
+        (BinOp::Add | BinOp::Sub, _) => matches!(
+            other,
+            S::Timestamp(_) | S::Timedelta(_) | S::NaT | S::Int(_)
         ),
-        // `Timedelta.__rfloordiv__`.
-        (BinOp::FloorDiv, Scalar::Timedelta(b)) => quotient(o.as_timedelta()?.floordiv(Some(b))),
-        _ => Err(unsupported(left, op, right)),
+        (BinOp::Mul, _) => other.is_number(),
+        (BinOp::TrueDiv | BinOp::FloorDiv, false) => {
+            if other.is_number() {
+                return Some(Outcome::NaT);
+            }
+            matches!(other, S::Timedelta(_) | S::NaT)
+        }
+        (BinOp::TrueDiv | BinOp::FloorDiv, true) => {
+            return matches!(other, S::Timedelta(_)).then_some(Outcome::Float(f64::NAN));
+        }
+    };
+    answers.then_some(match op {
+        BinOp::TrueDiv | BinOp::FloorDiv => Outcome::Float(f64::NAN),
+        _ => Outcome::NaT,
+    })
+}
+
+/// `_Timestamp.__add__`, `__radd__` and `__sub__`: a tick is converted as a `Timedelta`
+/// (`ts - tick` is `ts + (-tick)`); the other offsets are left to their own methods.
+fn timestamp_method(a: &Timestamp, op: BinOp, other: &Scalar, reflected: bool) -> Slot {
+    let result = match (op, reflected, other) {
+        (BinOp::Add, _, Scalar::Timedelta(b)) => timestamp(a.add_timedelta(b)),
+        (BinOp::Add, _, Scalar::Offset(o @ Offset::Tick(..))) => timestamp(o.add_to(Some(a))),
+        (BinOp::Add, _, Scalar::Int(_)) | (BinOp::Sub, false, Scalar::Int(_)) => {
+            Err(integer_with_timestamp())
+        }
+        (BinOp::Sub, false, Scalar::NaT) => Ok(Outcome::NaT),
+        (BinOp::Sub, false, Scalar::Timedelta(b)) => timestamp(a.sub_timedelta(b)),
+        (BinOp::Sub, false, Scalar::Offset(o @ Offset::Tick(..))) => {
+            timestamp(o.subtract_from(Some(a)))
+        }
+        (BinOp::Sub, false, Scalar::Timestamp(b)) => timedelta(a.sub_timestamp(b)),
+        _ => return Ok(None),
+    };
+    result.map(Some)
+}
+
+/// The binary methods of `Timedelta`: `_binary_op_method_timedeltalike` for `+` and
+/// `-` (a tick whose conversion raises a `ValueError` is `NotImplemented`), `__mul__`,
+/// and the divisions, which convert a tick without that fallback.
+fn timedelta_method(a: &Timedelta, op: BinOp, other: &Scalar, reflected: bool) -> Slot {
+    match op {
+        BinOp::Add | BinOp::Sub => {
+            let b = match other {
+                // `checknull_with_nat` takes `nan` for `NaT`.
+                Scalar::NaT => return Ok(Some(Outcome::NaT)),
+                Scalar::Float(x) if x.is_nan() => return Ok(Some(Outcome::NaT)),
+                Scalar::Timedelta(b) => b.clone(),
+                Scalar::Offset(o @ Offset::Tick(..)) => match o.as_timedelta() {
+                    Ok(b) => b,
+                    Err(error) if error.is_value_error() => return Ok(None),
+                    Err(error) => return Err(error),
+                },
+                _ => return Ok(None),
+            };
+            let result = match (op, reflected) {
+                (BinOp::Add, _) => a.add(&b),
+                (_, false) => a.sub(&b),
+                (_, true) => b.sub(a),
+            };
+            present_timedelta(result).map(Some)
+        }
+        BinOp::Mul => match other.number() {
+            Some(k) => timedelta(a.mul(k)).map(Some),
+            None => Ok(None),
+        },
+        BinOp::TrueDiv | BinOp::FloorDiv => {
+            // `_should_cast_to_timedelta`: a timedelta, a tick or `NaT`.
+            let b = match other {
+                Scalar::NaT => None,
+                Scalar::Timedelta(b) => Some(b.clone()),
+                Scalar::Offset(o @ Offset::Tick(..)) => Some(o.as_timedelta()?),
+                Scalar::Int(_) | Scalar::Float(_) if !reflected => {
+                    let k = other.number().unwrap_or(Number::Int(0));
+                    return match op {
+                        BinOp::TrueDiv => timedelta(a.div_number(k)).map(Some),
+                        _ => timedelta(a.floordiv_number(k)).map(Some),
+                    };
+                }
+                _ => return Ok(None),
+            };
+            let (num, den) = match (&b, reflected) {
+                (Some(b), true) => (b, Some(a)),
+                (b, _) => (a, b.as_ref()),
+            };
+            let result = match (op, &b) {
+                (_, None) if reflected => Ok(Outcome::Float(f64::NAN)),
+                (BinOp::TrueDiv, _) => num.truediv(den).map(Outcome::Float),
+                _ => quotient(num.floordiv(den)),
+            };
+            result.map(Some)
+        }
     }
 }
 
-/// `Day(n) <op> right` beyond the operations every offset shares.
-fn day_left(n: i64, o: &Offset, left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
-    match (op, right) {
-        // `Day._add_timedelta`.
-        (BinOp::Add, Scalar::Offset(Offset::Day(m))) => Ok(Outcome::Offset(Offset::Day(offset_n(
-            &BigInt::from(n).add(&BigInt::from(*m)),
-        )?))),
-        (BinOp::Sub, Scalar::Offset(other @ Offset::Day(_))) => same_class_difference(o, other),
-        (BinOp::Add, Scalar::Timedelta(b)) => present_timedelta(b.add(&day_timedelta(n)?)),
-        (BinOp::Add, Scalar::Offset(tick @ Offset::Tick(..))) => {
-            present_timedelta(day_timedelta(n)?.add(&tick.as_timedelta()?))
+/// The binary methods of the offsets (`BaseOffset`, `Tick`, `Day`): `__radd__` and
+/// `__rmul__` are `__add__` and `__mul__`, `__rsub__` is `(-self).__add__(other)`, and
+/// a tick divides as its `Timedelta`, which it converts first.
+fn offset_method(o: &Offset, op: BinOp, other: &Scalar, reflected: bool) -> Slot {
+    match op {
+        BinOp::Add => offset_add(o, other),
+        BinOp::Sub if !reflected => match other {
+            Scalar::Timestamp(_) | Scalar::NaT => Err(cannot_subtract_datetime()),
+            Scalar::Offset(p) if offset_tp_name(o) == offset_tp_name(p) => {
+                same_class_difference(o, p).map(Some)
+            }
+            _ => Ok(None),
+        },
+        BinOp::Sub => offset_add(&o.neg()?, other),
+        BinOp::Mul => match other {
+            Scalar::Int(k) => o.mul_int(*k).map(|p| Some(Outcome::Offset(p))),
+            Scalar::Float(x) if matches!(o, Offset::Tick(..)) => {
+                o.mul_float(*x).map(|p| Some(Outcome::Offset(p)))
+            }
+            Scalar::Offset(p) => Err(PdError::type_error(format!(
+                "Cannot multiply {} with {}.",
+                offset_class(o),
+                offset_class(p)
+            ))),
+            _ => Ok(None),
+        },
+        BinOp::TrueDiv if matches!(o, Offset::Tick(..)) => {
+            let delta = o.as_timedelta()?;
+            // `_wrap_timedelta_result`: a timedelta quotient becomes a tick again.
+            match timedelta_method(&delta, op, other, reflected)? {
+                Some(Outcome::Timedelta(quotient)) => {
+                    delta_to_tick(&quotient).map(|p| Some(Outcome::Offset(p)))
+                }
+                result => Ok(result),
+            }
         }
-        (BinOp::Add, Scalar::Offset(Offset::DateOffset { .. })) => Err(date_offset_and_timedelta()),
-        _ => Err(unsupported(left, op, right)),
+        BinOp::TrueDiv | BinOp::FloorDiv => Ok(None),
+    }
+}
+
+/// `offset.__add__(other)`.
+fn offset_add(o: &Offset, other: &Scalar) -> Slot {
+    match o {
+        Offset::Tick(..) => {
+            if let Scalar::Offset(tick @ Offset::Tick(..)) = other {
+                return o.add_tick(tick).map(|p| Some(Outcome::Offset(p)));
+            }
+            // `_add_dispatch`, inside the `try` that rewrites an `OverflowError`.
+            let result = match other {
+                Scalar::NaT => Ok(Outcome::NaT),
+                // `_add_datetime`: `other + self._as_pd_timedelta`.
+                Scalar::Timestamp(ts) => timestamp(o.add_to(Some(ts))),
+                // `_add_timedelta`: `other + self._as_pd_timedelta`.
+                Scalar::Timedelta(b) => present_timedelta(o.as_timedelta().and_then(|d| b.add(&d))),
+                // `_add_timedelta` declines `Day` (`Day.__radd__` adds) and `DateOffset`.
+                _ => return Ok(None),
+            };
+            let other_str = || match other {
+                Scalar::Timestamp(ts) => ts.str(),
+                Scalar::Timedelta(b) => Ok(b.str()),
+                _ => Ok("NaT".to_owned()),
+            };
+            add_overflow(o, other_str, result).map(Some)
+        }
+        Offset::Day(n) => match other {
+            Scalar::NaT => Ok(Some(Outcome::NaT)),
+            Scalar::Timestamp(ts) => timestamp(o.add_to(Some(ts))).map(Some),
+            // `_add_timedelta`: `other + np.timedelta64(self._n, "D")`.
+            Scalar::Timedelta(b) => timedelta_plus_days(b, *n).map(Some),
+            Scalar::Offset(Offset::Day(m)) => Ok(Some(Outcome::Offset(Offset::Day(offset_n(
+                &BigInt::from(*n).add(&BigInt::from(*m)),
+            )?)))),
+            Scalar::Offset(tick @ Offset::Tick(..)) => tick_plus_days(tick, *n).map(Some),
+            Scalar::Offset(Offset::DateOffset { .. }) => Err(date_offset_plus_days(*n)),
+            _ => Ok(None),
+        },
+        Offset::DateOffset { .. } => match other {
+            Scalar::NaT => Ok(Some(Outcome::NaT)),
+            Scalar::Timestamp(ts) => timestamp(o.add_to(Some(ts))).map(Some),
+            // `_add_timedelta` of `BaseOffset` declines.
+            _ => Ok(None),
+        },
     }
 }
 
@@ -511,6 +596,24 @@ pub fn compare(left: &Scalar, op: CmpOp, right: &Scalar) -> PdResult<bool> {
         (Scalar::Timedelta(a), Scalar::Timedelta(b)) => return Ok(a.compare(Some(b), op)),
         (Scalar::Timedelta(a), Scalar::NaT) => return Ok(a.compare(None, op)),
         _ => {}
+    }
+    // `Tick.__eq__`, `__lt__`, ... compare `self._as_pd_timedelta`, and a tick on the
+    // right runs its reflected method where the left operand returns `NotImplemented`
+    // (`NaT`, a timestamp, a number, the ordering of another offset);
+    // `Timedelta.__richcmp__` converts it as well. So the conversion of a tick raises
+    // for every comparison but `BaseOffset.__eq__` and `__ne__`, which compare
+    // `_params` without it.
+    if let Scalar::Offset(o @ Offset::Tick(..)) = left {
+        o.as_timedelta()?;
+    }
+    if let Scalar::Offset(o @ Offset::Tick(..)) = right {
+        let by_params = matches!(
+            left,
+            Scalar::Offset(Offset::Day(_) | Offset::DateOffset { .. })
+        ) && matches!(op, CmpOp::Eq | CmpOp::Ne);
+        if !by_params {
+            o.as_timedelta()?;
+        }
     }
     match op {
         CmpOp::Eq => return equal(left, right),

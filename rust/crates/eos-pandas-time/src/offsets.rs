@@ -113,10 +113,14 @@ impl TickUnit {
 
 /// An offset: a tick, `Day` or `DateOffset(n, days=days)`.
 ///
-/// `==` follows pandas: ticks are equal by their length (`Hour(1) == Minute(60)`), `Day`
-/// by `n` and `DateOffset` by `n` and `days`; a `Day` equals no tick (`Day(1) !=
-/// Hour(24)`) and no `DateOffset`. [`Hash`] agrees with `==`; Python's `hash()` does not
-/// for ticks of different classes (`hash(Hour(1)) != hash(Minute(60))`).
+/// `==` follows pandas for ticks whose `Timedelta` exists: ticks are equal by their
+/// length (`Hour(1) == Minute(60)`), `Day` by `n` and `DateOffset` by `n` and `days`; a
+/// `Day` equals no tick (`Day(1) != Hour(24)`) and no `DateOffset`. It never fails: it
+/// compares the length of a tick as an `i128` of nanoseconds, also for a tick whose
+/// conversion to `Timedelta` overflows (`Hour(4 * 10**18)`, `Nano(-2**63)`), where
+/// Python's `==` raises `OutOfBoundsTimedelta`. Python's `==` of any two operands is the
+/// fallible [`crate::scalar::compare`]. [`Hash`] agrees with `==`; Python's `hash()` does
+/// not for ticks of different classes (`hash(Hour(1)) != hash(Minute(60))`).
 #[derive(Clone, Debug)]
 pub enum Offset {
     /// `Hour(n)` ... `Nano(n)`.
@@ -315,6 +319,14 @@ impl Offset {
                 let wall = ts.localize(&TzArg::None, &Ambiguous::Raise, &Nonexistent::Raise)?;
                 let Some(wall) = wall else { return Ok(None) };
                 // `other + np.timedelta64(n, "D")`: `Timedelta` of a day count, in seconds.
+                // `np.timedelta64(NPY_NAT, "D")` is `NaT`, which `Timestamp.__add__`
+                // converts to `NaT` and then asks for its `_creso`.
+                if *n == crate::unit::NAT {
+                    return Err(PdError::new(
+                        "AttributeError",
+                        "'NaTType' object has no attribute '_creso'",
+                    ));
+                }
                 let delta = Timedelta::from_value_and_reso(
                     n.checked_mul(86_400).ok_or_else(|| {
                         PdError::oob_timedelta(format!("{n} days"))
@@ -830,6 +842,8 @@ fn parse_freq(freq: &str) -> PdResult<Option<Offset>> {
     Ok(result)
 }
 
+/// Equality as a Rust key, see [`Offset`]: defined for every offset, also where
+/// Python's `==` raises.
 impl PartialEq for Offset {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {

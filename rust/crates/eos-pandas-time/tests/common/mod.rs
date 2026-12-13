@@ -255,6 +255,8 @@ pub fn decode(desc: &Value) -> Result<PdResult<Arg>, Error> {
                 Ok(o) => Arg::Offset(o),
                 Err(e) => return Ok(Err(e)),
             },
+            // `pd.offsets.Day(n)`, for counts `to_offset` refuses.
+            "Day" => Arg::Offset(Offset::Day(desc.get("n")?.as_i64()?)),
             "DateOffset" => Arg::Offset(Offset::DateOffset {
                 n: opt(map, "n").map(Value::as_i64).transpose()?.unwrap_or(1),
                 days: desc.get("days")?.as_i64()?,

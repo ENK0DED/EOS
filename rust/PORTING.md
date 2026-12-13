@@ -3670,9 +3670,38 @@ below.
   NaN, `Day - NaT` raises "Cannot subtract datetime from offset." because `NaT` is a
   `datetime`), `Timedelta ± nan` is `NaT`, `Day ± Timedelta` adds
   `np.timedelta64(n, "D")` (seconds), `DateOffset ± Day` raises with `datetime.timedelta`
-  in the text, `DateOffset - DateOffset` keeps the left `days`. `NaT` on the right goes
-  through the port's `None` arguments (`Offset::add_to(None)`, `Timedelta::floordiv(None)`,
-  `compare(None, op)`). Arithmetic of two numbers is plain Python: `NotImplementedError`.
+  in the text, `DateOffset - DateOffset` keeps the left `days`. `NaT` on the right of a
+  timedelta goes through the port's `None` arguments (`Timedelta::truediv(None)`,
+  `Timedelta::floordiv(None)`, `compare(None, op)`). Arithmetic of two numbers is plain
+  Python: `NotImplementedError`.
+- At the limits of the conversions the order of the methods shows. A second matrix of 24
+  operands [binary `lim{i} {op} lim{j}`, 6,292 calls] holds ticks whose `Timedelta`
+  overflows (`Nano(-2**63)`, `Hour(4 * 10**18)`), days beyond a `timedelta64` in seconds
+  or a `datetime.timedelta`, `Day(-2**63)`, `DateOffset(n=-2**63)` and the extreme
+  timedeltas, with every operator in both orders:
+  - A tick converts itself (`_as_pd_timedelta`, `OutOfBoundsTimedelta`) before every
+    comparison and division, on either side, against `NaT` and in `!=` too
+    (`Tick.__ne__` is `not (self == other)`); only `Day` and `DateOffset` answer `==` and
+    `!=` by `_params` without it.
+  - `Timedelta ± tick` takes a `ValueError` of the conversion for `NotImplemented`:
+    `td + tick` runs `Tick.__radd__` (the same error again), `td - tick` runs
+    `Tick.__rsub__`, `(-tick).__add__(td)`, which negates first
+    (`OverflowError("Python int too large to convert to C long")` for `n = -2**63`) and
+    then names the negated tick, and `tick - td` raises the `TypeError`.
+  - `x - offset` of different classes is `offset.__rsub__`, `(-offset).__add__(x)`: the
+    negation comes first, so `NaT - Nano(-2**63)`, `Day(1) - Nano(-2**63)` and
+    `Nano(1) - DateOffset(n=-2**63)` raise that `OverflowError`.
+  - `Tick.__add__` rewrites an `OverflowError` of `_add_dispatch`: `Nano(1) +
+    Timedelta.max` raises "the add operation between <Nano> and 106751 days
+    23:47:16.854775807 will overflow" from it; `Timedelta.max + Nano(1)` raises it bare,
+    because `Timedelta.__add__` handles the pair.
+  - `Day` adds `np.timedelta64(n, "D")`. Where `n * 86400` leaves `int64`, `Timedelta`
+    refuses it and NumPy raises `TypeError` with `'Timedelta' and 'int'` (a timedelta)
+    or `'numpy.timedelta64' and 'Timedelta'` (a tick, after the tick's own conversion);
+    `DateOffset + Day(n)` names `datetime.timedelta` up to 999,999,999 days, `int`
+    beyond. `np.timedelta64(-2**63, "D")` is `NaT`: `Timedelta + Day(-2**63)` is `NaT`,
+    `Timestamp + Day(-2**63)` raises pandas' `AttributeError("'NaTType' object has no
+    attribute '_creso'")` and `DateOffset + Day(-2**63)` names `NoneType`.
 - `nat::attribute(name)` answers each name of `NaTType`: `NaT` for the "nat functions"
   (any arguments), NaN for the fields and `total_seconds`, `"NaT"`, `NPY_NAT`, `False`,
   `None`, `ValueError("NaTType does not support strftime")`, or `AttributeError` for names

@@ -15,7 +15,8 @@ this module adds ``Timestamp``, ``Timedelta``, ``NaT`` and offsets:
   ``Timestamp._from_value_and_reso`` (any int64 in any unit), and ``RawTimedelta``;
 - ``{"kind": "AttributeError", "message": ...}``: an attribute that ``NaT`` lacks;
 - ``{"kind": "NaT"}``, and ``{"kind": "bigint", "text": "..."}`` for an int beyond 64 bits;
-- ``{"kind": "offset", "freq": "15min"}`` (``to_offset``) and
+- ``{"kind": "offset", "freq": "15min"}`` (``to_offset``),
+  ``{"kind": "Day", "n": n}`` (``Day(n)``, for counts ``to_offset`` refuses) and
   ``{"kind": "DateOffset", "n": 1, "days": 2}``.
 
 A result ``Timestamp`` is recorded with its value, unit, zone, fold, fields and text
@@ -92,6 +93,8 @@ def decode(desc: Any) -> Any:
         return int(desc["text"])
     if kind == "offset":
         return pd_to_offset(desc["freq"])
+    if kind == "Day":
+        return pd.offsets.Day(desc["n"])
     if kind == "DateOffset":
         return pd.DateOffset(n=desc.get("n", 1), days=desc["days"])
     return dtu_target.decode(desc)
@@ -1512,6 +1515,38 @@ MATRIX: list[Any] = [
 ]
 
 
+# Operands at the limits of the conversions, for every operator in both orders: ticks
+# whose `Timedelta` overflows, days beyond a `timedelta64` in seconds or a
+# `datetime.timedelta`, and offsets whose negation leaves `int64`.
+LIMITS: list[Any] = [
+    {"kind": "offset", "freq": "1ns"},
+    {"kind": "offset", "freq": "-9223372036854775808ns"},
+    {"kind": "offset", "freq": "-9223372036854775808s"},
+    {"kind": "offset", "freq": "4000000000000000000h"},
+    {"kind": "offset", "freq": "-4000000000000000000h"},
+    {"kind": "offset", "freq": "D"},
+    {"kind": "offset", "freq": "106751991167300D"},
+    {"kind": "offset", "freq": "106751991167301D"},
+    {"kind": "offset", "freq": "999999999D"},
+    {"kind": "offset", "freq": "1000000000D"},
+    {"kind": "offset", "freq": "-1000000000D"},
+    {"kind": "DateOffset", "n": -(2**63), "days": 1},
+    {"kind": "DateOffset", "days": 0},
+    _td(2**63 - 1, "ns"),
+    _td(-(2**63) + 1, "ns"),
+    _td(hours=1),
+    _td(days=999999999),
+    NAT,
+    _ts("2024-01-01"),
+    2,
+    1.5,
+    # `np.timedelta64(-2**63, "D")` is NaT; a valid tick whose sum with a day overflows.
+    {"kind": "Day", "n": -(2**63)},
+    {"kind": "offset", "freq": "9000000000000000000s"},
+    {"kind": "offset", "freq": "100000000000000D"},
+]
+
+
 def _is_number(value: Any) -> bool:
     return isinstance(value, (int, float))
 
@@ -1596,6 +1631,17 @@ def _binary_case() -> Case:
                 if op == "hash_eq" and (_is_nan(a) or _is_nan(b)):
                     continue
                 case.call(f"m{i} {op} m{j}", CTX, a, op, b)
+    # Operands at the limits: ticks whose timedelta overflows or whose negation does,
+    # Day on both sides of the int64 seconds and of the `datetime.timedelta` days,
+    # a DateOffset whose negation overflows, the largest timedeltas.
+    for i, a in enumerate(LIMITS):
+        for j, b in enumerate(LIMITS):
+            if _is_number(a) and _is_number(b):
+                continue
+            for op in _BINARY:
+                if op == "hash_eq":
+                    continue
+                case.call(f"lim{i} {op} lim{j}", CTX, a, op, b)
     # Hashes shared across kinds: an aware datetime hashes as the timedelta since
     # 0001-01-01 UTC, a value with nanoseconds as its `_value`, an integral float as an int.
     hashed: list[tuple[dict[str, Any], Any]] = [
