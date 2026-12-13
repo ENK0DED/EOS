@@ -29,7 +29,8 @@ use crate::prediction::{
     elecfee, elecfeefixed, elecfeeimport, elecprice, elecpriceakkudoktor, elecpriceenergycharts,
     elecpricefixed, elecpriceimport, elecpricesmard, elecpricetibber, feedintariff,
     feedintariffakkudoktor, feedintariffdvhubonline, feedintariffenergycharts, feedintarifffixed,
-    feedintariffimport, feedintariffsmard, feedintarifftibber,
+    feedintariffimport, feedintariffsmard, feedintarifftibber, load, loadakkudoktor, loadimport,
+    loadvrm, weather, weatherimport,
 };
 use crate::seams::PredictionProviderIds;
 
@@ -107,6 +108,23 @@ impl Classes {
             },
         );
 
+        // Load.
+        let load_akkudoktor = loadakkudoktor::load_akkudoktor_common_settings();
+        let load_import = loadimport::load_import_common_settings();
+        let load_vrm = loadvrm::load_vrm_common_settings();
+        let load = load::load_common_settings(
+            provider_ids,
+            &load::Nested {
+                loadakkudoktor: &load_akkudoktor,
+                loadimport: &load_import,
+                vrm: &load_vrm,
+            },
+        );
+
+        // Weather.
+        let weather_import = weatherimport::weather_import_common_settings();
+        let weather = weather::weather_common_settings(provider_ids, &weather_import);
+
         let models = vec![
             price_akkudoktor,
             price_energycharts,
@@ -126,6 +144,12 @@ impl Classes {
             feedin_smard,
             feedin_tibber,
             feedin,
+            load_akkudoktor,
+            load_import,
+            load_vrm,
+            load,
+            weather_import,
+            weather,
         ];
         Self {
             energy_charts_bidding_zones: zones,

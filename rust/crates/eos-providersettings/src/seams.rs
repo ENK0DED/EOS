@@ -13,6 +13,10 @@ pub enum ProviderKind {
     ElecFee,
     /// `prediction/feedintariffabc.py:FeedInTariffProvider`.
     FeedInTariff,
+    /// `prediction/loadabc.py:LoadProvider`.
+    Load,
+    /// `prediction/weatherabc.py:WeatherProvider`.
+    Weather,
 }
 
 impl ProviderKind {
@@ -23,6 +27,8 @@ impl ProviderKind {
             Self::ElecPrice => "ElecPriceProvider",
             Self::ElecFee => "ElecFeeProvider",
             Self::FeedInTariff => "FeedInTariffProvider",
+            Self::Load => "LoadProvider",
+            Self::Weather => "WeatherProvider",
         }
     }
 }

@@ -1,0 +1,2474 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/loadweather/dump",
+ "function": "parity.targets.providersettings:dump",
+ "description": "The overridden model_dump and model_dump_json of PydanticBaseModel with the options callers pass: mode, by_alias, exclude_unset, exclude_defaults, exclude_none, include_computed_fields, indent.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": null
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'mode': 'json'}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": null
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'by_alias': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": null
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'exclude_unset': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'exclude_defaults': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'exclude_none': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'include_computed_fields': False}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": null
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": null
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #0 {'indent': 2}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"loadakkudoktor_year_energy_kwh\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'mode': 'json'}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'by_alias': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'exclude_unset': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'exclude_defaults': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'exclude_none': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'include_computed_fields': False}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor_year_energy_kwh\": 40421.0}"
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings #1 {'indent': 2}",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {
+     "loadakkudoktor_year_energy_kwh": 40421
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor_year_energy_kwh": {"$f64": "40e3bca000000000", "repr": "40421.0"}
+     }
+    },
+    "json": {
+     "ok": "{\n  \"loadakkudoktor_year_energy_kwh\": 40421.0\n}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'mode': 'json'}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": "/etc/passwd",
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'by_alias': True}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'exclude_unset': True}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"]
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\"}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'exclude_defaults': True}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"]
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\"}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'exclude_none': True}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"]
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\"}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'include_computed_fields': False}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\", \"import_json\": null}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": "/etc/passwd"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": \"/etc/passwd\"}"
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings #2 {'indent': 2}",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {
+     "import_file_path": "/etc/passwd"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+      "import_json": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"import_file_path\": \"/etc/passwd\",\n  \"import_json\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "your-token",
+      "site_id": 12345
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"your-token\", \"site_id\": 12345}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'mode': 'json'}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "your-token",
+      "site_id": 12345
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"your-token\", \"site_id\": 12345}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'by_alias': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "your-token",
+      "site_id": 12345
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"your-token\", \"site_id\": 12345}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'exclude_unset': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'exclude_defaults': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'exclude_none': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "your-token",
+      "site_id": 12345
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"your-token\", \"site_id\": 12345}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'include_computed_fields': False}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "your-token",
+      "site_id": 12345
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"your-token\", \"site_id\": 12345}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "your-token",
+      "site_id": 12345
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"your-token\", \"site_id\": 12345}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #3 {'indent': 2}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "your-token",
+      "site_id": 12345
+     }
+    },
+    "json": {
+     "ok": "{\n  \"token\": \"your-token\",\n  \"site_id\": 12345\n}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'mode': 'json'}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'by_alias': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'exclude_unset': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'exclude_defaults': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'exclude_none': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'include_computed_fields': False}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\"token\": \"secret\", \"site_id\": 8}"
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings #4 {'indent': 2}",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {
+     "token": "secret",
+     "site_id": "8"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "token": "secret",
+      "site_id": 8
+     }
+    },
+    "json": {
+     "ok": "{\n  \"token\": \"secret\",\n  \"site_id\": 8\n}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'mode': 'json'}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'by_alias': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'exclude_unset': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'exclude_defaults': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor": {},
+      "loadimport": {},
+      "vrm": {},
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'exclude_none': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor": {},
+      "loadimport": {},
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'include_computed_fields': False}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "loadakkudoktor": {},
+      "loadimport": {},
+      "vrm": {},
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #5 {'indent': 2}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": null,\n  \"loadakkudoktor\": {\n    \"loadakkudoktor_year_energy_kwh\": null\n  },\n  \"loadimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"vrm\": {\n    \"token\": \"your-token\",\n    \"site_id\": 12345\n  },\n  \"providers\": [\n    \"LoadAkkudoktor\",\n    \"LoadAkkudoktorAdjusted\",\n    \"LoadImport\",\n    \"LoadVrm\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "t",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"t\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'mode': 'json'}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "t",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"t\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'by_alias': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "t",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"t\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'exclude_unset': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "vrm": {
+       "token": "t"
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"vrm\": {\"token\": \"t\"}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'exclude_defaults': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {},
+      "loadimport": {},
+      "vrm": {
+       "token": "t"
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {\"token\": \"t\"}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'exclude_none': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {},
+      "loadimport": {},
+      "vrm": {
+       "token": "t",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {\"token\": \"t\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'include_computed_fields': False}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "t",
+       "site_id": 12345
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"t\", \"site_id\": 12345}}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "t",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": null}, \"loadimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"t\", \"site_id\": 12345}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {},
+      "loadimport": {},
+      "vrm": {
+       "token": "t"
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"LoadVrm\", \"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {\"token\": \"t\"}, \"providers\": [\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]}"
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings #6 {'indent': 2}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {
+     "provider": "LoadVrm",
+     "vrm": {
+      "token": "t"
+     }
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "LoadVrm",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "vrm": {
+       "token": "t",
+       "site_id": 12345
+      },
+      "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": \"LoadVrm\",\n  \"loadakkudoktor\": {\n    \"loadakkudoktor_year_energy_kwh\": null\n  },\n  \"loadimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"vrm\": {\n    \"token\": \"t\",\n    \"site_id\": 12345\n  },\n  \"providers\": [\n    \"LoadAkkudoktor\",\n    \"LoadAkkudoktorAdjusted\",\n    \"LoadImport\",\n    \"LoadVrm\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'mode': 'json'}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'by_alias': True}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'exclude_unset': True}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'exclude_defaults': True}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'exclude_none': True}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'include_computed_fields': False}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_file_path\": null, \"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\"import_json\": \"{}\"}"
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings #7 {'indent': 2}",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {
+     "import_json": "{}"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "import_file_path": null,
+      "import_json": "{}"
+     }
+    },
+    "json": {
+     "ok": "{\n  \"import_file_path\": null,\n  \"import_json\": \"{}\"\n}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'mode': 'json'}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'by_alias': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'exclude_unset': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'exclude_defaults': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "weatherimport": {},
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"weatherimport\": {}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'exclude_none': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "weatherimport": {},
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"weatherimport\": {}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'include_computed_fields': False}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "weatherimport": {},
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"weatherimport\": {}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #8 {'indent': 2}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": null,\n  \"weatherimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"providers\": [\n    \"BrightSky\",\n    \"ClearOutside\",\n    \"WeatherImport\",\n    \"OpenMeteo\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'mode': 'json'}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'by_alias': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'exclude_unset': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'exclude_defaults': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {},
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'exclude_none': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {},
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'include_computed_fields': False}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {},
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"OpenMeteo\", \"weatherimport\": {}, \"providers\": [\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]}"
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings #9 {'indent': 2}",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {
+     "provider": "OpenMeteo"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "OpenMeteo",
+      "weatherimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": \"OpenMeteo\",\n  \"weatherimport\": {\n    \"import_file_path\": null,\n    \"import_json\": null\n  },\n  \"providers\": [\n    \"BrightSky\",\n    \"ClearOutside\",\n    \"WeatherImport\",\n    \"OpenMeteo\"\n  ]\n}"
+    }
+   }
+  }
+ ]
+}

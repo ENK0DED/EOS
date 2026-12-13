@@ -60,6 +60,20 @@
     "kind": "FeedInTariffProvider"
    },
    "result": ["FeedInTariffAkkudoktor", "FeedInTariffDvhubOnline", "FeedInTariffEnergyCharts", "FeedInTariffFixed", "FeedInTariffImport", "FeedInTariffSMARD", "FeedInTariffTibber"]
+  },
+  {
+   "label": "LoadProvider",
+   "args": {
+    "kind": "LoadProvider"
+   },
+   "result": ["LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+  },
+  {
+   "label": "WeatherProvider",
+   "args": {
+    "kind": "WeatherProvider"
+   },
+   "result": ["BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
   }
  ]
 }

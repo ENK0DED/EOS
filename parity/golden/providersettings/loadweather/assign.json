@@ -1,0 +1,886 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/loadweather/assign",
+ "function": "parity.targets.providersettings:assign",
+ "description": "Assignment with validate_assignment: validators, nested models, computed fields and unknown attributes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "LoadCommonSettings provider='LoadImport'",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "LoadImport"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoadCommonSettings(provider='LoadImport', loadakkudoktor=LoadAkkudoktorCommonSettings(loadakkudoktor_year_energy_kwh=None), loadimport=LoadImportCommonSettings(import_file_path=None, import_json=None), vrm=LoadVrmCommonSettings(token='your-token', site_id=12345), providers=['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "LoadCommonSettings",
+      {
+       "provider": "LoadImport",
+       "loadakkudoktor": [
+        "model",
+        "LoadAkkudoktorCommonSettings",
+        {
+         "loadakkudoktor_year_energy_kwh": null
+        },
+        [],
+        null
+       ],
+       "loadimport": [
+        "model",
+        "LoadImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "vrm": [
+        "model",
+        "LoadVrmCommonSettings",
+        {
+         "token": "your-token",
+         "site_id": 12345
+        },
+        [],
+        null
+       ]
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "LoadImport",
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 12345
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "LoadImport",
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 12345
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"LoadImport\",\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings provider='ElecPriceImport'",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "ElecPriceImport"
+   },
+   "result": {
+    "error": {
+     "title": "LoadCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Value error, Provider 'ElecPriceImport' is not a valid load provider: ['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm'].",
+       "input": "ElecPriceImport",
+       "ctx": {
+        "error": ["exception", "ValueError", "Provider 'ElecPriceImport' is not a valid load provider: ['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm']."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for LoadCommonSettings\nprovider\n  Value error, Provider 'ElecPriceImport' is not a valid load provider: ['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm']. [type=value_error, input_value='ElecPriceImport', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider 'ElecPriceImport' is not a valid load provider: ['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm'].\",\"input\":\"ElecPriceImport\",\"ctx\":{\"error\":\"Provider 'ElecPriceImport' is not a valid load provider: ['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "LoadCommonSettings(provider=None, loadakkudoktor=LoadAkkudoktorCommonSettings(loadakkudoktor_year_energy_kwh=None), loadimport=LoadImportCommonSettings(import_file_path=None, import_json=None), vrm=LoadVrmCommonSettings(token='your-token', site_id=12345), providers=['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoadCommonSettings",
+      {
+       "provider": null,
+       "loadakkudoktor": [
+        "model",
+        "LoadAkkudoktorCommonSettings",
+        {
+         "loadakkudoktor_year_energy_kwh": null
+        },
+        [],
+        null
+       ],
+       "loadimport": [
+        "model",
+        "LoadImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "vrm": [
+        "model",
+        "LoadVrmCommonSettings",
+        {
+         "token": "your-token",
+         "site_id": 12345
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 12345
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 12345
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings vrm={'site_id': '7'}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "field": "vrm",
+    "value": {
+     "site_id": "7"
+    }
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoadCommonSettings(provider=None, loadakkudoktor=LoadAkkudoktorCommonSettings(loadakkudoktor_year_energy_kwh=None), loadimport=LoadImportCommonSettings(import_file_path=None, import_json=None), vrm=LoadVrmCommonSettings(token='your-token', site_id=7), providers=['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm'])"
+     },
+     "fields_set": ["vrm"],
+     "value": [
+      "model",
+      "LoadCommonSettings",
+      {
+       "provider": null,
+       "loadakkudoktor": [
+        "model",
+        "LoadAkkudoktorCommonSettings",
+        {
+         "loadakkudoktor_year_energy_kwh": null
+        },
+        [],
+        null
+       ],
+       "loadimport": [
+        "model",
+        "LoadImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "vrm": [
+        "model",
+        "LoadVrmCommonSettings",
+        {
+         "token": "your-token",
+         "site_id": 7
+        },
+        ["site_id"],
+        null
+       ]
+      },
+      ["vrm"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 7
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 7
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":7},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadCommonSettings loadimport={'import_file_path': '/nonexistent'}",
+   "args": {
+    "model": "LoadCommonSettings",
+    "data": {},
+    "field": "loadimport",
+    "value": {
+     "import_file_path": "/nonexistent"
+    }
+   },
+   "result": {
+    "error": {
+     "title": "LoadCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "loadimport", "import_file_path"],
+       "msg": "Value error, Import file path '/nonexistent' is not a file.",
+       "input": "/nonexistent",
+       "ctx": {
+        "error": ["exception", "ValueError", "Import file path '/nonexistent' is not a file."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for LoadCommonSettings\nloadimport.import_file_path\n  Value error, Import file path '/nonexistent' is not a file. [type=value_error, input_value='/nonexistent', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"loadimport\",\"import_file_path\"],\"msg\":\"Value error, Import file path '/nonexistent' is not a file.\",\"input\":\"/nonexistent\",\"ctx\":{\"error\":\"Import file path '/nonexistent' is not a file.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "LoadCommonSettings(provider=None, loadakkudoktor=LoadAkkudoktorCommonSettings(loadakkudoktor_year_energy_kwh=None), loadimport=LoadImportCommonSettings(import_file_path=None, import_json=None), vrm=LoadVrmCommonSettings(token='your-token', site_id=12345), providers=['LoadAkkudoktor', 'LoadAkkudoktorAdjusted', 'LoadImport', 'LoadVrm'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoadCommonSettings",
+      {
+       "provider": null,
+       "loadakkudoktor": [
+        "model",
+        "LoadAkkudoktorCommonSettings",
+        {
+         "loadakkudoktor_year_energy_kwh": null
+        },
+        [],
+        null
+       ],
+       "loadimport": [
+        "model",
+        "LoadImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ],
+       "vrm": [
+        "model",
+        "LoadVrmCommonSettings",
+        {
+         "token": "your-token",
+         "site_id": 12345
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 12345
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "loadakkudoktor": {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       "loadimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "vrm": {
+        "token": "your-token",
+        "site_id": 12345
+       },
+       "providers": ["list", "LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadImport", "LoadVrm"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings loadakkudoktor_year_energy_kwh='12.5'",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "field": "loadakkudoktor_year_energy_kwh",
+    "value": "12.5"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoadAkkudoktorCommonSettings(loadakkudoktor_year_energy_kwh=12.5)"
+     },
+     "fields_set": ["loadakkudoktor_year_energy_kwh"],
+     "value": [
+      "model",
+      "LoadAkkudoktorCommonSettings",
+      {
+       "loadakkudoktor_year_energy_kwh": {"$f64": "4029000000000000", "repr": "12.5"}
+      },
+      ["loadakkudoktor_year_energy_kwh"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "loadakkudoktor_year_energy_kwh": {"$f64": "4029000000000000", "repr": "12.5"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "loadakkudoktor_year_energy_kwh": {"$f64": "4029000000000000", "repr": "12.5"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"loadakkudoktor_year_energy_kwh\":12.5}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadAkkudoktorCommonSettings loadakkudoktor_year_energy_kwh=None",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings",
+    "data": {},
+    "field": "loadakkudoktor_year_energy_kwh",
+    "value": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoadAkkudoktorCommonSettings(loadakkudoktor_year_energy_kwh=None)"
+     },
+     "fields_set": ["loadakkudoktor_year_energy_kwh"],
+     "value": [
+      "model",
+      "LoadAkkudoktorCommonSettings",
+      {
+       "loadakkudoktor_year_energy_kwh": null
+      },
+      ["loadakkudoktor_year_energy_kwh"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "loadakkudoktor_year_energy_kwh": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "loadakkudoktor_year_energy_kwh": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"loadakkudoktor_year_energy_kwh\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings site_id='abc'",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "field": "site_id",
+    "value": "abc"
+   },
+   "result": {
+    "error": {
+     "title": "LoadVrmCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "site_id"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "abc",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for LoadVrmCommonSettings\nsite_id\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"site_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "LoadVrmCommonSettings(token='your-token', site_id=12345)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoadVrmCommonSettings",
+      {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "token": "your-token",
+       "site_id": 12345
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "token": "your-token",
+       "site_id": 12345
+      }
+     },
+     "dump_json": {
+      "ok": "{\"token\":\"your-token\",\"site_id\":12345}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings token='new'",
+   "args": {
+    "model": "LoadVrmCommonSettings",
+    "data": {},
+    "field": "token",
+    "value": "new"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoadVrmCommonSettings(token='new', site_id=12345)"
+     },
+     "fields_set": ["token"],
+     "value": [
+      "model",
+      "LoadVrmCommonSettings",
+      {
+       "token": "new",
+       "site_id": 12345
+      },
+      ["token"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "token": "new",
+       "site_id": 12345
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "token": "new",
+       "site_id": 12345
+      }
+     },
+     "dump_json": {
+      "ok": "{\"token\":\"new\",\"site_id\":12345}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings import_file_path=PosixPath('/etc/passwd')",
+   "args": {
+    "model": "LoadImportCommonSettings",
+    "data": {},
+    "field": "import_file_path",
+    "value": ["path", "PosixPath", "/etc/passwd"]
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "LoadImportCommonSettings(import_file_path=PosixPath('/etc/passwd'), import_json=None)"
+     },
+     "fields_set": ["import_file_path"],
+     "value": [
+      "model",
+      "LoadImportCommonSettings",
+      {
+       "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+       "import_json": null
+      },
+      ["import_file_path"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "import_file_path": ["path", "PosixPath", "/etc/passwd"],
+       "import_json": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "import_file_path": "/etc/passwd",
+       "import_json": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"import_file_path\":\"/etc/passwd\",\"import_json\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings provider='ClearOutside'",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "ClearOutside"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "WeatherCommonSettings(provider='ClearOutside', weatherimport=WeatherImportCommonSettings(import_file_path=None, import_json=None), providers=['BrightSky', 'ClearOutside', 'WeatherImport', 'OpenMeteo'])"
+     },
+     "fields_set": ["provider"],
+     "value": [
+      "model",
+      "WeatherCommonSettings",
+      {
+       "provider": "ClearOutside",
+       "weatherimport": [
+        "model",
+        "WeatherImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ]
+      },
+      ["provider"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "ClearOutside",
+       "weatherimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "ClearOutside",
+       "weatherimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"ClearOutside\",\"weatherimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"BrightSky\",\"ClearOutside\",\"WeatherImport\",\"OpenMeteo\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "WeatherCommonSettings provider='clearoutside'",
+   "args": {
+    "model": "WeatherCommonSettings",
+    "data": {},
+    "field": "provider",
+    "value": "clearoutside"
+   },
+   "result": {
+    "error": {
+     "title": "WeatherCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Value error, Provider 'clearoutside' is not a valid weather provider: ['BrightSky', 'ClearOutside', 'WeatherImport', 'OpenMeteo'].",
+       "input": "clearoutside",
+       "ctx": {
+        "error": ["exception", "ValueError", "Provider 'clearoutside' is not a valid weather provider: ['BrightSky', 'ClearOutside', 'WeatherImport', 'OpenMeteo']."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for WeatherCommonSettings\nprovider\n  Value error, Provider 'clearoutside' is not a valid weather provider: ['BrightSky', 'ClearOutside', 'WeatherImport', 'OpenMeteo']. [type=value_error, input_value='clearoutside', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider 'clearoutside' is not a valid weather provider: ['BrightSky', 'ClearOutside', 'WeatherImport', 'OpenMeteo'].\",\"input\":\"clearoutside\",\"ctx\":{\"error\":\"Provider 'clearoutside' is not a valid weather provider: ['BrightSky', 'ClearOutside', 'WeatherImport', 'OpenMeteo'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "WeatherCommonSettings(provider=None, weatherimport=WeatherImportCommonSettings(import_file_path=None, import_json=None), providers=['BrightSky', 'ClearOutside', 'WeatherImport', 'OpenMeteo'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "WeatherCommonSettings",
+      {
+       "provider": null,
+       "weatherimport": [
+        "model",
+        "WeatherImportCommonSettings",
+        {
+         "import_file_path": null,
+         "import_json": null
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "weatherimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "weatherimport": {
+        "import_file_path": null,
+        "import_json": null
+       },
+       "providers": ["list", "BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"weatherimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"BrightSky\",\"ClearOutside\",\"WeatherImport\",\"OpenMeteo\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings import_json=5",
+   "args": {
+    "model": "WeatherImportCommonSettings",
+    "data": {},
+    "field": "import_json",
+    "value": 5
+   },
+   "result": {
+    "error": {
+     "title": "WeatherImportCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "import_json"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for WeatherImportCommonSettings\nimport_json\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"import_json\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "WeatherImportCommonSettings(import_file_path=None, import_json=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "WeatherImportCommonSettings",
+      {
+       "import_file_path": null,
+       "import_json": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "import_file_path": null,
+       "import_json": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "import_file_path": null,
+       "import_json": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"import_file_path\":null,\"import_json\":null}"
+     }
+    }
+   }
+  }
+ ]
+}

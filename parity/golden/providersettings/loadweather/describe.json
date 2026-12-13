@@ -1,0 +1,929 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/loadweather/describe",
+ "function": "parity.targets.providersettings:describe",
+ "description": "model_fields and model_computed_fields of each model: defaults, factories, constraints, descriptions, examples and json_schema_extra, validators by name.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "LoadAkkudoktorCommonSettings",
+   "args": {
+    "model": "LoadAkkudoktorCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "loadakkudoktor_year_energy_kwh",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Yearly energy consumption (kWh).",
+       "examples": ["list", 40421]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "loadakkudoktor_year_energy_kwh",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Yearly energy consumption (kWh).",
+       "examples": ["list", 40421]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Common settings for load data import from file."
+   }
+  },
+  {
+   "label": "LoadImportCommonSettings",
+   "args": {
+    "model": "LoadImportCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "import_file_path",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Path to the file to import load data from.",
+       "examples": ["list", null, "/path/to/yearly_load.json"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Union[str, Path, None]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "import_json",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "JSON string, dictionary of load forecast value lists.",
+       "examples": ["list", "{\"loadforecast_power_w\": [676.71, 876.19, 527.13]}"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_loadimport_file_path",
+      "fields": ["import_file_path"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "import_file_path",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Path to the file to import load data from.",
+       "examples": ["list", null, "/path/to/yearly_load.json"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Union[str, Path, None]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "import_json",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "JSON string, dictionary of load forecast value lists.",
+       "examples": ["list", "{\"loadforecast_power_w\": [676.71, 876.19, 527.13]}"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Common settings for load data import from file or JSON string."
+   }
+  },
+  {
+   "label": "LoadVrmCommonSettings",
+   "args": {
+    "model": "LoadVrmCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "token",
+      "required": false,
+      "default": "your-token",
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Access token for connecting to the Victron Remote Management (VRM) API",
+       "examples": ["list", "your-token"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "str",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "site_id",
+      "required": false,
+      "default": 12345,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "VRM-Installation-ID",
+       "examples": ["list", 12345]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "token",
+      "required": false,
+      "default": "your-token",
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Access token for connecting to the Victron Remote Management (VRM) API",
+       "examples": ["list", "your-token"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "str",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "site_id",
+      "required": false,
+      "default": 12345,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "VRM-Installation-ID",
+       "examples": ["list", 12345]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Common settings for load forecast VRM API."
+   }
+  },
+  {
+   "label": "LoadCommonSettings",
+   "args": {
+    "model": "LoadCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "provider",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Load provider id of provider to be used.",
+       "examples": ["list", "LoadAkkudoktor"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "loadakkudoktor",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "LoadAkkudoktorCommonSettings",
+       {
+        "loadakkudoktor_year_energy_kwh": null
+       },
+       [],
+       null
+      ],
+      "factory_name": "LoadAkkudoktorCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "LoadAkkudoktor provider settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "LoadAkkudoktorCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "loadimport",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "LoadImportCommonSettings",
+       {
+        "import_file_path": null,
+        "import_json": null
+       },
+       [],
+       null
+      ],
+      "factory_name": "LoadImportCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "LoadImport provider settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "LoadImportCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "vrm",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "LoadVrmCommonSettings",
+       {
+        "token": "your-token",
+        "site_id": 12345
+       },
+       [],
+       null
+      ],
+      "factory_name": "LoadVrmCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Victron Remote Management (VRM) provider settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "LoadVrmCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "providers",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Available load provider ids.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_provider",
+      "fields": ["provider"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "provider",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Load provider id of provider to be used.",
+       "examples": ["list", "LoadAkkudoktor"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "loadakkudoktor",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": "LoadAkkudoktorCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "LoadAkkudoktor provider settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "LoadAkkudoktorCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "loadimport",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": "LoadImportCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "LoadImport provider settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "LoadImportCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "vrm",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": "LoadVrmCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Victron Remote Management (VRM) provider settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "LoadVrmCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Load Prediction Configuration."
+   }
+  },
+  {
+   "label": "WeatherImportCommonSettings",
+   "args": {
+    "model": "WeatherImportCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "import_file_path",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Path to the file to import weather data from.",
+       "examples": ["list", null, "/path/to/weather_data.json"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Union[str, Path, None]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "import_json",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "JSON string, dictionary of weather forecast value lists.",
+       "examples": ["list", "{\"weather_temp_air\": [18.3, 17.8, 16.9]}"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_import_file_path",
+      "fields": ["import_file_path"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "import_file_path",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Path to the file to import weather data from.",
+       "examples": ["list", null, "/path/to/weather_data.json"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Union[str, Path, None]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "import_json",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "JSON string, dictionary of weather forecast value lists.",
+       "examples": ["list", "{\"weather_temp_air\": [18.3, 17.8, 16.9]}"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Common settings for weather data import from file or JSON string."
+   }
+  },
+  {
+   "label": "WeatherCommonSettings",
+   "args": {
+    "model": "WeatherCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "provider",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Weather provider id of provider to be used.",
+       "examples": ["list", "WeatherImport"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "weatherimport",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "WeatherImportCommonSettings",
+       {
+        "import_file_path": null,
+        "import_json": null
+       },
+       [],
+       null
+      ],
+      "factory_name": "WeatherImportCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Weather import provider settings"
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "WeatherImportCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "providers",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Available weather provider ids.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_provider",
+      "fields": ["provider"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "provider",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Weather provider id of provider to be used.",
+       "examples": ["list", "WeatherImport"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "weatherimport",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": "WeatherImportCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Weather import provider settings"
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "WeatherImportCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Weather Forecast Configuration."
+   }
+  }
+ ]
+}

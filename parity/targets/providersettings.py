@@ -58,7 +58,15 @@ from akkudoktoreos.prediction.feedintarifffixed import FeedInTariffFixedCommonSe
 from akkudoktoreos.prediction.feedintariffimport import FeedInTariffImportCommonSettings
 from akkudoktoreos.prediction.feedintariffsmard import FeedInTariffSMARDCommonSettings
 from akkudoktoreos.prediction.feedintarifftibber import FeedInTariffTibberCommonSettings
+from akkudoktoreos.prediction.load import LoadCommonSettings
+from akkudoktoreos.prediction.loadabc import LoadProvider
+from akkudoktoreos.prediction.loadakkudoktor import LoadAkkudoktorCommonSettings
+from akkudoktoreos.prediction.loadimport import LoadImportCommonSettings
+from akkudoktoreos.prediction.loadvrm import LoadVrmCommonSettings
 from akkudoktoreos.prediction.prediction import prediction_provider_ids
+from akkudoktoreos.prediction.weather import WeatherCommonSettings
+from akkudoktoreos.prediction.weatherabc import WeatherProvider
+from akkudoktoreos.prediction.weatherimport import WeatherImportCommonSettings
 from parity.case import Case
 from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
 from parity.targets.pydanticmodels import describe_class
@@ -89,7 +97,18 @@ PRICE_MODELS: list[type[BaseModel]] = [
     FeedInTariffCommonSettings,
 ]
 
-MODELS: dict[str, type[BaseModel]] = {cls.__name__: cls for cls in PRICE_MODELS}
+LOAD_WEATHER_MODELS: list[type[BaseModel]] = [
+    LoadAkkudoktorCommonSettings,
+    LoadImportCommonSettings,
+    LoadVrmCommonSettings,
+    LoadCommonSettings,
+    WeatherImportCommonSettings,
+    WeatherCommonSettings,
+]
+
+MODELS: dict[str, type[BaseModel]] = {
+    cls.__name__: cls for cls in PRICE_MODELS + LOAD_WEATHER_MODELS
+}
 ENUMS: dict[str, type[enum.Enum]] = {
     "EnergyChartsBiddingZones": EnergyChartsBiddingZones,
 }
@@ -99,6 +118,8 @@ PROVIDER_KINDS: dict[str, type] = {
     "ElecPriceProvider": ElecPriceProvider,
     "ElecFeeProvider": ElecFeeProvider,
     "FeedInTariffProvider": FeedInTariffProvider,
+    "LoadProvider": LoadProvider,
+    "WeatherProvider": WeatherProvider,
 }
 
 # --------------------------------------------------------------------------------------
@@ -449,6 +470,89 @@ PRICE_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
     (FeedInTariffCommonSettings, {"direct_marketing_enabled": True}),
 ]
 
+LOAD_WEATHER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
+    LoadAkkudoktorCommonSettings: [
+        ("empty", {}),
+        ("energy", {"loadakkudoktor_year_energy_kwh": 40421}),
+        ("energy float", {"loadakkudoktor_year_energy_kwh": 3500.5}),
+        ("energy text", {"loadakkudoktor_year_energy_kwh": "3500"}),
+        ("energy padded", {"loadakkudoktor_year_energy_kwh": " 3500 "}),
+        ("energy comma", {"loadakkudoktor_year_energy_kwh": "3500,5"}),
+        ("energy negative", {"loadakkudoktor_year_energy_kwh": -1}),
+        ("energy nan text", {"loadakkudoktor_year_energy_kwh": "nan"}),
+        ("energy infinity text", {"loadakkudoktor_year_energy_kwh": "-Infinity"}),
+        ("energy huge", {"loadakkudoktor_year_energy_kwh": 10**400}),
+        ("energy bool", {"loadakkudoktor_year_energy_kwh": True}),
+    ],
+    LoadImportCommonSettings: _import_inputs(),
+    LoadVrmCommonSettings: [
+        ("empty", {}),
+        ("site", {"token": "abc", "site_id": 99}),
+        ("site text", {"site_id": "99"}),
+        ("site float", {"site_id": 99.0}),
+        ("site fraction", {"site_id": 99.5}),
+        ("site negative", {"site_id": -1}),
+        ("site padded", {"site_id": " 99 "}),
+        ("site underscore", {"site_id": "1_000"}),
+        ("token none", {"token": None}),
+        ("token int", {"token": 123}),
+    ],
+    LoadCommonSettings: [
+        ("empty", {}),
+        ("provider akkudoktor", {"provider": "LoadAkkudoktor"}),
+        ("provider adjusted", {"provider": "LoadAkkudoktorAdjusted"}),
+        ("provider vrm", {"provider": "LoadVrm"}),
+        ("provider unknown", {"provider": "LoadVRM"}),
+        ("provider of weather", {"provider": "WeatherImport"}),
+        ("nested", {"loadakkudoktor": {"loadakkudoktor_year_energy_kwh": 1000}}),
+        ("nested vrm", {"vrm": {"token": "t", "site_id": "5"}, "provider": "LoadVrm"}),
+        ("nested errors", {"vrm": {"site_id": "x"}, "provider": "x"}),
+        ("import file", {"loadimport": {"import_file_path": "/etc/passwd"}}),
+        ("import missing", {"loadimport": {"import_file_path": "relative/load.json"}}),
+        ("nested wrong", {"loadimport": None}),
+    ],
+    WeatherImportCommonSettings: _import_inputs(),
+    WeatherCommonSettings: [
+        ("empty", {}),
+        ("provider brightsky", {"provider": "BrightSky"}),
+        ("provider openmeteo", {"provider": "OpenMeteo"}),
+        ("provider import", {"provider": "WeatherImport"}),
+        ("provider unknown", {"provider": "Brightsky"}),
+        ("provider none text", {"provider": "None"}),
+        ("import json", {"weatherimport": {"import_json": '{"weather_temp_air": [1]}'}}),
+        ("import folder", {"weatherimport": {"import_file_path": "/etc"}}),
+        ("nested wrong", {"weatherimport": []}),
+    ],
+}
+
+LOAD_WEATHER_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
+    (LoadCommonSettings, {}, "provider", "LoadImport"),
+    (LoadCommonSettings, {}, "provider", "ElecPriceImport"),
+    (LoadCommonSettings, {}, "vrm", {"site_id": "7"}),
+    (LoadCommonSettings, {}, "loadimport", {"import_file_path": "/nonexistent"}),
+    (LoadAkkudoktorCommonSettings, {}, "loadakkudoktor_year_energy_kwh", "12.5"),
+    (LoadAkkudoktorCommonSettings, {}, "loadakkudoktor_year_energy_kwh", None),
+    (LoadVrmCommonSettings, {}, "site_id", "abc"),
+    (LoadVrmCommonSettings, {}, "token", "new"),
+    (LoadImportCommonSettings, {}, "import_file_path", Path("/etc/passwd")),
+    (WeatherCommonSettings, {}, "provider", "ClearOutside"),
+    (WeatherCommonSettings, {}, "provider", "clearoutside"),
+    (WeatherImportCommonSettings, {}, "import_json", 5),
+]
+
+LOAD_WEATHER_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
+    (LoadAkkudoktorCommonSettings, {}),
+    (LoadAkkudoktorCommonSettings, {"loadakkudoktor_year_energy_kwh": 40421}),
+    (LoadImportCommonSettings, {"import_file_path": "/etc/passwd"}),
+    (LoadVrmCommonSettings, {}),
+    (LoadVrmCommonSettings, {"token": "secret", "site_id": "8"}),
+    (LoadCommonSettings, {}),
+    (LoadCommonSettings, {"provider": "LoadVrm", "vrm": {"token": "t"}}),
+    (WeatherImportCommonSettings, {"import_json": "{}"}),
+    (WeatherCommonSettings, {}),
+    (WeatherCommonSettings, {"provider": "OpenMeteo"}),
+]
+
 DUMP_OPTIONS: list[dict[str, Any]] = [
     {},
     {"mode": "json"},
@@ -532,6 +636,19 @@ def _price_field_values(cls: type[BaseModel]) -> list[Any]:
     return []
 
 
+def _load_weather_field_values(cls: type[BaseModel]) -> list[Any]:
+    """Return the values beyond ``FIELD_VALUES`` for the fields of a load or weather model."""
+    if "import_file_path" in cls.model_fields:
+        return ["/etc/passwd", "/nonexistent"]
+    if "provider" in cls.model_fields:
+        return ["LoadAkkudoktor", "WeatherImport", "BrightSky"]
+    if "site_id" in cls.model_fields:
+        return ["12", "1e3", 12.0, 10**20]
+    if "loadakkudoktor_year_energy_kwh" in cls.model_fields:
+        return ["1e3", "-inf", 10**400, "0x10"]
+    return []
+
+
 def _provider_ids_case() -> Case:
     case = Case(
         "providersettings/provider_ids",
@@ -555,5 +672,13 @@ def record() -> list[Case]:
             PRICE_ASSIGNMENTS,
             PRICE_DUMP_DATA,
             _price_field_values,
+        ),
+        *_step_cases(
+            "loadweather",
+            LOAD_WEATHER_MODELS,
+            LOAD_WEATHER_INPUTS,
+            LOAD_WEATHER_ASSIGNMENTS,
+            LOAD_WEATHER_DUMP_DATA,
+            _load_weather_field_values,
         ),
     ]

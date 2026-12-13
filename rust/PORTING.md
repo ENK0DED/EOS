@@ -9529,7 +9529,7 @@ lists the stand-in of the seam returns. The tests include the replay helpers of
 
 | Trait | Python | Implemented by |
 |---|---|---|
-| `PredictionProviderIds::prediction_provider_ids(&self, kind: ProviderKind) -> Vec<String>` | `prediction/prediction.py:prediction_provider_ids(provider_type)`: the `provider_id()` of the classes of `PredictionProviderType` derived from the base class, in the order of the union; `elecprice_provider_ids()`, `elecfee_provider_ids()`, `feedintariff_provider_ids()` | `WAITING (eos-prediction)`, the provider classes |
+| `PredictionProviderIds::prediction_provider_ids(&self, kind: ProviderKind) -> Vec<String>` | `prediction/prediction.py:prediction_provider_ids(provider_type)`: the `provider_id()` of the classes of `PredictionProviderType` derived from the base class, in the order of the union; `elecprice_provider_ids()`, `elecfee_provider_ids()`, `feedintariff_provider_ids()`, `load_providers()`, `weather_provider_ids()` | `WAITING (eos-prediction)`, the provider classes |
 
 **Rules that are not obvious from the source**, each with the case that fails without it
 (a deliberate change of the port and the test that then failed):
@@ -9543,8 +9543,9 @@ lists the stand-in of the seam returns. The tests include the replay helpers of
 | The provider validators compare with `==` (case and white space count) and name the ids in the message as the Python list (`['ElecPriceAkkudoktor', ...]`); `None` passes. | `price/validate` ("provider lower", "provider padded"; a case-insensitive comparison fails it; a changed message fails `validate` and `validate_field`) |
 | `providers` is a computed field (`-> list[str]`, its docstring the description): it is in `repr`, in the dumps unless `include_computed_fields=False` and an explicit `exclude_computed_fields=False` wins; assigning to it raises `AttributeError` ("property 'providers' of ... has no setter"), and an input key `providers` is an ignored extra. | `price/dump`, `assign` ("providers=['x']"), `validate` ("computed given"), `describe` (another docstring fails `describe`) |
 | A nested settings field has the class as `default_factory`: `Class()` validates an empty input; `exclude_defaults` compares the dumped value with a new instance. | `price/dump`, `describe` (a changed default fails all but `provider_ids`) |
-| Secrets are plain `Optional[str]` (`ElecPriceTibberCommonSettings.access_token`), no `SecretStr`: `repr` and every dump show them. The masking of the REST layer is another package. | `price/dump` ("ElecPriceTibberCommonSettings #8") |
+| Secrets are plain `Optional[str]` (`ElecPriceTibberCommonSettings.access_token`) or `str` (`LoadVrmCommonSettings.token`, default `"your-token"`), no `SecretStr`: `repr` and every dump show them. The masking of the REST layer is another package. | `price/dump` ("ElecPriceTibberCommonSettings #8"), `loadweather/dump` ("LoadVrmCommonSettings #4"; `token` as `Optional[str]` fails `describe`, `validate`, `validate_field`) |
 | `FeedInTariffCommonSettings` declares no field for `FeedInTariffAkkudoktorCommonSettings` and `FeedInTariffTibberCommonSettings`: an input key `akkudoktor` is an ignored extra. | `price/validate` ("akkudoktor extra") |
+| `LoadAkkudoktorCommonSettings.loadakkudoktor_year_energy_kwh` is `Optional[float]` with the int example `40421`: lax float makes every accepted input a float (`40421` is `40421.0`, `True` is `1.0`), takes `"3500"`, `" 3500 "`, `"nan"`, `"-Infinity"` and negative values, refuses `"3500,5"` (`float_parsing`); `10**400` is a `float_type` error as Python input and `inf` as JSON input. | `loadweather/validate` ("energy ..."; `Optional[int]` fails all five tests) |
 | The field order is the class order (dumps, `repr`, errors). | `price/describe` (two fields swapped fails it) |
 
 **Waiting for dates** (`DATE_FIELDS_WAITING`, `// DATE FIELDS WAITING` at each place): the
