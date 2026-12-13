@@ -388,7 +388,9 @@ fn request_bytes(
         .map(|(n, _)| pystr::lower(n))
         .collect();
     let has = |name: &str| names.iter().any(|n| n == name);
-    let mut lines: Vec<Vec<u8>> = vec![format!("{method} {selector} HTTP/1.1").into_bytes()];
+    // `putrequest` encodes the request line as ASCII before anything is sent.
+    let request_line = format!("{method} {selector} HTTP/1.1");
+    let mut lines: Vec<Vec<u8>> = vec![crate::error::encode_below("ascii", &request_line, 128)?];
     let mut put = |name: &str, value: &str| -> Result<()> {
         let mut line = crate::error::encode_below("ascii", name, 128)?;
         line.extend_from_slice(b": ");

@@ -1039,6 +1039,76 @@
      }
     }
    }
+  },
+  {
+   "label": "path outside ASCII",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/ger\u00e4t",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [],
+    "outcome": {
+     "raised": {
+      "class": "UnicodeEncodeError",
+      "isinstance": ["ValueError", "UnicodeError"],
+      "message": "'ascii' codec can't encode character '\\xe4' in position 9: ordinal not in range(128)",
+      "response_status": null
+     }
+    }
+   }
+  },
+  {
+   "label": "query outside ASCII",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$shared": "s0"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "url": "http://127.0.0.1:{port}/hook?ger\u00e4t=1",
+    "event": {
+     "event": "optimization_completed",
+     "algorithm": "ohmrakel42",
+     "completed_at": "2026-09-16T08:20:30+00:00",
+     "duration_s": {"$f64": "402899999999999a", "repr": "12.3"}
+    },
+    "timeout": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "seen": [],
+    "outcome": {
+     "raised": {
+      "class": "UnicodeEncodeError",
+      "isinstance": ["ValueError", "UnicodeError"],
+      "message": "'ascii' codec can't encode character '\\xe4' in position 14: ordinal not in range(128)",
+      "response_status": null
+     }
+    }
+   }
   }
  ]
 }

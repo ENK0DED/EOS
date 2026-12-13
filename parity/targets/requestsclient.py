@@ -2121,6 +2121,8 @@ def _record_urlopen() -> Case:
             5.0,
         ),
         ("no host", [], "http:///hook", 5.0),
+        ("path outside ASCII", [ok], "http://127.0.0.1:{port}/ger\u00e4t", 5.0),
+        ("query outside ASCII", [ok], "http://127.0.0.1:{port}/hook?ger\u00e4t=1", 5.0),
     ]
     # ``notify_url`` takes only http:// and https:// URLs (``EnergyManagementCommonSettings``).
     for label, answers, target, timeout in calls:
