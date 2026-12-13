@@ -629,6 +629,15 @@ fn linspace_range(start: i64, end: i64, periods: i64) -> PdResult<Vec<i64>> {
         )));
     }
     let delta = i128::from(end) - i128::from(start);
+    // `end - start` of two Python ints: NumPy takes a value beyond `int64` as `uint64`,
+    // one below `int64` as an object array, which `subtract` cannot cast to float64.
+    if delta < i128::from(i64::MIN) {
+        return Err(PdError::new(
+            "UFuncTypeError",
+            "Cannot cast ufunc 'subtract' input 0 from dtype('O') to dtype('float64') with \
+             casting rule 'same_kind'",
+        ));
+    }
     #[allow(clippy::cast_precision_loss)]
     let delta_f = delta as f64;
     let num =

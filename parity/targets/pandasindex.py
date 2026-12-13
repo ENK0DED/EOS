@@ -1096,6 +1096,21 @@ def _date_range_case() -> Case:
                 (100, 0, "7ns"),
             ]
         ],
+        # A span below int64: NumPy computes `end - start` of Python ints in an object
+        # array, which `np.linspace` cannot cast to float64.
+        *[
+            (
+                f"linspace span {sign} {unit}",
+                {
+                    "start": _raw_ts(sign * (2**63 - 1), unit),
+                    "end": _raw_ts(-sign * (2**63 - 1), unit),
+                    "periods": 5,
+                    "freq": None,
+                },
+            )
+            for unit in ["s", "ms", "us", "ns"]
+            for sign in [1, -1]
+        ],
         ("freq 1ns unit s", {"start": berlin, "periods": 3, "freq": "1ns", "unit": "s"}),
         ("freq 1500ms unit s", {"start": berlin, "periods": 3, "freq": "1500ms", "unit": "s"}),
         ("start after end", {"start": _shifted(berlin, 7200), "end": berlin, "freq": "h"}),

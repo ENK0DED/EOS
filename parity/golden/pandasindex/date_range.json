@@ -363,9 +363,10 @@
   "s319": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AEjjpO4NBgAAl9qL7g0GAADm0XLuDQYAADXJWe4NBgAAhMBA7g0GAADTtyfuDQYAACKvDu4NBgAAcab17Q0GAADAndztDQYAAA+Vw+0NBgAAXoyq7Q0GAACtg5HtDQYAAPx6eO0NBgAAS3Jf7Q0GAACaaUbtDQYAAOlgLe0NBgAAOFgU7Q0GAACHT/vsDQYAANZG4uwNBgAAJT7J7A0GAAB0NbDsDQYA"}},
   "s320": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AKRPzu0NBgAA80a17Q0GAABCPpztDQYAAJE1g+0NBgAA4Cxq7Q0GAAAvJFHtDQYAAH4bOO0NBgAAzRIf7Q0GAAAcCgbtDQYAAGsB7ewNBgAAuvjT7A0GAAAJ8LrsDQYAAFjnoewNBgAAp96I7A0GAAD21W/sDQYAAEXNVuwNBgAAlMQ97A0GAADjuyTsDQYAADKzC+wNBgAAgary6w0GAADQodnrDQYA"}},
   "s321": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "CgAAAAAAAAAHAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAA="}},
-  "s322": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAIACAAAAAAAAgAMAAAAAAACA"}},
-  "s323": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIjlcd8NBgAAiOVx3w0GAACI5XHfDQYA"}},
-  "s324": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}}
+  "s322": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAIABAAAAAAAAwAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAA=="}},
+  "s323": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAIACAAAAAAAAgAMAAAAAAACA"}},
+  "s324": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIjlcd8NBgAAiOVx3w0GAACI5XHfDQYA"}},
+  "s325": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}}
  },
  "calls": [
   {
@@ -56341,6 +56342,250 @@
    }
   },
   {
+   "label": "linspace span 1 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "s",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "s",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "raises": {
+    "type": "UFuncTypeError",
+    "message": "Cannot cast ufunc 'subtract' input 0 from dtype('O') to dtype('float64') with casting rule 'same_kind'"
+   }
+  },
+  {
+   "label": "linspace span -1 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "s",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "s",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s322"},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "linspace span 1 ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "ms",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "ms",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "raises": {
+    "type": "UFuncTypeError",
+    "message": "Cannot cast ufunc 'subtract' input 0 from dtype('O') to dtype('float64') with casting rule 'same_kind'"
+   }
+  },
+  {
+   "label": "linspace span -1 ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "ms",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "ms",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s322"},
+    "unit": "ms",
+    "tz": null,
+    "dtype": "datetime64[ms]"
+   }
+  },
+  {
+   "label": "linspace span 1 us",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "us",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "us",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "raises": {
+    "type": "UFuncTypeError",
+    "message": "Cannot cast ufunc 'subtract' input 0 from dtype('O') to dtype('float64') with casting rule 'same_kind'"
+   }
+  },
+  {
+   "label": "linspace span -1 us",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "us",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "us",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s322"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "linspace span 1 ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "ns",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "raises": {
+    "type": "UFuncTypeError",
+    "message": "Cannot cast ufunc 'subtract' input 0 from dtype('O') to dtype('float64') with casting rule 'same_kind'"
+   }
+  },
+  {
+   "label": "linspace span -1 ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": -9223372036854775807,
+      "unit": "ns",
+      "tz": null
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 9223372036854775807,
+      "unit": "ns",
+      "tz": null
+     },
+     "periods": 5,
+     "freq": null
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s322"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
    "label": "freq 1ns unit s",
    "args": {
     "ctx": {
@@ -56797,7 +57042,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s322"},
+    "values": {"$shared": "s323"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -56823,7 +57068,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s322"},
+    "values": {"$shared": "s323"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -57007,7 +57252,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s323"},
+    "values": {"$shared": "s324"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -57030,7 +57275,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s323"},
+    "values": {"$shared": "s324"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -57053,7 +57298,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s323"},
+    "values": {"$shared": "s324"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -57106,7 +57351,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s324"},
+    "values": {"$shared": "s325"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -57134,7 +57379,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s324"},
+    "values": {"$shared": "s325"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
