@@ -3,7 +3,6 @@
 use std::sync::Arc;
 
 use eos_core::pathlib::{Fs, PyPath};
-use eos_coremodel::pydantic::pydantic_base_model;
 use eos_pydantic::ext::PathObject;
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{Field, FieldValidatorFn, ModelBuilder, ModelClass, Type};
@@ -13,15 +12,7 @@ use eos_time::error::{Kind, PyError};
 
 use crate::seams::{PredictionProviderIds, ProviderKind};
 
-/// `class <name>(SettingsBaseModel):` in the module `module`, with the docstring `doc`:
-/// the config and the private `_uuid` of `PydanticBaseModel`.
-#[must_use]
-pub fn settings_base_model(name: &str, module: &str, doc: &str) -> ModelBuilder {
-    pydantic_base_model(name)
-        .class_var("config")
-        .module(module)
-        .doc(doc)
-}
+pub use eos_commonsettings::configabc::settings_model as settings_base_model;
 
 /// `json_schema_extra={"description": ..., "examples": [...]}`, the examples left out
 /// where the source has none.

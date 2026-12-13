@@ -182,7 +182,9 @@ fn day_name_refs(names: &DayNames) -> [&str; 7] {
 
 /// `class <name>(SettingsBaseModel)`: `PydanticBaseModel` with its config and `_uuid`.
 pub fn settings_base_model(name: &str) -> ModelBuilder {
-    pydantic_base_model(name).class_var("config").module(MODULE)
+    pydantic_base_model(name)
+        .subclass_of(eos_commonsettings::configabc::settings_base_model())
+        .module(MODULE)
 }
 
 /// `json_schema_extra={"description": ..., "examples": [...]}`.

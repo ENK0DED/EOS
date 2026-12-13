@@ -206,3 +206,19 @@ fn invalid_current_file_is_rejected_without_overwriting_it() {
     );
     assert_eq!(std::fs::read_to_string(path).unwrap(), input);
 }
+
+#[test]
+fn device_provider_and_time_window_classes_share_the_settings_base() {
+    let world = World::new("base");
+    let config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let base = eos_commonsettings::configabc::settings_base_model();
+    assert!(config.classes().battery.inherits(base));
+    assert!(config.classes().section("presence").unwrap().inherits(base));
+    let Value::Model(schedule) = config
+        .get_nested_value("elecfee/elecfeefixed/consumption_amt_kwh")
+        .unwrap()
+    else {
+        panic!("Expected a fee schedule")
+    };
+    assert!(schedule.class.inherits(base));
+}

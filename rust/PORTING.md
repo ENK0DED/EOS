@@ -6062,7 +6062,8 @@ Kept: one NaN object in two places (above): `Value` has no object identity. `dro
 ### Dates and time windows
 
 `eos-devsettings` declares the battery capacity estimate so settings and measurement
-code can share it without a dependency cycle. The appliance and battery schedules use
+code can share it without a dependency cycle. Device, provider and window classes share
+the `SettingsBaseModel` of `eos-commonsettings`. Appliance and battery schedules use
 `eos-timewindow-model` for cycle counting, reserve limits and duration serialization.
 The replays include all device dates and windows.
 
@@ -9999,9 +10000,8 @@ enums, constants and module functions their types, defaults, validators and comp
 fields use; not the providers, containers and adapters of the same files. One Rust module
 per Python module, one function per model that returns its class; `Classes::new` builds
 them all once (a nested class must be the same `Arc` wherever it is a field type).
-The provider settings base has the private UUID of `PydanticBaseModel` and the
-class variable `config`. Docstrings are declared as `inspect.cleandoc` gives
-them (`ModelBuilder::doc`, the description of a JSON Schema).
+The provider settings use `eos_commonsettings::configabc::settings_model`. Docstrings
+are declared as `inspect.cleandoc` gives them (`ModelBuilder::doc`, the description of a JSON Schema).
 
 Recorded by `parity/targets/providersettings.py` (golden `parity/golden/providersettings`)
 against the real singletons of the reference, per step of the port: `validate` (labelled

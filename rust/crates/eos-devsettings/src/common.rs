@@ -33,7 +33,7 @@ pub fn settings_base(name: &str) -> ModelBuilder {
 #[must_use]
 pub fn settings_base_with(name: &str, config: Config) -> ModelBuilder {
     ModelBuilder::new(name)
-        .class_var("config")
+        .subclass_of(eos_commonsettings::configabc::settings_base_model())
         .config(config)
         .try_private_attr("_uuid", || instance_uuid().map(Value::from))
 }

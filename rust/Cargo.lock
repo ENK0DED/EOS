@@ -294,6 +294,7 @@ dependencies = [
 name = "eos-devsettings"
 version = "0.0.0"
 dependencies = [
+ "eos-commonsettings",
  "eos-models",
  "eos-numeric",
  "eos-parity",
@@ -598,6 +599,7 @@ dependencies = [
 name = "eos-providersettings"
 version = "0.0.0"
 dependencies = [
+ "eos-commonsettings",
  "eos-core",
  "eos-coremodel",
  "eos-numeric",
@@ -865,6 +867,7 @@ dependencies = [
 name = "eos-timewindow-model"
 version = "0.0.0"
 dependencies = [
+ "eos-commonsettings",
  "eos-coremodel",
  "eos-numeric",
  "eos-objective",
