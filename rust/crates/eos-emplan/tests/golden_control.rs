@@ -13,7 +13,9 @@ use eos_parity::{Call, Case, Error, Report, Value as Golden, compare_identical};
 use eos_pydantic::model;
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::value::{Int, Value};
+use eos_pydantic_time::objects;
 use eos_time::context::with_context;
+use eos_time::timedelta::Num;
 use num_bigint::BigInt;
 
 /// The classes of the control types in the order of the module, after `BaseInstruction`.
@@ -387,13 +389,40 @@ fn validated(call: &Call) -> Result<Value, Error> {
         .map_err(|e| panic!("{:?}: {e}", call.label))
 }
 
+/// `_signature` of a pendulum `Duration` as a dict, else None.
+fn signature(value: &Value) -> Golden {
+    let num = |num: &Num| match num {
+        Num::Int(int) => Golden::from(*int),
+        Num::Float(float) => Golden::Float(*float),
+    };
+    match objects::as_duration(value).and_then(|duration| duration.signature.as_ref()) {
+        Some(units) => Golden::map([
+            ("years", Golden::from(units.years)),
+            ("months", Golden::from(units.months)),
+            ("weeks", num(&units.weeks)),
+            ("days", num(&units.days)),
+            ("hours", num(&units.hours)),
+            ("minutes", num(&units.minutes)),
+            ("seconds", num(&units.seconds)),
+            ("microseconds", num(&units.microseconds)),
+        ]),
+        None => Golden::Null,
+    }
+}
+
 #[test]
 fn duration() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("emplan/control/instruction/duration")?.calls {
         let instance = validated(call)?;
         let outcome = instruction::duration(&instance)
-            .map(|duration| common::encode(&duration.unwrap_or(Value::None)))
+            .map(|duration| {
+                let duration = duration.unwrap_or(Value::None);
+                Golden::map([
+                    ("duration", common::encode(&duration)),
+                    ("signature", signature(&duration)),
+                ])
+            })
             .map_err(Raised::from);
         report.add(call.compare_outcome(outcome));
     }

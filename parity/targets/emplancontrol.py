@@ -12,6 +12,7 @@ caller that the validator changes.
 """
 
 import copy
+import random
 import re
 import uuid
 from typing import Any
@@ -530,13 +531,24 @@ INPUTS: dict[str, tuple[dict[str, Any], dict[str, Any], list[tuple[str, Any]]]] 
 }  # fmt: skip
 
 
-def duration(ctx: dict[str, Any], model: str, data: Any) -> Any:
-    """``duration()`` of the instance of ``model`` validated from ``data``."""
+def _signature(value: Any) -> Any:
+    """``_signature`` of a pendulum ``Duration`` (the arguments it was made of), else None."""
+    signature = getattr(value, "_signature", None)
+    return None if signature is None else dict(signature)
+
+
+def duration(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
+    """``duration()`` of the instance of ``model`` validated from ``data``.
+
+    With its ``_signature``: of equal envelopes the first is returned, whose signature can
+    differ from the others'.
+    """
     with _call(ctx):
         instance = MODELS[model].model_validate(_decode(data))
         if not isinstance(instance, emplan.BaseInstruction):
             raise TypeError(f"{model} is no instruction")
-        return encode(instance.duration())
+        result = instance.duration()
+        return {"duration": encode(result), "signature": _signature(result)}
 
 
 def constructed_duration(ctx: dict[str, Any], model: str, data: Any) -> Any:
@@ -605,13 +617,41 @@ def _base_case() -> Case:
     return case
 
 
+# The element durations of the seeded sweep of `duration()`: large values that cancel,
+# fractions of a second whose float sum depends on the order, months and years.
+SWEEP_DURATIONS = [
+    "P1000Y", "-P1000Y", "P10000D", "-P10000D", "PT0.000001S", "-PT0.000001S", "PT0.1S",
+    "PT0.2S", "PT0.3S", "PT0.7S", "PT1H", "-PT1H", "P1D", "P1M", "P1Y", "PT59.999999S",
+]  # fmt: skip
+
+
+def _duration_sweep() -> list[tuple[str, list[dict[str, Any]]]]:
+    """Envelopes of seeded random elements of ``SWEEP_DURATIONS``, for ``duration()``."""
+    rng = random.Random(20261213)  # noqa: S311 (seeded test data)
+
+    def envelope(name: str) -> dict[str, Any]:
+        texts = [rng.choice(SWEEP_DURATIONS) for _ in range(rng.randint(1, 5))]
+        return {
+            "id": name,
+            "commodity_quantity": L1,
+            "power_envelope_elements": [
+                {"duration": text, "upper_limit": 1.0, "lower_limit": 0.0} for text in texts
+            ],
+        }
+
+    return [
+        (f"sweep {n}", [envelope(f"e{k}") for k in range(rng.randint(1, 3))]) for n in range(40)
+    ]
+
+
 def _duration_case() -> Case:
     case = Case(
         f"{FOLDER}/instruction/duration",
         duration,
         "duration() of each instruction class: PEBCInstruction sums the durations of the "
         "elements of each power envelope from Duration(seconds=0) and returns the longest (the "
-        "first of equal ones); the other classes return None.",
+        "first of equal ones, with its _signature); the other classes return None. Sums whose "
+        "float result depends on the order, and a seeded sweep.",
     )
     for model, (minimal, full, _) in INPUTS.items():
         if issubclass(MODELS[model], emplan.BaseInstruction):
@@ -635,6 +675,15 @@ def _duration_case() -> Case:
         ("fractions", [envelope("a", "PT0.1S", "PT0.2S", "PT0.000001S")]),
         ("weeks", [envelope("a", "P2W"), envelope("b", "P13D", "PT23H59M59.999999S")]),
         ("later longer", [envelope("a", "PT1M"), envelope("b", "PT2M"), envelope("c", "PT2M")]),
+        # The float sum depends on the order: 1 µs, where the reversed order gives 0.
+        ("order of the sum", [envelope("a", "P1000Y", "-P1000Y", "PT0.000001S")]),
+        # Equal envelopes of other signatures: 0.3 and 0.1 + 0.2 seconds (300,000 µs each).
+        ("equal, other signature", [envelope("a", "PT0.3S"), envelope("b", "PT0.1S", "PT0.2S")]),
+        (
+            "equal, other signature reversed",
+            [envelope("b", "PT0.1S", "PT0.2S"), envelope("a", "PT0.3S")],
+        ),
+        *_duration_sweep(),
     ):
         data = {"execution_time": T0, "power_constraints_id": "pc", "power_envelopes": envelopes}
         case.call(label, UTC_CTX, "PEBCInstruction", encode(data))

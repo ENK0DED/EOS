@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "emplan/control/instruction/duration",
  "function": "parity.targets.emplancontrol:duration",
- "description": "duration() of each instruction class: PEBCInstruction sums the durations of the elements of each power envelope from Duration(seconds=0) and returns the longest (the first of equal ones); the other classes return None.",
+ "description": "duration() of each instruction class: PEBCInstruction sums the durations of the elements of each power envelope from Duration(seconds=0) and returns the longest (the first of equal ones, with its _signature); the other classes return None. Sums whose float result depends on the order, and a seeded sweep.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -73,7 +73,19 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "microseconds": 0
+    }
+   }
   },
   {
    "label": "PEBCInstruction full",
@@ -124,7 +136,19 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", 1, 0, 0, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", 1, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "40f5180000000000", "repr": "86400.0"},
+     "microseconds": 0
+    }
+   }
   },
   {
    "label": "PPBCScheduleInstruction minimal",
@@ -141,7 +165,10 @@
      "power_sequence_id": "seq-eco"
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "PPBCScheduleInstruction full",
@@ -162,7 +189,10 @@
      "power_sequence_id": "seq-eco"
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "PPBCStartInterruptionInstruction minimal",
@@ -179,7 +209,10 @@
      "power_sequence_id": "seq-eco"
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "PPBCStartInterruptionInstruction full",
@@ -200,7 +233,10 @@
      "power_sequence_id": "seq-eco"
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "PPBCEndInterruptionInstruction minimal",
@@ -217,7 +253,10 @@
      "power_sequence_id": "seq-eco"
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "PPBCEndInterruptionInstruction full",
@@ -238,7 +277,10 @@
      "power_sequence_id": "seq-eco"
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "OMBCInstruction minimal",
@@ -254,7 +296,10 @@
      "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "OMBCInstruction full",
@@ -274,7 +319,10 @@
      "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"}
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "FRBCInstruction minimal",
@@ -291,7 +339,10 @@
      "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "FRBCInstruction full",
@@ -313,7 +364,10 @@
      "peak_shaving_threshold_w": 8000
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "DDBCInstruction minimal",
@@ -330,7 +384,10 @@
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "DDBCInstruction full",
@@ -351,7 +408,10 @@
      "operation_mode_factor": 1
     }
    },
-   "result": null
+   "result": {
+    "duration": null,
+    "signature": null
+   }
   },
   {
    "label": "equal envelopes",
@@ -398,7 +458,19 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+     "microseconds": 0
+    }
+   }
   },
   {
    "label": "months and years",
@@ -445,7 +517,19 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", 395, 0, 0, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", 395, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "4180460400000000", "repr": "34128000.0"},
+     "microseconds": 0
+    }
+   }
   },
   {
    "label": "negative element",
@@ -480,7 +564,19 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", -1, 82800, 0, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", -1, 82800, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "c0ac200000000000", "repr": "-3600.0"},
+     "microseconds": 0
+    }
+   }
   },
   {
    "label": "fractions",
@@ -520,7 +616,19 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", 0, 0, 300001, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 300001, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3fd3333764f11b60", "repr": "0.30000099999999996"},
+     "microseconds": 0
+    }
+   }
   },
   {
    "label": "weeks",
@@ -567,7 +675,19 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", 14, 0, 0, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", 14, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "4132750000000000", "repr": "1209600.0"},
+     "microseconds": 0
+    }
+   }
   },
   {
    "label": "later longer",
@@ -621,7 +741,3118 @@
      ]
     }
    },
-   "result": ["duration", "pydantic", 0, 120, 0, 0, 0]
+   "result": {
+    "duration": ["duration", "pydantic", 0, 120, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "405e000000000000", "repr": "120.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "order of the sum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "a",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 1, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "equal, other signature",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "a",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "b",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 300000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "equal, other signature reversed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "b",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "a",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 300000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3fd3333333333334", "repr": "0.30000000000000004"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 355000, 0, 99998, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421c90c650006666", "repr": "30672000000.1"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 100000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 10000, 0, 299999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41c9bfcc00266660", "repr": "864000000.2999992"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 100000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 355000, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421c90c650000000", "repr": "30672000000.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 365000, 0, 299999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421d5ec4b0013333", "repr": "31536000000.3"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 1, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "40f5180000000000", "repr": "86400.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 30, 0, 1, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "4143c68000000863", "repr": "2592000.000001"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 8",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 30, 82800, 200000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "414468381999999a", "repr": "2674800.2"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 9",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", -10000, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "c1c9bfcc00000000", "repr": "-864000000.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 10365, 0, 199999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41cab065c0199991", "repr": "895536000.199999"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 11",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", -10000, 3600, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "c1c9bfc4f8000000", "repr": "-863996400.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 375031, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421e2d668a000000", "repr": "32402678400.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 200000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3fc9999a00000000", "repr": "0.20000004768371582"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 365425, 0, 700001, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421d6785e602cccd", "repr": "31572720000.7"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 15",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 355000, 3600, 200001, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421c90c68840cccd", "repr": "30672003600.2"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 16",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 10000, 0, 400000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41c9bfcc00333333", "repr": "864000000.4"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 17",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", -20000, 86399, 999999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "c1d9bf77a0000004", "repr": "-1727913600.000001"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 18",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 3600, 200001, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "40ac20666687f455", "repr": "3600.2000009999997"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 19",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 355365, 60, 99998, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421c984b1ef06666", "repr": "30703536060.1"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 20",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 29, 82800, 100000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "4143bf780ccccccd", "repr": "2588400.1"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 21",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 375364, 82800, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421e3447a5c00000", "repr": "32431532400.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 22",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 30000, 0, 700001, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41e34fd900166668", "repr": "2592000000.700001"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 23",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 345000, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421bc2c7f0000000", "repr": "29808000000.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 24",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 10030, 60, 399999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41c9d3929e33332a", "repr": "866592060.3999989"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 25",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 1, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 26",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 30, 60, 199999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "4143c69e19999100", "repr": "2592060.199998975"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 27",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 10001, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41c9c074c0000000", "repr": "864086400.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 28",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", -364970, 3600, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "c21d5e2643c00000", "repr": "-31533404400.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 29",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 31, 3600, 699999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "4144764859999136", "repr": "2682000.699999"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 30",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 30, 86399, 999999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41446f3ffffff79d", "repr": "2678399.999999"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 31",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 60, 699999, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "404e599991361dca", "repr": "60.699999000000005"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 365367, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421d66540a000000", "repr": "31567708800.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 33",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", -354970, 60, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "c21c90281b100000", "repr": "-30669407940.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 34",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT59.999999S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 365000, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421d5ec4b0000000", "repr": "31536000000.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 35",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 0, 0, 1, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 36",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 365365, 0, 99998, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "421d66497e006666", "repr": "31567536000.1"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 37",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.000001S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 32, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "4145180000000000", "repr": "2764800.0"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 38",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "-PT1H",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1000Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1Y",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P10000D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "P1M",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.7S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 10060, 0, 800000, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "41c9e75900666666", "repr": "869184000.8"},
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "sweep 39",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "list",
+      {
+       "id": "e0",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "P1D",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      },
+      {
+       "id": "e1",
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "power_envelope_elements": [
+        "list",
+        {
+         "duration": "PT0.2S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.3S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        },
+        {
+         "duration": "PT0.1S",
+         "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+         "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "result": {
+    "duration": ["duration", "pydantic", 1, 0, 0, 0, 0],
+    "signature": {
+     "years": 0,
+     "months": 0,
+     "weeks": 0,
+     "days": 0,
+     "hours": 0,
+     "minutes": 0,
+     "seconds": {"$f64": "40f5180000000000", "repr": "86400.0"},
+     "microseconds": 0
+    }
+   }
   }
  ]
 }
