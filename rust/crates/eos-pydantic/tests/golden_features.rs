@@ -120,7 +120,12 @@ fn registry() -> &'static Registry {
                 ("NAN", Value::Float(f64::NAN)),
             ],
         );
-        for class in [&color, &mode, &level, &priority, &extreme] {
+        let rank = EnumClass::new(
+            "Rank",
+            EnumKind::IntMixin,
+            vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
+        );
+        for class in [&color, &mode, &level, &priority, &extreme, &rank] {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
         }
 
@@ -1012,6 +1017,34 @@ fn registry() -> &'static Registry {
                     )],
                 ),
                 Field::default(Value::None).discriminator("kind"),
+            )
+            .build();
+        let member = |class: &Arc<EnumClass>, name: &str| class.member(name);
+        let enum_bounds = ModelBuilder::new("EnumBounds")
+            .field(
+                "gt_int_enum",
+                Type::Float,
+                Field::default(5.0).gt(member(&priority, "LOW")),
+            )
+            .field(
+                "gt_int_mixin",
+                Type::Float,
+                Field::default(5.0).gt(member(&rank, "LOW")),
+            )
+            .field(
+                "multiple_int_enum",
+                Type::Float,
+                Field::default(4.0).multiple_of(member(&priority, "HIGH")),
+            )
+            .field(
+                "multiple_int_mixin",
+                Type::Float,
+                Field::default(4.0).multiple_of(member(&rank, "HIGH")),
+            )
+            .field(
+                "le_int_enum",
+                Type::optional(Type::Float),
+                Field::default(Value::None).le(member(&priority, "HIGH")),
             )
             .build();
         let annotated_field_info = ModelBuilder::new("AnnotatedFieldInfo")
@@ -2611,6 +2644,7 @@ fn registry() -> &'static Registry {
             &annotated_field_info,
             &grouped_after_validator,
             &tagged_after_metadata,
+            &enum_bounds,
             &root_before,
             &root_repr,
             &root_private,
@@ -3673,6 +3707,28 @@ fn declaration(name: &str) -> Result<(), PyErrorValue> {
             ),
             Field::required(),
         )),
+        "float gt a member of a str enum" | "float gt a member of a plain enum" => {
+            let enum_name = if name.ends_with("str enum") {
+                "Color"
+            } else {
+                "Level"
+            };
+            let class = &registry().enums[enum_name];
+            let first = class.all_members()[0].clone();
+            model(ModelBuilder::new("Declared").field(
+                "x",
+                Type::Float,
+                Field::required().gt(Value::Enum(first)),
+            ))
+        }
+        "float multiple_of a member of a str, Enum" => {
+            let class = &registry().enums["Mode"];
+            model(ModelBuilder::new("Declared").field(
+                "x",
+                Type::Float,
+                Field::required().multiple_of(Value::Enum(class.all_members()[0].clone())),
+            ))
+        }
         "discriminator with Strict in the Annotated" => model(ModelBuilder::new("Declared").field(
             "pet",
             Type::annotated(cat_or_dog(), vec![Meta::Strict(true)]),

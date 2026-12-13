@@ -1929,6 +1929,3721 @@
    }
   },
   {
+   "label": "EnumBounds python gt_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=2.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":2.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 2
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=2.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":2.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":0,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":0,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": 1,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": 1,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=3.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":3.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=3.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":3.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=2.5, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":2.5,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=2.5, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":2.5,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": "1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": "1",
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":\"1\",\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_enum": "1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_mixin=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=2.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":2.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_mixin=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 2
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=2.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":2.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_mixin=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":0,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_mixin=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":0,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_mixin=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": 1,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_mixin=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": 1,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_mixin=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=3.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":3.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_mixin=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=3.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":3.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_mixin=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=2.5, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":2.5,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_mixin=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=2.5, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":2.5,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python gt_int_mixin='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": "1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": "1",
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":\"1\",\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict gt_int_mixin='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "gt_int_mixin": "1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=2.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":2.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 2
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=2.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":2.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=0.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":0.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=0.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":0.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": 1,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":1,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": 1,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":1,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":2.5,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":2.5,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": "1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": "1",
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":\"1\",\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_enum": "1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_mixin=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=2.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":2.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_mixin=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 2
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=2.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":2.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_mixin=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=0.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":0.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_mixin=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=0.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":0.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_mixin=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": 1,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":1,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_mixin=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": 1,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":1,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_mixin=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_mixin=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_mixin=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":2.5,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_mixin=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":2.5,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python multiple_int_mixin='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": "1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": "1",
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":\"1\",\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict multiple_int_mixin='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "multiple_int_mixin": "1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python le_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=2.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":2.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict le_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 2
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=2.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":2.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python le_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=0.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":0.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict le_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=0.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":0.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python le_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=1.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict le_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=1.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python le_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "le_int_enum"],
+       "msg": "Input should be less than or equal to 2",
+       "input": 3,
+       "ctx": {
+        "le": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nle_int_enum\n  Input should be less than or equal to 2 [type=less_than_equal, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"le_int_enum\"],\"msg\":\"Input should be less than or equal to 2\",\"input\":3,\"ctx\":{\"le\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict le_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "le_int_enum"],
+       "msg": "Input should be less than or equal to 2",
+       "input": 3,
+       "ctx": {
+        "le": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nle_int_enum\n  Input should be less than or equal to 2 [type=less_than_equal, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"le_int_enum\"],\"msg\":\"Input should be less than or equal to 2\",\"input\":3,\"ctx\":{\"le\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python le_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "le_int_enum"],
+       "msg": "Input should be less than or equal to 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "le": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nle_int_enum\n  Input should be less than or equal to 2 [type=less_than_equal, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"le_int_enum\"],\"msg\":\"Input should be less than or equal to 2\",\"input\":2.5,\"ctx\":{\"le\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict le_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "le_int_enum"],
+       "msg": "Input should be less than or equal to 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "le": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nle_int_enum\n  Input should be less than or equal to 2 [type=less_than_equal, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"le_int_enum\"],\"msg\":\"Input should be less than or equal to 2\",\"input\":2.5,\"ctx\":{\"le\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds python le_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": "1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=1.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds strict le_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": {
+     "le_int_enum": "1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "le_int_enum"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nle_int_enum\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"le_int_enum\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_enum\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=2.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":2.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_enum\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":0,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_enum\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": 1,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_enum\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=3.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4008000000000000", "repr": "3.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":3.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_enum\": 2.5}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=2.5, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4004000000000000", "repr": "2.5"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":2.5,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_enum\": \"1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_enum"],
+       "msg": "Input should be greater than 1",
+       "input": "1",
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_enum\n  Input should be greater than 1 [type=greater_than, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_enum\"],\"msg\":\"Input should be greater than 1\",\"input\":\"1\",\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_mixin=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_mixin\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=2.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":2.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_mixin=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_mixin\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":0,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_mixin=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_mixin\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": 1,
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":1,\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_mixin=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_mixin\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=3.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4008000000000000", "repr": "3.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":3.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_mixin=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_mixin\": 2.5}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=2.5, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["gt_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["gt_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4004000000000000", "repr": "2.5"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":2.5,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json gt_int_mixin='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"gt_int_mixin\": \"1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "gt_int_mixin"],
+       "msg": "Input should be greater than 1",
+       "input": "1",
+       "ctx": {
+        "gt": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\ngt_int_mixin\n  Input should be greater than 1 [type=greater_than, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"gt_int_mixin\"],\"msg\":\"Input should be greater than 1\",\"input\":\"1\",\"ctx\":{\"gt\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_enum\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=2.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4000000000000000", "repr": "2.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":2.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_enum\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=0.0, multiple_int_mixin=4.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "0000000000000000", "repr": "0.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":0.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_enum\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": 1,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":1,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_enum\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_enum\": 2.5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":2.5,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_enum\": \"1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_enum"],
+       "msg": "Input should be a multiple of 2",
+       "input": "1",
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_enum\n  Input should be a multiple of 2 [type=multiple_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_enum\"],\"msg\":\"Input should be a multiple of 2\",\"input\":\"1\",\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_mixin=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_mixin\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=2.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4000000000000000", "repr": "2.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":2.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_mixin=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_mixin\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=0.0, le_int_enum=None)"
+     },
+     "fields_set": ["multiple_int_mixin"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      },
+      ["multiple_int_mixin"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "0000000000000000", "repr": "0.0"},
+       "le_int_enum": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":0.0,\"le_int_enum\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_mixin=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_mixin\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": 1,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":1,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_mixin=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_mixin\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": 3,
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":3,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_mixin=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_mixin\": 2.5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":2.5,\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json multiple_int_mixin='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"multiple_int_mixin\": \"1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "multiple_of",
+       "loc": ["tuple", "multiple_int_mixin"],
+       "msg": "Input should be a multiple of 2",
+       "input": "1",
+       "ctx": {
+        "multiple_of": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/multiple_of"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nmultiple_int_mixin\n  Input should be a multiple of 2 [type=multiple_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/multiple_of",
+     "json": {
+      "ok": "[{\"type\":\"multiple_of\",\"loc\":[\"multiple_int_mixin\"],\"msg\":\"Input should be a multiple of 2\",\"input\":\"1\",\"ctx\":{\"multiple_of\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/multiple_of\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json le_int_enum=2",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"le_int_enum\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=2.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":2.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json le_int_enum=0",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"le_int_enum\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=0.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":0.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json le_int_enum=1",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"le_int_enum\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=1.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json le_int_enum=3",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"le_int_enum\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "le_int_enum"],
+       "msg": "Input should be less than or equal to 2",
+       "input": 3,
+       "ctx": {
+        "le": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nle_int_enum\n  Input should be less than or equal to 2 [type=less_than_equal, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"le_int_enum\"],\"msg\":\"Input should be less than or equal to 2\",\"input\":3,\"ctx\":{\"le\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json le_int_enum=2.5",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"le_int_enum\": 2.5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "EnumBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "le_int_enum"],
+       "msg": "Input should be less than or equal to 2",
+       "input": {"$f64": "4004000000000000", "repr": "2.5"},
+       "ctx": {
+        "le": {"$f64": "4000000000000000", "repr": "2.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EnumBounds\nle_int_enum\n  Input should be less than or equal to 2 [type=less_than_equal, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"le_int_enum\"],\"msg\":\"Input should be less than or equal to 2\",\"input\":2.5,\"ctx\":{\"le\":2.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnumBounds json le_int_enum='1'",
+   "args": {
+    "model": "EnumBounds",
+    "data": "{\"le_int_enum\": \"1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EnumBounds(gt_int_enum=5.0, gt_int_mixin=5.0, multiple_int_enum=4.0, multiple_int_mixin=4.0, le_int_enum=1.0)"
+     },
+     "fields_set": ["le_int_enum"],
+     "value": [
+      "model",
+      "EnumBounds",
+      {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["le_int_enum"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "gt_int_enum": {"$f64": "4014000000000000", "repr": "5.0"},
+       "gt_int_mixin": {"$f64": "4014000000000000", "repr": "5.0"},
+       "multiple_int_enum": {"$f64": "4010000000000000", "repr": "4.0"},
+       "multiple_int_mixin": {"$f64": "4010000000000000", "repr": "4.0"},
+       "le_int_enum": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"gt_int_enum\":5.0,\"gt_int_mixin\":5.0,\"multiple_int_enum\":4.0,\"multiple_int_mixin\":4.0,\"le_int_enum\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "RootBefore python 1",
    "args": {
     "model": "RootBefore",

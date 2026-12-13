@@ -2403,9 +2403,12 @@ fn constraint_int(bound: &Value, key: &str) -> Result<Int, PyErrorValue> {
     })
 }
 
-/// Returns a float of a constraint (`float(bound)`).
+/// Returns a float of a constraint as pydantic-core takes it (`PyFloat_AsDouble`, the
+/// float protocol): a float, an int (`OverflowError` beyond the floats), a bool, a member of
+/// an int enum through its int; a str, also of a str enum, is no real number.
 fn constraint_float(bound: &Value) -> Result<f64, PyErrorValue> {
     match bound {
+        Value::Enum(member) if member.class.kind.is_int() => constraint_float(member.value()),
         Value::Float(float) => Ok(*float),
         Value::Int(int) => int
             .to_f64()

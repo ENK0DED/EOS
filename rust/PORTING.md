@@ -4694,8 +4694,12 @@ that was made to the port, and the first call that then failed.
 - **Numeric bounds at declaration and in `_validators.py`**: an int schema takes a bound
   by lax int validation (`gt="1"`, `ge=" 2_0 "` and `gt=1.0` are ints; `gt=1.5`, a float
   beyond `i64` such as `1e30` and `"x"` raise the `SchemaError` "must be coercible to an
-  integer"); a float schema takes `float(bound)`, an int beyond the floats raising the
-  `SchemaError` of `OverflowError`. In an after validator `%` of an int beyond the floats
+  integer"); a float schema converts a bound through the float protocol
+  (`PyFloat_AsDouble`): a member of an int enum (`Rank.LOW` of `int, Enum`, `Priority.LOW` of `IntEnum`) is its
+  int, an int beyond the floats raises the `SchemaError` of `OverflowError`, and a member
+  of a str or plain enum raises "TypeError: must be real number, not Color" (case
+  `metadata/validate` model `EnumBounds`, `declared` "float gt a member of a str enum"
+  and the two after it). In an after validator `%` of an int beyond the floats
   and a float raises `OverflowError` as it is. The context of a known error is a
   `Number`: a bool shows as `1` (the context keeps `True`), an int beyond `i64` as a
   float with Rust's `{}` (`9223372036854776000`), an int beyond the floats is a

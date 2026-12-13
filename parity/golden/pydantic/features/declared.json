@@ -392,6 +392,33 @@
    }
   },
   {
+   "label": "float gt a member of a str enum",
+   "args": {
+    "name": "float gt a member of a str enum"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"float\" validator:\n  TypeError: must be real number, not Color"]
+   }
+  },
+  {
+   "label": "float gt a member of a plain enum",
+   "args": {
+    "name": "float gt a member of a plain enum"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"float\" validator:\n  TypeError: must be real number, not Level"]
+   }
+  },
+  {
+   "label": "float multiple_of a member of a str, Enum",
+   "args": {
+    "name": "float multiple_of a member of a str, Enum"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"float\" validator:\n  TypeError: must be real number, not Mode"]
+   }
+  },
+  {
    "label": "discriminator with Strict in the Annotated",
    "args": {
     "name": "discriminator with Strict in the Annotated"

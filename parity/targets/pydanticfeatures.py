@@ -105,6 +105,13 @@ class Priority(enum.IntEnum):
     HIGH = 2
 
 
+class Rank(int, enum.Enum):
+    """An ``int, Enum``."""
+
+    LOW = 1
+    HIGH = 2
+
+
 class Extreme(enum.Enum):
     """An enum without a mixed-in type whose values are floats that are not finite."""
 
@@ -113,7 +120,8 @@ class Extreme(enum.Enum):
 
 
 ENUMS: dict[str, type[enum.Enum]] = {
-    "Color": Color, "Mode": Mode, "Level": Level, "Priority": Priority, "Extreme": Extreme
+    "Color": Color, "Mode": Mode, "Level": Level, "Priority": Priority, "Extreme": Extreme,
+    "Rank": Rank,
 }  # fmt: skip
 
 
@@ -1628,6 +1636,16 @@ class TaggedAfterMetadata(BaseModel):
     )
 
 
+class EnumBounds(BaseModel):
+    """Members of int enums as bounds of floats, converted through their int."""
+
+    gt_int_enum: float = Field(5.0, gt=Priority.LOW)
+    gt_int_mixin: float = Field(5.0, gt=Rank.LOW)
+    multiple_int_enum: float = Field(4.0, multiple_of=Priority.HIGH)
+    multiple_int_mixin: float = Field(4.0, multiple_of=Rank.HIGH)
+    le_int_enum: Optional[float] = Field(None, le=Priority.HIGH)
+
+
 class AnnotatedFieldInfo(BaseModel):
     """``Field(...)`` in the top-level ``Annotated`` of a field.
 
@@ -1667,7 +1685,7 @@ MODELS: dict[str, type[BaseModel]] = {
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
         MetadataOrder, AnnotatedReprs, AnnotatedFieldInfo, GroupedAfterValidator,
-        TaggedAfterMetadata, RootBefore, RootRepr, RootPrivate, RootPrivateRaises, PrivateValueError,
+        TaggedAfterMetadata, EnumBounds, RootBefore, RootRepr, RootPrivate, RootPrivateRaises, PrivateValueError,
         PrivateAssertionError, PrivateOverride,
     )
 }  # fmt: skip
@@ -2308,6 +2326,32 @@ def _annotated_default_and_factory() -> object:
     return Declared
 
 
+# Members as bounds that the stubs of `Field` refuse.
+_PLAIN_LOW: Any = Level.LOW
+_MODE_AUTO: Any = Mode.AUTO
+
+
+def _float_gt_str_enum() -> object:
+    class Declared(BaseModel):
+        x: float = Field(gt=Color.RED)
+
+    return Declared
+
+
+def _float_gt_plain_enum() -> object:
+    class Declared(BaseModel):
+        x: float = Field(gt=_PLAIN_LOW)
+
+    return Declared
+
+
+def _float_multiple_of_str_mixin() -> object:
+    class Declared(BaseModel):
+        x: float = Field(multiple_of=_MODE_AUTO)
+
+    return Declared
+
+
 def _tagged_strict() -> object:
     class Declared(BaseModel):
         pet: Annotated[Union[Cat, Dog], Strict()] = Field(_NO_PET, discriminator="kind")
@@ -2408,6 +2452,9 @@ DECLARED: dict[str, Callable[[], object]] = {
     "model Any multiple_of huge then strict": _model_huge_multiple_of_then_strict,
     "root model": _root_model,
     "root model with extra forbid": _root_model_extra,
+    "float gt a member of a str enum": _float_gt_str_enum,
+    "float gt a member of a plain enum": _float_gt_plain_enum,
+    "float multiple_of a member of a str, Enum": _float_multiple_of_str_mixin,
     "discriminator with Strict in the Annotated": _tagged_strict,
     "Field(discriminator) with Strict in the same Annotated": _tagged_strict_inner,
     "Annotated default_factory, assigned default": _annotated_factory_then_default,
@@ -4114,6 +4161,19 @@ def record() -> list[Case]:
         metadata,
         "TaggedAfterMetadata",
         [(label, json.dumps(v)) for label, v in tag_order_inputs],
+        ("json",),
+    )
+    enum_bound_inputs: list[tuple[str, Any]] = [
+        (f"{field}={value!r}", {field: value})
+        for field in ("gt_int_enum", "gt_int_mixin", "multiple_int_enum", "multiple_int_mixin",
+                      "le_int_enum")
+        for value in (2, 0, 1, 3, 2.5, "1")
+    ]  # fmt: skip
+    _calls(metadata, "EnumBounds", enum_bound_inputs, ("python", "strict"))
+    _calls(
+        metadata,
+        "EnumBounds",
+        [(label, json.dumps(v)) for label, v in enum_bound_inputs],
         ("json",),
     )
     root_inputs: list[tuple[str, Any]] = [("1", 1), ("2", 2), ("'x'", "x")]
