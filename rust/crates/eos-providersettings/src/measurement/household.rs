@@ -4,11 +4,12 @@
 
 use std::sync::Arc;
 
+use eos_coremodel::pyhash::tuple_hash;
 use eos_pydantic::schema::{
     Config, Extra, Field, ModelBuilder, ModelClass, ModelValidatorFn, Type,
 };
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{PyErrorValue, Value, py_eq, py_set, unhashable_type};
+use eos_pydantic::value::{PyErrorValue, Value, py_eq, py_hash, py_set};
 
 /// `class <name>(BaseModel)` with `model_config = ConfigDict(extra="forbid")`.
 fn forbid_model(name: &str, doc: &str) -> ModelBuilder {
@@ -138,16 +139,95 @@ pub(crate) fn py_getattr<'a>(value: &'a Value, name: &str) -> Result<&'a Value, 
     }
 }
 
-/// `hash(value)` succeeds.
+/// `hash(value)` of Python: `Some` hash where the port computes it, `None` where it does
+/// not (an extension object without [`eos_pydantic::value::ExtObject::py_hash`], a frozen
+/// plain model, a tuple that holds one).
+///
+/// Tuples and the fields of frozen models are walked with a stack of frames on the heap,
+/// not by recursion, so that a value nested deeper than the stack of the thread holds
+/// (15,000 one-tuples, which Python hashes) is hashed as well.
+///
+/// # Errors
+///
+/// `TypeError: unhashable type: '<type>'` of the first list, dict, set or model that is
+/// not frozen, in the order `hash` meets it.
+pub(crate) fn py_hash_of(value: &Value) -> Result<Option<i64>, FnError> {
+    /// An open tuple (or frozen model): its items, the hashes of the items done so far,
+    /// and whether its own hash is computed from them (`false` for a model).
+    struct Frame<'a> {
+        items: Vec<&'a Value>,
+        lanes: Vec<Option<i64>>,
+        tuple: bool,
+    }
+    let mut frames = vec![Frame {
+        items: vec![value],
+        lanes: Vec::new(),
+        tuple: false,
+    }];
+    loop {
+        let Some(frame) = frames.last_mut() else {
+            return Ok(None);
+        };
+        let Some(item) = frame.items.get(frame.lanes.len()).copied() else {
+            let done = frames.pop().expect("an open frame");
+            let hash = if done.tuple {
+                done.lanes
+                    .into_iter()
+                    .collect::<Option<Vec<i64>>>()
+                    .map(|lanes| tuple_hash(&lanes))
+            } else if done.items.len() == 1 && frames.is_empty() {
+                // The value itself, in the frame that holds it.
+                done.lanes.into_iter().next().flatten()
+            } else {
+                None
+            };
+            match frames.last_mut() {
+                Some(outer) => outer.lanes.push(hash),
+                None => return Ok(hash),
+            }
+            continue;
+        };
+        match item {
+            Value::Tuple(items) => frames.push(Frame {
+                items: items.iter().collect(),
+                lanes: Vec::with_capacity(items.len()),
+                tuple: true,
+            }),
+            Value::List(_) | Value::Dict(_) | Value::Set(_) => {
+                return Err(unhashable(&item.type_name()));
+            }
+            Value::Model(model) if !model.class.config.frozen => {
+                return Err(unhashable(&model.class.name));
+            }
+            // pydantic's `hash_func` of a frozen model hashes its field values, which the
+            // port does not compute: only whether they have a hash.
+            Value::Model(model) => frames.push(Frame {
+                items: model
+                    .dict
+                    .iter()
+                    .filter(|(name, _)| model.class.field(name).is_some())
+                    .map(|(_, value)| value)
+                    .collect(),
+                lanes: Vec::new(),
+                tuple: false,
+            }),
+            other => frame.lanes.push(py_hash(other)),
+        }
+    }
+}
+
+/// `TypeError: unhashable type: '<kind>'`.
+fn unhashable(kind: &str) -> FnError {
+    py_error("TypeError", format!("unhashable type: '{kind}'"))
+}
+
+/// `hash(value)` succeeds ([`py_hash_of`]).
 ///
 /// # Errors
 ///
 /// `TypeError: unhashable type: '<type>'`.
 fn check_hashable(value: &Value) -> Result<(), FnError> {
-    match unhashable_type(value) {
-        Some(kind) => Err(py_error("TypeError", format!("unhashable type: '{kind}'"))),
-        None => Ok(()),
-    }
+    py_hash_of(value).map(|_| ())
 }
 
 /// `set(values)`: the distinct values under Python's hash and `==`.
