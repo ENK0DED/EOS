@@ -10507,3 +10507,12 @@ and its `pendulum.datetime` call, and the wording corrections of the review. Not
 cache path hook that itself creates the key a running `create` creates (both records are
 kept, the second wins); EOS's hook, `config.cache.path()`, creates no cache entry.
 
+### Outside the parity bar
+
+Under the parity bar the project owner set on 2026-12-13, part 2 was written before the
+bar changed and is kept as committed: it also matches Python for inputs only Python code
+builds (instances from `model_construct` with values validation refuses, assignments of
+such values, text and bool leases, a fold-0 or naive `now`, `tp_name` in operator
+messages). Nothing of part 2 was dropped. Not ported, and not needed under the bar: the
+lone-surrogate strings and the nesting limit of `json.loads` above (a typed error, no
+crash), and `planninginput.py`, which was out of scope.
