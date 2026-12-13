@@ -490,6 +490,19 @@ def _index_method_case() -> Case:
         for freq in ROUND_FREQS:
             for method in ["floor", "ceil", "round"]:
                 case.call(f"tdi{i} {method} {freq}", CTX, index, method, [freq])
+    # `normalize_i8_timestamps` takes one value at a time to its wall time and down to
+    # midnight: the first value that fails either step is the one pandas reports.
+    for k, values in enumerate(
+        [
+            [-(2**63) + 1, 2**63 - 1, None, 3],
+            [2**63 - 1, -(2**63) + 1, None, 3],
+            [3, None, 2**63 - 1, -(2**63) + 1],
+        ]
+    ):
+        for zone in [_zi("Pacific/Apia"), BERLIN, UTC_ZI, None]:
+            name = "naive" if zone is None else zone["key"]
+            index = _dti(values, "s", zone)
+            case.call(f"normalize element {k} {name}", CTX, index, "normalize", [])
     return case
 
 

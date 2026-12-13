@@ -24,7 +24,8 @@ use crate::timestamp::{
 };
 use crate::unit::{NAT, Reso};
 use crate::zone::{
-    Ambiguous, Nonexistent, TzArg, Zone, maybe_get_tz, tz_convert_from_utc, tz_localize_to_utc,
+    Ambiguous, Localizer, Nonexistent, TzArg, Zone, maybe_get_tz, tz_convert_from_utc,
+    tz_localize_to_utc,
 };
 
 /// The values of a field accessor (`.hour`, `.days`, ...): `None` for `NaT`.
@@ -527,17 +528,22 @@ impl DatetimeIndex {
     /// The errors of `tz_localize`.
     pub fn normalize(&self) -> PdResult<DatetimeIndex> {
         let ppd = self.reso.per_day();
-        let local = self.local()?;
-        let mut values = Vec::with_capacity(local.len());
-        for &v in &local {
-            values.push(if v == NAT {
-                NAT
-            } else {
-                v.checked_sub(modulo(v, ppd)).ok_or_else(|| {
-                    PdError::value("Cannot normalize Timestamp without integer overflow")
-                        .from_cause(crate::timestamp::value_too_large())
-                })?
-            });
+        let mut values = Vec::with_capacity(self.values.len());
+        // `normalize_i8_timestamps`: each value to its wall time and down to midnight,
+        // one at a time, so the first value that fails either step raises.
+        if !self.values.is_empty() {
+            let info = Localizer::new(self.tz.as_ref(), self.reso)?;
+            for &utc in &self.values {
+                values.push(if utc == NAT {
+                    NAT
+                } else {
+                    let local = info.utc_to_local(utc)?.0;
+                    local.checked_sub(modulo(local, ppd)).ok_or_else(|| {
+                        PdError::value("Cannot normalize Timestamp without integer overflow")
+                            .from_cause(crate::timestamp::value_too_large())
+                    })?
+                });
+            }
         }
         let naive = DatetimeIndex::new(values, self.reso, None);
         match &self.tz {

@@ -238,7 +238,10 @@
   "s194": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
   "s195": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAQDgAAAAAAABAOAAAAAAAAEA4AAAAAAAA="}},
   "s196": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEA4AAAAAAAA="}},
-  "s197": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAABIAwAAAAAAAJAGAAAAAAAA2AkAAAAAAAA="}}
+  "s197": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAABIAwAAAAAAAJAGAAAAAAAA2AkAAAAAAAA="}},
+  "s198": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAID/////////fwAAAAAAAACAAwAAAAAAAAA="}},
+  "s199": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "/////////38BAAAAAAAAgAAAAAAAAACAAwAAAAAAAAA="}},
+  "s200": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAAAAAAAAAAAgP////////9/AQAAAAAAAIA="}}
  },
  "calls": [
   {
@@ -72798,6 +72801,325 @@
     "values": {"$shared": "s193"},
     "unit": "s",
     "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "normalize element 0 Pacific/Apia",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s198"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Pacific/Apia"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "normalize element 0 Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s198"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "normalize element 0 UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s198"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "normalize element 0 naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s198"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "normalize element 1 Pacific/Apia",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s199"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Pacific/Apia"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 292277026596-12-04 15:30:07 to Pacific/Apia overflows past 292277026596-12-04 15:30:07"
+   }
+  },
+  {
+   "label": "normalize element 1 Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s199"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 219250468 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 219250468 is out of range"
+    }
+   }
+  },
+  {
+   "label": "normalize element 1 UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s199"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "normalize element 1 naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s199"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "normalize element 2 Pacific/Apia",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s200"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Pacific/Apia"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 292277026596-12-04 15:30:07 to Pacific/Apia overflows past 292277026596-12-04 15:30:07"
+   }
+  },
+  {
+   "label": "normalize element 2 Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s200"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 219250468 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 219250468 is out of range"
+    }
+   }
+  },
+  {
+   "label": "normalize element 2 UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s200"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
+   }
+  },
+  {
+   "label": "normalize element 2 naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s200"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot normalize Timestamp without integer overflow",
+    "cause": {
+     "type": "OverflowError",
+     "message": "value too large"
+    }
    }
   }
  ]
