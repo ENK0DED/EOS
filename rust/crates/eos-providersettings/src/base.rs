@@ -133,10 +133,10 @@ fn fn_error(error: PyError) -> FnError {
 }
 
 /// The after validator of the `import_file_path` fields (`Optional[Union[str, Path]]`),
-/// one body under five names (`prediction/elecpriceimport.py:validate_import_file_path`,
-/// `elecfeeimport.py`, `feedintariffimport.py:validate_feedintariffimport_file_path`,
-/// `loadimport.py:validate_loadimport_file_path`, `weatherimport.py`,
-/// `pvforecastimport.py`):
+/// one body in six models under three names: `validate_import_file_path` of
+/// `prediction/elecpriceimport.py`, `elecfeeimport.py`, `weatherimport.py` and
+/// `pvforecastimport.py`, `feedintariffimport.py:validate_feedintariffimport_file_path`,
+/// `loadimport.py:validate_loadimport_file_path`:
 ///
 /// ```python
 /// if value is None:
