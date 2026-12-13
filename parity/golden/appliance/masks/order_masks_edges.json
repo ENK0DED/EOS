@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "appliance/masks/order_masks_edges",
  "function": "parity.targets.appliancemasks:order_masks",
- "description": "Edges of OrderMasks: the openings kept by the moment of midnight across zones, steps of 0 and negative steps, counts of 0 and less, a start before the midnight of its day, now before midnight, runs of 0 and below a minute, naive, pydantic, folded and stdlib date-times, and every error of the constructor.",
+ "description": "Edges of OrderMasks: the openings kept by the moment of midnight across zones, steps of 0 and negative steps (one from before midnight over three hourly cycles), counts of 0 and less, a start before the midnight of its day, now before midnight, runs of 0 and below a minute, naive, pydantic, folded and stdlib date-times, and every error of the constructor.",
  "causes": true,
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
@@ -825,6 +825,93 @@
     "type": "ZeroDivisionError",
     "message": "integer division or modulo by zero"
    }
+  },
+  {
+   "label": "of_samples, step -15 from before midnight, three hourly cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "shared": null,
+    "cycles": [
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [0, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 60
+       }
+      }
+     ],
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [1, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 60
+       }
+      }
+     ],
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [2, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 60
+       }
+      }
+     ]
+    ],
+    "run_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
+    "calls": [
+     [
+      "of_samples",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2023, 12, 31, 23, 45, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      -15
+     ]
+    ]
+   },
+   "result": [
+    [0, 1, 4, 7]
+   ]
   },
   {
    "label": "now before midnight",

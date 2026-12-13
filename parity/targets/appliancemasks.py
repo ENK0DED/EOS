@@ -249,7 +249,8 @@ def _edge_case() -> Case:
         "appliance/masks/order_masks_edges",
         order_masks,
         "Edges of OrderMasks: the openings kept by the moment of midnight across zones, "
-        "steps of 0 and negative steps, counts of 0 and less, a start before the midnight of "
+        "steps of 0 and negative steps (one from before midnight over three hourly cycles), "
+        "counts of 0 and less, a start before the midnight of "
         "its day, now before midnight, runs of 0 and below a minute, naive, pydantic, folded "
         "and stdlib date-times, and every error of the constructor.",
     )
@@ -304,6 +305,18 @@ def _edge_case() -> Case:
         )
     case.call(
         "of_samples, step 0, no windows", ctx, None, [[]], 3600.0, [["of_samples", june, noon, 0]]
+    )
+    # A negative step from 15 minutes before midnight: the second sample lies before the
+    # first start, and its slice `points[-1:last]` begins at the last point, the window of
+    # 02:00 (mask 4), which `points[0:last]` would join to the others (7).
+    hourly = [[_window((0, 0), 1)], [_window((1, 0), 1)], [_window((2, 0), 1)]]
+    case.call(
+        "of_samples, step -15 from before midnight, three hourly cycles",
+        _ctx("UTC"),
+        None,
+        hourly,
+        10800.0,
+        [["of_samples", _at(UTC, (2024, 1, 1, 0, 0, 0)), _at(UTC, (2023, 12, 31, 23, 45, 0)), -15]],
     )
     case.call(
         "now before midnight",
