@@ -183,11 +183,6 @@ const SKIPS: &[Skip] = &[
         reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "power_envelopes None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
         case: "emplan/control/ombc_system_definition/validate",
         label: "input description instance UTC python",
         reason: SUBCLASS_INSTANCE,
