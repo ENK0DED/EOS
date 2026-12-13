@@ -5776,18 +5776,38 @@ clock (`PerfCounter`), `solve_with_clock` takes one, and `StepClock` reads
   phases and their order do not (`search/search/solve_real` "many: targets, real clock",
   "heated: thermal, real clock", "house: none, real clock": the real clock and threads of
   the reference, seconds by phase only; test `a_search_without_budget_ignores_the_clock`).
-  With a scripted clock everything is reproducible, a time budget and the seconds
-  included: the recorder gives the reference the same clock (`time` of the module replaced)
-  and a synchronous executor, and records the number of readings (`clock_calls`).
+  With a scripted clock everything the search reads from its clock is reproducible, a
+  time budget and the seconds included: the deadline checks, the phases and their seconds,
+  the order of the starts and the number of readings. The recorder gives the reference the
+  same clock (`time` of the module replaced) and a synchronous executor, and records the
+  number of readings (`clock_calls` of a result, and the count in the clock argument after
+  the call, also where the search raises: the starts all run before the first error in
+  their order is raised, `search/search/solve_events` "many: targets, event vehicle 5",
+  `search/search/solve_large_event`). A heat plan under a time limit is not part of this
+  (next items).
 - **Not reproducible**, on either side: a run with a time budget on the real clock. Where
   it stops depends on the speed of the machine, and the starts of the reference run in
   threads that read one clock in an order that changes from run to run. Neither the plan
   nor the statistics of such a run can be compared, only that the result is valid.
-- **The heat plan measures its time limit on the real clock** (HiGHS). A scripted budget
-  hands it `max(deadline - now, 0.0)` seconds of the scripted clock; the recorded budgets
-  give every heat plan at least one second, far more than it takes, so it never stops on
-  time there. A time limit HiGHS reaches is in `search/heatplan/plan_heat` ("time limit
-  1 ms").
+- **The heat plan measures its time limit on the real clock** (HiGHS), and a scripted
+  clock does not control it. A scripted budget hands it `max(deadline - now, 0.0)`
+  seconds of the scripted clock, at least 1 ms. Whether HiGHS finishes within that
+  depends on the machine: with 1 ms the reviewer's searches of a 24-slot heated problem
+  (budgets 3, 4, 9, 10 of `heat.py`) finished on some runs and timed out on others, on
+  both sides, with different plans and reading counts. A search with a scripted budget is
+  therefore reproducible only where every heat plan finishes far within its limit: the
+  recorded budgets give every heat plan at least one second of scripted time, and the
+  heat plans of these problems take milliseconds.
+- **No recorded case depends on HiGHS stopping on time.** The handling of a heat plan that
+  reaches its limit is recorded with a stand-in solver on both sides
+  (`search/heatplan/plan_heat_timed_out`: `linprog` of `heatplan` replaced in the
+  recorder, `heatplan::solve_heat_with` with an injected solver in the replay). The
+  stand-in returns status 1 with the message of HiGHS and no solution, and records the
+  `time_limit` option it was given; the plan is `None`. At f6cfa2d these inputs ran the
+  real solver with limits of 1 ms and less, and every recorded call returned status 1
+  there (the reviewer measured 48 of 48 on the same machine); a faster solver can finish.
+  The real solver runs in `search/heatplan/plan_heat` without a time limit, with a NaN
+  limit, and with 600 s (calls "(not hit)").
 
 ### Python semantics
 
@@ -8840,6 +8860,7 @@ Gone with eos-pydantic part 2, the adapted `eos-coremodel` and `eos-pydantic-tim
   EOS's `Time` writes `str(tzinfo)`, which raises `NotImplementedError` for a `ZoneInfo`
   without a key; no decoder of the port builds such a zone.
 | `sorted(candidates, key=total_eur)` (`_cheapest_valid`) of float keys | `search::python_sort`: CPython 3.13's `list.sort` for fewer than 64 items (the first run, a descending one reversed with its equal stretches, then binary insertion), with `<` | With an order (no NaN) any stable sort gives the same; with NaN the order is that of the algorithm. 64 items or more with a NaN are `Error::Unported` (the merges of timsort are not ported). | `search/search/cheapest_valid` "NaN inside, none valid", "descending with equal stretches, none valid", "63 with NaN, none valid", "150 without NaN, none valid". The NaN totals of `search/search/solve` "hollow: targets" give the same winner with any sort. |
+| `sorted(candidates, key=total_eur)` (`_cheapest_valid`), `sorted(levels)` (`thin`, the level lists of the settings), the batteries by size | `pysort::sort` and `pysort::sorted`: CPython 3.13's `list.sort` for any length (runs, binary insertion, the merges with galloping), with `<` | A copy of `eos-elecprice`'s `pysort` (branch `keep/leaves-a32afee`), to be joined with it once both are merged. With an order (no NaN) any stable sort gives the same; with NaN the order is that of the algorithm. | `search/search/cheapest_valid` "NaN inside, none valid", "descending with equal stretches, none valid", "63 with NaN, none valid", "64 with NaN, ...", "400 with NaN, ...", "two ascending runs around NaN, ...", "a descending run of 80 then NaN, ..."; `search/basics/thin` "NaN inside: ...", "random with NaN: 200 levels to 9"; end to end `search/review/solve_given` "NaN among the starts", "63 starts with NaN totals", "64 starts with NaN totals". |
 | `sorted(range(n), key=lambda b: (-capacity_wh, b))` (`_order`, `_pairs`) | the same sort of `(float, int)` tuples: `a0 == b0 ? a1 < b1 : a0 < b0` | Equal capacities keep the index order. | `search/search/order`, `search/search/pairs` |
 | dicts of counts and seconds by kind (`SearchStats`) | `Tally`: pairs in insertion order | `get(kind, 0) + value` adds the int 0 as `0.0`: a sum that starts at `-0.0` is `0.0`. The merged `excess_max_eur` starts at `0.0` (`max(get(key, 0.0), value)`, the first argument on ties and NaN), the one of a start at its first excess. | `search/search/solve` (stats of every call) |
 | `failed_heat_sources`, a set | `BTreeSet` | Recorded sorted. | `search/search/solve` "heated~fixed: thermal" (none failed in any recorded search: a failed heat plan keeps its device off, which counts only with a heat limit) |
@@ -8851,32 +8872,89 @@ Gone with eos-pydantic part 2, the adapted `eos-coremodel` and `eos-pydantic-tim
 | `max(deadline - now, 0.0)` | `py::max` | | `search/search/solve_budget` |
 | `range(settings.max_passes)`, `range(random_starts)` | `0..max(n, 0)` | | `search/search/solve_settings` "many: targets, default, max_passes=0" |
 | `dp_transitions * refine_factor` | `saturating_mul` | Python's int has no limit; beyond i64 the count of nodes is `soc_nodes_max` anyway unless that is above 2^63 / valid actions. Not recorded. | none |
-| `_first_changed_slot` | `search::first_changed_slot` | NaN differs from NaN. An appliance row that differs only in negative starts gives slot 0 if nothing else changed. Plans of different shapes (numpy would broadcast or raise) are `Error::Unported`; the search only compares plans of one problem. | `search/search/first_changed_slot` |
+| `_first_changed_slot` | `search::first_changed_slot` | NaN differs from NaN. An appliance row that differs only in negative starts gives slot 0 if nothing else changed. Plans of different shapes are compared as numpy broadcasts them (`broadcast::map`), and the OR into the changed slots raises numpy's in-place `ValueError` "non-broadcastable output operand with shape ... doesn't match the broadcast shape ..." where the reduced shape does not fit; no array of two dimensions gives `max()`'s `ValueError`. | `search/search/first_changed_slot` "house: the idle plan against its copy", "small and many: ..." |
 
 ### The parts of the search
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
 | `ApplianceSchedule.runnable` returns `np.asarray(allowed_starts[cycle], dtype=np.int64)` where it filters nothing | a copy of every window | The reference returns the array of the schedule itself where it is already `int64` (recorded as an alias of the argument); nothing writes to a window, so a copy gives the same. | `search/basics/runnable` "one cycle anywhere" (the alias) |
-| `appliances.joint_size`, a product of Python ints | `u128`, saturating | Saturates far above any `appliance_joint_limit` (an `i64`); only the comparison with it counts. | `search/basics/joint_size` |
+| `appliances.joint_size`, a product of Python ints | `eos_time::pyint::BigInt`, exact | The search compares it with `appliance_joint_limit` as a `BigInt`. | `search/basics/joint_size`, `search/basics/joint_size_digits` (62 to 128 windows of two, compared as decimal digits) |
+| `appliances.joint_rows`, recursive (`extend` calls itself once per cycle) | iterative, with a stack of positions | Python raises `RecursionError("maximum recursion depth exceeded")` for a row of 998 cycles called from a script (frame 1001 of the limit of 1000, Python 3.13): the port raises `Error::Recursion` with that text where a prefix reaches `appliances::RECURSION_DEPTH` (998). Called from deeper in a program Python raises earlier; the port keeps the depth of a call from a script. | `search/basics/joint_rows` "1500 cycles, ..." |
 | `next(inverter for inverter in ... if inverter.battery_index == battery)` (`battery_actions`) | panics | `StopIteration` in the reference: a valid problem gives every battery an inverter. | none (unreachable for a valid problem) |
 | `check_plan`'s `RuntimeError` for a simulation without thermal results | `Error::Runtime` | `simulate` returns the thermal results whenever the problem has thermal devices, so the error cannot be reached through the search. | none |
 | the compiled planners of `dpkernel.py` (`@njit`, no index checks) | `eos_numeric::unchecked` views of every array; their dimensions checked before the planner runs | numba compiles a planner for the dimensions of its arguments (measured on numba 0.68.1 for one dimension fewer, one more and none, every array): each needs those of the reference, else `TypingError` before anything runs, with the port's own text (the convention of "numba refuses the types of a call" above: the recorder writes `TYPING_MESSAGE`, the replay compares the class). The validities and the outputs `chosen`, `back_label`, `back_action_a`, `back_action_b` and `final_soc` may have more (`Leading`, `LeadingMut`): a write takes its value along the further axes, and a validity part is compared by its truth value (one element: the element; none or several: numpy's `ValueError`). Then every read and write is that of compiled code: a position outside its axis reaches the element at that flat offset (columns beyond the reference's are kept, a count of heat levels above the width reads and writes on into the next slot, label arrays of a larger corridor take the smaller one), and only an access outside the memory of an array is `Undefined` (zero slots read `soc_path[s, 0]` of an empty array in `solve_pair` and `thermal_cost_curve`; a kernel of fewer slots than the house reads beyond its floors; actions of fewer than four controls read on into the next one and past the end of the table). More batteries than storages raise numba's `ValueError("negative dimensions not allowed")` of `make_one_slot_arrays` before any loop. | `search/dpkernel/solve_single`, `solve_pair`, `thermal_cost_curve`, `solve_single_shapes`, `solve_pair_shapes`, `thermal_cost_curve_shapes`, `usable`, `make_one_slot_arrays`; outside the memory: the tests `zero_slots_of_a_pair_and_a_curve_read_outside_the_states`, `a_kernel_of_fewer_slots_than_the_house_reads_outside_its_floors`, `short_actions_read_on_into_the_next_and_end_outside_the_table` of `golden_dpkernel.rs` |
 | `MoveContext.target_penalty` of a storage without capacity | `capacity.is_nan() \|\| capacity > 0.0` keeps the target | `capacity <= 0` is false for NaN, so a NaN capacity keeps its target (and NaN penalties). | `search/moves/target_penalty` |
 | `plan_pair(first, first)` | the rows of the second storage written after those of the first, its state from the second | The dict of the reference keeps the later value of a key. | `search/moves/plan_pair` "small: fixed, default, idle, storages 0 and 0" |
-| `np.unique` of the nodes after a target is inserted (`plan_single`) | sort with NaN last, equal values once | Removing it changed no recorded plan (`many: deadline` inserts its target among 221 nodes): unproven, kept as the reference has it. | `search/moves/plan_single` "many: deadline, default, storage 3" |
-| `np.einsum("ij,j->i", A, x)` (`warmstart._times_dynamics`) | `warmstart::einsum_row`: two lanes, unfused, blocks of 8 pairs from the last pair of a block to the first, the tail pairs with `0 * 0` padding, then `0.0 + (lane0 + lane1)` | numpy 2.4.6 on x86-64 (baseline X86_V2, `einsum` not dispatched to AVX2). Probed on 2070 random rows of 1 to 69 values and magnitudes 1e-30 to 1e30: all equal. | `search/warmstart/trim_heat_window` "quarter, device 0, window 0:96", `thermal_rule_heat` "..., 500 slots" |
+| `np.unique` of the nodes after a target is inserted (`plan_single`) | sort with NaN last, equal values once | Removing it changes the plan of an end-to-end search with three nodes (the take-back fails the case). | `search/moves/plan_single` "many: deadline, default, storage 3"; `search/review/solve_given` "inserted target, three nodes" |
+| `np.einsum("ij,j->i", room_gain, heat)` (`warmstart.py:266`, in `_trim_heat_window`) | `warmstart::einsum_row`, called by `trim_heat_window`: two lanes, unfused; a block takes eight products, four pairs of one product per lane, from the last pair of the block to the first; the rest pair by pair, an odd last element with `0 * 0` in the second lane; then `0.0 + (lane0 + lane1)` | numpy 2.4.6 on x86-64 (baseline X86_V2, `einsum` not dispatched to AVX2). Probed on 2070 random rows of 1 to 69 values and magnitudes 1e-30 to 1e30: all equal. | `search/warmstart/trim_heat_window` "quarter, device 0, window 0:96", `thermal_rule_heat` "..., 500 slots" |
 | `A @ x` of the dynamics (matmul ufunc) | `(s,s)@(s,)`: `eos_scipy::openblas::matrix_dot_vector` (`dgemv_t`); `(s,s)@(s,1)` of a strided column: the same on the gathered column (OpenBLAS copies `x`); `(s,s)@(s,k)`, `k >= 2`: `dgemm` of the transposed operands | A naive dot product differs in the last bits. | `search/warmstart/thermal_rule_heat`, `trim_heat_window` |
 | `rng.standard_normal(n)` in `vehicle_rule_plan` | drawn after the checks that skip a vehicle without target or value, before the check of a vehicle never plugged in | The draws of the later vehicles follow from it. | `search/warmstart/vehicle_rule_plan` "rough: targets, noise 0.3, seed 0", "many~away: targets, noise 0.3, seed 0" |
 | tuple comparison `(highest, end) > (best_highest, best_end)` (`secure_full_charge`) | `a0 == b0 ? a1 > b1 : a0 > b0` | | `search/warmstart/secure_full_charge` |
 | a function that returns the plan it was given (`secure_full_charge`, `drop_cut_charge`, `normalize_discharge`, `release_reserve`) | `None` | The targets record `None` where the reference returned its argument. | `search/warmstart/secure_full_charge`, `search/basics/drop_cut_charge` |
-| `shift_plan` of a plan of another length | numpy's broadcast of the rows | | `search/warmstart/shift_plan` "house, a plan of many" |
+| `shift_plan` of a plan of another length | numpy's broadcast of the rows | Arrays of other dimensions raise what numpy and Python raise, in the order of the reference: `shape[1]` of fewer than two dimensions (`IndexError` "tuple index out of range"), too many indices, the broadcast of the kept columns (`broadcast::assign`, the shape of the value without its dropped leading axes of length 1 as numpy writes it), and for the appliance starts the iteration of a numpy int, the truth value of an array and `int()` of one. | `search/warmstart/shift_plan` "house, a plan of many", "small, ... of one dimension", "many, starts of three dimensions, ..." |
+| `thermal_rule_heat`, `_trim_heat_window` with rooms, budgets and targets of other lengths | numpy's broadcast and its errors | `np.any(room < target)` returns before the budget is read; the budget is read per slot where the heat limit is above the run tolerance, so a short budget raises numpy's `IndexError` at the first such slot. | `search/warmstart/thermal_rule_heat` "heated, device 0, a warm room of ...", "... a cold room, a short budget", `trim_heat_window` "heated, device 0, a short room", "... one slot, a long room" |
 | the CSR matrix of the heat plan (`linprog`, HiGHS) | the rows in the order of the reference; within a row any order | scipy sorts the columns of a row; the order of the rows changes the solution path (reversing them failed `plan_heat`). | `search/heatplan/plan_heat` |
-| `max(time_limit_s, 1e-3)` of the heat plan | `py::max` | A NaN limit is passed on as NaN (HiGHS solves); a limit of 1 ms or less stops on time. | `search/heatplan/plan_heat` "heated, time limit NaN", "quarter, device 0, time limit 0.001 s (hit)" |
+| `max(time_limit_s, 1e-3)` of the heat plan | `py::max` | A NaN limit is passed on as NaN (HiGHS solves). Every limit of 1 ms or less is passed as 1 ms; whether HiGHS stops then depends on the machine (above: the recorded calls of f6cfa2d at 1 ms, 1e-9 s, 0 s and -5 s all returned status 1, "Time limit reached"). A status 1 keeps the plan (`None`). | `search/heatplan/plan_heat` "heated, time limit NaN"; with the stand-in solver `search/heatplan/plan_heat_timed_out` (the option is 0.001 for all four limits) |
 | `lower_hull`: points within `1e-12` in x merged, the lower kept; cross product `<= 0` pops | the same | | `search/heatplan/lower_hull` "x within 1e-12", "on a line" |
 | `sim.soc_wh[storage, 0]` of a problem without slots (`MoveContext.storage_range`) | `row.first()`, else `IndexError` "index 0 is out of bounds for axis 1 with size 0" | The search of a problem with no slots fails there, as the reference does (it read the row unchecked before and panicked). | `search/search/solve` "nothing: default" |
-| what the reference does but no search reaches (timsort merges, comparing plans of different shapes) | `Error::Unported` | Never an exception type of Python: a case that meets it fails. | `search/search/cheapest_valid`, `first_changed_slot` (none reaches it) |
-| the shape of a deadline from `Objective` (`int()` of a float column, up to 2^63) | `i128` | The DP gets a deadline only below the number of slots; a hold window from 2^63 on holds longer than any number of states. | `search/moves/target_penalty`, `search/warmstart/secure_full_charge` |
+| the shape of a deadline from `Objective` (`int()` of a float column, up to 2^63) | `i128` | The DP gets a deadline only below the number of slots. `secure_full_charge` passes the hold window to the compiled `held_full_charge_soc`, which takes a signed int of 64 bits: a window beyond it raises numba's `OverflowError("int too big to convert")` at that call, after the reach checks before it. | `search/moves/target_penalty`, `search/warmstart/secure_full_charge`; end to end `search/review/solve_given` "full-charge hold 9223372036854775807" |
+
+### Inputs of other shapes and sizes
+
+The public functions take arrays of any shape and ints of any size the Rust types allow;
+for each such input the port raises what the reference raises, in the order the reference
+meets it (all measured on numpy 2.4.6, Python 3.13). The helpers are in `broadcast.rs` and
+`error.rs`.
+
+- **Indices.** A numpy index from 2^63 on raises `OverflowError("Python int too large to
+  convert to C long")` before any check of the rank (`Error::numpy_index_size`); an index
+  of a tuple or list from 2^63 on raises `IndexError("cannot fit 'int' into an index-sized
+  integer")` (`Error::index_size`; the event index of `DeviceSearch.solve`,
+  `search/search/solve_large_event`). Then "too many indices for array: array is
+  {r}-dimensional, but {k} were indexed", then the bounds of the axis. A Python int below
+  -2^63 as a numpy index raises the `IndexError` "only integers, slices (`:`), ...".
+- **Boolean masks** (`array[i, mask] = value`, `curve[mask]`): too many indices, then the
+  first axis whose length differs ("boolean index did not match indexed array along axis
+  {j}; ...", the axis of the full array), then the bounds of `i`.
+- **Broadcasting.** The element-wise helpers broadcast as numpy does (a length of one
+  stretches) and raise "operands could not be broadcast together with shapes ...";
+  assignments raise "could not broadcast input array from shape ... into shape ...", in
+  place "non-broadcastable output operand ...". Used by the action helpers (`fill_level`,
+  `fill_step`, `import_headroom`, `drop_cut_charge`, `neutral_plan`,
+  `normalize_discharge`, `release_reserve`), the move helpers (`MoveContext::load`,
+  `add_end_value`), the warm start and `first_changed_slot`. Cases:
+  `search/basics/fill_level` "energy of one value", "limit shorter",
+  `search/basics/import_headroom_from`, `search/moves/load_from`, `add_end_value`,
+  `search/warmstart/*`.
+- **Plan rows that are missing** raise numpy's `IndexError` for the first row the
+  reference reads, in its order (`neutral_plan`: the vehicle, then the grid charge, the
+  export and the discharge limit; `search/basics/neutral_plan` and `drop_cut_charge` "..., no
+  rows of battery_export", "..., export of no dimension").
+- **The inputs of `plan_heat`** are checked per slot in the order the reference reads them:
+  `counts[slot]`, the levels (rank and slot), the curve (rank, slot, its last two axes);
+  levels and curves of higher ranks give the `TypeError` of `float()` of an array, the
+  truth value `ValueError`s of `max(a, 0.0)` or the `IndexError` of an argsort row where
+  the reference meets them; `n_levels - 1` below -2^63 is no numpy index.
+  `search/heatplan/plan_heat` "heated, levels of ...", "heated, curve of ...", "heated,
+  counts of -2**63".
+- **No levels.** `on_levels` and `snap` raise numpy's `ValueError` of a minimum or an
+  argmin along an empty axis, also for no values (`search/basics/on_levels`, `snap` "no
+  levels ..."); a distance of exactly `1e-9` is on the level, the next float above it is
+  not ("on the tolerance", "past the tolerance").
+- **Counts of a grid.** `np.linspace(low, high, soc_nodes)` of `plan_single`: a negative
+  count raises its `ValueError`; a count whose float is 2^63 or more makes an empty
+  `arange`, so the reference raises `IndexError("index -1 is out of bounds for axis 0 with
+  size 0")`; from 2^60 elements numpy's `ValueError` "array is too big; ..."; a count below
+  that whose array exceeds `eos_numeric::MEMORY_BOUND` (2^35 bytes) is `Undefined` (a
+  `MemoryError` in the reference depends on the machine). `search/moves/plan_single_settings`.
+  The pair corridor of `plan_pair` raises numpy's `ValueError("Maximum allowed dimension
+  exceeded")` where its label arrays exceed numpy's shape limit
+  (`search/moves/plan_pair_settings`).
+- **Move names** in the error of `SearchSettings` are written with Python's `repr` of a
+  str (`eos_pvlib::pystr::repr`: quotes, escapes, non-printable characters;
+  `search/basics/settings` "pair move of a no-break space", "... of a delete").
+- **Large cycle counts** and their recursion: `joint_size`, `joint_rows` above.
 
 ### Aliasing and mutation
 
@@ -8948,7 +9026,8 @@ restored (`touch`ed, compared with `cmp`).
 | `shift_plan` with `>` for `>=` | `search/warmstart/shift_plan` |
 | the removable heat without the initial value | `search/warmstart/trim_heat_window` |
 | the tuple comparison on the first item only | `search/warmstart/secure_full_charge` |
-| `python_sort` a stable sort for every list | `search/search/cheapest_valid` |
+| `pysort` a stable sort with NaN equal to everything | `search/search/cheapest_valid`, `search/basics/thin`, `search/review/solve_given` "NaN among the starts" |
+| 64 sort keys and more with NaN refused (as at f6cfa2d) | `search/search/cheapest_valid`, `search/review/solve_given` "64 starts with NaN totals" |
 | an appliance row that differs only in negative starts gives no slot | `search/search/first_changed_slot` |
 | `_out_of_time` with `>` for `>=` | `search/search/solve_budget` |
 | no heat seed after the time ran out | `search/search/solve_budget` |
@@ -8963,7 +9042,9 @@ restored (`touch`ed, compared with `cmp`).
 | the frozen vehicle move counted as `vehicle` | `search/search/solve` |
 | the cold starts of a warm start keep the event | `search/search/solve_events` |
 
-No case failed after: `0.5 * a + 0.5 * b` for `(a + b) / 2` in the heat plan (the same bits
-for these values), the columns of a row of the heat plan reversed (scipy sorts them), the
-two comfort rows of a slot swapped, and the `np.unique` after the inserted target of
-`plan_single` removed (above).
+No case failed after the columns of a row of the heat plan were reversed (scipy sorts
+them). Three changes no case caught at f6cfa2d are caught now: `0.5 * a + 0.5 * b` for
+`(a + b) / 2` in `heat_levels` (`search/heatplan/heat_levels` "heated~huge, device 0": the
+sum of 1e308 and 1.1e308 overflows), the two comfort rows of a slot swapped
+(`search/heatplan/plan_heat` "heated, swap"), and the `np.unique` after the inserted target
+of `plan_single` removed (`search/review/solve_given` "inserted target, three nodes").
