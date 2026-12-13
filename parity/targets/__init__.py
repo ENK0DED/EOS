@@ -769,5 +769,11 @@ TARGETS = {
             "parity.targets.httpaccess",
             "uvicorn's access log as eos.py runs uvicorn (access_log=True)",
         ),
+        Target(
+            "optimization_comfort",
+            "optimization/comfort",
+            "parity.targets.optimizationcomfort",
+            "Presence-weighted inputs of optimization.request.thermal.ThermalResolver",
+        ),
     )
 }

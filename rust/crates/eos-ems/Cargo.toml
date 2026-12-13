@@ -20,5 +20,17 @@ eos-numeric.workspace = true
 eos-optimization.workspace = true
 eos-profile.workspace = true
 eos-pydantic.workspace = true
+eos-search.workspace = true
 eos-time.workspace = true
+eos-thermal.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+eos-commonsettings.workspace = true
+eos-coremodel.workspace = true
+eos-emplan.workspace = true
+eos-providersettings.workspace = true
+miniz_oxide.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+sha2.workspace = true

@@ -10,12 +10,14 @@
 //! an input. `rust/PORTING.md` (section `eos-optimization`) lists what is ported and what
 //! differs.
 
+pub mod appliances;
 pub mod devices;
 pub mod devicesabc;
 pub mod error;
 pub mod forecast;
 pub mod grid;
 pub mod live;
+pub mod live_thermal;
 pub mod planner;
 pub mod pyops;
 pub mod request;

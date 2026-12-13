@@ -4,7 +4,7 @@ use crate::requestdevices::Observations;
 use crate::thermal::Blocks;
 use crate::{Error, Result};
 use eos_coremodel::pydantic::{pydantic_base_config, pydantic_base_model};
-use eos_devsettings::common::{field, float_of, instance, model_after, value_error};
+use eos_devsettings::common::{field, float_of, instance};
 use eos_pydantic::schema::{Config, Extra, Field, Meta, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::{datetime, objects::as_datetime};
@@ -53,52 +53,6 @@ pub fn blocked_interval() -> Arc<ModelClass> {
         .build()
 }
 
-// WAITING (eos-providersettings): the base's PresenceAbsence omits both dates.
-fn absence() -> Arc<ModelClass> {
-    model("PresenceAbsence")
-        .field("start", datetime(), Field::required())
-        .field(
-            "end",
-            Type::optional(datetime()),
-            Field::default(Value::None),
-        )
-        .field(
-            "zone_ids",
-            Type::list(Type::Str),
-            empty_list().max_length(16),
-        )
-        .field(
-            "label",
-            Type::optional(Type::Str),
-            Field::default(Value::None).max_length(80),
-        )
-        .model_validator(
-            "validate_period",
-            model_after(|m| {
-                if let (Some(a), Some(b)) =
-                    (as_datetime(field(m, "start")), as_datetime(field(m, "end")))
-                {
-                    if a.tz.is_some() != b.tz.is_some() {
-                        return Err(value_error(
-                            "Absence start and end must both carry an offset or both not",
-                        ));
-                    }
-                    let ordered = if a.tz.is_none() {
-                        a.n < b.n
-                    } else {
-                        a.timestamp().map_err(|e| value_error(e.to_string()))?
-                            < b.timestamp().map_err(|e| value_error(e.to_string()))?
-                    };
-                    if !ordered {
-                        return Err(value_error("Absence end must be after its start"));
-                    }
-                }
-                Ok(())
-            }),
-        )
-        .build()
-}
-
 fn request(name: &str) -> ModelBuilder {
     let soc = Type::annotated(Type::Float, vec![Meta::Ge(0.into()), Meta::Le(100.into())]);
     model(name)
@@ -118,7 +72,13 @@ fn request(name: &str) -> ModelBuilder {
             Type::dict(Type::Str, Type::list(Type::Model(blocked_interval()))),
             empty_map(),
         )
-        .field("absences", Type::list(Type::Model(absence())), empty_list())
+        .field(
+            "absences",
+            Type::list(Type::Model(Arc::clone(
+                eos_thermal::presence::presence_absence(),
+            ))),
+            empty_list(),
+        )
 }
 
 /// `PlanningRequest` without changed devices.

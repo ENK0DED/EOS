@@ -241,10 +241,16 @@ impl Storage {
                 grid_export_rates: rates("grid_export_rates"),
                 pv_charge_switchable: flag("pv_charge_switchable"),
             },
-            // WAITING (eos-devsettings): populate the omitted date and window fields separately.
-            charge_start: None,
-            deadline: None,
-            windows: None,
+            charge_start: eos_pydantic_time::objects::as_datetime(get("charge_start_datetime"))
+                .cloned(),
+            deadline: eos_pydantic_time::objects::as_datetime(get("min_soc_deadline_datetime"))
+                .cloned(),
+            windows: crate::appliances::windows(get("reserve_soc_time_windows"))?
+                .map(|w| {
+                    w.to_reserve_windows()
+                        .ok_or_else(|| Error::value("Invalid reserve windows."))
+                })
+                .transpose()?,
             duration_h: float_of(get("min_soc_max_duration_h")),
             value_steps,
             reserve: float_of(get("reserve_soc_percentage")),

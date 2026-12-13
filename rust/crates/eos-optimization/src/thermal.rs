@@ -290,8 +290,6 @@ pub struct ThermalInput<'a> {
     pub weights: Option<Vec<[f64; 3]>>,
 }
 
-// WAITING (eos-thermal): part 2 supplies reported_absence_band and build_thermal_device.
-// WAITING (eos-data): quality-tagged channel histories and the presence forecast.
 /// External thermal inputs bound to this run's presence settings and reported absences.
 pub trait ThermalData {
     /// Read quality-tagged samples in a half-open range.

@@ -400,6 +400,7 @@ fn registry_reload_is_atomic() {
     assert!(registry.load(&cache).unwrap().is_some());
     assert_eq!(registry.history_size, 5);
 }
+mod comfort;
 mod heat;
 mod rest;
 

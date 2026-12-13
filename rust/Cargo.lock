@@ -327,16 +327,25 @@ dependencies = [
 name = "eos-ems"
 version = "0.0.0"
 dependencies = [
+ "base64",
  "eos-cache",
+ "eos-commonsettings",
  "eos-config",
+ "eos-coremodel",
  "eos-data",
  "eos-devsettings",
+ "eos-emplan",
  "eos-numeric",
  "eos-optimization",
  "eos-profile",
+ "eos-providersettings",
  "eos-pydantic",
+ "eos-search",
+ "eos-thermal",
  "eos-time",
+ "miniz_oxide",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -464,6 +473,7 @@ dependencies = [
  "eos-appliance",
  "eos-cache",
  "eos-config",
+ "eos-core",
  "eos-coremodel",
  "eos-data",
  "eos-devsettings",
@@ -481,6 +491,7 @@ dependencies = [
  "eos-thermal",
  "eos-time",
  "eos-timewindow",
+ "eos-timewindow-model",
  "miniz_oxide",
  "num-bigint",
  "num-traits",

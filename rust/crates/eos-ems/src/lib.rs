@@ -8,9 +8,11 @@ use eos_config::config::ConfigEos;
 use eos_data::measurement::Measurement;
 use eos_devsettings::common::{field, float_of};
 use eos_devsettings::profileadapter::EosProfileStore;
+use eos_optimization::appliances::ApplianceSchedule;
 use eos_optimization::forecast::{PredictionSource, RawSeries};
 use eos_optimization::grid::seconds_between;
 use eos_optimization::live::{LiveMeasurements, Settings, integer, section};
+use eos_optimization::live_thermal::{LiveThermal, ThermalSettings};
 use eos_optimization::planner::{PlanningRun, WarmStart, warm_start_of};
 use eos_optimization::request::{PlanningRequest, plan_request};
 use eos_optimization::requestdevices::Devices;
@@ -97,6 +99,42 @@ pub struct RunOptions {
 /// Integrations of a run. Hooks are synchronous on the EMS worker. All are optional
 /// for local planning with a complete runtime request.
 pub trait Services {
+    /// Adapter entry point for workers that can update the live configuration.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "adapter acquisition and dispatch share the run context"
+    )]
+    fn adapter_mut(
+        &mut self,
+        _config: &mut ConfigEos,
+        stage: Stage,
+        start: &DateTime,
+        _observation: &DateTime,
+        measurement: &mut Measurement,
+        force_enable: bool,
+        published: Option<&Published>,
+    ) -> Result<()> {
+        self.adapter(stage, start, measurement, force_enable, published)
+    }
+    /// Refresh using the configuration after adapter acquisition.
+    fn update_prediction_with_config(
+        &mut self,
+        _config: &ConfigEos,
+        start: &DateTime,
+        measurement: &mut Measurement,
+        force_enable: bool,
+        force_update: bool,
+    ) -> Result<()> {
+        self.update_prediction(start, measurement, force_enable, force_update)
+    }
+    /// Read a provider series using the updated configuration.
+    fn raw_series_with_config(
+        &mut self,
+        _config: &ConfigEos,
+        key: &str,
+    ) -> Result<Option<RawSeries>> {
+        self.raw_series(key)
+    }
     /// Update enabled providers. The unforced refresh on the first omitted series
     /// is separate from the initial best-effort refresh.
     fn update_prediction(
@@ -134,14 +172,29 @@ pub trait Services {
 }
 impl Services for () {}
 
+enum Access<'a> {
+    Read(&'a ConfigEos),
+    Write(&'a mut ConfigEos),
+}
+impl Access<'_> {
+    fn config(&self) -> &ConfigEos {
+        match self {
+            Self::Read(c) => c,
+            Self::Write(c) => c,
+        }
+    }
+}
+
 struct Prediction<'a, 'b> {
+    config: &'a ConfigEos,
     start: &'a DateTime,
     measurement: &'a LiveMeasurements<'b>,
     services: &'a mut dyn Services,
 }
 impl PredictionSource for Prediction<'_, '_> {
     fn update_data(&mut self) -> Result<()> {
-        self.services.update_prediction(
+        self.services.update_prediction_with_config(
+            self.config,
             self.start,
             &mut self.measurement.store.borrow_mut(),
             false,
@@ -149,7 +202,7 @@ impl PredictionSource for Prediction<'_, '_> {
         )
     }
     fn key_to_raw_series(&mut self, key: &str) -> Result<Option<RawSeries>> {
-        self.services.raw_series(key)
+        self.services.raw_series_with_config(self.config, key)
     }
 }
 
@@ -165,8 +218,12 @@ pub struct EnergyManagement {
     notify_failing: bool,
     /// Services and the EMS share a cache registry.
     pub cache: Arc<Registry>,
+    /// Shared with presence prediction and the runtime absence service.
+    pub presence: Arc<std::sync::Mutex<eos_thermal::presencehistory::PresenceHistory>>,
     /// Root containing the packaged data/profile directory.
     pub package_root: PathBuf,
+    /// Freeze the search stopwatch for deterministic offline replays.
+    pub frozen_search: bool,
     /// Diagnostics of the most recent attempt.
     pub log: Vec<String>,
 }
@@ -245,16 +302,42 @@ impl EnergyManagement {
         services: &mut dyn Services,
         options: &RunOptions,
     ) -> Result<Option<&Published>> {
+        self.run_with(Access::Read(config), measurement, services, options)
+    }
+
+    /// Run with adapters that write acquired values into configuration.
+    ///
+    /// # Errors
+    /// The same errors as [Self::run].
+    pub fn run_mut(
+        &mut self,
+        config: &mut ConfigEos,
+        measurement: &mut Measurement,
+        services: &mut dyn Services,
+        options: &RunOptions,
+    ) -> Result<Option<&Published>> {
+        self.run_with(Access::Write(config), measurement, services, options)
+    }
+
+    fn run_with(
+        &mut self,
+        access: Access<'_>,
+        measurement: &mut Measurement,
+        services: &mut dyn Services,
+        options: &RunOptions,
+    ) -> Result<Option<&Published>> {
         self.log.clear();
         let mode = match options.mode {
             Some(mode) => mode,
-            None => field(section(config, "ems")?, "mode").str().parse()?,
+            None => field(section(access.config(), "ems")?, "mode")
+                .str()
+                .parse()?,
         };
         if mode == Mode::Disabled {
             return Ok(None);
         }
         self.stage = Stage::DataAcquisition;
-        let result = self.execute(config, measurement, services, options, mode);
+        let result = self.execute(access, measurement, services, options, mode);
         self.stage = Stage::Idle;
         Ok(if result? {
             self.published.as_ref()
@@ -265,12 +348,13 @@ impl EnergyManagement {
 
     fn execute(
         &mut self,
-        config: &ConfigEos,
+        mut access: Access<'_>,
         measurement: &mut Measurement,
         services: &mut dyn Services,
         options: &RunOptions,
         mode: Mode,
     ) -> Result<bool> {
+        let config = access.config();
         let observation = match &options.start_datetime {
             Some(dt) => dt.clone(),
             None => {
@@ -288,9 +372,18 @@ impl EnergyManagement {
             integer(section(config, "optimization")?, "interval_sec")?,
         )?;
         CacheEnergyManagementStore::clear(&self.cache);
-        self.adapter(services, &start, measurement, options.force_enable);
+        self.adapter(
+            &mut access,
+            services,
+            &start,
+            &observation,
+            measurement,
+            options.force_enable,
+        );
+        let config = access.config();
         self.stage = Stage::ForecastRetrieval;
-        if let Err(e) = services.update_prediction(
+        if let Err(e) = services.update_prediction_with_config(
+            config,
             &start,
             measurement,
             options.force_enable,
@@ -306,13 +399,28 @@ impl EnergyManagement {
         }
         self.stage = Stage::Optimization;
         let began = DateTime::now(&TzArg::Local)?;
+        let device_settings = section(config, "devices")?;
+        if options.binary_discharge {
+            for group in ["batteries", "electric_vehicles", "inverters"] {
+                if matches!(field(device_settings,group), Value::Dict(items) if items.len()>1) {
+                    return Err(Error::value(format!(
+                        "/v1/optimize supports at most one device in devices.{group}. Use /v1/energy-management/run for multiple devices."
+                    )));
+                }
+            }
+        }
         let settings = Settings::from_config(config)?;
         let profiles = Arc::new(EosProfileStore::new(Arc::new(ProfileStore::new(
             field(section(config, "general")?, "data_folder_path").str(),
             &self.package_root,
         ))));
-        let device_settings = section(config, "devices")?;
-        let mut devices = Devices::from_settings(device_settings, profiles.clone(), profiles, &[])?;
+        let schedules = ApplianceSchedule::from_devices(device_settings)?;
+        let mut devices = Devices::from_settings(
+            device_settings,
+            profiles.clone(),
+            profiles,
+            &ApplianceSchedule::as_settings(&schedules),
+        )?;
         if options.binary_discharge {
             for b in &mut devices.batteries {
                 b.search.adapter_supports_discharge_limit = false;
@@ -324,9 +432,18 @@ impl EnergyManagement {
             observation: &observation,
         };
         let mut prediction = Prediction {
+            config,
             start: &start,
             measurement: &readings,
             services,
+        };
+        let thermal = ThermalSettings::from_config(config, &self.package_root)?;
+        let history = LiveThermal {
+            config,
+            measurements: &readings,
+            history: &self.presence,
+            start: &start,
+            absences: &inputs.absences,
         };
         let request = PlanningRequest {
             settings: &settings.request,
@@ -339,19 +456,24 @@ impl EnergyManagement {
             max_age_seconds: settings.max_age_seconds,
             measurements: &readings,
             thermal: ThermalResolver {
-                sources: &[],
-                zones: &Default::default(),
+                sources: &thermal.sources,
+                zones: &thermal.zones,
                 blocks: &inputs.blocks,
-                age: settings.max_age_seconds,
-                allow_provisional: false,
-                data: None,
+                age: thermal.age,
+                allow_provisional: thermal.allow_provisional,
+                data: Some(&history),
             },
         };
+        let mut clock = eos_search::search::StepClock::new(0.0, 0.0);
         let run = PlanningRun {
             previous: self.previous.as_ref(),
             changed_devices: &inputs.changed_devices,
             plan_ttl_seconds: settings.plan_ttl_seconds,
-            clock: None,
+            clock: if self.frozen_search {
+                Some(&mut clock)
+            } else {
+                None
+            },
         };
         let outcome = plan_request(&request, &mut prediction, run, &mut self.log)?;
         services.before_publish(&outcome)?;
@@ -374,25 +496,46 @@ impl EnergyManagement {
             self.notify_failing = result.is_err();
         }
         self.stage = Stage::ControlDispatch;
-        self.adapter(services, &start, measurement, options.force_enable);
+        self.adapter(
+            &mut access,
+            services,
+            &start,
+            &observation,
+            measurement,
+            options.force_enable,
+        );
         self.last_run = Some(DateTime::now(&TzArg::Local)?);
         Ok(true)
     }
 
     fn adapter(
         &mut self,
+        access: &mut Access<'_>,
         services: &mut dyn Services,
         start: &DateTime,
+        observation: &DateTime,
         measurement: &mut Measurement,
         force: bool,
     ) {
-        if let Err(e) = services.adapter(
-            self.stage,
-            start,
-            measurement,
-            force,
-            self.published.as_ref(),
-        ) {
+        let result = match access {
+            Access::Read(_) => services.adapter(
+                self.stage,
+                start,
+                measurement,
+                force,
+                self.published.as_ref(),
+            ),
+            Access::Write(config) => services.adapter_mut(
+                config,
+                self.stage,
+                start,
+                observation,
+                measurement,
+                force,
+                self.published.as_ref(),
+            ),
+        };
+        if let Err(e) = result {
             self.log.push(format!(
                 "Adapter update failed - phase {}:\n{e}",
                 self.stage.as_str()

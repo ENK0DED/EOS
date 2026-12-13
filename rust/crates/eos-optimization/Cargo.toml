@@ -30,6 +30,8 @@ eos-search.workspace = true
 eos-thermal.workspace = true
 eos-time.workspace = true
 eos-timewindow.workspace = true
+eos-timewindow-model.workspace = true
+eos-core.workspace = true
 num-bigint.workspace = true
 num-traits.workspace = true
 

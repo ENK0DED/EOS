@@ -27,7 +27,6 @@ impl ResourceKey {
     }
 }
 
-// WAITING (eos-cache): CacheFileStore creates a w+ .json file and looks it up by key.
 /// File operations needed by `ResourceRegistry.save/load`.
 pub trait RegistryCache {
     /// Replace the file, truncating any previous content.
@@ -409,5 +408,41 @@ impl<'a> Devices<'a> {
                     .map(|i| i.device.settings.device_id.clone()),
             )
             .collect()
+    }
+}
+
+impl RegistryCache for &eos_cache::coreabc::Registry {
+    fn replace(&mut self, key: &str, text: &str) -> Result<()> {
+        use eos_cache::filestore::{CacheFileStore, CreateOptions};
+        let store = CacheFileStore::new(self)?;
+        let file = store.create(
+            self,
+            key,
+            &CreateOptions {
+                mode: "w+".into(),
+                suffix: Some(".json".into()),
+                ..Default::default()
+            },
+        )?;
+        file.seek(0)?;
+        file.write(&eos_cache::pyfile::Data::Text(text.to_owned()))?;
+        file.truncate(None)?;
+        file.flush()?;
+        Ok(())
+    }
+
+    fn read(&self, key: &str) -> Result<Option<String>> {
+        use eos_cache::filestore::CacheFileStore;
+        let store = CacheFileStore::new(self)?;
+        let Some(file) = store.get(self, key, &Default::default())? else {
+            return Ok(None);
+        };
+        file.seek(0)?;
+        match file.read()? {
+            eos_cache::pyfile::Data::Text(text) => Ok(Some(text)),
+            eos_cache::pyfile::Data::Bytes(bytes) => String::from_utf8(bytes)
+                .map(Some)
+                .map_err(|e| Error::value(e.to_string())),
+        }
     }
 }
