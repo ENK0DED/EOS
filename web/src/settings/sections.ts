@@ -1,3 +1,4 @@
+/** Map common settings and their pending changes to navigation sections. */
 import type { Component } from "vue";
 import {
   Archive,
@@ -196,6 +197,7 @@ export const providerSections = [
 
 export const sectionIds = sections.map((section) => section.id);
 
+/** Check a route parameter against the known settings sections. */
 export const isSectionId = (value: unknown): value is SectionId =>
   typeof value === "string" && (sectionIds as readonly string[]).includes(value);
 

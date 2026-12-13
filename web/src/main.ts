@@ -1,3 +1,4 @@
+/** Mount the localized Vue app with routes relative to the ingress root. */
 import { Effect } from "effect";
 import { createApp } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";

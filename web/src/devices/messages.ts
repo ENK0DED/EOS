@@ -1,3 +1,4 @@
+/** English and German copy for devices, readings, planning and absences. */
 const en = {
   title: "My devices",
   intro: "What the plan does with each device, and the values it plans with.",

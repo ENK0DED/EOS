@@ -1,3 +1,4 @@
+/** Identify the providers and solar planes required for first-run planning. */
 import { Array as Arr } from "effect";
 import type { Config } from "@/api";
 import { usesPlanes } from "./schema";

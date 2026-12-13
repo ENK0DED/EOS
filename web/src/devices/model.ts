@@ -29,6 +29,7 @@ export const kindOrder: readonly DeviceKind[] = [
 
 type Json = Record<string, unknown>;
 
+/** Read a JSON object, returning null for arrays, primitives and missing values. */
 export function asRecord(value: unknown): Json | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Json)

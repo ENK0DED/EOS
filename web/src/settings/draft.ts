@@ -1,3 +1,4 @@
+/** Compare local configuration edits with the server and prepare writable changes. */
 import { Array as Arr } from "effect";
 import { kindOf, resolve, schema, type CompactSchema, type Path, type SchemaNode } from "./schema";
 import { isMasked, isSecretKey, stripMasked } from "./secrets";
@@ -13,6 +14,7 @@ type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
+/** Compare two configuration values by their JSON content. */
 export function deepEqual(left: unknown, right: unknown): boolean {
   if (left === right) return true;
   if (Array.isArray(left) && Array.isArray(right)) {
@@ -30,6 +32,7 @@ export function deepEqual(left: unknown, right: unknown): boolean {
   return false;
 }
 
+/** Follow object keys and list indices, returning undefined for a missing path. */
 export function getAt(value: unknown, path: Path): unknown {
   let current = value;
   for (const key of path) {
@@ -130,6 +133,7 @@ function mergeOver(current: unknown, value: unknown): unknown {
   return merged;
 }
 
+/** Join path segments for the configuration API. */
 export const pathText = (path: Path): string => path.join("/");
 
 /** Whether the change writes at or below the prefix, or above it. */

@@ -1,3 +1,4 @@
+/** Resolve and validate fields of the generated EOS configuration schema. */
 import { Option, Record as Rec } from "effect";
 import generated from "./schema.json";
 import { isMasked, isSecretKey } from "./secrets";
@@ -71,6 +72,7 @@ export function resolve(node: SchemaNode, from: CompactSchema = schema): SchemaN
   return current;
 }
 
+/** Resolve the configuration schema entry point. */
 export function rootNode(from: CompactSchema = schema): SchemaNode {
   return resolve({ ref: from.root }, from);
 }
@@ -118,6 +120,7 @@ export function kindOf(node: SchemaNode, from: CompactSchema = schema): FieldKin
   }
 }
 
+/** Whether this field uses a single scalar editor. */
 export const isScalarKind = (kind: FieldKind): boolean => scalarKinds.includes(kind);
 
 /** A field label from the schema title, else from the key. */

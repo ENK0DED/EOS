@@ -1,3 +1,4 @@
+/** Combine the dashboard, devices and settings messages for each supported language. */
 import { devicesMessages } from "@/devices/messages";
 import { settingsMessages } from "@/settings/messages";
 
