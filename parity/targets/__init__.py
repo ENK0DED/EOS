@@ -644,5 +644,11 @@ TARGETS = {
             "parity.targets.batterycapacity",
             "akkudoktoreos.measurement.batterycapacity: estimates and requests",
         ),
+        Target(
+            "config_eos",
+            "config",
+            "parity.targets.configeos",
+            "akkudoktoreos.config: ConfigEOS and the migration of old configuration files",
+        ),
     )
 }

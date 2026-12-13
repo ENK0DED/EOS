@@ -1,0 +1,1212 @@
+{
+ "format": "eos-golden/3",
+ "case": "config/migrate/migrate_file_data",
+ "function": "parity.targets.configeos:migrate_file_data",
+ "description": "migrate_file_data of the configuration files of each version in tests/testdata and of made-up data at the edges: lists of devices, config entity ids, former fields.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "eos_config_0_4_0rc3.json",
+   "args": {
+    "config_data": {
+     "cache": {
+      "subpath": "cache"
+     },
+     "devices": {
+      "batteries": {
+       "battery1": {
+        "capacity_wh": 10000,
+        "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+        "device_id": "battery1",
+        "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+        "max_charge_power_w": {"$f64": "40c1940000000000", "repr": "9000.0"},
+        "max_soc_percentage": 85,
+        "min_soc_percentage": 15
+       },
+       "battery2": {
+        "device_id": "battery2"
+       }
+      },
+      "electric_vehicles": {
+       "ev1": {
+        "capacity_wh": 60000,
+        "device_id": "ev1",
+        "max_charge_power_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+        "min_soc_percentage": 40
+       }
+      },
+      "inverters": {
+       "inverter1": {
+        "ac_charge_limits_total_charge": true,
+        "ac_to_dc_efficiency": {"$f64": "0000000000000000", "repr": "0.0"},
+        "battery_id": "battery1",
+        "dc_to_ac_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        "dc_to_ac_efficiency_curve": [
+         [
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ],
+         [
+          {"$f64": "3ff0000000000000", "repr": "1.0"},
+          {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+         ]
+        ],
+        "device_id": "inverter1",
+        "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"}
+       },
+       "inverter2": {
+        "device_id": "inverter2",
+        "max_ac_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+        "max_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+       }
+      },
+      "max_batteries": 2,
+      "max_electric_vehicles": 1,
+      "max_inverters": 2
+     },
+     "general": {
+      "data_output_subpath": "output",
+      "latitude": {"$f64": "4049000000000000", "repr": "50.0"},
+      "longitude": {"$f64": "4024000000000000", "repr": "10.0"},
+      "version": "0.4.0rc3"
+     },
+     "optimization": {
+      "genetic": {
+       "horizon_hours": 36
+      },
+      "genetic0": {
+       "horizon_hours": 20
+      }
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\", \"latitude\": 50.0, \"longitude\": 10.0}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"batteries\": {\"battery1\": {\"device_id\": \"battery1\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 10000, \"max_charge_power_w\": 9000.0, \"max_discharge_power_w\": 9000.0, \"charge_efficiency\": 0.95, \"discharge_efficiency\": 0.94}, \"min_soc_percentage\": 15, \"max_soc_percentage\": 85}, \"battery2\": {\"device_id\": \"battery2\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 8000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0, \"charge_efficiency\": 0.88, \"discharge_efficiency\": 0.88}}}, \"max_batteries\": 2, \"electric_vehicles\": {\"ev1\": {\"device_id\": \"ev1\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 60000, \"max_charge_power_w\": 11000.0, \"max_discharge_power_w\": 11000.0, \"charge_efficiency\": 0.88, \"discharge_efficiency\": 0.88}, \"min_soc_percentage\": 40}}, \"max_electric_vehicles\": 1, \"inverters\": {\"inverter1\": {\"device_id\": \"inverter1\", \"profile_adjustment\": {\"nominal_power_w\": 10000.0, \"max_ac_charge_power_w\": 4000.0, \"ac_to_dc_efficiency\": 0.0, \"dc_to_ac_efficiency\": 0.96, \"dc_to_ac_efficiency_curve\": [[0.1, 0.9], [1.0, 0.97]], \"ac_charge_limits_total_charge\": true}, \"battery_id\": \"battery1\"}, \"inverter2\": {\"device_id\": \"inverter2\", \"profile_adjustment\": {\"nominal_power_w\": 5000.0, \"max_ac_charge_power_w\": 0.0, \"ac_to_dc_efficiency\": 1.0, \"dc_to_ac_efficiency\": 1.0, \"ac_charge_limits_total_charge\": false}}}, \"max_inverters\": 2}, \"optimization\": {\"horizon_hours\": 36}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "eos_config_import_limit.json",
+   "args": {
+    "config_data": {
+     "cache": {
+      "subpath": "cache"
+     },
+     "devices": {
+      "batteries": {
+       "battery1": {
+        "capacity_wh": 10000,
+        "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+        "device_id": "battery1",
+        "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+        "max_charge_power_w": {"$f64": "40c1940000000000", "repr": "9000.0"},
+        "max_soc_percentage": 85,
+        "min_soc_percentage": 15
+       },
+       "battery2": {
+        "device_id": "battery2"
+       }
+      },
+      "electric_vehicles": {
+       "ev1": {
+        "capacity_wh": 60000,
+        "device_id": "ev1",
+        "max_charge_power_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+        "min_soc_percentage": 40
+       }
+      },
+      "inverters": {
+       "inverter1": {
+        "ac_charge_limits_total_charge": true,
+        "ac_to_dc_efficiency": {"$f64": "0000000000000000", "repr": "0.0"},
+        "battery_id": "battery1",
+        "dc_to_ac_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        "dc_to_ac_efficiency_curve": [
+         [
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ],
+         [
+          {"$f64": "3ff0000000000000", "repr": "1.0"},
+          {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+         ]
+        ],
+        "device_id": "inverter1",
+        "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "max_grid_import_power_w": {"$f64": "40c7700000000000", "repr": "12000.0"},
+        "max_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"}
+       },
+       "inverter2": {
+        "device_id": "inverter2",
+        "max_ac_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+        "max_grid_import_power_w": {"$f64": "40c1940000000000", "repr": "9000.0"},
+        "max_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+       }
+      },
+      "max_batteries": 2,
+      "max_electric_vehicles": 1,
+      "max_inverters": 2
+     },
+     "general": {
+      "data_output_subpath": "output",
+      "latitude": {"$f64": "4049000000000000", "repr": "50.0"},
+      "longitude": {"$f64": "4024000000000000", "repr": "10.0"},
+      "version": "0.3.0.dev2602241626282311"
+     },
+     "optimization": {
+      "genetic": {
+       "horizon_hours": 36
+      }
+     },
+     "pvforecast": {
+      "adaptive": {
+       "weather_models": ["best_match", "icon_d2"]
+      }
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\", \"latitude\": 50.0, \"longitude\": 10.0}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"batteries\": {\"battery1\": {\"device_id\": \"battery1\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 10000, \"max_charge_power_w\": 9000.0, \"max_discharge_power_w\": 9000.0, \"charge_efficiency\": 0.95, \"discharge_efficiency\": 0.94}, \"min_soc_percentage\": 15, \"max_soc_percentage\": 85}, \"battery2\": {\"device_id\": \"battery2\"}}, \"max_batteries\": 2, \"electric_vehicles\": {\"ev1\": {\"device_id\": \"ev1\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 60000, \"max_charge_power_w\": 11000.0, \"max_discharge_power_w\": 11000.0, \"charge_efficiency\": 0.88, \"discharge_efficiency\": 0.88}, \"min_soc_percentage\": 40}}, \"max_electric_vehicles\": 1, \"inverters\": {\"inverter1\": {\"device_id\": \"inverter1\", \"profile_adjustment\": {\"nominal_power_w\": 10000.0, \"max_ac_charge_power_w\": 4000.0, \"ac_to_dc_efficiency\": 0.0, \"dc_to_ac_efficiency\": 0.96, \"dc_to_ac_efficiency_curve\": [[0.1, 0.9], [1.0, 0.97]], \"ac_charge_limits_total_charge\": true}, \"battery_id\": \"battery1\"}, \"inverter2\": {\"device_id\": \"inverter2\", \"profile_adjustment\": {\"nominal_power_w\": 5000.0, \"max_ac_charge_power_w\": 0.0, \"ac_to_dc_efficiency\": 1.0, \"dc_to_ac_efficiency\": 1.0, \"ac_charge_limits_total_charge\": false}}}, \"max_inverters\": 2, \"grid_connection\": {\"import_limit_w\": 9000.0}}, \"optimization\": {\"horizon_hours\": 36}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "eos_config_minimal_0_1_0.json",
+   "args": {
+    "config_data": {
+     "elecprice": {
+      "charges_kwh": {"$f64": "3fcae147ae147ae1", "repr": "0.21"},
+      "provider": "ElecPriceImport"
+     },
+     "prediction": {
+      "historic_hours": 48,
+      "hours": 48
+     },
+     "optimization": {
+      "hours": 48
+     },
+     "general": {
+      "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+      "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"}
+     },
+     "server": {
+      "startup_eosdash": true,
+      "host": "0.0.0.0",
+      "port": 8503,
+      "eosdash_host": "0.0.0.0",
+      "eosdash_port": 8504
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\", \"latitude\": 52.5, \"longitude\": 13.4}, \"cache\": {\"subpath\": \"cache\"}, \"optimization\": {\"horizon_hours\": 48, \"tail_horizon_hours\": 0, \"terminal_value_mode\": \"FIXED\"}, \"elecprice\": {\"provider\": \"ElecPriceImport\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}, \"server\": {\"host\": \"0.0.0.0\", \"eosdash_host\": \"0.0.0.0\"}}"
+  },
+  {
+   "label": "eos_config_minimal_now.json",
+   "args": {
+    "config_data": {
+     "general": {
+      "version": "__ANY__",
+      "data_output_subpath": "output",
+      "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+      "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"}
+     },
+     "optimization": {
+      "horizon_hours": 48,
+      "tail_horizon_hours": 0,
+      "terminal_value_mode": "FIXED"
+     },
+     "elecprice": {
+      "provider": "ElecPriceImport"
+     },
+     "server": {
+      "host": "0.0.0.0",
+      "eosdash_host": "0.0.0.0"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\", \"latitude\": 52.5, \"longitude\": 13.4}, \"cache\": {\"subpath\": \"cache\"}, \"optimization\": {\"horizon_hours\": 48, \"tail_horizon_hours\": 0, \"terminal_value_mode\": \"FIXED\"}, \"elecprice\": {\"provider\": \"ElecPriceImport\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}, \"server\": {\"host\": \"0.0.0.0\", \"eosdash_host\": \"0.0.0.0\"}}"
+  },
+  {
+   "label": "eos_config_stripped.json",
+   "args": {
+    "config_data": {
+     "general": {
+      "version": "__ANY__",
+      "data_output_subpath": "output"
+     },
+     "cache": {
+      "subpath": "cache"
+     },
+     "ems": {
+      "mode": "OPTIMIZATION"
+     },
+     "devices": {
+      "batteries": {
+       "battery1": {
+        "device_id": "battery1"
+       }
+      },
+      "max_batteries": 1,
+      "electric_vehicles": {
+       "ev11": {
+        "device_id": "ev11",
+        "profile_adjustment": {
+         "nominal_capacity_wh": 50000
+        },
+        "min_soc_percentage": 70
+       }
+      },
+      "max_electric_vehicles": 1,
+      "inverters": {
+       "inverter1": {
+        "device_id": "inverter1",
+        "profile_adjustment": {
+         "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"}
+        },
+        "battery_id": "battery1"
+       }
+      },
+      "max_inverters": 1,
+      "home_appliances": {
+       "dishwasher1": {
+        "device_id": "dishwasher1",
+        "consumption_wh": 2000
+       }
+      },
+      "max_home_appliances": 1
+     },
+     "elecprice": {
+      "provider": "ElecPriceAkkudoktor"
+     },
+     "feedintariff": {
+      "provider": "FeedInTariffFixed",
+      "feedintarifffixed": {
+       "feed_in_tariff_amt_kwh": {
+        "windows": [
+         {
+          "start_time": "00:00:00.000000",
+          "duration": "1 day",
+          "value": {"$f64": "3fb3f7ced916872b", "repr": "0.078"}
+         }
+        ]
+       }
+      }
+     },
+     "load": {
+      "provider": "LoadAkkudoktorAdjusted",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": {"$f64": "40a7700000000000", "repr": "3000.0"}
+      }
+     },
+     "pvforecast": {
+      "provider": "PVForecastAkkudoktor",
+      "planes": [
+       {
+        "surface_tilt": {"$f64": "401c000000000000", "repr": "7.0"},
+        "surface_azimuth": {"$f64": "4065400000000000", "repr": "170.0"},
+        "userhorizon": [
+         {"$f64": "4034000000000000", "repr": "20.0"},
+         {"$f64": "403b000000000000", "repr": "27.0"},
+         {"$f64": "4036000000000000", "repr": "22.0"},
+         {"$f64": "4034000000000000", "repr": "20.0"}
+        ],
+        "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+        "inverter_paco": 10000
+       },
+       {
+        "surface_tilt": {"$f64": "401c000000000000", "repr": "7.0"},
+        "surface_azimuth": {"$f64": "4056800000000000", "repr": "90.0"},
+        "userhorizon": [
+         {"$f64": "403e000000000000", "repr": "30.0"},
+         {"$f64": "403e000000000000", "repr": "30.0"},
+         {"$f64": "403e000000000000", "repr": "30.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"}
+        ],
+        "peakpower": {"$f64": "4013333333333333", "repr": "4.8"},
+        "inverter_paco": 10000
+       },
+       {
+        "surface_tilt": {"$f64": "404e000000000000", "repr": "60.0"},
+        "surface_azimuth": {"$f64": "4061800000000000", "repr": "140.0"},
+        "userhorizon": [
+         {"$f64": "404e000000000000", "repr": "60.0"},
+         {"$f64": "403e000000000000", "repr": "30.0"},
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "403e000000000000", "repr": "30.0"}
+        ],
+        "peakpower": {"$f64": "3ff6666666666666", "repr": "1.4"},
+        "inverter_paco": 2000
+       },
+       {
+        "surface_tilt": {"$f64": "4046800000000000", "repr": "45.0"},
+        "surface_azimuth": {"$f64": "4067200000000000", "repr": "185.0"},
+        "userhorizon": [
+         {"$f64": "4046800000000000", "repr": "45.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"},
+         {"$f64": "403e000000000000", "repr": "30.0"},
+         {"$f64": "404e000000000000", "repr": "60.0"}
+        ],
+        "peakpower": {"$f64": "3ff999999999999a", "repr": "1.6"},
+        "inverter_paco": 1400
+       }
+      ],
+      "max_planes": 4
+     },
+     "weather": {
+      "provider": "BrightSky"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"ems\": {\"mode\": \"OPTIMIZATION\"}, \"devices\": {\"batteries\": {\"battery1\": {\"device_id\": \"battery1\"}}, \"max_batteries\": 1, \"electric_vehicles\": {\"ev11\": {\"device_id\": \"ev11\", \"profile_adjustment\": {\"nominal_capacity_wh\": 50000}, \"min_soc_percentage\": 70}}, \"max_electric_vehicles\": 1, \"inverters\": {\"inverter1\": {\"device_id\": \"inverter1\", \"profile_adjustment\": {\"nominal_power_w\": 10000.0}, \"battery_id\": \"battery1\"}}, \"max_inverters\": 1, \"home_appliances\": {\"dishwasher1\": {\"device_id\": \"dishwasher1\", \"consumption_wh\": 2000}}, \"max_home_appliances\": 1}, \"elecprice\": {\"provider\": \"ElecPriceAkkudoktor\"}, \"feedintariff\": {\"provider\": \"FeedInTariffFixed\", \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"1 day\", \"value\": 0.078}]}}}, \"load\": {\"provider\": \"LoadAkkudoktorAdjusted\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": 3000.0}}, \"pvforecast\": {\"provider\": \"PVForecastAkkudoktor\", \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"planes\": [{\"surface_tilt\": 7.0, \"surface_azimuth\": 170.0, \"userhorizon\": [20.0, 27.0, 22.0, 20.0], \"peakpower\": 5.0, \"inverter_paco\": 10000}, {\"surface_tilt\": 7.0, \"surface_azimuth\": 90.0, \"userhorizon\": [30.0, 30.0, 30.0, 50.0], \"peakpower\": 4.8, \"inverter_paco\": 10000}, {\"surface_tilt\": 60.0, \"surface_azimuth\": 140.0, \"userhorizon\": [60.0, 30.0, 0.0, 30.0], \"peakpower\": 1.4, \"inverter_paco\": 2000}, {\"surface_tilt\": 45.0, \"surface_azimuth\": 185.0, \"userhorizon\": [45.0, 25.0, 30.0, 60.0], \"peakpower\": 1.6, \"inverter_paco\": 1400}], \"max_planes\": 4}, \"weather\": {\"provider\": \"BrightSky\"}}"
+  },
+  {
+   "label": "eos_config_synthetic_0_1_0.json",
+   "args": {
+    "config_data": {
+     "general": {
+      "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+      "longitude": {"$f64": "0000000000000000", "repr": "0.0"},
+      "data_output_subpath": "generated-results"
+     },
+     "cache": {
+      "subpath": "sample-cache"
+     },
+     "logging": {
+      "level": "INFO"
+     },
+     "devices": {
+      "batteries": [
+       {
+        "device_id": "sample-storage",
+        "capacity_wh": 12000,
+        "initial_soc_percentage": 45,
+        "min_soc_percentage": 25,
+        "max_soc_percentage": 90
+       }
+      ],
+      "inverters": [],
+      "home_appliances": []
+     },
+     "measurement": {
+      "load0_name": "sample-meter"
+     },
+     "optimization": {
+      "hours": 36,
+      "penalty": 9,
+      "ev_available_charge_rates_percent": [0, 25, 50, 100]
+     },
+     "elecprice": {
+      "provider": "ElecPriceImport"
+     },
+     "load": {
+      "provider_settings": {
+       "loadakkudoktor_year_energy": 3750
+      }
+     },
+     "pvforecast": {
+      "provider": "PVForecastImport",
+      "planes": [
+       {
+        "surface_tilt": 23,
+        "surface_azimuth": 150,
+        "peakpower": {"$f64": "4010000000000000", "repr": "4.0"},
+        "loss": 12,
+        "modules_per_string": 8,
+        "strings_per_inverter": 1
+       }
+      ]
+     },
+     "weather": {
+      "provider": "WeatherImport"
+     },
+     "server": {
+      "host": "192.0.2.10",
+      "verbose": true,
+      "eosdash_host": "192.0.2.11"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"generated-results\", \"latitude\": 0.0, \"longitude\": 0.0}, \"cache\": {\"subpath\": \"sample-cache\"}, \"logging\": {\"console_level\": \"INFO\"}, \"devices\": {\"batteries\": {\"sample-storage\": {\"device_id\": \"sample-storage\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 12000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0, \"charge_efficiency\": 0.88, \"discharge_efficiency\": 0.88}, \"min_soc_percentage\": 25, \"max_soc_percentage\": 90}}, \"electric_vehicles\": {\"ev0\": {\"device_id\": \"ev0\", \"charge_rates\": [0.0, 0.25, 0.5, 1.0]}}}, \"measurement\": {\"load_emr_keys\": [\"sample-meter\"]}, \"optimization\": {\"horizon_hours\": 36, \"tail_horizon_hours\": 0, \"terminal_value_mode\": \"FIXED\", \"penalties\": {\"ev_soc_miss\": 9.0}}, \"elecprice\": {\"provider\": \"ElecPriceImport\"}, \"load\": {\"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": 3750.0}}, \"pvforecast\": {\"provider\": \"PVForecastImport\", \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"planes\": [{\"surface_tilt\": 23.0, \"surface_azimuth\": 150.0, \"peakpower\": 4.0, \"loss\": 12.0, \"modules_per_string\": 8, \"strings_per_inverter\": 1}]}, \"weather\": {\"provider\": \"WeatherImport\"}, \"server\": {\"host\": \"192.0.2.10\", \"verbose\": true, \"eosdash_host\": \"192.0.2.11\"}}"
+  },
+  {
+   "label": "eos_config_synthetic_now.json",
+   "args": {
+    "config_data": {
+     "general": {
+      "version": "__ANY__",
+      "data_output_subpath": "generated-results",
+      "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+      "longitude": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "cache": {
+      "subpath": "sample-cache"
+     },
+     "logging": {
+      "console_level": "INFO"
+     },
+     "devices": {
+      "batteries": {
+       "sample-storage": {
+        "device_id": "sample-storage",
+        "profile_adjustment": {
+         "nominal_capacity_wh": 12000
+        }
+       }
+      },
+      "electric_vehicles": {
+       "ev0": {
+        "device_id": "ev0",
+        "charge_rates": [
+         0,
+         {"$f64": "3fd0000000000000", "repr": "0.25"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         1
+        ]
+       }
+      }
+     },
+     "measurement": {
+      "load_emr_keys": ["sample-meter"]
+     },
+     "optimization": {
+      "horizon_hours": 36,
+      "tail_horizon_hours": 0,
+      "terminal_value_mode": "FIXED"
+     },
+     "elecprice": {
+      "provider": "ElecPriceImport"
+     },
+     "load": {
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": 3750
+      }
+     },
+     "pvforecast": {
+      "provider": "PVForecastImport",
+      "planes": [
+       {
+        "surface_tilt": 23,
+        "surface_azimuth": 150,
+        "peakpower": {"$f64": "4010000000000000", "repr": "4.0"},
+        "loss": 12,
+        "modules_per_string": 8,
+        "strings_per_inverter": 1
+       }
+      ]
+     },
+     "weather": {
+      "provider": "WeatherImport"
+     },
+     "server": {
+      "host": "192.0.2.10",
+      "verbose": true,
+      "eosdash_host": "192.0.2.11"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"generated-results\", \"latitude\": 0.0, \"longitude\": 0.0}, \"cache\": {\"subpath\": \"sample-cache\"}, \"logging\": {\"console_level\": \"INFO\"}, \"devices\": {\"batteries\": {\"sample-storage\": {\"device_id\": \"sample-storage\", \"profile_adjustment\": {\"nominal_capacity_wh\": 12000}}}, \"electric_vehicles\": {\"ev0\": {\"device_id\": \"ev0\", \"charge_rates\": [0.0, 0.25, 0.5, 1.0]}}}, \"measurement\": {\"load_emr_keys\": [\"sample-meter\"]}, \"optimization\": {\"horizon_hours\": 36, \"tail_horizon_hours\": 0, \"terminal_value_mode\": \"FIXED\"}, \"elecprice\": {\"provider\": \"ElecPriceImport\"}, \"load\": {\"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": 3750.0}}, \"pvforecast\": {\"provider\": \"PVForecastImport\", \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"planes\": [{\"surface_tilt\": 23.0, \"surface_azimuth\": 150.0, \"peakpower\": 4.0, \"loss\": 12.0, \"modules_per_string\": 8, \"strings_per_inverter\": 1}]}, \"weather\": {\"provider\": \"WeatherImport\"}, \"server\": {\"host\": \"192.0.2.10\", \"verbose\": true, \"eosdash_host\": \"192.0.2.11\"}}"
+  },
+  {
+   "label": "eos_config_unstripped.json",
+   "args": {
+    "config_data": {
+     "general": {
+      "version": "__ANY__",
+      "data_output_subpath": "output"
+     },
+     "cache": {
+      "subpath": "cache",
+      "cleanup_interval": 300
+     },
+     "database": {
+      "provider": null,
+      "compression_level": 9,
+      "initial_load_window_h": null,
+      "keep_duration_h": null,
+      "autosave_interval_sec": 10,
+      "compaction_interval_sec": 604800,
+      "batch_size": 100,
+      "providers": ["LMDB", "SQLite"]
+     },
+     "ems": {
+      "startup_delay": 5,
+      "interval": 300,
+      "mode": "OPTIMIZATION"
+     },
+     "logging": {
+      "console_level": null,
+      "file_level": null
+     },
+     "devices": {
+      "batteries": [
+       {
+        "device_id": "battery1",
+        "capacity_wh": 8000,
+        "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+        "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+        "levelized_cost_of_storage_kwh": 0,
+        "max_charge_power_w": 5000,
+        "min_charge_power_w": 50,
+        "charge_rates": [
+         0,
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fc999999999999a", "repr": "0.2"},
+         {"$f64": "3fd3333333333333", "repr": "0.3"},
+         {"$f64": "3fd999999999999a", "repr": "0.4"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3fe3333333333333", "repr": "0.6"},
+         {"$f64": "3fe6666666666666", "repr": "0.7"},
+         {"$f64": "3fe999999999999a", "repr": "0.8"},
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         1
+        ],
+        "min_soc_percentage": 0,
+        "max_soc_percentage": 100,
+        "measurement_key_soc_factor": "battery1-soc-factor",
+        "measurement_key_power_l1_w": "battery1-power-l1-w",
+        "measurement_key_power_l2_w": "battery1-power-l2-w",
+        "measurement_key_power_l3_w": "battery1-power-l3-w",
+        "measurement_key_power_3_phase_sym_w": "battery1-power-3-phase-sym-w",
+        "measurement_keys": ["battery1-soc-factor", "battery1-power-l1-w", "battery1-power-l2-w", "battery1-power-l3-w", "battery1-power-3-phase-sym-w"]
+       }
+      ],
+      "max_batteries": 1,
+      "electric_vehicles": [
+       {
+        "device_id": "ev11",
+        "capacity_wh": 50000,
+        "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+        "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+        "levelized_cost_of_storage_kwh": 0,
+        "max_charge_power_w": 5000,
+        "min_charge_power_w": 50,
+        "charge_rates": [
+         0,
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fc999999999999a", "repr": "0.2"},
+         {"$f64": "3fd3333333333333", "repr": "0.3"},
+         {"$f64": "3fd999999999999a", "repr": "0.4"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3fe3333333333333", "repr": "0.6"},
+         {"$f64": "3fe6666666666666", "repr": "0.7"},
+         {"$f64": "3fe999999999999a", "repr": "0.8"},
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         1
+        ],
+        "min_soc_percentage": 70,
+        "max_soc_percentage": 100,
+        "measurement_key_soc_factor": "ev11-soc-factor",
+        "measurement_key_power_l1_w": "ev11-power-l1-w",
+        "measurement_key_power_l2_w": "ev11-power-l2-w",
+        "measurement_key_power_l3_w": "ev11-power-l3-w",
+        "measurement_key_power_3_phase_sym_w": "ev11-power-3-phase-sym-w",
+        "measurement_keys": ["ev11-soc-factor", "ev11-power-l1-w", "ev11-power-l2-w", "ev11-power-l3-w", "ev11-power-3-phase-sym-w"]
+       }
+      ],
+      "max_electric_vehicles": 1,
+      "inverters": [
+       {
+        "device_id": "inverter1",
+        "max_power_w": 10000,
+        "battery_id": "battery1",
+        "ac_to_dc_efficiency": 1,
+        "dc_to_ac_efficiency": 1,
+        "max_ac_charge_power_w": null,
+        "measurement_keys": []
+       }
+      ],
+      "max_inverters": 1,
+      "home_appliances": [
+       {
+        "device_id": "dishwasher1",
+        "consumption_wh": 2000,
+        "duration_h": 3,
+        "time_windows": {
+         "windows": [
+          {
+           "start_time": "08:00:00.000000 Europe/Berlin",
+           "duration": "5 hours",
+           "day_of_week": null,
+           "date": null,
+           "locale": null
+          },
+          {
+           "start_time": "15:00:00.000000 Europe/Berlin",
+           "duration": "3 hours",
+           "day_of_week": null,
+           "date": null,
+           "locale": null
+          }
+         ]
+        },
+        "measurement_keys": []
+       }
+      ],
+      "max_home_appliances": 1,
+      "measurement_keys": ["battery1-soc-factor", "battery1-power-l1-w", "battery1-power-l2-w", "battery1-power-l3-w", "battery1-power-3-phase-sym-w", "ev11-soc-factor", "ev11-power-l1-w", "ev11-power-l2-w", "ev11-power-l3-w", "ev11-power-3-phase-sym-w"]
+     },
+     "measurement": {
+      "historic_hours": 17520,
+      "load_emr_keys": null,
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "keys": []
+     },
+     "optimization": {
+      "horizon_hours": 24,
+      "interval": 3600,
+      "algorithm": "GENETIC",
+      "genetic": {
+       "individuals": 300,
+       "generations": 400,
+       "seed": null,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": 1
+       }
+      },
+      "keys": ["battery1_fault_op_factor", "battery1_fault_op_mode", "battery1_forced_charge_op_factor", "battery1_forced_charge_op_mode", "battery1_forced_discharge_op_factor", "battery1_forced_discharge_op_mode", "battery1_frequency_regulation_op_factor", "battery1_frequency_regulation_op_mode", "battery1_grid_support_export_op_factor", "battery1_grid_support_export_op_mode", "battery1_grid_support_import_op_factor", "battery1_grid_support_import_op_mode", "battery1_idle_op_factor", "battery1_idle_op_mode", "battery1_non_export_op_factor", "battery1_non_export_op_mode", "battery1_outage_supply_op_factor", "battery1_outage_supply_op_mode", "battery1_peak_shaving_op_factor", "battery1_peak_shaving_op_mode", "battery1_ramp_rate_control_op_factor", "battery1_ramp_rate_control_op_mode", "battery1_reserve_backup_op_factor", "battery1_reserve_backup_op_mode", "battery1_self_consumption_op_factor", "battery1_self_consumption_op_mode", "battery1_soc_factor", "costs_amt", "date_time", "ev11_fault_op_factor", "ev11_fault_op_mode", "ev11_forced_charge_op_factor", "ev11_forced_charge_op_mode", "ev11_forced_discharge_op_factor", "ev11_forced_discharge_op_mode", "ev11_frequency_regulation_op_factor", "ev11_frequency_regulation_op_mode", "ev11_grid_support_export_op_factor", "ev11_grid_support_export_op_mode", "ev11_grid_support_import_op_factor", "ev11_grid_support_import_op_mode", "ev11_idle_op_factor", "ev11_idle_op_mode", "ev11_non_export_op_factor", "ev11_non_export_op_mode", "ev11_outage_supply_op_factor", "ev11_outage_supply_op_mode", "ev11_peak_shaving_op_factor", "ev11_peak_shaving_op_mode", "ev11_ramp_rate_control_op_factor", "ev11_ramp_rate_control_op_mode", "ev11_reserve_backup_op_factor", "ev11_reserve_backup_op_mode", "ev11_self_consumption_op_factor", "ev11_self_consumption_op_mode", "ev11_soc_factor", "genetic_ac_charge_factor", "genetic_dc_charge_factor", "genetic_discharge_allowed_factor", "genetic_ev_charge_factor", "grid_consumption_energy_wh", "grid_feedin_energy_wh", "homeappliance1_energy_wh", "homeappliance1_off_op_factor", "homeappliance1_off_op_mode", "homeappliance1_run_op_factor", "homeappliance1_run_op_mode", "load_energy_wh", "losses_energy_wh", "revenue_amt"]
+     },
+     "prediction": {
+      "hours": 48,
+      "historic_hours": 48
+     },
+     "elecprice": {
+      "provider": "ElecPriceAkkudoktor",
+      "charges_kwh": null,
+      "vat_rate": {"$f64": "3ff30a3d70a3d70a", "repr": "1.19"},
+      "elecpriceimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "energycharts": {
+       "bidding_zone": "DE-LU"
+      },
+      "providers": ["ElecPriceAkkudoktor", "ElecPriceEnergyCharts", "ElecPriceImport", "ElecPriceTibber"]
+     },
+     "feedintariff": {
+      "provider": "FeedInTariffFixed",
+      "provider_settings": {
+       "FeedInTariffFixed": {
+        "feed_in_tariff_kwh": {"$f64": "3fb3f7ced916872b", "repr": "0.078"}
+       },
+       "FeedInTariffImport": null
+      },
+      "providers": ["FeedInTariffFixed", "FeedInTariffImport"]
+     },
+     "load": {
+      "provider": "LoadAkkudoktorAdjusted",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": 3000
+      },
+      "vrm": {
+       "token": "your-token",
+       "site_id": 12345
+      },
+      "loadimport": {
+       "import_file_path": null,
+       "import_json": null
+      },
+      "providers": ["LoadAkkudoktor", "LoadAkkudoktorAdjusted", "LoadVrm", "LoadImport"]
+     },
+     "pvforecast": {
+      "provider": "PVForecastAkkudoktor",
+      "planes": [
+       {
+        "surface_tilt": 7,
+        "surface_azimuth": 170,
+        "userhorizon": [20, 27, 22, 20],
+        "peakpower": 5,
+        "pvtechchoice": "crystSi",
+        "mountingplace": "free",
+        "loss": 14,
+        "trackingtype": null,
+        "optimal_surface_tilt": false,
+        "optimalangles": false,
+        "albedo": null,
+        "module_model": null,
+        "inverter_model": null,
+        "inverter_paco": 10000,
+        "modules_per_string": null,
+        "strings_per_inverter": null
+       },
+       {
+        "surface_tilt": 7,
+        "surface_azimuth": 90,
+        "userhorizon": [30, 30, 30, 50],
+        "peakpower": {"$f64": "4013333333333333", "repr": "4.8"},
+        "pvtechchoice": "crystSi",
+        "mountingplace": "free",
+        "loss": 14,
+        "trackingtype": null,
+        "optimal_surface_tilt": false,
+        "optimalangles": false,
+        "albedo": null,
+        "module_model": null,
+        "inverter_model": null,
+        "inverter_paco": 10000,
+        "modules_per_string": null,
+        "strings_per_inverter": null
+       },
+       {
+        "surface_tilt": 60,
+        "surface_azimuth": 140,
+        "userhorizon": [60, 30, 0, 30],
+        "peakpower": {"$f64": "3ff6666666666666", "repr": "1.4"},
+        "pvtechchoice": "crystSi",
+        "mountingplace": "free",
+        "loss": 14,
+        "trackingtype": null,
+        "optimal_surface_tilt": false,
+        "optimalangles": false,
+        "albedo": null,
+        "module_model": null,
+        "inverter_model": null,
+        "inverter_paco": 2000,
+        "modules_per_string": null,
+        "strings_per_inverter": null
+       },
+       {
+        "surface_tilt": 45,
+        "surface_azimuth": 185,
+        "userhorizon": [45, 25, 30, 60],
+        "peakpower": {"$f64": "3ff999999999999a", "repr": "1.6"},
+        "pvtechchoice": "crystSi",
+        "mountingplace": "free",
+        "loss": 14,
+        "trackingtype": null,
+        "optimal_surface_tilt": false,
+        "optimalangles": false,
+        "albedo": null,
+        "module_model": null,
+        "inverter_model": null,
+        "inverter_paco": 1400,
+        "modules_per_string": null,
+        "strings_per_inverter": null
+       }
+      ],
+      "max_planes": 4,
+      "providers": ["PVForecastAkkudoktor", "PVForecastVrm", "PVForecastImport"],
+      "planes_peakpower": [
+       5,
+       {"$f64": "4013333333333333", "repr": "4.8"},
+       {"$f64": "3ff6666666666666", "repr": "1.4"},
+       {"$f64": "3ff999999999999a", "repr": "1.6"}
+      ],
+      "planes_azimuth": [170, 90, 140, 185],
+      "planes_tilt": [7, 7, 60, 45],
+      "planes_userhorizon": [
+       [20, 27, 22, 20],
+       [30, 30, 30, 50],
+       [60, 30, 0, 30],
+       [45, 25, 30, 60]
+      ],
+      "planes_inverter_paco": [10000, 10000, 2000, 1400]
+     },
+     "weather": {
+      "provider": "BrightSky",
+      "providers": ["BrightSky", "ClearOutside", "WeatherImport"]
+     },
+     "server": {
+      "host": "127.0.0.1",
+      "port": 8503,
+      "verbose": false,
+      "startup_eosdash": true,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504,
+      "eosdash_supervise_interval_sec": 10
+     },
+     "utils": {},
+     "adapter": {
+      "provider": null,
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": [],
+       "eos_solution_entity_ids": ["sensor.eos_battery1_fault_op_factor", "sensor.eos_battery1_fault_op_mode", "sensor.eos_battery1_forced_charge_op_factor", "sensor.eos_battery1_forced_charge_op_mode", "sensor.eos_battery1_forced_discharge_op_factor", "sensor.eos_battery1_forced_discharge_op_mode", "sensor.eos_battery1_frequency_regulation_op_factor", "sensor.eos_battery1_frequency_regulation_op_mode", "sensor.eos_battery1_grid_support_export_op_factor", "sensor.eos_battery1_grid_support_export_op_mode", "sensor.eos_battery1_grid_support_import_op_factor", "sensor.eos_battery1_grid_support_import_op_mode", "sensor.eos_battery1_idle_op_factor", "sensor.eos_battery1_idle_op_mode", "sensor.eos_battery1_non_export_op_factor", "sensor.eos_battery1_non_export_op_mode", "sensor.eos_battery1_outage_supply_op_factor", "sensor.eos_battery1_outage_supply_op_mode", "sensor.eos_battery1_peak_shaving_op_factor", "sensor.eos_battery1_peak_shaving_op_mode", "sensor.eos_battery1_ramp_rate_control_op_factor", "sensor.eos_battery1_ramp_rate_control_op_mode", "sensor.eos_battery1_reserve_backup_op_factor", "sensor.eos_battery1_reserve_backup_op_mode", "sensor.eos_battery1_self_consumption_op_factor", "sensor.eos_battery1_self_consumption_op_mode", "sensor.eos_battery1_soc_factor", "sensor.eos_costs_amt", "sensor.eos_date_time", "sensor.eos_ev11_fault_op_factor", "sensor.eos_ev11_fault_op_mode", "sensor.eos_ev11_forced_charge_op_factor", "sensor.eos_ev11_forced_charge_op_mode", "sensor.eos_ev11_forced_discharge_op_factor", "sensor.eos_ev11_forced_discharge_op_mode", "sensor.eos_ev11_frequency_regulation_op_factor", "sensor.eos_ev11_frequency_regulation_op_mode", "sensor.eos_ev11_grid_support_export_op_factor", "sensor.eos_ev11_grid_support_export_op_mode", "sensor.eos_ev11_grid_support_import_op_factor", "sensor.eos_ev11_grid_support_import_op_mode", "sensor.eos_ev11_idle_op_factor", "sensor.eos_ev11_idle_op_mode", "sensor.eos_ev11_non_export_op_factor", "sensor.eos_ev11_non_export_op_mode", "sensor.eos_ev11_outage_supply_op_factor", "sensor.eos_ev11_outage_supply_op_mode", "sensor.eos_ev11_peak_shaving_op_factor", "sensor.eos_ev11_peak_shaving_op_mode", "sensor.eos_ev11_ramp_rate_control_op_factor", "sensor.eos_ev11_ramp_rate_control_op_mode", "sensor.eos_ev11_reserve_backup_op_factor", "sensor.eos_ev11_reserve_backup_op_mode", "sensor.eos_ev11_self_consumption_op_factor", "sensor.eos_ev11_self_consumption_op_mode", "sensor.eos_ev11_soc_factor", "sensor.eos_genetic_ac_charge_factor", "sensor.eos_genetic_dc_charge_factor", "sensor.eos_genetic_discharge_allowed_factor", "sensor.eos_genetic_ev_charge_factor", "sensor.eos_grid_consumption_energy_wh", "sensor.eos_grid_feedin_energy_wh", "sensor.eos_homeappliance1_energy_wh", "sensor.eos_homeappliance1_off_op_factor", "sensor.eos_homeappliance1_off_op_mode", "sensor.eos_homeappliance1_run_op_factor", "sensor.eos_homeappliance1_run_op_mode", "sensor.eos_load_energy_wh", "sensor.eos_losses_energy_wh", "sensor.eos_revenue_amt"],
+       "eos_device_instruction_entity_ids": ["sensor.eos_battery1", "sensor.eos_ev11", "sensor.eos_homeappliance1"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["HomeAssistant", "NodeRED"]
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {\"compaction_interval_sec\": 604800}, \"ems\": {\"mode\": \"OPTIMIZATION\"}, \"devices\": {\"batteries\": {\"battery1\": {\"device_id\": \"battery1\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 8000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0, \"charge_efficiency\": 0.88, \"discharge_efficiency\": 0.88}}}, \"max_batteries\": 1, \"electric_vehicles\": {\"ev11\": {\"device_id\": \"ev11\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 50000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0, \"charge_efficiency\": 0.88, \"discharge_efficiency\": 0.88}, \"min_soc_percentage\": 70}}, \"max_electric_vehicles\": 1, \"inverters\": {\"inverter1\": {\"device_id\": \"inverter1\", \"profile_adjustment\": {\"nominal_power_w\": 10000.0, \"ac_to_dc_efficiency\": 1.0, \"dc_to_ac_efficiency\": 1.0, \"ac_charge_limits_total_charge\": false}, \"battery_id\": \"battery1\"}}, \"max_inverters\": 1, \"home_appliances\": {\"dishwasher1\": {\"device_id\": \"dishwasher1\", \"consumption_wh\": 2000, \"time_windows\": {\"windows\": [{\"start_time\": \"08:00:00.000000\", \"duration\": \"5 hours\"}, {\"start_time\": \"15:00:00.000000\", \"duration\": \"3 hours\"}]}}}, \"max_home_appliances\": 1}, \"optimization\": {\"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1}}, \"elecprice\": {\"provider\": \"ElecPriceAkkudoktor\"}, \"feedintariff\": {\"provider\": \"FeedInTariffFixed\", \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"1 day\", \"value\": 0.078}]}}}, \"load\": {\"provider\": \"LoadAkkudoktorAdjusted\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": 3000.0}}, \"pvforecast\": {\"provider\": \"PVForecastAkkudoktor\", \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"planes\": [{\"surface_tilt\": 7.0, \"surface_azimuth\": 170.0, \"userhorizon\": [20.0, 27.0, 22.0, 20.0], \"peakpower\": 5.0, \"mountingplace\": \"free\", \"inverter_paco\": 10000}, {\"surface_tilt\": 7.0, \"surface_azimuth\": 90.0, \"userhorizon\": [30.0, 30.0, 30.0, 50.0], \"peakpower\": 4.8, \"mountingplace\": \"free\", \"inverter_paco\": 10000}, {\"surface_tilt\": 60.0, \"surface_azimuth\": 140.0, \"userhorizon\": [60.0, 30.0, 0.0, 30.0], \"peakpower\": 1.4, \"mountingplace\": \"free\", \"inverter_paco\": 2000}, {\"surface_tilt\": 45.0, \"surface_azimuth\": 185.0, \"userhorizon\": [45.0, 25.0, 30.0, 60.0], \"peakpower\": 1.6, \"mountingplace\": \"free\", \"inverter_paco\": 1400}], \"max_planes\": 4}, \"weather\": {\"provider\": \"BrightSky\"}}"
+  },
+  {
+   "label": "eosserver_config_1.json",
+   "args": {
+    "config_data": {
+     "elecprice": {
+      "charges_kwh": {"$f64": "3fcae147ae147ae1", "repr": "0.21"},
+      "provider": "ElecPriceImport"
+     },
+     "feedintariff": {
+      "provider": "FeedInTariffFixed",
+      "feedintarifffixed": {
+       "feed_in_tariff_kwh": {"$f64": "3f12599ed7c6fbd2", "repr": "7e-05"}
+      }
+     },
+     "general": {
+      "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+      "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"}
+     },
+     "prediction": {
+      "historic_hours": 48,
+      "hours": 48
+     },
+     "load": {
+      "provider": "LoadImport",
+      "loadakkudoktor": {
+       "loadakkudoktor_year_energy_kwh": 20000
+      }
+     },
+     "optimization": {
+      "horizon_hours": 48
+     },
+     "pvforecast": {
+      "planes": [
+       {
+        "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+        "surface_azimuth": 170,
+        "surface_tilt": 7,
+        "userhorizon": [20, 27, 22, 20],
+        "inverter_paco": 10000
+       },
+       {
+        "peakpower": {"$f64": "4013333333333333", "repr": "4.8"},
+        "surface_azimuth": 90,
+        "surface_tilt": 7,
+        "userhorizon": [30, 30, 30, 50],
+        "inverter_paco": 10000
+       },
+       {
+        "peakpower": {"$f64": "3ff6666666666666", "repr": "1.4"},
+        "surface_azimuth": 140,
+        "surface_tilt": 60,
+        "userhorizon": [60, 30, 0, 30],
+        "inverter_paco": 2000
+       },
+       {
+        "peakpower": {"$f64": "3ff999999999999a", "repr": "1.6"},
+        "surface_azimuth": 185,
+        "surface_tilt": 45,
+        "userhorizon": [45, 25, 30, 60],
+        "inverter_paco": 1400
+       }
+      ],
+      "provider": "PVForecastImport"
+     },
+     "server": {
+      "startup_eosdash": true,
+      "host": "127.0.0.1",
+      "port": 8503,
+      "eosdash_host": "127.0.0.1",
+      "eosdash_port": 8504
+     },
+     "weather": {
+      "provider": "WeatherImport"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\", \"latitude\": 52.5, \"longitude\": 13.4}, \"cache\": {\"subpath\": \"cache\"}, \"optimization\": {\"horizon_hours\": 48}, \"elecprice\": {\"provider\": \"ElecPriceImport\"}, \"feedintariff\": {\"provider\": \"FeedInTariffFixed\", \"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"1 day\", \"value\": 7e-05}]}}}, \"load\": {\"provider\": \"LoadImport\", \"loadakkudoktor\": {\"loadakkudoktor_year_energy_kwh\": 20000.0}}, \"pvforecast\": {\"provider\": \"PVForecastImport\", \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"planes\": [{\"surface_tilt\": 7.0, \"surface_azimuth\": 170.0, \"userhorizon\": [20.0, 27.0, 22.0, 20.0], \"peakpower\": 5.0, \"inverter_paco\": 10000}, {\"surface_tilt\": 7.0, \"surface_azimuth\": 90.0, \"userhorizon\": [30.0, 30.0, 30.0, 50.0], \"peakpower\": 4.8, \"inverter_paco\": 10000}, {\"surface_tilt\": 60.0, \"surface_azimuth\": 140.0, \"userhorizon\": [60.0, 30.0, 0.0, 30.0], \"peakpower\": 1.4, \"inverter_paco\": 2000}, {\"surface_tilt\": 45.0, \"surface_azimuth\": 185.0, \"userhorizon\": [45.0, 25.0, 30.0, 60.0], \"peakpower\": 1.6, \"inverter_paco\": 1400}]}, \"weather\": {\"provider\": \"WeatherImport\"}}"
+  },
+  {
+   "label": "empty",
+   "args": {
+    "config_data": {}
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "list of pairs",
+   "args": {
+    "config_data": [
+     [
+      "general",
+      {
+       "latitude": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     ]
+    ]
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\", \"latitude\": 1.0}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "a number",
+   "args": {
+    "config_data": 1
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'int' object is not iterable"
+   }
+  },
+  {
+   "label": "device list without ids",
+   "args": {
+    "config_data": {
+     "devices": {
+      "batteries": [
+       {
+        "capacity_wh": 5000
+       },
+       {}
+      ]
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"batteries\": {\"bat0\": {\"device_id\": \"bat0\", \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 5000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0, \"charge_efficiency\": 0.88, \"discharge_efficiency\": 0.88}}, \"bat1\": {\"device_id\": \"bat1\", \"profile_adjustment\": {\"nominal_capacity_wh\": 8000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0}}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "device list, duplicate ids",
+   "args": {
+    "config_data": {
+     "devices": {
+      "batteries": [
+       {
+        "device_id": "a"
+       },
+       {
+        "device_id": "a"
+       }
+      ]
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Duplicate device_id: 'a'"
+   }
+  },
+  {
+   "label": "device list, item no object",
+   "args": {
+    "config_data": {
+     "devices": {
+      "inverters": [1]
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Device settings must be an object"
+   }
+  },
+  {
+   "label": "device id no str",
+   "args": {
+    "config_data": {
+     "devices": {
+      "home_appliances": [
+       {
+        "device_id": 5
+       }
+      ]
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Device identifiers must be strings"
+   }
+  },
+  {
+   "label": "inverter fields",
+   "args": {
+    "config_data": {
+     "general": {
+      "version": "0.2.0"
+     },
+     "devices": {
+      "inverters": [
+       {
+        "device_id": "inv1",
+        "max_power_w": 8000,
+        "ac_to_dc_efficiency": 0
+       }
+      ]
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"inverters\": {\"inv1\": {\"device_id\": \"inv1\", \"profile_adjustment\": {\"nominal_power_w\": 8000.0, \"ac_to_dc_efficiency\": 0.0, \"dc_to_ac_efficiency\": 1.0, \"ac_charge_limits_total_charge\": false}}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "config entity ids by position",
+   "args": {
+    "config_data": {
+     "devices": {
+      "batteries": [
+       {
+        "device_id": "battery1"
+       },
+       {}
+      ]
+     },
+     "adapter": {
+      "homeassistant": {
+       "config_entity_ids": {
+        "devices/batteries/0/min_soc_percentage": "number.a",
+        "devices/batteries/1/capacity_wh": "number.b",
+        "devices/batteries/7/max_charge_power_w": "number.c",
+        "devices/batteries/battery1/cell_chemistry": "sensor.d",
+        "optimization/genetic/horizon_hours": "number.e"
+       }
+      }
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"batteries\": {\"battery1\": {\"device_id\": \"battery1\", \"profile_adjustment\": {\"nominal_capacity_wh\": 8000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0}}, \"bat1\": {\"device_id\": \"bat1\", \"profile_adjustment\": {\"nominal_capacity_wh\": 8000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0}}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}, \"adapter\": {\"homeassistant\": {\"config_entity_ids\": {\"devices/batteries/7/profile_adjustment/max_charge_power_w\": \"number.c\", \"optimization/horizon_hours\": \"number.e\", \"devices/batteries/battery1/min_soc_percentage\": \"number.a\", \"devices/batteries/bat1/profile_adjustment/nominal_capacity_wh\": \"number.b\", \"devices/batteries/7/profile_adjustment/max_discharge_power_w\": \"number.c\"}}}}"
+  },
+  {
+   "label": "solution entity ids",
+   "args": {
+    "config_data": {
+     "adapter": {
+      "homeassistant": {
+       "optimization_solution_entity_ids": "sensor.x"
+      }
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "ev charge rates",
+   "args": {
+    "config_data": {
+     "optimization": {
+      "ev_available_charge_rates_percent": [0, 50, 100]
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"electric_vehicles\": {\"ev0\": {\"device_id\": \"ev0\", \"charge_rates\": [0.0, 0.5, 1.0]}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "ev charge rates, no list",
+   "args": {
+    "config_data": {
+     "optimization": {
+      "ev_available_charge_rates_percent": "ab"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "logging level",
+   "args": {
+    "config_data": {
+     "logging": {
+      "level": "INFO",
+      "root_level": "DEBUG"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"logging\": {\"console_level\": \"INFO\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "load names",
+   "args": {
+    "config_data": {
+     "measurement": {
+      "load0_name": "a",
+      "load2_name": "c"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"measurement\": {\"load_emr_keys\": [\"a\", \"\", \"c\"]}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "unknown fields",
+   "args": {
+    "config_data": {
+     "general": {
+      "nothing": 1
+     },
+     "nothing": {
+      "a": 1
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "data folder none",
+   "args": {
+    "config_data": {
+     "general": {
+      "data_folder_path": null
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "computed fields",
+   "args": {
+    "config_data": {
+     "general": {
+      "timezone": "x",
+      "data_output_path": "/x"
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.0rc7.dev2612111285354784\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "invalid optimization",
+   "args": {
+    "config_data": {
+     "optimization": {
+      "horizon_hours": "x"
+     }
+    }
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for OptimizationCommonSettings\nhorizon_hours\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"
+   }
+  }
+ ]
+}
