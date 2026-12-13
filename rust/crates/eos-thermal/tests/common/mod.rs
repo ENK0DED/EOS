@@ -13,7 +13,7 @@ use eos_pydantic::errors::ValidationError;
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{Dict, Int, ModelInstance, Value, py_eq, py_set};
+use eos_pydantic::value::{Dict, Int, ModelInstance, Value, py_set};
 use eos_pydantic_time::objects::{
     DateObject, DateTimeObject, DurationObject, TimeObject, ZoneObject, from_date, from_datetime,
     from_duration, from_time, from_zone,
@@ -452,9 +452,10 @@ fn encode_ext(value: &eos_pydantic::value::ExtValue) -> Golden {
             "duration",
             [
                 s(class),
-                Golden::Int(d.days()),
-                Golden::Int(d.seconds()),
-                Golden::Int(d.microseconds()),
+                // The fields of the `timedelta` itself, not pendulum's signed remainders.
+                Golden::Int(d.td.days()),
+                Golden::Int(d.td.seconds()),
+                Golden::Int(d.td.microseconds()),
                 Golden::Int(years),
                 Golden::Int(months),
             ],
@@ -559,7 +560,8 @@ pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::er
 ///
 /// # Errors
 ///
-/// The `PydanticSerializationError` of a dump.
+/// The error of a dump (`PydanticSerializationError`, or the `OverflowError` of an int too
+/// large for a float field), with its class.
 pub fn instance_outcome(instance: &Value) -> Result<Golden, SerializationError> {
     let Value::Model(model) = instance else {
         panic!("not a model: {}", instance.repr());
@@ -593,14 +595,14 @@ fn validation_outcome(result: Result<Value, ModelError>) -> Result<Golden, Raise
         Ok(instance) => instance_outcome(&instance)
             .map(|outcome| Golden::map([("ok", outcome)]))
             .map_err(|e| Raised {
-                class: "PydanticSerializationError",
-                message: e.to_string(),
+                class: e.class,
+                message: e.message,
             }),
         Err(ModelError::Validation(error)) => error_outcome(&error)
             .map(|outcome| Golden::map([("error", outcome)]))
             .map_err(|e| Raised {
                 class: "ValueError",
-                message: e.to_string(),
+                message: e.message,
             }),
         Err(ModelError::Raised(error)) => Err(raised(&error)),
     }
@@ -628,114 +630,11 @@ fn validate(call: &Call, registry: &Registry) -> Result<Result<Value, ModelError
 ///
 /// A case that does not load.
 pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
-    replay_validate_skipping(name, registry, &[])
-}
-
-/// [`replay_validate`] without the calls of `skips`, each a label and the reason the port
-/// cannot replay it yet.
-///
-/// # Errors
-///
-/// A case that does not load, and a label of `skips` that the case does not record.
-pub fn replay_validate_skipping(
-    name: &str,
-    registry: &Registry,
-    skips: &[(&str, &str)],
-) -> Result<(), Error> {
-    let case = Case::load(name)?;
-    for (label, _) in skips {
-        if !case.calls.iter().any(|call| call.label == *label) {
-            return Err(Error::Value(format!(
-                "{name} records no call {label:?} to skip"
-            )));
-        }
-    }
     let mut report = Report::new();
-    for call in &case.calls {
-        if let Some((_, reason)) = skips.iter().find(|(label, _)| call.label == *label) {
-            call.skip(reason);
-            continue;
-        }
+    for call in &Case::load(name)?.calls {
         let outcome = with_context(context(call)?, || {
             validate(call, registry).map(validation_outcome)
         })?;
-        report.add(call.compare_outcome(outcome));
-    }
-    report.finish();
-    Ok(())
-}
-
-/// Replays a case of `round_trip(ctx, model, data)`: both dumps validated again and
-/// compared with `==`.
-///
-/// # Errors
-///
-/// A case that does not load.
-pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load(name)?.calls {
-        let class = registry.model(str_arg(call, "model")?);
-        let data = decode(call.arg("data")?, registry);
-        let outcome = with_context(context(call)?, || -> Result<Golden, Raised> {
-            let first = model::model_validate(class, &data, None).expect("valid data");
-            let options = DumpOptions::default();
-            let python = serialize::model_dump(&first, &options).expect("a dump");
-            let json = serialize::model_dump_json(&first, &options, None).expect("a dump");
-            let mut out = Map::new();
-            for (key, again) in [
-                ("python", model::model_validate(class, &python, None)),
-                ("json", model::model_validate_json(class, &json, None)),
-            ] {
-                let entry = match again {
-                    Ok(instance) => Golden::map([
-                        (
-                            "ok",
-                            instance_outcome(&instance).map_err(|e| Raised {
-                                class: "PydanticSerializationError",
-                                message: e.to_string(),
-                            })?,
-                        ),
-                        ("equal", Golden::Bool(py_eq(&instance, &first))),
-                    ]),
-                    Err(ModelError::Validation(error)) => Golden::map([(
-                        "error",
-                        error_outcome(&error).map_err(|e| Raised {
-                            class: "ValueError",
-                            message: e.to_string(),
-                        })?,
-                    )]),
-                    Err(ModelError::Raised(error)) => return Err(raised(&error)),
-                };
-                out.insert(key.to_owned(), entry);
-            }
-            Ok(Golden::Map(out))
-        });
-        report.add(call.compare_outcome(outcome));
-    }
-    report.finish();
-    Ok(())
-}
-
-/// Replays a case of a zone validator `function(value)`.
-///
-/// # Errors
-///
-/// A case that does not load.
-pub fn replay_zone_validator(
-    name: &str,
-    function: fn(Option<&str>) -> eos_time::error::PyResult<Option<String>>,
-) -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load(name)?.calls {
-        let value = match call.arg("value")? {
-            Golden::Null => None,
-            other => Some(other.as_str()?.to_owned()),
-        };
-        // The recorder calls these outside a modelled call, with the bundled zone data.
-        let process = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(START));
-        let outcome = with_context(process, || {
-            function(value.as_deref()).map(|name| name.map_or(Golden::Null, Golden::Str))
-        });
         report.add(call.compare_outcome(outcome));
     }
     report.finish();

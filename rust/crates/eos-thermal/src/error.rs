@@ -61,6 +61,7 @@ impl Error {
             "ZeroDivisionError" => "ZeroDivisionError",
             "OverflowError" => "OverflowError",
             "NotImplementedError" => "NotImplementedError",
+            "RecursionError" => "RecursionError",
             _ => "Exception",
         };
         Self::Other {

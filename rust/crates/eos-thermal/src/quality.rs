@@ -5,9 +5,9 @@
 
 use std::sync::{Arc, OnceLock};
 
-use eos_pydantic::model::model_validate;
+use eos_pydantic::model::{Error as ModelError, model_validate};
 use eos_pydantic::schema::{Config, Extra, Field, ModelBuilder, ModelClass, Type};
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::value::{Dict, PyErrorValue, Value};
 use eos_pydantic_time as pt;
 use eos_pydantic_time::objects::from_datetime;
 use eos_time::datetime::DateTime;
@@ -45,11 +45,16 @@ pub fn sample_quality() -> &'static Arc<ModelClass> {
     })
 }
 
-/// `SampleQuality()`: the default of `MeasurementSample.quality`.
-fn default_quality() -> Value {
-    // `SampleQuality()` validates no input and cannot fail; `None` stands for the
-    // impossible error so that the factory never panics.
-    model_validate(sample_quality(), &Value::Dict(Dict::new()), None).unwrap_or(Value::None)
+/// `SampleQuality()`: the default of `MeasurementSample.quality`, with the exception the
+/// call raises (a `ValidationError` as its class and text).
+fn default_quality() -> std::result::Result<Value, PyErrorValue> {
+    model_validate(sample_quality(), &Value::Dict(Dict::new()), None).map_err(|error| match error {
+        ModelError::Raised(raised) => raised,
+        ModelError::Validation(error) => PyErrorValue {
+            class: "ValidationError".to_owned(),
+            message: error.to_string(),
+        },
+    })
 }
 
 /// `MeasurementSample`: the complete replacement of one key and timestamp.
@@ -72,7 +77,7 @@ pub fn measurement_sample() -> &'static Arc<ModelClass> {
             .field(
                 "quality",
                 Type::Model(Arc::clone(sample_quality())),
-                Field::factory("SampleQuality", default_quality),
+                Field::try_factory("SampleQuality", default_quality),
             )
             .build()
     })

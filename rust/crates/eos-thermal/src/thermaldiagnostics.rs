@@ -4,10 +4,8 @@
 //! The dew point is `calculate_dew_point` of `devices/heatpump.py`, ported here with its
 //! `_finite` check because no heat-pump crate exists yet; it moves there with the device.
 
-use std::cmp::Ordering;
-
 use eos_numeric::math;
-use eos_pydantic::value::{Dict, Int, Value, py_compare};
+use eos_pydantic::value::{CompareOp, Dict, Int, Value, try_py_compare};
 
 use crate::error::{Error, Result};
 
@@ -59,26 +57,15 @@ pub fn calculate_dew_point(temperature_c: &Value, relative_humidity: &Value) -> 
     Ok(243.12 * alpha / (17.62 - alpha))
 }
 
-/// `0 < humidity <= 100` of Python.
+/// `0 < humidity <= 100` of Python: `0 < humidity`, then `humidity <= 100` if it holds,
+/// each with the exception Python raises for kinds it cannot order.
 fn humidity_in_range(humidity: &Value) -> Result<bool> {
-    let zero = Value::Int(Int::Small(0));
-    let above_zero = py_compare(&zero, humidity).map_err(|_| {
-        Error::Type(format!(
-            "'<' not supported between instances of 'int' and '{}'",
-            humidity.type_name()
-        ))
-    })?;
-    if above_zero != Some(Ordering::Less) {
-        return Ok(false);
-    }
-    let hundred = Value::Int(Int::Small(100));
-    let at_most = py_compare(humidity, &hundred).map_err(|_| {
-        Error::Type(format!(
-            "'<=' not supported between instances of '{}' and 'int'",
-            humidity.type_name()
-        ))
-    })?;
-    Ok(matches!(at_most, Some(Ordering::Less | Ordering::Equal)))
+    let compare =
+        |a: &Value, b: &Value, op| try_py_compare(a, b, op).map_err(|e| Error::raised(&e));
+    Ok(
+        compare(&Value::Int(Int::Small(0)), humidity, CompareOp::Lt)?
+            && compare(humidity, &Value::Int(Int::Small(100)), CompareOp::Le)?,
+    )
 }
 
 /// `row.get(key)`.
