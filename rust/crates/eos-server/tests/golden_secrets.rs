@@ -524,7 +524,8 @@ fn two_deep_keys(depth: usize, kinds: &str, leaves: [Value; 2], in_leaf: bool) -
     }
 }
 
-const COMPARED: &str = "a dict of two keys compared deeper than 500 levels is not ported";
+const COMPARED: &str =
+    "a dict of two keys compared deeper than 500 levels or past the frames left is not ported";
 
 /// Whether a walk returns a value equal to its input, or the error it raises.
 fn kept(function: Walk, input: Value) -> Result<bool, (&'static str, String)> {
@@ -631,6 +632,44 @@ fn private_attributes_of_keys_on_a_small_stack() {
             dismantle(input);
         });
     }
+}
+
+/// `models` frozen models `M(i=1)` nested through their private attribute around `leaf`.
+fn model_chain(models: usize, leaf: Value) -> Value {
+    (0..models).fold(leaf, |inner, _| frozen_model(1, inner, true))
+}
+
+/// Two keys of `k` nested models that agree down to 0 and 1, in the innermost of `depth`
+/// nested dicts: their hashes are equal, and Python's comparison runs `BaseModel.__eq__`
+/// for each model, one frame each above the dict that holds them (measured with Python:
+/// the deepest dict that returns is `k - 1` levels nearer the top than one of two str
+/// keys). Up to the frames left the port returns both entries, one level deeper it
+/// refuses where Python raises `RecursionError`.
+#[test]
+fn compared_model_keys_near_the_frame_limit() {
+    on_small_stack(|| {
+        for (function, frames) in [
+            (secrets::redact as Walk, secrets::REDACT_FRAMES),
+            (secrets::strip_masked, secrets::STRIP_FRAMES),
+        ] {
+            for models in [8, 20] {
+                // The innermost dict runs at frame `depth`; the last model at `depth + k`.
+                for (depth, expected) in [
+                    (frames - models, Ok(true)),
+                    (
+                        frames - models + 1,
+                        Err(("NotImplementedError", COMPARED.to_owned())),
+                    ),
+                ] {
+                    let mut keys = Dict::new();
+                    keys.insert(model_chain(models, 0.into()), 1.into());
+                    keys.insert(model_chain(models, 1.into()), 2.into());
+                    let input = deep(depth - 1, "", "d", &Value::from("a"), Value::Dict(keys));
+                    assert_eq!(kept(function, input), expected, "{models} {depth}");
+                }
+            }
+        }
+    });
 }
 
 /// `{M(i=10**4300): "ok"}` with `i: int = Field(repr=False)`: `str(key)` writes no field,

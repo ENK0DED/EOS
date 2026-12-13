@@ -15,8 +15,9 @@
 //! (tuples, sets, ...), which the reference returns as they are, are cloned (eos-pydantic
 //! clones without recursion on this stack). Two limits remain: the dict built for a dict
 //! compares its keys as Python's does, but eos-pydantic counts the levels of a comparison
-//! from the top of a script, so a dict of two keys it compares that are nested deeper than
-//! [`KEY_NESTING`] is refused before it is built; and dropping
+//! from the top of a script and not the frames of `BaseModel.__eq__`, so a dict of two
+//! keys it compares that are nested deeper than [`KEY_NESTING`], or that hold models
+//! nearer the frame limit than they are deep, is refused before it is built; and dropping
 //! a [`Value`] recurses in eos-pydantic, so the walk drops what it built without
 //! recursion and the caller drops a result as deep as its input as it drops the input.
 //! The levels and frames of the `str` and `repr` of extension objects (dates, zones,
@@ -696,13 +697,13 @@ enum Step<'a> {
 }
 
 impl<'a> Level<'a> {
-    fn open(value: &'a Value, frame: usize) -> Option<Self> {
+    fn open(value: &'a Value, frame: usize, frames: usize) -> Option<Self> {
         let items = match value {
             Value::Dict(dict) => Items::Dict {
                 pairs: dict.iter().collect(),
                 next: 0,
                 key: None,
-                out: Keyed::default(),
+                out: Keyed::new(frames.saturating_sub(frame)),
             },
             Value::List(items) => Items::List {
                 items: items.iter(),
@@ -785,7 +786,7 @@ impl<'a> Level<'a> {
 /// `redact` or `strip_masked` with a stack of levels on the heap; what is copied so far
 /// is dropped without recursion if the walk fails.
 fn walk(obj: &Value, walk: Walk, frames: usize) -> Result<Value> {
-    let Some(top) = Level::open(obj, 1) else {
+    let Some(top) = Level::open(obj, 1, frames) else {
         return Ok(obj.clone());
     };
     let mut levels = vec![top];
@@ -799,7 +800,7 @@ fn walk(obj: &Value, walk: Walk, frames: usize) -> Result<Value> {
 fn walk_levels<'a>(levels: &mut Vec<Level<'a>>, walk: Walk, frames: usize) -> Result<Value> {
     while let Some(level) = levels.last_mut() {
         match level.step(walk, frames)? {
-            Step::Descend(value, frame) => match Level::open(value, frame) {
+            Step::Descend(value, frame) => match Level::open(value, frame, frames) {
                 Some(inner) => levels.push(inner),
                 None => level.put(value.clone())?,
             },
@@ -821,69 +822,106 @@ fn walk_levels<'a>(levels: &mut Vec<Level<'a>>, walk: Walk, frames: usize) -> Re
 
 // ------------------------------------------------------------------ the dicts built
 
-/// A dict being built: [`Dict::insert`] with the check of [`KEY_NESTING`].
-#[derive(Default)]
+/// A dict being built: [`Dict::insert`] with the checks of [`KEY_NESTING`] and of the
+/// frames of `BaseModel.__eq__`.
 struct Keyed {
     dict: Dict,
-    /// The hashes of the keys in that are nested deeper than [`KEY_NESTING`].
-    deep: Vec<Option<i64>>,
+    /// The frames above the frame of the dict: `BaseModel.__eq__` of the first model a
+    /// comparison of two keys reaches runs one frame above it.
+    room: usize,
+    /// The keys in that a comparison could take near a limit: their hash, and whether
+    /// they are nested deeper than [`KEY_NESTING`] and hold more nested models than
+    /// frames are left.
+    deep: Vec<(Option<i64>, bool, bool)>,
 }
 
 impl Keyed {
+    fn new(room: usize) -> Self {
+        Self {
+            dict: Dict::new(),
+            room,
+            deep: Vec::new(),
+        }
+    }
+
     fn insert(&mut self, key: Value, value: Value) -> Result<()> {
-        if nesting(&key) > KEY_NESTING {
+        let shape = shape(&key);
+        let nested = shape.nesting > KEY_NESTING;
+        // Each model a comparison passes runs `BaseModel.__eq__`, one frame.
+        let models = shape.models > self.room;
+        if nested || models {
             let hash = py_hash(&key);
             // `Dict::insert` compares keys of the same hash, and every key without one.
             let compared = |earlier: Option<i64>| match (earlier, hash) {
                 (Some(x), Some(y)) => x == y,
                 _ => true,
             };
-            if self.deep.iter().any(|&earlier| compared(earlier)) {
+            let risky = self.deep.iter().any(|&(earlier, deeper, more)| {
+                compared(earlier) && ((nested && deeper) || (models && more))
+            });
+            if risky {
                 discard(key);
                 discard(value);
                 return Err(Error::not_ported(format!(
-                    "a dict of two keys compared deeper than {KEY_NESTING} levels is not ported"
+                    "a dict of two keys compared deeper than {KEY_NESTING} levels or past the \
+                     frames left is not ported"
                 )));
             }
-            self.deep.push(hash);
+            self.deep.push((hash, nested, models));
         }
         self.dict.insert(key, value);
         Ok(())
     }
 }
 
-/// The nesting of containers in a value, counted without recursion, over all that
-/// [`py_eq`] compares: a member of an enum holds its value, a model its fields, its extra
-/// and its private attributes (`model_eq`).
-fn nesting(value: &Value) -> usize {
-    let mut deepest = 0;
-    let mut todo = vec![(value, 0)];
-    while let Some((value, depth)) = todo.pop() {
-        deepest = deepest.max(depth);
+/// What a comparison of a key could pass: its nesting of containers and the most models
+/// on one path into it, both counted without recursion over all that [`py_eq`] compares
+/// (a member of an enum holds its value, a model its fields, its extra and its private
+/// attributes: `model_eq`).
+#[derive(Clone, Copy)]
+struct Shape {
+    nesting: usize,
+    models: usize,
+}
+
+fn shape(value: &Value) -> Shape {
+    let mut out = Shape {
+        nesting: 0,
+        models: 0,
+    };
+    let mut todo = vec![(value, 0, 0)];
+    while let Some((value, depth, models)) = todo.pop() {
+        out.nesting = out.nesting.max(depth);
+        out.models = out.models.max(models);
         match value {
             Value::List(items)
             | Value::Tuple(items)
             | Value::Set(items)
-            | Value::FrozenSet(items) => todo.extend(items.iter().map(|item| (item, depth + 1))),
+            | Value::FrozenSet(items) => {
+                todo.extend(items.iter().map(|item| (item, depth + 1, models)));
+            }
             Value::Dict(dict) => {
                 todo.extend(
                     dict.iter()
-                        .flat_map(|(k, v)| [(k, depth + 1), (v, depth + 1)]),
+                        .flat_map(|(k, v)| [(k, depth + 1, models), (v, depth + 1, models)]),
                 );
             }
-            Value::Model(model) => todo.extend(
-                model
-                    .dict
-                    .iter()
-                    .chain(model.extra.iter().flatten())
-                    .chain(model.private.iter().flatten())
-                    .map(|(_, v)| (v, depth + 1)),
-            ),
-            Value::Enum(member) => todo.push((member.value(), depth + 1)),
+            Value::Model(model) => {
+                out.models = out.models.max(models + 1);
+                todo.extend(
+                    model
+                        .dict
+                        .iter()
+                        .chain(model.extra.iter().flatten())
+                        .chain(model.private.iter().flatten())
+                        .map(|(_, v)| (v, depth + 1, models + 1)),
+                );
+            }
+            Value::Enum(member) => todo.push((member.value(), depth + 1, models)),
             _ => {}
         }
     }
-    deepest
+    out
 }
 
 /// Drops a value without recursion: eos-pydantic's drop of a [`Value`] recurses (its

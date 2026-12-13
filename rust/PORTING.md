@@ -7894,20 +7894,33 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   does: a new key with the earlier keys of the same `py_hash` and with every key whose
   hash eos-pydantic does not compute (a model, an extension object). Python compares the
   keys of the same hash, so two keys of 501 or 4000 nested tuples or frozensets around
-  `"a"` and `"b"` are returned with both entries (`compared_keys_on_a_small_stack`).
-  CPython's C recursion leaves such a comparison 9994 levels inside the server's
-  handlers, where `try_py_eq` counts 9999 from the top of a script, so a dict of two keys
-  the port compares that are both nested deeper than `KEY_NESTING = 500`, counted over
-  all that `py_eq` compares (items, keys and values, the value of an enum member, the
-  fields, extra and private attributes of a model), raises `NotImplementedError("a dict
-  of two keys compared deeper than 500 levels is not ported")` before it is built. 500
-  is far inside the limit; tuples around -1 and -2, whose hashes are equal, are returned
-  at 500 levels and refused at 501, lists and dicts as keys (no key of Python's) too, and
-  the two frozen model keys of the review, whose private attributes hold 12 000 and
-  50 000 nested tuples around 0 and 1, are refused where Python returns both entries
-  (`private_attributes_of_keys_on_a_small_stack`: eos-pydantic computes no hash of a
-  model, Python's of `M(i=0)` and `M(i=1)` differ). Comparing every pair of deep keys
-  fails the first test, a bound one level lower too, no bound fails both.
+  `"a"` and `"b"` are returned with both entries (`compared_keys_on_a_small_stack`). Two
+  limits of such a comparison are not counted by eos-pydantic, and a dict of two keys it
+  compares that could reach them raises `NotImplementedError("a dict of two keys
+  compared deeper than 500 levels or past the frames left is not ported")` before it is
+  built:
+  - CPython's C recursion, which inside the server's handlers leaves 9994 levels where
+    `try_py_eq` counts 9999 from the top of a script: both keys nested deeper than
+    `KEY_NESTING = 500`, counted over all that `py_eq` compares (items, keys and values,
+    the value of an enum member, the fields, extra and private attributes of a model).
+    500 is far inside the limit; tuples around -1 and -2, whose hashes are equal, are
+    returned at 500 levels and refused at 501, lists and dicts as keys (no key of
+    Python's) too, and the two frozen model keys of the review, whose private attributes
+    hold 12 000 and 50 000 nested tuples around 0 and 1, are refused where Python
+    returns both entries (`private_attributes_of_keys_on_a_small_stack`: eos-pydantic
+    computes no hash of a model, Python's of `M(i=0)` and `M(i=1)` differ). Comparing
+    every pair of deep keys fails the first test, a bound one level lower too, no bound
+    fails both.
+  - Python's frames: each model the comparison passes runs `BaseModel.__eq__`, one frame
+    above the frame of the dict for the first (measured with CPython 3.13.13 at module
+    scope: two keys of `k` nested frozen models that agree down to 0 and 1 return from
+    the innermost of `997 - k` nested dicts and raise `RecursionError` from one more,
+    for `k` from 4 to 20, where the `repr` of the keys raises first below 4). Both keys
+    holding more nested models than frames are left above the dict are refused
+    (`compared_model_keys_near_the_frame_limit`, 8 and 20 models at the last frame that
+    returns and one deeper; one frame more or less room, no check, or the models of the
+    private attributes not counted fail it). Before this base the port compared such
+    keys without counting the frames and returned both entries where Python raises.
 - A dict key that is an extension object takes its `str` from `ExtObject::try_str`, so
   an exception of that `str` is raised as Python raises it. No case records it: each
   object whose `str` raises (a date or time whose offset is a day or more) also fails
@@ -7947,9 +7960,10 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
 
 Requests for eos-pydantic:
 
-- A starting count for `try_py_eq` (being added in its last round), so that
-  `Dict::insert` can raise where Python's comparison of two keys raises: then the rest of
-  `KEY_NESTING` goes. A comparison that raises is false in `Dict::insert`, where Python's dict raises
+- A starting count for `try_py_eq` (being added in its last round), and the frames of
+  `BaseModel.__eq__` in a comparison of models (not announced), so that `Dict::insert`
+  can raise where Python's comparison of two keys raises: then the rest of `KEY_NESTING`
+  goes. A comparison that raises is false in `Dict::insert`, where Python's dict raises
   it; the port refuses before that can happen.
 - `py_hash` of a frozen model (pydantic hashes the values of its fields): then two model
   keys of different fields are not compared, and the review's keys with private
