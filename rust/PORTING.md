@@ -7641,8 +7641,9 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   int, and raises `TypeError("'str' object cannot be interpreted as an integer")`.
   `calibration::time_of` raises Python's error for those two kinds before it calls
   eos-time (marked there; `archive_raw` `issued_at a date`, `issued_at a time`, `hours as
-  dates`, `observed_entries` `an hour a date`, `an hour a time`; without it these 5
-  comparisons differ). eos-time is unchanged.
+  dates`, `observed_entries` `an hour a date`, `an hour a time`; without it 8
+  comparisons of these five inputs differ: 3 in `archive_raw`, 3 again in
+  `archive_raw_kept`, 2 in `observed_entries`). eos-time is unchanged.
 - Date, time and date-time objects inside the archive (an hour of `hours_utc`, a key of
   `entries`) are extension values of eos-pydantic-time; `time_of` and `day_of` read them
   through `eos_pydantic_time::value::to_input`, as the typed arguments (`observed_entries`
@@ -7811,21 +7812,24 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   the endpoint, `_config_response`), `strip_masked` below the endpoint, five. So
   `REDACT_FRAMES = 994` and `STRIP_FRAMES = 995`, the first call the first frame. A dict
   or list is one frame, each item of a list and each `is_secret_key(key)` of a dict one
-  more; one more again for the lambda of `re.sub` in `mask_value` when a pattern matches,
-  the generator of `is_masked` for a `dsn` text, `Enum.__str__` of a plain or mix-in
-  member as a key and `BaseModel.__eq__` of a model value. `redact` copies 993 nested
-  dicts or lists around a leaf and raises at 994, `strip_masked` copies 994 and raises at
-  995 (`d at frame bound, depth 993`, `... 994`, the same for `l`, `dl`, `d then l`,
-  `l then d`, empty leaves; `dsn at frame bound, depth 991` and `992`; `plain enum secret
-  key at frame bound, depth 991` raises `AttributeError`, `992` `RecursionError`; the old
-  bound of 900 fails 25 comparisons, no frame for list items 13, none for the lambda 2,
-  none for the generator 3, none for `Enum.__str__` 6). The recorder calls both in a
-  worker thread of anyio with these frames and the same C levels below
-  (`_in_handler`), checked against a sync endpoint of FastAPI's `TestClient`: 992 and
-  993 nested dicts around a one-item dict return there, one more raises, and a key of
-  9994 nested tuples is read. A script that calls the reference directly has fewer frames
-  below and returns three levels deeper; a caller with more frames below raises earlier.
-  Between, the outcome is the caller's, and this port answers as the server.
+  more; one more again for the lambda of `re.sub` in `mask_value` when a pattern
+  matches, the generator of `is_masked` for a `dsn` text, `Enum.__str__` of a plain or
+  mix-in member as a key and `BaseModel.__eq__` of a model value. `redact` copies 993
+  nested dicts or lists around a leaf and raises at 994, `strip_masked` copies 994 and
+  raises at 995 (`d at frame bound, depth 993`, `... 994`, the same for `l`, `dl`, `d
+  then l`, `l then d`, empty leaves; `dsn at frame bound, depth 991` and `992`; `plain
+  enum secret key at frame bound, depth 991` raises `AttributeError`, `992`
+  `RecursionError`; the old bound of 900 fails 25 comparisons, no frame for list items
+  13, none for the lambda 2, none for the generator 3, none for `Enum.__str__` 6). The
+  recorder calls both in a worker thread of anyio with these frames and the same C
+  levels below (`_in_handler`), checked against a sync endpoint of FastAPI's
+  `TestClient`: 992 and 993 nested dicts around a one-item dict return there, one more
+  raises, and a key of 9994 nested tuples is read. A script that calls the reference at
+  module scope has fewer frames below: CPython 3.13.13 copies 998 nested lists or dicts
+  there and raises at 999 in both functions, five levels deeper than the server for
+  `redact` and four for `strip_masked`, and reads a key of 9998 nested tuples, four
+  more; a caller with more frames below raises earlier. Between, the outcome is the
+  caller's, and this port answers as the server.
 - Keys that are tuples: `str(key)` writes `repr` in C, and CPython 3.13 bounds the
   nesting of those calls by its C recursion (10000 levels; 9994 are left below the
   server's handlers, however deep the dicts around are). `REPR_LEVELS = 9994` levels: a
