@@ -519,6 +519,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-pvfeed"
+version = "0.0.0"
+dependencies = [
+ "eos-coremodel",
+ "eos-data",
+ "eos-loadfeed",
+ "eos-numeric",
+ "eos-parity",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-time",
+]
+
+[[package]]
 name = "eos-pvlib"
 version = "0.0.0"
 dependencies = [

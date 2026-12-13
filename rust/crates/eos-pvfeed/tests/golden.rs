@@ -1,0 +1,327 @@
+//! Replay of parity/targets/pvfeed.py.
+#[path = "../../eos-loadfeed/tests/common/mod.rs"]
+mod common;
+use common::*;
+use eos_data::sequence::DataSequence;
+use eos_loadfeed::support::{datetime, number};
+use eos_parity::Value as G;
+use eos_providersettings::{prediction::*, seams::PredictionProviderIds};
+use eos_pvfeed::*;
+use eos_pydantic::schema::ModelClass;
+use eos_time::datetimeutil::Input;
+use std::cell::Cell;
+use std::sync::Arc;
+
+fn class() -> Arc<ModelClass> {
+    let ids: Arc<dyn PredictionProviderIds> = Arc::new(Ids(&[
+        akkudoktor::ID,
+        homeassistant::ID,
+        pvnode::ID,
+        forecastsolar::ID,
+        solcast::ID,
+        vrm::ID,
+    ]));
+    let provider_ids = &ids;
+    let pv_local = pvforecastakkudoktorlocal::pv_forecast_akkudoktor_local_common_settings();
+    let pv_adaptive = pvakkuadapt::pv_forecast_adaptive_akkudoktor_common_settings(&pv_local);
+    let pv_forecastsolar = pvforecastforecastsolar::pv_forecast_forecast_solar_common_settings();
+    let pv_homeassistant = pvforecasthomeassistant::pv_forecast_home_assistant_common_settings();
+    let pv_import = pvforecastimport::pv_forecast_import_common_settings();
+    let pv_pvlib = pvforecastpvlib::pv_forecast_pv_lib_common_settings();
+    let pv_pvnode = pvforecastpvnode::pv_forecast_pv_node_common_settings();
+    let pv_solcast = pvforecastsolcast::pv_forecast_solcast_common_settings();
+    let pv_vrm = pvforecastvrm::pv_forecast_vrm_common_settings();
+    let pv_plane = pvforecast::pv_forecast_plane_setting();
+    pvforecast::pv_forecast_common_settings(
+        provider_ids,
+        &pvforecast::Nested {
+            akkudoktor: &pv_local,
+            adaptive: &pv_adaptive,
+            pvforecastimport: &pv_import,
+            vrm: &pv_vrm,
+            homeassistant: &pv_homeassistant,
+            pvlib: &pv_pvlib,
+            pvnode: &pv_pvnode,
+            forecastsolar: &pv_forecastsolar,
+            solcast: &pv_solcast,
+            plane: &pv_plane,
+        },
+    )
+}
+fn updates(name: &str) {
+    let class = class();
+    replay(name, |c| {
+        let id = c.arg("provider").unwrap().as_str().unwrap();
+        let model = settings(&class, &value(c.arg("settings").unwrap()));
+        assert!(enabled(&model, id));
+        let setup = c.arg("setup").unwrap();
+        let t = fixtures(c);
+        let zone = setup.get("timezone").unwrap().as_str().ok();
+        let mut seq = DataSequence::new(record_class(id == akkudoktor::ID), id);
+        seq.settings.timezone = zone.map(str::to_string);
+        for before in c.arg("before").unwrap().as_list().unwrap() {
+            let pair = before.as_list().unwrap();
+            seq.update_value(
+                &date(&pair[0]),
+                pair[1]
+                    .as_map()
+                    .unwrap()
+                    .iter()
+                    .map(|(k, v)| (k.clone(), value(v)))
+                    .collect(),
+            )
+            .unwrap();
+        }
+        let site = PlaneInputs {
+            settings: &model,
+            zone,
+            latitude: number(&value(setup.get("latitude").unwrap())),
+            longitude: number(&value(setup.get("longitude").unwrap())),
+        };
+        let hours = setup.get("hours").unwrap().as_i64().unwrap();
+        let start = match setup.get("ems_start").unwrap() {
+            G::Null => None,
+            p => Some(date(p)),
+        };
+        let err = match id {
+            akkudoktor::ID => {
+                let draws = c.arg("draws").unwrap().as_list().unwrap();
+                let n = Cell::new(0);
+                let next = || {
+                    let j = n.get();
+                    n.set(j + 1);
+                    draws[j].as_f64().unwrap()
+                };
+                akkudoktor::update(
+                    &mut seq,
+                    &akkudoktor::AkkudoktorInputs {
+                        site,
+                        start: start.as_ref().unwrap(),
+                        hours,
+                        latitude_offset: &next,
+                    },
+                    &t,
+                )
+                .err()
+            }
+            homeassistant::ID => homeassistant::update(
+                &mut seq,
+                &homeassistant::HomeAssistantInputs {
+                    settings: &model,
+                    zone,
+                    hours,
+                    start: start.as_ref(),
+                    supervisor_token: c
+                        .arg("environ")
+                        .unwrap()
+                        .get("SUPERVISOR_TOKEN")
+                        .ok()
+                        .map(|x| x.as_str().unwrap()),
+                    entity_state: None,
+                },
+                &t,
+            )
+            .err(),
+            forecastsolar::ID => forecastsolar::update(&mut seq, &site, &t).err(),
+            pvnode::ID => pvnode::update(&mut seq, &site, &t).err(),
+            vrm::ID => vrm::update(
+                &mut seq,
+                &vrm::VrmInputs {
+                    settings: &model,
+                    zone,
+                    hours,
+                    start: start.as_ref().unwrap(),
+                },
+                &t,
+            )
+            .err(),
+            solcast::ID => solcast::update(
+                &mut seq,
+                &solcast::SolcastInputs {
+                    settings: &model,
+                    zone,
+                },
+                &t,
+            )
+            .err(),
+            _ => panic!("unknown provider {id}"),
+        };
+        result(&mut seq, &t, err, None)
+    })
+}
+#[test]
+fn akkudoktor_updates() {
+    updates("pvfeed/akkudoktor/update_data")
+}
+#[test]
+fn solar_updates() {
+    updates("pvfeed/forecastsolar/update_data")
+}
+#[test]
+fn solcast_updates() {
+    updates("pvfeed/solcast/update_data")
+}
+#[test]
+fn homeassistant_updates() {
+    updates("pvfeed/homeassistant/update_data")
+}
+#[test]
+fn pvnode_updates() {
+    updates("pvfeed/pvnode/update_data")
+}
+#[test]
+fn vrm_updates() {
+    updates("pvfeed/vrm/update_data")
+}
+#[test]
+fn period_minutes() {
+    replay("pvfeed/solcast/period_minutes", |c| {
+        G::Int(solcast::period_minutes(c.arg("period").unwrap().as_str().unwrap_or("")).unwrap())
+    })
+}
+#[test]
+fn intervals() {
+    replay("pvfeed/forecastsolar/interval_power", |c| {
+        let slots = forecastsolar::interval_power(
+            &value(c.arg("watts").unwrap()),
+            &value(c.arg("timezone").unwrap()),
+            c.arg("setup")
+                .unwrap()
+                .get("timezone")
+                .unwrap()
+                .as_str()
+                .ok(),
+        )
+        .unwrap();
+        G::map([
+            (
+                "slots",
+                integers(&slots.keys().copied().collect::<Vec<_>>()),
+            ),
+            (
+                "power",
+                floats(&slots.values().copied().collect::<Vec<_>>()),
+            ),
+        ])
+    })
+}
+#[test]
+fn report() {
+    replay("pvfeed/akkudoktor/report_ac_power_and_measurement", |c| {
+        let mut seq = DataSequence::new(record_class(true), akkudoktor::ID);
+        for row in c.arg("rows").unwrap().as_list().unwrap() {
+            let values = row.as_list().unwrap();
+            let dt = datetime(
+                Input::Str(values[0].as_str().unwrap().into()),
+                Some("Europe/Berlin"),
+            )
+            .unwrap();
+            seq.update_value(
+                &dt,
+                [DC, AC, akkudoktor::MEASURED]
+                    .into_iter()
+                    .zip(&values[1..])
+                    .map(|(k, v)| (k.into(), value(v)))
+                    .collect(),
+            )
+            .unwrap();
+        }
+        G::Str(akkudoktor::report_ac_power_and_measurement(&mut seq).unwrap())
+    })
+}
+
+#[test]
+fn adapter_state_needs_no_transport_or_token() {
+    let model = settings(
+        &class(),
+        &value(&G::map([
+            ("provider", G::from(homeassistant::ID)),
+            (
+                "homeassistant",
+                G::map([("entity_id", G::from("sensor.pv1_power_now"))]),
+            ),
+        ])),
+    );
+    let stamp = "2024-10-27T01:00:00Z";
+    let entity = value(&G::map([(
+        "attributes",
+        G::map([(
+            "forecast",
+            G::list([G::map([
+                ("datetime", G::from(stamp)),
+                ("watts", G::Float(30.125)),
+            ])]),
+        )]),
+    )]));
+    let t = eos_requests::Fixtures::new(vec![]);
+    let start = datetime(Input::Str(stamp.into()), Some("Europe/Berlin")).unwrap();
+    let mut seq = DataSequence::new(record_class(false), homeassistant::ID);
+    let inputs = homeassistant::HomeAssistantInputs {
+        settings: &model,
+        zone: Some("Europe/Berlin"),
+        hours: 24,
+        start: Some(&start),
+        supervisor_token: None,
+        entity_state: Some(&entity),
+    };
+    homeassistant::update(&mut seq, &inputs, &t).unwrap();
+    assert!(t.outgoing().is_empty());
+    let class = seq.record_class().clone();
+    let rows = seq.records().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(number(&class.get(&rows[0], AC).unwrap()), Some(30.12));
+    assert_eq!(number(&class.get(&rows[0], DC).unwrap()), None);
+}
+
+#[test]
+fn inline_plane_uses_north_as_zero_and_kw() {
+    let model = settings(
+        &class(),
+        &value(&G::map([
+            ("provider", G::from(pvnode::ID)),
+            ("pvnode", G::map([("api_key", G::from("dummy-token"))])),
+            (
+                "planes",
+                G::list([G::map([
+                    ("surface_tilt", G::Float(27.5)),
+                    ("surface_azimuth", G::Float(185.)),
+                    ("peakpower", G::Float(4.5)),
+                ])]),
+            ),
+        ])),
+    );
+    let site = PlaneInputs {
+        settings: &model,
+        latitude: Some(52.52),
+        longitude: Some(13.405),
+        zone: None,
+    };
+    let body = pvnode::inline_body(&site).unwrap();
+    use eos_loadfeed::support::{field, list};
+    let strings = list(field(&body, "strings"));
+    assert_eq!(strings.len(), 1);
+    assert_eq!(number(field(&strings[0], "slope")), Some(27.5));
+    assert_eq!(number(field(&strings[0], "orientation")), Some(185.));
+    assert_eq!(number(field(&strings[0], "power_kw")), Some(4.5));
+    let mut seq = DataSequence::new(record_class(false), forecastsolar::ID);
+    let t = eos_requests::Fixtures::new(vec![]);
+    assert!(
+        forecastsolar::update(&mut seq, &site, &t)
+            .unwrap()
+            .is_none()
+    );
+    assert!(t.outgoing().is_empty());
+}
+
+#[test]
+fn extreme_periods_and_gaps_are_bounded() {
+    assert!(solcast::period_minutes("PT9999999999999999999999H").is_err());
+    assert!(forecastsolar::integrate(i64::MIN, i64::MAX, &Default::default()).is_err());
+    let watts = value(&G::map([
+        ("1970-01-01T01:00:00Z", G::Float(20.)),
+        ("2099-12-31T12:00:00Z", G::Float(40.)),
+    ]));
+    let slots = forecastsolar::interval_power(&watts, &"UTC".into(), None).unwrap();
+    assert_eq!(slots.len(), 192);
+    assert!(slots.values().all(|w| w.is_nan()));
+}
