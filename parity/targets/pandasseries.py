@@ -1407,6 +1407,20 @@ def _record_elementwise() -> list[Case]:
     for items in object_columns:
         for dtype in ("int", "bool"):
             case.call(f"object {items!r} to {dtype}", series(items, dtype=object), dtype)
+    # int() changes Unicode digits and spaces to ASCII up to the first other character
+    # (from U+007F), which ends the text as "?"; it reads that text up to a NUL and
+    # checks the 4300 digits before it finds the NUL.
+    nul_texts = [
+        ("4301 zeros, NUL, n tilde", "0" * 4301 + "\x00\xf1"),
+        ("4301 zeros, n tilde, NUL", "0" * 4301 + "\xf1\x00"),
+        ("4301 zeros, NUL, an Arabic-Indic digit", "0" * 4301 + "\x00\u0661"),
+        ("4300 zeros, NUL, n tilde", "0" * 4300 + "\x00\xf1"),
+        ("4301 zeros, n tilde", "0" * 4301 + "\xf1"),
+        ("1, NUL, n tilde", "1\x00\xf1"),
+        ("1, DEL, NUL", "1\x7f\x00"),
+    ]
+    for label, text in nul_texts:
+        case.call(f"object string {label} to int", series([text], dtype=object), "int")
     floats = [1.0, nan, 0.1, -0.0, 1e16, np.inf, -np.inf, 1e-5, 1.2345678901234568e17, 5e-324]
     case.call("float64 to str", series(floats), "str")
     case.call("int64 to str", series([1, -2, 2**63 - 1]), "str")

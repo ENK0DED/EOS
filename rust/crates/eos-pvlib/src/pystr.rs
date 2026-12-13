@@ -238,8 +238,9 @@ impl eos_numeric::PyException for IntError {
 /// Returns `int(text)` (base 10) of Python 3.13 for a string, as an int64.
 ///
 /// As CPython's `PyLong_FromUnicodeObject`: Unicode decimal digits become ASCII digits
-/// and Unicode white space a space; the first other character from U+007F makes the text
-/// invalid. A NUL ends the text that is read, which is then invalid. ASCII white space
+/// and Unicode white space a space; the first other character from U+007F becomes `?`
+/// and ends the text. A NUL ends the text that is read, which is then invalid, after the
+/// limit of digits is checked on the text before it. ASCII white space
 /// around an optional sign and digits with single underscores between them; at most 4300
 /// digits, leading zeros counted.
 ///
@@ -259,7 +260,9 @@ pub fn int(text: &str) -> Result<i64, IntError> {
         } else if let Some(digit) = decimal(character) {
             ascii.push(b'0' + digit);
         } else {
-            return Err(invalid());
+            // `_PyUnicode_TransformDecimalAndSpaceToASCII` ends the text with `?` there.
+            ascii.push(b'?');
+            break;
         }
     }
     let nul = ascii.iter().position(|&byte| byte == 0);

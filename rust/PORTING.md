@@ -2716,7 +2716,9 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   converted value by value, in order, as numpy casts its object array: Python's
   `float()` and `int()` of a string (`eos_pvlib::pystr`: Unicode digits and white space,
   underscores between digits, `inf`/`nan` for `float()`, at most 4300 digits for
-  `int()`, the message with `repr`), `int()` of a number truncated and refused outside
+  `int()`, the message with `repr`; `int()` ends the text at the first character from
+  U+007F that is no digit and no space and reads it up to a NUL, so the limit of digits
+  comes before the NUL: "object string 4301 zeros, NUL, n tilde to int"), `int()` of a number truncated and refused outside
   int64 (`OverflowError("Python int too large to convert to C long")`), of NaN and
   infinity and `None` with Python's errors, `bool()` by truth (`""`, zeros and `None`
   false, NaN true). A missing value of a `str` Series is NaN there: `int()` refuses it,
