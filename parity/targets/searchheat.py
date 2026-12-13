@@ -15,16 +15,22 @@ every call, not only the ``None`` the reference returns for all of them.
   (``heated~huge``: the midpoint of 1e308 and 1.1e308 is 1.05e308 only if the sum is halved
   last).
 - ``plan_heat``: the calls of the moves without a time limit and with one that is not hit
-  (600 s, the same result), the time limit of 1 ms that is hit (status 1) and the clamp of
-  smaller limits to it, an infeasible program (status 2, ``heated~fixed``), unbounded
+  (600 s, the same result), an infeasible program (status 2, ``heated~fixed``), unbounded
   programs (a negative comfort price, a slot without levels), a curve where heat earns (the
   room above the comfort maximum), non-finite input, a device that
   may never run, a NaN time limit, and the ``IndexError`` of too few counts.
+- ``plan_heat_timed_out``: the quarter inputs with time limits of 1 ms and below, solved by a
+  stand-in for ``linprog`` that answers status 1 (the time limit) with the message of HiGHS:
+  whether HiGHS itself reaches a limit of 1 ms depends on the speed of the machine, so no case
+  solves with a limit it may reach. The stand-in records the limit it got (smaller limits are
+  clamped to 1 ms).
 """
 
 from typing import Any, Optional
 
 import numpy as np
+
+from scipy.optimize import OptimizeResult
 
 from akkudoktoreos.optimization.kernel.simulate import simulate
 from akkudoktoreos.optimization.search import checks, heatplan
@@ -108,6 +114,57 @@ def plan_heat(
     return {"plan": found, "solver": solver or None}
 
 
+# What HiGHS answers to a solve that reaches its time limit (a solve of the quarter inputs with
+# 1 ms on the recording machine).
+TIMED_OUT = (
+    "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; "
+    "primal_status is None)"
+)
+
+
+def plan_heat_timed_out(
+    problem: str,
+    device: int,
+    levels: np.ndarray,
+    counts: np.ndarray,
+    curve: np.ndarray,
+    comfort_price: float,
+    protection_price: float,
+    heat_value_per_wh: float,
+    time_limit_s: Optional[float],
+) -> dict[str, Any]:
+    """Call ``heatplan.plan_heat`` with a stand-in for ``linprog`` that reaches the time limit.
+
+    Returns:
+        ``plan``: what ``plan_heat`` returned; ``time_limit``: the ``time_limit`` option the
+        stand-in got (None for none). The stand-in returns status 1, ``TIMED_OUT`` and no
+        solution, as HiGHS does when it reaches the limit.
+    """
+    got: dict[str, Any] = {}
+
+    def stand_in(*args: Any, **kwargs: Any) -> OptimizeResult:
+        got["time_limit"] = kwargs["options"].get("time_limit")
+        result: OptimizeResult = OptimizeResult()
+        result.update(x=None, status=1, message=TIMED_OUT, success=False)
+        return result
+
+    heatplan.linprog = stand_in  # type: ignore[assignment]
+    try:
+        found = _PLAN_HEAT(
+            ss.problem(problem).thermal[device],
+            levels,
+            counts,
+            curve,
+            comfort_price=comfort_price,
+            protection_price=protection_price,
+            heat_value_per_wh=heat_value_per_wh,
+            time_limit_s=time_limit_s,
+        )
+    finally:
+        heatplan.linprog = _LINPROG
+    return {"plan": found, "time_limit": got.get("time_limit")}
+
+
 def _spy(
     case: Case, calls: dict[str, tuple[Any, ...]], problem: str, device: int, label: str
 ) -> Any:
@@ -166,26 +223,20 @@ def _changed(args: tuple[Any, ...], **changes: Any) -> tuple[Any, ...]:
     return tuple(changes.get(name, value) for name, value in zip(names, args))
 
 
-def _plan_heat_case() -> Case:
+def _plan_heat_case(calls: dict[str, tuple[Any, ...]]) -> Case:
     case = Case(
         "search/heatplan/plan_heat",
         plan_heat,
         "heatplan.plan_heat as MoveContext.plan_thermal calls it for every thermal device of the "
-        "setups, then the same inputs with time limits, other prices and broken input.",
+        "setups, then the same inputs with a time limit that is not hit, other prices and broken "
+        "input.",
     )
-    calls: dict[str, tuple[Any, ...]] = {}
     _record_moves(case, calls)
     for label, args in list(calls.items()):
         case.call(f"{label}, time limit 600 s (not hit)", *_changed(args, time_limit_s=600.0))
     quarter = [args for label, args in calls.items() if label.startswith("quarter:")]
     heated = calls["heated: thermal, default, device 0"]
     office = calls["heated: thermal, default, device 1"]
-    for limit in (1e-3, 1e-9, 0.0, -5.0):
-        for args in quarter:
-            case.call(
-                f"quarter, device {args[1]}, time limit {limit!r} s (hit)",
-                *_changed(args, time_limit_s=limit),
-            )
     for args in quarter:  # the room above the comfort maximum: its price per slot hour shows
         curve = np.array(args[4])
         curve[:, :, 0] = -1e-4 * args[2]
@@ -222,6 +273,23 @@ def _plan_heat_case() -> Case:
     curve[:, :, 1] = curve[:, :, 0] - 1.0
     case.call("office, start cheaper than none", *_changed(office, curve=curve))
     case.call("heated, too few counts", *_changed(heated, counts=np.array(heated[3])[:3]))
+    return case
+
+
+def _timed_out_case(calls: dict[str, tuple[Any, ...]]) -> Case:
+    case = Case(
+        "search/heatplan/plan_heat_timed_out",
+        plan_heat_timed_out,
+        "heatplan.plan_heat of the quarter inputs with time limits of 1 ms and below, solved by "
+        "a stand-in for linprog that reaches the time limit (status 1).",
+    )
+    quarter = [args for label, args in calls.items() if label.startswith("quarter:")]
+    for limit in (1e-3, 1e-9, 0.0, -5.0):
+        for args in quarter:
+            case.call(
+                f"quarter, device {args[1]}, time limit {limit!r} s",
+                *_changed(args, time_limit_s=limit),
+            )
     return case
 
 
@@ -287,4 +355,6 @@ def _levels_case() -> Case:
 
 def record() -> list[Case]:
     """Return the cases of the heat plan."""
-    return [_levels_case(), *_hull_cases(), _plan_heat_case()]
+    calls: dict[str, tuple[Any, ...]] = {}
+    plan_heat_case = _plan_heat_case(calls)
+    return [_levels_case(), *_hull_cases(), plan_heat_case, _timed_out_case(calls)]

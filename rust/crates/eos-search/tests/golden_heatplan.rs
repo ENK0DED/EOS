@@ -5,9 +5,10 @@ mod support;
 
 use std::collections::BTreeMap;
 
+use eos_linprog::{OptimizeResult, Sensitivity};
 use eos_parity::{Call, Error, Value};
 use eos_search::heatplan::{
-    HeatOutcome, HeatPrices, heat_levels, hull_segments, lower_hull, solve_heat,
+    HeatOutcome, HeatPrices, Solver, heat_levels, hull_segments, lower_hull, solve_heat_with,
 };
 use support::{Search, compare_error, compare_outcome, float_lists, number, replay};
 
@@ -89,10 +90,19 @@ fn hull_segments_match_python() -> Result<(), Error> {
     })
 }
 
-/// Solves a recorded `plan_heat` call.
+/// Solves a recorded `plan_heat` call with `linprog`.
 fn solve(
     search: &mut Search,
     call: &Call,
+) -> Result<Result<HeatOutcome, eos_search::Error>, Error> {
+    solve_by(search, call, &mut eos_linprog::linprog)
+}
+
+/// Solves a recorded `plan_heat` call with a solver.
+fn solve_by(
+    search: &mut Search,
+    call: &Call,
+    solver: &mut Solver<'_>,
 ) -> Result<Result<HeatOutcome, eos_search::Error>, Error> {
     let problem = search.problem(call.arg("problem")?.as_str()?)?;
     let unit = &problem.thermal[call.arg("device")?.as_usize()?];
@@ -108,14 +118,74 @@ fn solve(
         Value::Null => None,
         value => Some(number(value)?),
     };
-    Ok(solve_heat(
+    Ok(solve_heat_with(
         unit,
         &levels,
         &counts,
         &curve,
         &prices,
         time_limit_s,
+        solver,
     ))
+}
+
+/// What HiGHS answers to a solve that reaches its time limit, as `TIMED_OUT` of the
+/// recorder.
+const TIMED_OUT: &str = "Time limit reached. (HiGHS Status 13: model_status is Time limit \
+                         reached; primal_status is None)";
+
+/// Returns the result of `linprog` for a solve that reached its time limit: status 1, the
+/// message of HiGHS, no solution.
+fn timed_out() -> OptimizeResult {
+    let none = || Sensitivity {
+        residual: None,
+        marginals: None,
+    };
+    OptimizeResult {
+        x: None,
+        fun: None,
+        slack: None,
+        con: None,
+        status: 1,
+        success: false,
+        message: TIMED_OUT.to_owned(),
+        nit: 0,
+        crossover_nit: None,
+        ineqlin: none(),
+        eqlin: none(),
+        lower: none(),
+        upper: none(),
+        warnings: Vec::new(),
+    }
+}
+
+/// A time limit of 1 ms and below, with a stand-in for `linprog` that reaches it: the
+/// limit is clamped to 1 ms, the status 1 gives no plan.
+#[test]
+fn plan_heat_that_reaches_its_time_limit_matches_python() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    replay("search/heatplan/plan_heat_timed_out", |call, report| {
+        let mut limit = None;
+        let mut stand_in = |_: &eos_linprog::Problem<'_>, options: &eos_linprog::Options| {
+            limit = Some(options.time_limit);
+            Ok(timed_out())
+        };
+        let outcome = solve_by(&mut search, call, &mut stand_in)?;
+        let actual = outcome.map(|outcome| {
+            let plan = match &outcome {
+                HeatOutcome::Solved {
+                    status: 1,
+                    message,
+                    plan: None,
+                } if message == TIMED_OUT => Value::Null,
+                other => panic!("{}: not the time limit: {other:?}", call.place()),
+            };
+            let given = limit.flatten().map_or(Value::Null, Value::from);
+            Value::map([("plan", plan), ("time_limit", given)])
+        });
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
 }
 
 /// The calls of the moves with a time limit that is not hit give what they give

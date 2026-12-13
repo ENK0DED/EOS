@@ -11,7 +11,7 @@
 //!
 //! The warnings the reference logs when it returns `None` are not ported.
 
-use eos_linprog::{CsrMatrix, Entry, Options, Problem, linprog};
+use eos_linprog::{CsrMatrix, Entry, LinprogError, OptimizeResult, Options, Problem, linprog};
 use eos_models::thermal::{
     ELECTRIC_LIMIT_TOLERANCE_W, RUN_TOLERANCE_W, ThermalParams, UNDER_TIER_WIDTHS_K, clip_heat_plan,
 };
@@ -279,6 +279,39 @@ pub fn solve_heat(
     prices: &HeatPrices,
     time_limit_s: Option<f64>,
 ) -> Result<HeatOutcome, Error> {
+    solve_heat_with(
+        unit,
+        levels,
+        counts,
+        curve,
+        prices,
+        time_limit_s,
+        &mut linprog,
+    )
+}
+
+/// The solver of [`solve_heat_with`]: `linprog` of `eos-linprog`, or a stand-in.
+pub type Solver<'s> =
+    dyn FnMut(&Problem<'_>, &Options) -> Result<OptimizeResult, LinprogError> + 's;
+
+/// Returns [`solve_heat`] with `solver` in place of `linprog`.
+///
+/// A stand-in answers what HiGHS answers only under conditions a test cannot set: status 1
+/// of a time limit, which a solve reaches or not depending on the speed of the machine.
+/// The program and the options are those [`solve_heat`] passes to `linprog`.
+///
+/// # Errors
+///
+/// Those of [`solve_heat`].
+pub fn solve_heat_with(
+    unit: &ThermalParams,
+    levels: &NdArray<f64>,
+    counts: &[i64],
+    curve: &NdArray<f64>,
+    prices: &HeatPrices,
+    time_limit_s: Option<f64>,
+    solver: &mut Solver<'_>,
+) -> Result<HeatOutcome, Error> {
     let slots = unit.slots();
     let states = unit.states();
     let top = unit.heat_limit_w();
@@ -490,7 +523,7 @@ pub fn solve_heat(
         time_limit: time_limit_s.map(|limit| py::max(limit, 1e-3)),
     };
     // the solver must not cancel the planning of the other devices
-    let result = match linprog(&problem, &options) {
+    let result = match solver(&problem, &options) {
         Ok(result) => result,
         Err(error) => {
             return Ok(HeatOutcome::SolverError {
