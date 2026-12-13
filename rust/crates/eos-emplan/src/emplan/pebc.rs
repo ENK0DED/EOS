@@ -179,9 +179,9 @@ model_class!(
 /// iterable or no duration.
 pub(crate) fn instruction_duration(instance: &ModelInstance) -> PyResult<Option<Value>> {
     let mut longest: Option<Duration> = None;
-    for envelope in iterate(&getattr(instance, "power_envelopes")?)? {
+    for envelope in super::python_iter(&getattr(instance, "power_envelopes")?)? {
         let mut total = zero_duration()?;
-        for element in iterate(&attribute(&envelope, "power_envelope_elements")?)? {
+        for element in super::python_iter(&attribute(&envelope, "power_envelope_elements")?)? {
             let element_duration = attribute(&element, "duration")?;
             let Some(element_duration) = objects::as_duration(&element_duration) else {
                 return Err(PyError::type_error(format!(
@@ -205,17 +205,6 @@ fn attribute(value: &Value, name: &str) -> PyResult<Value> {
         Value::Model(instance) => getattr(instance, name),
         other => Err(PyError::attribute(format!(
             "'{}' object has no attribute '{name}'",
-            other.type_name()
-        ))),
-    }
-}
-
-/// The items of a list or tuple (`for item in value`), else `TypeError`.
-fn iterate(value: &Value) -> PyResult<Vec<Value>> {
-    match value {
-        Value::List(items) | Value::Tuple(items) => Ok(items.clone()),
-        other => Err(PyError::type_error(format!(
-            "'{}' object is not iterable",
             other.type_name()
         ))),
     }

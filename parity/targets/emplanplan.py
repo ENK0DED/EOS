@@ -235,6 +235,66 @@ def plan_method(ctx: dict[str, Any], data: Any, method: str, args: list[Any]) ->
         return out
 
 
+def constructed_plan_method(
+    ctx: dict[str, Any], data: Any, method: str, args: list[Any]
+) -> dict[str, Any]:
+    """``plan_method`` on ``EnergyManagementPlan.model_construct(**data)``.
+
+    ``instructions`` holds a value of any type, which the methods iterate and change as
+    Python does.
+    """
+    with _call(ctx):
+        plan = emplan.EnergyManagementPlan.model_construct(**_decode(data))
+        decoded = [_decode(arg) for arg in args]
+        try:
+            out: dict[str, Any] = {"result": encode(getattr(plan, method)(*decoded))}
+        except (AttributeError, TypeError, ValueError) as error:
+            out = {"raised": [type(error).__name__, str(error)]}
+        out["state"] = _state(plan)
+        return out
+
+
+def _constructed_method_case() -> Case:
+    case = Case(
+        f"{FOLDER}/constructed_plan_method",
+        constructed_plan_method,
+        "The methods of an EnergyManagementPlan made by model_construct, whose instructions "
+        "are a tuple, dict, set, str, bytes, None or a model instance: Python iterates them, "
+        "and append, sort and clear exist only where the type has them.",
+    )
+    one = _instance(emplan.FRBCInstruction, frbc("2024-06-15T12:00:00Z", "charge", 0.5))
+    two = _instance(emplan.OMBCInstruction, ombc("2024-06-15T13:00:00Z", "heat"))
+    power = emplan.PowerValue(
+        commodity_quantity=emplan.CommodityQuantity.ELECTRIC_POWER_L1, value=1
+    )
+    now = _at("2024-06-15T12:30:00Z")
+    for label, instructions in (
+        ("empty tuple", ()),
+        ("tuple", (one, two)),
+        ("empty dict", {}),
+        ("dict", {"a": one}),
+        ("empty set", set()),
+        ("frozenset", frozenset({"a"})),
+        ("empty str", ""),
+        ("str", "ab"),
+        ("bytes", b"x"),
+        ("None", None),
+        ("int", 0),
+        ("model", power),
+    ):
+        data = encode({"id": "p", "instructions": instructions})
+        for method, args in (
+            ("get_resources", []),
+            ("clear", []),
+            ("add_instruction", [one]),
+            ("get_active_instructions", [now]),
+            ("get_next_instruction", [now]),
+            ("get_instructions_for_resource", ["battery1"]),
+        ):
+            case.call(f"{label} {method}", UTC_CTX, data, method, [encode(arg) for arg in args])
+    return case
+
+
 def _status_case() -> Case:
     case = Case(
         f"{FOLDER}/validate_status",
@@ -360,6 +420,7 @@ def record() -> list[Case]:
             ),
             _status_case(),
             _method_case(),
+            _constructed_method_case(),
         ]
         cases += describe_case(FOLDER, ["EnergyManagementPlan"], [])
         return cases

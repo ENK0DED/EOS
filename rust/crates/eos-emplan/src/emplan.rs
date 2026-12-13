@@ -32,13 +32,52 @@ pub mod values;
 
 use std::sync::Arc;
 
+use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::hint::{self, ClassInfo, ClassRef, Hint};
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::value::{Dict, EnumKind, Value};
 use eos_pydantic_time as pt;
 
 /// `__module__` of the classes of the module.
 pub const MODULE: &str = "akkudoktoreos.core.emplan";
+
+/// `for item in value` of Python: the items of a list, tuple, set or frozenset, the keys of
+/// a dict, the characters of a str (and of a member of a str enum), the ints of bytes, and
+/// the `(name, value)` tuples of a model instance (`BaseModel.__iter__`: its fields, then
+/// its extra). A field that `model_construct` filled holds any of them.
+///
+/// # Errors
+///
+/// `TypeError` for a value that is not iterable.
+pub(crate) fn python_iter(value: &Value) -> PyResult<Vec<Value>> {
+    let chars = |text: &str| text.chars().map(|c| Value::from(c.to_string())).collect();
+    match value {
+        Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+            Ok(items.clone())
+        }
+        Value::Dict(dict) => Ok(dict.iter().map(|(key, _)| key.clone()).collect()),
+        Value::Str(text) => Ok(chars(text)),
+        Value::Bytes(bytes) => Ok(bytes
+            .iter()
+            .map(|byte| Value::from(i64::from(*byte)))
+            .collect()),
+        Value::Enum(member)
+            if matches!(member.class.kind, EnumKind::StrEnum | EnumKind::StrMixin) =>
+        {
+            Ok(chars(member.value().as_str_like().unwrap_or_default()))
+        }
+        Value::Model(instance) => Ok(instance
+            .dict
+            .iter()
+            .chain(instance.extra.iter().flatten())
+            .map(|(name, item)| Value::Tuple(vec![Value::from(name.as_str()), item.clone()]))
+            .collect()),
+        other => Err(PyError::type_error(format!(
+            "'{}' object is not iterable",
+            other.type_name()
+        ))),
+    }
+}
 
 /// `json_schema_extra={"description": text}`, the form every field of the module uses.
 pub(crate) fn described(field: Field, text: &str) -> Field {

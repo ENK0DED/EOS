@@ -402,6 +402,31 @@ fn duration() -> Result<(), Error> {
 }
 
 #[test]
+fn constructed_duration() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("emplan/control/instruction/constructed_duration")?.calls {
+        let class = registry().model(call.arg("model")?.as_str()?);
+        let Value::Dict(data) =
+            common::decode(call.arg("data")?, &registry().0).expect("a Rust form")
+        else {
+            panic!("a dict");
+        };
+        let values = data
+            .into_pairs()
+            .into_iter()
+            .map(|(key, value)| (key.str(), value))
+            .collect();
+        let instance = instruction::construct(class, values).expect("a concrete class");
+        let outcome = instruction::duration(&instance)
+            .map(|duration| common::encode(&duration.unwrap_or(Value::None)))
+            .map_err(Raised::from);
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn validate_input_after() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("emplan/control/instruction/validate_input_after")?.calls {

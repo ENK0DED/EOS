@@ -292,7 +292,22 @@ fn state(plan_value: &Value) -> Golden {
     ])
 }
 
-fn plan_method_outcome(call: &Call) -> Result<Golden, Error> {
+/// The plan of a call of `constructed_plan_method`: `model_construct(**data)`.
+fn constructed(data: Value) -> Value {
+    let Value::Dict(dict) = data else {
+        panic!("a dict");
+    };
+    let values = dict
+        .into_pairs()
+        .into_iter()
+        .map(|(key, value)| (key.str(), value))
+        .collect();
+    model::model_construct(plan::energy_management_plan(), values)
+}
+
+/// `plan_method` (on the validated plan) or `constructed_plan_method` (on
+/// `model_construct`) of a call.
+fn plan_method_outcome(call: &Call, construct: bool) -> Result<Golden, Error> {
     let data = common::decode(call.arg("data")?, &registry().0).expect("a Rust form");
     let method = call.arg("method")?.as_str()?;
     let args = call
@@ -302,8 +317,12 @@ fn plan_method_outcome(call: &Call) -> Result<Golden, Error> {
         .map(|arg| common::decode(arg, &registry().0).expect("a Rust form"))
         .collect::<Vec<_>>();
     common::in_process(call, || {
-        let mut plan_value = model::model_validate(plan::energy_management_plan(), &data, None)
-            .unwrap_or_else(|e| panic!("{:?}: {e}", call.label));
+        let mut plan_value = if construct {
+            constructed(data)
+        } else {
+            model::model_validate(plan::energy_management_plan(), &data, None)
+                .unwrap_or_else(|e| panic!("{:?}: {e}", call.label))
+        };
         let (key, value) = result_entry(call_method(&mut plan_value, method, args));
         Golden::map([(key, value), ("state", state(&plan_value))])
     })
@@ -313,7 +332,17 @@ fn plan_method_outcome(call: &Call) -> Result<Golden, Error> {
 fn plan_method() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("emplan/plan/plan_method")?.calls {
-        report.add(call.compare_result(plan_method_outcome(call)?));
+        report.add(call.compare_result(plan_method_outcome(call, false)?));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn constructed_plan_method() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("emplan/plan/constructed_plan_method")?.calls {
+        report.add(call.compare_result(plan_method_outcome(call, true)?));
     }
     report.finish();
     Ok(())

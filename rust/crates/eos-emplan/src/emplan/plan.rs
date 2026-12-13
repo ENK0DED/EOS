@@ -14,12 +14,12 @@ use eos_coremodel::pydantic::{getattr, pydantic_base_model};
 use eos_pydantic::model;
 use eos_pydantic::schema::{ExtType, Field, ModelClass, Type};
 use eos_pydantic::validate::CoreSchema;
-use eos_pydantic::value::{Value, py_eq};
+use eos_pydantic::value::{Dict, Value, py_eq};
 use eos_pydantic_time::objects;
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{self, Formatted, Input};
 
-use super::instruction::duration;
+use super::instruction::{self, duration};
 use super::values::{energy_measurement, power_measurement};
 use super::{date_time, ddbc, frbc, none, ombc, pebc, ppbc, register, required};
 
@@ -215,19 +215,26 @@ fn now_datetime() -> PyResult<DateTime> {
     }
 }
 
-/// The instructions of a plan (`plan.instructions`).
+/// `for item in plan.instructions`: the items as Python iterates them; `instructions` holds
+/// any value after `model_construct`.
 fn instructions(plan: &Value) -> PyResult<Vec<Value>> {
+    super::python_iter(&attribute(plan, "instructions")?)
+}
+
+/// `plan.instructions.<method>`: the list of a plan, else the `AttributeError` of a value
+/// without the list method `method` (`append`, `sort`).
+fn instruction_list(plan: &Value, method: &str) -> PyResult<Vec<Value>> {
     match attribute(plan, "instructions")? {
         Value::List(items) => Ok(items),
-        other => Err(PyError::type_error(format!(
-            "'{}' object is not iterable",
+        other => Err(PyError::attribute(format!(
+            "'{}' object has no attribute '{method}'",
             other.type_name()
         ))),
     }
 }
 
-/// `plan.instructions = items` without validation: Python changes the list in place.
-fn set_instructions(plan: &mut Value, items: Vec<Value>) -> PyResult<()> {
+/// `plan.instructions = value` without validation: Python changes the object in place.
+fn set_instructions(plan: &mut Value, value: Value) -> PyResult<()> {
     let Value::Model(instance) = plan else {
         return Err(PyError::attribute(format!(
             "'{}' object has no attribute 'instructions'",
@@ -239,10 +246,8 @@ fn set_instructions(plan: &mut Value, items: Vec<Value>) -> PyResult<()> {
         .iter_mut()
         .find(|(name, _)| name == "instructions")
     {
-        Some((_, value)) => *value = Value::List(items),
-        None => instance
-            .dict
-            .push(("instructions".to_owned(), Value::List(items))),
+        Some((_, field)) => *field = value,
+        None => instance.dict.push(("instructions".to_owned(), value)),
     }
     Ok(())
 }
@@ -273,11 +278,11 @@ fn first_extreme(keys: &[f64], greatest: bool) -> Option<usize> {
 /// `valid_until` the latest end, `None` if an instruction is open-ended; an empty plan is
 /// valid from now.
 fn update_time_range(plan: &mut Value) -> PyResult<()> {
-    let items = instructions(plan)?;
-    if items.is_empty() {
+    if !instruction::truthy(&attribute(plan, "instructions")?) {
         assign(plan, "valid_from", objects::from_datetime(now_datetime()?))?;
         return assign(plan, "valid_until", Value::None);
     }
+    let items = instructions(plan)?;
     // `min()` reads the execution time and its key item by item.
     let mut starts = Vec::with_capacity(items.len());
     let mut keys = Vec::with_capacity(items.len());
@@ -286,9 +291,11 @@ fn update_time_range(plan: &mut Value) -> PyResult<()> {
         keys.push(timestamp_of(&start)?);
         starts.push(start);
     }
-    if let Some(index) = first_extreme(&keys, false) {
-        assign(plan, "valid_from", starts[index].clone())?;
-    }
+    let Some(index) = first_extreme(&keys, false) else {
+        // A true value that iterates nothing (a model instance without fields).
+        return Err(PyError::value("min() iterable argument is empty"));
+    };
+    assign(plan, "valid_from", starts[index].clone())?;
     let mut end_times = Vec::with_capacity(items.len());
     for item in &items {
         let Some(item_duration) = duration(item)? else {
@@ -315,7 +322,7 @@ fn update_time_range(plan: &mut Value) -> PyResult<()> {
 /// `AttributeError` for an item without `execution_time` (the list keeps its order then),
 /// the `ValidationError` of an assignment, and the errors of `duration()`.
 pub fn add_instruction(plan: &mut Value, instruction: Value) -> PyResult<()> {
-    let mut items = instructions(plan)?;
+    let mut items = instruction_list(plan, "append")?;
     items.push(instruction);
     // `list.sort(key=...)` computes every key first; a key that raises leaves the list as
     // it was.
@@ -326,7 +333,7 @@ pub fn add_instruction(plan: &mut Value, instruction: Value) -> PyResult<()> {
     let keys = match keys {
         Ok(keys) => keys,
         Err(error) => {
-            set_instructions(plan, items)?;
+            set_instructions(plan, Value::List(items))?;
             return Err(error);
         }
     };
@@ -337,17 +344,31 @@ pub fn add_instruction(plan: &mut Value, instruction: Value) -> PyResult<()> {
         .into_iter()
         .filter_map(|index| slots[index].take())
         .collect();
-    set_instructions(plan, sorted)?;
+    set_instructions(plan, Value::List(sorted))?;
     update_time_range(plan)
 }
 
 /// `plan.clear()`: removes the instructions; the plan is valid from now without end.
+/// `instructions.clear()` empties a list, a dict or a set (after `model_construct`), in
+/// its place.
 ///
 /// # Errors
 ///
-/// The `ValidationError` of an assignment.
+/// `AttributeError` for `instructions` without a method `clear` (before anything changes),
+/// the `ValidationError` of an assignment.
 pub fn clear(plan: &mut Value) -> PyResult<()> {
-    set_instructions(plan, Vec::new())?;
+    let emptied = match attribute(plan, "instructions")? {
+        Value::List(_) => Value::List(Vec::new()),
+        Value::Dict(_) => Value::Dict(Dict::new()),
+        Value::Set(_) => Value::Set(Vec::new()),
+        other => {
+            return Err(PyError::attribute(format!(
+                "'{}' object has no attribute 'clear'",
+                other.type_name()
+            )));
+        }
+    };
+    set_instructions(plan, emptied)?;
     assign(plan, "valid_from", objects::from_datetime(now_datetime()?))?;
     assign(plan, "valid_until", Value::None)
 }

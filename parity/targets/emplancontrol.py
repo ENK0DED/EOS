@@ -539,6 +539,15 @@ def duration(ctx: dict[str, Any], model: str, data: Any) -> Any:
         return encode(instance.duration())
 
 
+def constructed_duration(ctx: dict[str, Any], model: str, data: Any) -> Any:
+    """``duration()`` of ``model.model_construct(**data)``: its fields hold what ``data`` holds."""
+    with _call(ctx):
+        instance = MODELS[model].model_construct(**_decode(data))
+        if not isinstance(instance, emplan.BaseInstruction):
+            raise TypeError(f"{model} is no instruction")
+        return encode(instance.duration())
+
+
 def real_uuid(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
     """The id ``accept_resource_id`` makes with the system ``uuid.uuid4``: its shape only."""
     with _call(ctx):
@@ -626,6 +635,47 @@ def _duration_case() -> Case:
         ("fractions", [envelope("a", "PT0.1S", "PT0.2S", "PT0.000001S")]),
         ("weeks", [envelope("a", "P2W"), envelope("b", "P13D", "PT23H59M59.999999S")]),
         ("later longer", [envelope("a", "PT1M"), envelope("b", "PT2M"), envelope("c", "PT2M")]),
+    ):
+        data = {"execution_time": T0, "power_constraints_id": "pc", "power_envelopes": envelopes}
+        case.call(label, UTC_CTX, "PEBCInstruction", encode(data))
+    return case
+
+
+def _constructed_duration_case() -> Case:
+    case = Case(
+        f"{FOLDER}/instruction/constructed_duration",
+        constructed_duration,
+        "duration() of a PEBCInstruction made by model_construct: power_envelopes holds a "
+        "value of any type, which the method iterates as Python does.",
+    )
+    envelope = _instance(emplan.PEBCPowerEnvelope, ENVELOPE)
+    power = emplan.PowerValue(
+        commodity_quantity=emplan.CommodityQuantity.ELECTRIC_POWER_L1, value=1
+    )
+    hollow = emplan.PEBCPowerEnvelope.model_construct(
+        id="e", commodity_quantity=L1, power_envelope_elements=""
+    )
+    letters = emplan.PEBCPowerEnvelope.model_construct(
+        id="e", commodity_quantity=L1, power_envelope_elements="ab"
+    )
+    for label, envelopes in (
+        ("empty str", ""),
+        ("str", "oops"),
+        ("empty tuple", ()),
+        ("tuple", (envelope,)),
+        ("list", [envelope, envelope]),
+        ("empty dict", {}),
+        ("dict", {"a": envelope}),
+        ("set", {"a"}),
+        ("frozenset", frozenset()),
+        ("empty bytes", b""),
+        ("bytes", b"x"),
+        ("None", None),
+        ("int", 5),
+        ("enum", emplan.CommodityQuantity.ELECTRIC_POWER_L1),
+        ("model", power),
+        ("envelope with empty str elements", [hollow]),
+        ("envelope with str elements", [letters]),
     ):
         data = {"execution_time": T0, "power_constraints_id": "pc", "power_envelopes": envelopes}
         case.call(label, UTC_CTX, "PEBCInstruction", encode(data))
@@ -799,7 +849,8 @@ def record() -> list[Case]:
                 [("full", model, full) for model, (_, full, _) in INPUTS.items()],
             )
         )
-        cases += [_base_case(), _duration_case(), _input_after_case(), _real_uuid_case()]
+        cases += [_base_case(), _duration_case(), _constructed_duration_case()]
+        cases += [_input_after_case(), _real_uuid_case()]
         cases.append(_resource_id_case())
         cases += describe_case(FOLDER, ["BaseInstruction", *INPUTS], [])
         return cases

@@ -138,7 +138,7 @@ pub fn refuse_abstract(result: Result<Value, ModelError>) -> Result<Value, Model
 }
 
 /// `bool(value)` of Python for the values a validator meets.
-fn truthy(value: &Value) -> bool {
+pub(crate) fn truthy(value: &Value) -> bool {
     match value {
         Value::None => false,
         Value::Bool(b) => *b,
