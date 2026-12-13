@@ -17,6 +17,7 @@ use std::time::Instant;
 use eos_kernel::{Plan, PlanningProblem, SimulationResult, simulate};
 use eos_numeric::{NdArray, py};
 use eos_objective::objective::{Objective, ObjectiveBreakdown};
+use eos_time::pyint::BigInt;
 
 use crate::actions::{drop_cut_charge, import_headroom, normalize_discharge, release_reserve};
 use crate::appliances;
@@ -1109,9 +1110,7 @@ impl Run<'_, '_> {
         let schedule = tuple_item(&self.space.appliances, index)?.clone();
         let cycles = *tuple_item(&self.problem.appliance_cycles, index)?;
         let joint = appliances::joint_size(&schedule, cycles)?;
-        if i128::try_from(joint)
-            .is_ok_and(|joint| joint <= i128::from(self.settings.appliance_joint_limit))
-        {
+        if joint <= BigInt::from(self.settings.appliance_joint_limit) {
             let rows = appliances::joint_rows(&schedule, cycles)?;
             self.try_rows(index, &rows)?;
             return Ok(());

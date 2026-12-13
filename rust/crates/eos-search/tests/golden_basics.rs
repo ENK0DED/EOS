@@ -194,7 +194,17 @@ fn runnable_matches_python() -> Result<(), Error> {
 fn joint_size_matches_python() -> Result<(), Error> {
     replay("search/basics/joint_size", |call, report| {
         let actual = appliances::joint_size(&schedule_of(call)?, index(call, "cycles")?)
-            .map(|size| Value::from(i64::try_from(size).expect("a small product")));
+            .map(|size| Value::from(size.to_i64().expect("a product of 64 bits")));
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+#[test]
+fn joint_sizes_beyond_64_bits_match_python() -> Result<(), Error> {
+    replay("search/basics/joint_size_digits", |call, report| {
+        let actual = appliances::joint_size(&schedule_of(call)?, index(call, "cycles")?)
+            .map(|size| Value::from(size.to_string()));
         report.add(compare_outcome(call, actual));
         Ok(())
     })

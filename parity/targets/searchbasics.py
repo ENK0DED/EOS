@@ -19,7 +19,8 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
   the reference reads before a simulation checks the plan.
 - ``import_headroom_from``: simulations from a later slot (series shorter than the slots).
 - ``runnable``, ``anywhere``, ``default_space``, ``joint_size``, ``joint_rows``,
-  ``cycle_rows``: schedules with gaps, unsorted and empty windows.
+  ``cycle_rows``: schedules with gaps, unsorted and empty windows; ``joint_rows`` of 1500
+  cycles (``RecursionError``); ``joint_size_digits``: products beyond 64 bits.
 - ``check_plan``, ``repair_plan``: all plans, the default space and schedules of their own,
   the search settings of their own.
 - ``on_levels``, ``snap``: the comparisons with the levels, with ties, NaN and -0.0, the
@@ -123,6 +124,11 @@ def cycle_rows(
 ) -> list[np.ndarray]:
     """Call ``appliances.cycle_rows``."""
     return ap.cycle_rows(_schedule(allowed, gap), current, cycle)
+
+
+def joint_size_digits(allowed: list[np.ndarray], gap: int, cycles: int) -> str:
+    """Call ``appliances.joint_size``; its decimal digits (an int of any size)."""
+    return str(ap.joint_size(_schedule(allowed, gap), cycles))
 
 
 def thin(levels: tuple[float, ...], count: int) -> tuple[float, ...]:
@@ -467,6 +473,18 @@ def _appliance_cases(rng: np.random.Generator) -> list[Case]:
     one_each = [np.asarray((0,), dtype=np.int64), np.asarray((1,), dtype=np.int64)]
     moved.call("a start of 2**63 - 1 before, gap 1", one_each, 1, beyond, 1)
     moved.call("a start of 2**63 - 1 after, gap 1", one_each, 1, beyond[::-1].copy(), 0)
+    # The recursion of joint_rows: 1500 cycles exceed the limit of 1000 frames.
+    many_cycles = [np.zeros(0, dtype=np.int64)] * 1500
+    rows.call("1500 cycles, the first window empty", many_cycles, 0, 1500)
+    rows.call("1500 cycles of one slot", [np.asarray((3,), dtype=np.int64)] * 1500, 0, 1500)
+    digits = Case(
+        "search/basics/joint_size_digits",
+        joint_size_digits,
+        "appliances.joint_size of products beyond 64 bits (its decimal digits).",
+    )
+    for count in (62, 63, 64, 128):
+        two = [np.asarray((0, 1), dtype=np.int64)] * count
+        digits.call(f"{count} windows of two slots", two, 0, count)
     whole = Case(
         "search/basics/anywhere",
         anywhere,
@@ -481,7 +499,7 @@ def _appliance_cases(rng: np.random.Generator) -> list[Case]:
             for chosen_gap in gaps:
                 whole.call(f"{problem}, {appliance}, {chosen_gap}", problem, appliance, chosen_gap)
         space.call(problem, problem)
-    return [run, size, rows, moved, whole, space]
+    return [run, size, rows, moved, whole, space, digits]
 
 
 def _level_cases(rng: np.random.Generator) -> list[Case]:

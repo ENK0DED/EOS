@@ -343,6 +343,7 @@ dependencies = [
  "eos-parity",
  "eos-random",
  "eos-scipy",
+ "eos-time",
 ]
 
 [[package]]

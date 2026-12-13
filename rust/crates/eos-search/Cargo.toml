@@ -19,6 +19,7 @@ eos-numeric.workspace = true
 eos-objective.workspace = true
 eos-random.workspace = true
 eos-scipy.workspace = true
+eos-time.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true

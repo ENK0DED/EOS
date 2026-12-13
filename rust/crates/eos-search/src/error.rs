@@ -8,7 +8,8 @@ use eos_numeric::{CreateError, PyException, unchecked};
 /// A failure of a function of the reference.
 ///
 /// The exceptions of the models, the kernel and the objective ([`eos_objective::Error`],
-/// which holds [`eos_models::Error`]), and the `RuntimeError` of `checks.py:check_plan`.
+/// which holds [`eos_models::Error`]), the `RuntimeError` of `checks.py:check_plan` and the
+/// `RecursionError` of `appliances.py:joint_rows`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
     /// An exception of the models, the kernel or the objective, or
@@ -16,6 +17,8 @@ pub enum Error {
     Objective(eos_objective::Error),
     /// `RuntimeError` with its message.
     Runtime(String),
+    /// `RecursionError` with its message.
+    Recursion(String),
 }
 
 impl Error {
@@ -26,6 +29,7 @@ impl Error {
         match self {
             Self::Objective(error) => error.python_type(),
             Self::Runtime(_) => Some("RuntimeError"),
+            Self::Recursion(_) => Some("RecursionError"),
         }
     }
 
@@ -78,7 +82,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Objective(error) => error.fmt(f),
-            Self::Runtime(message) => f.write_str(message),
+            Self::Runtime(message) | Self::Recursion(message) => f.write_str(message),
         }
     }
 }
