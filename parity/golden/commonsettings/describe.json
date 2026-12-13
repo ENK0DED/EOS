@@ -409,6 +409,340 @@
     "model_validators": [],
     "field_serializers": []
    }
+  },
+  {
+   "label": "OptimizationCommonSettings",
+   "args": {
+    "model": "OptimizationCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "interval_sec",
+      "required": false,
+      "default": 3600,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The optimization interval [sec]. Defaults to 3600 seconds (1 hour)",
+       "examples": ["list", 3600, 900]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Literal[900, 3600]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "horizon_hours",
+      "required": false,
+      "default": 24,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "The general time window within which the energy optimization goal shall be achieved [h]. Defaults to 24 hours.",
+       "examples": ["list", 24]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "measurement_max_age_seconds",
+      "required": false,
+      "default": 300,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": "Maximum age of SoC measurements used for configuration-based optimization [s]. Without an explicit SoC or usable measurement, the initial SoC defaults to 0%.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "tail_horizon_hours",
+      "required": false,
+      "default": 48,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Forecast lookahead after the control horizon [h]. No tail commands are issued. Set 0 to disable."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "terminal_value_mode",
+      "required": false,
+      "default": ["enum", "TerminalValueMode", "AUTO"],
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "How to value the energy left in the battery at the end of the control horizon. AUTO solves the forecast tail with an AUTO continuation proxy at its end (or only the proxy if tail is zero); FIXED uses 'terminal_value_euro_per_kwh'. Defaults to AUTO.",
+       "examples": ["list", "AUTO", "FIXED"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "TerminalValueMode",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "terminal_value_euro_per_kwh",
+      "required": false,
+      "default": {"$f64": "0000000000000000", "repr": "0.0"},
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Value assigned to usable battery energy remaining at the end of the optimization horizon [EUR/kWh]. This terminal value is independent of the battery LCOS. Only used with terminal_value_mode = FIXED. Defaults to 0 EUR/kWh.",
+       "examples": [
+        "list",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "terminal_value_window_hours",
+      "required": false,
+      "default": 24,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Length of the trailing window at the effective tail end the AUTO continuation curve is derived from [h]. One day covers a full load and PV cycle. Defaults to 24 hours.",
+       "examples": ["list", 24]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Ge(ge=1)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "penalties",
+      "required": false,
+      "default": null,
+      "factory": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "factory_name": "OptimizationCommonSettings.<lambda>",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Penalty parameters used in fitness evaluation.",
+       "examples": [
+        "list",
+        {
+         "ev_soc_miss": 10
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "dict[str, Union[float, int, str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "search",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "SearchCommonSettings",
+       {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       [],
+       null
+      ],
+      "factory_name": "SearchCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "OHMRAKEL42 optimizer configuration.",
+       "examples": [
+        "list",
+        {
+         "time_budget_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+         "effort": "NORMAL"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "SearchCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "self_consumption_interpolator",
+      "required": false,
+      "default": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "How the inverter's self-consumption probability table is evaluated [scipy | numpy]. 'scipy' (default) uses scipy.interpolate. 'numpy' gives the same values without importing SciPy, which saves about 35 MB RSS after the first optimization run (useful on devices with little RAM); a run takes about 2.5 % longer.",
+       "examples": ["list", "scipy", "numpy"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "GridInterpolatorBackend",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "horizon",
+      "return_type": "int",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Number of optimization steps.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "keys",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "The keys of the solution.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "normalize_legacy_settings",
+      "mode": "before"
+     }
+    ],
+    "field_serializers": []
+   }
   }
  ]
 }

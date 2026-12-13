@@ -11,10 +11,12 @@
 //! - [`logsettings`][]: `core/logsettings.py` and `core/logabc.py`.
 //! - [`utils`][]: `UtilsCommonSettings` of `utils/utils.py`.
 //! - [`searchsettings`][]: `optimization/searchsettings.py`.
+//! - [`optimization`][]: `optimization/optimization.py` without `OptimizationSolution`.
 
 pub mod configabc;
 pub mod emsettings;
 pub mod logsettings;
+pub mod optimization;
 pub mod runtime;
 pub mod searchsettings;
 pub mod utils;

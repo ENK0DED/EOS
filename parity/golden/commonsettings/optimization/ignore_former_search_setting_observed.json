@@ -1,0 +1,296 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/optimization/ignore_former_search_setting_observed",
+ "function": "parity.targets.commonsettings:ignore_former_search_setting_observed",
+ "description": "ignore_former_search_setting: the check of the value, the warning once per path and an unknown path.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "algorithm 'GENETIC'",
+   "args": {
+    "path": "algorithm",
+    "value": "GENETIC",
+    "context": null
+   },
+   "result": {
+    "ok": null,
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm 'OHMRAKEL42'",
+   "args": {
+    "path": "algorithm",
+    "value": "OHMRAKEL42",
+    "context": null
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "algorithm None",
+   "args": {
+    "path": "algorithm",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": null,
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":null,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm 'x'",
+   "args": {
+    "path": "algorithm",
+    "value": "x",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": "x",
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"x\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic/seed 0",
+   "args": {
+    "path": "genetic/seed",
+    "value": 0,
+    "context": null
+   },
+   "result": {
+    "ok": null,
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/seed"]
+   }
+  },
+  {
+   "label": "genetic/seed None",
+   "args": {
+    "path": "genetic/seed",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "genetic/seed -1",
+   "args": {
+    "path": "genetic/seed",
+    "value": -1,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -1,
+       "ctx": {
+        "ge": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic/pin_workers 'OHMRAKEL42'",
+   "args": {
+    "path": "genetic/pin_workers",
+    "value": "OHMRAKEL42",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "bool",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid boolean, unable to interpret input",
+       "input": "OHMRAKEL42",
+       "url": "https://errors.pydantic.dev/2.14/v/bool_parsing"
+      }
+     ],
+     "str": "1 validation error for bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='OHMRAKEL42', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"OHMRAKEL42\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic/pin_workers True",
+   "args": {
+    "path": "genetic/pin_workers",
+    "value": true,
+    "context": null
+   },
+   "result": {
+    "ok": null,
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/pin_workers is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/pin_workers"]
+   }
+  },
+  {
+   "label": "genetic0/workers 1",
+   "args": {
+    "path": "genetic0/workers",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["KeyError", "'genetic0/workers'"]
+   }
+  },
+  {
+   "label": "unknown 1",
+   "args": {
+    "path": "unknown",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["KeyError", "'unknown'"]
+   }
+  },
+  {
+   "label": " None",
+   "args": {
+    "path": "",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["KeyError", "''"]
+   }
+  },
+  {
+   "label": "known path",
+   "args": {
+    "path": "genetic/seed",
+    "value": 1,
+    "context": {
+     "ignored": ["genetic/seed"]
+    }
+   },
+   "result": {
+    "ok": null,
+    "ignored": ["genetic/seed"]
+   }
+  },
+  {
+   "label": "other path known",
+   "args": {
+    "path": "genetic/seed",
+    "value": 1,
+    "context": {
+     "ignored": ["genetic0/seed"]
+    }
+   },
+   "result": {
+    "ok": null,
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/seed", "genetic0/seed"]
+   }
+  }
+ ]
+}

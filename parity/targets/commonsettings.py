@@ -31,7 +31,10 @@ from akkudoktoreos.config.configabc import ConfigSaveMode, ConfigScope, Settings
 from akkudoktoreos.core import emsettings
 from akkudoktoreos.core.emsettings import EnergyManagementCommonSettings, EnergyManagementMode
 from akkudoktoreos.core.logsettings import LoggingCommonSettings
+from akkudoktoreos.optimization import optimization
+from akkudoktoreos.optimization.optimization import OptimizationCommonSettings, TerminalValueMode
 from akkudoktoreos.optimization.searchsettings import SearchCommonSettings, SearchEffort
+from akkudoktoreos.utils.gridinterpolator import GridInterpolatorBackend
 from akkudoktoreos.utils.utils import UtilsCommonSettings
 from parity.case import Case
 from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
@@ -45,10 +48,19 @@ MODELS: dict[str, type[BaseModel]] = {
         LoggingCommonSettings,
         UtilsCommonSettings,
         SearchCommonSettings,
+        OptimizationCommonSettings,
     )
 }
 ENUMS: dict[str, Any] = {
-    cls.__name__: cls for cls in (ConfigSaveMode, ConfigScope, EnergyManagementMode, SearchEffort)
+    cls.__name__: cls
+    for cls in (
+        ConfigSaveMode,
+        ConfigScope,
+        EnergyManagementMode,
+        SearchEffort,
+        TerminalValueMode,
+        GridInterpolatorBackend,
+    )
 }
 
 # The variables of the environment a call may set; the recorder's environment has none.
@@ -73,18 +85,55 @@ class _Stub:
             setattr(self, name, value)
 
 
+def _get_ems(spec: dict[str, Any] | None) -> Any:
+    """Return a stand-in of ``get_ems`` of the optimization.
+
+    ``None`` raises as ``get_ems`` of an EMS that does not exist; ``{"solution": None}``
+    is an EMS without a solution; ``{"columns": [...]}`` one whose solution has these
+    columns; ``{"raises": message}`` one whose ``optimization_solution()`` raises
+    ``RuntimeError(message)``.
+    """
+
+    def get_ems() -> Any:
+        if spec is None:
+            raise RuntimeError("EMS not initialized")
+        if "raises" in spec:
+
+            def optimization_solution() -> Any:
+                raise RuntimeError(spec["raises"])
+
+        elif "columns" in spec:
+            frame = _Stub(columns=_Stub(tolist=lambda: list(spec["columns"])))
+            solution = _Stub(solution=_Stub(to_dataframe=lambda: frame))
+
+            def optimization_solution() -> Any:
+                return solution
+
+        else:
+
+            def optimization_solution() -> Any:
+                return None
+
+        return _Stub(optimization_solution=optimization_solution)
+
+    return get_ems
+
+
 @contextlib.contextmanager
 def _runtime(context: dict[str, Any] | None) -> Iterator[dict[str, list[Any]]]:
     """Set what the models read from outside for one call and observe what they do.
 
     ``context`` holds ``env`` (variables to set), ``config`` (``None`` for no configuration,
-    else ``{"data_output_path": text or None}``), ``ems`` and ``documentation`` (for the
-    optimization, see ``_ems``). Yields the observations: ``logs`` (level and message of
-    every loguru record), ``lookups`` (each name given to ``gethostbyname`` and its answer)
-    and ``users`` (each name given to ``getpwnam`` and its answer).
+    else ``{"data_output_path": text or None}``), ``ems`` (see ``_get_ems``),
+    ``documentation`` (what ``documentation_mode()`` returns) and ``ignored`` (the paths
+    ``_ignored_search_settings`` of the optimization holds at the start). Yields the
+    observations: ``logs`` (level and message of every loguru record), ``lookups`` (each
+    name given to ``gethostbyname`` and its answer), ``users`` (each name given to
+    ``getpwnam`` and its answer) and ``ignored`` (``_ignored_search_settings`` at the end,
+    sorted).
     """
     context = context or {}
-    observed: dict[str, list[Any]] = {"logs": [], "lookups": [], "users": []}
+    observed: dict[str, list[Any]] = {"logs": [], "lookups": [], "users": [], "ignored": []}
 
     def sink(message: Any) -> None:
         record = message.record
@@ -134,11 +183,22 @@ def _runtime(context: dict[str, Any] | None) -> Iterator[dict[str, list[Any]]]:
     saved_getpwnam = pwd.getpwnam
     socket.gethostbyname = gethostbyname
     pwd.getpwnam = getpwnam
+    saved_documentation_mode = optimization.documentation_mode
+    saved_get_ems = optimization.get_ems
+    documentation = bool(context.get("documentation", False))
+    optimization.documentation_mode = lambda: documentation
+    optimization.get_ems = _get_ems(context.get("ems"))
+    optimization._ignored_search_settings.clear()
+    optimization._ignored_search_settings.update(context.get("ignored", []))
     handler = logger.add(sink, level=0, format="{message}")
     try:
         yield observed
     finally:
         logger.remove(handler)
+        observed["ignored"] = sorted(optimization._ignored_search_settings)
+        optimization._ignored_search_settings.clear()
+        optimization.documentation_mode = saved_documentation_mode
+        optimization.get_ems = saved_get_ems
         socket.gethostbyname = saved_lookup
         pwd.getpwnam = saved_getpwnam
         SettingsBaseModel.config = saved_config
@@ -253,6 +313,68 @@ def logging_levels() -> list[str]:
 def enum_members(name: str) -> list[list[Any]]:
     """Return the names and values of the members of the enum class named ``name``."""
     return [[member.name, member.value] for member in ENUMS[name]]
+
+
+def _observed_call(call: Any, context: Any) -> dict[str, Any]:
+    """Run ``call`` in the runtime of ``context``; return its result or exception encoded.
+
+    A ``ValidationError`` is ``error``, another exception ``raised`` (class and message),
+    with the observations.
+    """
+    with _runtime(context) as observed:
+        try:
+            outcome: dict[str, Any] = {"ok": encode(call())}
+        except ValidationError as error:
+            outcome = {"error": error_outcome(error)}
+        except Exception as error:
+            outcome = {"raised": [type(error).__name__, str(error)]}
+    return _with_observed(outcome, observed)
+
+
+def normalize_optimization_settings_observed(
+    value: Any, migration: bool, context: Any = None
+) -> dict[str, Any]:
+    """Return ``normalize_optimization_settings(value, migration)`` with logs and the set."""
+    return _observed_call(
+        lambda: optimization.normalize_optimization_settings(
+            decode(value, ENUMS, MODELS), migration=migration
+        ),
+        context,
+    )
+
+
+def client_optimization_settings_observed(value: Any, context: Any = None) -> dict[str, Any]:
+    """Return ``client_optimization_settings(value)`` with logs and the set."""
+    return _observed_call(
+        lambda: optimization.client_optimization_settings(decode(value, ENUMS, MODELS)), context
+    )
+
+
+def former_planning_values_observed(section: str, former: Any) -> dict[str, Any]:
+    """Return ``former_planning_values(section, former)`` or its exception."""
+    return _observed_call(
+        lambda: optimization.former_planning_values(section, decode(former, ENUMS, MODELS)),
+        None,
+    )
+
+
+def ignore_former_search_setting_observed(
+    path: str, value: Any, context: Any = None
+) -> dict[str, Any]:
+    """Return ``ignore_former_search_setting(path, value)`` with logs and the set."""
+    return _observed_call(
+        lambda: optimization.ignore_former_search_setting(path, decode(value, ENUMS, MODELS)),
+        context,
+    )
+
+
+def optimization_constants() -> dict[str, Any]:
+    """Return the module constants of the optimization settings."""
+    return {
+        "FORMER_PLANNING_FIELDS": list(optimization.FORMER_PLANNING_FIELDS),
+        "GENETIC0_MEASUREMENT_MAX_AGE_SECONDS": optimization.GENETIC0_MEASUREMENT_MAX_AGE_SECONDS,
+        "FORMER_SEARCH_SETTINGS": list(optimization.FORMER_SEARCH_SETTINGS),
+    }
 
 
 # --------------------------------------------------------------------------------------
@@ -506,6 +628,325 @@ def _base_cases() -> list[Case]:
     return cases
 
 
+OPTIMIZATION_FIELDS = [
+    "interval_sec",
+    "horizon_hours",
+    "measurement_max_age_seconds",
+    "tail_horizon_hours",
+    "terminal_value_mode",
+    "terminal_value_euro_per_kwh",
+    "terminal_value_window_hours",
+    "penalties",
+    "search",
+    "self_consumption_interpolator",
+]
+
+SEARCH_INSTANCE = SearchCommonSettings(effort=SearchEffort.LOW)
+
+# Inputs of normalize_optimization_settings and of the model validator: former sections,
+# their search settings and the keys of 0.4.0rc3 and before, with values of every kind.
+LEGACY_INPUTS: list[tuple[str, Any]] = [
+    ("empty", {}),
+    ("current keys", {"interval_sec": 900, "horizon_hours": 12, "penalties": {"a": 1}}),
+    ("algorithm GENETIC", {"algorithm": "GENETIC"}),
+    ("algorithm OHMRAKEL42", {"algorithm": "OHMRAKEL42"}),
+    ("algorithm None", {"algorithm": None}),
+    ("algorithm lower", {"algorithm": "genetic"}),
+    ("algorithm 1", {"algorithm": 1}),
+    ("algorithm GENETIC0", {"algorithm": "GENETIC0"}),
+    (
+        "algorithm GENETIC0 with values",
+        {
+            "algorithm": "GENETIC0",
+            "genetic0": {
+                "penalties": '{"ev_soc_miss": 3}',
+                "horizon_hours": 5,
+                "individuals": 300,
+                "interval_sec": 900,
+                "tail_horizon_hours": 0,
+            },
+            "genetic": {"horizon_hours": 7},
+        },
+    ),
+    (
+        "algorithm GENETIC0 user values",
+        {"algorithm": "GENETIC0", "interval_sec": 900, "measurement_max_age_seconds": 60},
+    ),
+    (
+        "genetic planning",
+        {
+            "genetic": {
+                "interval_sec": 900,
+                "horizon_hours": 12,
+                "tail_horizon_hours": 6,
+                "measurement_max_age_seconds": 30,
+                "terminal_value_mode": "FIXED",
+                "terminal_value_euro_per_kwh": 0.1,
+                "terminal_value_window_hours": 6,
+                "penalties": {"ev_soc_miss": 1},
+                "unknown": 1,
+            }
+        },
+    ),
+    ("genetic beside current", {"horizon_hours": 30, "genetic": {"horizon_hours": 12}}),
+    ("genetic penalties text", {"genetic": {"penalties": '{"a": 2.5}'}}),
+    ("genetic penalties text str", {"genetic": {"penalties": '"abc"'}}),
+    ("genetic penalties not json", {"genetic": {"penalties": "[1"}}),
+    ("genetic penalties empty text", {"genetic": {"penalties": ""}}),
+    ("genetic penalties number", {"genetic": {"penalties": 5}}),
+    ("genetic0 penalties without algorithm", {"genetic0": {"penalties": {"a": 1}}}),
+    (
+        "genetic search settings",
+        {
+            "genetic": {
+                "individuals": 300,
+                "generations": 400,
+                "seed": 0,
+                "fitness_cache_max_entries": 0,
+                "workers": 2,
+                "pin_workers": False,
+            }
+        },
+    ),
+    ("genetic individuals 9", {"genetic": {"individuals": 9}}),
+    ("genetic individuals None", {"genetic": {"individuals": None}}),
+    ("genetic individuals text", {"genetic": {"individuals": " 12 "}}),
+    ("genetic individuals 10.0", {"genetic": {"individuals": 10.0}}),
+    ("genetic individuals 10.5", {"genetic": {"individuals": 10.5}}),
+    ("genetic seed -1", {"genetic": {"seed": -1}}),
+    ("genetic seed True", {"genetic": {"seed": True}}),
+    ("genetic workers 0", {"genetic": {"workers": "0"}}),
+    ("genetic pin_workers yes", {"genetic": {"pin_workers": "yes"}}),
+    ("genetic pin_workers None", {"genetic": {"pin_workers": None}}),
+    ("genetic pin_workers 2", {"genetic": {"pin_workers": 2}}),
+    ("genetic0 individuals 3", {"genetic0": {"individuals": 3}}),
+    ("genetic0 workers", {"genetic0": {"workers": 0}}),
+    ("genetic str", {"genetic": "abc"}),
+    ("genetic str with name", {"genetic": "my penalties"}),
+    ("genetic list", {"genetic": ["x"]}),
+    ("genetic list with name", {"genetic": ["penalties"]}),
+    ("genetic tuple with name", {"genetic": ("interval_sec",)}),
+    ("genetic set with name", {"genetic": {"penalties"}}),
+    ("genetic frozenset with name", {"genetic": frozenset({"penalties"})}),
+    ("genetic set", {"genetic": {"x"}}),
+    ("genetic int", {"genetic": 5}),
+    ("genetic float", {"genetic": 0.5}),
+    ("genetic True", {"genetic": True}),
+    ("genetic bytes", {"genetic": b"x"}),
+    ("genetic model", {"genetic": SEARCH_INSTANCE}),
+    ("genetic enum", {"genetic": SearchEffort.NORMAL}),
+    ("genetic 0", {"genetic": 0}),
+    ("genetic empty str", {"genetic": ""}),
+    ("genetic None", {"genetic": None}),
+    ("genetic0 str with name", {"algorithm": "GENETIC0", "genetic0": "penalties"}),
+    ("genetic0 not used str", {"genetic0": "penalties"}),
+    ("hours", {"hours": 12}),
+    ("hours with genetic", {"hours": 12, "genetic": {"x": 1}}),
+    ("hours with empty genetic0", {"hours": 12, "genetic0": {}}),
+    ("hours with algorithm", {"hours": 12, "algorithm": "GENETIC"}),
+    ("hours and horizon_hours", {"hours": 12, "horizon_hours": 6}),
+    ("interval", {"interval": 900}),
+    ("interval and interval_sec", {"interval": 900, "interval_sec": 3600}),
+    ("interval classic", {"interval": 900, "hours": 3}),
+    ("penalty", {"penalty": 5}),
+    ("penalty and penalties", {"penalty": 5, "penalties": {"a": 1}}),
+    ("penalty str", {"penalty": " 1_0 "}),
+    ("penalty str bad", {"penalty": "abc"}),
+    ("penalty str nan", {"penalty": "nan"}),
+    ("penalty str 1e400", {"penalty": "1e400"}),
+    ("penalty True", {"penalty": True}),
+    ("penalty float", {"penalty": 2.5}),
+    ("penalty None", {"penalty": None}),
+    ("penalty list", {"penalty": [1]}),
+    ("penalty dict", {"penalty": {}}),
+    ("penalty huge", {"penalty": 10**400}),
+    ("penalty 2**63", {"penalty": 2**63 + 1}),
+    ("penalty enum", {"penalty": SearchEffort.LOW}),
+    ("penalty model", {"penalty": SEARCH_INSTANCE}),
+    ("key order", {"z": 1, "penalty": 2, "interval": 900, "a": 3, "hours": 1}),
+    ("int key", {1: 2}),
+    (
+        "every former key",
+        {
+            "algorithm": "GENETIC",
+            "genetic": {"individuals": 300, "penalties": {"x": 1}},
+            "genetic0": {"seed": 5},
+            "interval": 900,
+            "hours": 5,
+            "penalty": 2,
+        },
+    ),
+]
+
+
+def _optimization_cases() -> list[Case]:
+    model = "OptimizationCommonSettings"
+    case = _validate_case("optimization", model, OPTIMIZATION_FIELDS)
+    for label, value in LEGACY_INPUTS:
+        case.call(f"legacy {label}", model, encode(value), "python")
+    case.call(
+        "legacy ignored before",
+        model,
+        {"algorithm": "GENETIC"},
+        "python",
+        {"ignored": ["algorithm"]},
+    )
+    case.call(
+        "legacy json",
+        model,
+        '{"algorithm": "GENETIC0", "genetic0": {"penalties": "{\\"a\\": 1}"}, "hours": 3}',
+        "json",
+    )
+    for value in [{"a": 1}, {"a": "1"}, {"a": 1.5}, {"a": True}, {"a": None}, {"a": [1]}]:
+        case.call(f"penalties {value!r}", model, encode({"penalties": value}), "python")
+    case.call("penalties int key", model, encode({"penalties": {1: 1}}), "python")
+    case.call("penalties json", model, '{"penalties": {"a": 1, "b": 1.0, "c": "x"}}', "json")
+    for value in [{"effort": "LOW"}, {"time_budget_seconds": 0}, SEARCH_INSTANCE]:
+        case.call(f"search {value!r}", model, encode({"search": value}), "python")
+    for hours in [0, 1, 7, 2**53 + 1, 2**63, 10**300, 10**305]:
+        for interval in [900, 3600]:
+            case.call(
+                f"horizon {hours} {interval}",
+                model,
+                encode({"horizon_hours": hours, "interval_sec": interval}),
+                "python",
+            )
+    for label, context in [
+        ("documentation", {"documentation": True, "ems": {"columns": ["b"]}}),
+        ("no solution", {"ems": {"solution": None}}),
+        ("columns", {"ems": {"columns": ["b", "a", "b", "é", "Z", "a1"]}}),
+        ("no columns", {"ems": {"columns": []}}),
+    ]:
+        case.call(f"keys {label}", model, {}, "python", context)
+
+    assign_case = Case(
+        "commonsettings/optimization/assign",
+        assign,
+        "Assignment to the fields of OptimizationCommonSettings, with the legacy model "
+        "validator on assignment, and to the computed fields.",
+    )
+    for field, value in [
+        ("interval_sec", 900),
+        ("interval_sec", "900"),
+        ("interval_sec", 901),
+        ("horizon_hours", -1),
+        ("horizon_hours", 48),
+        ("penalties", {"x": 1}),
+        ("search", {"effort": "HIGH"}),
+        ("terminal_value_mode", "fixed"),
+        ("terminal_value_mode", "FIXED"),
+        ("self_consumption_interpolator", "numpy"),
+        ("horizon", 5),
+        ("keys", []),
+        ("hours", 5),
+        ("interval", 900),
+        ("algorithm", "GENETIC"),
+        ("genetic", {"individuals": 300}),
+    ]:
+        assign_case.call(f"{field} {value!r}", model, {}, field, encode(value))
+
+    normalize = Case(
+        "commonsettings/optimization/normalize_optimization_settings_observed",
+        normalize_optimization_settings_observed,
+        "normalize_optimization_settings with and without migration: former sections, "
+        "their search settings and keys of every kind, with the warnings and the set of "
+        "ignored settings.",
+    )
+    for value in [None, 5, "abc", [1], SEARCH_INSTANCE]:
+        normalize.call(f"not a dict {value!r}", encode(value), True)
+    for label, value in LEGACY_INPUTS:
+        for migration in (True, False):
+            normalize.call(f"{label} migration {migration}", encode(value), migration)
+    normalize.call(
+        "ignored before",
+        {"algorithm": "GENETIC", "genetic": {"seed": 1}},
+        True,
+        {"ignored": ["genetic/seed"]},
+    )
+    client = Case(
+        "commonsettings/optimization/client_optimization_settings_observed",
+        client_optimization_settings_observed,
+        "client_optimization_settings: normalize_optimization_settings without migration.",
+    )
+    for label, value in LEGACY_INPUTS[:12]:
+        client.call(label, encode(value))
+    former = Case(
+        "commonsettings/optimization/former_planning_values_observed",
+        former_planning_values_observed,
+        "former_planning_values of a former section, of either name and another.",
+    )
+    full = {
+        "interval_sec": 900,
+        "horizon_hours": 5,
+        "penalties": '{"x": 1}',
+        "individuals": 3,
+        "measurement_max_age_seconds": 1,
+    }
+    for section in ["genetic", "genetic0", "other"]:
+        former.call(f"{section} full", section, full)
+        former.call(f"{section} empty", section, {})
+        former.call(f"{section} penalties bad", section, {"penalties": "x"})
+        former.call(f"{section} str", section, "horizon_hours")
+    ignore = Case(
+        "commonsettings/optimization/ignore_former_search_setting_observed",
+        ignore_former_search_setting_observed,
+        "ignore_former_search_setting: the check of the value, the warning once per path "
+        "and an unknown path.",
+    )
+    for path, value in [
+        ("algorithm", "GENETIC"),
+        ("algorithm", "OHMRAKEL42"),
+        ("algorithm", None),
+        ("algorithm", "x"),
+        ("genetic/seed", 0),
+        ("genetic/seed", None),
+        ("genetic/seed", -1),
+        ("genetic/pin_workers", "OHMRAKEL42"),
+        ("genetic/pin_workers", True),
+        ("genetic0/workers", 1),
+        ("unknown", 1),
+        ("", None),
+    ]:
+        ignore.call(f"{path} {value!r}", path, encode(value))
+    ignore.call("known path", "genetic/seed", 1, {"ignored": ["genetic/seed"]})
+    ignore.call("other path known", "genetic/seed", 1, {"ignored": ["genetic0/seed"]})
+    paths = Case(
+        "commonsettings/optimization/planning_setting_path",
+        optimization.planning_setting_path,
+        "planning_setting_path: paths of the former sections, of the settings that still "
+        "plan and of others.",
+    )
+    for path in [
+        "optimization/genetic/interval_sec",
+        "/optimization/genetic/horizon_hours/",
+        "//optimization/genetic/penalties/ev_soc_miss//",
+        "optimization/genetic/individuals",
+        "optimization/genetic0/penalties",
+        "optimization/genetic0/penalties/x",
+        "optimization/genetic0/horizon_hours",
+        "optimization/genetic",
+        "optimization/genetic/",
+        "optimization//genetic/interval_sec",
+        "Optimization/genetic/interval_sec",
+        " optimization/genetic/interval_sec",
+        "optimization/genetic/interval_sec ",
+        "devices/genetic/interval_sec",
+        "optimization/search/effort",
+        "",
+        "/",
+        "///",
+    ]:
+        paths.call(repr(path), path)
+    constants = Case(
+        "commonsettings/optimization/optimization_constants",
+        optimization_constants,
+        "FORMER_PLANNING_FIELDS, GENETIC0_MEASUREMENT_MAX_AGE_SECONDS and the paths of "
+        "FORMER_SEARCH_SETTINGS.",
+    )
+    constants.call("constants")
+    return [case, assign_case, normalize, client, former, ignore, paths, constants]
+
+
 DUMP_OPTIONS: list[tuple[str, dict[str, Any]]] = [
     ("plain", {}),
     ("json mode", {"mode": "json"}),
@@ -556,6 +997,21 @@ def _dump_cases() -> list[Case]:
             ("defaults", {}),
             ("values", {"time_budget_seconds": 0.1, "effort": "HIGH"}),
         ],
+        "OptimizationCommonSettings": [
+            ("defaults", {}),
+            (
+                "values",
+                {
+                    "interval_sec": 900,
+                    "horizon_hours": 12,
+                    "terminal_value_mode": "FIXED",
+                    "penalties": {"a": 1, "b": 2.0, "c": "x"},
+                    "search": {"effort": "HIGH"},
+                    "self_consumption_interpolator": "numpy",
+                },
+            ),
+            ("legacy", {"algorithm": "GENETIC0", "hours": 3}),
+        ],
     }
     for model, samples in data.items():
         for sample, values in samples:
@@ -581,6 +1037,24 @@ def _dump_cases() -> list[Case]:
         {},
         {"exclude_defaults": True},
         {"env": {"HASSIO_TOKEN": "t"}},
+    )
+    for label, context in [
+        ("columns", {"ems": {"columns": ["y", "x"]}}),
+        ("raises", {"ems": {"raises": "no solution"}}),
+        ("documentation", {"documentation": True, "ems": {"raises": "never"}}),
+    ]:
+        case.call(
+            f"OptimizationCommonSettings keys {label}",
+            "OptimizationCommonSettings",
+            {},
+            {},
+            context,
+        )
+    case.call(
+        "OptimizationCommonSettings huge horizon",
+        "OptimizationCommonSettings",
+        encode({"horizon_hours": 10**400}),
+        {},
     )
     return [case]
 
@@ -652,6 +1126,7 @@ def record() -> list[Case]:
         *_ems_cases(),
         *_logging_cases(),
         *_search_cases(),
+        *_optimization_cases(),
         *_dump_cases(),
         *_module_cases(),
         _describe_case(),

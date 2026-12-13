@@ -86,6 +86,11 @@ pub struct Runtime {
     pub environment: Arc<dyn Environment>,
     /// `SettingsBaseModel.config`; `None` is the class variable's default `None`.
     pub config: Option<Arc<dyn SettingsConfig>>,
+    /// `documentation_mode()` of `core/coreabc.py` (`ConfigEOS.documentation_mode()`).
+    // WAITING (eos-cache): the flag of the configuration singleton.
+    pub documentation_mode: bool,
+    /// `get_ems()`; `None` where it raises (no EMS yet).
+    pub ems: Option<Arc<dyn EnergyManagement>>,
     /// loguru's `logger`.
     pub log: Arc<dyn LogSink>,
 }
@@ -97,6 +102,8 @@ impl Runtime {
         Self {
             environment: Arc::new(ProcessEnvironment),
             config: None,
+            documentation_mode: false,
+            ems: None,
             log: Arc::new(DiscardLog),
         }
     }
@@ -108,6 +115,19 @@ impl std::fmt::Debug for Runtime {
             .field("config", &self.config.is_some())
             .finish_non_exhaustive()
     }
+}
+
+/// The energy management singleton (`get_ems()` of `core/coreabc.py`), as far as the
+/// settings read it.
+// WAITING (eos-cache): the EMS singleton and `OptimizationSolution` with its data frame.
+pub trait EnergyManagement: Send + Sync {
+    /// `ems.optimization_solution()`: `None` without a solution, else the column names of
+    /// `solution.solution.to_dataframe()` in their order.
+    ///
+    /// # Errors
+    ///
+    /// The exception the EMS raises; the computed field `keys` lets it propagate.
+    fn optimization_solution_columns(&self) -> Result<Option<Vec<String>>, PyErrorValue>;
 }
 
 /// The runtime of the process; `None` until one is installed.

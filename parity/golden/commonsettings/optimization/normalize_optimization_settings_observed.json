@@ -1,0 +1,3163 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/optimization/normalize_optimization_settings_observed",
+ "function": "parity.targets.commonsettings:normalize_optimization_settings_observed",
+ "description": "normalize_optimization_settings with and without migration: former sections, their search settings and keys of every kind, with the warnings and the set of ignored settings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "not a dict None",
+   "args": {
+    "value": null,
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "not a dict 5",
+   "args": {
+    "value": 5,
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": 5
+   }
+  },
+  {
+   "label": "not a dict 'abc'",
+   "args": {
+    "value": "abc",
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": "abc"
+   }
+  },
+  {
+   "label": "not a dict [1]",
+   "args": {
+    "value": ["list", 1],
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": ["list", 1]
+   }
+  },
+  {
+   "label": "not a dict SearchCommonSettings(time_budget_seconds=None, effort='LOW')",
+   "args": {
+    "value": [
+     "model",
+     "SearchCommonSettings",
+     {
+      "time_budget_seconds": null,
+      "effort": "LOW"
+     },
+     ["effort"],
+     null
+    ],
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": [
+     "model",
+     "SearchCommonSettings",
+     {
+      "time_budget_seconds": null,
+      "effort": "LOW"
+     },
+     ["effort"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "empty migration True",
+   "args": {
+    "value": {},
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "empty migration False",
+   "args": {
+    "value": {},
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "current keys migration True",
+   "args": {
+    "value": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "penalties": {
+      "a": 1
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "penalties": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "current keys migration False",
+   "args": {
+    "value": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "penalties": {
+      "a": 1
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "penalties": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm GENETIC migration True",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC migration False",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm OHMRAKEL42 migration True",
+   "args": {
+    "value": {
+     "algorithm": "OHMRAKEL42"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "algorithm OHMRAKEL42 migration False",
+   "args": {
+    "value": {
+     "algorithm": "OHMRAKEL42"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "algorithm None migration True",
+   "args": {
+    "value": {
+     "algorithm": null
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": null,
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":null,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm None migration False",
+   "args": {
+    "value": {
+     "algorithm": null
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": null,
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":null,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm lower migration True",
+   "args": {
+    "value": {
+     "algorithm": "genetic"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": "genetic",
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value='genetic', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"genetic\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm lower migration False",
+   "args": {
+    "value": {
+     "algorithm": "genetic"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": "genetic",
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value='genetic', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"genetic\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm 1 migration True",
+   "args": {
+    "value": {
+     "algorithm": 1
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": 1,
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm 1 migration False",
+   "args": {
+    "value": {
+     "algorithm": 1
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": 1,
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 migration True",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 3600,
+     "measurement_max_age_seconds": 86400
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 migration False",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 with values migration True",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "genetic0": {
+      "penalties": "{\"ev_soc_miss\": 3}",
+      "horizon_hours": 5,
+      "individuals": 300,
+      "interval_sec": 900,
+      "tail_horizon_hours": 0
+     },
+     "genetic": {
+      "horizon_hours": 7
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "tail_horizon_hours": 0,
+     "penalties": {
+      "ev_soc_miss": 3
+     },
+     "measurement_max_age_seconds": 86400
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic0/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm", "genetic0/individuals"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 with values migration False",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "genetic0": {
+      "penalties": "{\"ev_soc_miss\": 3}",
+      "horizon_hours": 5,
+      "individuals": 300,
+      "interval_sec": 900,
+      "tail_horizon_hours": 0
+     },
+     "genetic": {
+      "horizon_hours": 7
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "tail_horizon_hours": 0,
+     "penalties": {
+      "ev_soc_miss": 3
+     }
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic0/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm", "genetic0/individuals"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 user values migration True",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "interval_sec": 900,
+     "measurement_max_age_seconds": 60
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "measurement_max_age_seconds": 60
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 user values migration False",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "interval_sec": 900,
+     "measurement_max_age_seconds": 60
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "measurement_max_age_seconds": 60
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "genetic planning migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "tail_horizon_hours": 6,
+      "measurement_max_age_seconds": 30,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "terminal_value_window_hours": 6,
+      "penalties": {
+       "ev_soc_miss": 1
+      },
+      "unknown": 1
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "tail_horizon_hours": 6,
+     "measurement_max_age_seconds": 30,
+     "terminal_value_mode": "FIXED",
+     "terminal_value_euro_per_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "terminal_value_window_hours": 6,
+     "penalties": {
+      "ev_soc_miss": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic planning migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "tail_horizon_hours": 6,
+      "measurement_max_age_seconds": 30,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "terminal_value_window_hours": 6,
+      "penalties": {
+       "ev_soc_miss": 1
+      },
+      "unknown": 1
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "tail_horizon_hours": 6,
+     "measurement_max_age_seconds": 30,
+     "terminal_value_mode": "FIXED",
+     "terminal_value_euro_per_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "terminal_value_window_hours": 6,
+     "penalties": {
+      "ev_soc_miss": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic beside current migration True",
+   "args": {
+    "value": {
+     "horizon_hours": 30,
+     "genetic": {
+      "horizon_hours": 12
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 30
+    }
+   }
+  },
+  {
+   "label": "genetic beside current migration False",
+   "args": {
+    "value": {
+     "horizon_hours": 30,
+     "genetic": {
+      "horizon_hours": 12
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 30
+    }
+   }
+  },
+  {
+   "label": "genetic penalties text migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": "{\"a\": 2.5}"
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "a": {"$f64": "4004000000000000", "repr": "2.5"}
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic penalties text migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": "{\"a\": 2.5}"
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "a": {"$f64": "4004000000000000", "repr": "2.5"}
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic penalties text str migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": "\"abc\""
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": "abc"
+    }
+   }
+  },
+  {
+   "label": "genetic penalties text str migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": "\"abc\""
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": "abc"
+    }
+   }
+  },
+  {
+   "label": "genetic penalties not json migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": "[1"
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["JSONDecodeError", "Expecting ',' delimiter: line 1 column 3 (char 2)"]
+   }
+  },
+  {
+   "label": "genetic penalties not json migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": "[1"
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["JSONDecodeError", "Expecting ',' delimiter: line 1 column 3 (char 2)"]
+   }
+  },
+  {
+   "label": "genetic penalties empty text migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": ""
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"]
+   }
+  },
+  {
+   "label": "genetic penalties empty text migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": ""
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"]
+   }
+  },
+  {
+   "label": "genetic penalties number migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": 5
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": 5
+    }
+   }
+  },
+  {
+   "label": "genetic penalties number migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "penalties": 5
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": 5
+    }
+   }
+  },
+  {
+   "label": "genetic0 penalties without algorithm migration True",
+   "args": {
+    "value": {
+     "genetic0": {
+      "penalties": {
+       "a": 1
+      }
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic0 penalties without algorithm migration False",
+   "args": {
+    "value": {
+     "genetic0": {
+      "penalties": {
+       "a": 1
+      }
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic search settings migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": 300,
+      "generations": 400,
+      "seed": 0,
+      "fitness_cache_max_entries": 0,
+      "workers": 2,
+      "pin_workers": false
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/generations is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/fitness_cache_max_entries is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/workers is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/pin_workers is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/fitness_cache_max_entries", "genetic/generations", "genetic/individuals", "genetic/pin_workers", "genetic/seed", "genetic/workers"]
+   }
+  },
+  {
+   "label": "genetic search settings migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": 300,
+      "generations": 400,
+      "seed": 0,
+      "fitness_cache_max_entries": 0,
+      "workers": 2,
+      "pin_workers": false
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/generations is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/fitness_cache_max_entries is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/workers is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/pin_workers is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/fitness_cache_max_entries", "genetic/generations", "genetic/individuals", "genetic/pin_workers", "genetic/seed", "genetic/workers"]
+   }
+  },
+  {
+   "label": "genetic individuals 9 migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": 9
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 10",
+       "input": 9,
+       "ctx": {
+        "ge": 10
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 10 [type=greater_than_equal, input_value=9, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 10\",\"input\":9,\"ctx\":{\"ge\":10},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic individuals 9 migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": 9
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 10",
+       "input": 9,
+       "ctx": {
+        "ge": 10
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 10 [type=greater_than_equal, input_value=9, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 10\",\"input\":9,\"ctx\":{\"ge\":10},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic individuals None migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": null
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic individuals None migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": null
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic individuals text migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": " 12 "
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/individuals"]
+   }
+  },
+  {
+   "label": "genetic individuals text migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": " 12 "
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/individuals"]
+   }
+  },
+  {
+   "label": "genetic individuals 10.0 migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": {"$f64": "4024000000000000", "repr": "10.0"}
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/individuals"]
+   }
+  },
+  {
+   "label": "genetic individuals 10.0 migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": {"$f64": "4024000000000000", "repr": "10.0"}
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/individuals"]
+   }
+  },
+  {
+   "label": "genetic individuals 10.5 migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": {"$f64": "4025000000000000", "repr": "10.5"}
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_from_float",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, got a number with a fractional part",
+       "input": {"$f64": "4025000000000000", "repr": "10.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_from_float"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=10.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":10.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic individuals 10.5 migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "individuals": {"$f64": "4025000000000000", "repr": "10.5"}
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_from_float",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, got a number with a fractional part",
+       "input": {"$f64": "4025000000000000", "repr": "10.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_from_float"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=10.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":10.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic seed -1 migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "seed": -1
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -1,
+       "ctx": {
+        "ge": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic seed -1 migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "seed": -1
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -1,
+       "ctx": {
+        "ge": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic seed True migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "seed": true
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/seed"]
+   }
+  },
+  {
+   "label": "genetic seed True migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "seed": true
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/seed"]
+   }
+  },
+  {
+   "label": "genetic workers 0 migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "workers": "0"
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": "0",
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value='0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic workers 0 migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "workers": "0"
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 1",
+       "input": "0",
+       "ctx": {
+        "ge": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value='0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic pin_workers yes migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "pin_workers": "yes"
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/pin_workers is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/pin_workers"]
+   }
+  },
+  {
+   "label": "genetic pin_workers yes migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "pin_workers": "yes"
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/genetic/pin_workers is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["genetic/pin_workers"]
+   }
+  },
+  {
+   "label": "genetic pin_workers None migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "pin_workers": null
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "bool",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid boolean",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/bool_type"
+      }
+     ],
+     "str": "1 validation error for bool\n  Input should be a valid boolean [type=bool_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic pin_workers None migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "pin_workers": null
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "bool",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid boolean",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/bool_type"
+      }
+     ],
+     "str": "1 validation error for bool\n  Input should be a valid boolean [type=bool_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic pin_workers 2 migration True",
+   "args": {
+    "value": {
+     "genetic": {
+      "pin_workers": 2
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "bool",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid boolean, unable to interpret input",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/bool_parsing"
+      }
+     ],
+     "str": "1 validation error for bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic pin_workers 2 migration False",
+   "args": {
+    "value": {
+     "genetic": {
+      "pin_workers": 2
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "bool",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid boolean, unable to interpret input",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/bool_parsing"
+      }
+     ],
+     "str": "1 validation error for bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic0 individuals 3 migration True",
+   "args": {
+    "value": {
+     "genetic0": {
+      "individuals": 3
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 10",
+       "input": 3,
+       "ctx": {
+        "ge": 10
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 10 [type=greater_than_equal, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 10\",\"input\":3,\"ctx\":{\"ge\":10},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic0 individuals 3 migration False",
+   "args": {
+    "value": {
+     "genetic0": {
+      "individuals": 3
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "nullable[constrained-int]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple"],
+       "msg": "Input should be greater than or equal to 10",
+       "input": 3,
+       "ctx": {
+        "ge": 10
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 10 [type=greater_than_equal, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 10\",\"input\":3,\"ctx\":{\"ge\":10},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic0 workers migration True",
+   "args": {
+    "value": {
+     "genetic0": {
+      "workers": 0
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic0 workers migration False",
+   "args": {
+    "value": {
+     "genetic0": {
+      "workers": 0
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic str migration True",
+   "args": {
+    "value": {
+     "genetic": "abc"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic str migration False",
+   "args": {
+    "value": {
+     "genetic": "abc"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic str with name migration True",
+   "args": {
+    "value": {
+     "genetic": "my penalties"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "string indices must be integers, not 'str'"]
+   }
+  },
+  {
+   "label": "genetic str with name migration False",
+   "args": {
+    "value": {
+     "genetic": "my penalties"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "string indices must be integers, not 'str'"]
+   }
+  },
+  {
+   "label": "genetic list migration True",
+   "args": {
+    "value": {
+     "genetic": ["list", "x"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic list migration False",
+   "args": {
+    "value": {
+     "genetic": ["list", "x"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic list with name migration True",
+   "args": {
+    "value": {
+     "genetic": ["list", "penalties"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "list indices must be integers or slices, not str"]
+   }
+  },
+  {
+   "label": "genetic list with name migration False",
+   "args": {
+    "value": {
+     "genetic": ["list", "penalties"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "list indices must be integers or slices, not str"]
+   }
+  },
+  {
+   "label": "genetic tuple with name migration True",
+   "args": {
+    "value": {
+     "genetic": ["tuple", "interval_sec"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "tuple indices must be integers or slices, not str"]
+   }
+  },
+  {
+   "label": "genetic tuple with name migration False",
+   "args": {
+    "value": {
+     "genetic": ["tuple", "interval_sec"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "tuple indices must be integers or slices, not str"]
+   }
+  },
+  {
+   "label": "genetic set with name migration True",
+   "args": {
+    "value": {
+     "genetic": ["set", "penalties"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "'set' object is not subscriptable"]
+   }
+  },
+  {
+   "label": "genetic set with name migration False",
+   "args": {
+    "value": {
+     "genetic": ["set", "penalties"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "'set' object is not subscriptable"]
+   }
+  },
+  {
+   "label": "genetic frozenset with name migration True",
+   "args": {
+    "value": {
+     "genetic": ["frozenset", "penalties"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "'frozenset' object is not subscriptable"]
+   }
+  },
+  {
+   "label": "genetic frozenset with name migration False",
+   "args": {
+    "value": {
+     "genetic": ["frozenset", "penalties"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "'frozenset' object is not subscriptable"]
+   }
+  },
+  {
+   "label": "genetic set migration True",
+   "args": {
+    "value": {
+     "genetic": ["set", "x"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic set migration False",
+   "args": {
+    "value": {
+     "genetic": ["set", "x"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic int migration True",
+   "args": {
+    "value": {
+     "genetic": 5
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'int' is not iterable"]
+   }
+  },
+  {
+   "label": "genetic int migration False",
+   "args": {
+    "value": {
+     "genetic": 5
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'int' is not iterable"]
+   }
+  },
+  {
+   "label": "genetic float migration True",
+   "args": {
+    "value": {
+     "genetic": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'float' is not iterable"]
+   }
+  },
+  {
+   "label": "genetic float migration False",
+   "args": {
+    "value": {
+     "genetic": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'float' is not iterable"]
+   }
+  },
+  {
+   "label": "genetic True migration True",
+   "args": {
+    "value": {
+     "genetic": true
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'bool' is not iterable"]
+   }
+  },
+  {
+   "label": "genetic True migration False",
+   "args": {
+    "value": {
+     "genetic": true
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "argument of type 'bool' is not iterable"]
+   }
+  },
+  {
+   "label": "genetic bytes migration True",
+   "args": {
+    "value": {
+     "genetic": {"$bytes": "eA=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "a bytes-like object is required, not 'str'"]
+   }
+  },
+  {
+   "label": "genetic bytes migration False",
+   "args": {
+    "value": {
+     "genetic": {"$bytes": "eA=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "a bytes-like object is required, not 'str'"]
+   }
+  },
+  {
+   "label": "genetic model migration True",
+   "args": {
+    "value": {
+     "genetic": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": "LOW"
+      },
+      ["effort"],
+      null
+     ]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic model migration False",
+   "args": {
+    "value": {
+     "genetic": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": "LOW"
+      },
+      ["effort"],
+      null
+     ]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic enum migration True",
+   "args": {
+    "value": {
+     "genetic": ["enum", "SearchEffort", "NORMAL"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic enum migration False",
+   "args": {
+    "value": {
+     "genetic": ["enum", "SearchEffort", "NORMAL"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic 0 migration True",
+   "args": {
+    "value": {
+     "genetic": 0
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic 0 migration False",
+   "args": {
+    "value": {
+     "genetic": 0
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic empty str migration True",
+   "args": {
+    "value": {
+     "genetic": ""
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic empty str migration False",
+   "args": {
+    "value": {
+     "genetic": ""
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic None migration True",
+   "args": {
+    "value": {
+     "genetic": null
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic None migration False",
+   "args": {
+    "value": {
+     "genetic": null
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic0 str with name migration True",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "genetic0": "penalties"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "string indices must be integers, not 'str'"],
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "genetic0 str with name migration False",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "genetic0": "penalties"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "string indices must be integers, not 'str'"],
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "genetic0 not used str migration True",
+   "args": {
+    "value": {
+     "genetic0": "penalties"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "genetic0 not used str migration False",
+   "args": {
+    "value": {
+     "genetic0": "penalties"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "hours migration True",
+   "args": {
+    "value": {
+     "hours": 12
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12,
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "hours migration False",
+   "args": {
+    "value": {
+     "hours": 12
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12,
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "hours with genetic migration True",
+   "args": {
+    "value": {
+     "hours": 12,
+     "genetic": {
+      "x": 1
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12
+    }
+   }
+  },
+  {
+   "label": "hours with genetic migration False",
+   "args": {
+    "value": {
+     "hours": 12,
+     "genetic": {
+      "x": 1
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12
+    }
+   }
+  },
+  {
+   "label": "hours with empty genetic0 migration True",
+   "args": {
+    "value": {
+     "hours": 12,
+     "genetic0": {}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12,
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "hours with empty genetic0 migration False",
+   "args": {
+    "value": {
+     "hours": 12,
+     "genetic0": {}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12,
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "hours with algorithm migration True",
+   "args": {
+    "value": {
+     "hours": 12,
+     "algorithm": "GENETIC"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "hours with algorithm migration False",
+   "args": {
+    "value": {
+     "hours": 12,
+     "algorithm": "GENETIC"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 12
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "hours and horizon_hours migration True",
+   "args": {
+    "value": {
+     "hours": 12,
+     "horizon_hours": 6
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 6,
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "hours and horizon_hours migration False",
+   "args": {
+    "value": {
+     "hours": 12,
+     "horizon_hours": 6
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 6,
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "interval migration True",
+   "args": {
+    "value": {
+     "interval": 900
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900
+    }
+   }
+  },
+  {
+   "label": "interval migration False",
+   "args": {
+    "value": {
+     "interval": 900
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900
+    }
+   }
+  },
+  {
+   "label": "interval and interval_sec migration True",
+   "args": {
+    "value": {
+     "interval": 900,
+     "interval_sec": 3600
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 3600
+    }
+   }
+  },
+  {
+   "label": "interval and interval_sec migration False",
+   "args": {
+    "value": {
+     "interval": 900,
+     "interval_sec": 3600
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 3600
+    }
+   }
+  },
+  {
+   "label": "interval classic migration True",
+   "args": {
+    "value": {
+     "interval": 900,
+     "hours": 3
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 3,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "interval classic migration False",
+   "args": {
+    "value": {
+     "interval": 900,
+     "hours": 3
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 3,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty migration True",
+   "args": {
+    "value": {
+     "penalty": 5
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4014000000000000", "repr": "5.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty migration False",
+   "args": {
+    "value": {
+     "penalty": 5
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4014000000000000", "repr": "5.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty and penalties migration True",
+   "args": {
+    "value": {
+     "penalty": 5,
+     "penalties": {
+      "a": 1
+     }
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "a": 1
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty and penalties migration False",
+   "args": {
+    "value": {
+     "penalty": 5,
+     "penalties": {
+      "a": 1
+     }
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "a": 1
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty str migration True",
+   "args": {
+    "value": {
+     "penalty": " 1_0 "
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty str migration False",
+   "args": {
+    "value": {
+     "penalty": " 1_0 "
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty str bad migration True",
+   "args": {
+    "value": {
+     "penalty": "abc"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: 'abc'"]
+   }
+  },
+  {
+   "label": "penalty str bad migration False",
+   "args": {
+    "value": {
+     "penalty": "abc"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: 'abc'"]
+   }
+  },
+  {
+   "label": "penalty str nan migration True",
+   "args": {
+    "value": {
+     "penalty": "nan"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty str nan migration False",
+   "args": {
+    "value": {
+     "penalty": "nan"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty str 1e400 migration True",
+   "args": {
+    "value": {
+     "penalty": "1e400"
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty str 1e400 migration False",
+   "args": {
+    "value": {
+     "penalty": "1e400"
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty True migration True",
+   "args": {
+    "value": {
+     "penalty": true
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty True migration False",
+   "args": {
+    "value": {
+     "penalty": true
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty float migration True",
+   "args": {
+    "value": {
+     "penalty": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty float migration False",
+   "args": {
+    "value": {
+     "penalty": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty None migration True",
+   "args": {
+    "value": {
+     "penalty": null
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'NoneType'"]
+   }
+  },
+  {
+   "label": "penalty None migration False",
+   "args": {
+    "value": {
+     "penalty": null
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'NoneType'"]
+   }
+  },
+  {
+   "label": "penalty list migration True",
+   "args": {
+    "value": {
+     "penalty": ["list", 1]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'list'"]
+   }
+  },
+  {
+   "label": "penalty list migration False",
+   "args": {
+    "value": {
+     "penalty": ["list", 1]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'list'"]
+   }
+  },
+  {
+   "label": "penalty dict migration True",
+   "args": {
+    "value": {
+     "penalty": {}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'dict'"]
+   }
+  },
+  {
+   "label": "penalty dict migration False",
+   "args": {
+    "value": {
+     "penalty": {}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'dict'"]
+   }
+  },
+  {
+   "label": "penalty huge migration True",
+   "args": {
+    "value": {
+     "penalty": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["OverflowError", "int too large to convert to float"]
+   }
+  },
+  {
+   "label": "penalty huge migration False",
+   "args": {
+    "value": {
+     "penalty": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["OverflowError", "int too large to convert to float"]
+   }
+  },
+  {
+   "label": "penalty 2**63 migration True",
+   "args": {
+    "value": {
+     "penalty": ["int", "9223372036854775809"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty 2**63 migration False",
+   "args": {
+    "value": {
+     "penalty": ["int", "9223372036854775809"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty enum migration True",
+   "args": {
+    "value": {
+     "penalty": ["enum", "SearchEffort", "LOW"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: <SearchEffort.LOW: 'LOW'>"]
+   }
+  },
+  {
+   "label": "penalty enum migration False",
+   "args": {
+    "value": {
+     "penalty": ["enum", "SearchEffort", "LOW"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: <SearchEffort.LOW: 'LOW'>"]
+   }
+  },
+  {
+   "label": "penalty model migration True",
+   "args": {
+    "value": {
+     "penalty": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": "LOW"
+      },
+      ["effort"],
+      null
+     ]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'SearchCommonSettings'"]
+   }
+  },
+  {
+   "label": "penalty model migration False",
+   "args": {
+    "value": {
+     "penalty": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": "LOW"
+      },
+      ["effort"],
+      null
+     ]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'SearchCommonSettings'"]
+   }
+  },
+  {
+   "label": "key order migration True",
+   "args": {
+    "value": {
+     "z": 1,
+     "penalty": 2,
+     "interval": 900,
+     "a": 3,
+     "hours": 1
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "z": 1,
+     "a": 3,
+     "interval_sec": 900,
+     "horizon_hours": 1,
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "key order migration False",
+   "args": {
+    "value": {
+     "z": 1,
+     "penalty": 2,
+     "interval": 900,
+     "a": 3,
+     "hours": 1
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "z": 1,
+     "a": 3,
+     "interval_sec": 900,
+     "horizon_hours": 1,
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "int key migration True",
+   "args": {
+    "value": [
+     "dict",
+     [1, 2]
+    ],
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": [
+     "dict",
+     [1, 2]
+    ]
+   }
+  },
+  {
+   "label": "int key migration False",
+   "args": {
+    "value": [
+     "dict",
+     [1, 2]
+    ],
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": [
+     "dict",
+     [1, 2]
+    ]
+   }
+  },
+  {
+   "label": "every former key migration True",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC",
+     "genetic": {
+      "individuals": 300,
+      "penalties": {
+       "x": 1
+      }
+     },
+     "genetic0": {
+      "seed": 5
+     },
+     "interval": 900,
+     "hours": 5,
+     "penalty": 2
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "x": 1
+     },
+     "interval_sec": 900,
+     "horizon_hours": 5
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic0/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm", "genetic/individuals", "genetic0/seed"]
+   }
+  },
+  {
+   "label": "every former key migration False",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC",
+     "genetic": {
+      "individuals": 300,
+      "penalties": {
+       "x": 1
+      }
+     },
+     "genetic0": {
+      "seed": 5
+     },
+     "interval": 900,
+     "hours": 5,
+     "penalty": 2
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "x": 1
+     },
+     "interval_sec": 900,
+     "horizon_hours": 5
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic0/seed is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm", "genetic/individuals", "genetic0/seed"]
+   }
+  },
+  {
+   "label": "ignored before",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC",
+     "genetic": {
+      "seed": 1
+     }
+    },
+    "migration": true,
+    "context": {
+     "ignored": ["genetic/seed"]
+    }
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm", "genetic/seed"]
+   }
+  }
+ ]
+}

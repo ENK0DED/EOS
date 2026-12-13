@@ -2616,6 +2616,1490 @@
    }
   },
   {
+   "label": "OptimizationCommonSettings defaults plain",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults json mode",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "AUTO",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      },
+      "self_consumption_interpolator": "scipy",
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults exclude_unset",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults exclude_defaults",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "search": {},
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"search\": {}, \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults exclude_none",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults by_alias",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults json exclude_unset",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults no computed",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\"}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults exclude computed false",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults include",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults exclude",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings defaults indent 2",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"interval_sec\": 3600,\n  \"horizon_hours\": 24,\n  \"measurement_max_age_seconds\": 300,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"AUTO\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"ev_soc_miss\": 10,\n    \"ac_charge_break_even\": 1.0,\n    \"battery_full_charge_miss\": 10,\n    \"battery_reserve_miss\": 10\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"NORMAL\"\n  },\n  \"self_consumption_interpolator\": \"scipy\",\n  \"horizon\": 24,\n  \"keys\": []\n}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values plain",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values json mode",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values exclude_unset",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "terminal_value_mode": "FIXED",
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"terminal_value_mode\": \"FIXED\", \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values exclude_defaults",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "terminal_value_mode": "FIXED",
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"terminal_value_mode\": \"FIXED\", \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values exclude_none",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values by_alias",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values json exclude_unset",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "terminal_value_mode": "FIXED",
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"terminal_value_mode\": \"FIXED\", \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values no computed",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy"
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\"}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values exclude computed false",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values include",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values exclude",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings values indent 2",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "terminal_value_mode": "FIXED",
+     "penalties": {
+      "a": 1,
+      "b": {"$f64": "4000000000000000", "repr": "2.0"},
+      "c": "x"
+     },
+     "search": {
+      "effort": "HIGH"
+     },
+     "self_consumption_interpolator": "numpy"
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "a": 1,
+       "b": {"$f64": "4000000000000000", "repr": "2.0"},
+       "c": "x"
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "HIGH"
+      },
+      "self_consumption_interpolator": "numpy",
+      "horizon": 48,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"interval_sec\": 900,\n  \"horizon_hours\": 12,\n  \"measurement_max_age_seconds\": 300,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"FIXED\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"a\": 1,\n    \"b\": 2.0,\n    \"c\": \"x\"\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"HIGH\"\n  },\n  \"self_consumption_interpolator\": \"numpy\",\n  \"horizon\": 48,\n  \"keys\": []\n}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy plain",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy json mode",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": "AUTO",
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      },
+      "self_consumption_interpolator": "scipy",
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy exclude_unset",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy exclude_defaults",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "search": {},
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"search\": {}, \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy exclude_none",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy by_alias",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy json exclude_unset",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy no computed",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\"}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy exclude computed false",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy include",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy exclude",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 3, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 3, \"keys\": []}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings legacy indent 2",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "algorithm": "GENETIC0",
+     "hours": 3
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 3,
+      "measurement_max_age_seconds": 86400,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 3,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"interval_sec\": 3600,\n  \"horizon_hours\": 3,\n  \"measurement_max_age_seconds\": 86400,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"AUTO\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"ev_soc_miss\": 10,\n    \"ac_charge_break_even\": 1.0,\n    \"battery_full_charge_miss\": 10,\n    \"battery_reserve_miss\": 10\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"NORMAL\"\n  },\n  \"self_consumption_interpolator\": \"scipy\",\n  \"horizon\": 3,\n  \"keys\": []\n}"
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
    "label": "LoggingCommonSettings with path",
    "args": {
     "model": "LoggingCommonSettings",
@@ -2691,6 +4175,131 @@
     },
     "json": {
      "ok": "{\"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings keys columns",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {},
+    "context": {
+     "ems": {
+      "columns": ["y", "x"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list", "x", "y"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": [\"x\", \"y\"]}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings keys raises",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {},
+    "context": {
+     "ems": {
+      "raises": "no solution"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["RuntimeError", "no solution"]
+    },
+    "json": {
+     "raised": ["RuntimeError", "no solution"]
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings keys documentation",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {},
+    "context": {
+     "documentation": true,
+     "ems": {
+      "raises": "never"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings huge horizon",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "horizon_hours": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "raised": ["OverflowError", "int too large to convert to float"]
+    },
+    "json": {
+     "raised": ["OverflowError", "int too large to convert to float"]
     }
    }
   }

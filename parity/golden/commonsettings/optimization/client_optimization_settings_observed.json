@@ -1,0 +1,322 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/optimization/client_optimization_settings_observed",
+ "function": "parity.targets.commonsettings:client_optimization_settings_observed",
+ "description": "client_optimization_settings: normalize_optimization_settings without migration.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "empty",
+   "args": {
+    "value": {},
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "current keys",
+   "args": {
+    "value": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "penalties": {
+      "a": 1
+     }
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "penalties": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm GENETIC",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC"
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm OHMRAKEL42",
+   "args": {
+    "value": {
+     "algorithm": "OHMRAKEL42"
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {}
+   }
+  },
+  {
+   "label": "algorithm None",
+   "args": {
+    "value": {
+     "algorithm": null
+    },
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": null,
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":null,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm lower",
+   "args": {
+    "value": {
+     "algorithm": "genetic"
+    },
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": "genetic",
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value='genetic', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"genetic\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm 1",
+   "args": {
+    "value": {
+     "algorithm": 1
+    },
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "literal['GENETIC','GENETIC0','OHMRAKEL42']",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple"],
+       "msg": "Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'",
+       "input": 1,
+       "ctx": {
+        "expected": "'GENETIC', 'GENETIC0' or 'OHMRAKEL42'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "algorithm GENETIC0",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0"
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {},
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 with values",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "genetic0": {
+      "penalties": "{\"ev_soc_miss\": 3}",
+      "horizon_hours": 5,
+      "individuals": 300,
+      "interval_sec": 900,
+      "tail_horizon_hours": 0
+     },
+     "genetic": {
+      "horizon_hours": 7
+     }
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "tail_horizon_hours": 0,
+     "penalties": {
+      "ev_soc_miss": 3
+     }
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "Configuration: optimization/genetic0/individuals is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm", "genetic0/individuals"]
+   }
+  },
+  {
+   "label": "algorithm GENETIC0 user values",
+   "args": {
+    "value": {
+     "algorithm": "GENETIC0",
+     "interval_sec": 900,
+     "measurement_max_age_seconds": 60
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "measurement_max_age_seconds": 60
+    },
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
+   }
+  },
+  {
+   "label": "genetic planning",
+   "args": {
+    "value": {
+     "genetic": {
+      "interval_sec": 900,
+      "horizon_hours": 12,
+      "tail_horizon_hours": 6,
+      "measurement_max_age_seconds": 30,
+      "terminal_value_mode": "FIXED",
+      "terminal_value_euro_per_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "terminal_value_window_hours": 6,
+      "penalties": {
+       "ev_soc_miss": 1
+      },
+      "unknown": 1
+     }
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "interval_sec": 900,
+     "horizon_hours": 12,
+     "tail_horizon_hours": 6,
+     "measurement_max_age_seconds": 30,
+     "terminal_value_mode": "FIXED",
+     "terminal_value_euro_per_kwh": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "terminal_value_window_hours": 6,
+     "penalties": {
+      "ev_soc_miss": 1
+     }
+    }
+   }
+  },
+  {
+   "label": "genetic beside current",
+   "args": {
+    "value": {
+     "horizon_hours": 30,
+     "genetic": {
+      "horizon_hours": 12
+     }
+    },
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "horizon_hours": 30
+    }
+   }
+  }
+ ]
+}

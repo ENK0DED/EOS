@@ -82,6 +82,26 @@
     ["NORMAL", "NORMAL"],
     ["HIGH", "HIGH"]
    ]
+  },
+  {
+   "label": "TerminalValueMode",
+   "args": {
+    "name": "TerminalValueMode"
+   },
+   "result": [
+    ["AUTO", "AUTO"],
+    ["FIXED", "FIXED"]
+   ]
+  },
+  {
+   "label": "GridInterpolatorBackend",
+   "args": {
+    "name": "GridInterpolatorBackend"
+   },
+   "result": [
+    ["SCIPY", "scipy"],
+    ["NUMPY", "numpy"]
+   ]
   }
  ]
 }

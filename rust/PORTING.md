@@ -9328,7 +9328,8 @@ The settings models that belong to no device and no forecast provider, each with
 fields (type, default, constraints, `json_schema_extra`), validators, computed fields,
 error texts and dumps, and the functions of their modules: `config/configabc.py` without
 the time windows, `core/emsettings.py`, `core/logsettings.py` with `core/logabc.py`,
-`UtilsCommonSettings` of `utils/utils.py` and `optimization/searchsettings.py`. Built on
+`UtilsCommonSettings` of `utils/utils.py`, `optimization/searchsettings.py` and
+`optimization/optimization.py` without `OptimizationSolution`. Built on
 `eos-pydantic` (validation, dumps) and `eos-coremodel` (`PydanticBaseModel`: config,
 `_uuid`, the overridden `model_dump` and `model_dump_json`).
 
@@ -9364,3 +9365,31 @@ registry of `core/coreabc.py` is ported.
 | `file_path`: `SettingsBaseModel.config.general.data_output_path / "eos.log"` in `try/except Exception` | `logsettings::file_path`, `join_path` | `None` without a configuration and for a path of `None`; the join normalizes as `PosixPath` (`a//b/./c/` gives `a/b/c/eos.log`, `''` gives `eos.log`, `/` gives `/eos.log`, `//net` keeps two slashes). | `logging/validate` "file_path config ..." (a second slash after a root fails call 229) |
 | `SearchCommonSettings.time_budget_seconds: Optional[float] = Field(None, gt=0, allow_inf_nan=False)` | `Field::default(None).gt(0).allow_inf_nan(false)` | NaN and both infinities are refused before `gt`; `5e-324` passes. | `search/validate` (without `allow_inf_nan` calls 26 to 28 fail) |
 | `runtime_environment()` | `configabc::runtime_environment(python_version)` | The Python version is an argument (`REFERENCE_PYTHON_VERSION`, `3.13.13`). `os.getenv("HOMEASSISTANT_VERSION", "unknown")` keeps an empty value. `/.dockerenv` is looked up with `Path::exists`, which takes every error for "no" as `os.path.exists` does; the machine of the recording has none, so that branch has no case. A value that is not UTF-8 is the typed `Unported` error (Python keeps lone surrogates). | `configabc/runtime_environment_env` |
+
+### Optimization settings (`optimization/optimization.py`)
+
+`OptimizationCommonSettings` translates the settings of former releases in its model
+validator (`normalize_legacy_settings`, mode `before`), which calls
+`normalize_optimization_settings` on the raw input. The port does the same on
+`eos_pydantic::value::Value` with the semantics of the Python operations the function
+applies to a value of any type: `or {}` (truthiness), `name in former` and `former[name]`
+on a former section that is no dict, `float(penalty)`, `json.loads(penalties)`. The
+target records the function itself (`normalize_optimization_settings_observed`, with and
+without migration, 77 inputs), `client_optimization_settings`, `former_planning_values`,
+`ignore_former_search_setting`, `planning_setting_path`, the constants and the model with
+the same inputs (`optimization/validate`), assignments and dumps.
+
+| Python | Rust | What to know | Case |
+|---|---|---|---|
+| `normalize_optimization_settings`: the classic optimizer | `optimization::normalize_optimization_settings` | Only without `algorithm`, without a truthy `genetic` or `genetic0` (after `or {}`) and with `hours` or `penalty` the defaults `interval_sec=3600`, `tail_horizon_hours=0`, `terminal_value_mode="FIXED"` are set. | `normalize_optimization_settings_observed` "hours with algorithm ..." (dropping the algorithm test fails calls 113, 114 and `validate` call 662) |
+| `former_planning_values` | `optimization::former_planning_values` | `genetic0` drops `horizon_hours`; penalties given as str (also a str enum member) are decoded with `json.loads` (`eos_coremodel::pyjson::loads`); a value that is no dict takes the operators of its type: a str or list that holds a field name raises `TypeError` (`string indices must be integers, not 'str'`, `list indices ...`, `'set' object is not subscriptable`), bytes and numbers raise on `in`, a model matches nothing. | `former_planning_values_observed` "genetic0 full" (keeping `horizon_hours` fails call 4 and 6 others); `normalize_...` "genetic set with name" (another message fails calls 79 to 82) |
+| `float(data.pop("penalty"))` | `py_float` | Python's `float()`: strs with `pystr::float`, ints with overflow (`OverflowError: int too large to convert to float`), bools; the `ValueError` of a str enum member shows its `repr` (`<SearchEffort.LOW: 'LOW'>`). Bytes are the typed `Unported` error (Python reads their ASCII). | `normalize_...` "penalty enum ..." (the text's repr fails calls 149, 150 and `validate` call 680) |
+| `ignore_former_search_setting` and `_ignored_search_settings` | `optimization::ignore_former_search_setting`, `ignored_search_settings`, `set_ignored_search_settings` | The value is checked with the `TypeAdapter` of its path; a value other than `None` and `"OHMRAKEL42"` logs the WARNING once per path and process (a static set, as the module global). An unknown path is `KeyError(path)`. | `ignore_former_search_setting_observed` "known path" (a warning every time fails call 12, `normalize_...` call 159, `validate` call 685) |
+| exceptions of the model validator | `validator_error` | pydantic-core's `convert_err`: the `ValidationError` of a former search setting gives its line errors at the location `()` of the model; a `ValueError` and a `JSONDecodeError` give a `value_error` whose `ctx.error` keeps the class; a `TypeError` or `OverflowError` propagates out of `model_validate`. | `optimization/validate` "legacy genetic penalties not json" (the class lost fails calls 622, 623) |
+| `horizon`: `int(float(self.horizon_hours * 3600) / self.interval_sec)` | `horizon` | Float arithmetic on a big int: `2**53 + 1` hours and `10**300` hours give the float's result, not the exact quotient; `10**305` hours raise `OverflowError` in each dump and in `repr`. | `optimization/validate` "horizon 9007199254740993 ..." (integer division fails calls 704, 705, 710, 711) |
+| `keys`: `sorted(set(columns))`, `[]` in documentation mode and where `get_ems()` raises | `solution_keys` | `Runtime::documentation_mode` and `Runtime::ems` (`EnergyManagement::optimization_solution_columns`), both `WAITING (eos-cache)`. Only the exception of `get_ems()` is caught; one of `optimization_solution()` propagates into the dump. | `optimization/validate` "keys columns", "keys documentation"; `dump` "OptimizationCommonSettings keys ..." (no dedup fails `validate` call 714 and `dump` call 147, no documentation check calls 712 and 149) |
+| `planning_setting_path` | `optimization::planning_setting_path` | `str.strip("/")` strips only slashes; only `genetic/<field of FORMER_PLANNING_FIELDS>` and `genetic0/penalties` move. | `planning_setting_path` (moving every field of `genetic0` fails call 6) |
+| `interval`, `hours` with `setdefault(..., data.pop(...))` | `normalize_optimization_settings` | The old key is always removed; a value given under the new key wins. | `normalize_...` "interval and interval_sec ..." (replacing fails calls 119, 120, `validate` call 665) |
+| `migration` | `normalize_optimization_settings(value, migration)` | Only with migration `GENETIC0` sets `interval_sec=3600` and `measurement_max_age_seconds=86400`; `client_optimization_settings` is the call without. | `client_optimization_settings_observed` "algorithm GENETIC0" (defaults without migration fail calls 7, 8 and `normalize_...` 20, 22) |
+| `penalties` `default_factory=lambda: dict(...)`, `search` `default_factory=SearchCommonSettings` | `Field::factory("OptimizationCommonSettings.<lambda>", ...)`, `Field::try_factory("SearchCommonSettings", ...)` | The factory name is the qualified name; the default dict is not validated (`10` stays an int, `1.0` a float). | `describe` call 5 |
+| `GridInterpolatorBackend` of `utils/gridinterpolator.py` | `optimization::grid_interpolator_backend` | A StrEnum class of this crate for the field; `eos-core` has the backend as a Rust enum without the pydantic class. | `enum_members`, `optimization/validate` |

@@ -13,8 +13,10 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use eos_commonsettings::runtime::{self, FixedEnvironment, LogSink, Runtime, SettingsConfig};
-use eos_commonsettings::{configabc, emsettings, logsettings, searchsettings, utils};
+use eos_commonsettings::runtime::{
+    self, EnergyManagement, FixedEnvironment, LogSink, Runtime, SettingsConfig,
+};
+use eos_commonsettings::{configabc, emsettings, logsettings, optimization, searchsettings, utils};
 use eos_coremodel::pydantic::{DumpArgs, model_dump, model_dump_json};
 use eos_coremodel::pyjson::Indent;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
@@ -56,6 +58,7 @@ pub fn registry() -> &'static Registry {
             logsettings::logging_common_settings(),
             utils::utils_common_settings(),
             searchsettings::search_common_settings(),
+            optimization::optimization_common_settings(),
         ] {
             registry
                 .models
@@ -66,6 +69,8 @@ pub fn registry() -> &'static Registry {
             configabc::config_scope(),
             emsettings::energy_management_mode(),
             searchsettings::search_effort(),
+            optimization::terminal_value_mode(),
+            optimization::grid_interpolator_backend(),
         ] {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
         }
@@ -382,6 +387,7 @@ pub struct Observed {
     pub logs: Mutex<Vec<Golden>>,
     pub lookups: Mutex<Vec<Golden>>,
     pub users: Mutex<Vec<Golden>>,
+    pub ignored: Mutex<Vec<Golden>>,
 }
 
 impl Observed {
@@ -391,6 +397,7 @@ impl Observed {
             ("logs", &self.logs),
             ("lookups", &self.lookups),
             ("users", &self.users),
+            ("ignored", &self.ignored),
         ] {
             let items = items.lock().unwrap_or_else(PoisonError::into_inner);
             if !items.is_empty() {
@@ -446,12 +453,72 @@ pub fn runtime_of(context: Option<&Golden>) -> (Runtime, Arc<Observed>) {
             config = Some(Arc::new(StubConfig(path)));
         }
     }
+    let mut documentation_mode = false;
+    let mut ems: Option<Arc<dyn EnergyManagement>> = None;
+    if let Some(Golden::Map(context)) = context {
+        documentation_mode = matches!(context.get("documentation"), Some(Golden::Bool(true)));
+        if let Some(Golden::Map(spec)) = context.get("ems") {
+            ems = Some(Arc::new(if let Some(message) = spec.get("raises") {
+                StubEms::Raises(message.as_str().expect("a message").to_owned())
+            } else if let Some(columns) = spec.get("columns") {
+                StubEms::Columns(
+                    columns
+                        .as_list()
+                        .expect("columns")
+                        .iter()
+                        .map(|column| column.as_str().expect("a column").to_owned())
+                        .collect(),
+                )
+            } else {
+                StubEms::NoSolution
+            }));
+        }
+    }
     let runtime = Runtime {
         environment: Arc::new(FixedEnvironment(variables)),
         config,
+        documentation_mode,
+        ems,
         log: Arc::new(RecordingLog(Arc::clone(&observed))),
     };
     (runtime, observed)
+}
+
+/// The stand-in of `get_ems()` of `_get_ems` of the target.
+enum StubEms {
+    NoSolution,
+    Columns(Vec<String>),
+    Raises(String),
+}
+
+impl EnergyManagement for StubEms {
+    fn optimization_solution_columns(&self) -> Result<Option<Vec<String>>, PyErrorValue> {
+        match self {
+            Self::NoSolution => Ok(None),
+            Self::Columns(columns) => Ok(Some(columns.clone())),
+            Self::Raises(message) => Err(PyErrorValue {
+                class: "RuntimeError".to_owned(),
+                message: message.clone(),
+            }),
+        }
+    }
+}
+
+/// The paths of `ignored` of a context: `_ignored_search_settings` at the start of a call.
+fn preset_ignored(context: Option<&Golden>) -> Vec<String> {
+    match context {
+        Some(Golden::Map(context)) => context
+            .get("ignored")
+            .and_then(|paths| paths.as_list().ok())
+            .map(|paths| {
+                paths
+                    .iter()
+                    .map(|path| path.as_str().expect("a path").to_owned())
+                    .collect()
+            })
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    }
 }
 
 /// The optional argument `context` of a call.
@@ -464,7 +531,21 @@ pub fn context(call: &Call) -> Option<&Golden> {
 /// Runs `f` in the runtime of the call's context and returns its result and observations.
 pub fn in_context<T>(call: &Call, f: impl FnOnce() -> T) -> (T, Arc<Observed>) {
     let (runtime, observed) = runtime_of(context(call));
-    (runtime::scoped(runtime, f), observed)
+    let ignored = preset_ignored(context(call));
+    let result = runtime::scoped(runtime, || {
+        optimization::set_ignored_search_settings(ignored);
+        let result = f();
+        *observed
+            .ignored
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = optimization::ignored_search_settings()
+            .into_iter()
+            .map(Golden::Str)
+            .collect();
+        optimization::set_ignored_search_settings(Vec::new());
+        result
+    });
+    (result, observed)
 }
 
 pub fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {

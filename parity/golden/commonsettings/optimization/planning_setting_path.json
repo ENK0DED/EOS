@@ -1,0 +1,170 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/optimization/planning_setting_path",
+ "function": "akkudoktoreos.optimization.optimization:planning_setting_path",
+ "description": "planning_setting_path: paths of the former sections, of the settings that still plan and of others.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'optimization/genetic/interval_sec'",
+   "args": {
+    "path": "optimization/genetic/interval_sec"
+   },
+   "result": "optimization/interval_sec"
+  },
+  {
+   "label": "'/optimization/genetic/horizon_hours/'",
+   "args": {
+    "path": "/optimization/genetic/horizon_hours/"
+   },
+   "result": "optimization/horizon_hours"
+  },
+  {
+   "label": "'//optimization/genetic/penalties/ev_soc_miss//'",
+   "args": {
+    "path": "//optimization/genetic/penalties/ev_soc_miss//"
+   },
+   "result": "optimization/penalties/ev_soc_miss"
+  },
+  {
+   "label": "'optimization/genetic/individuals'",
+   "args": {
+    "path": "optimization/genetic/individuals"
+   },
+   "result": "optimization/genetic/individuals"
+  },
+  {
+   "label": "'optimization/genetic0/penalties'",
+   "args": {
+    "path": "optimization/genetic0/penalties"
+   },
+   "result": "optimization/penalties"
+  },
+  {
+   "label": "'optimization/genetic0/penalties/x'",
+   "args": {
+    "path": "optimization/genetic0/penalties/x"
+   },
+   "result": "optimization/penalties/x"
+  },
+  {
+   "label": "'optimization/genetic0/horizon_hours'",
+   "args": {
+    "path": "optimization/genetic0/horizon_hours"
+   },
+   "result": "optimization/genetic0/horizon_hours"
+  },
+  {
+   "label": "'optimization/genetic'",
+   "args": {
+    "path": "optimization/genetic"
+   },
+   "result": "optimization/genetic"
+  },
+  {
+   "label": "'optimization/genetic/'",
+   "args": {
+    "path": "optimization/genetic/"
+   },
+   "result": "optimization/genetic/"
+  },
+  {
+   "label": "'optimization//genetic/interval_sec'",
+   "args": {
+    "path": "optimization//genetic/interval_sec"
+   },
+   "result": "optimization//genetic/interval_sec"
+  },
+  {
+   "label": "'Optimization/genetic/interval_sec'",
+   "args": {
+    "path": "Optimization/genetic/interval_sec"
+   },
+   "result": "Optimization/genetic/interval_sec"
+  },
+  {
+   "label": "' optimization/genetic/interval_sec'",
+   "args": {
+    "path": " optimization/genetic/interval_sec"
+   },
+   "result": " optimization/genetic/interval_sec"
+  },
+  {
+   "label": "'optimization/genetic/interval_sec '",
+   "args": {
+    "path": "optimization/genetic/interval_sec "
+   },
+   "result": "optimization/genetic/interval_sec "
+  },
+  {
+   "label": "'devices/genetic/interval_sec'",
+   "args": {
+    "path": "devices/genetic/interval_sec"
+   },
+   "result": "devices/genetic/interval_sec"
+  },
+  {
+   "label": "'optimization/search/effort'",
+   "args": {
+    "path": "optimization/search/effort"
+   },
+   "result": "optimization/search/effort"
+  },
+  {
+   "label": "''",
+   "args": {
+    "path": ""
+   },
+   "result": ""
+  },
+  {
+   "label": "'/'",
+   "args": {
+    "path": "/"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'///'",
+   "args": {
+    "path": "///"
+   },
+   "result": "///"
+  }
+ ]
+}
