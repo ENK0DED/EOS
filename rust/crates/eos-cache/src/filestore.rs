@@ -75,11 +75,11 @@ fn datetime_of(input: &Input) -> PyResult<DateTime> {
     }
 }
 
-fn now() -> PyResult<DateTime> {
+pub(crate) fn now() -> PyResult<DateTime> {
     datetime_of(&Input::None)
 }
 
-fn datetime_text(dt: &DateTime, as_string: &Input) -> PyResult<String> {
+pub(crate) fn datetime_text(dt: &DateTime, as_string: &Input) -> PyResult<String> {
     match to_datetime(
         &Input::DateTime(dt.clone()),
         as_string,
@@ -92,7 +92,7 @@ fn datetime_text(dt: &DateTime, as_string: &Input) -> PyResult<String> {
     }
 }
 
-fn duration_of(input: &Input) -> PyResult<Duration> {
+pub(crate) fn duration_of(input: &Input) -> PyResult<Duration> {
     match to_duration(input, &Input::None)? {
         Formatted::Value(d) => Ok(d),
         Formatted::Text(_) => Err(PyError::unported("to_duration returned text")),
@@ -1008,6 +1008,21 @@ impl CacheFileStore {
             out.insert(Value::Str(key.clone()), Value::Dict(entry));
         }
         Ok(Value::Dict(out))
+    }
+
+    /// `list(store._store.keys())`: the hashed keys in their order.
+    #[must_use]
+    pub fn keys(&self) -> Vec<String> {
+        self.records().iter().map(|(key, _)| key.clone()).collect()
+    }
+
+    /// The files of the records in their order (`record.cache_file`).
+    #[must_use]
+    pub fn files(&self) -> Vec<Arc<PyFile>> {
+        self.records()
+            .iter()
+            .map(|(_, record)| record.cache_file.clone())
+            .collect()
     }
 
     /// `current_store()`: the records by key as `cache_file` (name or `None`), `mode`,

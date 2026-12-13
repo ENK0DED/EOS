@@ -1,0 +1,259 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/cache/settings/run_cache_settings",
+ "function": "parity.targets.corecache:run_cache_settings",
+ "description": "CacheCommonSettings: validation, JSON and path() of the cache folder.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "defaults",
+   "args": {
+    "data": {},
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv/eos"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('cache'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"cache\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/srv/eos/cache"]
+   }
+  },
+  {
+   "label": "defaults without a data folder",
+   "args": {
+    "data": {},
+    "home_assistant_addon": false,
+    "data_folder_path": null
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('cache'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"cache\", \"cleanup_interval\": 300.0}",
+    "path": null
+   }
+  },
+  {
+   "label": "home assistant add-on",
+   "args": {
+    "data": {
+     "subpath": "other"
+    },
+    "home_assistant_addon": true,
+    "data_folder_path": null
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('other'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"other\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/data/cache"]
+   }
+  },
+  {
+   "label": "no subpath",
+   "args": {
+    "data": {
+     "subpath": null
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv/eos"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=None, cleanup_interval=300.0)",
+    "json": "{\"subpath\": null, \"cleanup_interval\": 300.0}",
+    "path": null
+   }
+  },
+  {
+   "label": "a relative subpath, normalized",
+   "args": {
+    "data": {
+     "subpath": "data/x/../y//z/."
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv/eos"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('data/x/../y/z'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"data/x/../y/z\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/srv/eos/data/x/../y/z"]
+   }
+  },
+  {
+   "label": "an absolute subpath replaces the folder",
+   "args": {
+    "data": {
+     "subpath": "/abs/cache"
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('/abs/cache'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"/abs/cache\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/abs/cache"]
+   }
+  },
+  {
+   "label": "an empty subpath",
+   "args": {
+    "data": {
+     "subpath": ""
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv/eos"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('.'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \".\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/srv/eos"]
+   }
+  },
+  {
+   "label": "a relative data folder",
+   "args": {
+    "data": {
+     "subpath": "c"
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "."
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('c'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"c\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "c"]
+   }
+  },
+  {
+   "label": "two leading slashes",
+   "args": {
+    "data": {
+     "subpath": "c"
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "//srv"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('c'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"c\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "//srv/c"]
+   }
+  },
+  {
+   "label": "the smallest interval",
+   "args": {
+    "data": {
+     "cleanup_interval": 5
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('cache'), cleanup_interval=5.0)",
+    "json": "{\"subpath\": \"cache\", \"cleanup_interval\": 5.0}",
+    "path": ["PosixPath", "/srv/cache"]
+   }
+  },
+  {
+   "label": "an interval below 5",
+   "args": {
+    "data": {
+     "cleanup_interval": {"$f64": "401399999999999a", "repr": "4.9"}
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv"
+   },
+   "result": {
+    "raises": ["ValidationError", "1 validation error for CacheCommonSettings\ncleanup_interval\n  Input should be greater than or equal to 5 [type=greater_than_equal, input_value=4.9, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"]
+   }
+  },
+  {
+   "label": "an interval as text",
+   "args": {
+    "data": {
+     "cleanup_interval": "10"
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('cache'), cleanup_interval=10.0)",
+    "json": "{\"subpath\": \"cache\", \"cleanup_interval\": 10.0}",
+    "path": ["PosixPath", "/srv/cache"]
+   }
+  },
+  {
+   "label": "an interval that is no number",
+   "args": {
+    "data": {
+     "cleanup_interval": "soon"
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv"
+   },
+   "result": {
+    "raises": ["ValidationError", "1 validation error for CacheCommonSettings\ncleanup_interval\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
+   }
+  },
+  {
+   "label": "a subpath that is no path",
+   "args": {
+    "data": {
+     "subpath": 5
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv"
+   },
+   "result": {
+    "raises": ["ValidationError", "1 validation error for CacheCommonSettings\nsubpath\n  Input is not a valid path for <class 'pathlib._local.Path'> [type=path_type, input_value=5, input_type=int]"]
+   }
+  },
+  {
+   "label": "an unknown field",
+   "args": {
+    "data": {
+     "other": 1
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/srv"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('cache'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"cache\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/srv/cache"]
+   }
+  }
+ ]
+}

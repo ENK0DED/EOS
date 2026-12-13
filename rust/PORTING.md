@@ -10151,3 +10151,55 @@ ClearOutside; their Rust crates must store a JSON-like value instead or wait for
 pickle of models. The other pickles of EOS (`pvforecastpvlib.py`: the CEC databases,
 `databaseabc.py`: records and metadata, `gridinterpolator.py`: SciPy interpolators) are
 not files of `cache_in_file` and belong to the crates of those modules.
+
+### `cache_in_file` and `CacheCommonSettings` (`cache_in_file.rs`, `cachesettings.rs`)
+
+`cache_in_file::CacheInFile` is the decorator of one function: `CacheInFile::new(Function,
+Options)` is `cache_in_file(**options)(func)` (it converts `key_context_hold` with
+`to_duration`, so a bad hold fails there), and `CacheInFile::call(registry, args, kwargs,
+&Control, body)` is the wrapper. A `Function` holds `__name__`, `__qualname__`, the
+`Signature` (`Parameter`s with their kind and whether they have a default) and the code
+hash (see the section before). The control parameters the reference pops from the keyword
+arguments are `Control` (`Some` for a parameter the call gives, also `None`). The states
+of `key_context_hold` (`_key_context_states`) belong to the registry
+(`KeyContextStates`), as everything else of a process.
+
+| Python | Rust form | What to know | Case (`core/cache/files/run_cached_script`) |
+|---|---|---|---|
+| `_cache_key_arguments`, `Signature.bind_partial` | `cache_key_arguments`, `bind_partial` | `str()` of the bound arguments in the order of the parameters (`**kwargs` a dict in the order of the call, so `a=2, b=1` and `b=1, a=2` are two keys); defaults are not filled in; arguments that do not bind (`functools.wraps` gives the wrapper the signature of what it wraps) are `{'*args': args, **kwargs}`. `ignore_params` leave the arguments and the `**kwargs` dict. Then `+ func_code_hash`, then `+ sha256(repr(key_context(...)))`. | "arguments make the key: binding, defaults, *args, **kwargs, ignore_params" |
+| control parameters | `Control`, `call` | They apply to the call only; the first of `until_datetime`, `with_ttl`, `until_date` the call gives replaces all three of the decorator, also when given as `None`; `force_update` alone keeps them. A ttl key is the same for every start, so `with_ttl="2 hours"` finds the entry of `"1 hour"` while it is valid (the search of the store). | "control parameters of a call: force_update, until_datetime, with_ttl, until_date" |
+| reading and writing | `read_cached`, `write_result` | DEBUG `Used cache file for function: <__name__>` before the read, `seek(0)`, `pickle.load` with a `b` in the mode, else `read()`; any error: INFO `Read failed: <e>` and a new call. The body runs before the file exists (a call that raises leaves none), DEBUG `Created cache file ...`, `create`, `truncate(0)`, `pickle.dump` or `write` (a text file takes only `str`: `write() argument must be str, not int`); any error: INFO `Write failed: <e>` and `delete(key)`. The text `junk` is no pickle error of its first byte: `j` is `LONG_BINGET`, so `pickle data was truncated`; a text file returns it as the result. | "read and write failures: a text file, a call that raises, too deep, bad pickles" |
+| `held_context`, `switch_context`, `report_held` | the same, private | The first change of the context applies at once; a change within the hold after a switch keeps the entry of the context in use (INFO `<__qualname__>: changed settings apply from <to_datetime(until, as_string=True)> on; ...`, once per change); going back resets the log; `force_update`, a missing entry or a failed read switch at once. `now < switched_at + hold`: exactly at its end the change applies. Each `_hold_now()` reads the clock. | "key_context and key_context_hold: ...", "key_context_hold ends at its end: ..." |
+| the cap of the states | `KEY_CONTEXT_STATES_MAX` | A new argument key when 256 are kept forgets all of them; a forgotten key's next change applies at once. `clear(clear_all=True)` forgets them too. | "key_context_hold keeps the states of 256 argument keys, then forgets all" |
+
+Deliberate changes and the case that failed (`run_cached_script`): defaults filled into the
+key; keyword arguments in the order of the call; `ignore_params` not taken out of
+`**kwargs`; the fallback key without `*args`; the call's expiry merged with the
+decorator's; `with_ttl` before `until_datetime`; `force_update` not given to the hold;
+no cap of the states; the held context not reset when the context goes back; the hold
+logged every time; no switch after a failed read; no `delete` after a failed write; no
+`truncate(0)` (the bytes on disk, op `store_disk`); no `seek(0)` before the read; the
+context not hashed; a switch without its time; `<=` at the end of the hold; a text file
+read as a pickle.
+
+The recorder found one thing of its own: `_key_context_states` is a module global, so the
+scripts of one recording shared it; each script now starts with it empty, as a new
+process does.
+
+Not ported: a decorated function that Python calls with other control values than
+`bool` for `force_update` (the port takes its truth from the caller); results that
+`pickle` does not port (see the section before) are a write failure (INFO `Write failed`
+with the `Unported` message, then `delete(key)`) where Python writes them; a text file
+that a function of a binary mode reads is a read failure with an `Unported` message. Threads: the reference takes no lock around a call, so two
+threads that miss at once both run the body; the port does the same.
+
+`cachesettings::cache_common_settings()` is the class `CacheCommonSettings`
+(`subpath: Optional[Path] = "cache"`, validated as a default; `cleanup_interval: float =
+300.0`, `ge=5.0`), declared on `pydantic_base_model` because its base
+`SettingsBaseModel` (`config/configabc.py`) is not ported (`// WAITING (configabc)`).
+`path(settings, &General)` takes what it reads of `self.config.general`:
+`PosixPath('/data/cache')` for the Home Assistant add-on, else
+`data_folder_path.joinpath(subpath)` (an absolute `subpath` replaces the folder, `//`
+stays), `None` without either. Case `core/cache/settings/run_cache_settings` (15 calls);
+deliberate changes `gt` for `ge`, the default not validated (`'cache'` a `str`), an
+absolute `subpath` appended, the add-on ignored: each failed.

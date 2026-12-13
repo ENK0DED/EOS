@@ -11,6 +11,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use eos_cache::cache_in_file::{
+    CacheInFile, Control, Function, KeyContextFn, Options, ParamKind, Parameter, Signature,
+};
 use eos_cache::coreabc::{ConfigInit, Handle, Registry, Singleton};
 use eos_cache::filestore::{
     self, CacheFileStore, CreateOptions, Filter, Validity, register_cache_path, set_tempdir,
@@ -18,7 +21,7 @@ use eos_cache::filestore::{
 use eos_cache::pyfile::{self, Data, PyFile};
 use eos_coremodel::error::PyError;
 use eos_parity::{Case, Error, Map, Report, Value};
-use eos_pydantic::value::{Int, Value as Py};
+use eos_pydantic::value::{Dict, Int, Value as Py};
 use eos_time::context::{Clock, Context, Environ, with_context};
 use eos_time::datetimeutil::Input;
 use eos_time::tzdb::TzSource;
@@ -86,6 +89,9 @@ struct Script {
     names: Vec<String>,
     now: i64,
     base: Context,
+    cached: Vec<(String, CacheInFile)>,
+    calls: usize,
+    context: Arc<Mutex<Py>>,
 }
 
 fn is_name_char(b: u8) -> bool {
@@ -133,6 +139,9 @@ impl Script {
                 Environ::tz("UTC"),
                 Clock::Frozen(FILE_NOW),
             ),
+            cached: Vec::new(),
+            calls: 0,
+            context: Arc::new(Mutex::new(Py::Str("a".to_owned()))),
         })
     }
 
@@ -436,6 +445,58 @@ impl Script {
                 self.now = op[1].as_i64()?;
                 Ok(Value::Null)
             }
+            "call" => {
+                let (args, kwargs, control) = call_arguments(&op[2], &op[3])?;
+                self.cached_call(op[1].as_str()?, &args, &kwargs, &control)
+            }
+            "calls" => {
+                let before = self.calls;
+                let first = op[2].as_usize()?;
+                let mut outcome = Ok(());
+                for x in first..first + op[3].as_usize()? {
+                    if let Err(e) =
+                        self.cached_call(op[1].as_str()?, &[int(x)], &[], &Control::default())
+                    {
+                        outcome = Err(e);
+                        break;
+                    }
+                }
+                self.registry.take_logs();
+                outcome.map(|()| Value::Int(i64::try_from(self.calls - before).unwrap_or(i64::MAX)))
+            }
+            "context" => {
+                if let Ok(mut context) = self.context.lock() {
+                    *context = Py::Str(op[1].as_str()?.to_owned());
+                }
+                Ok(Value::Null)
+            }
+            "store_disk" => store().and_then(|s| {
+                let mut out = Vec::new();
+                for file in s.files() {
+                    let path = file.name().ok_or_else(|| PyError::unported("no name"))?;
+                    let data = std::fs::read(path).map_err(|e| pyfile::os_error(&e, path))?;
+                    out.push(Value::from(hex(&data).as_str()));
+                }
+                Ok(Value::List(out))
+            }),
+            "keys" => store()
+                .map(|s| Value::List(s.keys().iter().map(|k| Value::from(k.as_str())).collect())),
+            "corrupt" => {
+                let text = op.get(1).map_or(Ok("junk"), Value::as_str)?.to_owned();
+                store().and_then(|s| {
+                    for file in s.files() {
+                        file.seek(0)?;
+                        file.truncate_to_zero()?;
+                        let data = if file.mode()?.contains('b') {
+                            Data::Bytes(text.as_bytes().to_vec())
+                        } else {
+                            Data::Text(text.clone())
+                        };
+                        file.write(&data)?;
+                    }
+                    Ok(Value::Null)
+                })
+            }
             "config" => {
                 if let Ok(mut mode) = self.config.lock() {
                     *mode = op[1].as_str()?.to_owned();
@@ -564,7 +625,16 @@ fn filter(kw: &Value) -> Result<Filter, Error> {
 }
 
 fn run_script(config: &str, ops: &[Value]) -> Result<Value, Error> {
+    run_script_with(config, ops, |_| Ok(()))
+}
+
+fn run_script_with(
+    config: &str,
+    ops: &[Value],
+    setup: impl FnOnce(&mut Script) -> Result<(), Error>,
+) -> Result<Value, Error> {
     let mut script = Script::new(config)?;
+    setup(&mut script)?;
     let mut outcomes = Vec::new();
     for op in ops {
         let context = Context::new(
@@ -604,6 +674,286 @@ fn run_script(config: &str, ops: &[Value]) -> Result<Value, Error> {
         outcomes.push(Value::Map(entries.into_iter().collect::<Map>()));
     }
     Ok(Value::List(outcomes))
+}
+
+// ------------------------------------------------------------------- cache_in_file
+
+/// `_build` of the recorder for the arguments of `cache_in_file` calls.
+fn build(spec: &Value) -> Result<Py, Error> {
+    Ok(match spec {
+        Value::Null => Py::None,
+        Value::Bool(b) => Py::Bool(*b),
+        Value::Int(i) => Py::Int(Int::Small(*i)),
+        Value::Float(f) => Py::Float(*f),
+        Value::Str(s) => Py::Str(s.clone()),
+        Value::List(items) => Py::List(items.iter().map(build).collect::<Result<_, _>>()?),
+        Value::Map(map) => {
+            let (tag, arg) = map.iter().next().ok_or_else(|| bad("an empty spec"))?;
+            let items = || -> Result<Vec<Py>, Error> { arg.as_list()?.iter().map(build).collect() };
+            match tag.as_str() {
+                "tuple" => Py::Tuple(items()?),
+                "set" => Py::Set(eos_pydantic::value::py_set(items()?)),
+                other => return Err(bad(format!("unknown tag {other}"))),
+            }
+        }
+        other => return Err(bad(format!("cannot build {other:?}"))),
+    })
+}
+
+fn int(n: usize) -> Py {
+    Py::Int(Int::Small(i64::try_from(n).unwrap_or(i64::MAX)))
+}
+
+fn py_str(value: &Py) -> String {
+    match value {
+        Py::Str(text) => text.clone(),
+        other => other.repr(),
+    }
+}
+
+/// The functions of the recorder: their signature, options and body.
+fn cached_functions(
+    hashes: &Value,
+    context: &Arc<Mutex<Py>>,
+) -> Result<Vec<(String, CacheInFile)>, Error> {
+    use ParamKind::{KeywordOnly, PositionalOrKeyword as Pok, VarKeyword, VarPositional};
+    let p = Parameter::new;
+    let x = || p("x", Pok, false);
+    let shared = context.clone();
+    let key_context: KeyContextFn =
+        Arc::new(move |_, _| Ok(shared.lock().map(|v| v.repr()).unwrap_or_default()));
+    let specs: Vec<(&str, Vec<Parameter>, Options)> = vec![
+        (
+            "cached_compute",
+            vec![
+                x(),
+                p("y", Pok, true),
+                p("rest", VarPositional, false),
+                p("flag", KeywordOnly, true),
+                p("extra", VarKeyword, false),
+            ],
+            Options::default(),
+        ),
+        (
+            "cached_ttl",
+            vec![x(), p("noise", Pok, true), p("extra", VarKeyword, false)],
+            Options {
+                ignore_params: vec!["noise".to_owned(), "stamp".to_owned()],
+                validity: Validity {
+                    with_ttl: Input::Str("1 hour".to_owned()),
+                    ..Validity::default()
+                },
+                ..Options::default()
+            },
+        ),
+        (
+            "cached_text",
+            vec![x()],
+            Options {
+                mode: "w+".to_owned(),
+                suffix: Some(".txt".to_owned()),
+                ..Options::default()
+            },
+        ),
+        ("cached_fail", vec![x()], Options::default()),
+        (
+            "cached_deep",
+            vec![p("levels", Pok, false)],
+            Options::default(),
+        ),
+        (
+            "cached_context",
+            vec![x()],
+            Options {
+                key_context: Some(key_context),
+                key_context_hold: Input::Str("1 hour".to_owned()),
+                validity: Validity {
+                    with_ttl: Input::Str("2 hours".to_owned()),
+                    ..Validity::default()
+                },
+                ..Options::default()
+            },
+        ),
+        ("cached_wrapper", vec![x()], Options::default()),
+    ];
+    specs
+        .into_iter()
+        .map(|(name, params, options)| {
+            // functools.wraps gives the wrapper the names of the function it wraps.
+            let shown = if name == "cached_wrapper" {
+                "_wrapped_inner"
+            } else {
+                name
+            };
+            let func = Function {
+                name: shown.to_owned(),
+                qualname: shown.to_owned(),
+                signature: Signature(params),
+                code_hash: hashes.get(name)?.as_str()?.to_owned(),
+            };
+            let cached = CacheInFile::new(func, options).map_err(|e| bad(e.message))?;
+            Ok((name.to_owned(), cached))
+        })
+        .collect()
+}
+
+impl Script {
+    /// The body of a recorder function, the `n`-th body called.
+    fn body(
+        &self,
+        name: &str,
+        args: &[Py],
+        kwargs: &[(String, Py)],
+        n: usize,
+    ) -> Result<Py, PyError> {
+        let arg = |i: usize, key: &str| {
+            args.get(i).cloned().or_else(|| {
+                kwargs
+                    .iter()
+                    .find(|(k, _)| k == key)
+                    .map(|(_, v)| v.clone())
+            })
+        };
+        let x = arg(0, "x").unwrap_or(Py::None);
+        Ok(match name {
+            "cached_compute" => {
+                let get = |key: &str| {
+                    kwargs
+                        .iter()
+                        .find(|(k, _)| k == key)
+                        .map(|(_, v)| v.clone())
+                };
+                let extra: Vec<(String, Py)> = kwargs
+                    .iter()
+                    .filter(|(k, _)| !["x", "y", "flag"].contains(&k.as_str()))
+                    .cloned()
+                    .collect();
+                let rest = args.get(2..).map(<[Py]>::to_vec).unwrap_or_default();
+                Py::Dict(Dict::from_str_pairs(vec![
+                    ("x".to_owned(), x),
+                    ("y".to_owned(), arg(1, "y").unwrap_or(int(2))),
+                    ("rest".to_owned(), Py::Tuple(rest)),
+                    ("flag".to_owned(), get("flag").unwrap_or(Py::Bool(false))),
+                    ("extra".to_owned(), Py::Dict(Dict::from_str_pairs(extra))),
+                    ("n".to_owned(), int(n)),
+                ]))
+            }
+            "cached_ttl" => Py::List(vec![x, int(n)]),
+            "cached_text" => match &x {
+                Py::Str(text) if text == "int" => int(n),
+                _ => Py::Str(format!("text {} {n}", py_str(&x))),
+            },
+            "cached_fail" => return Err(PyError::value(format!("fail {}", py_str(&x)))),
+            "cached_deep" => {
+                let levels = match arg(0, "levels") {
+                    Some(Py::Int(Int::Small(levels))) => usize::try_from(levels).unwrap_or(0),
+                    _ => 0,
+                };
+                let mut value = int(n);
+                for _ in 0..levels {
+                    value = Py::List(vec![value]);
+                }
+                value
+            }
+            "cached_context" => {
+                let context = self.context.lock().map(|v| v.clone()).unwrap_or(Py::None);
+                Py::List(vec![x, context, int(n)])
+            }
+            _ => Py::List(vec![
+                Py::Tuple(args.to_vec()),
+                Py::Dict(Dict::from_str_pairs(kwargs.to_vec())),
+                int(n),
+            ]),
+        })
+    }
+
+    /// `_cached_call`: the result's `repr` and the number of bodies called.
+    fn cached_call(
+        &mut self,
+        name: &str,
+        args: &[Py],
+        kwargs: &[(String, Py)],
+        control: &Control,
+    ) -> Result<Value, PyError> {
+        let before = self.calls;
+        let index = self
+            .cached
+            .iter()
+            .position(|(n, _)| n == name)
+            .ok_or_else(|| PyError::key(name))?;
+        let registry = self.registry.clone();
+        let calls = std::cell::Cell::new(self.calls);
+        let result = {
+            let (_, cached) = &self.cached[index];
+            cached.call(&registry, args, kwargs, control, |a, k| {
+                calls.set(calls.get() + 1);
+                self.body(name, a, k, calls.get())
+            })
+        };
+        self.calls = calls.get();
+        let result = result?;
+        let shown = if name == "cached_deep" {
+            result.type_name()
+        } else {
+            result.repr()
+        };
+        Ok(Value::map([
+            (
+                "calls",
+                Value::Int(i64::try_from(self.calls - before).unwrap_or(i64::MAX)),
+            ),
+            ("repr", Value::from(shown.as_str())),
+        ]))
+    }
+}
+
+/// Positional and keyword arguments and the control parameters of a call.
+type CallArguments = (Vec<Py>, Vec<(String, Py)>, Control);
+
+/// The arguments of a `call` operation: the call's arguments and control parameters.
+fn call_arguments(args: &Value, kwargs: &Value) -> Result<CallArguments, Error> {
+    let args = args
+        .as_list()?
+        .iter()
+        .map(build)
+        .collect::<Result<_, _>>()?;
+    let mut rest = Vec::new();
+    let mut control = Control::default();
+    for (key, value) in kwargs.as_map()?.iter() {
+        match key.as_str() {
+            "force_update" => control.force_update = Some(value.as_bool()?),
+            "until_datetime" => control.until_datetime = Some(input(value)?),
+            "with_ttl" => control.with_ttl = Some(input(value)?),
+            "until_date" => control.until_date = Some(input(value)?),
+            _ => rest.push((key.clone(), build(value)?)),
+        }
+    }
+    Ok((args, rest, control))
+}
+
+/// `run_cached_script`: the `cache_in_file` scripts, with the code hashes of the
+/// recorder's functions as their input.
+#[test]
+fn cached_script() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/cache/files/run_cached_script")?.calls {
+        let hashes = call
+            .result()
+            .ok_or_else(|| bad("no result"))?
+            .get("hashes")?
+            .clone();
+        call.skip_result_entry(
+            "hashes",
+            "the input of the port: the code hash of each function",
+        );
+        let outcomes = run_script_with("path", call.arg("ops")?.as_list()?, |script| {
+            script.cached = cached_functions(&hashes, &script.context)?;
+            Ok(())
+        })?;
+        report.add(call.compare_result_entry("outcomes", outcomes));
+    }
+    report.finish();
+    Ok(())
 }
 
 #[test]

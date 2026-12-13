@@ -33,11 +33,14 @@ from loguru import logger
 # any script, so that the clock reads of a script do not depend on the targets before it.
 import akkudoktoreos.config.config  # noqa: F401
 from akkudoktoreos.core import cache as cache_module
+from akkudoktoreos.config.configabc import SettingsBaseModel
 from akkudoktoreos.core import coreabc
+from akkudoktoreos.core.cachesettings import CacheCommonSettings
 from akkudoktoreos.core.cache import (
     CacheEnergyManagementStore,
     CacheFileStore,
     cache_energy_management,
+    cache_in_file,
 )
 from parity.case import Case
 from parity.targets import datetimeutil
@@ -547,6 +550,28 @@ def _file_operation(script: _FileScript, op: list[Any]) -> Any:
     if kind == "at":
         datetimeutil._FrozenDatetime.now_us = op[1]
         return None
+    if kind == "call":
+        return _cached_call(op[1], op[2], op[3])
+    if kind == "calls":
+        before = len(_CACHED_CALLS)
+        for x in range(op[2], op[2] + op[3]):
+            CACHED_FUNCTIONS[op[1]](x)
+        return len(_CACHED_CALLS) - before
+    if kind == "context":
+        _KEY_CONTEXT["value"] = op[1]
+        return None
+    if kind == "keys":
+        return list(store._store.keys())
+    if kind == "store_disk":
+        return [Path(record.cache_file.name).read_bytes().hex() for record in store._store.values()]
+    if kind == "corrupt":
+        for record in store._store.values():
+            file_obj = record.cache_file
+            file_obj.seek(0)
+            file_obj.truncate()
+            text = op[1] if len(op) > 1 else "junk"
+            file_obj.write(text.encode() if "b" in file_obj.mode else text)
+        return None
     if kind == "config":
         script.config = op[1]
         return None
@@ -625,6 +650,8 @@ def run_file_script(config: str, ops: list[list[Any]]) -> list[Any]:
                 except Exception as raised:
                     outcome["raises"] = [type(raised).__name__, script.text(str(raised))]
                 outcome["reads"] = datetimeutil._FrozenDatetime.reads - reads
+                if op[0] == "calls":
+                    logs.clear()
                 outcome["logs"] = [[level, script.text(text)] for level, text in logs]
                 logs.clear()
                 outcomes.append(outcome)
@@ -1321,6 +1348,343 @@ def _pickle_case() -> Case:
     return case
 
 
+# ---------------------------------------------------------------------- cache_in_file
+
+# The bodies called so far by the functions below, and the value `key_context` returns.
+_CACHED_CALLS: list[str] = []
+_KEY_CONTEXT: dict[str, Any] = {"value": "a"}
+
+
+@cache_in_file()
+def cached_compute(x: Any, y: Any = 2, *rest: Any, flag: Any = False, **extra: Any) -> Any:
+    """A result of all its arguments and the number of bodies called."""
+    _CACHED_CALLS.append("cached_compute")
+    return {"x": x, "y": y, "rest": rest, "flag": flag, "extra": extra, "n": len(_CACHED_CALLS)}
+
+
+@cache_in_file(ignore_params=["noise", "stamp"], with_ttl="1 hour")
+def cached_ttl(x: Any, noise: Any = None, **extra: Any) -> Any:
+    """Valid for an hour; ``noise`` and ``stamp`` (in ``**extra``) are not part of the key."""
+    _CACHED_CALLS.append("cached_ttl")
+    return [x, len(_CACHED_CALLS)]
+
+
+@cache_in_file(mode="w+", suffix=".txt")
+def cached_text(x: Any) -> Any:
+    """A text file; ``x="int"`` returns an int, which a text file does not take."""
+    _CACHED_CALLS.append("cached_text")
+    if x == "int":
+        return len(_CACHED_CALLS)
+    return f"text {x} {len(_CACHED_CALLS)}"
+
+
+@cache_in_file()
+def cached_fail(x: Any) -> Any:
+    """Raises: no cache file is left."""
+    _CACHED_CALLS.append("cached_fail")
+    raise ValueError(f"fail {x}")
+
+
+@cache_in_file()
+def cached_deep(levels: int) -> Any:
+    """Nested lists, deeper than pickle goes from 5000 levels on."""
+    _CACHED_CALLS.append("cached_deep")
+    value: Any = len(_CACHED_CALLS)
+    for _ in range(levels):
+        value = [value]
+    return value
+
+
+@cache_in_file(
+    key_context=lambda *args, **kwargs: _KEY_CONTEXT["value"],
+    key_context_hold="1 hour",
+    with_ttl="2 hours",
+)
+def cached_context(x: Any) -> Any:
+    """Keyed on the context too; a change waits for an hour."""
+    _CACHED_CALLS.append("cached_context")
+    return [x, _KEY_CONTEXT["value"], len(_CACHED_CALLS)]
+
+
+def _wrapped_inner(x: Any) -> Any:
+    return x
+
+
+@cache_in_file()
+@functools.wraps(_wrapped_inner)
+def cached_wrapper(*args: Any, **kwargs: Any) -> Any:
+    """Takes any arguments; its signature is that of ``_wrapped_inner``."""
+    _CACHED_CALLS.append("cached_wrapper")
+    return [args, kwargs, len(_CACHED_CALLS)]
+
+
+CACHED_FUNCTIONS: dict[str, Any] = {
+    "cached_compute": cached_compute,
+    "cached_ttl": cached_ttl,
+    "cached_text": cached_text,
+    "cached_fail": cached_fail,
+    "cached_deep": cached_deep,
+    "cached_context": cached_context,
+    "cached_wrapper": cached_wrapper,
+}
+
+
+def _cached_call(name: str, args: list[Any], kwargs: dict[str, Any]) -> dict[str, Any]:
+    before = len(_CACHED_CALLS)
+    result = CACHED_FUNCTIONS[name](*_build(args), **_build({"dict": list(kwargs.items())}))
+    out: dict[str, Any] = {"calls": len(_CACHED_CALLS) - before}
+    out["repr"] = repr(result) if name != "cached_deep" else f"{type(result).__name__}"
+    return out
+
+
+def _decorated_hash(wrapper: Any) -> str:
+    """The ``func_code_hash`` the wrapper of ``cache_in_file`` computed for its function."""
+    cells = dict(zip(wrapper.__code__.co_freevars, wrapper.__closure__))
+    return str(cells["func_code_hash"].cell_contents)
+
+
+def run_cached_script(ops: list[list[Any]]) -> dict[str, Any]:
+    """``cache_in_file`` operations in a ``run_file_script`` with a cache folder.
+
+    Operations besides those of ``run_file_script``: ``["call", name, args, kwargs]``
+    (arguments built as for ``run_pickle``; the result's ``repr`` and the number of
+    bodies called), ``["context", value]`` (what ``key_context`` returns from now on),
+    ``["calls", name, first, count]`` (``count`` calls with ``x`` from ``first`` on: the
+    number of bodies called; their log is dropped), ``["keys"]`` (the keys of the store), ``["store_disk"]`` (the bytes on disk of each file of
+    the store),
+    ``["corrupt", text]`` (every file of the store holds ``text``, ``junk`` without one). The result holds the code
+    hash of each function, the input of the port.
+    """
+    _CACHED_CALLS.clear()
+    _KEY_CONTEXT["value"] = "a"
+    # A script is a new process: no states of key_context_hold from the scripts before.
+    with cache_module._key_context_lock:
+        cache_module._key_context_states.clear()
+    hashes = {name: _decorated_hash(wrapper) for name, wrapper in CACHED_FUNCTIONS.items()}
+    return {"hashes": hashes, "outcomes": run_file_script("path", ops)}
+
+
+def _cached_case() -> Case:
+    case = Case(
+        "core/cache/files/run_cached_script",
+        run_cached_script,
+        "cache_in_file: the key of the arguments, the control parameters of a call, read and "
+        "write failures, key_context with key_context_hold and the cap of its states.",
+    )
+
+    def call(name: str, args: list[Any], kwargs: Optional[dict[str, Any]] = None) -> list[Any]:
+        return ["call", name, args, kwargs or {}]
+
+    m = 60_000_000  # a minute in microseconds
+    case.call(
+        "arguments make the key: binding, defaults, *args, **kwargs, ignore_params",
+        [
+            call("cached_compute", [1]),
+            call("cached_compute", [], {"x": 1}),
+            call("cached_compute", [1, 2]),
+            call("cached_compute", [1, 2, 3, 4], {"flag": True, "z": "extra"}),
+            call("cached_compute", [1, 2, 3, 4], {"z": "extra", "flag": True}),
+            call("cached_compute", [1], {"b": 1, "a": 2}),
+            call("cached_compute", [1], {"a": 2, "b": 1}),
+            call("cached_compute", [{"tuple": [1, "é"]}], {"y": {"set": ["s", "t"]}}),
+            ["keys"],
+            call("cached_ttl", [1], {"noise": 5}),
+            call("cached_ttl", [1], {"noise": 6}),
+            call("cached_ttl", [1], {"noise": 7, "other": 1}),
+            call("cached_ttl", [1], {"other": 1, "noise": 8}),
+            call("cached_ttl", [1], {"other": 1, "stamp": 1}),
+            call("cached_ttl", [1], {"other": 1, "stamp": 2}),
+            call("cached_wrapper", [1, 2]),
+            call("cached_wrapper", [1], {"k": 2}),
+            call("cached_wrapper", [], {"x": 1}),
+            call("cached_wrapper", [1]),
+            ["keys"],
+        ],
+    )
+    case.call(
+        "control parameters of a call: force_update, until_datetime, with_ttl, until_date",
+        [
+            call("cached_ttl", [1]),
+            call("cached_ttl", [1], {"force_update": True}),
+            call("cached_ttl", [1], {"with_ttl": "1 hour"}),
+            call("cached_ttl", [1], {"with_ttl": "2 hours"}),
+            call("cached_ttl", [1], {"until_datetime": "2024-06-15T18:00:00+00:00"}),
+            call(
+                "cached_ttl",
+                [1],
+                {"with_ttl": "2 hours", "until_datetime": "2024-06-15T18:00:00+00:00"},
+            ),
+            call("cached_ttl", [1], {"until_date": "2024-06-16"}),
+            call("cached_ttl", [1], {"until_datetime": None}),
+            call("cached_ttl", [1], {"force_update": False}),
+            ["at", FILE_NOW + 120 * m],
+            call("cached_ttl", [1]),
+            call("cached_ttl", [1]),
+            ["keys"],
+        ],
+    )
+    case.call(
+        "read and write failures: a text file, a call that raises, too deep, bad pickles",
+        [
+            call("cached_text", ["a"]),
+            call("cached_text", ["a"]),
+            call("cached_text", ["int"]),
+            call("cached_text", ["int"]),
+            call("cached_fail", [1]),
+            call("cached_deep", [6000]),
+            call("cached_deep", [6000]),
+            call("cached_deep", [3]),
+            call("cached_deep", [3]),
+            call("cached_compute", [7]),
+            ["keys"],
+            ["corrupt"],
+            call("cached_compute", [7]),
+            call("cached_compute", [7]),
+            call("cached_text", ["a"]),
+            call("cached_deep", [3]),
+            ["keys"],
+            ["corrupt", "a longer text than the pickles: " + "x" * 200],
+            call("cached_compute", [7]),
+            call("cached_compute", [7]),
+            ["store_disk"],
+        ],
+    )
+    case.call(
+        "key_context and key_context_hold: changes, held changes, force_update, a bad file",
+        [
+            call("cached_context", [1]),
+            call("cached_context", [1]),
+            ["context", "b"],
+            call("cached_context", [1]),
+            ["context", "c"],
+            call("cached_context", [1]),
+            call("cached_context", [1]),
+            ["context", "b"],
+            call("cached_context", [1]),
+            ["context", "c"],
+            call("cached_context", [1]),
+            ["at", FILE_NOW + 61 * m],
+            call("cached_context", [1]),
+            ["context", "d"],
+            ["at", FILE_NOW + 62 * m],
+            call("cached_context", [1]),
+            call("cached_context", [1], {"force_update": True}),
+            ["context", "e"],
+            ["at", FILE_NOW + 240 * m],
+            call("cached_context", [1]),
+            ["context", "f"],
+            ["at", FILE_NOW + 241 * m],
+            call("cached_context", [1]),
+            ["corrupt"],
+            ["context", "g"],
+            call("cached_context", [1]),
+            call("cached_context", [1]),
+            ["clear", {"clear_all": True}],
+            ["context", "h"],
+            call("cached_context", [1]),
+            ["keys"],
+        ],
+    )
+    case.call(
+        "key_context_hold ends at its end: a change exactly an hour after the switch applies",
+        [
+            call("cached_context", [5]),
+            ["context", "b"],
+            call("cached_context", [5]),
+            ["context", "c"],
+            ["at", FILE_NOW + 60 * m - 1],
+            call("cached_context", [5]),
+            ["at", FILE_NOW + 60 * m],
+            call("cached_context", [5]),
+        ],
+    )
+    case.call(
+        "key_context_hold keeps the states of 256 argument keys, then forgets all",
+        [
+            call("cached_context", [0]),
+            ["context", "b"],
+            call("cached_context", [0]),
+            ["context", "c"],
+            call("cached_context", [0]),
+            ["calls", "cached_context", 1, 255],
+            ["context", "d"],
+            call("cached_context", [0]),
+            ["context", "e"],
+            ["calls", "cached_context", 256, 1],
+            ["context", "f"],
+            call("cached_context", [0]),
+        ],
+    )
+    return case
+
+
+# --------------------------------------------------------------------- cachesettings
+
+
+def run_cache_settings(
+    data: dict[str, Any], home_assistant_addon: bool, data_folder_path: Optional[str]
+) -> dict[str, Any]:
+    """``CacheCommonSettings.model_validate(data)``, its JSON and ``path()``.
+
+    ``self.config`` (the class variable of ``SettingsBaseModel``) is a stand-in whose
+    ``general`` has the given ``home_assistant_addon`` and ``data_folder_path``.
+    """
+    try:
+        settings = CacheCommonSettings.model_validate(data)
+    except Exception as raised:
+        return {"raises": [type(raised).__name__, str(raised)]}
+    general = types.SimpleNamespace(
+        home_assistant_addon=home_assistant_addon,
+        data_folder_path=None if data_folder_path is None else Path(data_folder_path),
+    )
+    saved = SettingsBaseModel.config
+    SettingsBaseModel.config = types.SimpleNamespace(general=general)
+    try:
+        path = settings.path()
+    finally:
+        SettingsBaseModel.config = saved
+    return {
+        "repr": repr(settings),
+        "json": settings.to_json(),
+        "path": None if path is None else [type(path).__name__, str(path)],
+    }
+
+
+def _settings_case() -> Case:
+    case = Case(
+        "core/cache/settings/run_cache_settings",
+        run_cache_settings,
+        "CacheCommonSettings: validation, JSON and path() of the cache folder.",
+    )
+    inputs: list[tuple[str, dict[str, Any], bool, Optional[str]]] = [
+        ("defaults", {}, False, "/srv/eos"),
+        ("defaults without a data folder", {}, False, None),
+        ("home assistant add-on", {"subpath": "other"}, True, None),
+        ("no subpath", {"subpath": None}, False, "/srv/eos"),
+        ("a relative subpath, normalized", {"subpath": "data/x/../y//z/."}, False, "/srv/eos"),
+        ("an absolute subpath replaces the folder", {"subpath": "/abs/cache"}, False, "/srv"),
+        ("an empty subpath", {"subpath": ""}, False, "/srv/eos"),
+        ("a relative data folder", {"subpath": "c"}, False, "."),
+        ("two leading slashes", {"subpath": "c"}, False, "//srv"),
+        ("the smallest interval", {"cleanup_interval": 5}, False, "/srv"),
+        ("an interval below 5", {"cleanup_interval": 4.9}, False, "/srv"),
+        ("an interval as text", {"cleanup_interval": "10"}, False, "/srv"),
+        ("an interval that is no number", {"cleanup_interval": "soon"}, False, "/srv"),
+        ("a subpath that is no path", {"subpath": 5}, False, "/srv"),
+        ("an unknown field", {"other": 1}, False, "/srv"),
+    ]
+    for label, data, addon, folder in inputs:
+        case.call(label, data, addon, folder)
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of ``core/cache.py``."""
-    return [_memory_case(), _file_case(), _digest_case(), _pickle_case()]
+    return [
+        _memory_case(),
+        _file_case(),
+        _digest_case(),
+        _pickle_case(),
+        _cached_case(),
+        _settings_case(),
+    ]
