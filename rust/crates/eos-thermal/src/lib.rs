@@ -8,6 +8,7 @@ pub mod error;
 mod fields;
 pub mod number;
 pub mod presence;
+pub mod presencehistory;
 pub mod pyjson;
 mod pyops;
 pub mod quality;

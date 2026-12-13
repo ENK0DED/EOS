@@ -674,5 +674,11 @@ TARGETS = {
             "parity.targets.optimizationdevices",
             "configured devices, measurements, thermal inputs and resource history",
         ),
+        Target(
+            "presencehistory",
+            "presencehistory",
+            "parity.targets.presencehistory",
+            "akkudoktoreos.prediction.presence: the presence forecast and its provider",
+        ),
     )
 }

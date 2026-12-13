@@ -609,6 +609,7 @@ dependencies = [
  "eos-core",
  "eos-numeric",
  "eos-parity",
+ "eos-providersettings",
  "eos-pydantic",
  "eos-pydantic-time",
  "eos-scipy",
