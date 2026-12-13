@@ -102,6 +102,28 @@
     ["SCIPY", "scipy"],
     ["NUMPY", "numpy"]
    ]
+  },
+  {
+   "label": "PortNumber",
+   "args": {
+    "name": "PortNumber"
+   },
+   "result": [
+    ["PORT", 8503],
+    ["LOW", 80]
+   ]
+  },
+  {
+   "label": "HostText",
+   "args": {
+    "name": "HostText"
+   },
+   "result": [
+    ["BAD", "bad host"],
+    ["LOCAL", "localhost"],
+    ["LEVEL", "notalevel"],
+    ["INFO", "info"]
+   ]
   }
  ]
 }

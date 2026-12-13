@@ -382,7 +382,7 @@ fn py_float(value: &Value) -> Result<f64, Error> {
         Value::Bool(flag) => Ok(if *flag { 1.0 } else { 0.0 }),
         Value::Int(int) => int_to_f64(int),
         Value::Float(number) => Ok(*number),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => match member.value() {
+        Value::Enum(member) if member.class.kind.is_int() => match member.value() {
             Value::Int(int) => int_to_f64(int),
             _ => Err(not_a_number()),
         },

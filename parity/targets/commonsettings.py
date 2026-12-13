@@ -26,6 +26,7 @@ import re
 import unicodedata
 import urllib.parse
 from collections.abc import Iterator
+from enum import Enum, IntEnum
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,22 @@ from parity.case import Case
 from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
 from parity.targets.pydanticmodels import describe_class
 
+class PortNumber(IntEnum):
+    """An ``IntEnum`` of the inputs: ``int()`` and ``float()`` take its members as ints."""
+
+    PORT = 8503
+    LOW = 80
+
+
+class HostText(str, Enum):  # noqa: UP042 - the (str, Enum) mixin is the input under test
+    """A ``(str, Enum)`` of the inputs: its ``str`` and ``format`` show ``HostText.BAD``."""
+
+    BAD = "bad host"
+    LOCAL = "localhost"
+    LEVEL = "notalevel"
+    INFO = "info"
+
+
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
     for cls in (
@@ -73,6 +90,8 @@ ENUMS: dict[str, Any] = {
         SearchEffort,
         TerminalValueMode,
         GridInterpolatorBackend,
+        PortNumber,
+        HostText,
     )
 }
 
@@ -883,6 +902,7 @@ LEGACY_INPUTS: list[tuple[str, Any]] = [
             "penalty": 2,
         },
     ),
+    ("penalty int enum", {"penalty": PortNumber.PORT}),
 ]
 
 
@@ -1368,6 +1388,8 @@ def _server_cases() -> list[Case]:
             b"9" * 4300 + b"\x00\xff",
             b"9" * 4301 + b"\xff",
             *_long_bytes_probes(),
+            PortNumber.PORT,
+            PortNumber.LOW,
         ]:
             shown = repr(value)
             if len(shown) > 60:

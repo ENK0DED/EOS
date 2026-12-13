@@ -12,7 +12,7 @@ use std::sync::{Arc, OnceLock};
 
 use eos_pydantic::schema::{Field, FieldValidatorFn, ModelClass, Type};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{EnumKind, Int, PyErrorValue, Value, bytes_repr, int_of_whole_float};
+use eos_pydantic::value::{Int, PyErrorValue, Value, bytes_repr, int_of_whole_float};
 use eos_time::pystr;
 use num_bigint::BigInt;
 
@@ -136,7 +136,7 @@ pub fn py_int(value: &Value) -> Result<Int, PyErrorValue> {
         )),
         Value::Float(number) => Ok(int_of_whole_float(number.trunc())),
         Value::Bytes(bytes) => int_of_bytes(bytes),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => py_int(member.value()),
+        Value::Enum(member) if member.class.kind.is_int() => py_int(member.value()),
         Value::Ext(_) => Err(exception(
             "Unported",
             format!("int() of a {} object", value.type_name()),

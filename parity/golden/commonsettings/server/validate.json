@@ -29641,6 +29641,108 @@
    }
   },
   {
+   "label": "port <PortNumber.PORT: 8503>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "port": ["enum", "PortNumber", "PORT"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": ["port"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      ["port"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "port <PortNumber.LOW: 80>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "port": ["enum", "PortNumber", "LOW"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "port"],
+       "msg": "Value error, Server port number must be between 1024 and 49151.",
+       "input": ["enum", "PortNumber", "LOW"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Server port number must be between 1024 and 49151."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nport\n  Value error, Server port number must be between 1024 and 49151. [type=value_error, input_value=<PortNumber.LOW: 80>, input_type=PortNumber]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"port\"],\"msg\":\"Value error, Server port number must be between 1024 and 49151.\",\"input\":80,\"ctx\":{\"error\":\"Server port number must be between 1024 and 49151.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "port None add-on",
    "args": {
     "model": "ServerCommonSettings",
@@ -31492,6 +31594,108 @@
      "str": "1 validation error for ServerCommonSettings\neosdash_port\n  Value error, invalid literal for int() with base 10: b\"\\r*\\x95\\xebQ\\xae\\xc2CG\\xefru\\xba\\xecE\\x8e\\xe9\\xb1b\\xe9\\x03\\xd1\\xb7\\xdb\\xe5\\x94kf\\x06\\xb1\\x1b/\\xdf\\xa5\\xc9J\\x8c\\x1e\\x99C%\\xb8G\\x98\\xa9\\x1e\\xc6729c\\xd1k\\xb5\\xa7]m\\x05\\x801\\xc1\\x87\\xebrl\\x1a\\x8c\\x8d'\\x [type=value_error, input_value=b'\\r*\\x95\\xebQ\\xae\\xc2CG\\...\\xa0\\x08x\\xe83\\xd2-\\xca', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
       "raised": ["ValueError", "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 2"]
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_port <PortNumber.PORT: 8503>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_port": ["enum", "PortNumber", "PORT"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8503, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": ["eosdash_port"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8503,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      ["eosdash_port"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8503,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8503,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8503,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_port <PortNumber.LOW: 80>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_port": ["enum", "PortNumber", "LOW"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "eosdash_port"],
+       "msg": "Value error, EOSdash port number must be between 1024 and 49151.",
+       "input": ["enum", "PortNumber", "LOW"],
+       "ctx": {
+        "error": ["exception", "ValueError", "EOSdash port number must be between 1024 and 49151."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\neosdash_port\n  Value error, EOSdash port number must be between 1024 and 49151. [type=value_error, input_value=<PortNumber.LOW: 80>, input_type=PortNumber]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"eosdash_port\"],\"msg\":\"Value error, EOSdash port number must be between 1024 and 49151.\",\"input\":80,\"ctx\":{\"error\":\"EOSdash port number must be between 1024 and 49151.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
    }

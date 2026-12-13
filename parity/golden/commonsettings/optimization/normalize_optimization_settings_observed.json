@@ -3138,6 +3138,46 @@
    }
   },
   {
+   "label": "penalty int enum migration True",
+   "args": {
+    "value": {
+     "penalty": ["enum", "PortNumber", "PORT"]
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "40c09b8000000000", "repr": "8503.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty int enum migration False",
+   "args": {
+    "value": {
+     "penalty": ["enum", "PortNumber", "PORT"]
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "40c09b8000000000", "repr": "8503.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
    "label": "ignored before",
    "args": {
     "value": {

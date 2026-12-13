@@ -28,7 +28,9 @@ use eos_pydantic::ext::PathObject;
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize::{self, DumpOptions};
-use eos_pydantic::value::{Dict, EnumClass, Int, ModelInstance, PyErrorValue, Value, py_set};
+use eos_pydantic::value::{
+    Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, py_set,
+};
 use num_bigint::BigInt;
 
 /// The classes a case names.
@@ -99,6 +101,28 @@ fn build_registry() -> Registry {
             optimization::grid_interpolator_backend(),
         ] {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
+        }
+        // The enums of the inputs of the target (`PortNumber`, `HostText`).
+        for class in [
+            EnumClass::new(
+                "PortNumber",
+                EnumKind::IntEnum,
+                vec![
+                    ("PORT", Value::from(8503_i64)),
+                    ("LOW", Value::from(80_i64)),
+                ],
+            ),
+            EnumClass::new(
+                "HostText",
+                EnumKind::StrMixin,
+                ["BAD", "LOCAL", "LEVEL", "INFO"]
+                    .into_iter()
+                    .zip(["bad host", "localhost", "notalevel", "info"])
+                    .map(|(name, text)| (name, Value::from(text)))
+                    .collect(),
+            ),
+        ] {
+            registry.enums.insert(class.name.clone(), class);
         }
         registry
     }

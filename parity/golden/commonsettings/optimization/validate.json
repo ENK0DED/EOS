@@ -33769,6 +33769,99 @@
    }
   },
   {
+   "label": "legacy penalty int enum",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": ["enum", "PortNumber", "PORT"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 8503.0}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "40c09b8000000000", "repr": "8503.0"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "40c09b8000000000", "repr": "8503.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "40c09b8000000000", "repr": "8503.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":8503.0},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
    "label": "legacy ignored before",
    "args": {
     "model": "OptimizationCommonSettings",
