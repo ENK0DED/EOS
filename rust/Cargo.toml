@@ -44,6 +44,7 @@ eos-elecprice = { path = "crates/eos-elecprice" }
 eos-server = { path = "crates/eos-server" }
 eos-emplan = { path = "crates/eos-emplan" }
 eos-search = { path = "crates/eos-search" }
+eos-heatpump = { path = "crates/eos-heatpump" }
 
 base64 = "0.22"
 cc = "1"

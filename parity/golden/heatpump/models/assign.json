@@ -1,0 +1,443 @@
+{
+ "format": "eos-golden/3",
+ "case": "heatpump/models/assign",
+ "function": "parity.targets.heatpumpmodels:assign",
+ "description": "Assignment to the frozen heat-pump models: a field, an unknown attribute, a private one.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "HeatPumpCOPPoint cop=3.0",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "field": "cop",
+    "value": {"$f64": "4008000000000000", "repr": "3.0"}
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpCOPPoint",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "cop"],
+       "msg": "Instance is frozen",
+       "input": {"$f64": "4008000000000000", "repr": "3.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for HeatPumpCOPPoint\ncop\n  Instance is frozen [type=frozen_instance, input_value=3.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"cop\"],\"msg\":\"Instance is frozen\",\"input\":3.0,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": [
+     "model",
+     "HeatPumpCOPPoint",
+     {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "HeatPumpProfile profile_id='q'",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "profile_id",
+    "value": "q"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "profile_id"],
+       "msg": "Instance is frozen",
+       "input": "q",
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for HeatPumpProfile\nprofile_id\n  Instance is frozen [type=frozen_instance, input_value='q', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"profile_id\"],\"msg\":\"Instance is frozen\",\"input\":\"q\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "p",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": ["tuple"],
+      "cop_includes_defrost": null,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "unspecified",
+        "assumptions": ["tuple"]
+       },
+       ["quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "HeatPumpProfile unknown=1",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "unknown",
+    "value": 1
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "unknown"],
+       "msg": "Instance is frozen",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for HeatPumpProfile\nunknown\n  Instance is frozen [type=frozen_instance, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"unknown\"],\"msg\":\"Instance is frozen\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "profile_id": "p",
+      "heat_pump_type": "air_to_water",
+      "cop_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCOPPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+        },
+        ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+        null
+       ]
+      ],
+      "thermal_max_points": [
+       "tuple",
+       [
+        "model",
+        "HeatPumpCapacityPoint",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+        },
+        ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+        null
+       ]
+      ],
+      "thermal_min_points": ["tuple"],
+      "cop_includes_defrost": null,
+      "provenance": [
+       "model",
+       "HeatPumpProvenance",
+       {
+        "source": "datasheet",
+        "quality": "measured",
+        "source_sha256": null,
+        "electric_power_basis": "unspecified",
+        "assumptions": ["tuple"]
+       },
+       ["quality", "source"],
+       null
+      ],
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "HeatPumpDefrostSettings mode='off'",
+   "args": {
+    "model": "HeatPumpDefrostSettings",
+    "data": {},
+    "field": "mode",
+    "value": "off"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpDefrostSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "mode"],
+       "msg": "Instance is frozen",
+       "input": "off",
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for HeatPumpDefrostSettings\nmode\n  Instance is frozen [type=frozen_instance, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"mode\"],\"msg\":\"Instance is frozen\",\"input\":\"off\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": [
+     "model",
+     "HeatPumpDefrostSettings",
+     {
+      "mode": "off",
+      "allow_unknown_cop_basis": false,
+      "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+      "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "frost_energy_per_defrost_kwh": null
+     },
+     [],
+     null
+    ]
+   }
+  },
+  {
+   "label": "HeatPumpElectricalSettings standby_power_w=-1.0",
+   "args": {
+    "model": "HeatPumpElectricalSettings",
+    "data": {},
+    "field": "standby_power_w",
+    "value": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpElectricalSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "standby_power_w"],
+       "msg": "Instance is frozen",
+       "input": {"$f64": "bff0000000000000", "repr": "-1.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for HeatPumpElectricalSettings\nstandby_power_w\n  Instance is frozen [type=frozen_instance, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"standby_power_w\"],\"msg\":\"Instance is frozen\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ]
+   }
+  },
+  {
+   "label": "WaterHeatingCurve room_target_correction_gain='x'",
+   "args": {
+    "model": "WaterHeatingCurve",
+    "data": {
+     "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+     "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+     "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+     "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+     "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+     "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "field": "room_target_correction_gain",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "WaterHeatingCurve",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "room_target_correction_gain"],
+       "msg": "Instance is frozen",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for WaterHeatingCurve\nroom_target_correction_gain\n  Instance is frozen [type=frozen_instance, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"room_target_correction_gain\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": [
+     "model",
+     "WaterHeatingCurve",
+     {
+      "design_outdoor_temperature_c": {"$f64": "c028000000000000", "repr": "-12.0"},
+      "heating_limit_outdoor_temperature_c": {"$f64": "4030000000000000", "repr": "16.0"},
+      "min_flow_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+      "max_flow_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"},
+      "reference_room_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "room_target_correction_gain": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     ["design_outdoor_temperature_c", "heating_limit_outdoor_temperature_c", "max_flow_temperature_c", "min_flow_temperature_c", "reference_room_temperature_c", "room_target_correction_gain"],
+     null
+    ]
+   }
+  }
+ ]
+}

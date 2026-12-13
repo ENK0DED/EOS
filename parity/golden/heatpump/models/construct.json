@@ -1,0 +1,595 @@
+{
+ "format": "eos-golden/3",
+ "case": "heatpump/models/construct",
+ "function": "parity.targets.heatpumpmodels:construct",
+ "description": "model_construct() of every heat-pump model: required fields left out, defaults set, values kept unvalidated.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "HeatPumpCOPPoint",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpCOPPoint()"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpCOPPoint",
+     {},
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {}
+    },
+    "dump_json_mode": {
+     "ok": {}
+    },
+    "dump_json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCapacityPoint",
+   "args": {
+    "model": "HeatPumpCapacityPoint",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpCapacityPoint()"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpCapacityPoint",
+     {},
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {}
+    },
+    "dump_json_mode": {
+     "ok": {}
+    },
+    "dump_json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpOperatingPoint(quality_flags=())"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpOperatingPoint",
+     {
+      "quality_flags": ["tuple"]
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "quality_flags": ["tuple"]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "quality_flags": ["list"]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"quality_flags\":[]}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpProvenance",
+   "args": {
+    "model": "HeatPumpProvenance",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpProvenance(source_sha256=None, electric_power_basis='unspecified', assumptions=())"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpProvenance",
+     {
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["tuple"]
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["tuple"]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["list"]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpProfile",
+   "args": {
+    "model": "HeatPumpProfile",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpProfile(cop_points=(), thermal_min_points=(), cop_includes_defrost=None, operating_points=(), operating_point_interpolation='exact', minimum_operating_outdoor_temperature_c=None, maximum_operating_outdoor_temperature_c=None)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpProfile",
+     {
+      "cop_points": ["tuple"],
+      "thermal_min_points": ["tuple"],
+      "cop_includes_defrost": null,
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "cop_points": ["tuple"],
+      "thermal_min_points": ["tuple"],
+      "cop_includes_defrost": null,
+      "operating_points": ["tuple"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "cop_points": ["list"],
+      "thermal_min_points": ["list"],
+      "cop_includes_defrost": null,
+      "operating_points": ["list"],
+      "operating_point_interpolation": "exact",
+      "minimum_operating_outdoor_temperature_c": null,
+      "maximum_operating_outdoor_temperature_c": null
+     }
+    },
+    "dump_json": {
+     "ok": "{\"cop_points\":[],\"thermal_min_points\":[],\"cop_includes_defrost\":null,\"operating_points\":[],\"operating_point_interpolation\":\"exact\",\"minimum_operating_outdoor_temperature_c\":null,\"maximum_operating_outdoor_temperature_c\":null}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpDefrostSettings",
+   "args": {
+    "model": "HeatPumpDefrostSettings",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpDefrostSettings(mode='off', allow_unknown_cop_basis=False, frost_rate_per_run_hour=0.58, frost_zone_full_below_c=1.0, frost_zone_end_c=5.0, frost_humidity_gate_start_percent=80.0, frost_humidity_gate_full_percent=100.0, frost_energy_per_defrost_kwh=None)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpDefrostSettings",
+     {
+      "mode": "off",
+      "allow_unknown_cop_basis": false,
+      "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+      "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "frost_energy_per_defrost_kwh": null
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "mode": "off",
+      "allow_unknown_cop_basis": false,
+      "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+      "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "frost_energy_per_defrost_kwh": null
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "mode": "off",
+      "allow_unknown_cop_basis": false,
+      "frost_rate_per_run_hour": {"$f64": "3fe28f5c28f5c28f", "repr": "0.58"},
+      "frost_zone_full_below_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "frost_zone_end_c": {"$f64": "4014000000000000", "repr": "5.0"},
+      "frost_humidity_gate_start_percent": {"$f64": "4054000000000000", "repr": "80.0"},
+      "frost_humidity_gate_full_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "frost_energy_per_defrost_kwh": null
+     }
+    },
+    "dump_json": {
+     "ok": "{\"mode\":\"off\",\"allow_unknown_cop_basis\":false,\"frost_rate_per_run_hour\":0.58,\"frost_zone_full_below_c\":1.0,\"frost_zone_end_c\":5.0,\"frost_humidity_gate_start_percent\":80.0,\"frost_humidity_gate_full_percent\":100.0,\"frost_energy_per_defrost_kwh\":null}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpPerformance",
+   "args": {
+    "model": "HeatPumpPerformance",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpPerformance(min_electric_power_w=None, min_thermal_power_w=None, dew_point_c=None, estimated_evaporator_temperature_c=None, defrost_multiplier=1.0, defrost_rate_per_hour=None)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpPerformance",
+     {
+      "min_electric_power_w": null,
+      "min_thermal_power_w": null,
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "min_electric_power_w": null,
+      "min_thermal_power_w": null,
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "min_electric_power_w": null,
+      "min_thermal_power_w": null,
+      "dew_point_c": null,
+      "estimated_evaporator_temperature_c": null,
+      "defrost_multiplier": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "defrost_rate_per_hour": null
+     }
+    },
+    "dump_json": {
+     "ok": "{\"min_electric_power_w\":null,\"min_thermal_power_w\":null,\"dew_point_c\":null,\"estimated_evaporator_temperature_c\":null,\"defrost_multiplier\":1.0,\"defrost_rate_per_hour\":null}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpElectricalSettings",
+   "args": {
+    "model": "HeatPumpElectricalSettings",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpElectricalSettings(standby_power_w=None, running_auxiliary_power_w=None, startup_energy_wh=None, startup_warmup_seconds=None, extras_are_outside_cop=False)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpElectricalSettings",
+     {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "standby_power_w": null,
+      "running_auxiliary_power_w": null,
+      "startup_energy_wh": null,
+      "startup_warmup_seconds": null,
+      "extras_are_outside_cop": false
+     }
+    },
+    "dump_json": {
+     "ok": "{\"standby_power_w\":null,\"running_auxiliary_power_w\":null,\"startup_energy_wh\":null,\"startup_warmup_seconds\":null,\"extras_are_outside_cop\":false}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpElectricalBreakdown",
+   "args": {
+    "model": "HeatPumpElectricalBreakdown",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpElectricalBreakdown()"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpElectricalBreakdown",
+     {},
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {}
+    },
+    "dump_json_mode": {
+     "ok": {}
+    },
+    "dump_json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpThermalEstimate",
+   "args": {
+    "model": "HeatPumpThermalEstimate",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpThermalEstimate(estimated=True)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "HeatPumpThermalEstimate",
+     {
+      "estimated": true
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "estimated": true
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "estimated": true
+     }
+    },
+    "dump_json": {
+     "ok": "{\"estimated\":true}"
+    }
+   }
+  },
+  {
+   "label": "WaterHeatingCurve",
+   "args": {
+    "model": "WaterHeatingCurve",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "WaterHeatingCurve()"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "WaterHeatingCurve",
+     {},
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {}
+    },
+    "dump_json_mode": {
+     "ok": {}
+    },
+    "dump_json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "WaterHeatingCurveResult",
+   "args": {
+    "model": "WaterHeatingCurveResult",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "WaterHeatingCurveResult()"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "WaterHeatingCurveResult",
+     {},
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {}
+    },
+    "dump_json_mode": {
+     "ok": {}
+    },
+    "dump_json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint with values",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "values": {
+     "outdoor_temperature_c": 1,
+     "delivery_temperature_c": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "cop": {"$f64": "c000000000000000", "repr": "-2.0"}
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpCOPPoint(outdoor_temperature_c=1, delivery_temperature_c=nan, cop=-2.0)"
+    },
+    "fields_set": ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+    "value": [
+     "model",
+     "HeatPumpCOPPoint",
+     {
+      "outdoor_temperature_c": 1,
+      "delivery_temperature_c": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "cop": {"$f64": "c000000000000000", "repr": "-2.0"}
+     },
+     ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "outdoor_temperature_c": 1,
+      "delivery_temperature_c": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "cop": {"$f64": "c000000000000000", "repr": "-2.0"}
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "delivery_temperature_c": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "cop": {"$f64": "c000000000000000", "repr": "-2.0"}
+     }
+    },
+    "dump_json": {
+     "ok": "{\"outdoor_temperature_c\":1.0,\"delivery_temperature_c\":null,\"cop\":-2.0}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpThermalEstimate with values",
+   "args": {
+    "model": "HeatPumpThermalEstimate",
+    "values": {
+     "thermal_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "quality_flags": ["tuple", "a"]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "HeatPumpThermalEstimate(thermal_power_w=1.0, estimated=True, quality_flags=('a',))"
+    },
+    "fields_set": ["quality_flags", "thermal_power_w"],
+    "value": [
+     "model",
+     "HeatPumpThermalEstimate",
+     {
+      "thermal_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "estimated": true,
+      "quality_flags": ["tuple", "a"]
+     },
+     ["quality_flags", "thermal_power_w"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "thermal_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "estimated": true,
+      "quality_flags": ["tuple", "a"]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "thermal_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "estimated": true,
+      "quality_flags": ["list", "a"]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"thermal_power_w\":1.0,\"estimated\":true,\"quality_flags\":[\"a\"]}"
+    }
+   }
+  }
+ ]
+}

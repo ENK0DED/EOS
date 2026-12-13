@@ -9087,3 +9087,40 @@ them). Three changes no case caught at f6cfa2d are caught now: `0.5 * a + 0.5 * 
 sum of 1e308 and 1.1e308 overflows), the two comfort rows of a slot swapped
 (`search/heatplan/plan_heat` "heated, swap"), and the `np.unique` after the inserted target
 of `plan_single` removed (`search/review/solve_given` "inserted target, three nodes").
+
+## The heat pump (`eos-heatpump`)
+
+Port of `devices/heatpump.py` on top of `eos-pydantic` and `eos-coremodel`. The golden
+cases are recorded by the target `heatpump_models` (`parity/golden/heatpump/models/`).
+The twelve models are declared on `eos-pydantic` (`heatpump::classes`, one class each,
+built once); the typed structs of `heatpump::models` read a validated instance
+(`FromInstance`) and hold the rules of its validators, which the class calls as `after`
+model validators. A field the struct cannot read (a constructed instance with a field
+left out or of another type) is `Error::Unported`, never a panic.
+
+### Models and validators
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `PydanticBaseModel` with `extra="forbid"`, `frozen=True`, `allow_inf_nan=False` | `heat_pump_config()` over `pydantic_base_config()`, the random private `_uuid` | Every field rejects NaN and the infinities with `finite_number`; an int and a numeric string are coerced in Python mode, refused in strict mode, a bool is refused by `FiniteFloat`'s strict check. A frozen instance refuses `setattr`; `model_copy(update=)` keeps the `_uuid` and skips validation. | `heatpump/models/validate`, `assign`, `copy` |
+| `@model_validator(mode="after")` raising `ValueError(text)` | `after(check)` returns `FnError::Value(text)` | The texts and the order of the checks are Python's; the error is one `value_error` at the model's location. | `validate` "several errors", "both ramps wrong", "both wrong" |
+| `validate_maps`: `strip()` of the id and source | `pystr::strip` (Unicode whitespace of `str.strip`) | "id with blanks" is accepted, " " is refused. | `validate` "blank id", "blank source", "id with blanks" |
+| duplicates by `len(set(coordinates)) != len(coordinates)` | `has_duplicate`: item-wise `==` | 0.0 and -0.0 are one coordinate; two NaN objects are two (identity of the object is not modelled: the recorded NaNs are separate objects). | `validate` "duplicate cop zeros", "operating same heat other zero", "nan cop coordinates", "nan max coordinates" |
+| `maxima = {(d, o): p}`, `maxima.get((d, o))` then `minimum > maximum` | the last equal maximum, `>` | A minimum at coordinates without a maximum passes, NaN compares false. | `validate` "min equal max", "min elsewhere", "min above max", "nan min power", "nan max power" |
+| slices grouped by `(delivery, outdoor)`, `sorted(slice, key=thermal_power_w)`, nondecreasing electric power | `operating_slices` in first-seen order, `sort_by_float` (CPython's list sort through `pysort`, `<`) | Equal heats keep their order (stable); NaN heats sort as CPython's merge sort places them. | `validate` "operating heats unsorted", "nan operating heats", "nan operating slices", "operating electric equal"; `validate_each` (300 seeded random profiles) |
+| `min_length=1`, `max_length=2048` of the point lists | `Meta` constraints of the list fields | Lengths 0, 1, 2048 and 2049 of each list, in the three modes. | `validate_repeated` |
+| `validate_frost_ramps`, `require_explicit_electrical_boundary`, `require_ordered_curve`, `require_named_source` | the struct's method of the same name | `x or 0.0` of an optional value: `None` and 0 alike, NaN is true but cannot reach it. | `validate` "zeros", "standby without boundary", "warm-up above 900"; `startup_modelled` |
+| `HeatPumpElectricalSettings.startup_modelled` | `startup_modelled()` | Also on constructed instances with negative, NaN and -0.0 values. | `startup_modelled` "constructed ..." |
+| `model_construct()` | `model::model_construct` | Defaults are set, required fields left out; no validator runs. | `construct` |
+| `model_dump()`, `model_dump(mode="json")`, `model_dump_json()`, `repr` | `eos-coremodel` `model_dump`, `model_dump_json` | The overrides of `PydanticBaseModel`. | `dump` |
+| titles, descriptions, examples, `Literal`s of the JSON schema | the class declarations | Compared with `describe`, the same description of a class as for `eos-pydantic`. | `describe` (`declarations_match_the_field_descriptions`) |
+
+### Checked by deliberate changes (eos-heatpump, models)
+
+Each change below was made alone and found by a case; after it the file was restored:
+`>=` instead of `>` for the minimum against the maximum (`validate`), duplicates compared
+by their bits (`validate`, `validate_each`), a `max_length` of 2047 (`describe`,
+`validate_repeated`), no sort of an operating slice (`validate`, `validate_each`). Two
+changes found no case because they give the same answer: the first instead of the last
+maximum of equal coordinates (duplicate maxima are refused before), and NaN as 0 in
+`x or 0.0` (NaN > 0 is false either way).

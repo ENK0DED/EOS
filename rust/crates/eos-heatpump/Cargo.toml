@@ -1,0 +1,26 @@
+[package]
+name = "eos-heatpump"
+description = "The heat-pump performance maps of akkudoktoreos/devices/heatpump.py, on eos-pydantic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# `PydanticBaseModel`, `list.sort` and `json.loads`.
+eos-coremodel.workspace = true
+# `Path.read_text` of the catalog files.
+eos-core.workspace = true
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+# Python's `str.strip`.
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+num-bigint.workspace = true
