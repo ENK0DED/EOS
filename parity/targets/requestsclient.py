@@ -11,11 +11,12 @@ bytes), the response attributes, the outcomes of ``text``, ``json()`` and
 instance of and its text.
 
 No case reaches the network outside ``127.0.0.1``: a URL either names the scripted
-server (``{port}`` in the URL), a port that refuses (``{closed}``), or fails before a
+server (``{port}`` in the URL), a port that refuses (``{closed}``), a port whose listen
+queue is full so that a connect waits until its timeout (``{stuck}``), or fails before a
 connection is opened (``prepare_request`` opens none).
 
 What depends on the run is normalized in the results, the same way in the Rust replay:
-the ephemeral ports (``PORT``, ``CLOSED``) and object addresses (``0xADDR``, in the
+the ephemeral ports (``PORT``, ``CLOSED``, ``STUCK``) and object addresses (``at 0xADDR``, in the
 texts of connection errors of urllib3). A duration is never part of a result; a timeout
 case compares the class and the text only, with a scripted delay far above the limit.
 
@@ -76,7 +77,7 @@ CLASSES: list[tuple[str, type]] = [
     ("TypeError", TypeError),
 ]
 
-_ADDRESS = re.compile(r"object at 0x[0-9a-f]+")
+_ADDRESS = re.compile(r" at 0x[0-9a-f]+")
 _SERVER_WAIT = 10.0
 
 
@@ -193,11 +194,41 @@ def _closed_port() -> int:
     return port
 
 
+class _Stuck:
+    """A port of ``127.0.0.1`` that takes no connection: its listen queue is full.
+
+    Linux drops the SYN of a connect to a listening socket whose accept queue is full, so
+    the connect waits until its timeout.
+    """
+
+    def __init__(self) -> None:
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen(0)
+        self.port = self.sock.getsockname()[1]
+        self.fill: list[socket.socket] = []
+        for _ in range(3):
+            filler = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            filler.setblocking(False)
+            try:
+                filler.connect(("127.0.0.1", self.port))
+            except BlockingIOError:
+                pass
+            self.fill.append(filler)
+        time.sleep(0.1)
+
+    def close(self) -> None:
+        for sock in [*self.fill, self.sock]:
+            sock.close()
+
+
 class _Normalize:
     """Replace the ports of a call and object addresses in texts and bytes."""
 
-    def __init__(self, port: int, closed: int) -> None:
+    def __init__(self, port: int, closed: int, stuck: int = 0) -> None:
         self.pairs = [(str(port), "PORT"), (str(closed), "CLOSED")]
+        if stuck:
+            self.pairs.append((str(stuck), "STUCK"))
 
     def text(self, value: Optional[str]) -> Optional[str]:
         if value is None:
@@ -206,7 +237,7 @@ class _Normalize:
             for host in ("127.0.0.1", "localhost"):
                 value = value.replace(f"{host}:{number}", f"{host}:{name}")
             value = value.replace(f"port={number}", f"port={name}")
-        return _ADDRESS.sub("object at 0xADDR", value)
+        return _ADDRESS.sub(" at 0xADDR", value)
 
     def data(self, value: bytes) -> bytes:
         for number, name in self.pairs:
@@ -214,8 +245,9 @@ class _Normalize:
                 value = value.replace(f"{host}:{number}".encode(), f"{host}:{name}".encode())
         return value
 
-    def url(self, template: str, port: int, closed: int) -> str:
-        return template.replace("{port}", str(port)).replace("{closed}", str(closed))
+    def url(self, template: str, port: int, closed: int, stuck: int = 0) -> str:
+        url = template.replace("{port}", str(port)).replace("{closed}", str(closed))
+        return url.replace("{stuck}", str(stuck))
 
 
 def _exception(error: BaseException, norm: _Normalize) -> dict[str, Any]:
@@ -322,7 +354,8 @@ def exchange(
         answers: The script of the server; ``{port}`` and ``{closed}`` in its bytes stand for
             the ports.
         method: The method, as the call site passes it (``requests.get`` is ``GET``).
-        url: The URL with ``{port}`` for the server and ``{closed}`` for a refusing port.
+        url: The URL with ``{port}`` for the server, ``{closed}`` for a refusing port and
+            ``{stuck}`` for one that takes no connection.
         options: Keyword arguments of the call (``params``, ``headers``, ``json``,
             ``timeout`` as a number or ``[connect, read]``, ``allow_redirects``).
 
@@ -331,19 +364,23 @@ def exchange(
         lines, ``body``); ``outcome``: the response (see ``_response``) or ``raised``.
     """
     closed = _closed_port()
+    stuck = _Stuck() if "{stuck}" in url else None
+    stuck_port = stuck.port if stuck is not None else 0
     server = _Server(answers)
     server.answers = [_with_ports(answer, server.port, closed) for answer in answers]
-    norm = _Normalize(server.port, closed)
+    norm = _Normalize(server.port, closed, stuck_port)
     try:
         try:
             response = requests.request(  # noqa: S113 - a timeout is one of the options
-                method, norm.url(url, server.port, closed), **_options(options)
+                method, norm.url(url, server.port, closed, stuck_port), **_options(options)
             )
             outcome: dict[str, Any] = {"response": _response(response, norm)}
         except Exception as error:  # noqa: BLE001 - every exception is a result here
             outcome = {"raised": _exception(error, norm)}
     finally:
         server.close()
+        if stuck is not None:
+            stuck.close()
     seen = [
         {
             "connection": item["connection"],
@@ -1536,6 +1573,220 @@ def _record_encodings() -> Case:
     return case
 
 
+def _record_failures() -> Case:
+    case = Case(
+        "requests/client/exchange_failures",
+        exchange,
+        "Failures as a caller of requests sees them: refused and timed-out connects, "
+        "timeouts while waiting for the head and the body, connections closed early, "
+        "broken status lines and headers, short bodies, broken chunks and compressed "
+        "bodies, unmatching lengths, invalid timeouts, with class, bases and text.",
+    )
+    url = "http://127.0.0.1:{port}/api"
+    case.call("refused", [], "GET", "http://127.0.0.1:{closed}/api", {})
+    case.call(
+        "refused with timeout", [], "GET", "http://127.0.0.1:{closed}/api?q=1", {"timeout": 5}
+    )
+    case.call("refused POST", [], "POST", "http://127.0.0.1:{closed}/", {"json": {"a": 1}})
+    case.call(
+        "redirect to refused",
+        [_reply(302, "Found", [("Location", "http://127.0.0.1:{closed}/x")])],
+        "GET",
+        url,
+        {},
+    )
+    for label, timeout in [
+        ("connect timeout float", 0.3),
+        ("connect timeout tuple", [0.3, 5]),
+        ("connect timeout int and float", [0.3, 10]),
+    ]:
+        case.call(label, [], "GET", "http://127.0.0.1:{stuck}/api", {"timeout": timeout})
+    slow_head = {"pieces": [[1.5, _status(200) + b"Content-Length: 2\r\n\r\n{}"]], "close": True}
+    case.call("read timeout on head", [slow_head], "GET", url, {"timeout": 0.3})
+    case.call("read timeout tuple", [slow_head], "GET", url, {"timeout": [5, 0.3]})
+    case.call(
+        "read timeout int",
+        [{"pieces": [[1.5, _status(200) + b"\r\n"]], "close": True}],
+        "GET",
+        url,
+        {"timeout": [5, 1]},
+    )
+    case.call(
+        "read timeout in body",
+        [
+            {
+                "pieces": [
+                    [0.0, _status(200) + b"Content-Length: 10\r\n\r\n12345"],
+                    [1.5, b"67890"],
+                ],
+                "close": True,
+            }
+        ],
+        "GET",
+        url,
+        {"timeout": 0.3},
+    )
+    case.call(
+        "read timeout in chunks",
+        [
+            {
+                "pieces": [
+                    [0.0, _status(200) + b"Transfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n"],
+                    [1.5, b"0\r\n\r\n"],
+                ],
+                "close": True,
+            }
+        ],
+        "GET",
+        url,
+        {"timeout": 0.3},
+    )
+    case.call(
+        "slow pieces within the timeout",
+        [
+            {
+                "pieces": [[0.1, _status(200)], [0.1, b"Content-Length: 2\r\n\r\n"], [0.1, b"{}"]],
+                "close": False,
+            }
+        ],
+        "GET",
+        url,
+        {"timeout": 1.5},
+    )
+    for label, timeout in [
+        ("timeout zero", 0),
+        ("timeout negative", -1),
+        ("timeout zero float", 0.0),
+        ("timeout read zero", [5, 0]),
+        ("timeout connect negative", [-0.5, 5]),
+        ("timeout none and zero", [None, 0]),
+        ("timeout none pair", [None, None]),
+    ]:
+        case.call(label, [_reply(body=b"{}")], "GET", url, {"timeout": timeout})
+    case.call("timeout zero refused port", [], "GET", "http://127.0.0.1:{closed}/", {"timeout": 0})
+    # Closed early.
+    case.call("closed without answer", [{"pieces": [], "close": True}], "GET", url, {})
+    case.call(
+        "closed without answer POST", [{"pieces": [], "close": True}], "POST", url, {"json": [1]}
+    )
+    case.call("closed after status line", [_answer(_status(200), close=True)], "GET", url, {})
+    case.call("closed in status line", [_answer(b"HTTP/1.1 200", close=True)], "GET", url, {})
+    case.call(
+        "closed in headers",
+        [_answer(_status(200) + b"Content-Type: appl", close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "closed in body",
+        [_answer(_status(200) + b"Content-Length: 100\r\n\r\n0123456789", close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "closed in gzip body",
+        [
+            _answer(
+                _status(200)
+                + b"Content-Encoding: gzip\r\nContent-Length: 100\r\n\r\n"
+                + _compress(b"x" * 50, 31)[:15],
+                close=True,
+            )
+        ],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "closed in chunk",
+        [_answer(_status(200) + b"Transfer-Encoding: chunked\r\n\r\na\r\n01234", close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "closed before chunk size",
+        [_answer(_status(200) + b"Transfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n", close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "closed after chunk data",
+        [_answer(_status(200) + b"Transfer-Encoding: chunked\r\n\r\n2\r\n{}", close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "closed before trailer end",
+        [_answer(_status(200) + b"Transfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n", close=True)],
+        "GET",
+        url,
+        {},
+    )
+    case.call(
+        "closed at once after redirect",
+        [_reply(302, "Found", [("Location", "/n")]), {"pieces": [], "close": True}],
+        "GET",
+        url,
+        {},
+    )
+    # Broken heads.
+    for label, raw in [
+        ("garbage status line", b"garbage\r\n\r\n"),
+        ("empty status line", b"\r\n\r\n"),
+        ("status not a number", b"HTTP/1.1 abc OK\r\n\r\n"),
+        ("status 99", b"HTTP/1.1 99 Low\r\n\r\n"),
+        ("status 1000", b"HTTP/1.1 1000 High\r\n\r\n"),
+        ("version only", b"HTTP/1.1\r\n\r\n"),
+        ("HTTP/2.0", b"HTTP/2.0 200 OK\r\n\r\n"),
+        ("lower case http", b"http/1.1 200 OK\r\n\r\n"),
+        ("ICY", b"ICY 200 OK\r\n\r\n"),
+        ("status line too long", b"HTTP/1.1 200 " + b"x" * 65536 + b"\r\n\r\n"),
+        ("header line too long", _status(200) + b"X: " + b"y" * 65536 + b"\r\n\r\n"),
+        (
+            "too many headers",
+            _status(200) + b"".join(b"X-%d: v\r\n" % i for i in range(99)) + b"\r\n",
+        ),
+        ("lengths unmatching", _status(200) + b"Content-Length: 2, 3\r\n\r\n{}"),
+        (
+            "lengths unmatching in two headers",
+            _status(200) + b"Content-Length: 2\r\nContent-Length: 3\r\n\r\n{}",
+        ),
+        ("length not a number", _status(200) + b"Content-Length: abc\r\n\r\n{}"),
+        ("length negative", _status(200) + b"Content-Length: -5\r\n\r\n{}"),
+        ("length list with junk", _status(200) + b"Content-Length: 2, x\r\n\r\n{}"),
+    ]:
+        case.call(label, [_answer(raw, close=True)], "GET", url, {})
+    # Broken chunks and bodies.
+    for label, body in [
+        ("chunk size not hex", b"zz\r\n{}\r\n0\r\n\r\n"),
+        ("chunk size empty", b"\r\n{}\r\n0\r\n\r\n"),
+        ("chunk size negative", b"-2\r\n{}\r\n0\r\n\r\n"),
+        ("chunk size with spaces", b" 2 \r\n{}\r\n0\r\n\r\n"),
+        ("chunk size huge", b"ffffffffffffffffff\r\n{}\r\n0\r\n\r\n"),
+        ("chunk without CRLF after data", b"2\r\n{}XX1\r\na\r\n0\r\n\r\n"),
+        ("chunk size line too long", b"2;" + b"e" * 70000 + b"\r\n{}\r\n0\r\n\r\n"),
+    ]:
+        raw = _status(200) + b"Transfer-Encoding: chunked\r\n\r\n" + body
+        case.call(label, [_answer(raw, close=True)], "GET", url, {})
+    for label, encoding, body in [
+        ("gzip garbage", "gzip", b"not gzip at all"),
+        ("gzip bad crc", "gzip", _compress(b'{"a": 1}', 31)[:-8] + b"\x00" * 8),
+        ("gzip truncated", "gzip", _compress(b'{"a": 1}' * 20, 31)[:-6]),
+        ("deflate garbage", "deflate", b"not deflate"),
+        ("deflate truncated", "deflate", _compress(b'{"a": 1}' * 20, 15)[:-6]),
+        ("gzip, deflate inner broken", "gzip, deflate", _compress(b"junk", 31)),
+    ]:
+        case.call(
+            label, [_reply(200, "OK", [("Content-Encoding", encoding)], body)], "GET", url, {}
+        )
+    return case
+
+
 def _record_redirects() -> Case:
     case = Case(
         "requests/client/exchange_redirects",
@@ -1740,7 +1991,7 @@ def _record_redirects() -> Case:
 def record() -> list[Case]:
     """Record the cases."""
     cases = [_record_prepare(), _record_inflate(), *_record_text(), _record_codec_lookup()]
-    cases += [_record_responses(), _record_encodings(), _record_redirects()]
+    cases += [_record_responses(), _record_encodings(), _record_redirects(), _record_failures()]
     case = Case(
         "requests/client/hierarchy",
         hierarchy,

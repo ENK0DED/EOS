@@ -26,4 +26,4 @@ pub use headers::Headers;
 pub use prepare::{Arguments, ParamValue, Params, PreparedRequest, prepare_request};
 pub use response::Response;
 pub use session::{Body, Network, Reply, Transport, get, post, request};
-pub use wire::{Pools, Seconds, Timeout, bytes_repr};
+pub use wire::{MAX_ANSWER_BYTES, MAX_ANSWER_TIME, Pools, Seconds, Timeout, bytes_repr};

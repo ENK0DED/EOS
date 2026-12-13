@@ -116,10 +116,7 @@ pub fn arguments(options: &Golden) -> Result<Arguments, Error> {
                         let [connect, read] = pair.as_slice() else {
                             panic!("timeout {pair:?}");
                         };
-                        Timeout {
-                            connect: seconds(connect)?,
-                            read: seconds(read)?,
-                        }
+                        Timeout::pair(seconds(connect)?, seconds(read)?)
                     }
                     other => match seconds(other)? {
                         Some(both) => Timeout::both(both),
@@ -138,7 +135,7 @@ pub fn arguments(options: &Golden) -> Result<Arguments, Error> {
 fn seconds(value: &Golden) -> Result<Option<Seconds>, Error> {
     Ok(match value {
         Golden::Null => None,
-        Golden::Int(i) => Some(Seconds::Int(u64::try_from(*i).unwrap_or(0))),
+        Golden::Int(i) => Some(Seconds::Int(*i)),
         other => Some(Seconds::Float(other.as_f64()?)),
     })
 }

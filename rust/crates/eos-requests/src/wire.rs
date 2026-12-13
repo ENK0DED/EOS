@@ -11,7 +11,7 @@
 use std::collections::VecDeque;
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use eos_time::pystr;
 
@@ -25,7 +25,7 @@ use crate::url::{encode_target, parse_url, urlsplit};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Seconds {
     /// An `int`.
-    Int(u64),
+    Int(i64),
     /// A `float`.
     Float(f64),
 }
@@ -44,6 +44,7 @@ impl Seconds {
             Seconds::Int(n) => n as f64,
             Seconds::Float(f) => f,
         };
+        // Validated before: positive and finite.
         Duration::try_from_secs_f64(secs)
             .map_err(|_| Error::unported(format!("a timeout of {} seconds", self.repr())))
     }
@@ -63,6 +64,9 @@ pub struct Timeout {
     pub connect: Option<Seconds>,
     /// The timeout of every receive.
     pub read: Option<Seconds>,
+    /// Whether the caller passed a `(connect, read)` tuple: requests words an invalid
+    /// value of a tuple differently.
+    pub pair: bool,
 }
 
 impl Timeout {
@@ -71,11 +75,41 @@ impl Timeout {
         Timeout {
             connect: Some(value),
             read: Some(value),
+            pair: false,
         }
     }
 
-    /// `urllib3.Timeout._validate_timeout` of both values.
+    /// `timeout=(connect, read)`.
+    pub fn pair(connect: Option<Seconds>, read: Option<Seconds>) -> Self {
+        Timeout {
+            connect,
+            read,
+            pair: true,
+        }
+    }
+
+    /// `urllib3.Timeout._validate_timeout` of both values; for a tuple, requests'
+    /// `HTTPAdapter.send` replaces the `ValueError` by its own text.
     fn validate(&self) -> Result<()> {
+        let checked = self.validate_values();
+        match checked {
+            Err(error) if self.pair && error.class() == Class::ValueError => {
+                let text = |value: Option<Seconds>| value.map_or("None".to_owned(), Seconds::repr);
+                Err(Error::new(
+                    Class::ValueError,
+                    format!(
+                        "Invalid timeout ({}, {}). Pass a (connect, read) timeout tuple, or a \
+                         single float to set both timeouts to the same value.",
+                        text(self.connect),
+                        text(self.read)
+                    ),
+                ))
+            }
+            other => other,
+        }
+    }
+
+    fn validate_values(&self) -> Result<()> {
         for (name, value) in [("connect", self.connect), ("read", self.read)] {
             if let Some(value) = value {
                 if let Seconds::Float(f) = value
@@ -162,6 +196,8 @@ enum SockError {
     Os(i32),
     /// An error without an errno that the port cannot name.
     Other(String),
+    /// A limit of the port that Python does not have: the text of its `ConnectionError`.
+    Limit(String),
 }
 
 impl SockError {
@@ -188,6 +224,7 @@ impl SockError {
                 pystr::repr(&strerror(*errno))
             )),
             SockError::Other(text) => Err(Error::unported(format!("a socket error: {text}"))),
+            SockError::Limit(text) => Err(Error::new(Class::ConnectionError, text.clone())),
         }
     }
 
@@ -197,6 +234,7 @@ impl SockError {
             SockError::Timeout => Ok("timed out".to_owned()),
             SockError::Os(errno) => Ok(format!("[Errno {errno}] {}", strerror(*errno))),
             SockError::Other(text) => Err(Error::unported(format!("a socket error: {text}"))),
+            SockError::Limit(text) => Err(Error::new(Class::ConnectionError, text.clone())),
         }
     }
 }
@@ -255,16 +293,24 @@ impl PoolKey {
         )
     }
 
-    /// `str(conn)`: the default `repr` of the connection object.
-    fn connection_repr(&self, address: usize) -> String {
+    /// `str(conn)` of urllib3's connection: `HTTPConnection(host='...', port=...)`.
+    fn connection_str(&self) -> String {
         format!(
-            "<urllib3.connection.{} object at {address:#x}>",
+            "{}(host={}, port={})",
             if self.scheme == "https" {
                 "HTTPSConnection"
             } else {
                 "HTTPConnection"
-            }
+            },
+            pystr::repr(&self.host),
+            self.port
         )
+    }
+
+    /// `repr(conn)`: `<HTTPConnection(host='...', port=...) at 0x...>`, with the address of
+    /// the object (normalized away by the cases).
+    fn connection_repr(&self, address: usize) -> String {
+        format!("<{} at {address:#x}>", self.connection_str())
     }
 }
 
@@ -442,16 +488,45 @@ fn unfold(value: &str) -> String {
     out
 }
 
+/// The most bytes the port reads of one answer, head and body as sent, and the most
+/// bytes of a decoded body. Python reads without limit; the providers of EOS get answers
+/// of a few megabytes.
+pub const MAX_ANSWER_BYTES: usize = 64 * 1024 * 1024;
+
+/// The longest the port reads one answer, however the server trickles it. Python waits
+/// as long as every receive takes less than the read timeout, or forever without one.
+pub const MAX_ANSWER_TIME: Duration = Duration::from_secs(600);
+
+/// The `ConnectionError` of an answer beyond [`MAX_ANSWER_BYTES`].
+fn too_large() -> String {
+    format!("EOS: the answer exceeds the limit of {MAX_ANSWER_BYTES} bytes")
+}
+
 /// The buffered reader of a response (`sock.makefile("rb")`): each response has its own;
 /// what it read ahead is lost with it.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct Buffer {
     data: Vec<u8>,
     pos: usize,
     eof: bool,
+    /// The read timeout of the call: the longest one receive may wait.
+    read_timeout: Option<Duration>,
+    started: Instant,
+    received: usize,
 }
 
 impl Buffer {
+    fn new(read_timeout: Option<Duration>) -> Self {
+        Buffer {
+            data: Vec::new(),
+            pos: 0,
+            eof: false,
+            read_timeout,
+            started: Instant::now(),
+            received: 0,
+        }
+    }
+
     fn fill(&mut self, stream: &mut Stream) -> std::result::Result<bool, SockError> {
         if self.eof {
             return Ok(false);
@@ -460,6 +535,20 @@ impl Buffer {
             self.data.clear();
             self.pos = 0;
         }
+        let late = || {
+            SockError::Limit(format!(
+                "EOS: the answer took longer than {} seconds",
+                MAX_ANSWER_TIME.as_secs()
+            ))
+        };
+        let Some(remaining) = MAX_ANSWER_TIME
+            .checked_sub(self.started.elapsed())
+            .filter(|left| !left.is_zero())
+        else {
+            return Err(late());
+        };
+        let wait = self.read_timeout.map_or(remaining, |t| t.min(remaining));
+        let _ = stream.tcp.set_read_timeout(Some(wait));
         let mut chunk = [0u8; 8192];
         match stream.read(&mut chunk) {
             Ok(0) => {
@@ -467,10 +556,17 @@ impl Buffer {
                 Ok(false)
             }
             Ok(n) => {
+                self.received += n;
+                if self.received > MAX_ANSWER_BYTES {
+                    return Err(SockError::Limit(too_large()));
+                }
                 self.data.extend_from_slice(&chunk[..n]);
                 Ok(true)
             }
-            Err(e) => Err(SockError::from_io(&e)),
+            Err(e) => match SockError::from_io(&e) {
+                SockError::Timeout if self.started.elapsed() >= MAX_ANSWER_TIME => Err(late()),
+                other => Err(other),
+            },
         }
     }
 
@@ -724,6 +820,11 @@ enum BodyError {
     Decode(String),
     /// urllib3's `ReadTimeoutError` of the body.
     ReadTimeout,
+    /// A limit of the port ([`MAX_ANSWER_BYTES`], [`MAX_ANSWER_TIME`]): the text of its
+    /// `ConnectionError`.
+    Limit(String),
+    /// An exception that passes urllib3 and requests unchanged.
+    Raised(Error),
     /// Not ported.
     Unported(Error),
 }
@@ -740,6 +841,7 @@ impl WireResponse {
         self.close();
         match error {
             SockError::Timeout => BodyError::ReadTimeout,
+            SockError::Limit(text) => BodyError::Limit(text),
             other => match other.repr() {
                 Ok(repr) => BodyError::Protocol(format!(
                     "({}, {repr})",
@@ -961,7 +1063,7 @@ impl WireResponse {
             }
             Some(Err(error)) => {
                 self.close();
-                Err(BodyError::Unported(error))
+                Err(BodyError::Raised(error))
             }
             None => {
                 self.close();
@@ -1018,7 +1120,7 @@ impl WireResponse {
                 self.handle_chunk()?
             };
             let decoded = self.decode(&chunk, false, READ_CHUNK as i64)?;
-            content.extend(decoded);
+            extend_limited(content, decoded)?;
         }
         if let Some(decoder) = self.decoder.as_mut() {
             let mut tail = decoder.decompress(&[], -1).unwrap_or_default();
@@ -1050,7 +1152,7 @@ impl WireResponse {
             (|| {
                 while self.fp_open || !self.decoded.is_empty() || self.has_tail() {
                     let data = self.read()?;
-                    content.extend(data);
+                    extend_limited(&mut content, data)?;
                 }
                 Ok(())
             })()
@@ -1066,7 +1168,8 @@ impl WireResponse {
                         Class::ConnectionError,
                         format!("{}: Read timed out.", self.key.describe()),
                     ),
-                    BodyError::Unported(error) => error,
+                    BodyError::Limit(text) => Error::new(Class::ConnectionError, text),
+                    BodyError::Raised(error) | BodyError::Unported(error) => error,
                 })
             }
         }
@@ -1084,7 +1187,19 @@ impl WireResponse {
     }
 }
 
-/// `int(line, 16)` of Python on bytes: `None` for a `ValueError`.
+/// `content += data`, within [`MAX_ANSWER_BYTES`].
+fn extend_limited(content: &mut Vec<u8>, data: Vec<u8>) -> std::result::Result<(), BodyError> {
+    if content.len() + data.len() > MAX_ANSWER_BYTES {
+        return Err(BodyError::Limit(too_large()));
+    }
+    content.extend(data);
+    Ok(())
+}
+
+/// `int(line, 16)` of Python on bytes as urllib3 goes on with it: `None` for a
+/// `ValueError` of `int`. A negative size makes `http.client` read a negative length,
+/// whose `ValueError` passes urllib3 and requests unchanged. A size beyond 2**64 is
+/// `u64::MAX`: no server sends as much, and the read fails as for any short chunk.
 fn int_base16(raw: &[u8]) -> Option<Result<u64>> {
     let text: String = raw.iter().map(|&b| char::from(b)).collect();
     if !raw.is_ascii() {
@@ -1111,9 +1226,12 @@ fn int_base16(raw: &[u8]) -> Option<Result<u64>> {
     let value = u128::from_str_radix(&digits, 16).ok();
     Some(match value {
         Some(0) => Ok(0),
-        _ if negative => Err(Error::unported("a negative chunk size")),
-        Some(v) => u64::try_from(v).map_err(|_| Error::unported("a chunk size beyond 2**64")),
-        None => Err(Error::unported("a chunk size beyond 2**64")),
+        _ if negative => Err(Error::new(
+            Class::ValueError,
+            "read length must be non-negative or -1",
+        )),
+        Some(v) => Ok(u64::try_from(v).unwrap_or(u64::MAX)),
+        None => Ok(u64::MAX),
     })
 }
 
@@ -1325,7 +1443,7 @@ pub(crate) fn send(
                 Err(ConnectError::Sock(error)) => {
                     let message = format!(
                         "{}: Failed to establish a new connection: {}",
-                        key.connection_repr(address),
+                        key.connection_str(),
                         error.text()?
                     );
                     return Err(Error::new(
@@ -1349,7 +1467,9 @@ pub(crate) fn send(
         )
     };
     let write_timeout = timeout.connect.map(Seconds::duration).transpose()?;
-    let _ = stream.tcp.set_write_timeout(write_timeout);
+    let _ = stream
+        .tcp
+        .set_write_timeout(Some(write_timeout.unwrap_or(MAX_ANSWER_TIME)));
     if let Err(error) = stream.tcp.write_all(&bytes) {
         match error.raw_os_error() {
             // BrokenPipeError and ECONNRESET: the response may still be readable.
@@ -1358,8 +1478,7 @@ pub(crate) fn send(
         }
     }
     let read_timeout = timeout.read.map(Seconds::duration).transpose()?;
-    let _ = stream.tcp.set_read_timeout(read_timeout);
-    let mut buffer = Buffer::default();
+    let mut buffer = Buffer::new(read_timeout);
     let head = match read_head(&mut buffer, &mut stream) {
         Ok(head) => head,
         Err(HeadError::Sock(SockError::Timeout)) => {

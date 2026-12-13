@@ -1,11 +1,11 @@
-//! Replays `requests/client/exchange_responses`, `exchange_encodings` and
-//! `exchange_redirects` of `parity/targets/requestsclient.py`: a call of
+//! Replays `requests/client/exchange_responses`, `exchange_encodings`,
+//! `exchange_redirects` and `exchange_failures` of `parity/targets/requestsclient.py`: a call of
 //! `requests.request` against the scripted server, here run in the process of the test
 //! (`common::server`), with what the server read and everything the caller reads.
 
 mod common;
 
-use common::server::{self, Seen, Server};
+use common::server::{self, Seen, Server, Stuck};
 use eos_parity::{Call, Error, Value as Golden};
 use eos_requests::{Network, Response};
 
@@ -16,10 +16,14 @@ struct Normalize {
 }
 
 impl Normalize {
-    fn new(port: u16, closed: u16) -> Self {
+    fn new(port: u16, closed: u16, stuck: Option<u16>) -> Self {
+        let mut pairs = vec![(port.to_string(), "PORT"), (closed.to_string(), "CLOSED")];
+        if let Some(stuck) = stuck {
+            pairs.push((stuck.to_string(), "STUCK"));
+        }
         Normalize {
-            pairs: vec![(port.to_string(), "PORT"), (closed.to_string(), "CLOSED")],
-            address: regex::Regex::new("object at 0x[0-9a-f]+").expect("a valid pattern"),
+            pairs,
+            address: regex::Regex::new(" at 0x[0-9a-f]+").expect("a valid pattern"),
         }
     }
 
@@ -31,9 +35,7 @@ impl Normalize {
             }
             value = value.replace(&format!("port={number}"), &format!("port={name}"));
         }
-        self.address
-            .replace_all(&value, "object at 0xADDR")
-            .into_owned()
+        self.address.replace_all(&value, " at 0xADDR").into_owned()
     }
 
     fn data(&self, value: &[u8]) -> Vec<u8> {
@@ -136,12 +138,18 @@ fn exchange(call: &Call) -> Result<Vec<(&'static str, common::Answer)>, Error> {
     let mut server = Server::bind();
     let port = server.port;
     server.start(server::answers(call.arg("answers")?, port, closed)?);
-    let norm = Normalize::new(port, closed);
-    let url = call
-        .arg("url")?
-        .as_str()?
+    let template = call.arg("url")?.as_str()?;
+    let stuck = if template.contains("{stuck}") {
+        Some(Stuck::bind().ok_or_else(|| Error::Value("no stuck port".to_owned()))?)
+    } else {
+        None
+    };
+    let stuck_port = stuck.as_ref().map(|s| s.port);
+    let norm = Normalize::new(port, closed, stuck_port);
+    let url = template
         .replace("{port}", &port.to_string())
-        .replace("{closed}", &closed.to_string());
+        .replace("{closed}", &closed.to_string())
+        .replace("{stuck}", &stuck_port.unwrap_or(0).to_string());
     let arguments = common::arguments(call.arg("options")?)?;
     let outcome = eos_requests::request(&Network, call.arg("method")?.as_str()?, &url, &arguments);
     let outcome = match outcome {
@@ -154,6 +162,7 @@ fn exchange(call: &Call) -> Result<Vec<(&'static str, common::Answer)>, Error> {
             common::exception(&error, &|text| norm.text(text)),
         )])),
     };
+    drop(stuck);
     let seen = seen(&server.finish(), &norm);
     // What the server read after a refusal is not what the reference sent.
     let seen = match &outcome {
@@ -186,4 +195,9 @@ fn redirects_as_requests_follows_them() -> Result<(), Error> {
         &REDIRECTS_REFUSED,
         exchange,
     )
+}
+
+#[test]
+fn failures_as_requests_raises_them() -> Result<(), Error> {
+    common::replay_entries("requests/client/exchange_failures", &[], exchange)
 }

@@ -86,6 +86,43 @@ pub fn closed_port() -> u16 {
         .unwrap_or(1)
 }
 
+/// A port of 127.0.0.1 that takes no connection (`_Stuck` of the recorder): a listener
+/// that never accepts, its accept queue filled with connections of its own, so that Linux
+/// drops the SYN of a further connect and the connect waits until its timeout.
+///
+/// `TcpListener::bind` listens with the backlog of the standard library, not 0 as the
+/// recorder does, so the queue takes as many filler connections as that backlog allows.
+pub struct Stuck {
+    /// Its port.
+    pub port: u16,
+    _listener: TcpListener,
+    _fill: Vec<TcpStream>,
+}
+
+impl Stuck {
+    /// A full listener, or `None` if the queue did not fill within 100000 connections.
+    #[must_use]
+    pub fn bind() -> Option<Self> {
+        let listener = TcpListener::bind("127.0.0.1:0").ok()?;
+        let address = listener.local_addr().ok()?;
+        let mut fill = Vec::new();
+        while fill.len() < 100_000 {
+            match TcpStream::connect_timeout(&address, Duration::from_millis(100)) {
+                Ok(stream) => fill.push(stream),
+                Err(error) if error.kind() == ErrorKind::TimedOut => {
+                    return Some(Stuck {
+                        port: address.port(),
+                        _listener: listener,
+                        _fill: fill,
+                    });
+                }
+                Err(_) => return None,
+            }
+        }
+        None
+    }
+}
+
 /// The server of one call.
 pub struct Server {
     /// Its port.

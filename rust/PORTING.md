@@ -10734,6 +10734,34 @@ Deviation: a response in `history` has an empty `history` of its own (the refere
 each the responses before it; no call site reads them, and copies of copies would grow
 with the square of the chain).
 
+### Failures and timeouts (`requests/client/exchange_failures`)
+
+The classes are what the call sites tell apart: `ConnectTimeout` and `ReadTimeout` are
+`Timeout`s, `ConnectTimeout` and a read timeout in the body are `ConnectionError`s (the
+retries of `elecpricesmard.py`, `elecpriceenergycharts.py` and the others), everything is
+a `RequestException` except the `ValueError` of a negative chunk size. A port that takes
+no connection is a listener whose accept queue is full (`{stuck}` in the URL; the Rust
+test fills the queue of the standard library's backlog, the recorder that of
+`listen(0)`).
+
+| Rule | Case (label) |
+|---|---|
+| A refused connect raises `ConnectionError`: `HTTPConnectionPool(host='h', port=p): Max retries exceeded with url: <target> (Caused by NewConnectionError("HTTPConnection(host='h', port=p): Failed to establish a new connection: [Errno 111] Connection refused"))`, also for the target of a redirect. | `refused`, `refused with timeout`, `refused POST`, `redirect to refused` |
+| A connect beyond the connect timeout raises `ConnectTimeout` (`... (Caused by ConnectTimeoutError(<HTTPConnection(host='h', port=p) at 0x...>, 'Connection to h timed out. (connect timeout=<value>)'))`); a head that does not come within the read timeout `ReadTimeout` (`HTTPConnectionPool(host='h', port=p): Read timed out. (read timeout=<value>)`); a body or chunk that does not come within it `ConnectionError` (`...: Read timed out.`). The read timeout is per receive: pieces each within it pass. A number is both timeouts, a pair `(connect, read)`; `None` waits. | `connect timeout float`, `connect timeout tuple`, `connect timeout int and float`, `read timeout on head`, `read timeout tuple`, `read timeout int`, `read timeout in body`, `read timeout in chunks`, `slow pieces within the timeout`, `timeout none pair` |
+| A timeout of 0 or below raises `ValueError` before any connect: `Attempted to set connect timeout to <value>, but the timeout cannot be set to a value less than or equal to 0.`, for a pair `Invalid timeout (<connect>, <read>). Pass a (connect, read) timeout tuple, or a single float to set both timeouts to the same value.` | `timeout zero`, `timeout negative`, `timeout zero float`, `timeout read zero`, `timeout connect negative`, `timeout none and zero`, `timeout zero refused port` |
+| A close before any byte of the answer raises `ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))`, also after a redirect. A close after a status line, inside it (`HTTP/1.1 200`) or inside the headers is a response with what came and an empty body. | `closed without answer`, `closed without answer POST`, `closed at once after redirect`, `closed after status line`, `closed in status line`, `closed in headers` |
+| A broken status line raises `ConnectionError: ('Connection aborted.', BadStatusLine('<line>'))` (not `HTTP/`, a status outside 100 to 999 or no number, `ICY`, lower case `http/`), `UnknownProtocol('HTTP/2.0')`, `LineTooLong('got more than 65536 bytes when reading status line')` and `... header line`. Unmatching `Content-Length` values raise `InvalidHeader: Content-Length contained multiple unmatching values (2, 3)`; a length that is no number or negative is ignored (the body runs to the close). | `garbage status line`, `empty status line`, `status not a number`, `status 99`, `status 1000`, `version only`, `HTTP/2.0`, `lower case http`, `ICY`, `status line too long`, `header line too long`, `too many headers`, `lengths unmatching`, `lengths unmatching in two headers`, `length not a number`, `length negative`, `length list with junk` |
+| A body shorter than its length or chunk raises `ChunkedEncodingError: ('Connection broken: IncompleteRead(<n> bytes read, <m> more expected)', IncompleteRead(...))`, a close where a chunk size should come `Response ended prematurely`, a size that is no hex `InvalidChunkLength(got length b'<line>', <n> bytes read)`, a size line above 65536 bytes `Response chunk size line exceeded maximum allowed length`; a size beyond 10240 is read 10240 bytes at a time (so `IncompleteRead(9 bytes read, 10231 more expected)`); white space around the size passes, the CR LF after the data of a chunk is not checked, a negative size raises `ValueError: read length must be non-negative or -1`; a close in the trailers ends the body. | `closed in body`, `closed in gzip body`, `closed in chunk`, `closed before chunk size`, `closed after chunk data`, `closed before trailer end`, `chunk size not hex`, `chunk size empty`, `chunk size negative`, `chunk size with spaces`, `chunk size huge`, `chunk without CRLF after data`, `chunk size line too long` |
+| A compressed body that is broken raises `ContentDecodingError` with the zlib message; one cut short (gzip or deflate) is what it decodes to, without an error. | `gzip garbage`, `gzip bad crc`, `gzip truncated`, `deflate garbage`, `deflate truncated`, `gzip, deflate inner broken` |
+
+Limits that Python does not have (`tests/limits.rs`, no golden): the port reads at most
+`MAX_ANSWER_BYTES` (64 MiB) of one answer as sent and of its decoded body, and reads one
+answer for at most `MAX_ANSWER_TIME` (600 s) however the server trickles it, also without
+a read timeout; beyond either the call raises `ConnectionError` (`EOS: the answer exceeds
+the limit of 67108864 bytes`, `EOS: the answer took longer than 600 seconds`). Without a
+connect timeout a write waits at most 600 s as well. Python reads such an answer until the
+memory runs out, or waits forever. The time limit has no test (it takes 600 s).
+
 ### Not ported
 
 Typed error `Unported`:
