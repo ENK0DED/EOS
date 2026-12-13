@@ -335,8 +335,25 @@ def _forecast_case() -> Case:
     # Little or no history.
     call("no history at all", [], ten)
     call("no history, no starts", [], ten, starts=[])
-    call("only this morning", upto(ten, 0), ten)
+    call("a single detection with no history", [[stamp, 60, 1, 1.0, "measured"]], ten)
+    for count in (96, 97, 192):
+        for state in (0.0, 1.0):
+            call(
+                f"{count} consecutive slots, constant {state}",
+                [[stamp - 900 * count, 900, count + 1, state, "measured"]],
+                ten,
+                settings={"sample_max_age_seconds": 900, "occupancy_hold_seconds": 0},
+            )
     two_days = upto(ten, 2)
+    call("unordered segments", list(reversed(two_days)), ten)
+    call("all recency weights underflow", two_days, ten, settings={"recency_half_life_days": 1e-8})
+    call(
+        "equal ignore bounds exclude the entire day",
+        two_days,
+        ten,
+        ignore_windows=[["08:00", "08:00"]],
+    )
+    call("only this morning", upto(ten, 0), ten)
     call("two days: provisional", two_days, ten)
     call(
         "two days, provisional setback allowed",
@@ -378,6 +395,7 @@ def _forecast_case() -> Case:
         "an empty absence list beats the settings",
         at_evening,
         evening,
+        count=48,
         settings={"absences": [holiday]},
         absences=[],
     )

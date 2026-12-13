@@ -26,10 +26,32 @@ pub fn within_bar(expected: Option<&Value>, actual: Value) -> Value {
                 .enumerate()
                 .map(|(i, y)| within_bar(xs.get(i), y)),
         ),
-        (Some(Value::Map(xs)), Value::Map(ys)) => Value::map(
-            ys.iter()
-                .map(|(key, y)| (key.clone(), within_bar(xs.get(key), y.clone()))),
-        ),
+        (Some(Value::Map(xs)), Value::Map(ys)) => Value::map(ys.iter().map(|(key, y)| {
+            // Only the logistic fit and the steady-state solve use a different reduction
+            // order. In particular, comfort and support are exact even as float channels.
+            let fitted = matches!(
+                key.as_str(),
+                "probability"
+                    | "historical_probability"
+                    | "probability_upper"
+                    | "reference_temperature_c"
+                    | "reference_heat_w"
+                    | "writes"
+                    | "estimates"
+            ) || [
+                "presence_probability_",
+                "presence_baseline_",
+                "presence_upper_",
+            ]
+            .iter()
+            .any(|p| key.starts_with(p));
+            let actual = if fitted {
+                within_bar(xs.get(key), y.clone())
+            } else {
+                y.clone()
+            };
+            (key.clone(), actual)
+        })),
         (Some(Value::Array(x)), Value::Array(y))
             if x.shape() == y.shape()
                 && x.layout() == y.layout()

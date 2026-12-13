@@ -36221,6 +36221,3085 @@
    "result": []
   },
   {
+   "label": "a single detection with no history",
+   "args": {
+    "segments": [
+     [
+      1795424400,
+      60,
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {},
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 0,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    }
+   ]
+  },
+  {
+   "label": "96 consecutive slots, constant 0.0",
+   "args": {
+    "segments": [
+     [
+      1795338000,
+      900,
+      97,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {
+     "sample_max_age_seconds": 900,
+     "occupancy_hold_seconds": 0
+    },
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    }
+   ]
+  },
+  {
+   "label": "96 consecutive slots, constant 1.0",
+   "args": {
+    "segments": [
+     [
+      1795338000,
+      900,
+      97,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {
+     "sample_max_age_seconds": 900,
+     "occupancy_hold_seconds": 0
+    },
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": null,
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": null,
+     "historical_probability": null,
+     "probability_upper": null,
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "unknown"
+    }
+   ]
+  },
+  {
+   "label": "97 consecutive slots, constant 0.0",
+   "args": {
+    "segments": [
+     [
+      1795337100,
+      900,
+      98,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {
+     "sample_max_age_seconds": 900,
+     "occupancy_hold_seconds": 0
+    },
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "0000000000000000", "repr": "0.0"},
+     "historical_probability": {"$f64": "3dffc402adfb4dc8", "repr": "4.622512771703318e-10"},
+     "probability_upper": {"$f64": "0000000000000000", "repr": "0.0"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3defc402ae462882", "repr": "2.311256387119742e-10"},
+     "historical_probability": {"$f64": "3dffc402ae0132b0", "repr": "4.62251277190302e-10"},
+     "probability_upper": {"$f64": "3defc402ae462882", "repr": "2.311256387119742e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3df7d30202a795ce", "repr": "3.4668845802380207e-10"},
+     "historical_probability": {"$f64": "3dffc402ae06e0ca", "repr": "4.622512772095469e-10"},
+     "probability_upper": {"$f64": "3df7d30202a795ce", "repr": "3.4668845802380207e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dfbcb8258643ce7", "repr": "4.0446986766074144e-10"},
+     "historical_probability": {"$f64": "3dffc402ae0c0048", "repr": "4.6225127722690434e-10"},
+     "probability_upper": {"$f64": "3dfbcb8258643ce7", "repr": "4.0446986766074144e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dfdc7c2834057b4", "repr": "4.333605724716838e-10"},
+     "historical_probability": {"$f64": "3dffc402ae104856", "repr": "4.622512772414105e-10"},
+     "probability_upper": {"$f64": "3dfdc7c2834057b4", "repr": "4.333605724716838e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dfec5e298ad8640", "repr": "4.4780592487420555e-10"},
+     "historical_probability": {"$f64": "3dffc402ae13860a", "repr": "4.6225127725239153e-10"},
+     "probability_upper": {"$f64": "3dfec5e298ad8640", "repr": "4.4780592487420555e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dff44f2a3639d68", "repr": "4.550286010737708e-10"},
+     "historical_probability": {"$f64": "3dffc402ae15a109", "repr": "4.622512772595251e-10"},
+     "probability_upper": {"$f64": "3dff44f2a3639d68", "repr": "4.550286010737708e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dff847aa8be193c", "repr": "4.586399391716509e-10"},
+     "historical_probability": {"$f64": "3dffc402ae169cea", "repr": "4.622512772628587e-10"},
+     "probability_upper": {"$f64": "3dff847aa8be193c", "repr": "4.586399391716509e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dffa43eab6a93ce", "repr": "4.604456082180056e-10"},
+     "historical_probability": {"$f64": "3dffc402ae169694", "repr": "4.622512772627748e-10"},
+     "probability_upper": {"$f64": "3dffa43eab6a93ce", "repr": "4.604456082180056e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dffb420acbfde7e", "repr": "4.613484427379722e-10"},
+     "historical_probability": {"$f64": "3dffc402ae15c058", "repr": "4.6225127725993945e-10"},
+     "probability_upper": {"$f64": "3dffb420acbfde7e", "repr": "4.613484427379722e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dffbc11ad69789c", "repr": "4.617998599944188e-10"},
+     "historical_probability": {"$f64": "3dffc402ae1459c5", "repr": "4.6225127725519376e-10"},
+     "probability_upper": {"$f64": "3dffbc11ad69789c", "repr": "4.617998599944188e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dffc00a2dbd3f0a", "repr": "4.6202556861916623e-10"},
+     "historical_probability": {"$f64": "3dffc402ae12a7bd", "repr": "4.622512772494494e-10"},
+     "probability_upper": {"$f64": "3dffc00a2dbd3f0a", "repr": "4.6202556861916623e-10"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    }
+   ]
+  },
+  {
+   "label": "97 consecutive slots, constant 1.0",
+   "args": {
+    "segments": [
+     [
+      1795337100,
+      900,
+      98,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {
+     "sample_max_age_seconds": 900,
+     "occupancy_hold_seconds": 0
+    },
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffffb74ead", "repr": "0.9999999994710912"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffffb74ead", "repr": "0.9999999994710912"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff92f604", "repr": "0.9999999992066368"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff92f604", "repr": "0.9999999992066368"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff80c9af", "repr": "0.9999999990744096"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff80c9af", "repr": "0.9999999990744096"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff77b384", "repr": "0.999999999008296"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff77b384", "repr": "0.999999999008296"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff73286f", "repr": "0.9999999989752392"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff73286f", "repr": "0.9999999989752392"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff70e2e4", "repr": "0.9999999989587107"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff70e2e4", "repr": "0.9999999989587107"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff6fc01f", "repr": "0.9999999989504466"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff6fc01f", "repr": "0.9999999989504466"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff6f2ebc", "repr": "0.9999999989463144"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff6f2ebc", "repr": "0.9999999989463144"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff6ee60b", "repr": "0.9999999989442484"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff6ee60b", "repr": "0.9999999989442484"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff6ec1b2", "repr": "0.9999999989432153"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff6ec1b2", "repr": "0.9999999989432153"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff6eaf86", "repr": "0.9999999989426989"},
+     "historical_probability": {"$f64": "3fefffffff6e9d5a", "repr": "0.9999999989421824"},
+     "probability_upper": {"$f64": "3fefffffff6eaf86", "repr": "0.9999999989426989"},
+     "support_days": 1,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    }
+   ]
+  },
+  {
+   "label": "192 consecutive slots, constant 0.0",
+   "args": {
+    "segments": [
+     [
+      1795251600,
+      900,
+      193,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {
+     "sample_max_age_seconds": 900,
+     "occupancy_hold_seconds": 0
+    },
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "0000000000000000", "repr": "0.0"},
+     "historical_probability": {"$f64": "3df070a0d6e30202", "repr": "2.3923282008761255e-10"},
+     "probability_upper": {"$f64": "0000000000000000", "repr": "0.0"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3de070a0d6fc90db", "repr": "1.196164100871032e-10"},
+     "historical_probability": {"$f64": "3df070a0d6e75741", "repr": "2.392328201022933e-10"},
+     "probability_upper": {"$f64": "3de070a0d6fc90db", "repr": "1.196164100871032e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3de8a8f14270c32e", "repr": "1.7942461511356789e-10"},
+     "historical_probability": {"$f64": "3df070a0d6e8afea", "repr": "2.3923282010685484e-10"},
+     "probability_upper": {"$f64": "3de8a8f14270c32e", "repr": "1.7942461511356789e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3decc51978220175", "repr": "2.0932871761179924e-10"},
+     "historical_probability": {"$f64": "3df070a0d6e70b58", "repr": "2.3923282010128864e-10"},
+     "probability_upper": {"$f64": "3decc51978220175", "repr": "2.0932871761179924e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3deed32d92f18134", "repr": "2.2428076884546058e-10"},
+     "historical_probability": {"$f64": "3df070a0d6e2b7a3", "repr": "2.3923282008662826e-10"},
+     "probability_upper": {"$f64": "3deed32d92f18134", "repr": "2.2428076884546058e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3defda37a04fa4c3", "repr": "2.3175679444601026e-10"},
+     "historical_probability": {"$f64": "3df070a0d6dc46c3", "repr": "2.392328200648056e-10"},
+     "probability_upper": {"$f64": "3defda37a04fa4c3", "repr": "2.3175679444601026e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3df02ede537a8562", "repr": "2.354948072299018e-10"},
+     "historical_probability": {"$f64": "3df070a0d6d47c01", "repr": "2.392328200384052e-10"},
+     "probability_upper": {"$f64": "3df02ede537a8562", "repr": "2.354948072299018e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3df04fbf951f59a1", "repr": "2.373638136065314e-10"},
+     "historical_probability": {"$f64": "3df070a0d6cc3328", "repr": "2.39232820010336e-10"},
+     "probability_upper": {"$f64": "3df04fbf951f59a1", "repr": "2.373638136065314e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3df0603035edea0e", "repr": "2.3829831678180064e-10"},
+     "historical_probability": {"$f64": "3df070a0d6c445ee", "repr": "2.392328199834794e-10"},
+     "probability_upper": {"$f64": "3df0603035edea0e", "repr": "2.3829831678180064e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3df0686886524cee", "repr": "2.387655683596237e-10"},
+     "historical_probability": {"$f64": "3df070a0d6bd726c", "repr": "2.3923281996035133e-10"},
+     "probability_upper": {"$f64": "3df0686886524cee", "repr": "2.387655683596237e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3df06c84ae82b734", "repr": "2.389991941425112e-10"},
+     "historical_probability": {"$f64": "3df070a0d6b845ba", "repr": "2.3923281994281913e-10"},
+     "probability_upper": {"$f64": "3df06c84ae82b734", "repr": "2.389991941425112e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3df06e92c29a4912", "repr": "2.391160070317941e-10"},
+     "historical_probability": {"$f64": "3df070a0d6b50e38", "repr": "2.392328199319201e-10"},
+     "probability_upper": {"$f64": "3df06e92c29a4912", "repr": "2.391160070317941e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    }
+   ]
+  },
+  {
+   "label": "192 consecutive slots, constant 1.0",
+   "args": {
+    "segments": [
+     [
+      1795251600,
+      900,
+      193,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {
+     "sample_max_age_seconds": 900,
+     "occupancy_hold_seconds": 0
+    },
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffffb86c68", "repr": "0.9999999994792121"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffffb86c68", "repr": "0.9999999994792121"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff94a29c", "repr": "0.9999999992188182"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff94a29c", "repr": "0.9999999992188182"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff82bdb6", "repr": "0.9999999990886212"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff82bdb6", "repr": "0.9999999990886212"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_present"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff79cb43", "repr": "0.9999999990235228"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff79cb43", "repr": "0.9999999990235228"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff75520a", "repr": "0.9999999989909736"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff75520a", "repr": "0.9999999989909736"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff73156d", "repr": "0.9999999989746989"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff73156d", "repr": "0.9999999989746989"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff71f71e", "repr": "0.9999999989665616"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff71f71e", "repr": "0.9999999989665616"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff7167f7", "repr": "0.9999999989624929"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff7167f7", "repr": "0.9999999989624929"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff712064", "repr": "0.9999999989604587"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff712064", "repr": "0.9999999989604587"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff70fc9a", "repr": "0.9999999989594415"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff70fc9a", "repr": "0.9999999989594415"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefffffff70eab5", "repr": "0.9999999989589329"},
+     "historical_probability": {"$f64": "3fefffffff70d8d0", "repr": "0.9999999989584243"},
+     "probability_upper": {"$f64": "3fefffffff70eab5", "repr": "0.9999999989589329"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    }
+   ]
+  },
+  {
+   "label": "unordered segments",
+   "args": {
+    "segments": [
+     [
+      1795416300,
+      60,
+      136,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ],
+     [
+      1795388400,
+      60,
+      465,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795366800,
+      60,
+      360,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795352400,
+      60,
+      240,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ],
+     [
+      1795302000,
+      60,
+      840,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795258800,
+      60,
+      720,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795251600,
+      60,
+      120,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ],
+     [
+      1795215600,
+      60,
+      600,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {},
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "0000000000000000", "repr": "0.0"},
+     "historical_probability": {"$f64": "3fc33947add57c87", "repr": "0.15018554676041537"},
+     "probability_upper": {"$f64": "0000000000000000", "repr": "0.0"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3f81f7f0a19f0f0e", "repr": "0.008773689205447546"},
+     "historical_probability": {"$f64": "3fc3d595454fe4e4", "repr": "0.15495553860072342"},
+     "probability_upper": {"$f64": "3f81f7f0a19f0f0e", "repr": "0.008773689205447546"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3f93f00d8176e69f", "repr": "0.019470416094668704"},
+     "historical_probability": {"$f64": "3fc4c0c944891f92", "repr": "0.1621333679815931"},
+     "probability_upper": {"$f64": "3f93f00d8176e69f", "repr": "0.019470416094668704"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fa15c605a50e953", "repr": "0.03390790083399744"},
+     "historical_probability": {"$f64": "3fc61fe6dd8c266b", "repr": "0.17284856622454767"},
+     "probability_upper": {"$f64": "3fa15c605a50e953", "repr": "0.03390790083399744"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fac21528f81294c", "repr": "0.05494173051609383"},
+     "historical_probability": {"$f64": "3fc83ad75e7e9ad5", "repr": "0.18929569353095724"},
+     "probability_upper": {"$f64": "3fac21528f81294c", "repr": "0.05494173051609383"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fb641599da12d26", "repr": "0.08693466280344761"},
+     "historical_probability": {"$f64": "3fcb866de7ab65c3", "repr": "0.21503995716083865"},
+     "probability_upper": {"$f64": "3fb641599da12d26", "repr": "0.08693466280344761"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fc15cd03ca36acd", "repr": "0.13564494095665794"},
+     "historical_probability": {"$f64": "3fd050231996fdd5", "repr": "0.2548911809826369"},
+     "probability_upper": {"$f64": "3fc15cd03ca36acd", "repr": "0.13564494095665794"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fca6929d35cf83c", "repr": "0.20633433170763904"},
+     "historical_probability": {"$f64": "3fd40d1d4f57364f", "repr": "0.31330044506180327"},
+     "probability_upper": {"$f64": "3fca6929d35cf83c", "repr": "0.20633433170763904"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fd327de4baa81d6", "repr": "0.2993083704878051"},
+     "historical_probability": {"$f64": "3fd8ff511948a730", "repr": "0.39058330029603194"},
+     "probability_upper": {"$f64": "3fd327de4baa81d6", "repr": "0.2993083704878051"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fd9f40445627ce9", "repr": "0.40551859641887106"},
+     "historical_probability": {"$f64": "3fdeaaacc03fd640", "repr": "0.47916716360427714"},
+     "probability_upper": {"$f64": "3fd9f40445627ce9", "repr": "0.40551859641887106"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fe04479985f28c0", "repr": "0.5083587623605794"},
+     "historical_probability": {"$f64": "3fe214f0d29b51aa", "repr": "0.5650562394535446"},
+     "probability_upper": {"$f64": "3fe04479985f28c0", "repr": "0.5083587623605794"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fe2f6c6c025cb1f", "repr": "0.5926240685351764"},
+     "historical_probability": {"$f64": "3fe454f67317205d", "repr": "0.635371422563377"},
+     "probability_upper": {"$f64": "3fe2f6c6c025cb1f", "repr": "0.5926240685351764"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    }
+   ]
+  },
+  {
+   "label": "all recency weights underflow",
+   "args": {
+    "segments": [
+     [
+      1795215600,
+      60,
+      600,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795251600,
+      60,
+      120,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ],
+     [
+      1795258800,
+      60,
+      720,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795302000,
+      60,
+      840,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795352400,
+      60,
+      240,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ],
+     [
+      1795366800,
+      60,
+      360,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795388400,
+      60,
+      465,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795416300,
+      60,
+      136,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {
+     "recency_half_life_days": {"$f64": "3e45798ee2308c3a", "repr": "1e-08"}
+    },
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [],
+    "first_interval_end": null
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "1 validation error for PresenceEstimate\nhistorical_probability\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number"
+   }
+  },
+  {
+   "label": "equal ignore bounds exclude the entire day",
+   "args": {
+    "segments": [
+     [
+      1795215600,
+      60,
+      600,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795251600,
+      60,
+      120,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ],
+     [
+      1795258800,
+      60,
+      720,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795302000,
+      60,
+      840,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795352400,
+      60,
+      240,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ],
+     [
+      1795366800,
+      60,
+      360,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795388400,
+      60,
+      465,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "measured"
+     ],
+     [
+      1795416300,
+      60,
+      136,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      "measured"
+     ]
+    ],
+    "sample_key": "motion_living",
+    "sample_zone": "UTC",
+    "measurement_key": "motion_living",
+    "now": [
+     "datetime",
+     "pendulum",
+     [2026, 11, 23, 9, 0, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ],
+    "starts": [
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ],
+    "timezone_name": "Europe/Berlin",
+    "settings": {},
+    "correction": null,
+    "absences": null,
+    "ignore_windows": [
+     ["08:00", "08:00"]
+    ],
+    "first_interval_end": null
+   },
+   "result": [
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "0000000000000000", "repr": "0.0"},
+     "historical_probability": {"$f64": "3deb6739efd364b2", "repr": "1.9938472393336641e-10"},
+     "probability_upper": {"$f64": "0000000000000000", "repr": "0.0"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3ddb6739f088787d", "repr": "9.969236212006166e-11"},
+     "historical_probability": {"$f64": "3deb6739f02232d8", "repr": "1.9938472406686773e-10"},
+     "probability_upper": {"$f64": "3ddb6739f088787d", "repr": "9.969236212006166e-11"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3de48d6b748633e7", "repr": "1.4953854323404807e-10"},
+     "historical_probability": {"$f64": "3deb6739f06f5154", "repr": "1.9938472419751253e-10"},
+     "probability_upper": {"$f64": "3de48d6b748633e7", "repr": "1.4953854323404807e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 9, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3de7fa52b2c43ac2", "repr": "1.7446163384024215e-10"},
+     "historical_probability": {"$f64": "3deb6739f0b5da89", "repr": "1.993847243170051e-10"},
+     "probability_upper": {"$f64": "3de7fa52b2c43ac2", "repr": "1.7446163384024215e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "sensor_absent"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3de9b0c651fa44a6", "repr": "1.8692317918234547e-10"},
+     "historical_probability": {"$f64": "3deb6739f0f19d12", "repr": "1.9938472441824232e-10"},
+     "probability_upper": {"$f64": "3de9b0c651fa44a6", "repr": "1.8692317918234547e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3dea8c0021a4a52e", "repr": "1.9315395187941419e-10"},
+     "historical_probability": {"$f64": "3deb6739f11f95a8", "repr": "1.993847244961203e-10"},
+     "probability_upper": {"$f64": "3dea8c0021a4a52e", "repr": "1.9315395187941419e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3deaf99d098126d4", "repr": "1.9626933824034555e-10"},
+     "historical_probability": {"$f64": "3deb6739f13e4134", "repr": "1.9938472454807747e-10"},
+     "probability_upper": {"$f64": "3deaf99d098126d4", "repr": "1.9626933824034555e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 10, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3deb306b7d6f5dc2", "repr": "1.9782703142074576e-10"},
+     "historical_probability": {"$f64": "3deb6739f14dbc03", "repr": "1.9938472457430113e-10"},
+     "probability_upper": {"$f64": "3deb306b7d6f5dc2", "repr": "1.9782703142074576e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3deb4bd2b760944f", "repr": "1.986058780009607e-10"},
+     "historical_probability": {"$f64": "3deb6739f14fabf8", "repr": "1.993847245775831e-10"},
+     "probability_upper": {"$f64": "3deb4bd2b760944f", "repr": "1.986058780009607e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3deb5986544f77b6", "repr": "1.9899530127460481e-10"},
+     "historical_probability": {"$f64": "3deb6739f146f7cf", "repr": "1.9938472456283838e-10"},
+     "probability_upper": {"$f64": "3deb5986544f77b6", "repr": "1.9899530127460481e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3deb606022bb9e12", "repr": "1.9919001289229358e-10"},
+     "historical_probability": {"$f64": "3deb6739f1375841", "repr": "1.9938472453637154e-10"},
+     "probability_upper": {"$f64": "3deb606022bb9e12", "repr": "1.9919001289229358e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 11, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3deb63cd09e6f7cc", "repr": "1.9928736868297007e-10"},
+     "historical_probability": {"$f64": "3deb6739f124d1f5", "repr": "1.9938472450498965e-10"},
+     "probability_upper": {"$f64": "3deb63cd09e6f7cc", "repr": "1.9928736868297007e-10"},
+     "support_days": 2,
+     "history_is_provisional": true,
+     "require_comfort": true,
+     "source": "history"
+    }
+   ]
+  },
+  {
    "label": "only this morning",
    "args": {
     "segments": [
@@ -53944,6 +57023,258 @@
       [2026, 11, 23, 21, 45, 0, 0],
       1,
       ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
      ]
     ],
     "timezone_name": "Europe/Berlin",
@@ -54149,6 +57480,582 @@
      "probability": {"$f64": "3fefaaf48d9d62b9", "repr": "0.9896185651696988"},
      "historical_probability": {"$f64": "3fef8e35be143fb3", "repr": "0.9861096107942927"},
      "probability_upper": {"$f64": "3fefaaf48d9d62b9", "repr": "0.9896185651696988"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefa912eb4bb381", "repr": "0.9893889041537564"},
+     "historical_probability": {"$f64": "3fef8ce5c7c3b9db", "repr": "0.9859494115497073"},
+     "probability_upper": {"$f64": "3fefa912eb4bb381", "repr": "0.9893889041537564"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fefa5238a2dcdce", "repr": "0.9889085482413351"},
+     "historical_probability": {"$f64": "3fef89616993e336", "repr": "0.9855200826706099"},
+     "probability_upper": {"$f64": "3fefa5238a2dcdce", "repr": "0.9889085482413351"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef9e196b979221", "repr": "0.9880492307098089"},
+     "historical_probability": {"$f64": "3fef82a6f736447e", "repr": "0.984698756061462"},
+     "probability_upper": {"$f64": "3fef9e196b979221", "repr": "0.9880492307098089"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 22, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef92e1827ae34c", "repr": "0.9866797970235921"},
+     "historical_probability": {"$f64": "3fef77af1a5b0d2b", "repr": "0.9833598627814458"},
+     "probability_upper": {"$f64": "3fef92e1827ae34c", "repr": "0.9866797970235921"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef834fea73b8cc", "repr": "0.9847793177739503"},
+     "historical_probability": {"$f64": "3fef685684e20059", "repr": "0.9814865680091415"},
+     "probability_upper": {"$f64": "3fef834fea73b8cc", "repr": "0.9847793177739503"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef713865d64533", "repr": "0.9825708378795411"},
+     "historical_probability": {"$f64": "3fef5675957add9c", "repr": "0.9793041152506023"},
+     "probability_upper": {"$f64": "3fef713865d64533", "repr": "0.9825708378795411"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef601cf374b8e7", "repr": "0.9804825549124673"},
+     "historical_probability": {"$f64": "3fef4590353ea582", "repr": "0.9772416152892875"},
+     "probability_upper": {"$f64": "3fef601cf374b8e7", "repr": "0.9804825549124673"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 23, 23, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef530e8f65dd76", "repr": "0.9788887787571372"},
+     "historical_probability": {"$f64": "3fef38b965fa4251", "repr": "0.9756743423223019"},
+     "probability_upper": {"$f64": "3fef530e8f65dd76", "repr": "0.9788887787571372"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef4afd79485177", "repr": "0.9779040688322728"},
+     "historical_probability": {"$f64": "3fef30e592bd609d", "repr": "0.9747188440333222"},
+     "probability_upper": {"$f64": "3fef4afd79485177", "repr": "0.9779040688322728"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef471921f26e66", "repr": "0.9774289763476645"},
+     "historical_probability": {"$f64": "3fef2d4a0d97e2ce", "repr": "0.9742784753317097"},
+     "probability_upper": {"$f64": "3fef471921f26e66", "repr": "0.9774289763476645"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef4616f390c5bc", "repr": "0.9773058659686096"},
+     "historical_probability": {"$f64": "3fef2ca177a415f2", "repr": "0.9741980873811242"},
+     "probability_upper": {"$f64": "3fef4616f390c5bc", "repr": "0.9773058659686096"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 0, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef46e551fbd51c", "repr": "0.9774042702908079"},
+     "historical_probability": {"$f64": "3fef2ddbafdafc12", "repr": "0.9743479189563706"},
+     "probability_upper": {"$f64": "3fef46e551fbd51c", "repr": "0.9774042702908079"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef48b1cc053e68", "repr": "0.9776238426947659"},
+     "historical_probability": {"$f64": "3fef3021be4e441b", "repr": "0.9746254650982594"},
+     "probability_upper": {"$f64": "3fef48b1cc053e68", "repr": "0.9776238426947659"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef4abfe9794257", "repr": "0.9778747139008129"},
+     "historical_probability": {"$f64": "3fef32ad3520925a", "repr": "0.9749361074105523"},
+     "probability_upper": {"$f64": "3fef4abfe9794257", "repr": "0.9778747139008129"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef4c51bc1e8d6b", "repr": "0.9780663179594006"},
+     "historical_probability": {"$f64": "3fef34b4c7fc9d47", "repr": "0.9751838594428727"},
+     "probability_upper": {"$f64": "3fef4c51bc1e8d6b", "repr": "0.9780663179594006"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 1, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef4c8fb0b67b60", "repr": "0.9780958606169001"},
+     "historical_probability": {"$f64": "3fef3559058e9140", "repr": "0.9752621754201201"},
+     "probability_upper": {"$f64": "3fef4c8fb0b67b60", "repr": "0.9780958606169001"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef4a3f24d536e0", "repr": "0.9778133124725308"},
+     "historical_probability": {"$f64": "3fef335d6337cd1e", "repr": "0.9750201166010901"},
+     "probability_upper": {"$f64": "3fef4a3f24d536e0", "repr": "0.9778133124725308"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef4345fefe89fc", "repr": "0.9769620876652989"},
+     "historical_probability": {"$f64": "3fef2cab27891239", "repr": "0.9742027065445377"},
+     "probability_upper": {"$f64": "3fef4345fefe89fc", "repr": "0.9769620876652989"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef34abf4030a3c", "repr": "0.9751796499115879"},
+     "historical_probability": {"$f64": "3fef1e5043d36c5f", "repr": "0.9724503826831884"},
+     "probability_upper": {"$f64": "3fef34abf4030a3c", "repr": "0.9751796499115879"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 2, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fef1cc364c426f1", "repr": "0.972261139687559"},
+     "historical_probability": {"$f64": "3fef06a4be195fed", "repr": "0.969560977256149"},
+     "probability_upper": {"$f64": "3fef1cc364c426f1", "repr": "0.972261139687559"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feeff5496da7c51", "repr": "0.9686682649952535"},
+     "historical_probability": {"$f64": "3feee97228c77052", "repr": "0.965996818205449"},
+     "probability_upper": {"$f64": "3feeff5496da7c51", "repr": "0.9686682649952535"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feee5899312aecf", "repr": "0.9655197021979464"},
+     "historical_probability": {"$f64": "3feecfdf9a80b1ad", "repr": "0.9628751771575047"},
+     "probability_upper": {"$f64": "3feee5899312aecf", "repr": "0.9655197021979464"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feed61f3319d707", "repr": "0.9636379240098173"},
+     "historical_probability": {"$f64": "3feec0a8911a0513", "repr": "0.9610178789154439"},
+     "probability_upper": {"$f64": "3feed61f3319d707", "repr": "0.9636379240098173"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 3, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feed06e03254a6b", "repr": "0.9629430829466633"},
+     "historical_probability": {"$f64": "3feebb2983eba446", "repr": "0.9603469444820198"},
+     "probability_upper": {"$f64": "3feed06e03254a6b", "repr": "0.9629430829466633"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feed0622bdf4ba4", "repr": "0.9629374367599337"},
+     "historical_probability": {"$f64": "3feebb54f2953b67", "repr": "0.9603676546047212"},
+     "probability_upper": {"$f64": "3feed0622bdf4ba4", "repr": "0.9629374367599337"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feed304bff26f4f", "repr": "0.9632591008153016"},
+     "historical_probability": {"$f64": "3feebe39045f09da", "repr": "0.9607205472350941"},
+     "probability_upper": {"$f64": "3feed304bff26f4f", "repr": "0.9632591008153016"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feed70d2e5622f0", "repr": "0.9637514023789588"},
+     "historical_probability": {"$f64": "3feec28f74ee1ac2", "repr": "0.9612500461378988"},
+     "probability_upper": {"$f64": "3feed70d2e5622f0", "repr": "0.9637514023789588"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 4, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feedbef7ef0fe3d", "repr": "0.9643475989650551"},
+     "historical_probability": {"$f64": "3feec7cb0afb3af4", "repr": "0.9618888105850076"},
+     "probability_upper": {"$f64": "3feedbef7ef0fe3d", "repr": "0.9643475989650551"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feee13b80517db7", "repr": "0.9649941927163387"},
+     "historical_probability": {"$f64": "3feecd7687cf896e", "repr": "0.9625809338142923"},
+     "probability_upper": {"$f64": "3feee13b80517db7", "repr": "0.9649941927163387"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feee67197965656", "repr": "0.9656303368271419"},
+     "historical_probability": {"$f64": "3feed30ab735935b", "repr": "0.9632619455629582"},
+     "probability_upper": {"$f64": "3feee67197965656", "repr": "0.9656303368271419"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feeeb0c393240e0", "repr": "0.9661923520198137"},
+     "historical_probability": {"$f64": "3feed7fa97e46ed7", "repr": "0.9638646093985369"},
+     "probability_upper": {"$f64": "3feeeb0c393240e0", "repr": "0.9661923520198137"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 5, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feeee5c69311a76", "repr": "0.9665967993285693"},
+     "historical_probability": {"$f64": "3feedb928bc9fa57", "repr": "0.964303277039856"},
+     "probability_upper": {"$f64": "3feeee5c69311a76", "repr": "0.9665967993285693"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feeed97f77e2363", "repr": "0.9665031274645169"},
+     "historical_probability": {"$f64": "3feedb08b09c0c72", "repr": "0.964237542095715"},
+     "probability_upper": {"$f64": "3feeed97f77e2363", "repr": "0.9665031274645169"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 15, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3feed1a9431e36a3", "repr": "0.9630934058092929"},
+     "historical_probability": {"$f64": "3feebf56afff1bc9", "repr": "0.9608567655021655"},
+     "probability_upper": {"$f64": "3feed1a9431e36a3", "repr": "0.9630934058092929"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fedc8cbb427f761", "repr": "0.9307611960100354"},
+     "historical_probability": {"$f64": "3fedb73737c503ec", "repr": "0.9286151971101595"},
+     "probability_upper": {"$f64": "3fedc8cbb427f761", "repr": "0.9307611960100354"},
+     "support_days": 21,
+     "history_is_provisional": false,
+     "require_comfort": true,
+     "source": "history"
+    },
+    {
+     "date_time": [
+      "datetime",
+      "pendulum",
+      [2026, 11, 24, 6, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "probability": {"$f64": "3fe6db7b99f13184", "repr": "0.7142923361475799"},
+     "historical_probability": {"$f64": "3fe6ce1617bb17fc", "repr": "0.7126570189946047"},
+     "probability_upper": {"$f64": "3fe6db7b99f13184", "repr": "0.7142923361475799"},
      "support_days": 21,
      "history_is_provisional": false,
      "require_comfort": true,

@@ -4,20 +4,32 @@ mod close;
 mod common;
 mod support;
 
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+use std::fs;
+use std::os::unix::ffi::OsStrExt;
+use std::path::Path;
+
+use eos_core::pathlib::{Fs, PyPath};
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::value::Value;
+use eos_pydantic_time::objects::from_datetime;
 use eos_thermal::presencehistory::{
-    Correction, ForecastOptions, PresenceForecastSettings, forecast_presence,
+    Correction, ForecastOptions, PROVIDER_ID, PresenceForecastSettings, PresenceHistory,
+    PresenceHistoryInputs, PresenceSettings, ZoneRequest, forecast_presence, validate_absence,
 };
 use eos_thermal::quality::{MeasurementSample, SampleQuality, SampleStatus};
+use eos_thermal::thermalabsences::StoreIo;
 use eos_time::context::{Clock, Context, Environ, with_context};
+use eos_time::datetime::DateTime;
+use eos_time::datetimeutil::{Formatted, Input, to_datetime};
 use eos_time::tz;
 use eos_time::tzdb::TzSource;
 use support::{datetime, plain, setup};
 
 fn samples(segments: &Golden, key: &str, zone: &str) -> Result<Vec<MeasurementSample>, Error> {
     let mut samples = Vec::new();
-    let tz = tz::timezone(zone).map_err(setup)?;
+    let tz = Input::Str(zone.to_owned());
     for segment in segments.as_list()? {
         let [start, step, count, value, status] = segment.as_list()? else {
             return Err(setup("bad segment"));
@@ -31,8 +43,13 @@ fn samples(segments: &Golden, key: &str, zone: &str) -> Result<Vec<MeasurementSa
         };
         for i in 0..count.as_i64()? {
             let at = start.as_i64()? + i * step.as_i64()?;
+            let Formatted::Value(date_time) =
+                to_datetime(&Input::Int(at), &Input::None, &tz, false, false).map_err(setup)?
+            else {
+                return Err(setup("expected a measurement timestamp"));
+            };
             samples.push(MeasurementSample {
-                date_time: support::datetime_at(at * 1_000_000, &tz)?,
+                date_time,
                 key: key.to_owned(),
                 value: value.as_optional_f64()?,
                 quality: SampleQuality {
@@ -100,7 +117,7 @@ fn forecast(call: &Call) -> Result<eos_thermal::Result<Golden>, Error> {
         let absences = match absences {
             Value::List(rows) => Some(
                 rows.iter()
-                    .map(eos_thermal::presencehistory::validate_absence)
+                    .map(validate_absence)
                     .collect::<eos_thermal::Result<Vec<_>>>()?,
             ),
             _ => None,
@@ -127,20 +144,6 @@ fn households() -> Result<(), Error> {
     Ok(())
 }
 
-use eos_core::pathlib::{Fs, PyPath};
-use eos_pydantic_time::objects::from_datetime;
-use eos_thermal::presencehistory::{
-    PROVIDER_ID, PresenceHistory, PresenceHistoryInputs, PresenceRecord, PresenceSettings,
-    ZoneRequest, validate_absence,
-};
-use eos_thermal::thermalabsences::StoreIo;
-use eos_time::datetime::DateTime;
-use std::cell::RefCell;
-use std::collections::BTreeMap;
-use std::fs;
-use std::os::unix::ffi::OsStrExt;
-use std::path::Path;
-
 fn stamp(dt: &DateTime) -> Golden {
     common::encode(&from_datetime(dt.clone()))
 }
@@ -160,10 +163,10 @@ fn provider(call: &Call, folder: &Path) -> Result<eos_thermal::Result<Golden>, E
         Ok(histories.get(key).map_or(&[][..], Vec::as_slice))
     };
     let mut writes = Vec::new();
-    let mut write = |row: PresenceRecord| {
+    let mut write = |at: &DateTime, fields: Vec<(String, Value)>| {
         writes.push(Golden::list([
-            stamp(&row.date_time),
-            Golden::map(row.values.map(|(k, v)| (k, support::optional(v)))),
+            stamp(at),
+            Golden::map(fields.into_iter().map(|(k, v)| (k, common::encode(&v)))),
         ]));
         Ok(())
     };
@@ -281,4 +284,44 @@ fn zone_publication() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn distant_start_is_refused_before_allocating_the_path() -> Result<(), Error> {
+    let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(0));
+    with_context(context, || {
+        let now = support::datetime_at(0, &tz::utc())?;
+        let far = support::datetime_at(200_000_000_000_000_000, &tz::utc())?;
+        let history = samples(
+            &Golden::list([Golden::list([
+                Golden::Int(-900 * 97),
+                Golden::Int(900),
+                Golden::Int(98),
+                Golden::Float(1.0),
+                Golden::from("measured"),
+            ])]),
+            "motion",
+            "UTC",
+        )?;
+        let settings = PresenceForecastSettings::from_value(&plain(&Golden::map([(
+            "sample_max_age_seconds",
+            900_i64,
+        )]))?)
+        .map_err(setup)?;
+        let error = forecast_presence(
+            &history,
+            "motion",
+            &now,
+            &[now.clone(), far],
+            "UTC",
+            &settings,
+            &ForecastOptions::default(),
+        )
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "Presence forecast spans more than a year"
+        );
+        Ok(())
+    })
 }
