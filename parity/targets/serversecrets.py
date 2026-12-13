@@ -1,8 +1,10 @@
 r"""Golden cases of ``akkudoktoreos/server/rest/secrets.py``.
 
 Values cross in the form of ``parity/pydantictimecodec.py``; an enum member
-``["enum", "<class>", "<member>"]`` is one of the classes ``ENUMS`` below and an exception
-``["exception", "<class>", "<message>"]``. A deep value is ``{"depth": n, "kinds": "dltf", "key": key, "leaf": value}``:
+``["enum", "<class>", "<member>"]`` is one of the classes ``ENUMS`` below, an exception
+``["exception", "<class>", "<message>"]`` and ``["pow10", k, add, sign]`` is the int
+``sign * (10**k + add)`` (built without its decimal text, which Python refuses beyond 4300
+digits). A deep value is ``{"depth": n, "kinds": "dltf", "key": key, "leaf": value}``:
 ``n`` containers around the leaf, level ``i`` from the outside a dict ``{key: ...}``, a
 list ``[...]``, a tuple ``(...,)`` or a frozenset ``frozenset({...})`` after the letter
 ``(first + kinds * n)[i]``, ``first`` a prefix of letters (none by default). With
@@ -83,6 +85,8 @@ def _decode(value: Any) -> Any:
             return ENUMS[items[0]][items[1]]
         if tag == "exception":
             return {"ValueError": ValueError, "KeyError": KeyError}[items[0]](items[1])
+        if tag == "pow10":
+            return items[2] * (10 ** items[0] + items[1])
         if tag == "dict":
             return {_decode(key): _decode(item) for key, item in items}
         if tag == "list":
@@ -556,14 +560,34 @@ def _deep_inputs(frames: int) -> list[tuple[str, Any]]:
     return out
 
 
+def _keys() -> list[tuple[str, Any]]:
+    """Keys that are no ``str``: ``str(key)`` and what it raises."""
+    limit = ["pow10", 4300, -1, 1]
+    return [
+        ("exception key, secret", ["dict", [["exception", "ValueError", "token"], "test"]]),
+        ("exception key", ["dict", [["exception", "ValueError", "x"], "test"]]),
+        ("exception key, mask", ["dict", [["exception", "ValueError", "my_token"], "***"]]),
+        ("int key of 4300 digits", ["dict", [limit, "test"]]),
+        ("int key of 4301 digits", ["dict", [["pow10", 4300, 0, 1], "test"]]),
+        ("negative int key of 4300 digits", ["dict", [["pow10", 4300, -1, -1], "test"]]),
+        ("negative int key of 4301 digits", ["dict", [["pow10", 4300, 0, -1], "test"]]),
+        ("big int key", ["dict", [["pow10", 20000, 7, 1], "test"]]),
+        ("int key of 4301 digits after a secret", ["dict", ["token", "x"], [["pow10", 4300, 0, 1], 1]]),
+        ("tuple key of a 4301-digit int", ["dict", [["tuple", "a", ["pow10", 4300, 0, 1]], 1]]),
+        ("tuple key of a 4300-digit int", ["dict", [["tuple", limit], 1]]),
+        ("tuple key of an exception", ["dict", [["tuple", ["exception", "ValueError", "token"]], 1]]),
+    ]  # fmt: skip
+
+
 def _redact_case() -> Case:
     case = Case(
         "server/secrets/redact",
         redact,
         "redact of configurations, keys of every kind, containers under secret keys, and "
-        "chains of dicts, lists, tuples and frozensets to the bounds of the server and beyond.",
+        "chains of dicts, lists, tuples and frozensets to the bounds of the server and beyond, "
+        "keys whose str fails.",
     )
-    for label, obj in _containers() + _deep_inputs(REDACT_FRAMES):
+    for label, obj in _containers() + _keys() + _deep_inputs(REDACT_FRAMES):
         case.call(label, obj)
     return case
 
@@ -574,7 +598,7 @@ def _strip_masked_case() -> Case:
         strip_masked,
         "strip_masked of masked configurations, keys of every kind and deep chains.",
     )
-    for label, obj in _containers() + _deep_inputs(STRIP_FRAMES):
+    for label, obj in _containers() + _keys() + _deep_inputs(STRIP_FRAMES):
         case.call(label, obj)
     return case
 

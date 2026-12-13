@@ -24,7 +24,7 @@
 //! semantics of Python's `re` (`sre` of CPython 3.13, backtracking included, see each
 //! matcher); `rust/PORTING.md` lists the cases that prove them.
 
-use eos_pydantic::value::{Dict, EnumKind, ModelInstance, Value, py_eq};
+use eos_pydantic::value::{Dict, EnumKind, Int, ModelInstance, Value, py_eq};
 
 use crate::error::{Error, Result};
 
@@ -51,6 +51,9 @@ pub const STRIP_FRAMES: usize = 995;
 /// each, so a dict key of 9994 nested tuples is read and one of 9995 raises
 /// `RecursionError("maximum recursion depth exceeded while getting the repr of an object")`.
 pub const REPR_LEVELS: usize = 9994;
+
+/// `sys.get_int_max_str_digits()` of CPython's default settings.
+const INT_MAX_STR_DIGITS: usize = 4300;
 
 /// The nesting of dict keys up to which two keys of one dict may be compared.
 ///
@@ -106,6 +109,22 @@ fn is_secret_lowered(lowered: &str) -> bool {
 #[must_use]
 pub fn is_secret_key(name: &str) -> bool {
     is_secret_lowered(&lower(name))
+}
+
+/// `str(int)`, which CPython refuses beyond [`INT_MAX_STR_DIGITS`] digits (the sign not
+/// counted).
+fn int_str(int: &Int) -> Result<String> {
+    // Every int of 14300 bits or more has more than 4304 digits: no need to write it out.
+    if let Int::Big(big) = int
+        && big.bits() >= 14_300
+    {
+        return Err(Error::int_digits());
+    }
+    let text = int.to_string();
+    if text.trim_start_matches('-').len() > INT_MAX_STR_DIGITS {
+        return Err(Error::int_digits());
+    }
+    Ok(text)
 }
 
 /// The frame `frame` of a Python call: `RecursionError` beyond the frames available.
@@ -174,7 +193,7 @@ fn model_values(model: &ModelInstance) -> impl Iterator<Item = &Value> {
 /// What `repr(value)` raises, walked without recursion in the order CPython 3.13 writes
 /// it: `RecursionError` where the levels of C (one per tuple, list or dict, two per set,
 /// more for enum members and models, measured) or the Python frames of `__repr__` methods
-/// run out. The text itself is not
+/// run out, `ValueError` for an int of more than 4300 digits. The text itself is not
 /// needed: a tuple, set, list, dict or model never reads as a secret name.
 ///
 /// The `__repr__` of an extension object (a path, a date) counts no frames here.
@@ -198,12 +217,21 @@ fn check_repr(root: &Value, frame: usize, frames: usize) -> Result<()> {
                     todo.push((key, level + 1, frame));
                 }
             }
+            Value::Int(int) => {
+                int_str(int)?;
+            }
             Value::Exception(_) => enter_level(level + 1, Doing::Repr)?,
             Value::Enum(member) => {
                 enter_enum_repr(level, frame, frames)?;
-                if member.class.kind == EnumKind::Plain {
-                    // `repr(value)`; the others call `str.__repr__` or `int.__repr__`.
-                    todo.push((member.value(), level + 4, frame + 1));
+                match (member.class.kind, member.value()) {
+                    // `repr(value)`.
+                    (EnumKind::Plain, inner) => todo.push((inner, level + 4, frame + 1)),
+                    // `int.__repr__(value)`.
+                    (EnumKind::IntMixin, Value::Int(int)) => {
+                        int_str(int)?;
+                    }
+                    // `str.__repr__(value)`.
+                    _ => {}
                 }
             }
             Value::Model(model) => {
@@ -226,26 +254,25 @@ fn check_repr(root: &Value, frame: usize, frames: usize) -> Result<()> {
 /// with what it raises, then the test of the name.
 ///
 /// A `str` and a `StrEnum` member are their text, an `IntEnum` member its int, another
-/// enum member `Class.NAME` (`Enum.__str__`, one Python frame more), an extension object
-/// its `str`. `None`, bools, floats, bytes and exceptions never read as a secret name; for
-/// a tuple, set, list, dict or model only what `repr` raises counts.
+/// enum member `Class.NAME` (`Enum.__str__`, one Python frame more), an exception its
+/// message, an extension object its `str`. `None`, bools, floats and bytes never read as
+/// a secret name; for a tuple, set, list, dict or model only what `repr` raises counts.
 fn is_secret_dict_key(key: &Value, frame: usize, frames: usize) -> Result<bool> {
     let text = match key {
         Value::Str(text) => return Ok(is_secret_key(text)),
         Value::Enum(member) => match (member.class.kind, member.value()) {
             (EnumKind::StrEnum, value) => value.as_str_like().unwrap_or("").to_owned(),
-            (EnumKind::IntMixin, Value::Int(int)) => int.to_string(),
+            (EnumKind::IntMixin, Value::Int(int)) => int_str(int)?,
             (EnumKind::IntMixin, _) => return Ok(false),
             (EnumKind::Plain | EnumKind::StrMixin, _) => {
                 enter_frame(frame + 1, frames)?;
                 format!("{}.{}", member.class.name, member.name())
             }
         },
-        Value::Int(int) => int.to_string(),
+        Value::Int(int) => int_str(int)?,
+        Value::Exception(error) => error.message.clone(),
         Value::Ext(ext) => ext.0.str(),
-        Value::None | Value::Bool(_) | Value::Float(_) | Value::Bytes(_) | Value::Exception(_) => {
-            return Ok(false);
-        }
+        Value::None | Value::Bool(_) | Value::Float(_) | Value::Bytes(_) => return Ok(false),
         compound => {
             check_repr(compound, frame, frames)?;
             return Ok(false);
@@ -552,9 +579,9 @@ pub fn is_masked(key: &str, value: &Value) -> bool {
 ///
 /// `RecursionError` where the reference runs out of frames below the server's handlers
 /// ([`REDACT_FRAMES`]) or `repr` of a dict key runs out of C levels ([`REPR_LEVELS`]);
-/// `AttributeError` for a secret dict key that is no `str` (`key.lower()`);
-/// `NotImplementedError` for a dict that holds two keys nested deeper than
-/// [`KEY_NESTING`].
+/// `ValueError` for a dict key that is an int of more than 4300 digits; `AttributeError`
+/// for a secret dict key that is no `str` (`key.lower()`); `NotImplementedError` for a
+/// dict that holds two keys nested deeper than [`KEY_NESTING`].
 pub fn redact(obj: &Value) -> Result<Value> {
     walk(obj, Walk::Redact, REDACT_FRAMES)
 }

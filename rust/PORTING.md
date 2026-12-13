@@ -7652,7 +7652,16 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   lowering fails `'TOKEN'` with the Kelvin sign and `'my_toKen'`). Of dict keys, `str()`
   of a `StrEnum` member is its value, of an `IntEnum` member its int, of a `str` mix-in
   or plain member `Class.NAME`, so `Mixed.T = "token"` is no secret key (`redact` `enum
-  keys`; taking the value of a mix-in fails it).
+  keys`; taking the value of a mix-in fails it). `str()` of an exception is its message,
+  so `{ValueError("token"): "test"}` raises `AttributeError("'ValueError' object has no
+  attribute 'lower'")` (`exception key, secret`; reading the exception as its `repr`
+  fails 4 comparisons). `str()` of an int of more than 4300 digits, the sign not counted,
+  raises `ValueError("Exceeds the limit (4300 digits) for integer string conversion; use
+  sys.set_int_max_str_digits() to increase the limit")`, as a key and inside a tuple key,
+  where `repr` writes it (`int key of 4300 digits` is read, `... 4301 digits`, `negative
+  ... 4301 digits`, `tuple key of a 4301-digit int` raise; no limit fails 8 comparisons,
+  counting the sign 2). The ints of the inputs are built as `10**k + add`, as Python
+  refuses to read their decimal text too.
 - `mask_value` keeps `None` and everything equal to `""` (`token, empty`, `plain enum
   secret key, empty`; masking `""` fails 4 calls), masks only the passwords of a `str`
   (also a str enum member) under a key whose `lower()` is `dsn` (`DSN, text`, `dsn, str
@@ -7768,6 +7777,13 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 
 Requests for eos-pydantic, which this base does not let this crate change:
 
+- `EnumKind::IntMixin` stands for both `enum.IntEnum` and `class E(int, Enum)`. Their
+  `str()` differs: `str(IntEnum member)` is the int, `str(E.API_TOKEN)` is
+  `E.API_TOKEN` (`Enum.__str__`). This port reads `IntMixin` as `IntEnum`, so for
+  `class E(int, Enum): API_TOKEN = 1` it returns `{E.API_TOKEN: "test"}` from `redact`
+  and `strip_masked` where Python raises `AttributeError("'E' object has no attribute
+  'lower'")` (the review's input). With the kind split, the mix-in takes the branch of
+  the plain members, and a recorded case of such a class is to be added then.
 - A `Dict` built from keys known to be unique without comparing them (`Dict::push_unique`
   or `Dict::from_unique_pairs`): the copies of `redact` and `strip_masked` keep the keys
   of their input in order. It removes the `n²/2` comparisons and the recursion of

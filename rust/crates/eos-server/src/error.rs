@@ -7,7 +7,7 @@ use eos_numeric::PyException;
 /// An exception of a server function: its Python class and its message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
-    /// The class name (`RecursionError`, `AttributeError`,
+    /// The class name (`RecursionError`, `AttributeError`, `ValueError`,
     /// `NotImplementedError`).
     pub class: &'static str,
     /// `str(exception)`.
@@ -29,6 +29,16 @@ impl Error {
         Self {
             class: "RecursionError",
             message: format!("maximum recursion depth exceeded{doing}"),
+        }
+    }
+
+    /// `ValueError` of `str(int)` beyond `sys.get_int_max_str_digits()` (4300).
+    pub(crate) fn int_digits() -> Self {
+        Self {
+            class: "ValueError",
+            message: "Exceeds the limit (4300 digits) for integer string conversion; use \
+                      sys.set_int_max_str_digits() to increase the limit"
+                .into(),
         }
     }
 

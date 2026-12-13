@@ -7,8 +7,9 @@ use std::sync::Arc;
 
 use common::{Registry, decode, encode};
 use eos_parity::{Case, Error, Map, Report, Value as Golden};
-use eos_pydantic::value::{Dict, EnumClass, EnumKind, PyErrorValue, Value};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, PyErrorValue, Value};
 use eos_server::secrets;
+use num_bigint::BigInt;
 
 fn setup(what: impl std::fmt::Display) -> Error {
     Error::Value(format!("setup: {what}"))
@@ -142,7 +143,11 @@ fn value_of(golden: &Golden, enums: &Enums) -> Result<Value, Error> {
                     class: rest[0].as_str()?.to_owned(),
                     message: rest[1].as_str()?.to_owned(),
                 })),
-
+                "pow10" => {
+                    let exponent = u32::try_from(rest[0].as_i64()?).map_err(setup)?;
+                    let big = BigInt::from(10).pow(exponent) + rest[1].as_i64()?;
+                    Ok(Value::Int(Int::from_big(big * rest[2].as_i64()?)))
+                }
                 "dict" => {
                     let mut dict = Dict::new();
                     for pair in rest {
