@@ -344,8 +344,13 @@ pub struct PyErrorValue {
 /// An object of a type that another crate (or this one) adds: what pydantic does with a
 /// type through `__get_pydantic_core_schema__`.
 pub trait ExtObject: fmt::Debug + Send + Sync {
-    /// The class name, as `input_type=` of an error shows it (`PosixPath`).
+    /// `type(object).__name__`, as Python's messages name the type (`PosixPath`).
     fn type_name(&self) -> &str;
+    /// `type(object).__qualname__`, as `input_type=` of an error shows it (`Shelf.Rows` for
+    /// a class defined in the body of `Shelf`); [`ExtObject::type_name`] by default.
+    fn qualified_name(&self) -> &str {
+        self.type_name()
+    }
     /// `repr(object)`.
     fn repr(&self) -> String;
     /// `str(object)`.
@@ -1401,6 +1406,7 @@ impl Value {
     pub fn type_qualname(&self) -> String {
         match self {
             Self::Model(model) => model.class.qualified_name().to_owned(),
+            Self::Ext(ext) => ext.0.qualified_name().to_owned(),
             _ => self.type_name(),
         }
     }

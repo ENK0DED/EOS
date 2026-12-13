@@ -1888,6 +1888,20 @@ class Samples:
 register_ext(Samples, "samples", lambda value: list(value.items), Samples)
 
 
+class Shelf:
+    """Holds the nested class ``Rows``, whose ``__qualname__`` is ``Shelf.Rows``."""
+
+    class Rows(Samples):
+        """A ``Samples`` of a nested class: ``input_type`` shows its qualified name."""
+
+        def __repr__(self) -> str:
+            """Return ``Rows(<items>)``."""
+            return f"Rows({self.items!r})"
+
+
+register_ext(Shelf.Rows, "rows", lambda value: list(value.items), Shelf.Rows)
+
+
 class SampledRates(BaseModel):
     """Containers given a ``Samples``: lax validation iterates it, strict refuses it.
 
@@ -4062,6 +4076,8 @@ def record() -> list[Case]:
         ("unique", {"unique": Samples(1.0, 1.0)}), ("rates bad item", {"rates": Samples("x")}),
         ("short too long", {"short": Samples(1.0, 2.0)}), ("marked null", {"marked": None}),
         ("marked list", {"marked": [0.25]}),
+        ("rates rows", {"rates": Shelf.Rows(0.5)}), ("rates rows bad item", {"rates": Shelf.Rows("x")}),
+        ("pair rows", {"pair": Shelf.Rows(0.25)}), ("unique rows", {"unique": Shelf.Rows(1.0)}),
     ]  # fmt: skip
     _calls(iterables, "SampledRates", sample_inputs, ("python", "strict"))
     marked_inputs = [("marked null", {"marked": None}), ("marked list", {"marked": [0.25]})]

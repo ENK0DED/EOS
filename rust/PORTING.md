@@ -4638,7 +4638,10 @@ that was made to the port, and the first call that then failed.
   frozenset iterates an extension object that yields items, with no known length
   (`too_long` writes `actual_length` `None`, as for a model); strict validation refuses
   it with the object as input ("Input should be a valid list", "... a valid array" for
-  JSON input, also after a before validator). Case `pydantic/features/iterable/validate`.
+  JSON input, also after a before validator). `input_type=` names the class by
+  `ExtObject::qualified_name` (`type(input).__qualname__`, `Shelf.Rows` for a class
+  defined in the body of `Shelf`, `type_name` by default), Python's messages by
+  `type_name`. Case `pydantic/features/iterable/validate` (the calls "rows").
 - **Constraints in pydantic-core's order**: an int and a float check `multiple_of`,
   `le`, `lt`, `ge`, `gt` in this order and report the first that fails; a str strips
   whitespace, then checks the lengths and the pattern; lists, sets, dicts and tuples

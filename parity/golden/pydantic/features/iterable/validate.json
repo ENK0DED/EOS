@@ -694,6 +694,369 @@
    }
   },
   {
+   "label": "SampledRates python rates rows",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "rates": [
+      "rows",
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SampledRates(rates=[0.5], pair=(), unique=set(), short=[], marked=[])"
+     },
+     "fields_set": ["rates"],
+     "value": [
+      "model",
+      "SampledRates",
+      {
+       "rates": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"}
+       ],
+       "pair": ["tuple"],
+       "unique": ["set"],
+       "short": ["list"],
+       "marked": ["list"]
+      },
+      ["rates"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "rates": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"}
+       ],
+       "pair": ["tuple"],
+       "unique": ["set"],
+       "short": ["list"],
+       "marked": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "rates": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"}
+       ],
+       "pair": ["list"],
+       "unique": ["list"],
+       "short": ["list"],
+       "marked": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"rates\":[0.5],\"pair\":[],\"unique\":[],\"short\":[],\"marked\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SampledRates strict rates rows",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "rates": [
+      "rows",
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SampledRates",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "rates"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "rows",
+        {"$f64": "3fe0000000000000", "repr": "0.5"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for SampledRates\nrates\n  Input should be a valid list [type=list_type, input_value=Rows([0.5]), input_type=Shelf.Rows]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"rates\"],\"msg\":\"Input should be a valid list\",\"input\":\"Rows([0.5])\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "SampledRates python rates rows bad item",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "rates": ["rows", "x"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "SampledRates",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "rates", 0],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for SampledRates\nrates.0\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"rates\",0],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "SampledRates strict rates rows bad item",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "rates": ["rows", "x"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SampledRates",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "rates"],
+       "msg": "Input should be a valid list",
+       "input": ["rows", "x"],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for SampledRates\nrates\n  Input should be a valid list [type=list_type, input_value=Rows(['x']), input_type=Shelf.Rows]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"rates\"],\"msg\":\"Input should be a valid list\",\"input\":\"Rows(['x'])\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "SampledRates python pair rows",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "pair": [
+      "rows",
+      {"$f64": "3fd0000000000000", "repr": "0.25"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SampledRates(rates=[], pair=(0.25,), unique=set(), short=[], marked=[])"
+     },
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "SampledRates",
+      {
+       "rates": ["list"],
+       "pair": [
+        "tuple",
+        {"$f64": "3fd0000000000000", "repr": "0.25"}
+       ],
+       "unique": ["set"],
+       "short": ["list"],
+       "marked": ["list"]
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "rates": ["list"],
+       "pair": [
+        "tuple",
+        {"$f64": "3fd0000000000000", "repr": "0.25"}
+       ],
+       "unique": ["set"],
+       "short": ["list"],
+       "marked": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "rates": ["list"],
+       "pair": [
+        "list",
+        {"$f64": "3fd0000000000000", "repr": "0.25"}
+       ],
+       "unique": ["list"],
+       "short": ["list"],
+       "marked": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"rates\":[],\"pair\":[0.25],\"unique\":[],\"short\":[],\"marked\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SampledRates strict pair rows",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "pair": [
+      "rows",
+      {"$f64": "3fd0000000000000", "repr": "0.25"}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SampledRates",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "rows",
+        {"$f64": "3fd0000000000000", "repr": "0.25"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for SampledRates\npair\n  Input should be a valid tuple [type=tuple_type, input_value=Rows([0.25]), input_type=Shelf.Rows]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"pair\"],\"msg\":\"Input should be a valid tuple\",\"input\":\"Rows([0.25])\",\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "SampledRates python unique rows",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "unique": [
+      "rows",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "SampledRates(rates=[], pair=(), unique={1.0}, short=[], marked=[])"
+     },
+     "fields_set": ["unique"],
+     "value": [
+      "model",
+      "SampledRates",
+      {
+       "rates": ["list"],
+       "pair": ["tuple"],
+       "unique": [
+        "set",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "short": ["list"],
+       "marked": ["list"]
+      },
+      ["unique"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "rates": ["list"],
+       "pair": ["tuple"],
+       "unique": [
+        "set",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "short": ["list"],
+       "marked": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "rates": ["list"],
+       "pair": ["list"],
+       "unique": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "short": ["list"],
+       "marked": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"rates\":[],\"pair\":[],\"unique\":[1.0],\"short\":[],\"marked\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "SampledRates strict unique rows",
+   "args": {
+    "model": "SampledRates",
+    "data": {
+     "unique": [
+      "rows",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "SampledRates",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "unique"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "rows",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for SampledRates\nunique\n  Input should be a valid set [type=set_type, input_value=Rows([1.0]), input_type=Shelf.Rows]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"unique\"],\"msg\":\"Input should be a valid set\",\"input\":\"Rows([1.0])\",\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "SampledRates json marked null",
    "args": {
     "model": "SampledRates",

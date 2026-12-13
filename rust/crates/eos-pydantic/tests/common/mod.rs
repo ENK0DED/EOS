@@ -164,6 +164,9 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
                 "samples" => samples::SamplesObject::value(
                     items.iter().map(|item| decode(item, registry)).collect(),
                 ),
+                "rows" => samples::RowsObject::value(
+                    items.iter().map(|item| decode(item, registry)).collect(),
+                ),
                 "model" => {
                     let class = registry.model(items[0].as_str().expect("class"));
                     let dict = items[1]
@@ -324,6 +327,8 @@ pub fn encode(value: &Value) -> Golden {
                 tagged("celsius", [encode(&Value::Float(celsius.0))])
             } else if let Some(samples) = ext.0.as_any().downcast_ref::<samples::SamplesObject>() {
                 tagged("samples", samples.0.iter().map(encode))
+            } else if let Some(rows) = ext.0.as_any().downcast_ref::<samples::RowsObject>() {
+                tagged("rows", rows.0.iter().map(encode))
             } else if ext.0.as_any().is::<celsius::StampObject>() {
                 tagged("stamp", [])
             } else if ext.0.as_any().is::<UuidObject>() {
