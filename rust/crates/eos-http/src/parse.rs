@@ -8,7 +8,9 @@
 //!
 //! The parser works on the bytes a connection has received so far. It answers
 //! [`Parsed::Incomplete`] while what it has seen can still become a valid request, so that
-//! an invalid byte is refused as soon as it arrives, as llhttp does.
+//! an invalid byte is refused as soon as it arrives, as llhttp does. A connection finds
+//! the end of a head with [`HeadScanner`], which looks at each received byte once, and
+//! parses the head when it is complete.
 
 /// The methods llhttp accepts in a request line (`METHODS_HTTP` of llhttp 9). `PRI` (the
 /// preface of HTTP/2) is refused by the reference (probe "pri method") and is not here.
@@ -263,6 +265,218 @@ pub fn parse_head(data: &[u8]) -> Parsed<Head> {
         Ok(head) => Parsed::Complete(head, cursor.at),
         Err(true) if data.len() <= MAX_HEAD => Parsed::Incomplete,
         Err(_) => Parsed::Invalid,
+    }
+}
+
+/// Where [`HeadScanner`] is in a request head: the grammar of [`head`], one byte at a time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HeadPart {
+    /// Empty lines before the request line.
+    Leading,
+    /// The method, from `start`.
+    Method { start: usize },
+    /// The spaces after the method.
+    MethodSpaces,
+    /// The target, `length` bytes so far.
+    Target { length: usize },
+    /// The spaces before the version.
+    VersionSpaces,
+    /// The version, `index` bytes of `HTTP/<digit>.<digit>` so far; `major` its sixth.
+    Version { index: u8, major: u8 },
+    /// The CR at the end of the request line.
+    RequestLineCr,
+    /// The LF at the end of the request line.
+    RequestLineLf,
+    /// The field lines.
+    Fields(FieldLine),
+}
+
+/// Where a scanner is in the field lines of a head or of the trailers: the grammar of
+/// [`headers`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FieldLine {
+    /// The start of a line: a name, or the CR of the empty line.
+    Start,
+    /// The name.
+    Name,
+    /// Spaces and tabs after the colon.
+    Spaces,
+    /// The value.
+    Value,
+    /// The LF after a value.
+    ValueLf,
+    /// The LF of the empty line that ends the fields.
+    EndLf,
+}
+
+/// What one byte does to the field lines.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FieldStep {
+    /// The byte is taken.
+    Next(FieldLine),
+    /// The byte is the last of the fields.
+    End,
+    /// llhttp refuses the byte.
+    Invalid,
+}
+
+impl FieldLine {
+    /// The state after `byte`.
+    fn step(self, byte: u8) -> FieldStep {
+        match self {
+            Self::Start if byte == b'\r' => FieldStep::Next(Self::EndLf),
+            // No name, or a continuation line (obs-fold).
+            Self::Start | Self::Name if is_token(byte) => FieldStep::Next(Self::Name),
+            Self::Name if byte == b':' => FieldStep::Next(Self::Spaces),
+            Self::Spaces if byte == b' ' || byte == b'\t' => FieldStep::Next(Self::Spaces),
+            Self::Spaces | Self::Value if byte == b'\r' => FieldStep::Next(Self::ValueLf),
+            Self::Spaces | Self::Value if is_value_byte(byte) => FieldStep::Next(Self::Value),
+            Self::ValueLf if byte == b'\n' => FieldStep::Next(Self::Start),
+            Self::EndLf if byte == b'\n' => FieldStep::End,
+            _ => FieldStep::Invalid,
+        }
+    }
+}
+
+/// Finds the end of a request head in the bytes a connection receives, looking at each
+/// byte once, and parses the head with [`parse_head`] once it is complete.
+///
+/// It refuses an invalid byte as soon as it arrives, where [`parse_head`] on the bytes
+/// received so far would answer [`Parsed::Invalid`] (the test `head_scanner` compares the
+/// two on every prefix of the wire probes).
+#[derive(Clone, Debug)]
+pub struct HeadScanner {
+    part: HeadPart,
+    /// The bytes of the buffer looked at so far.
+    at: usize,
+    /// The bytes looked at since the scanner was made, the final parses included.
+    examined: u64,
+}
+
+impl Default for HeadScanner {
+    fn default() -> Self {
+        Self {
+            part: HeadPart::Leading,
+            at: 0,
+            examined: 0,
+        }
+    }
+}
+
+impl HeadScanner {
+    /// Look at the bytes of `data` after those seen at the last call; `data` holds the
+    /// bytes of the head from its first byte (those of the last call and the new ones).
+    /// After [`Parsed::Complete`] the scanner starts again with the next head, whose
+    /// first byte is at the start of the next `data`.
+    pub fn scan(&mut self, data: &[u8]) -> Parsed<Head> {
+        let mut at = self.at;
+        let result = loop {
+            let Some(&byte) = data.get(at) else {
+                break None;
+            };
+            self.examined += 1;
+            let next = match self.part {
+                HeadPart::Leading if byte == b'\r' || byte == b'\n' => Some(HeadPart::Leading),
+                HeadPart::Leading => {
+                    // The byte is the first of the method: look at it again there.
+                    self.part = HeadPart::Method { start: at };
+                    self.examined -= 1;
+                    continue;
+                }
+                HeadPart::Method { start } => {
+                    let name = data.get(start..at).unwrap_or_default();
+                    if byte == b' ' {
+                        METHODS
+                            .iter()
+                            .any(|method| method.as_bytes() == name)
+                            .then_some(HeadPart::MethodSpaces)
+                    } else {
+                        let prefix = data.get(start..=at).unwrap_or_default();
+                        METHODS
+                            .iter()
+                            .any(|method| method.as_bytes().starts_with(prefix))
+                            .then_some(HeadPart::Method { start })
+                    }
+                }
+                HeadPart::MethodSpaces if byte == b' ' => Some(HeadPart::MethodSpaces),
+                HeadPart::MethodSpaces if is_target_byte(byte) => {
+                    Some(HeadPart::Target { length: 1 })
+                }
+                HeadPart::Target { length } if is_target_byte(byte) => {
+                    (length < MAX_HEAD).then_some(HeadPart::Target { length: length + 1 })
+                }
+                HeadPart::Target { .. } if byte == b' ' => Some(HeadPart::VersionSpaces),
+                // A request line without a version (HTTP/0.9).
+                HeadPart::Target { .. } if byte == b'\r' => Some(HeadPart::RequestLineLf),
+                HeadPart::VersionSpaces if byte == b' ' => Some(HeadPart::VersionSpaces),
+                HeadPart::VersionSpaces => {
+                    self.part = HeadPart::Version { index: 0, major: 0 };
+                    self.examined -= 1;
+                    continue;
+                }
+                HeadPart::Version { index, major } => match index {
+                    0..=4 => (b"HTTP/".get(usize::from(index)) == Some(&byte)).then_some(
+                        HeadPart::Version {
+                            index: index + 1,
+                            major,
+                        },
+                    ),
+                    5 => Some(HeadPart::Version {
+                        index: 6,
+                        major: byte,
+                    }),
+                    6 => (byte == b'.').then_some(HeadPart::Version { index: 7, major }),
+                    _ => {
+                        let supported = major.is_ascii_digit()
+                            && byte.is_ascii_digit()
+                            && matches!(
+                                (major - b'0', byte - b'0'),
+                                (0, 9) | (1, 0) | (1, 1) | (2, 0)
+                            );
+                        supported.then_some(HeadPart::RequestLineCr)
+                    }
+                },
+                HeadPart::RequestLineCr if byte == b'\r' => Some(HeadPart::RequestLineLf),
+                HeadPart::RequestLineLf if byte == b'\n' => {
+                    Some(HeadPart::Fields(FieldLine::Start))
+                }
+                HeadPart::Fields(line) => match line.step(byte) {
+                    FieldStep::Next(line) => Some(HeadPart::Fields(line)),
+                    FieldStep::End => break Some(at + 1),
+                    FieldStep::Invalid => None,
+                },
+                _ => None,
+            };
+            let Some(next) = next else {
+                *self = Self {
+                    examined: self.examined,
+                    ..Self::default()
+                };
+                return Parsed::Invalid;
+            };
+            self.part = next;
+            at += 1;
+        };
+        let Some(end) = result else {
+            self.at = at;
+            if data.len() > MAX_HEAD {
+                return Parsed::Invalid;
+            }
+            return Parsed::Incomplete;
+        };
+        *self = Self {
+            examined: self.examined + end as u64,
+            ..Self::default()
+        };
+        match parse_head(data.get(..end).unwrap_or_default()) {
+            Parsed::Complete(head, used) => Parsed::Complete(head, used),
+            Parsed::Incomplete | Parsed::Invalid => Parsed::Invalid,
+        }
+    }
+
+    /// The bytes looked at since the scanner was made, the final parses included.
+    pub fn examined(&self) -> u64 {
+        self.examined
     }
 }
 

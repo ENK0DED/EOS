@@ -41,7 +41,7 @@ use tokio::time::Instant;
 
 use crate::app::App;
 use crate::log::LogRecord;
-use crate::parse::{self, BodyState, Head, MAX_HEAD, Parsed};
+use crate::parse::{self, BodyState, Head, HeadScanner, Parsed};
 use crate::pyurl;
 use crate::request::Request;
 use crate::response::Response;
@@ -253,6 +253,8 @@ struct Connection {
     server: Option<(String, u16)>,
     client: Option<(String, u16)>,
     buffer: Vec<u8>,
+    /// Where the head being received ends (`buffer` holds it from its first byte).
+    head: HeadScanner,
     parse: ParseState,
     /// The last cycle still takes body bytes (it is not answered).
     body_target: bool,
@@ -288,6 +290,7 @@ async fn connection(
         server,
         client: Some(address(peer)),
         buffer: Vec::new(),
+        head: HeadScanner::default(),
         parse: ParseState::Head,
         body_target: false,
         cycles: VecDeque::new(),
@@ -426,13 +429,8 @@ impl Connection {
                     if self.buffer.is_empty() {
                         return Fed::Continue;
                     }
-                    match parse::parse_head(&self.buffer) {
-                        Parsed::Incomplete => {
-                            if self.buffer.len() > MAX_HEAD {
-                                return Fed::BadRequest;
-                            }
-                            return Fed::Continue;
-                        }
+                    match self.head.scan(&self.buffer) {
+                        Parsed::Incomplete => return Fed::Continue,
                         Parsed::Invalid => return Fed::BadRequest,
                         Parsed::Complete(head, used) => {
                             self.buffer.drain(..used);
