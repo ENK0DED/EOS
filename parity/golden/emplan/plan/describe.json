@@ -52,8 +52,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -67,15 +69,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "generated_at",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -89,15 +94,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "valid_from",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -111,15 +119,18 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "valid_until",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -133,15 +144,18 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "instructions",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -155,15 +169,18 @@
       "repr": true,
       "annotation": "list[typing.Annotated[typing.Union[akkudoktoreos.core.emplan.PEBCInstruction, akkudoktoreos.core.emplan.PPBCScheduleInstruction, akkudoktoreos.core.emplan.PPBCStartInterruptionInstruction, akkudoktoreos.core.emplan.PPBCEndInterruptionInstruction, akkudoktoreos.core.emplan.OMBCInstruction, akkudoktoreos.core.emplan.FRBCInstruction, akkudoktoreos.core.emplan.DDBCInstruction], FieldInfo(annotation=NoneType, required=True, discriminator='type')]]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "comment",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -177,7 +194,8 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],

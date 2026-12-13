@@ -52,8 +52,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -67,15 +69,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -89,15 +94,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -111,16 +119,22 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -147,8 +161,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -162,15 +178,18 @@
       "repr": true,
       "annotation": "<enum 'CommodityQuantity'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "limit_type",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -184,15 +203,18 @@
       "repr": true,
       "annotation": "<enum 'PEBCPowerEnvelopeLimitType'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "range_boundary",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -206,15 +228,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition_only",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -228,7 +253,8 @@
       "repr": true,
       "annotation": "typing.Optional[bool]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -254,8 +280,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -269,15 +297,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "valid_from",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -291,15 +322,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "valid_until",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -313,15 +347,18 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "consequence_type",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -335,15 +372,18 @@
       "repr": true,
       "annotation": "<enum 'PEBCPowerEnvelopeConsequenceType'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "allowed_limit_ranges",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -357,7 +397,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PEBCAllowedLimitRange]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -383,8 +424,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -398,15 +441,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "valid_from",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -420,15 +466,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "valid_until",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -442,15 +491,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "upper_average_power",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -464,15 +516,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "lower_average_power",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -486,15 +541,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "commodity_quantity",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -508,7 +566,8 @@
       "repr": true,
       "annotation": "<enum 'CommodityQuantity'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -534,8 +593,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -549,15 +610,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "upper_limit",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -571,15 +635,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "lower_limit",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -593,7 +660,8 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -619,8 +687,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -634,15 +704,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "commodity_quantity",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -656,15 +729,18 @@
       "repr": true,
       "annotation": "<enum 'CommodityQuantity'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_envelope_elements",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -678,7 +754,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PEBCPowerEnvelopeElement]",
       "metadata": ["MinLen(min_length=1)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -704,8 +781,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -719,15 +798,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -741,15 +823,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -763,15 +848,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "type",
       "required": false,
       "default": "PEBCInstruction",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -783,15 +871,18 @@
       "repr": true,
       "annotation": "typing.Literal['PEBCInstruction']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_constraints_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -805,15 +896,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_envelopes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -827,16 +921,22 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PEBCPowerEnvelope]",
       "metadata": ["MinLen(min_length=1)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -863,8 +963,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -878,15 +980,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_values",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -900,7 +1005,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PowerForecastValue]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -926,8 +1032,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -941,15 +1049,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "elements",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -963,15 +1074,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequenceElement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "is_interruptible",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -985,15 +1099,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_pause_before",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1007,15 +1124,18 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.Duration]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition_only",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1029,7 +1149,8 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1055,8 +1176,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1070,15 +1193,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_sequences",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1092,7 +1218,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequence]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1118,8 +1245,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1133,15 +1262,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "start_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1155,15 +1287,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "end_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1177,15 +1312,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_sequences_containers",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1199,7 +1337,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequenceContainer]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1225,8 +1364,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1240,15 +1381,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "sequence_container_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1262,15 +1406,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "selected_sequence_id",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1284,15 +1431,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "progress",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1306,15 +1456,18 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.Duration]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "status",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1328,7 +1481,8 @@
       "repr": true,
       "annotation": "<enum 'PPBCPowerSequenceStatus'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1354,8 +1508,10 @@
       "required": false,
       "default": "PPBCPowerProfileStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1367,15 +1523,18 @@
       "repr": true,
       "annotation": "typing.Literal['PPBCPowerProfileStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "sequence_container_status",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1389,7 +1548,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PPBCPowerSequenceContainerStatus]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1415,8 +1575,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1430,15 +1592,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1452,15 +1617,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1474,15 +1642,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "type",
       "required": false,
       "default": "PPBCScheduleInstruction",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1494,15 +1665,18 @@
       "repr": true,
       "annotation": "typing.Literal['PPBCScheduleInstruction']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_profile_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1516,15 +1690,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "sequence_container_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1538,15 +1715,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_sequence_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1560,16 +1740,22 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -1596,8 +1782,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1611,15 +1799,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1633,15 +1824,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1655,15 +1849,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "type",
       "required": false,
       "default": "PPBCStartInterruptionInstruction",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1675,15 +1872,18 @@
       "repr": true,
       "annotation": "typing.Literal['PPBCStartInterruptionInstruction']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_profile_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1697,15 +1897,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "sequence_container_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1719,15 +1922,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_sequence_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1741,16 +1947,22 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -1777,8 +1989,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1792,15 +2006,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1814,15 +2031,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1836,15 +2056,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "type",
       "required": false,
       "default": "PPBCEndInterruptionInstruction",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1856,15 +2079,18 @@
       "repr": true,
       "annotation": "typing.Literal['PPBCEndInterruptionInstruction']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_profile_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1878,15 +2104,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "sequence_container_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1900,15 +2129,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_sequence_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1922,16 +2154,22 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -1958,8 +2196,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1973,15 +2213,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "diagnostic_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1995,15 +2238,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_ranges",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2017,15 +2263,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PowerRange]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "running_costs",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2039,15 +2288,18 @@
       "repr": true,
       "annotation": "typing.Optional[akkudoktoreos.core.emplan.NumberRange]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition_only",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2061,7 +2313,8 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2087,8 +2340,10 @@
       "required": false,
       "default": "OMBCStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2100,15 +2355,18 @@
       "repr": true,
       "annotation": "typing.Literal['OMBCStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "active_operation_mode_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2122,15 +2380,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_factor",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2144,15 +2405,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": ["Ge(ge=0.0)", "Le(le=1.0)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "previous_operation_mode_id",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2166,15 +2430,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transition_timestamp",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2188,7 +2455,8 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2214,8 +2482,10 @@
       "required": false,
       "default": "OMBCTimerStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2227,15 +2497,18 @@
       "repr": true,
       "annotation": "typing.Literal['OMBCTimerStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timer_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2249,15 +2522,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "finished_at",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2271,7 +2547,8 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2297,8 +2574,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2312,15 +2591,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_modes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2334,15 +2616,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.OMBCOperationMode]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transitions",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2356,15 +2641,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Transition]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timers",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2378,7 +2666,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Timer]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2404,8 +2693,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2419,15 +2710,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_modes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2441,15 +2735,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.OMBCOperationMode]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transitions",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2463,15 +2760,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Transition]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timers",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2485,15 +2785,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Timer]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "status",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2507,7 +2810,8 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.OMBCStatus'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2533,8 +2837,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2548,15 +2854,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2570,15 +2879,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2592,15 +2904,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "type",
       "required": false,
       "default": "OMBCInstruction",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2612,15 +2927,18 @@
       "repr": true,
       "annotation": "typing.Literal['OMBCInstruction']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2634,15 +2952,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_factor",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2656,16 +2977,22 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": ["Ge(ge=0.0)", "Le(le=1.0)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -2692,8 +3019,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2707,15 +3036,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fill_rate",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2729,15 +3061,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_ranges",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2751,15 +3086,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PowerRange]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "running_costs",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2773,7 +3111,8 @@
       "repr": true,
       "annotation": "typing.Optional[akkudoktoreos.core.emplan.NumberRange]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2799,8 +3138,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2814,15 +3155,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "diagnostic_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2836,15 +3180,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "elements",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2858,15 +3205,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.FRBCOperationModeElement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition_only",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2880,7 +3230,8 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2906,8 +3257,10 @@
       "required": false,
       "default": "FRBCActuatorStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2919,15 +3272,18 @@
       "repr": true,
       "annotation": "typing.Literal['FRBCActuatorStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "active_operation_mode_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2941,15 +3297,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_factor",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2963,15 +3322,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": ["Ge(ge=0)", "Le(le=1)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "previous_operation_mode_id",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2985,15 +3347,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transition_timestamp",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3007,7 +3372,8 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3033,8 +3399,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3048,15 +3416,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "diagnostic_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3070,15 +3441,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "supported_commodities",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3092,15 +3466,18 @@
       "repr": true,
       "annotation": "list[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_modes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3114,15 +3491,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.FRBCOperationMode]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transitions",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3136,15 +3516,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Transition]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timers",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3158,7 +3541,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Timer]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3184,8 +3568,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3199,15 +3585,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "diagnostic_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3221,15 +3610,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "supported_commodities",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3243,15 +3635,18 @@
       "repr": true,
       "annotation": "list[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_modes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3265,15 +3660,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.FRBCOperationMode]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transitions",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3287,15 +3685,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Transition]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timers",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3309,15 +3710,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Timer]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "status",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3331,7 +3735,8 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.FRBCActuatorStatus'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3357,8 +3762,10 @@
       "required": false,
       "default": "FRBCEnergyStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3370,15 +3777,18 @@
       "repr": true,
       "annotation": "typing.Literal['FRBCEnergyStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "import_total",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3392,15 +3802,18 @@
       "repr": true,
       "annotation": "typing.Optional[akkudoktoreos.core.emplan.EnergyMeasurement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "export_total",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3414,7 +3827,8 @@
       "repr": true,
       "annotation": "typing.Optional[akkudoktoreos.core.emplan.EnergyMeasurement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3440,8 +3854,10 @@
       "required": false,
       "default": "FRBCStorageStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3453,15 +3869,18 @@
       "repr": true,
       "annotation": "typing.Literal['FRBCStorageStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "present_fill_level",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3475,7 +3894,8 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3501,8 +3921,10 @@
       "required": false,
       "default": "FRBCTimerStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3514,15 +3936,18 @@
       "repr": true,
       "annotation": "typing.Literal['FRBCTimerStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "actuator_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3536,15 +3961,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timer_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3558,15 +3986,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "finished_at",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3580,7 +4011,8 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3606,8 +4038,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3621,15 +4055,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "leakage_rate",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3643,7 +4080,8 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3669,8 +4107,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3684,15 +4124,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "elements",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3706,7 +4149,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.FRBCLeakageBehaviourElement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3732,8 +4176,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3747,15 +4193,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "usage_rate_upper_limit",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3769,15 +4218,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "usage_rate_upper_95PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3791,15 +4243,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "usage_rate_upper_68PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3813,15 +4268,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "usage_rate_expected",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3835,15 +4293,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "usage_rate_lower_68PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3857,15 +4318,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "usage_rate_lower_95PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3879,15 +4343,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "usage_rate_lower_limit",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3901,7 +4368,8 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3927,8 +4395,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3942,15 +4412,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "elements",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -3964,7 +4437,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.FRBCUsageForecastElement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -3990,8 +4464,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4005,15 +4481,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fill_level_range",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4027,7 +4506,8 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -4053,8 +4533,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4068,15 +4550,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "elements",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4090,7 +4575,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.FRBCFillLevelTargetProfileElement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -4116,8 +4602,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4131,15 +4619,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fill_level_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4153,15 +4644,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fill_level_range",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4175,15 +4669,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "leakage_behaviour",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4197,7 +4694,8 @@
       "repr": true,
       "annotation": "typing.Optional[akkudoktoreos.core.emplan.FRBCLeakageBehaviour]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -4223,8 +4721,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4238,15 +4738,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fill_level_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4260,15 +4763,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fill_level_range",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4282,15 +4788,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "leakage_behaviour",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4304,15 +4813,18 @@
       "repr": true,
       "annotation": "typing.Optional[akkudoktoreos.core.emplan.FRBCLeakageBehaviour]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "status",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4326,15 +4838,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.FRBCStorageStatus'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "provides_leakage_behaviour",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4348,15 +4863,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "provides_fill_level_target_profile",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4370,15 +4888,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "provides_usage_forecast",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4392,7 +4913,8 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -4418,8 +4940,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4433,15 +4957,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4455,15 +4982,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4477,15 +5007,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "type",
       "required": false,
       "default": "FRBCInstruction",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4497,15 +5030,18 @@
       "repr": true,
       "annotation": "typing.Literal['FRBCInstruction']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "actuator_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4519,15 +5055,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4541,15 +5080,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_factor",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4563,15 +5105,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": ["Ge(ge=0)", "Le(le=1)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "peak_shaving_threshold_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4586,16 +5131,22 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": ["Ge(ge=0)", "AllowInfNan(allow_inf_nan=False)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -4628,8 +5179,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4643,15 +5196,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "actuators",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4665,15 +5221,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.FRBCActuatorDescription]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "storage",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4687,7 +5246,8 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.FRBCStorageDescription'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -4713,8 +5273,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4728,15 +5290,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "diagnostic_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4750,15 +5315,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_ranges",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4772,15 +5340,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.PowerRange]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "supply_range",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4794,15 +5365,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "running_costs",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4816,15 +5390,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition_only",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4838,7 +5415,8 @@
       "repr": true,
       "annotation": "typing.Optional[bool]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -4864,8 +5442,10 @@
       "required": false,
       "default": "DDBCActuatorStatus",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4877,15 +5457,18 @@
       "repr": true,
       "annotation": "typing.Literal['DDBCActuatorStatus']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "active_operation_mode_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4899,15 +5482,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_factor",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4921,15 +5507,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": ["Ge(ge=0)", "Le(le=1)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "previous_operation_mode_id",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4943,15 +5532,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transition_timestamp",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -4965,7 +5557,8 @@
       "repr": true,
       "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -4991,8 +5584,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5006,15 +5601,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "diagnostic_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5028,15 +5626,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "supported_commodities",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5050,15 +5651,18 @@
       "repr": true,
       "annotation": "list[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_modes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5072,15 +5676,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.DDBCOperationMode]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transitions",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5094,15 +5701,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Transition]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timers",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5116,7 +5726,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Timer]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -5142,8 +5753,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5157,15 +5770,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "diagnostic_label",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5179,15 +5795,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "supported_commodities",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5201,15 +5820,18 @@
       "repr": true,
       "annotation": "list[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_modes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5223,15 +5845,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.DDBCOperationMode]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transitions",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5245,15 +5870,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Transition]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "timers",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5267,15 +5895,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.Timer]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "status",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5289,7 +5920,8 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.DDBCActuatorStatus'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -5315,8 +5947,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5330,15 +5964,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "actuators",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5352,15 +5989,18 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.DDBCActuatorDescription]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "present_demand_rate",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5374,15 +6014,18 @@
       "repr": true,
       "annotation": "<class 'akkudoktoreos.core.emplan.NumberRange'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "provides_average_demand_rate_forecast",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5396,7 +6039,8 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -5422,8 +6066,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5437,15 +6083,18 @@
       "repr": true,
       "annotation": "typing.Optional[str]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "execution_time",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5459,15 +6108,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "abnormal_condition",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5481,15 +6133,18 @@
       "repr": true,
       "annotation": "<class 'bool'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "type",
       "required": false,
       "default": "DDBCInstruction",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5501,15 +6156,18 @@
       "repr": true,
       "annotation": "typing.Literal['DDBCInstruction']",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "actuator_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5523,15 +6181,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5545,15 +6206,18 @@
       "repr": true,
       "annotation": "<class 'str'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation_mode_factor",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5567,16 +6231,22 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": ["Ge(ge=0)", "Le(le=1)"],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "resource_id",
+      "return_type": "<class 'str'>",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
       "description": "Get the resource identifier component from the instruction's `id`.\n\nAssumes the `id` follows the format `{resource_id}@{UUID}`. Extracts the resource_id part\nof the id by splitting at the last @.\n\nReturns:\n    str: The resource identifier prefix of `id`, or an empty string if `id` is None.",
+      "examples": null,
+      "deprecated": null,
       "json_schema_extra": null,
-      "repr": true,
-      "return_type": "<class 'str'>"
+      "repr": true
      }
     ],
     "config": {
@@ -5603,8 +6273,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5618,15 +6290,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.Duration'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "demand_rate_upper_limit",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5640,15 +6315,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "demand_rate_upper_95PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5662,15 +6340,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "demand_rate_upper_68PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5684,15 +6365,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "demand_rate_expected",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5706,15 +6390,18 @@
       "repr": true,
       "annotation": "<class 'float'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "demand_rate_lower_68PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5728,15 +6415,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "demand_rate_lower_95PPR",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5750,15 +6440,18 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "demand_rate_lower_limit",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5772,7 +6465,8 @@
       "repr": true,
       "annotation": "typing.Optional[float]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -5798,8 +6492,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5813,15 +6509,18 @@
       "repr": true,
       "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "elements",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -5835,7 +6534,8 @@
       "repr": true,
       "annotation": "list[akkudoktoreos.core.emplan.DDBCAverageDemandRateForecastElement]",
       "metadata": [],
-      "discriminator": null
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],

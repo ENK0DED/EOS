@@ -16,7 +16,7 @@ use eos_coremodel::pydantic::{self as coremodel, DumpArgs};
 use eos_emplan::emplan::{enums, instruction};
 use eos_parity::{Call, Case, Error, Map, Mismatch, Report, Value as Golden};
 use eos_pydantic::model::{self, Error as ModelError};
-use eos_pydantic::schema::{Config, Default, Extra, ModelClass};
+use eos_pydantic::schema::{Config, Default, Extra, ModelClass, ValidationAlias};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
 use eos_pydantic::value::{Dict, EnumClass, Value, py_set};
 use eos_time::context::with_context;
@@ -437,13 +437,14 @@ pub fn description(class: &ModelClass, abstract_methods: &[&str]) -> Golden {
         .iter()
         .map(|field| {
             let info = &field.field;
-            let (required, default, factory) = match &info.default {
-                Default::Required => (true, Golden::Null, Golden::Null),
-                Default::Value(value) => (false, encode(value), Golden::Null),
-                Default::Factory(func, _) => (
+            let (required, default, factory, factory_name) = match &info.default {
+                Default::Required => (true, Golden::Null, Golden::Null, Golden::Null),
+                Default::Value(value) => (false, encode(value), Golden::Null, Golden::Null),
+                Default::Factory(func, name) => (
                     false,
                     Golden::Null,
                     encode(&func().expect("no factory raises")),
+                    Golden::Str(name.clone()),
                 ),
             };
             let metadata = info
@@ -451,24 +452,32 @@ pub fn description(class: &ModelClass, abstract_methods: &[&str]) -> Golden {
                 .iter()
                 .map(|meta| Golden::Str(meta.text()))
                 .collect();
+            // `FieldInfo` sets the validation alias from `alias` where it is not given.
+            let validation_alias = info.effective_validation_alias();
             Golden::map([
                 ("name", Golden::Str(field.name.clone())),
                 ("required", Golden::Bool(required)),
                 ("default", default),
                 ("factory", factory),
+                ("factory_name", factory_name),
                 ("alias", optional_str(info.alias.as_ref())),
-                // `FieldInfo` sets both from `alias` where they are not given.
                 (
                     "validation_alias",
-                    Golden::List(if info.validation_alias.is_empty() {
-                        info.alias.iter().cloned().map(Golden::Str).collect()
-                    } else {
-                        info.validation_alias
+                    Golden::List(
+                        validation_alias
                             .iter()
-                            .cloned()
-                            .map(Golden::Str)
-                            .collect()
-                    }),
+                            .flat_map(ValidationAlias::paths)
+                            .map(|path| Golden::Str(path.first))
+                            .collect(),
+                    ),
+                ),
+                (
+                    "validation_alias_repr",
+                    Golden::Str(
+                        validation_alias
+                            .as_ref()
+                            .map_or_else(|| "None".to_owned(), ValidationAlias::repr),
+                    ),
                 ),
                 (
                     "serialization_alias",
@@ -495,6 +504,10 @@ pub fn description(class: &ModelClass, abstract_methods: &[&str]) -> Golden {
                 ),
                 ("metadata", Golden::List(metadata)),
                 ("discriminator", optional_str(info.discriminator.as_ref())),
+                (
+                    "validate_default",
+                    info.validate_default.map_or(Golden::Null, Golden::Bool),
+                ),
             ])
         })
         .collect();
@@ -504,16 +517,28 @@ pub fn description(class: &ModelClass, abstract_methods: &[&str]) -> Golden {
         .map(|computed| {
             Golden::map([
                 ("name", Golden::Str(computed.name.clone())),
+                (
+                    "return_type",
+                    Golden::Str(hint::from_type(&computed.return_type, true).repr()),
+                ),
+                ("alias", optional_str(computed.alias.as_ref())),
+                // pydantic sets `alias_priority=2` with an alias.
+                (
+                    "alias_priority",
+                    computed
+                        .alias
+                        .as_ref()
+                        .map_or(Golden::Null, |_| Golden::Int(2)),
+                ),
+                ("title", optional_str(computed.title.as_ref())),
                 ("description", optional_str(computed.description.as_ref())),
+                ("examples", optional_value(computed.examples.as_ref())),
+                ("deprecated", optional_str(computed.deprecated.as_ref())),
                 (
                     "json_schema_extra",
                     optional_value(computed.json_schema_extra.as_ref()),
                 ),
                 ("repr", Golden::Bool(computed.repr)),
-                (
-                    "return_type",
-                    Golden::Str(hint::from_type(&computed.return_type, true).repr()),
-                ),
             ])
         })
         .collect();

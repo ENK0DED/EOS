@@ -7996,7 +7996,7 @@ Recorded with the helpers of `parity/emplanmodels.py` by `parity/targets/emplanl
 `crates/eos-emplan/tests/golden_leaf.rs`) and `parity/targets/emplancontrol.py`
 (`emplan/control`, 55 cases, 6,211 calls; `tests/golden_control.rs`) and
 `parity/targets/emplanplan.py` (`emplan/plan`, 6 cases, 633 calls; `tests/golden_plan.rs`);
-34,980,250 bytes in all. `parity/test_emplanmodels.py` records each target twice in one
+35,009,245 bytes in all. `parity/test_emplanmodels.py` records each target twice in one
 process and compares the cases: a recording leaves its shared inputs as they were
 (`_instance` validates a deep copy, as `accept_resource_id` pops from the dict it gets).
 The plans of `emplan/plan` are those of a day as the optimization writes them, across the
@@ -8020,7 +8020,8 @@ the config: `proven_declarations`), whose calls prove the declaration; 474 calls
 so (36,610,686 bytes before). `dump`:
 ten option sets of `model_dump` (python and `mode="json"`), `model_dump_json`, and the
 `PydanticBaseModel` overrides with and without computed fields. `describe`: every field
-(`FieldInfo` attributes, annotation, metadata, discriminator), the computed fields, the
+(`FieldInfo` attributes with the name of a default factory, the `repr` of the validation
+alias and `validate_default`, annotation, metadata, discriminator), the computed fields, the
 config, the validators and the abstract methods of each model. `enum_members`: name and
 value of every member in order. For the instruction classes in addition the inputs of
 `accept_resource_id` (`input resource_id ...`, `input id ...`, inputs that are no dict);
