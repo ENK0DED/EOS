@@ -10,10 +10,10 @@ pub(crate) const GROUPS: &[(&str, &[&str])] = &[
     (
         "weather",
         &[
-            "WeatherBrightSky",
-            "WeatherClearOutside",
+            eos_weather::weatherbrightsky::PROVIDER_ID,
+            eos_weather::weatherclearoutside::PROVIDER_ID,
             "WeatherImport",
-            "WeatherOpenMeteo",
+            eos_weather::weatheropenmeteo::PROVIDER_ID,
         ],
     ),
     ("elecfee", &["ElecFeeFixed", "ElecFeeImport"]),
