@@ -218,22 +218,41 @@ pub fn idna_encode_ascii(name: &str) -> Result<(), PyErrorValue> {
 }
 
 /// The lookup of the operating system (`getaddrinfo` through the standard library), for
-/// ASCII names. A name that is not ASCII, empty or holds a NUL is the typed error
-/// `Unported`: the codec idna (nameprep and punycode) is not ported, and CPython handles
-/// the empty name and NUL characters before the lookup.
+/// ASCII names, as CPython's `socket_gethostbyname` and `setipaddr` handle them: the codec
+/// idna first (`label empty`, `label too long`), then the `TypeError` of a NUL character,
+/// `0.0.0.0` for the empty name, `255.255.255.255` for `<broadcast>`, else the first IPv4
+/// address of the resolver.
+///
+/// A name with a character beyond ASCII is the typed error `Unported`: Python encodes it
+/// with the codec idna (nameprep over the Unicode 3.2.0 database, punycode), which maps
+/// `localhoſt` to `localhost` and `１２７.０.０.１` to `127.0.0.1` and raises
+/// `UnicodeEncodeError` for a label that is too long after nameprep; that codec is not
+/// ported.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SystemHostLookup;
 
 impl HostLookup for SystemHostLookup {
     fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
         use std::net::{SocketAddr, ToSocketAddrs};
-        if !name.is_ascii() || name.is_empty() || name.contains('\0') {
+        if !name.is_ascii() {
             return Err(exception(
                 "Unported",
                 format!("gethostbyname of {}", eos_time::pystr::repr(name)),
             ));
         }
         idna_encode_ascii(name)?;
+        if name.contains('\0') {
+            return Err(exception(
+                "TypeError",
+                "gethostbyname() argument 1 must be encoded string without null bytes, not str",
+            ));
+        }
+        if name.is_empty() {
+            return Ok("0.0.0.0".to_owned());
+        }
+        if name == "<broadcast>" {
+            return Ok("255.255.255.255".to_owned());
+        }
         let unknown = || exception("gaierror", "[Errno -2] Name or service not known");
         let addresses = (name, 0).to_socket_addrs().map_err(|_| unknown())?;
         addresses

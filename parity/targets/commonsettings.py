@@ -51,6 +51,7 @@ from parity.case import Case
 from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
 from parity.targets.pydanticmodels import describe_class
 
+
 class PortNumber(IntEnum):
     """An ``IntEnum`` of the inputs: ``int()`` and ``float()`` take its members as ints."""
 
@@ -105,6 +106,11 @@ ENVIRONMENT_NAMES = (
 
 # The answers of the stand-in of `socket.gethostbyname`, by the name it is given.
 HOSTS = {"localhost": "127.0.0.1", "eos.local": "192.168.1.5", "EOS.LOCAL.": "192.168.1.5"}
+# The answers of the stand-in of `gethostbyname` that encodes with the codec idna
+# (context `idna`): numeric names besides the table.
+IDNA_HOSTS = {**HOSTS, "127.0.0.1": "127.0.0.1"}
+# `socket.gethostbyname` of the machine, before a call replaces it.
+SYSTEM_GETHOSTBYNAME = socket.gethostbyname
 # The users of the stand-in of `pwd.getpwnam`.
 USERS = ("root", "eos")
 
@@ -175,8 +181,24 @@ def _runtime(context: dict[str, Any] | None) -> Iterator[dict[str, list[Any]]]:
         # The text of a str subclass (a member of a str enum), as the codec reads it.
         name = str.__str__(given)
         # `socket.gethostbyname` takes the name with the codec `idna` ("et" format). The
-        # stand-in encodes ASCII names only and knows no other name: the port refuses
-        # non-ASCII names at the system lookup (see `idna_encode_ascii`).
+        # stand-in encodes ASCII names only and answers others as unknown: the port refuses
+        # non-ASCII names at the system lookup (see `idna_encode_ascii`). With the context
+        # `idna` it encodes every name with the codec and looks the result up in
+        # `IDNA_HOSTS`, as the lookup of a port of the codec would.
+        if context.get("idna"):
+            try:
+                encoded = name.encode("idna").decode("ascii")
+            except UnicodeError as encode_error:
+                observed["lookups"].append(
+                    [name, ["raised", type(encode_error).__name__, str(encode_error)]]
+                )
+                raise
+            if encoded in IDNA_HOSTS:
+                observed["lookups"].append([name, IDNA_HOSTS[encoded]])
+                return IDNA_HOSTS[encoded]
+            unknown = socket.gaierror(-2, "Name or service not known")
+            observed["lookups"].append([name, ["raised", type(unknown).__name__, str(unknown)]])
+            raise unknown
         if not name.isascii():
             unknown = socket.gaierror(-2, "Name or service not known")
             observed["lookups"].append([name, ["raised", type(unknown).__name__, str(unknown)]])
@@ -441,6 +463,18 @@ def optimization_constants() -> dict[str, Any]:
 def validate_ip_or_hostname_observed(value: str, context: Any = None) -> dict[str, Any]:
     """Return ``validate_ip_or_hostname(value)`` or its exception, with the lookups."""
     return _observed_call(lambda: server.validate_ip_or_hostname(value), context)
+
+
+def system_gethostbyname(name: str) -> dict[str, Any]:
+    """Return ``socket.gethostbyname(name)`` of the machine or its exception.
+
+    The names are ones the resolver is not asked for: the codec idna, a NUL, the empty
+    name, ``<broadcast>`` and numeric addresses.
+    """
+    try:
+        return {"ok": SYSTEM_GETHOSTBYNAME(name)}
+    except Exception as error:
+        return {"raised": [type(error).__name__, str(error)]}
 
 
 def ip_address_version(text: str) -> int:
@@ -1558,6 +1592,47 @@ def _server_cases() -> list[Case]:
     )
     for host in HOST_NAMES:
         hostname.call(repr(host), host)
+    system = Case(
+        "commonsettings/server/system_gethostbyname",
+        system_gethostbyname,
+        "socket.gethostbyname of the machine for names that need no resolver.",
+    )
+    for name in [
+        "",
+        "\x00",
+        "a\x00b",
+        "a" * 64 + "\x00",
+        "a..b",
+        "a" * 64,
+        "<broadcast>",
+        "127.0.0.1",
+        "255.255.255.255",
+        "127.1",
+        "0177.0.0.1",
+        "0x7f.1",
+    ]:
+        system.call(repr(name), name)
+    # Names beyond ASCII that the pattern lets through: CPython's codec idna maps or
+    # refuses them before the lookup. The port has no codec (see `SystemHostLookup`); the
+    # cases are ready for one.
+    idna_context = {"idna": True}
+    idna_hosts = Case(
+        "commonsettings/server/validate_ip_or_hostname_observed_idna",
+        validate_ip_or_hostname_observed,
+        "validate_ip_or_hostname of names beyond ASCII with the codec idna of CPython and "
+        "a table of answers (IDNA_HOSTS); not replayed: the codec is not ported.",
+    )
+    idna_validate = Case(
+        "commonsettings/server/validate_idna",
+        validate,
+        "ServerCommonSettings with hosts beyond ASCII, with the codec idna of CPython; not "
+        "replayed: the codec is not ported.",
+    )
+    for name in ["localhoſt", "１２７.０.０.１", "İ" * 63]:
+        shown = repr(name) if len(name) < 20 else f"'İ' * {len(name)}"
+        idna_hosts.call(shown, name, idna_context)
+        for field in ("host", "eosdash_host"):
+            idna_validate.call(f"{field} {shown}", model, {field: name}, "python", idna_context)
     ip = Case(
         "commonsettings/server/ip_address_version",
         ip_address_version,
@@ -1598,7 +1673,18 @@ def _server_cases() -> list[Case]:
     ]
     for table in tables:
         table.call("all")
-    return [case, assign_case, hostname, ip, parts, idna, *tables]
+    return [
+        case,
+        assign_case,
+        hostname,
+        system,
+        idna_hosts,
+        idna_validate,
+        ip,
+        parts,
+        idna,
+        *tables,
+    ]
 
 
 PLAN_FIELDS = [
