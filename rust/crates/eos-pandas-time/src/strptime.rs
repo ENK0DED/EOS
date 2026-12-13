@@ -4,10 +4,12 @@
 //! and `_parse_with_format` with its julian-day helpers.
 //!
 //! The patterns are compiled with `re.IGNORECASE`; [`eos_time::pyre`] gives every letter the
-//! characters `sre` matches for it. The `DeprecationWarning` CPython's `TimeRE.pattern`
-//! gives for a format with a day of the month and no year is not issued: pandas compiles a
-//! format once per process (`_regex_cache`), so whether it appears depends on the formats
-//! the process parsed before.
+//! characters `sre` matches for it. The compiled patterns are held by format as pandas'
+//! `_regex_cache` holds them, which `_get_format_regex` clears when it holds more than five.
+//! The `DeprecationWarning` CPython's `TimeRE.pattern` gives for a format with a day of the
+//! month and no year is not issued: it comes with each compilation of the format, once
+//! until the cache is cleared, so whether it appears depends on the formats the process
+//! parsed before.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -287,9 +289,21 @@ fn rust_pattern(py: &str) -> PdResult<String> {
     Ok(out)
 }
 
+/// The compiled pattern of a format: unanchored (`re.search`) and anchored at the start
+/// (`re.match`), each built when first asked for.
+struct Compiled {
+    /// The `regex` crate's pattern ([`rust_pattern`]).
+    translated: String,
+    /// `[search, match]`.
+    regexes: [Option<Regex>; 2],
+}
+
+/// `_CACHE_MAX_SIZE` of `strptime.pyx`.
+const CACHE_MAX_SIZE: usize = 5;
+
 thread_local! {
-    /// The compiled regexes by format and anchoring (pandas' `_regex_cache`).
-    static REGEXES: RefCell<HashMap<(String, bool), Regex>> = RefCell::new(HashMap::new());
+    /// The compiled patterns by format (pandas' `_regex_cache`).
+    static REGEXES: RefCell<HashMap<String, Compiled>> = RefCell::new(HashMap::new());
 }
 
 /// `_validate_fmt(fmt)`.
@@ -345,29 +359,50 @@ pub(crate) fn validate_fmt(fmt: &str) -> PdResult<()> {
 /// `ValueError` for a bad directive; `NotImplementedError` for a format that names one
 /// group twice (`re.error` in Python) or a pattern [`rust_pattern`] refuses.
 pub(crate) fn format_regex(fmt: &str, exact: bool) -> PdResult<Regex> {
-    let key = (fmt.to_owned(), exact);
-    if let Some(found) = REGEXES.with(|r| r.borrow().get(&key).cloned()) {
-        return Ok(found);
-    }
-    let py = python_pattern(fmt)?;
-    let translated = rust_pattern(&py)?;
-    let source = if exact {
-        format!(r"\A(?:{translated})")
-    } else {
-        translated
-    };
-    let regex = RegexBuilder::new(&source)
-        .size_limit(1 << 28)
-        .build()
-        .map_err(|e| {
-            PdError::not_implemented(format!(
-                "the format {fmt:?} is not ported (its pattern does not compile: {e})"
-            ))
-        })?;
-    REGEXES.with(|r| {
-        r.borrow_mut().insert(key, regex.clone());
-    });
-    Ok(regex)
+    REGEXES.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        // `if len(_regex_cache) > _CACHE_MAX_SIZE: _regex_cache.clear()`, before the lookup.
+        if cache.len() > CACHE_MAX_SIZE {
+            cache.clear();
+        }
+        let translated = match cache.get(fmt) {
+            Some(held) => {
+                if let Some(regex) = &held.regexes[usize::from(exact)] {
+                    return Ok(regex.clone());
+                }
+                held.translated.clone()
+            }
+            None => rust_pattern(&python_pattern(fmt)?)?,
+        };
+        let source = if exact {
+            format!(r"\A(?:{translated})")
+        } else {
+            translated.clone()
+        };
+        let regex = RegexBuilder::new(&source)
+            .size_limit(1 << 28)
+            .build()
+            .map_err(|e| {
+                PdError::not_implemented(format!(
+                    "the format {fmt:?} is not ported (its pattern does not compile: {e})"
+                ))
+            })?;
+        // A format whose pattern does not compile is not held, as in pandas.
+        let entry = cache.entry(fmt.to_owned()).or_insert_with(|| Compiled {
+            translated,
+            regexes: [None, None],
+        });
+        entry.regexes[usize::from(exact)] = Some(regex.clone());
+        Ok(regex)
+    })
+}
+
+/// The formats `REGEXES` holds, sorted.
+#[cfg(test)]
+fn cached_formats() -> Vec<String> {
+    let mut formats: Vec<String> = REGEXES.with(|r| r.borrow().keys().cloned().collect());
+    formats.sort();
+    formats
 }
 
 /// The zone `_parse_with_format` returns.
@@ -629,6 +664,33 @@ mod tests {
         let regex = format_regex("%-m/%_d/%04Y", true).unwrap();
         let (dts, _, _) = parse_with_format("3/ 7/2024", "%-m/%_d/%04Y", true, &regex).unwrap();
         assert_eq!((dts.year, dts.month, dts.day), (2024, 3, 7));
+    }
+
+    /// `_get_format_regex` clears `_regex_cache` when it holds more than five formats,
+    /// before it looks the format up; the key is the format, whatever the anchoring.
+    #[test]
+    fn the_cache_of_formats_is_cleared_above_five() {
+        let sorted = |formats: &[&str]| {
+            let mut v: Vec<String> = formats.iter().map(|f| (*f).to_owned()).collect();
+            v.sort();
+            v
+        };
+        let five = ["%Y", "%Y-%m", "%Y-%m-%d", "%d.%m.%Y", "%m/%d/%Y"];
+        for (k, fmt) in five.iter().enumerate() {
+            format_regex(fmt, k % 2 == 0).unwrap();
+        }
+        // Five held: a held format with the other anchoring is found, nothing cleared.
+        format_regex("%Y", false).unwrap();
+        assert_eq!(cached_formats(), sorted(&five));
+        format_regex("%H:%M", true).unwrap();
+        let six = [five.as_slice(), &["%H:%M"]].concat();
+        assert_eq!(cached_formats(), sorted(&six));
+        // Six held: the next lookup clears them, of a held format too.
+        format_regex("%Y", true).unwrap();
+        assert_eq!(cached_formats(), ["%Y"]);
+        // A format that does not compile is not held.
+        assert!(format_regex("%Y %Q", true).is_err());
+        assert_eq!(cached_formats(), ["%Y"]);
     }
 
     #[test]

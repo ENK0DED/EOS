@@ -3976,8 +3976,12 @@ and where the values come from) and the case of that form:
   once per `array_to_datetime` call (every time for a scalar) [`strings day first
   slashes list `, `strings quarters list `, `strings format '%Y-%m-%d' [1, 2.5,
   '2024-01-01'] `]. Not issued: CPython's `DeprecationWarning` for a format with a day of
-  the month and no year, which `TimeRE.pattern` gives where pandas compiles the format,
-  once per process and format (`_regex_cache`); no recorded format lacks a year.
+  the month and no year, which `TimeRE.pattern` gives each time pandas compiles the
+  format: once until `_get_format_regex` clears `_regex_cache`, which it does before a
+  lookup when the cache holds more than five formats, so whether it appears depends on
+  the formats parsed before; no recorded format lacks a year. `strptime.rs` holds the
+  compiled formats the same way, by format (test
+  `strptime::tests::the_cache_of_formats_is_cleared_above_five`).
 - The `str` dtype (the index and the columns of `read_csv` without `dtype`, a `Series`
   of provider strings): the recorder builds `pd.Series(values)` or `pd.Index(values)`
   and refuses a set whose inferred dtype is not `str` (`_str_series`, `_str_index`);
