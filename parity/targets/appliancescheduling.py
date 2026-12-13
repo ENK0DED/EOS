@@ -1608,9 +1608,7 @@ def _wide_case() -> Case:
         case,
         "consumption 9223372036854777601 Wh over 3 h",
         ctx,
-        _appliance_settings(
-            "midpoint", duration_h=3, consumption_wh=py_int(9223372036854777601)
-        ),
+        _appliance_settings("midpoint", duration_h=3, consumption_wh=py_int(9223372036854777601)),
         1.0,
         8,
         0,
