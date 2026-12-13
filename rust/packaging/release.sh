@@ -29,7 +29,9 @@ rust/packaging/check.sh "$context"
 build() {
     local -a platform=()
     if [[ -n ${2:-} ]]; then platform=(--build-arg "BUILD_ARCH=$2"); fi
-    docker build "${platform[@]}" --network=none --pull=false --build-arg START_USER=0:0 \
+    # Reproduce Supervisor's build arguments. Its base must never replace glibc.
+    docker build "${platform[@]}" --network=none --pull=false \
+        --build-arg BUILD_FROM=ghcr.io/home-assistant/base:latest \
         --build-arg "BUILD_VERSION=$version" --iidfile "$work/image" "$1"
 }
 build "$context"
@@ -47,10 +49,9 @@ chmod 755 "$app/wattwerk"
 docker rm -v "$container" >/dev/null
 container=
 # Reuse the same runtime stage, with the tested binary instead of the compiler.
-sed -e '1,/^ARG BUILD_FROM=/b' -e '/^FROM rust:/,/^FROM ${BUILD_FROM}/{ /^FROM ${BUILD_FROM}/!d; }' \
-    -e 's@^COPY --from=builder [^ ]* @COPY wattwerk @' "$context/Dockerfile" > "$app/Dockerfile"
+sed -n '/^FROM debian:trixie-slim$/,$p' "$context/Dockerfile" |
+    sed 's@^COPY --from=builder [^ ]* @COPY wattwerk @' > "$app/Dockerfile"
 sed -E "/^  - (amd64|aarch64)$/ { /$arch$/!d; }" "$context/config.yaml" > "$app/config.yaml"
-sed -E "/^  (amd64|aarch64):/ { /$arch:/!d; }" "$context/build.yaml" > "$app/build.yaml"
 build "$app" "$arch"
 rust/packaging/check-container.sh "$(cat "$work/image")"
 
@@ -65,4 +66,4 @@ git ls-files -z -- custom_components/wattwerk | tar --null -T - -cf - | tar -xf 
 cp LICENSE NOTICE "$work/custom_components/wattwerk/"
 archive "$work" custom_components "wattwerk-integration-$version"
 printf '%s\n' "$revision" > "$out/REVISION"
-(cd "$out" && sha256sum ./*.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+(cd "$out" && sha256sum REVISION ./*.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)

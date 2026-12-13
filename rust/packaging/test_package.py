@@ -35,12 +35,12 @@ class TestWattwerkPackage(TestCase):
 
     def test_runtime(self) -> None:
         """Check the persistent volume, unprivileged services and shared native probe."""
-        build = yaml.safe_load((self.root / "build.yaml").read_text())
-        self.assertEqual(set(self.app["arch"]), set(build["build_from"]))
-        self.assertEqual(build["args"]["START_USER"], "0:0")
-        runtime = self.dockerfile.split("FROM ${BUILD_FROM}", 1)[1]
+        self.assertEqual(set(self.app["arch"]), {"amd64", "aarch64"})
+        self.assertNotIn("BUILD_FROM", self.dockerfile)
+        runtime = self.dockerfile.split("FROM debian:trixie-slim\n", 1)[1]
+        self.assertNotIn("FROM ", runtime)
         for line in (
-            "ARG START_USER=10001:10001",
+            "ARG START_USER=0:0",
             "USER ${START_USER}",
             'VOLUME ["/data"]',
             "EOS_DIR=/data",

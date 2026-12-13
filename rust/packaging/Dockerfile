@@ -1,5 +1,4 @@
 # Build only from the self-contained context produced by prepare.sh.
-ARG BUILD_FROM=debian:trixie-slim
 FROM rust:1.99.1-trixie AS builder
 WORKDIR /build/rust
 COPY rust/ ./
@@ -7,12 +6,13 @@ COPY src/akkudoktoreos/data/ /build/src/akkudoktoreos/data/
 ENV CARGO_BUILD_JOBS=2
 RUN cargo build --locked --offline --release -p eos-server --bin wattwerk
 
-FROM ${BUILD_FROM}
+# Supervisor can supply a musl base. The native executable needs glibc.
+FROM debian:trixie-slim
 ARG BUILD_VERSION=dev
 ARG TARGETARCH
 ARG BUILD_ARCH=${TARGETARCH}
 # Supervisor binds a fresh, root-owned /data over the image directory.
-ARG START_USER=10001:10001
+ARG START_USER=0:0
 LABEL io.hass.type="addon" \
       io.hass.version="${BUILD_VERSION}" \
       io.hass.arch="${BUILD_ARCH}" \

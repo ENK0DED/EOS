@@ -61,7 +61,7 @@ vendored sources with two Cargo jobs. Allow time and disk space for the C++
 solver and release build. Python, Bun and the compiler stay outside the runtime.
 
 ```fish
-docker build --network=none --pull=false -t wattwerk:local "$context"
+docker build --network=none --pull=false --build-arg START_USER=10001:10001 -t wattwerk:local "$context"
 docker run -d --name wattwerk --restart unless-stopped \
     -p 127.0.0.1:8513:8503 -v wattwerk-data:/data wattwerk:local
 docker inspect --format '{{.State.Health.Status}}' wattwerk
@@ -80,8 +80,9 @@ For a source installation, copy the **contents** of the prepared context, includ
 as `rust/.cargo/config.toml`, to `/addons/wattwerk/` on the target. Reload
 the app store, select **Wattwerk** under local apps, install and start it.
 Supervisor builds locally on amd64 or aarch64 and supplies its own private
-`/data` mount. Its build argument starts the wrapper as root to set ownership
-of that mount point. The wrapper drops groups and switches to 10001 before
+`/data` mount. The Dockerfile pins Debian because the native executable needs
+glibc and Supervisor can supply an Alpine base. The wrapper starts as root
+by default to set ownership of the mount point. It drops groups and switches to 10001 before
 executing either the server or probe. The app requests Home Assistant Core
 API access for the native adapter. See [DOCS.md](DOCS.md) for ingress,
 the optional custom integration and coexistence with EOS.
