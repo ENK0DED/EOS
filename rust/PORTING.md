@@ -11159,3 +11159,29 @@ hours per response, a span of 5,000 days per refresh and no duplicate times
 within a location. Measurements and forecast fields are bounded in magnitude
 by 1e20. Service times span the first 80,000 days from the Unix epoch. History
 frames allow 120,000 rows and rolling features a span of 120,000 hours.
+
+## Feed-in tariffs and electricity fees (`eos-tarifffeed`)
+
+`ElecFeeFixed` and `FeedInTariffFixed` use the quarter-hour time-window grid.
+Akkudoktor, Tibber and Energy-Charts keep source prices separate from predictions.
+Energy-Charts can mirror raw purchase prices in the same bidding zone. Its signed
+gap includes the horizon endpoint after an outage (`tarifffeed/energycharts/update_data`,
+“retain history on outage”). Tibber requires native quarter-hours and uses the energy
+component. Dvhub stores published prices only. The shared `eos-pricefeed` base applies
+percentage deductions before fixed deductions, including to negative prices.
+
+Provider functions take settings, state, sequences and a transport explicitly. The
+framework owns provider registration, request caching and the import providers.
+Settings validation stays in `eos-providersettings`. Service answer models and
+Tibber's forecast selection are local until the electricity providers are integrated.
+The replay pins the clock and uses only fixtures. It bypasses the file-cache wrapper.
+
+To bound work before JSON decoding, responses are limited to 2 MiB, 24 levels,
+128 fields per object, 8,192 entries per array, 80,000 commas outside strings,
+8,192 bytes per encoded string and runs of 4,300 digits outside strings.
+Oversized inputs get `NotSupported` and follow each provider's usual outage policy.
+Fixed schedules are limited to 8,192 hours. History, forecasts, fee context and
+irregular grids are bounded at 32,768 slots. Seasonal fits take at most 10,000
+observations and a period of 672. Python can instead try to allocate a grid across
+decades. Service rows are written in stable whole-second order to avoid repeated
+front insertions. Python-only input types and library internals are outside this port.
