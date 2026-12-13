@@ -64,8 +64,14 @@ impl From<PyError> for Error {
 }
 
 impl From<CreateError> for Error {
+    /// numpy's errors of an array that cannot be created; an array above `MEMORY_BOUND`
+    /// bytes, which the reference gets or not depending on its machine, is the typed
+    /// `MemoryError` of the port, as the other sizes of this crate (`pynum`).
     fn from(error: CreateError) -> Self {
-        Self::Py(error.into())
+        match error {
+            CreateError::Memory { .. } => PyError::new(Kind::MemoryError, error.to_string()).into(),
+            other => Self::Py(other.into()),
+        }
     }
 }
 

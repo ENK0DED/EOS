@@ -988,3 +988,21 @@ fn pinning_that_never_ends_does_not_return() {
         Ok(()) => panic!("expected DoesNotReturn, the reference loops for ever"),
     }
 }
+
+// ---------------------------------------------------------------- memory of the machine
+
+/// A profile of one value over 2**33 slots: `np.zeros(2**33)` takes 2**36 bytes, which
+/// the reference gets or not depending on the memory of its machine (a validated
+/// `load_profile_interval_seconds` has no upper bound). The port refuses it before any
+/// allocation with its typed `MemoryError`, as `CYCLE_BOUND` and `safe_choices`; the
+/// test states the size and allocates nothing.
+#[test]
+fn a_profile_beyond_the_memory_bound_is_a_memory_error() {
+    match resample_power_to_slot_energy(&[1.0], 8_589_934_592.0, 1.0) {
+        Err(e) => {
+            assert_eq!(e.class_name(), "MemoryError", "{e}");
+            assert!(e.to_string().contains("(8589934592,)"), "{e}");
+        }
+        Ok(_) => panic!("expected the MemoryError of the port"),
+    }
+}
