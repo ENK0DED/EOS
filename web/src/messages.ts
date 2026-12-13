@@ -63,6 +63,11 @@ const copy: Record<string, [string, string]> = {
   exporting: ["To grid", "Einspeisung"],
   surplus: ["Solar surplus", "Solarüberschuss"],
   balanced: ["Grid balanced", "Netz ausgeglichen"],
+  noSeries: ["No forecast data from {names}.", "Keine Prognosedaten von {names}."],
+  unknownCurrency: [
+    "Currency unknown for this time zone.",
+    "Währung für diese Zeitzone unbekannt.",
+  ],
   noData: ["No data", "Keine Daten"],
   measured: ["Measured", "Gemessen"],
   planned: ["Planned", "Geplant"],

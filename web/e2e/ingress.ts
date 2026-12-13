@@ -1,9 +1,11 @@
+/** Playwright harness for the production bundle under a Home Assistant ingress prefix. */
 import { expect, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { answers } from "../src/api/fixtures/recorded.json";
 
 export const base = "https://ha.test/api/hassio_ingress/eos-test/";
 const folder = "src/domain/fixtures/configured/";
+/** Read a response body from the configured reference household. */
 export const recording = (name: string) => readFileSync(folder + name + ".json", "utf8");
 const recorded = new Map(Object.values(answers).map((a) => [a.method + " " + a.target, a]));
 const files: Record<string, string> = {
@@ -14,6 +16,7 @@ const files: Record<string, string> = {
   "energy-management/optimization/solution/OHMRAKEL42": "report",
 };
 
+/** Serve the bundle and EOS responses within the prefix and collect unexpected requests. */
 export async function ingress(page: Page) {
   const errors: string[] = [];
   const calls: string[] = [];
@@ -66,6 +69,7 @@ export async function ingress(page: Page) {
   return { calls, state, check: () => expect(errors).toEqual([]) };
 }
 
+/** Check document width after local fonts have loaded. */
 export async function fits(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   expect(

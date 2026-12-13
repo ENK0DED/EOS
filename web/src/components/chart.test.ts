@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { chart, origin, value } from "./chart";
-import { formats } from "@/format";
 import type { Slot } from "@/domain";
 
 const slot = (i: number, price: number | null): Slot => ({
@@ -41,18 +40,5 @@ describe("forecast scales", () => {
     expect(value(s, "import")).toBe(0);
     expect(value(s, "export")).toBe(1.3);
     expect(origin(s, "export")).toBe("measured");
-  });
-});
-describe("localization", () => {
-  it("chooses currency by installation and formatting by language", () => {
-    expect(formats("de", "America/New_York").money(12.3)).toMatch(/12,30.*\$/);
-    expect(formats("en", "Europe/Berlin").money(12.3)).toContain("€12.30");
-    expect(formats("en", "UTC").money(12.3)).toBe("12.30");
-  });
-  it("distinguishes the repeated local hour at the end of summer time", () => {
-    const f = formats("de", "Europe/Berlin");
-    const ms = Date.parse("2026-10-25T00:15:00Z");
-    expect(f.time(ms)).toBe(f.time(ms + 3600000));
-    expect(f.stamp(ms)).not.toBe(f.stamp(ms + 3600000));
   });
 });

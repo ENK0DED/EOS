@@ -20,10 +20,14 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await range.press("ArrowRight");
   await expect(range).toHaveAttribute("aria-valuetext", /10:30/);
   await expect(page.locator(".track").first()).toBeVisible();
+  await expect(page.locator(".axis-unit")).toHaveText("kW");
+  await expect(page.getByText(/No forecast data from PVForecastImport/)).toBeVisible();
   await page.getByText("Prices", { exact: true }).click();
   await expect(page.locator(".legend")).toContainText("Feed-in tariff");
+  await expect(page.locator(".axis-unit")).toHaveText("ct/kWh");
   await page.getByRole("button", { name: "Values by interval" }).click();
   await expect(page.locator("tbody tr")).toHaveCount(96);
+  await expect(page.getByRole("columnheader", { name: "Consumption" })).toBeVisible();
   await page.getByRole("button", { name: "Refresh forecasts" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   expect(app.calls).toContain("POST prediction/update?force_update=true");
@@ -247,6 +251,7 @@ test("show expired schedules and reload on document visibility", async ({ page }
   await page.clock.setFixedTime(new Date("2026-09-18T08:20:30Z"));
   await page.goto(base);
   await expect(page.getByText(/This plan has expired/)).toBeVisible();
+  await expect(page.locator(".plans")).not.toContainText("No plan yet");
   app.state.fresh = true;
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(page.getByText(/This plan has expired/)).toHaveCount(0);
@@ -267,5 +272,80 @@ test("a missing server log does not block the rest of the system page", async ({
   await expect(page.locator(".logs")).toContainText("Unavailable");
   await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
   await expect(page.getByRole("button", { name: "Restart server" })).toBeEnabled();
+  app.check();
+});
+
+test("a six-node home can submit heat blocks, plug-in slots and a temporary absence", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  // No parity recording contains an active heat pump. Extend the recorded home
+  // with a ThermalPlan in the shape defined by the reference schema.
+  const config = JSON.parse(answers.configConfigured.body);
+  config.devices.heat_sources = {
+    hp1: {
+      device_id: "hp1",
+      kind: "heat_pump",
+      enabled: true,
+      max_electric_power_w: 3000,
+      zone_ids: ["living"],
+    },
+  };
+  config.thermal.zones = {
+    living: { zone_id: "living", room_temperature_measurement_key: "living-temperature-degc" },
+  };
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/energy-management/thermal-plan", (route) =>
+    route.fulfill({
+      json: [
+        {
+          zone_id: "living",
+          plan_id: "room",
+          source: "hp1",
+          revision: 1,
+          basis_control_revision: 0,
+          issued_at: "2026-09-16T08:20:30Z",
+          valid_until: "2026-09-16T09:15:00Z",
+          intervals: [
+            {
+              start_datetime: "2026-09-16T08:15:00Z",
+              end_datetime: "2026-09-16T09:15:00Z",
+              min_temperature_c: 19,
+              target_temperature_c: 21,
+              max_temperature_c: 23,
+              heating_allowed: true,
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(base);
+  await expect(page.locator(".reading")).toHaveCount(6);
+  await fits(page);
+  await page.goto(base + "#/devices/hp1");
+  await expect(page.getByRole("heading", { name: "Zone living" })).toBeVisible();
+  await expect(page.getByText(/Now 21.0 °C/)).toBeVisible();
+  await fits(page);
+  await page.getByRole("button", { name: "Plan again with changes" }).click();
+  const dialog = page.getByRole("dialog");
+  for (const name of ["Plug-in time of ev1", "Block of hp1", "Absence for this run"]) {
+    await dialog.getByRole("switch", { name }).click();
+  }
+  await fits(page);
+  const request = page.waitForRequest("**/v1/energy-management/run");
+  await dialog.getByRole("button", { name: "Start planning" }).click();
+  const body = (await request).postDataJSON();
+  expect(body).toMatchObject({
+    heat_source_blocks: {
+      hp1: [{ start: "2026-09-16T09:20:00.000Z", end: "2026-09-16T11:20:00.000Z" }],
+    },
+    absences: [{ start: "2026-09-16T08:20:00.000Z", end: "2026-09-16T16:20:00.000Z" }],
+    changed_devices: ["hp1"],
+  });
+  expect(body.vehicle_available.ev1).toHaveLength(96);
+  expect(body.vehicle_available.ev1.filter(Boolean)).toHaveLength(49);
+  await expect(dialog).toHaveCount(0);
   app.check();
 });

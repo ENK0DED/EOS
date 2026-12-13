@@ -246,7 +246,9 @@ export const Config = open({
   server: Schema.optionalKey(Rest),
   utils: Schema.optionalKey(Rest),
   adapter: Schema.optionalKey(Rest),
-  eosdash: Schema.optionalKey(Rest),
+  eosdash: Schema.optionalKey(
+    open({ plan: maybe(open({ price_minor_unit: maybe(Schema.Boolean) })) }),
+  ),
 });
 export type Config = typeof Config.Type;
 

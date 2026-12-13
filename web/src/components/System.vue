@@ -18,7 +18,7 @@ import {
 } from "./ui/dialog";
 
 const { t } = useI18n();
-const { health, timezone, execute, busy, offline, read, refresh } = useHome();
+const { health, timezone, execute, busy, offline, read, refresh, missingProviders } = useHome();
 const { stamp } = useFormat();
 const stampOf = (at?: string | null) => (at ? stamp(Date.parse(at)) : "–");
 const facts = computed(() => ({
@@ -142,7 +142,9 @@ async function restart() {
       <ul v-else>
         <li v-for="{ id, on } in providers" :key="id">
           <strong>{{ id }}</strong>
-          <span :class="{ active: on }">{{ t(on ? "ui.enabled" : "ui.disabled") }}</span>
+          <span :class="{ active: on }">{{
+            t(!on ? "ui.disabled" : missingProviders.includes(id) ? "ui.noData" : "ui.enabled")
+          }}</span>
           <Button
             v-if="on"
             size="icon"

@@ -1,10 +1,23 @@
+/** Display home-local dates and amounts using the selected UI language. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useHome } from "@/state";
 import currencies from "./currencies.json";
 
-export function formats(locale: string, timeZone: string) {
+/** Build reusable formatters for one locale and installation time zone. */
+export function formats(locale: string, timeZone: string, minor = false) {
   const currency: string | undefined = currencies[timeZone as keyof typeof currencies];
+  // Match EOSdash's plan setting, including currencies without a minor unit.
+  const digits = currency
+    ? (new Intl.NumberFormat(locale, { style: "currency", currency }).resolvedOptions()
+        .maximumFractionDigits ?? 0)
+    : 0;
+  const factor = minor ? 10 ** digits : 1;
+  const symbols: Record<string, string> = { EUR: "ct", CHF: "Rp.", USD: "¢", GBP: "p" };
+  const priceUnit =
+    (currency && factor > 1
+      ? (symbols[currency] ?? "1/" + factor + " " + currency)
+      : (currency ?? "¤")) + "/kWh";
   const dateTime = (options: Intl.DateTimeFormatOptions) => {
     const format = new Intl.DateTimeFormat(locale, { timeZone, ...options });
     return (ms: number) => (Number.isFinite(ms) ? format.format(ms) : "–");
@@ -26,6 +39,11 @@ export function formats(locale: string, timeZone: string) {
   };
   const clock = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
   return {
+    currency,
+    priceUnit,
+    priceTick: (n: number) => number(n * factor, factor > 1 ? 2 : 3),
+    price: (n: number | null | undefined) =>
+      n == null ? "–" : number(n * factor, factor > 1 ? 2 : 4) + " " + priceUnit,
     num: (value: number | null | undefined, digits = 2) => number(value, digits),
     money: (value: number | null | undefined, digits = 2) => number(value, digits, currency),
     shortDate: dateTime({ month: "short", day: "numeric" }),
@@ -35,11 +53,18 @@ export function formats(locale: string, timeZone: string) {
     day: dateTime({ year: "numeric", month: "numeric", day: "numeric" }),
   };
 }
+/** Keep formatters in sync with language and home configuration changes. */
 export function useFormat() {
   const { locale } = useI18n();
-  const { timezone } = useHome();
-  const f = computed(() => formats(locale.value, timezone.value));
+  const { timezone, config } = useHome();
+  const f = computed(() =>
+    formats(locale.value, timezone.value, config.value?.eosdash?.plan?.price_minor_unit ?? false),
+  );
   return {
+    price: (n: number | null | undefined) => f.value.price(n),
+    priceTick: (n: number) => f.value.priceTick(n),
+    priceUnit: computed(() => f.value.priceUnit),
+    currency: computed(() => f.value.currency),
     num: (n: number | null | undefined, digits?: number) => f.value.num(n, digits),
     money: (n: number | null | undefined, digits?: number) => f.value.money(n, digits),
     shortDate: (ms: number) => f.value.shortDate(ms),

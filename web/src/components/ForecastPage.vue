@@ -10,7 +10,7 @@ import Forecast from "./Forecast.vue";
 import { Button } from "./ui/button";
 const { t } = useI18n();
 const route = useRoute();
-const { busy, execute, refresh, offline } = useHome();
+const { busy, execute, refresh, offline, missingProviders } = useHome();
 const done = shallowRef(false);
 async function update() {
   done.value = !!(await execute(
@@ -28,5 +28,8 @@ async function update() {
     >
   </div>
   <p v-if="done" role="status" class="notice">{{ t("ui.updated") }}</p>
+  <p v-if="missingProviders.length" class="notice warning">
+    {{ t("ui.noSeries", { names: missingProviders.join(", ") }) }}
+  </p>
   <Forecast class="panel" large :initial="String(route.query.metric ?? '')" />
 </template>

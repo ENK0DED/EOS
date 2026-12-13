@@ -313,6 +313,14 @@ describe("deriveHome with measurements and forecasts", () => {
     expect(later.sources).toEqual({ solar: "forecast", load: "forecast" });
   });
 
+  it("includes the final hour of a long hourly provider series on 15-minute slots", () => {
+    const home = configured({
+      predictions: { pvforecast_ac_power: meter("2026-09-16T08:00:00Z", 360, 60, 1) },
+    });
+    expect(home.slots.at(-1)?.end).toBe(at("2026-10-01T08:00:00Z"));
+    expect(home.slots.at(-1)?.solar).toBeCloseTo(0.459);
+  });
+
   it("works without a plan from forecasts alone, and with nothing at all", () => {
     const forecastOnly = deriveHome({
       config,

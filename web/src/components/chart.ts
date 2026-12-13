@@ -1,3 +1,4 @@
+/** Time and value scales for the overview and full forecast. */
 import { Array as Arr } from "effect";
 import type { Slot } from "@/domain";
 
@@ -21,11 +22,13 @@ export const colors: Record<Channel, string> = {
   cost: "var(--tariff)",
   revenue: "var(--good)",
 };
+/** Select a channel, displaying import and export as separate positive powers. */
 export function value(s: Slot, k: Channel) {
   if (k === "import" || k === "export")
     return s.grid == null ? null : Math.max(0, k === "import" ? s.grid : -s.grid);
   return s[k];
 }
+/** Identify the provenance of the selected value, including data gaps. */
 export function origin(s: Slot, k: Channel) {
   if (value(s, k) == null) return "noData";
   if (k === "import" || k === "export") return s.sources.grid ?? "planned";
@@ -33,6 +36,7 @@ export function origin(s: Slot, k: Channel) {
   if (k === "cost" || k === "revenue") return "planned";
   return s.sources[k] ?? "planned";
 }
+/** Map slots to percentage coordinates, breaking the steps at gaps and changes of source. */
 export function chart(slots: readonly Slot[], metric: Metric) {
   const keys: readonly Channel[] = metrics[metric];
   const start = slots[0]?.start ?? 0;

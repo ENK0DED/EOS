@@ -84,7 +84,6 @@ export interface DeriveInput {
 }
 
 const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
 /** Below this change of stored energy [Wh] a battery counts as idle. */
 const IDLE_WH = 1e-6;
 
@@ -582,7 +581,7 @@ export function deriveHome(input: DeriveInput): Home {
     ...heatSeries,
     ...Object.values(series),
   ].flatMap((points) => (points.length ? [points[0]!.at, points.at(-1)!.at] : []));
-  const dataStart = Math.max(times.length ? Math.min(...times) : now, now - 7 * DAY);
+  const dataStart = times.length ? Math.min(...times) : now;
   // A provider may give hourly values for a 15-minute plan. Its last sample
   // covers the rest of that hour, just like every preceding sample.
   const forecastEnds = Object.values(series).flatMap((points) => {
@@ -591,10 +590,7 @@ export function deriveHome(input: DeriveInput): Home {
     if (!last || !previous) return [];
     return [last.at + Math.min(hold, last.at - previous.at)];
   });
-  const dataEnd = Math.min(
-    times.length ? Math.max(Math.max(...times) + interval, ...forecastEnds) : now,
-    now + 14 * DAY,
-  );
+  const dataEnd = times.length ? Math.max(Math.max(...times) + interval, ...forecastEnds) : now;
   // Whole slots from the slot holding the first data; cut only at the edges of the solution.
   const clip = (from: number, to: number, cutStart: boolean) =>
     windows(from, to, interval, zone).flatMap(([start, end]) => {

@@ -56,7 +56,9 @@ The server and Home Assistant packaging are separate from this workspace.
   planned values. A measurement uses a charge fraction and a run override uses percent.
 - The API has no currency setting. Like EOSdash, `src/format.ts` uses the home's time zone
   to infer the currency. The lookup in `src/currencies.json` maps Babel CLDR zone territories
-  and aliases to their first current tender currency. Unknown territories show numbers alone.
+  and aliases to their first current tender currency. The plan setting
+  `eosdash.plan.price_minor_unit` selects minor units for prices where available.
+  Unknown territories show a currency warning.
 - `src/settings/schema.json` is generated from the repository's `openapi.json` and Python
   provider definitions. After changing them, run `bun src/settings/schemagen.ts` then
   `bun --bun oxfmt --write src/settings/schema.json`. The schema test checks for drift.

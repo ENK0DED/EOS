@@ -12,7 +12,7 @@ import { useFormat } from "@/format";
 import { segments } from "@/domain";
 const { t, te } = useI18n();
 const { model, now, busy, plan, offline } = useHome();
-const { money, num, time, date, day, shortDate } = useFormat();
+const { price, money, num, time, date, day, shortDate } = useFormat();
 const open = shallowRef(false);
 const rows = computed(() =>
   model.value.devices
@@ -69,13 +69,13 @@ const today = computed(() => {
               {{ time(entry.start) }} – {{ time(entry.end) }}
               {{ day(entry.start) === day(entry.end) ? "" : shortDate(entry.end) }}</small
             >
-            <small v-else>{{ t("ui.noPlan") }}</small>
+            <small v-else>{{ t(plan ? "ui.emptyAgenda" : "ui.noPlan") }}</small>
           </span>
           <ChevronRight />
         </RouterLink>
       </div>
       <RouterLink class="tariff" to="/forecast?metric=prices"
-        ><Zap />{{ t("ui.price") }} <b>{{ money(model.current?.price, 3) }}/kWh</b><ChevronRight
+        ><Zap />{{ t("ui.price") }} <b>{{ price(model.current?.price) }}</b><ChevronRight
       /></RouterLink>
     </section>
     <Forecast class="panel" />

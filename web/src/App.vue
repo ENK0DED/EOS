@@ -26,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./components/ui/dialog";
+import { formats } from "./format";
 import { provideHome } from "./state";
 import { needsSetup } from "./settings/setup";
 
@@ -41,8 +42,10 @@ const {
   busy,
   unsaved,
   incomplete,
+  timezone,
   expired,
 } = provideHome();
+const currency = computed(() => formats(locale.value, timezone.value).currency);
 const route = useRoute();
 const language = useStorage("wattwerk-language", locale.value);
 const theme = useStorage("wattwerk-theme", "auto");
@@ -130,6 +133,12 @@ watchEffect(() => {
         ><Button as-child><RouterLink to="/settings/setup">{{ t("ui.setup") }}</RouterLink></Button>
       </div>
       <div v-if="expired" class="notice warning"><AlertCircle />{{ t("ui.expired") }}</div>
+      <div
+        v-if="!currency && (route.name === 'overview' || route.name === 'forecast')"
+        class="notice warning"
+      >
+        {{ t("ui.unknownCurrency") }}
+      </div>
       <RouterView />
     </template>
   </main>

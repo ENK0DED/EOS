@@ -1,3 +1,4 @@
+/** Shared EOS snapshot, page refresh lifecycle and serialization of writes. */
 import { Effect, Result } from "effect";
 import { computed, inject, onScopeDispose, provide, shallowRef, type InjectionKey } from "vue";
 import { useI18n } from "vue-i18n";
@@ -16,16 +17,18 @@ import {
   type Series,
   type Status,
 } from "@/api";
-import { deriveHome, requests } from "@/domain";
+import { deriveHome, predictionKeys, requests } from "@/domain";
 
 const key: InjectionKey<ReturnType<typeof createHome>> = Symbol("home");
 
+/** Access the home provided by the application root. */
 export function useHome() {
   const home = inject(key);
   if (!home) throw new Error("Missing home provider");
   return home;
 }
 
+/** Provide a snapshot and refresh while this tab is visible. */
 export function provideHome() {
   const { t } = useI18n();
   const home = createHome(t);
@@ -47,6 +50,7 @@ export function provideHome() {
   return home;
 }
 
+/** Create a home store independent of the Vue lifecycle. Dispose it to cancel pending reads. */
 export function createHome(t: (key: string) => string) {
   const capabilities = shallowRef<Capabilities | null>(null);
   const config = shallowRef<Config | null>(null);
@@ -80,6 +84,27 @@ export function createHome(t: (key: string) => string) {
       predictions: predictions.value,
     }),
   );
+  // EOS exposes enabled providers and forecast series separately. A plan may
+  // still contain an older prediction after a provider stops supplying data.
+  const missingProviders = computed(() => {
+    const cfg = config.value;
+    if (!cfg) return [];
+    const streams = [
+      [cfg.pvforecast, predictionKeys.solar],
+      [cfg.load, predictionKeys.load],
+      [cfg.elecprice, predictionKeys.price],
+      [cfg.feedintariff, predictionKeys.tariff],
+    ] as const;
+    return streams.flatMap(([section, keys]) => {
+      const provider = section?.provider;
+      const available = keys.some((key) =>
+        Object.values(predictions.value[key]?.data ?? {}).some(
+          (n) => typeof n === "number" && Number.isFinite(n),
+        ),
+      );
+      return provider && !available ? [provider] : [];
+    });
+  });
   const expired = computed(
     () => !!plan.value?.valid_until && Date.parse(plan.value.valid_until) <= now.value,
   );
@@ -192,9 +217,7 @@ export function createHome(t: (key: string) => string) {
       );
       const selected = requests(cfg, mk ?? [], pk ?? []);
       const history = cfg.prediction?.historic_hours ?? 24;
-      const since = new Date(
-        now.value - (Math.min(168, Math.max(1, history)) + 1) * 3600000,
-      ).toISOString();
+      const since = new Date(now.value - (Math.max(1, history) + 1) * 3600000).toISOString();
       const [status, meters, forecasts] = yield* Effect.all(
         [
           many(selected.statuses, (id) => api.status(id)),
@@ -265,6 +288,7 @@ export function createHome(t: (key: string) => string) {
     expired,
     measurements,
     predictions,
+    missingProviders,
     busy,
     unsaved,
     error,

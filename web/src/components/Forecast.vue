@@ -13,7 +13,8 @@ import { segments, type Slot } from "@/domain";
 const props = defineProps<{ large?: boolean; initial?: string }>();
 const { t, te } = useI18n();
 const { model, now } = useHome();
-const { num, money, stamp, time, day, shortDate } = useFormat();
+const { price, priceTick, priceUnit, currency, num, money, stamp, time, day, shortDate } =
+  useFormat();
 const id = useId();
 const metric = shallowRef<Metric>(props.initial === "prices" ? "prices" : "power");
 const modes = computed<Metric[]>(() =>
@@ -50,8 +51,22 @@ watch(slots, () => {
 });
 const selected = computed(() => slots.value[position.value]);
 const keys = computed<readonly Channel[]>(() => metrics[metric.value]);
+const channelLabel = (k: Channel) => t("ui." + (k === "load" ? "consumption" : k));
+const unit = computed(() => {
+  switch (metric.value) {
+    case "power":
+    case "grid":
+      return "kW";
+    case "soc":
+      return "%";
+    case "money":
+      return currency.value ?? "¤";
+    case "prices":
+      return priceUnit.value;
+  }
+});
 const config = computed(() =>
-  Object.fromEntries(keys.value.map((k) => [k, { label: t("ui." + k), color: colors[k] }])),
+  Object.fromEntries(keys.value.map((k) => [k, { label: channelLabel(k), color: colors[k] }])),
 );
 const section = useTemplateRef("section");
 const { width } = useElementSize(section);
@@ -75,7 +90,7 @@ const labels = computed(() => {
 function text(s: Slot, k: Channel) {
   const n = value(s, k);
   if (n == null) return "–";
-  if (k === "price" || k === "tariff") return money(n, 3) + "/kWh";
+  if (k === "price" || k === "tariff") return price(n);
   if (k === "cost" || k === "revenue") return money(n, 3);
   return k === "soc" ? num(n, 1) + " %" : num(n) + " kW";
 }
@@ -106,9 +121,7 @@ function inspect(e: PointerEvent) {
     <template v-if="selected">
       <div v-if="!plot.empty" class="legend">
         <span v-for="k in keys" :key="k"
-          ><i :style="{ background: colors[k] }" />{{
-            t("ui." + (k === "load" ? "consumption" : k))
-          }}
+          ><i :style="{ background: colors[k] }" />{{ channelLabel(k) }}
           <strong>{{ text(selected, k) }}</strong>
           <small>{{ t("ui." + origin(selected, k)) }}</small>
         </span>
@@ -116,8 +129,11 @@ function inspect(e: PointerEvent) {
       </div>
       <div v-if="!plot.empty || large" class="horizon">
         <ChartContainer :config="config" class="plot">
+          <span class="axis-unit">{{ unit }}</span>
           <div v-for="(n, i) in plot.ticks" :key="i" class="rule" :style="{ bottom: i * 25 + '%' }">
-            <span>{{ num(n, Math.abs(n) < 1 && n !== 0 ? 3 : 1) }}</span>
+            <span>{{
+              metric === "prices" ? priceTick(n) : num(n, Math.abs(n) < 1 && n !== 0 ? 3 : 1)
+            }}</span>
           </div>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <g v-for="s in plot.series" :key="s.key">
@@ -157,7 +173,7 @@ function inspect(e: PointerEvent) {
             :aria-valuetext="
               stamp(selected.start) +
               ', ' +
-              keys.map((k) => t('ui.' + k) + ' ' + text(selected!, k)).join(', ')
+              keys.map((k) => channelLabel(k) + ' ' + text(selected!, k)).join(', ')
             "
             @input="position = Number(($event.target as HTMLInputElement).value)"
             @pointerdown.prevent="inspect"
@@ -219,7 +235,7 @@ function inspect(e: PointerEvent) {
             <thead>
               <tr>
                 <th>{{ t("ui.interval") }}</th>
-                <th v-for="k in tableKeys" :key="k">{{ t("ui." + k) }}</th>
+                <th v-for="k in tableKeys" :key="k">{{ channelLabel(k) }}</th>
               </tr>
             </thead>
             <tbody>
@@ -256,7 +272,7 @@ function inspect(e: PointerEvent) {
   flex-wrap: wrap;
   font-size: 13px;
   color: var(--quiet);
-  margin: 18px 0 28px;
+  margin: 18px 0 42px;
 }
 .legend span {
   display: flex;
@@ -309,6 +325,13 @@ function inspect(e: PointerEvent) {
 .plot:focus-within {
   outline: 2px solid var(--ring);
   outline-offset: 5px;
+}
+.axis-unit {
+  position: absolute;
+  bottom: calc(100% + 13px);
+  left: -36px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 .rule {
   position: absolute;
