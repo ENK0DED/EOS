@@ -111,7 +111,7 @@ from akkudoktoreos.prediction.weatherabc import WeatherProvider
 from akkudoktoreos.prediction.weatherimport import WeatherImportCommonSettings
 from parity.case import Case
 from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
-from parity.targets.pydanticfeatures import Samples
+from parity.targets.pydanticfeatures import BadZone, Samples, Stamp
 from parity.targets.pydanticmodels import describe_class
 
 # --------------------------------------------------------------------------------------
@@ -1370,6 +1370,15 @@ def _reused_households() -> list[tuple[str, BaseModel]]:
     first.role = []  # type: ignore[assignment]
     household.inputs = [first, HouseholdInput.model_construct(key="ev", branch="b")]  # type: ignore[call-arg]
     reused.append(("reused role [] before an input without role", household))
+    # Two members with one hash are compared when the second is added to the set: the
+    # ``==`` of two ``Stamp``s (hash 0, each in its own ``BadZone``) raises ``ValueError``.
+    for field in ("key", "branch", "role"):
+        first = HouseholdInput.model_validate(_SITE)
+        second = HouseholdInput(key="ev", branch="b", role="ev")
+        household = HouseholdSettings(topology="direct", inputs=[first, second])
+        setattr(first, field, Stamp(2020, 1, 1, tzinfo=BadZone()))
+        setattr(second, field, Stamp(2020, 1, 1, tzinfo=BadZone()))
+        reused.append((f"reused two Stamps as {field}", household))
     return reused
 
 

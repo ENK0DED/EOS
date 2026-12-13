@@ -10,7 +10,7 @@ use eos_pydantic::schema::{
     Config, Extra, Field, ModelBuilder, ModelClass, ModelValidatorFn, Type,
 };
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{PyErrorValue, Value, py_eq, py_hash, py_set};
+use eos_pydantic::value::{PyErrorValue, Value, py_hash, try_py_eq};
 
 /// `class <name>(BaseModel)` with `model_config = ConfigDict(extra="forbid")`.
 fn forbid_model(name: &str, doc: &str) -> ModelBuilder {
@@ -245,25 +245,112 @@ fn unhashable(kind: &str) -> FnError {
     py_error("TypeError", format!("unhashable type: '{kind}'"))
 }
 
-/// `hash(value)` succeeds ([`py_hash_of`]).
-///
-/// # Errors
-///
-/// `TypeError: unhashable type: '<type>'`.
-fn check_hashable(value: &Value) -> Result<(), FnError> {
-    py_hash_of(value).map(|_| ())
+// JOIN (eos-pydantic try_py_set): the last round of eos-pydantic adds `value::try_py_set`,
+// which this base does not have; this is the smallest set the validators need.
+/// A Python `set` as `validate_topology` builds and reads it: each value is hashed when it
+/// is added or looked up ([`py_hash_of`]) and compared with `==` to the members of the same
+/// hash, the member first (`setobject.c`), in the order they were added; an exception of
+/// `==` propagates. Where the port computes no hash (`None`), the value is compared with
+/// every member. CPython visits the members of one hash in the order of its table, which
+/// is the order they were added in.
+struct PySet {
+    members: Vec<(Value, Option<i64>)>,
 }
 
-/// `set(values)`: the distinct values under Python's hash and `==`.
-///
-/// # Errors
-///
-/// The `TypeError` of the first value without a hash, as adding it raises.
-fn py_set_of(values: &[Value]) -> Result<Vec<Value>, FnError> {
-    for value in values {
-        check_hashable(value)?;
+impl PySet {
+    /// `set()`.
+    fn new() -> Self {
+        Self {
+            members: Vec::new(),
+        }
     }
-    Ok(py_set(values.to_vec()))
+
+    /// `{"a", "b", ...}`.
+    fn of_strs(items: &[&str]) -> Self {
+        Self {
+            members: items
+                .iter()
+                .map(|item| (Value::from(*item), py_hash(&Value::from(*item))))
+                .collect(),
+        }
+    }
+
+    /// `len(set)`.
+    fn len(&self) -> usize {
+        self.members.len()
+    }
+
+    /// `set.add(value)`.
+    ///
+    /// # Errors
+    ///
+    /// The `TypeError` of a value without a hash, the exception of `==`.
+    fn add(&mut self, value: Value) -> Result<(), FnError> {
+        let hash = py_hash_of(&value)?;
+        if !self.find(&value, hash)? {
+            self.members.push((value, hash));
+        }
+        Ok(())
+    }
+
+    /// Whether a member of hash `hash` is `== value`.
+    fn find(&self, value: &Value, hash: Option<i64>) -> Result<bool, FnError> {
+        for (member, member_hash) in &self.members {
+            if let (Some(hash), Some(member_hash)) = (hash, *member_hash)
+                && hash != member_hash
+            {
+                continue;
+            }
+            if try_py_eq(member, value).map_err(raised_in_validator)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// `set <= other`: false for a larger set without a comparison, else each member in
+    /// `other`.
+    fn is_subset(&self, other: &Self) -> Result<bool, FnError> {
+        if self.len() > other.len() {
+            return Ok(false);
+        }
+        for (member, hash) in &self.members {
+            if !other.find(member, *hash)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    /// `set - other`: the members not in `other`.
+    fn difference(self, other: &Self) -> Result<Self, FnError> {
+        let mut rest = Self::new();
+        for (member, hash) in self.members {
+            if !other.find(&member, hash)? {
+                rest.members.push((member, hash));
+            }
+        }
+        Ok(rest)
+    }
+}
+
+/// An exception raised in the validator: a `ValueError` becomes a `value_error`, every
+/// other exception propagates.
+fn raised_in_validator(error: PyErrorValue) -> FnError {
+    if error.class == "ValueError" {
+        FnError::Value(error.message)
+    } else {
+        FnError::Other(error)
+    }
+}
+
+/// `len(set(values))`.
+fn distinct(values: Vec<Value>) -> Result<usize, FnError> {
+    let mut set = PySet::new();
+    for value in values {
+        set.add(value)?;
+    }
+    Ok(set.len())
 }
 
 /// `[getattr(item, name) for item in items]`.
@@ -272,13 +359,6 @@ fn attributes(items: &[Value], name: &str) -> Result<Vec<Value>, FnError> {
         .iter()
         .map(|item| py_getattr(item, name).cloned())
         .collect()
-}
-
-/// `value in {members}` of a set of strs, for a hashable `value`.
-fn in_strs(value: &Value, members: &[&str]) -> bool {
-    members
-        .iter()
-        .any(|member| py_eq(value, &Value::from(*member)))
 }
 
 /// `validate_topology`: unique keys and branches, and the roles of the topology, with the
@@ -299,39 +379,46 @@ fn in_strs(value: &Value, members: &[&str]) -> bool {
 ///     raise ValueError("Inputs do not match the selected AC topology.")
 /// ```
 ///
-/// Iteration, attribute access, hashing and the lookup raise as in Python: `TypeError` of
-/// an input that is not iterable or a value without hash, `AttributeError` of an item that
-/// is no model with the field, `KeyError` of another topology (its message the `repr`).
+/// Iteration, attribute access, hashing, the comparisons of the sets ([`PySet`]) and the
+/// lookup raise as in Python: `TypeError` of an input that is not iterable or a value
+/// without hash, `AttributeError` of an item that is no model with the field, the
+/// exception of `==` (a `ValueError` as a `value_error`), `KeyError` of another topology
+/// (its message the `repr`).
 fn validate_topology(instance: &Value) -> Result<(), FnError> {
     let inputs = py_iter(py_getattr(instance, "inputs")?)?;
     let keys = attributes(&inputs, "key")?;
     let branches = attributes(&py_iter(py_getattr(instance, "inputs")?)?, "branch")?;
-    if keys.len() != py_set_of(&keys)?.len() || branches.len() != py_set_of(&branches)?.len() {
+    if keys.len() != distinct(keys.clone())? || branches.len() != distinct(branches.clone())? {
         return Err(FnError::Value(
             "Duplicate measurement key or physical branch in household balance.".into(),
         ));
     }
     // `{item.role for item in self.inputs}` adds each role as it reads it: a role without
     // a hash raises before the next input is read.
-    let mut read_roles = Vec::new();
+    let mut roles = PySet::new();
     for item in py_iter(py_getattr(instance, "inputs")?)? {
-        let role = py_getattr(&item, "role")?;
-        check_hashable(role)?;
-        read_roles.push(role.clone());
+        roles.add(py_getattr(&item, "role")?.clone())?;
     }
-    let roles: Vec<Value> = py_set(read_roles)
-        .into_iter()
-        .filter(|role| !in_strs(role, &["ev", "device"]))
-        .collect();
+    let roles = roles.difference(&PySet::of_strs(&["ev", "device"]))?;
     let topology = py_getattr(instance, "topology")?;
-    check_hashable(topology)?;
-    let allowed: &[&str] = if py_eq(topology, &Value::from("direct")) {
-        &["site"]
-    } else if py_eq(topology, &Value::from("separate_ac")) {
-        &["grid", "pv", "battery"]
-    } else if py_eq(topology, &Value::from("hybrid_ac")) {
-        &["grid", "inverter", "pv"]
-    } else {
+    // The lookup of the dict compares the keys of the same hash with the topology.
+    let hash = py_hash_of(topology)?;
+    let mut allowed: Option<&[&str]> = None;
+    for (name, roles) in [
+        ("direct", &["site"][..]),
+        ("separate_ac", &["grid", "pv", "battery"][..]),
+        ("hybrid_ac", &["grid", "inverter", "pv"][..]),
+    ] {
+        let key = Value::from(name);
+        if hash.is_some_and(|hash| py_hash(&key) != Some(hash)) {
+            continue;
+        }
+        if try_py_eq(&key, topology).map_err(raised_in_validator)? {
+            allowed = Some(roles);
+            break;
+        }
+    }
+    let Some(allowed) = allowed else {
         // `str(KeyError(topology))` is `repr(topology)`, which can raise (past 4300 digits,
         // nested past the recursion limit): the `KeyError` stays, with the exception of
         // `repr` after `UNFORMATTED_ARGUMENT`.
@@ -343,16 +430,12 @@ fn validate_topology(instance: &Value) -> Result<(), FnError> {
         });
         return Err(py_error("KeyError", message));
     };
-    let mut required = vec![if py_eq(topology, &Value::from("direct")) {
-        "site"
-    } else {
-        "grid"
-    }];
-    if py_eq(topology, &Value::from("hybrid_ac")) {
-        required.push("inverter");
+    let equals = |name: &str| try_py_eq(topology, &Value::from(name)).map_err(raised_in_validator);
+    let mut required = PySet::of_strs(&[if equals("direct")? { "site" } else { "grid" }]);
+    if equals("hybrid_ac")? {
+        required.add(Value::from("inverter"))?;
     }
-    let has = |role: &str| roles.iter().any(|item| py_eq(item, &Value::from(role)));
-    if !required.iter().all(|role| has(role)) || !roles.iter().all(|role| in_strs(role, allowed)) {
+    if !required.is_subset(&roles)? || !roles.is_subset(&PySet::of_strs(allowed))? {
         return Err(FnError::Value(
             "Inputs do not match the selected AC topology.".into(),
         ));

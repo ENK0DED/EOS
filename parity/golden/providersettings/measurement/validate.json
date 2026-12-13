@@ -4913,6 +4913,309 @@
    }
   },
   {
+   "label": "HouseholdSettings python reused two Stamps as key",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": ["stamp"],
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ],
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": ["stamp"],
+         "branch": "b",
+         "role": "ev",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, no offset",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": ["stamp"],
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": ["stamp"],
+            "branch": "b",
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "no offset"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, no offset [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused two Stamps as branch",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": ["stamp"],
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ],
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "ev",
+         "branch": ["stamp"],
+         "role": "ev",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, no offset",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": ["stamp"],
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "ev",
+            "branch": ["stamp"],
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "no offset"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, no offset [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused two Stamps as role",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": ["stamp"],
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ],
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "ev",
+         "branch": "b",
+         "role": ["stamp"],
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, no offset",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": ["stamp"],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "ev",
+            "branch": "b",
+            "role": ["stamp"],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "no offset"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, no offset [type=value_error, input_value=HouseholdSettings(topolog...e=Stamp(), polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
+   }
+  },
+  {
    "label": "MeasurementChannelSettings python empty",
    "args": {
     "model": "MeasurementChannelSettings",
@@ -13681,6 +13984,318 @@
    "raises": {
     "type": "TypeError",
     "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused two Stamps as key",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": ["stamp"],
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ],
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": ["stamp"],
+          "branch": "b",
+          "role": "ev",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, no offset",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": ["stamp"],
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": ["stamp"],
+            "branch": "b",
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "no offset"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, no offset [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused two Stamps as branch",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": ["stamp"],
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ],
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "ev",
+          "branch": ["stamp"],
+          "role": "ev",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, no offset",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": ["stamp"],
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "ev",
+            "branch": ["stamp"],
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "no offset"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, no offset [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused two Stamps as role",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": ["stamp"],
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ],
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "ev",
+          "branch": "b",
+          "role": ["stamp"],
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, no offset",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": ["stamp"],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "ev",
+            "branch": "b",
+            "role": ["stamp"],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "no offset"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, no offset [type=value_error, input_value=HouseholdSettings(topolog...e=Stamp(), polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
    }
   },
   {
