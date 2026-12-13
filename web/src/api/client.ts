@@ -284,7 +284,9 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
 ): Effect.Effect<S["Type"], ApiError> {
   const url = `${transport.baseUrl}${spec.path}${queryString(spec.query)}`;
   const method = spec.method;
-  const timeoutMs = spec.timeoutMs ?? transport.timeoutMs;
+  // Accepted writes run to completion, even if a scheduled run is ahead of them.
+  // Keep the abort signal for explicit cancellation, with a deadline only on reads.
+  const timeoutMs = spec.timeoutMs ?? (method === "GET" ? transport.timeoutMs : 0);
   const headers: Record<string, string> = { Accept: "application/json" };
   let body: string | undefined = undefined;
   if (spec.body !== undefined) {

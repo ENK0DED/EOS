@@ -1,0 +1,75 @@
+/** Pass every ingress request to an isolated production Wattwerk process. */
+import { expect, test } from "@playwright/test";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { base } from "./ingress";
+
+const binary = process.env.WATTWERK_TEST_BINARY;
+test("Home Assistant ingress serves native forecasts, optimization and a dashboard reload", async ({
+  page,
+}) => {
+  test.skip(!binary, "Set WATTWERK_TEST_BINARY to the local native executable");
+  const home = mkdtempSync(join(tmpdir(), "wattwerk-browser-"));
+  const marker = join(home, "health-port");
+  const port = String(20000 + (process.pid % 20000));
+  const config = JSON.parse(readFileSync("../tests_wattwerk/server_config.json", "utf8"));
+  config.ems.startup_delay = 3600;
+  writeFileSync(join(home, "EOS.config.json"), JSON.stringify(config));
+  const server = spawn(resolve(binary!), ["--host", "127.0.0.1", "--port", port], {
+    cwd: home,
+    stdio: "inherit",
+    env: {
+      HOME: home,
+      EOS_CONFIG_DIR: home,
+      EOS_DATA_DIR: home,
+      EOS_DIR: home,
+      EOS_HEALTHCHECK_PORT_FILE: marker,
+      WATTWERK_PACKAGE_ROOT: resolve("../src/akkudoktoreos"),
+      WATTWERK_WEB_ROOT: resolve("dist"),
+    },
+  });
+  const exit = once(server, "exit");
+  try {
+    await expect.poll(() => existsSync(marker) && readFileSync(marker, "utf8").trim()).toBe(port);
+    const errors: string[] = [];
+    await page.route("**/*", async (route) => {
+      const url = route.request().url();
+      if (!url.startsWith(base)) {
+        errors.push("Escaped ingress prefix");
+        return route.abort();
+      }
+      const path = url.slice(base.length);
+      const response = await route.fetch({
+        url: `http://127.0.0.1:${port}/${path}`,
+        maxRedirects: 0,
+      });
+      if (response.status() >= 500) errors.push(path);
+      return route.fulfill({ response });
+    });
+    await page.goto(base);
+    await expect(page.getByRole("heading", { name: "Home overview" })).toBeVisible();
+    await page.getByRole("link", { name: "Forecast", exact: true }).click();
+    await page.getByRole("button", { name: "Refresh forecasts" }).click();
+    await expect(page.getByText("Forecasts refreshed")).toBeVisible();
+    await page.reload();
+    await expect(page.locator("main")).toHaveAttribute("data-page", "/forecast");
+    await expect(page.locator(".track").first()).toBeVisible();
+    await page.goto(base);
+    await page.getByRole("button", { name: "Plan now" }).click();
+    const planned = page.waitForResponse(base + "v1/energy-management/run");
+    await page.getByRole("button", { name: "Start planning" }).click();
+    expect((await planned).status()).toBe(200);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator(".totals")).toContainText("€");
+    await expect(page.locator(".plans")).toContainText("dishwasher");
+    expect(errors).toEqual([]);
+  } finally {
+    await page.unrouteAll({ behavior: "wait" });
+    server.kill();
+    await exit;
+    rmSync(home, { recursive: true, force: true });
+  }
+});

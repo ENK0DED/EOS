@@ -15,7 +15,8 @@ bun install --frozen-lockfile
 env EOS_API_ORIGIN=http://127.0.0.1:18652 bun run dev
 ```
 
-Set the origin to the local EOS server. Vite forwards `/v1` in development only.
+Start `wattwerk --host 127.0.0.1 --port 18652` with a disposable data folder first.
+Set the origin to that server. Vite forwards `/v1` in development only.
 Run the checks from the same directory.
 
 ```sh
@@ -30,7 +31,9 @@ bun run test:e2e
 
 The type check uses `bun check` for TypeScript and `vue-tsc` for Vue. Playwright loads the
 built files under a simulated Home Assistant ingress prefix and intercepts the requests.
-It needs no running server. To reuse an installed Chromium, set
+Set `WATTWERK_TEST_BINARY` to an absolute path to the executable to also run
+the native ingress test. It starts a disposable process on loopback with the
+test household, refreshes forecasts, reloads the route and runs the planner. To reuse an installed Chromium, set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to the executable and skip the browser install.
 Vitest and Playwright use Python REST recordings from `integ/all` at `aec26e25`.
 The API fixtures retain the original bodies. The domain fixture directory contains
@@ -41,7 +44,8 @@ decompressed response bodies and is excluded from formatting to preserve their b
 Serve the contents of `dist/` at the EOS app root next to `v1/`. The public URL must end
 in a slash. Hash routes such as `#/devices/bat1` survive a reload. Fonts, hashed assets
 and REST calls are relative to that root. No history fallback, CDN or inline script is needed.
-The server and Home Assistant packaging are separate from this workspace.
+Set `WATTWERK_WEB_ROOT` to the absolute path of `dist` before starting the server.
+The [packaging guide](../rust/packaging/README.md) includes the dashboard in the Home Assistant app.
 
 ## Data and maintenance
 

@@ -344,7 +344,20 @@ describe("errors", () => {
     expect(isUnreachable(error)).toBe(true);
   });
 
-  it("times out ordinary requests", async () => {
+  it("allows a queued write to finish beyond the read timeout", async () => {
+    const transport = makeTransport({
+      baseUrl: BASE,
+      timeoutMs: 1,
+      fetch: async (_url, init) => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(init.signal?.aborted).toBe(false);
+        return answer("configDefault");
+      },
+    });
+    await Effect.runPromise(makeEosApi(transport).saveConfig());
+  });
+
+  it("times out ordinary reads", async () => {
     const sent: AbortSignal[] = [];
     const transport = makeTransport({
       baseUrl: BASE,
