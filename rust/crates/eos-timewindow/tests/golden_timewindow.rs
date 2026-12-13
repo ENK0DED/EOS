@@ -323,6 +323,11 @@ fn encode_tz(tz: Option<&Tz>) -> Value {
             ("offset_us", int(us(&t.offset))),
             ("name", s(t.default_name())),
         ]),
+        // pydantic-core's `TzInfo`, as the replay of eos-time writes it.
+        Some(Tz::Core(c)) => map(vec![
+            ("type", s("TzInfo")),
+            ("seconds", int(i64::from(c.seconds))),
+        ]),
     }
 }
 
