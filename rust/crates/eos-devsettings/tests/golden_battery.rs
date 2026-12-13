@@ -900,50 +900,59 @@ fn big_capacity() -> Result<(), Error> {
 /// battery for unresolvable.
 #[test]
 fn lookup_failure() -> Result<(), Error> {
-    replay("devsettings/battery/lookup_failure", |call| {
-        let data = plain(call.arg("document").expect("a document"));
-        let instance = model_validate(settings_class(), &data, None).expect("valid settings");
-        let device = BatteryDevice::new(model(&instance), store())?;
-        let result = match call.arg("call").and_then(Golden::as_str).expect("a call") {
-            "resolve_operating_parameters" => {
-                parameters_value(&device.resolve_operating_parameters(None)?)
+    replay("devsettings/battery/lookup_failure", failure_call)
+}
+
+/// A technical maximum SoC of NaN: `math.floor` of it fails the full-charge policy, the
+/// reference resolution and the dump of the computed fields.
+#[test]
+fn full_charge_failure() -> Result<(), Error> {
+    replay("devsettings/battery/full_charge_failure", failure_call)
+}
+
+/// A call of `LOOKUP_FAILURE_CALLS` of the target.
+fn failure_call(call: &Call) -> Result<Golden, BatteryError> {
+    let data = plain(call.arg("document").expect("a document"));
+    let instance = model_validate(settings_class(), &data, None).expect("valid settings");
+    let device = BatteryDevice::new(model(&instance), store())?;
+    let result = match call.arg("call").and_then(Golden::as_str).expect("a call") {
+        "resolve_operating_parameters" => {
+            parameters_value(&device.resolve_operating_parameters(None)?)
+        }
+        "check_profile" => {
+            let (found, warnings) = device.check_profile()?;
+            Golden::List(vec![strs(&found), strs(&warnings)])
+        }
+        "reference_resolution" => {
+            let (parameters, full) = eos_devsettings::batterysettings::reference_resolution(
+                model(&instance),
+                &*store(),
+            )?;
+            Golden::List(vec![
+                parameters.as_ref().map_or(Golden::Null, parameters_value),
+                full.as_ref().map_or(Golden::Null, full_charge_value),
+            ])
+        }
+        "dump" => {
+            let mut include = Dict::new();
+            for name in BIG_CAPACITY_DUMPED {
+                include.insert(Value::from(name), Value::Bool(true));
             }
-            "check_profile" => {
-                let (found, warnings) = device.check_profile()?;
-                Golden::List(vec![strs(&found), strs(&warnings)])
-            }
-            "reference_resolution" => {
-                let (parameters, full) = eos_devsettings::batterysettings::reference_resolution(
-                    model(&instance),
-                    &*store(),
-                )?;
-                Golden::List(vec![
-                    parameters.as_ref().map_or(Golden::Null, parameters_value),
-                    full.as_ref().map_or(Golden::Null, full_charge_value),
-                ])
-            }
-            "dump" => {
-                let mut include = Dict::new();
-                for name in BIG_CAPACITY_DUMPED {
-                    include.insert(Value::from(name), Value::Bool(true));
-                }
-                let options = DumpOptions {
-                    include: Some(Value::Dict(include)),
-                    ..DumpOptions::default()
-                };
-                let dumped = eos_devsettings::computedfield::dump(|| {
-                    model_dump_json_mode(&instance, &options)
-                })
-                .map_err(|error| BatteryError::Other {
-                    class: error.class_name().to_owned(),
-                    message: error.message().to_owned(),
-                })?;
-                common::encode(&dumped)
-            }
-            other => panic!("no call {other}"),
-        };
-        Ok(method_value(result, &[], &[]))
-    })
+            let options = DumpOptions {
+                include: Some(Value::Dict(include)),
+                ..DumpOptions::default()
+            };
+            let dumped =
+                eos_devsettings::computedfield::dump(|| model_dump_json_mode(&instance, &options))
+                    .map_err(|error| BatteryError::Other {
+                        class: error.class_name().to_owned(),
+                        message: error.message().to_owned(),
+                    })?;
+            common::encode(&dumped)
+        }
+        other => panic!("no call {other}"),
+    };
+    Ok(method_value(result, &[], &[]))
 }
 
 // ---------------------------------------------------------------------------

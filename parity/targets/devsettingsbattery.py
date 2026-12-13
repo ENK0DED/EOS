@@ -239,13 +239,22 @@ PROFILES: dict[str, Any] = {
             "raises": ["UnicodeError", "decode failure"],
         },
     ),
+    # A technical maximum SoC of NaN: math.floor of it fails the full-charge policy of the
+    # reference resolution; only the case full_charge_failure uses it.
+    "nan-max-soc": _profile("NaN max SoC", technical_max_soc_percent=math.nan),
 }
 #: The profiles of the case big_capacity, left out of the other cases.
 BIG_CAPACITY_PROFILES = ("capacity-1e19", "capacity-1e300", "capacity-max")
 #: The profiles of the case lookup_failure, left out of the other cases.
 LOOKUP_FAILURE_PROFILES = ("decode-failure",)
+#: The profiles of the case full_charge_failure, left out of the other cases.
+FULL_CHARGE_FAILURE_PROFILES = ("nan-max-soc",)
 #: The profiles left out of the cases over all profiles.
-SEPARATE_PROFILES = (*BIG_CAPACITY_PROFILES, *LOOKUP_FAILURE_PROFILES)
+SEPARATE_PROFILES = (
+    *BIG_CAPACITY_PROFILES,
+    *LOOKUP_FAILURE_PROFILES,
+    *FULL_CHARGE_FAILURE_PROFILES,
+)
 
 
 def _efficiency_curve(spec: dict[str, Any]) -> PrecomputedEfficiencyCurve:
@@ -623,6 +632,11 @@ LOOKUP_FAILURE_CALLS: dict[str, Any] = {
 
 def lookup_failure(document: dict[str, Any], call: str) -> dict[str, Any]:
     """A call of ``LOOKUP_FAILURE_CALLS``."""
+    return _method(document, LOOKUP_FAILURE_CALLS[call])
+
+
+def full_charge_failure(document: dict[str, Any], call: str) -> dict[str, Any]:
+    """A call of ``LOOKUP_FAILURE_CALLS`` for a profile whose full-charge policy fails."""
     return _method(document, LOOKUP_FAILURE_CALLS[call])
 
 
@@ -1507,6 +1521,20 @@ def _lookup_failure_case() -> Case:
     return case
 
 
+def _full_charge_failure_case() -> Case:
+    case = Case(
+        "devsettings/battery/full_charge_failure",
+        full_charge_failure,
+        "A profile with a technical maximum SoC of NaN: math.floor of it raises ValueError in "
+        "the full-charge policy, which fails the reference resolution and the dump of the "
+        "computed fields.",
+    )
+    for name in FULL_CHARGE_FAILURE_PROFILES:
+        for call in LOOKUP_FAILURE_CALLS:
+            case.call(f"{name} {call}", _with_profile(BATTERY, name), call)
+    return case
+
+
 def _measurement_cases() -> list[Case]:
     point = Case(
         "devsettings/battery/measure_operating_point",
@@ -1626,5 +1654,6 @@ def record() -> list[Case]:
         *_measurement_cases(),
         _big_capacity_case(),
         _lookup_failure_case(),
+        _full_charge_failure_case(),
         _np_sort_case(),
     ]
