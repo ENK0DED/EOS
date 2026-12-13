@@ -1883,13 +1883,14 @@ def raising_eq(op: str) -> dict[str, Any]:
     set`` validates ``[first, second]`` as a ``set[Any]``.
     """
     first, second = _stamp(), _stamp()
+    empty: dict[Any, int] = {}
     actions: dict[str, Callable[[], Any]] = {
         "dict ==": lambda: {first: 1} == {second: 1},
         "tuple ==": lambda: (first,) == (second, 1),
         "list ==": lambda: [first] == [second, 1],
         "set": lambda: len({first, second}),
         "insert": lambda: {first: 1}.__setitem__(second, 2),
-        "insert list": lambda: {}.__setitem__([], 1),
+        "insert list": lambda: empty.__setitem__([], 1),
         "validate set": lambda: len(TypeAdapter(set[Any]).validate_python([first, second])),
         "validate set list": lambda: len(TypeAdapter(set[Any]).validate_python([[1]])),
     }
