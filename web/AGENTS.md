@@ -1,0 +1,1 @@
+Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/core/skills/ui-sdk and read node_modules/@ui-sdk/vue/docs/llms.txt. For a new primitive, also search core.md by heading and read rendering.md in the same docs folder.
