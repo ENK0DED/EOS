@@ -1470,11 +1470,11 @@ def _date_range_case() -> Case:
         ),
     ]
     # A span opposite to the step: `(end - start) // stride` floors it (no value).
-    for start, end, freq in [(1, 0, "2ns"), (3, 0, "2ns"), (0, -3, "2ns"), (0, 3, "-2ns")]:
+    for start_ns, end_ns, freq in [(1, 0, "2ns"), (3, 0, "2ns"), (0, -3, "2ns"), (0, 3, "-2ns")]:
         calls.append(
             (
-                f"span opposite to the step {start} {end} {freq}",
-                {"start": _raw_ts(start, "ns"), "end": _raw_ts(end, "ns"), "freq": freq},
+                f"span opposite to the step {start_ns} {end_ns} {freq}",
+                {"start": _raw_ts(start_ns, "ns"), "end": _raw_ts(end_ns, "ns"), "freq": freq},
             )
         )
     for label, kwargs in calls + errors:
@@ -2134,7 +2134,7 @@ def _to_datetime_case() -> Case:
     )
     for name, big in big_values.items():
         desc = {"kind": "bigint", "text": str(big)}
-        lists = {
+        lists: dict[str, list[Any]] = {
             "alone": [desc],
             "with string": [desc, "2024-01-01"],
             "after string": ["2024-01-01", desc],
@@ -2157,7 +2157,7 @@ def _to_datetime_case() -> Case:
                     )
     # uint64 arrays, an Index and a Series: `ensure_object` makes ints of them without
     # unit=; with unit= one beyond int64 raises, or with errors coerced goes as objects.
-    uints = {
+    uints: dict[str, list[Any]] = {
         "small": [5, 7],
         "beyond int64": [{"kind": "bigint", "text": str(2**63)}, 5],
         "max": [{"kind": "bigint", "text": str(2**64 - 1)}],
@@ -2444,7 +2444,7 @@ def _construct_case() -> Case:
     big = {"kind": "bigint", "text": str(2**63)}
     small = {"kind": "bigint", "text": str(-(2**63) - 1)}
     within = {"kind": "bigint", "text": "-9223372036854775808"}
-    big_elements = {
+    big_elements: dict[str, list[Any]] = {
         "big int": [big],
         "big int and int": [big, 1],
         "int and negative big int": [1, small],
