@@ -735,10 +735,9 @@ pub(crate) struct Collected<'t> {
 /// a `Field(...)` inside that `Annotated` at its place.
 ///
 /// The other attributes of such a `Field(...)` (default, alias, title, description,
-/// examples, `json_schema_extra`, discriminator) are merged into the field, as
-/// `ModelField::field` holds them (`eos-pydantic` merges them when the class is built);
-/// a field given unmerged takes the discriminator of the last such `Field(...)` that
-/// gives one, unless it gives one itself.
+/// examples, `json_schema_extra`, discriminator) are taken from `field`, which holds them
+/// merged, as `ModelField::field` does (`eos-pydantic` merges them when the class is
+/// built, `Field::merged`).
 pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> Collected<'t> {
     let mut outer = Vec::new();
     let source = split_annotated(annotation, &mut outer);
@@ -747,14 +746,10 @@ pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> Collect
         .iter()
         .flat_map(expand_grouped)
         .collect();
-    let mut discriminator = None;
     for item in outer {
         match item {
             Meta::FieldInfo(info) => {
                 metadata.extend(info.field().all_metadata().iter().flat_map(expand_grouped));
-                if info.field().discriminator.is_some() {
-                    discriminator.clone_from(&info.field().discriminator);
-                }
             }
             other => metadata.extend(expand_grouped(&other)),
         }
@@ -762,7 +757,7 @@ pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> Collect
     Collected {
         source,
         metadata,
-        discriminator: field.discriminator.clone().or(discriminator),
+        discriminator: field.discriminator.clone(),
     }
 }
 
@@ -2340,9 +2335,16 @@ fn constraints(meta: &Meta) -> Vec<Constraint> {
             }
             out
         }
-        Meta::FieldInfo(_) | Meta::StringConstraints(_) => {
-            meta.expanded().iter().flat_map(constraints).collect()
-        }
+        Meta::StringConstraints(grouped) => grouped.items().iter().flat_map(constraints).collect(),
+        // A `Field(...)` is applied whole by `Session::apply_annotation` and does not come
+        // here; its own constraints, one level, where it does.
+        Meta::FieldInfo(info) => info
+            .field()
+            .all_metadata()
+            .iter()
+            .filter(|item| !matches!(item, Meta::FieldInfo(_)))
+            .flat_map(constraints)
+            .collect(),
         Meta::Before(..)
         | Meta::After(..)
         | Meta::Wrap(..)
