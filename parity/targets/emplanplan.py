@@ -295,6 +295,9 @@ NOWS = [
     ("next day", "2024-10-28T12:00:00+01:00"),
     ("ties noon", "2024-06-15T10:00:00Z"),
     ("ties morning", "2024-06-15T08:00:00Z"),
+    # A date-time the field accepts but whose timestamp() raises ValueError: the methods
+    # raise it only where they compare it (not for a plan without instructions).
+    ("offset +24:00", "2024-01-01T12:00:00+24:00"),
 ]
 
 

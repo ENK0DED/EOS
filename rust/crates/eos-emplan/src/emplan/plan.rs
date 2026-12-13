@@ -369,11 +369,13 @@ pub fn get_resources(plan: &Value) -> PyResult<Vec<Value>> {
     Ok(resource_ids)
 }
 
-/// `now or to_datetime()` as a timestamp.
-fn now_timestamp(now: Option<&DateTime>) -> PyResult<f64> {
+/// `now or to_datetime()`: the given date-time, or the clock read once. Its timestamp is
+/// taken at each comparison, as Python does: a date-time whose `timestamp()` fails fails only
+/// where Python compares it (not for a plan without instructions and `valid_until`).
+fn resolve_now(now: Option<&DateTime>) -> PyResult<DateTime> {
     match now {
-        Some(now) => Ok(now.timestamp()?),
-        None => Ok(now_datetime()?.timestamp()?),
+        Some(now) => Ok(now.clone()),
+        None => now_datetime(),
     }
 }
 
@@ -387,14 +389,14 @@ fn now_timestamp(now: Option<&DateTime>) -> PyResult<f64> {
 /// `AttributeError` for an item that is no instruction, and the errors of `duration()` and
 /// of the date arithmetic.
 pub fn get_active_instructions(plan: &Value, now: Option<&DateTime>) -> PyResult<Vec<Value>> {
-    let now = now_timestamp(now)?;
+    let now = resolve_now(now)?;
     let valid_until = attribute(plan, "valid_until")?;
-    if !matches!(valid_until, Value::None) && now >= timestamp_of(&valid_until)? {
+    if !matches!(valid_until, Value::None) && now.timestamp()? >= timestamp_of(&valid_until)? {
         return Ok(Vec::new());
     }
     let mut by_resource: Vec<(Value, Vec<Value>)> = Vec::new();
     for item in instructions(plan)? {
-        if execution_timestamp(&item)? <= now {
+        if execution_timestamp(&item)? <= now.timestamp()? {
             let resource_id = attribute(&item, "resource_id")?;
             match by_resource
                 .iter_mut()
@@ -418,7 +420,7 @@ pub fn get_active_instructions(plan: &Value, now: Option<&DateTime>) -> PyResult
         match duration(latest)? {
             None => active.push(latest.clone()),
             Some(item_duration) => {
-                if timestamp_of(&end_time(latest, &item_duration)?)? > now {
+                if timestamp_of(&end_time(latest, &item_duration)?)? > now.timestamp()? {
                     active.push(latest.clone());
                 }
             }
@@ -434,12 +436,12 @@ pub fn get_active_instructions(plan: &Value, now: Option<&DateTime>) -> PyResult
 ///
 /// `AttributeError` for an item that is no instruction.
 pub fn get_next_instruction(plan: &Value, now: Option<&DateTime>) -> PyResult<Option<Value>> {
-    let now = now_timestamp(now)?;
+    let now = resolve_now(now)?;
     let mut future = Vec::new();
     let mut keys = Vec::new();
     for item in instructions(plan)? {
         let key = execution_timestamp(&item)?;
-        if key > now {
+        if key > now.timestamp()? {
             future.push(item);
             keys.push(key);
         }
