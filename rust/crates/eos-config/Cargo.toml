@@ -12,6 +12,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-cache.workspace = true
+eos-database.workspace = true
+eos-thermal.workspace = true
+eos-data.workspace = true
+eos-profile.workspace = true
 # The section models.
 eos-commonsettings.workspace = true
 eos-devsettings.workspace = true
@@ -20,6 +25,7 @@ eos-providersettings.workspace = true
 eos-coremodel.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
+eos-pydantic-time.workspace = true
 # The sources of pydantic-settings and the file and folder logic of `config.py`.
 eos-settings.workspace = true
 # Time zones of a location, dates of backups.
@@ -27,4 +33,3 @@ eos-time.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true
-eos-profile.workspace = true

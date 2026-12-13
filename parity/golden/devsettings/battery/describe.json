@@ -354,6 +354,23 @@
       "repr": true
      },
      {
+      "name": "capacity_estimate",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": "Last explicitly stored capacity estimate; does not override the effective nominal capacity.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
       "name": "battery_profile",
       "required": false,
       "default": "generic-lfp",
@@ -715,6 +732,27 @@
       "repr": true
      },
      {
+      "name": "min_soc_deadline_datetime",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Absolute moment by which 'min_soc_percentage' has to be reached (departure time). A date time without timezone is read as local time. None means end of the optimization horizon.",
+       "examples": ["list", null, "2026-07-16T07:00:00+02:00"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
       "name": "min_soc_max_duration_h",
       "required": false,
       "default": null,
@@ -734,6 +772,27 @@
         null,
         {"$f64": "4018000000000000", "repr": "6.0"}
        ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_start_datetime",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Earliest absolute moment from which the electric vehicle may charge (electric vehicles only; ignored for stationary batteries), e.g. the expected plug-in time of a vehicle that is not connected yet. A slot that begins before this moment is not used for charging; a moment already reached is no limit. 'min_soc_deadline_datetime' only sets when the target has to be reached. If the deadline is not after this moment, the target applies at the end of the optimization horizon, with a warning. A date time without timezone is read as local time. None means the vehicle can charge from the start of the optimization.",
+       "examples": ["list", null, "2026-07-15T20:00:00+02:00"]
       },
       "exclude": false,
       "frozen": false,
@@ -933,9 +992,59 @@
       "exclude": false,
       "frozen": false,
       "repr": true
+     },
+     {
+      "name": "reserve_soc_time_windows",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Time windows in local time in which the reserve has to be available, e.g. different ones on weekends or only in winter months. A window may set its own reserve [%] as 'value' (e.g. more in winter than in summer); the first window that contains a slot applies. None means 06:00-22:00 every day.",
+       "examples": [
+        "list",
+        null,
+        {
+         "windows": [
+          "list",
+          {
+           "start_time": "06:00",
+           "duration": "16 hours"
+          }
+         ]
+        },
+        {
+         "windows": [
+          "list",
+          {
+           "start_time": "06:00",
+           "duration": "16 hours",
+           "month": 12,
+           "value": 40
+          },
+          {
+           "start_time": "06:00",
+           "duration": "16 hours",
+           "month": 6,
+           "value": 10
+          }
+         ]
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
      }
     ],
-    "waiting": ["capacity_estimate", "min_soc_deadline_datetime", "charge_start_datetime", "reserve_soc_time_windows"],
+    "waiting": [],
     "computed": [
      {
       "name": "effective_nominal_capacity_wh",

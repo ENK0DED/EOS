@@ -342,15 +342,7 @@ fn registry() -> &'static Registry {
             &battery_profile_adjustment(),
             &battery_capacity_estimation_settings(),
         ]);
-        registry.add_waiting(
-            settings_class(),
-            &[
-                "capacity_estimate",
-                "min_soc_deadline_datetime",
-                "charge_start_datetime",
-                "reserve_soc_time_windows",
-            ],
-        );
+        registry.add(&[settings_class()]);
         registry
     })
 }

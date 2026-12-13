@@ -1338,6 +1338,12 @@ pub fn migrate_config_data(
 
     stats.auto_count +=
         migrate_matching_fields(&data, &mut target, &migrated, &mut stats.skipped_paths);
+    if !stats.skipped_paths.is_empty() {
+        log(
+            "DEBUG",
+            &format!("Skipped paths: {}", stats.skipped_paths.join(", ")),
+        );
+    }
     model::model_validate(&classes.settings_eos_defaults, &target.instance, None)?;
     if let Err(error) = target.set("general/version", &Value::from(version)) {
         log(
@@ -1449,7 +1455,6 @@ pub fn migrate_file_data(
 /// # Errors
 ///
 /// The `PydanticSerializationError` of the dump.
-// WAITING (eos-pydantic exclude_defaults): the dump of a field with a field serializer.
 pub fn settings_json_data(settings: &Value) -> Result<Value, Error> {
     let options = eos_pydantic::serialize::DumpOptions {
         by_alias: true,

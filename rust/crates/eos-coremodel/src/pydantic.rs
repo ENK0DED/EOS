@@ -1706,7 +1706,12 @@ fn before_change(checked: &mut bool, value: &Value, segments: usize) -> PyResult
 }
 
 /// `PydanticModelNestedValueMixin._set_nested_value(path, value)`.
-fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
+fn set_core(
+    root: &mut Value,
+    path: &str,
+    value: &Value,
+    validation: &mut Option<eos_pydantic::errors::ValidationError>,
+) -> PyResult<()> {
     let elements = segments(path);
     let mut checked = false;
     let mut steps: Vec<Step> = Vec::new();
@@ -1745,6 +1750,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                         Ok(()) => Ok(()),
                         Err(ModelError::Validation(error)) => {
                             let cause = PyError::new("ValidationError", error.to_string());
+                            *validation = Some(error);
                             Err(PyError::value(format!("Error updating model: {cause}"))
                                 .from_cause(cause))
                         }
@@ -1909,6 +1915,38 @@ pub fn set_nested_value(
     path: &str,
     value: &Value,
 ) -> PyResult<()> {
+    set_nested(instance, store, path, value, &mut None)
+}
+
+/// As [`set_nested_value`], returning the underlying model validation error for API clients.
+///
+/// # Errors
+///
+/// Failed assignment retains its individual line errors. Other exceptions keep
+/// their class and message.
+pub fn set_nested_value_detailed(
+    instance: &mut Value,
+    store: &mut PrivateStore,
+    path: &str,
+    value: &Value,
+) -> Result<(), ModelError> {
+    let mut validation = None;
+    set_nested(instance, store, path, value, &mut validation).map_err(|error| match validation {
+        Some(error) => ModelError::Validation(error),
+        None => ModelError::Raised(PyErrorValue {
+            class: error.class.into(),
+            message: error.message,
+        }),
+    })
+}
+
+fn set_nested(
+    instance: &mut Value,
+    store: &mut PrivateStore,
+    path: &str,
+    value: &Value,
+    validation: &mut Option<eos_pydantic::errors::ValidationError>,
+) -> PyResult<()> {
     check_depth(instance, 0)?;
     let path = path.trim_matches('/');
     // Python reads the old value on every call (a computed field on the path runs, its
@@ -1920,7 +1958,7 @@ pub fn set_nested_value(
         Value::None
     });
     let before = identity(instance);
-    let changed = set_core(instance, path, value);
+    let changed = set_core(instance, path, value, validation);
     store.moved(before, identity(instance));
     let refreshed = store.refresh(instance);
     changed?;

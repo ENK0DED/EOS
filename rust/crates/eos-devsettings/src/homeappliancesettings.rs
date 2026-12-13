@@ -1,16 +1,10 @@
 //! `devices/settings/homeappliancesettings.py`: the settings of a controllable home
 //! appliance, a shiftable load.
-//!
-//! WAITING FOR `eos-timewindow` and `eos-pydantic-time`: the fields `cycle_time_windows`,
-//! `time_windows`, `earliest_start_datetime` and `deadline_datetime` are left out, with the
-//! validators that read them (`transform_to_datetime`, `validate_schedule_bounds`) and the
-//! branch of `effective_num_cycles` that counts the cycles of the windows. Without them
-//! `cycle_time_windows` is `None`, as in a document that does not set it.
 
 use std::sync::Arc;
 
 use eos_pydantic::schema::{Field, ModelClass, Type};
-use eos_pydantic::value::{Dict, ModelInstance, Value};
+use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value};
 
 use crate::common::{field, model_after, model_before, str_dict, value_error, x_scope};
 use crate::devicebasesettings::devices_base_settings_builder;
@@ -46,11 +40,23 @@ fn profile_replaces_flat_defaults(value: &Value) -> Value {
     Value::Dict(copy)
 }
 
-/// `effective_num_cycles`: the explicit `num_cycles` (the branch of `cycle_time_windows`
-/// waits for `eos-timewindow`).
+/// Count the distinct cycle indices if a schedule was supplied.
 #[must_use]
 pub fn effective_num_cycles(model: &ModelInstance) -> Value {
-    field(model, "num_cycles").clone()
+    try_effective_num_cycles(model).unwrap_or(Value::None)
+}
+
+/// Evaluate the property with the cycle conversion errors of the sequence.
+///
+/// # Errors
+///
+/// Returns the sequence's error when a cycle index cannot be converted to an integer.
+pub fn try_effective_num_cycles(model: &ModelInstance) -> Result<Value, PyErrorValue> {
+    if let Value::Model(sequence) = field(model, "cycle_time_windows") {
+        let windows = eos_timewindow_model::configabc::SequenceFields::of(sequence)?;
+        return Ok(Value::from(windows.num_cycles()? as i64));
+    }
+    Ok(field(model, "num_cycles").clone())
 }
 
 /// `measurement_keys`: the keys of the completed cycles and of the start of the run in
@@ -83,23 +89,22 @@ fn build_home_appliance_common_settings() -> Arc<ModelClass> {
         .field("consumption_wh", Type::optional(Type::Int), Field::default(Value::from(3000)).gt(0).json_schema_extra(str_dict(vec![("description", Value::from("Energy consumption per run cycle [Wh].")), ("examples", Value::List(vec![Value::from(2000)])), ("x-scope", x_scope())])))
         .field("duration_h", Type::optional(Type::Int), Field::default(Value::from(3)).gt(0).le(24).json_schema_extra(str_dict(vec![("description", Value::from("Run duration per cycle [h] (1-24).")), ("examples", Value::List(vec![Value::from(2)])), ("x-scope", x_scope())])))
         .field("num_cycles", Type::Int, Field::default(Value::from(1)).ge(1).json_schema_extra(str_dict(vec![("description", Value::from("Number of times the appliance must run within the horizon. Required when cycle_time_windows is null (unconstrained). Ignored when cycle_time_windows is provided -- the number of distinct cycle indices in the windows defines num_cycles. Defaults to 1.")), ("examples", Value::List(vec![Value::from(1), Value::from(2)])), ("x-scope", x_scope())])))
-        // WAITING FOR eos-timewindow: cycle_time_windows: Optional[CycleTimeWindowSequence] = None
+        .field("cycle_time_windows", Type::optional(Type::Model(Arc::clone(&eos_timewindow_model::configabc::models().cycle_time_window_sequence))), Field::default(Value::None).json_schema_extra(str_dict(vec![("description", Value::from("Per-cycle allowed scheduling time windows. Each window's value field specifies the cycle index (0-based). When null, the appliance may start at any step and num_cycles must be set explicitly.")), ("examples", Value::List(vec![Value::None, str_dict(vec![("windows", Value::List(vec![str_dict(vec![("start_time", Value::from("07:00")), ("duration", Value::from("5 hours")), ("value", Value::from(0))]), str_dict(vec![("start_time", Value::from("17:00")), ("duration", Value::from("5 hours")), ("value", Value::from(1))])]))])])), ("x-scope", Value::List(vec![Value::from("OHMRAKEL42")]))])))
         .field("min_cycle_gap_h", Type::Int, Field::default(Value::from(0)).ge(0).json_schema_extra(str_dict(vec![("description", Value::from("Minimum idle time between the end of one cycle and the start of the next [h]. Applies uniformly between all consecutive cycles. 0 means back-to-back runs are permitted.")), ("examples", Value::List(vec![Value::from(0), Value::from(1), Value::from(4)])), ("x-scope", x_scope())])))
         .field("cycles_completed_measurement_key", Type::optional(Type::Str), Field::default(Value::None).json_schema_extra(str_dict(vec![("description", Value::from("Measurement store key holding the number of cycles already completed in the current planning day. Read by HomeApplianceDevice.setup_run via context.resolve_measurement. Defaults to '{device_id}.cycles_completed' when null.")), ("examples", Value::List(vec![Value::from("dishwasher.cycles_completed"), Value::None])), ("x-scope", x_scope())])))
         .field("run_started_measurement_key", Type::optional(Type::Str), Field::default(Value::None).json_schema_extra(str_dict(vec![("description", Value::from("Measurement store key holding the start of the run in progress as UNIX time in seconds, 0 when no run is in progress. The executor sets it when it switches the appliance on for a planned run and sets 0 when the device reports the run as finished (then it also increments the completed cycles). The OHMRAKEL42 optimizer keeps a run in progress until then. Defaults to '{device_id}.run_started_at' when null.")), ("examples", Value::List(vec![Value::from("dishwasher.run_started_at"), Value::None])), ("x-scope", x_scope())])))
         .field("load_profile_power_w", Type::optional(Type::list(Type::Float)), Field::default(Value::None).json_schema_extra(extra_scoped(vec![("description", Value::from("Explicit load profile describing a single complete run as a sequence of non-negative power values in watts. Each value covers 'load_profile_interval_seconds'. Mutually exclusive with consumption_wh/duration_h.")), ("examples", Value::List(vec![Value::List(vec![Value::Float(200.0), Value::Float(2000.0), Value::Float(1800.0), Value::Float(100.0)])]))])))
         .field("load_profile_interval_seconds", Type::optional(Type::Int), Field::default(Value::None).gt(0).json_schema_extra(extra_scoped(vec![("description", Value::from("Duration of one 'load_profile_power_w' step in seconds. Defaults to the configured optimization interval when a profile is given.")), ("examples", Value::List(vec![Value::from(900), Value::from(3600)]))])))
         .field("schedule_mode", Type::Enum(Arc::clone(&schedule_mode)), Field::default(schedule_mode.member("ONCE")).json_schema_extra(extra_scoped(vec![("description", Value::from("Scheduling mode: ONCE (a single run within the horizon) or DAILY (one run per local calendar day with a feasible full run).")), ("examples", Value::List(vec![Value::from("ONCE"), Value::from("DAILY")]))])))
-        // WAITING FOR eos-timewindow: time_windows: Optional[TimeWindowSequence] = None
-        // DATE FIELDS WAITING: earliest_start_datetime: Optional[DateTime] = None
-        // DATE FIELDS WAITING: deadline_datetime: Optional[DateTime] = None
+        .field("time_windows", Type::optional(Type::Model(Arc::clone(&eos_timewindow_model::configabc::models().time_window_sequence))), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("List of allowed time windows. Defaults to optimization general time window.")), ("examples", Value::List(vec![Value::List(vec![str_dict(vec![("start_time", Value::from("10:00")), ("duration", Value::from("3 hours"))])])]))])))
+        .field("earliest_start_datetime", Type::optional(eos_pydantic_time::pendulum_datetime()), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Absolute earliest moment the run may start. Starts before it are dropped, in addition to 'time_windows' and the horizon. A date time without timezone is read as local time. This bound is never relaxed.")), ("examples", Value::List(vec![Value::None, Value::from("2026-07-15T20:00:00+02:00")]))])))
+        .field("deadline_datetime", Type::optional(eos_pydantic_time::pendulum_datetime()), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Absolute deadline: the complete run must have *finished* at or before this moment (e.g. end of the day, or 03:00 tonight). A date time without timezone is read as local time. See 'deadline_policy' for what happens when no start can meet it.")), ("examples", Value::List(vec![Value::None, Value::from("2026-07-16T03:00:00+02:00")]))])))
         .field("deadline_policy", Type::Enum(Arc::clone(&deadline_policy)), Field::default(deadline_policy.member("BEST_EFFORT")).json_schema_extra(extra_scoped(vec![("description", Value::from("What to do when 'deadline_datetime' cannot be met: BEST_EFFORT runs as early as possible instead (warning logged), STRICT keeps the deadline (an appliance that cannot meet it is left out of the plan or planned without a run, with a warning).")), ("examples", Value::List(vec![Value::from("BEST_EFFORT"), Value::from("STRICT")]))])))
         .model_validator(
             "_profile_replaces_flat_defaults",
             model_before(|value| Ok(profile_replaces_flat_defaults(value))),
         )
-        // DATE FIELDS WAITING: the field validator transform_to_datetime of
-        // earliest_start_datetime and deadline_datetime.
+        .field_validator(&["earliest_start_datetime","deadline_datetime"], "transform_to_datetime", crate::common::before(crate::common::transform_to_datetime))
         .model_validator(
             "validate_load_definition",
             model_after(|model| {
@@ -113,12 +118,21 @@ fn build_home_appliance_common_settings() -> Arc<ModelClass> {
                 .map_err(|error| value_error(error.message))
             }),
         )
-        // DATE FIELDS WAITING: the model validator validate_schedule_bounds.
+        .model_validator("validate_schedule_bounds",model_after(|model| {
+            use eos_pydantic_time::objects::as_datetime;
+            use eos_time::datetimeutil::{compare_datetimes,Input};
+            let start = field(model,"earliest_start_datetime");
+            let deadline = field(model,"deadline_datetime");
+            if let (Some(a),Some(b)) = (as_datetime(start),as_datetime(deadline))
+                && compare_datetimes(b,a,&Input::None).map_err(|e| eos_pydantic_time::value::fn_error(&e))?.le() {
+                return Err(value_error(format!("deadline_datetime {} must be after earliest_start_datetime {}.",deadline.str(),start.str())));
+            }
+            Ok(())
+        }))
         .model_validator(
             "_validate_num_cycles_specified",
             model_after(|model| {
-                // cycle_time_windows waits for eos-timewindow and is None.
-                if matches!(field(model, "num_cycles"), Value::None) {
+                if matches!(field(model,"cycle_time_windows"),Value::None) && matches!(field(model, "num_cycles"), Value::None) {
                     return Err(value_error(
                         "num_cycles must be set when cycle_time_windows is null. Provide \
                          either cycle_time_windows (windows define cycle count) or set \
@@ -128,7 +142,7 @@ fn build_home_appliance_common_settings() -> Arc<ModelClass> {
                 Ok(())
             }),
         )
-        .computed_field(
+        .try_computed_field(
             "effective_num_cycles",
             Type::Int,
             Some(
@@ -136,7 +150,7 @@ fn build_home_appliance_common_settings() -> Arc<ModelClass> {
                  cycle_time_windows.num_cycles() when windows are\nprovided; falls back to \
                  the explicit num_cycles field otherwise.",
             ),
-            effective_num_cycles,
+            try_effective_num_cycles,
         )
         .computed_field(
             "measurement_keys",

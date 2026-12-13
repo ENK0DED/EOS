@@ -40,28 +40,11 @@ use crate::prediction::{
 };
 use crate::seams::Seams;
 
-/// The fields whose types or validators hold dates, times, durations or time windows,
-/// which wait for
-/// `eos-pydantic-time` and the time window models of `eos-commonsettings`: (model, field).
-/// Their models are declared without them (`// DATE FIELDS WAITING` at each place).
-pub const DATE_FIELDS_WAITING: &[(&str, &str)] = &[
-    (
-        "ElecPriceFixedCommonSettings",
-        "elecprice_marketprice_amt_kwh",
-    ),
-    ("ElecFeeFixedCommonSettings", "consumption_amt_kwh"),
-    ("ElecFeeFixedCommonSettings", "consumption_percent_amt"),
-    ("ElecFeeFixedCommonSettings", "feedin_amt_kwh"),
-    ("ElecFeeFixedCommonSettings", "feedin_percent_amt"),
-    ("FeedInTariffFixedCommonSettings", "feed_in_tariff_amt_kwh"),
-    ("PresenceZoneSettings", "ignore_windows"),
-    ("PresenceAbsence", "start"),
-    ("PresenceAbsence", "end"),
-];
+/// Kept for callers that inspect the list of missing date fields. All are supported.
+pub const DATE_FIELDS_WAITING: &[(&str, &str)] = &[];
 
-/// The models that leave out a required field of [`DATE_FIELDS_WAITING`]: no input
-/// validates as in the reference (`PresenceAbsence.start`).
-pub const DATE_MODELS_WAITING: &[&str] = &["PresenceAbsence"];
+/// Kept for callers that inspect the list of incomplete date models.
+pub const DATE_MODELS_WAITING: &[&str] = &[];
 
 /// Every class of this crate, each built once.
 pub struct Classes {

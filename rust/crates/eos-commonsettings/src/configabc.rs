@@ -4,21 +4,7 @@
 //!
 //! The time window models of the file (`TimeWindow`, `TimeWindowSequence`,
 //! `ValueTimeWindow`, `ValueTimeWindowSequence`, `CycleTimeWindowSequence`) are another
-//! package: their logic is in `eos-timewindow`, their models wait for the date types.
-//! DATE FIELDS WAITING (the models as the reference declares them, lines 83–1280):
-//! - `TimeWindow(SettingsBaseModel)`: `start_time: Time = ...` (required), `duration:
-//!   Duration = Duration(0)`, `end_time: Optional[Time] = None`, `day_of_week:
-//!   Optional[Union[int, str]] = None`, `date: Optional[Date] = None`, `month:
-//!   Optional[int] = None`, `locale: Optional[str] = None`; validators
-//!   `require_naive_time` (after, `start_time`, `end_time`), `transform_to_duration`
-//!   (before, `duration`), the model validator `validate_day_of_week_with_locale` (after)
-//!   and the field serializer `serialize_duration` (`duration`, `-> str`).
-//! - `TimeWindowSequence(SettingsBaseModel, Generic[TimeWindowT])`, `TimeWindowT` bound to
-//!   `TimeWindow`: `windows: list[TimeWindowT]` (factory `list`).
-//! - `ValueTimeWindow(TimeWindow)`: `value: Optional[float] = None` with `ge=0`.
-//! - `ValueTimeWindowSequence(TimeWindowSequence[ValueTimeWindow])`: `windows:
-//!   list[ValueTimeWindow]` (factory `list`).
-//! - `CycleTimeWindowSequence(ValueTimeWindowSequence)`: no fields of its own.
+//! package: their logic is in eos-timewindow and their models in eos-timewindow-model.
 
 use std::sync::{Arc, OnceLock};
 
@@ -117,15 +103,12 @@ pub const MODULE: &str = "akkudoktoreos.config.configabc";
 
 /// `class SettingsBaseModel(PydanticBaseModel)` with its class variable `config` (see
 /// [`runtime::Runtime::config`]).
-// WAITING (eos-pydantic): the class declares no `ClassVar` (eos-pydantic has no such
-// metadata), so `instance.config = value` is the validation error `no_such_attribute`
-// where Python raises `AttributeError: 'config' is a ClassVar of ...` (case
-// `configabc/assign_classvar`, skipped).
 #[must_use]
 pub fn settings_base_model() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
         pydantic_base_model("SettingsBaseModel")
+            .class_var("config")
             .module(MODULE)
             .doc("Base model class for all settings configurations.")
             .build()

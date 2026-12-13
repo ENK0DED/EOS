@@ -56,7 +56,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [],
     "doc": "Common configuration settings for Akkodoktor electricity pricing."
    }
   },
@@ -103,34 +102,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "bidding_zone",
-      "required": false,
-      "default": ["enum", "EnergyChartsBiddingZones", "DE_LU"],
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
-       "examples": ["list", "AT"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "EnergyChartsBiddingZones",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for Energy Charts electricity price provider."
    }
   },
@@ -202,7 +173,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [],
     "doc": "Common configuration settings for fixed electricity pricing.\n\nThis model defines a fixed electricity price schedule using a sequence\nof time windows. Each window specifies a time interval and the electricity\nprice applicable during that interval."
    }
   },
@@ -281,60 +251,6 @@
     ],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "import_file_path",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Path to the file to import elecprice data from.",
-       "examples": ["list", null, "/path/to/prices.json"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Union[str, Path, None]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "import_json",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "JSON string, dictionary of electricity price forecast value lists.",
-       "examples": ["list", "{\"elecprice_marketprice_wh\": [0.0003384, 0.0003318, 0.0003284]}"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for elecprice data import from file or JSON String."
    }
   },
@@ -407,60 +323,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "filter_id",
-      "required": false,
-      "default": 4169,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "SMARD filter id for the German/Luxembourg day-ahead price.",
-       "examples": ["list", 4169]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "int",
-      "metadata": ["Gt(gt=0)"],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "region",
-      "required": false,
-      "default": "DE",
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "SMARD market region used in the chart-data endpoint.",
-       "examples": ["list", "DE"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "str",
-      "metadata": ["MinLen(min_length=2)"],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for the direct SMARD electricity-price provider."
    }
   },
@@ -533,60 +395,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "access_token",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Tibber API access token.",
-       "examples": ["list", "tibber_pat_..."]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "home_id",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Optional Tibber home id. If omitted, the first home with a subscription is used.",
-       "examples": ["list", "00000000-0000-0000-0000-000000000000"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for the Tibber electricity price provider."
    }
   },
@@ -859,184 +667,6 @@
     ],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "provider",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Electricity price provider id of provider to be used.",
-       "examples": ["list", "ElecPriceAkkudoktor"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "akkudoktor",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecPriceAkkudoktorCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Akkudoktor electricity price provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecPriceAkkudoktorCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "elecpricefixed",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecPriceFixedCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Fixed electricity price provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecPriceFixedCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "elecpriceimport",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecPriceImportCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Electricity price import provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecPriceImportCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "energycharts",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecPriceEnergyChartsCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Energy Charts provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecPriceEnergyChartsCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "smard",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecPriceSMARDCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "SMARD electricity price provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecPriceSMARDCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "tibber",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecPriceTibberCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Tibber electricity price provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecPriceTibberCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Electricity Price Prediction Configuration."
    }
   },
@@ -1251,7 +881,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [],
     "doc": "Common settings for fixed electricity fees.\n\nThis model defines a fixed electricity fee schedule using a sequence\nof time windows. Each window specifies a time interval and the electricity\nfee applicable during that interval."
    }
   },
@@ -1330,60 +959,6 @@
     ],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "import_file_path",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Path to the file to import elecfee data from.",
-       "examples": ["list", null, "/path/to/prices.json"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Union[str, Path, None]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "import_json",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "JSON string, dictionary of electricity fee forecast value lists.",
-       "examples": ["list", "{\"elecfee_consumption_amt_wh\": [0.0003384, 0.0003318, 0.0003284]}"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for elecfee data import from file or JSON String."
    }
   },
@@ -1551,84 +1126,6 @@
     ],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "provider",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Electricity fee provider id of provider to be used.",
-       "examples": ["list", "ElecFeeFixed"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "elecfeefixed",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecFeeFixedCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Fixed electricity fees provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecFeeFixedCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "elecfeeimport",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "ElecFeeImportCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Electricity fees import provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "ElecFeeImportCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Electricity Price Prediction Configuration."
    }
   },
@@ -1648,7 +1145,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [],
     "doc": "Settings for the Akkudoktor feed-in tariff provider.\n\nThe public Akkudoktor price endpoint only needs the timezone already\nconfigured in ``general.timezone``, so no provider-specific values are\ncurrently required."
    }
   },
@@ -1721,60 +1217,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "base_url",
-      "required": false,
-      "default": "https://dvhub.online",
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Base URL of the dvhub.online price API.",
-       "examples": ["list", "https://dvhub.online"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "str",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "zone",
-      "required": false,
-      "default": "DE-LU",
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Bidding zone passed to the dvhub.online price API.",
-       "examples": ["list", "DE-LU"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "str",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for the dvhub.online feed-in tariff provider."
    }
   },
@@ -1821,34 +1263,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "bidding_zone",
-      "required": false,
-      "default": ["enum", "EnergyChartsBiddingZones", "DE_LU"],
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
-       "examples": ["list", "DE-LU"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "EnergyChartsBiddingZones",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for Energy-Charts feed-in tariff provider."
    }
   },
@@ -1920,7 +1334,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [],
     "doc": "Common settings for elecprice fixed price."
    }
   },
@@ -1999,60 +1412,6 @@
     ],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "import_file_path",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Path to the file to import feed in tariff data from.",
-       "examples": ["list", null, "/path/to/feedintariff.json"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Union[str, Path, None]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "import_json",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "JSON string, dictionary of feed in tariff forecast value lists.",
-       "examples": ["list", "{\"fead_in_tariff_wh\": [0.000078, 0.000078, 0.000023]}"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Common settings for feed in tariff data import from file or JSON string."
    }
   },
@@ -2072,7 +1431,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [],
     "doc": "Settings for SMARD feed-in prices shared with ``elecprice.smard``."
    }
   },
@@ -2092,7 +1450,6 @@
     "field_validators": [],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [],
     "doc": "Settings for the Tibber feed-in tariff provider.\n\nAuthentication is shared with ``elecprice.tibber`` so the access token and\nhome id do not have to be configured twice."
    }
   },
@@ -2354,182 +1711,6 @@
     ],
     "model_validators": [],
     "field_serializers": [],
-    "fields_without_factory_values": [
-     {
-      "name": "direct_marketing_enabled",
-      "required": false,
-      "default": false,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": "Enable export-aware OHMRAKEL42 optimization. Sale revenues remain those of the configured feed-in provider or explicit forecast; purchase prices never replace them.",
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": null,
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "bool",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "provider",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Feed in tariff provider id of provider to be used.",
-       "examples": ["list", "FeedInTariffFixed", "FeedInTarifImport"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "feedintarifffixed",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "FeedInTariffFixedCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Fixed feed in tariff provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "FeedInTariffFixedCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "feedintariffimport",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "FeedInTariffImportCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Feed in tarif import provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "FeedInTariffImportCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "dvhubonline",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "FeedInTariffDvhubOnlineCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "DvhubOnline feed in tariff provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "FeedInTariffDvhubOnlineCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "energycharts",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "FeedInTariffEnergyChartsCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "EnergyCharts feed in tariff provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "FeedInTariffEnergyChartsCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "smard",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": "FeedInTariffSMARDCommonSettings",
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "SMARD feed in tariff provider settings."
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "FeedInTariffSMARDCommonSettings",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     }
-    ],
     "doc": "Feed In Tariff Prediction Configuration."
    }
   }

@@ -710,7 +710,12 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+      "zone_ids": ["list"],
+      "label": null
+     }
     },
     "json": {
      "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
@@ -757,7 +762,12 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+      "zone_ids": ["list"],
+      "label": null
+     }
     },
     "json": {
      "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
@@ -778,7 +788,10 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"]
+     }
     },
     "json": {
      "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\"}"
@@ -799,7 +812,10 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"]
+     }
     },
     "json": {
      "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\"}"
@@ -820,7 +836,11 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+      "zone_ids": ["list"]
+     }
     },
     "json": {
      "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": []}"
@@ -841,7 +861,12 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+      "zone_ids": ["list"],
+      "label": null
+     }
     },
     "json": {
      "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
@@ -863,7 +888,12 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+      "zone_ids": ["list"],
+      "label": null
+     }
     },
     "json": {
      "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
@@ -910,7 +940,12 @@
    },
    "result": {
     "python": {
-     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+     "ok": {
+      "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+      "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+      "zone_ids": ["list"],
+      "label": null
+     }
     },
     "json": {
      "ok": "{\n  \"start\": \"2026-12-24 08:00:00+01:00\",\n  \"end\": \"2026-12-28 18:00:00+01:00\",\n  \"zone_ids\": [],\n  \"label\": null\n}"

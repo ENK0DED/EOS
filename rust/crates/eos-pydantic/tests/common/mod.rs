@@ -339,6 +339,8 @@ pub fn encode(value: &Value) -> Golden {
                 tagged("rows", rows.0.iter().map(encode))
             } else if ext.0.as_any().is::<celsius::StampObject>() {
                 tagged("stamp", [])
+            } else if ext.0.class_repr() == "<class 'datetime.datetime'>" {
+                tagged("datetime", [Golden::Str(ext.0.str())])
             } else if ext.0.as_any().is::<UuidObject>() {
                 tagged("uuid", [Golden::Str(ext.0.str())])
             } else {

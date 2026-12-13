@@ -19,7 +19,6 @@ file system of the recording machine. The cases use paths that exist on every Li
 user other than root may not look into (``PermissionError``); a recording as root differs.
 """
 
-import copy
 import enum
 import inspect
 import json
@@ -110,7 +109,14 @@ from akkudoktoreos.prediction.weather import WeatherCommonSettings
 from akkudoktoreos.prediction.weatherabc import WeatherProvider
 from akkudoktoreos.prediction.weatherimport import WeatherImportCommonSettings
 from parity.case import Case
-from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
+from parity.pydanticcodec import (
+    attempt,
+    decode,
+    encode,
+    error_outcome,
+    instance_outcome,
+    register_ext,
+)
 from parity.targets.pydanticfeatures import BadZone, Samples, Stamp
 from parity.targets.pydanticmodels import describe_class
 
@@ -214,21 +220,6 @@ ENUMS: dict[str, type[enum.Enum]] = {
     "EnergyChartsBiddingZones": EnergyChartsBiddingZones,
     "OutOfRangeBehavior": OutOfRangeBehavior,
     "NodeREDHost": NodeREDHost,
-}
-
-# The fields typed with dates, times and time windows that the Rust port does not declare
-# yet (``DATE_FIELDS_WAITING`` of the crate): ``describe`` compares the other fields of their
-# models.
-DATE_FIELDS_WAITING: set[tuple[str, str]] = {
-    ("ElecPriceFixedCommonSettings", "elecprice_marketprice_amt_kwh"),
-    ("ElecFeeFixedCommonSettings", "consumption_amt_kwh"),
-    ("ElecFeeFixedCommonSettings", "consumption_percent_amt"),
-    ("ElecFeeFixedCommonSettings", "feedin_amt_kwh"),
-    ("ElecFeeFixedCommonSettings", "feedin_percent_amt"),
-    ("FeedInTariffFixedCommonSettings", "feed_in_tariff_amt_kwh"),
-    ("PresenceZoneSettings", "ignore_windows"),
-    ("PresenceAbsence", "start"),
-    ("PresenceAbsence", "end"),
 }
 
 # The provider base classes of ``prediction_provider_ids``.
@@ -412,23 +403,10 @@ def describe(model: str) -> dict[str, Any]:
     """Return the field descriptions of the model named ``model`` and its configuration.
 
     With them its docstring as ``inspect.cleandoc`` gives it (the description of its JSON
-    Schema), and the fields again without the values of their factories.
+    Schema).
     """
     cls = MODELS[model]
-    description = describe_class(cls)
-    # The fields without the values their factories build: a nested model that holds a
-    # time window sequence differs in Rust until the date fields are ported, its
-    # declaration does not. The date fields the port does not declare yet are left out.
-    without = [
-        {**copy.deepcopy(field), "factory": None}
-        for field in description["fields"]
-        if (model, field["name"]) not in DATE_FIELDS_WAITING
-    ]
-    return {
-        **description,
-        "fields_without_factory_values": without,
-        "doc": inspect.cleandoc(cls.__doc__ or ""),
-    }
+    return {**describe_class(cls), "doc": inspect.cleandoc(cls.__doc__ or "")}
 
 
 def record_attribute(key: str) -> bool:
@@ -2144,6 +2122,13 @@ def _provider_ids_case() -> Case:
 
 def record() -> list[Case]:
     """Record the cases of the provider settings."""
+    # Preserve the naive or offset-aware wall time in Python-mode dumps.
+    register_ext(
+        type(PresenceAbsence.model_validate({"start": "2026-01-01"}).start),
+        "datetime",
+        lambda value: [str(value)],
+        lambda text: PresenceAbsence.model_validate({"start": text}).start,
+    )
     with _offline():
         adapter_cases = _step_cases(
             "adapter",

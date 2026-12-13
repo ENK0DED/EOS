@@ -1,5 +1,4 @@
-//! The stand-ins of the seams for the replays: the provider ids of the reference, no Home
-//! Assistant, the packaged device profiles, a fixed clock.
+//! Configuration replays with a fixed clock and a deterministic host resolver.
 
 #![allow(dead_code)]
 
@@ -11,10 +10,7 @@ use eos_commonsettings::runtime::{FixedEnvironment, Runtime};
 use eos_config::classes::Sections;
 use eos_config::config::{ConfigEos, Host, Inputs};
 use eos_config::error::Error;
-use eos_providersettings::seams::{
-    AdapterProviderIds, HomeAssistantRuntime, HostResolver, PredictionProviderIds, ProviderKind,
-    RecordAttributes, Seams,
-};
+use eos_providersettings::seams::HostResolver;
 use eos_pydantic::value::{Dict, PyErrorValue, Value};
 
 /// `__version__` of the reference.
@@ -33,63 +29,6 @@ pub fn package_root() -> String {
         .into_owned()
 }
 
-/// The provider ids of the reference.
-pub struct ReferenceIds;
-
-impl PredictionProviderIds for ReferenceIds {
-    fn prediction_provider_ids(&self, kind: ProviderKind) -> Vec<String> {
-        let ids: &[&str] = match kind {
-            ProviderKind::ElecPrice => &[
-                "ElecPriceAkkudoktor",
-                "ElecPriceEnergyCharts",
-                "ElecPriceFixed",
-                "ElecPriceImport",
-                "ElecPriceResidualLoad",
-                "ElecPriceSMARD",
-                "ElecPriceTibber",
-            ],
-            ProviderKind::ElecFee => &["ElecFeeFixed", "ElecFeeImport"],
-            ProviderKind::FeedInTariff => &[
-                "FeedInTariffAkkudoktor",
-                "FeedInTariffDvhubOnline",
-                "FeedInTariffEnergyCharts",
-                "FeedInTariffFixed",
-                "FeedInTariffImport",
-                "FeedInTariffSMARD",
-                "FeedInTariffTibber",
-            ],
-            ProviderKind::Load => &[
-                "LoadAkkudoktor",
-                "LoadAkkudoktorAdjusted",
-                "LoadImport",
-                "LoadVrm",
-            ],
-            ProviderKind::Weather => &["BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"],
-            ProviderKind::PVForecast => &[
-                "PVForecastAkkudoktor",
-                "PVForecastAdaptiveAkkudoktor",
-                "PVForecastForecastSolar",
-                "PVForecastHomeAssistant",
-                "PVForecastImport",
-                "PVForecastPVLib",
-                "PVForecastPVNode",
-                "PVForecastSolcast",
-                "PVForecastVrm",
-            ],
-        };
-        ids.iter().map(|id| (*id).to_owned()).collect()
-    }
-}
-
-/// No measurement key names an attribute of a record.
-pub struct NoAttributes;
-
-impl RecordAttributes for NoAttributes {
-    fn record_attribute(&self, _key: &str) -> Result<bool, PyErrorValue> {
-        Ok(false)
-    }
-}
-
 /// `localhost` is `127.0.0.1`, no other name is known.
 pub struct Localhost;
 
@@ -102,58 +41,6 @@ impl HostResolver for Localhost {
             class: "gaierror".to_owned(),
             message: "[Errno -2] Name or service not known".to_owned(),
         })
-    }
-}
-
-/// The adapters of the reference.
-pub struct ReferenceAdapters;
-
-impl AdapterProviderIds for ReferenceAdapters {
-    fn adapter_provider_ids(&self) -> Vec<String> {
-        vec!["HomeAssistant".to_owned(), "NodeRED".to_owned()]
-    }
-}
-
-/// No Home Assistant.
-pub struct NoHomeAssistant;
-
-impl HomeAssistantRuntime for NoHomeAssistant {
-    fn homeassistant_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
-        Ok(Vec::new())
-    }
-
-    fn eos_solution_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
-        Ok(Vec::new())
-    }
-
-    fn eos_device_instruction_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
-        Ok(Vec::new())
-    }
-}
-
-/// The sections of the configuration with the stand-ins of the packages not on the base,
-/// the profiles of `data_folder` and of the package.
-#[must_use]
-pub fn sections(data_folder: &Path) -> Sections {
-    let store = Arc::new(eos_profile::profilestore::ProfileStore::new(
-        data_folder,
-        package_root(),
-    ));
-    let profiles = Arc::new(eos_devsettings::profileadapter::EosProfileStore::new(store));
-    Sections {
-        cache: eos_config::waiting::cache_common_settings(),
-        database: eos_config::waiting::database_common_settings(),
-        thermal: eos_config::waiting::thermal_common_settings(),
-        battery_profiles: profiles.clone(),
-        inverter_profiles: profiles,
-        heat_source_warnings: Arc::new(|_| {}),
-        providers: Seams {
-            prediction_provider_ids: Arc::new(ReferenceIds),
-            record_attributes: Arc::new(NoAttributes),
-            host_resolver: Arc::new(Localhost),
-            adapter_provider_ids: Arc::new(ReferenceAdapters),
-            homeassistant: Arc::new(NoHomeAssistant),
-        },
     }
 }
 
@@ -248,9 +135,12 @@ impl World {
                 .map(|(k, v)| (k.clone(), std::ffi::OsString::from(v)))
                 .collect(),
         ));
+        let inputs = self.inputs(environ, cli);
+        let mut sections = Sections::live(&inputs);
+        sections.providers.host_resolver = Arc::new(Localhost);
         ConfigEos::new(
-            self.inputs(environ, cli),
-            sections(&self.root),
+            inputs,
+            sections,
             Arc::new(FixedClock {
                 temporary: format!("{}/temporary", self.text),
             }),

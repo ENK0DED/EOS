@@ -38,6 +38,7 @@ use crate::configmigrate::{
 };
 use crate::error::{Error, from_core, from_former, from_settings, os_error, raised, value_error};
 use crate::general::Context;
+pub use crate::live::SystemHost;
 
 /// What the configuration reads from the process.
 #[derive(Debug, Clone)]
@@ -111,6 +112,11 @@ pub struct ConfigEos {
 struct GeneralOf(Value);
 
 impl SettingsConfig for GeneralOf {
+    fn data_folder_path(&self) -> Option<std::path::PathBuf> {
+        crate::general::path_of(crate::base::attr(&self.0, "data_folder_path"))
+            .map(|path| path.text.into())
+    }
+
     fn data_output_path(&self) -> Result<Value, PyErrorValue> {
         match &self.0 {
             Value::Model(general) => Ok(crate::general::data_output_path(general)),
@@ -141,14 +147,8 @@ impl CurrentDevices for Devices<'_> {
     }
 }
 
-/// Whether `class` is `SettingsBaseModel` or a subclass of it.
-///
-/// `eos-devsettings` and `eos-providersettings` build their settings models on
-/// `PydanticBaseModel` without the `SettingsBaseModel` base. Below the sections every
-/// `PydanticBaseModel` of the configuration is a `SettingsBaseModel` in Python (the
-/// time-window models, which are not, wait for `eos-timewindow-model`), so a model with the
-/// `_uuid` of `PydanticBaseModel` counts as one; the classes of this crate that hold the
-/// sections are no `SettingsBaseModel`.
+/// Settings classes either declare the config class variable, inherit
+/// SettingsBaseModel, or expose the base private UUID (cache and database).
 fn is_settings_model(class: &ModelClass) -> bool {
     if matches!(
         class.name.as_str(),
@@ -156,7 +156,7 @@ fn is_settings_model(class: &ModelClass) -> bool {
     ) {
         return false;
     }
-    if eos_coremodel::pydantic::is_base_model(class) {
+    if class.is_class_var("config") || eos_coremodel::pydantic::is_base_model(class) {
         return true;
     }
     let mut stack: Vec<&ModelClass> = vec![class];
@@ -370,6 +370,13 @@ impl ConfigEos {
         Ok(config)
     }
 
+    /// The section classes and services supplied to this configuration.
+    /// Use scoped when resolving device profiles from the live data folder.
+    #[must_use]
+    pub fn sections(&self) -> &Sections {
+        &self.sections
+    }
+
     /// The classes of this configuration.
     #[must_use]
     pub fn classes(&self) -> &Classes {
@@ -425,7 +432,7 @@ impl ConfigEos {
     }
 
     /// Runs `f` with the runtime of this configuration installed.
-    fn scoped<T>(&self, f: impl FnOnce() -> T) -> T {
+    pub fn scoped<T>(&self, f: impl FnOnce() -> T) -> T {
         eos_commonsettings::runtime::scoped(self.scoped_runtime(), f)
     }
 
@@ -1262,6 +1269,20 @@ impl ConfigEos {
     /// The errors of the path and of the validation (a `ValueError` with the
     /// `ValidationError` as its cause); the section stays as it was.
     pub fn set_nested_value(&mut self, path: &str, value: &Value) -> Result<(), Error> {
+        self.set_nested(path, value, false)
+    }
+
+    /// Update a setting for REST and retain the validation cause for the 400 response.
+    ///
+    /// # Errors
+    ///
+    /// Returns the assignment's ValidationError directly so the handler can report
+    /// locations and messages without disclosing rejected inputs.
+    pub fn set_nested_value_detailed(&mut self, path: &str, value: &Value) -> Result<(), Error> {
+        self.set_nested(path, value, true)
+    }
+
+    fn set_nested(&mut self, path: &str, value: &Value, detailed: bool) -> Result<(), Error> {
         let keys: Vec<String> = path
             .trim_matches('/')
             .split('/')
@@ -1330,7 +1351,14 @@ impl ConfigEos {
             let instance = &mut self.instance;
             let store = &mut self.store;
             eos_commonsettings::runtime::scoped(runtime, || {
-                eos_coremodel::pydantic::set_nested_value(instance, store, &path, &value)
+                if detailed {
+                    eos_coremodel::pydantic::set_nested_value_detailed(
+                        instance, store, &path, &value,
+                    )
+                } else {
+                    eos_coremodel::pydantic::set_nested_value(instance, store, &path, &value)
+                        .map_err(|e| from_core(&e))
+                }
             })
         };
         self.generation += 1;
@@ -1338,10 +1366,14 @@ impl ConfigEos {
             if let (Some(previous), Value::Model(instance)) = (previous, &mut self.instance) {
                 instance.set_dict(&section, previous);
             }
-            return Err(from_core(&error));
+            return Err(error);
         }
         if !matches!(import_limit_w, Value::None) {
-            self.set_nested_value("devices/grid_connection/import_limit_w", &import_limit_w)?;
+            self.set_nested(
+                "devices/grid_connection/import_limit_w",
+                &import_limit_w,
+                detailed,
+            )?;
         }
         self.remember_runtime_setting(&path)
     }
@@ -1423,6 +1455,24 @@ impl ConfigEos {
     ///
     /// The errors of the dump.
     pub fn value_json_data(&self, value: &Value) -> Result<Value, Error> {
+        // FastAPI encodes a bare temporal value itself. A model instead uses
+        // Pydantic's JSON serializers (notably Z for UTC and the duration string).
+        use eos_pydantic_time::objects::{as_datetime, as_duration, as_time};
+        if let Some(dt) = as_datetime(value) {
+            return dt
+                .isoformat('T')
+                .map(Value::Str)
+                .map_err(|e| crate::error::from_time(&e));
+        }
+        if let Some(time) = as_time(value) {
+            return time
+                .isoformat()
+                .map(Value::Str)
+                .map_err(|e| crate::error::from_time(&e));
+        }
+        if let Some(duration) = as_duration(value) {
+            return Ok(Value::Float(duration.total_seconds()));
+        }
         self.scoped(|| eos_pydantic::serialize::to_jsonable_python(value))
             .map_err(|e| raised(e.class, e.message))
     }

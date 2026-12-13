@@ -9,10 +9,10 @@
 //! ([`config::ConfigEos`]) that its owner passes on. `rust/PORTING.md` (section
 //! `eos-config`) lists what is ported, what is not and what differs.
 //!
-//! - [`classes`][]: the settings classes and the sections that wait for other packages.
+//! - [`classes`][]: the settings classes and their dependencies.
 //! - [`general`][]: `GeneralSettings` and the [`general::Context`] its fields read.
 //! - [`devices`][]: `DevicesCommonSettings`.
-//! - [`waiting`][]: stand-ins for the cache, database and thermal sections.
+//! - [`waiting`][]: compatibility constructors for the cache, database and thermal sections.
 //! - [`configmigrate`][]: the migration of old configuration files.
 //! - [`config`][]: `ConfigEOS`.
 //! - [`base`][]: helpers.
@@ -24,4 +24,5 @@ pub mod configmigrate;
 pub mod devices;
 pub mod error;
 pub mod general;
+mod live;
 pub mod waiting;

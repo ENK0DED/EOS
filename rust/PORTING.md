@@ -2215,17 +2215,9 @@ every window, and the reserve through the real `eos-objective` function;
   beyond 2**53 in the cycle methods (beyond 64 bits everywhere): `NotImplementedError`.
 - The `pd.Series` of `to_series` (WAITING eos-pandas-time): the methods return the
   timestamps and the values that the reference hands to pandas.
-- `SettingsBaseModel` is a stand-in (`settings_base_model`) without the `config`
-  property of the settings mixins (WAITING eos-commonsettings).
 - Missing optional fields of a constructed instance (`date`, `day_of_week`, `month`,
   `locale`, `end_time`) are read as `None` where the reference would raise
   `AttributeError`; `model_construct` always fills them with their defaults.
-
-### Mismatch in `eos-pydantic`
-
-- `Union[int, str]` (`day_of_week`) dumps `True` as `true` in mode `json`, pydantic as
-  `1` (plain `int` and `Optional[int]` are right). The call
-  `validate_day_of_week_with_locale` "true" is skipped (WAITING eos-pydantic).
 
 ### Outside the parity bar
 
@@ -6067,17 +6059,15 @@ Gone with `eos-pydantic` part 2:
 Kept: one NaN object in two places (above): `Value` has no object identity. `drop_deep`,
 `DeepDict` and `DeepValue` stay while the drop of `Value` recurses.
 
-### Not ported (waiting for other packages)
+### Dates and time windows
 
-- **Dates** (`eos-pydantic-time`): `BatteriesCommonSettings.capacity_estimate`,
-  `min_soc_deadline_datetime`, `charge_start_datetime` with the validator
-  `transform_deadline_to_datetime`; `HomeApplianceCommonSettings.earliest_start_datetime`,
-  `deadline_datetime` with `transform_to_datetime` and `validate_schedule_bounds`.
-- **Time windows** (`eos-timewindow`): `BatteriesCommonSettings.reserve_soc_time_windows`,
-  `HomeApplianceCommonSettings.cycle_time_windows` and `time_windows`, and the branch of
-  `effective_num_cycles` that counts cycle windows.
-- The outcomes of the cases leave these fields out (`parity/devsettingscodec.py`,
-  `waiting`), and the inputs never set them.
+`eos-devsettings` declares the battery capacity estimate so settings and measurement
+code can share it without a dependency cycle. The appliance and battery schedules use
+`eos-timewindow-model` for cycle counting, reserve limits and duration serialization.
+The replays include all device dates and windows.
+
+### Outside this package
+
 - **`devices/heatpump.py` beyond its configuration models**: the evaluation functions,
   the result models and the preset catalog.
 
@@ -9852,7 +9842,7 @@ dicts, bytes, tuples, and JSON texts of every kind, per field) and an `assign` c
 `UtilsCommonSettings`, which have no fields, unknown names; for the others some fields,
 valid and refused; `dash/assign` gives every field of `EOSdashPlanSettings` and the
 `plan` of `EOSdashCommonSettings`; `configabc/assign_classvar` the class variable
-`config` of each model, skipped, see below). A `validate` or `assign` that raises another
+`config` of each model). A `validate` or `assign` that raises another
 exception than `ValidationError` records its class and message as the entry `raised`
 with the observations and, for an assignment, the state after it. The shared cases are
 `dump` (the overridden
@@ -9991,12 +9981,6 @@ nesting depth of the JSON reader (`optimization/validate_json_limits`, skipped).
 - The typed error `Unported` where the port meets a value it does not reproduce: `in` on
   an enum member that is no str, objects of an extension type, a
   `HOMEASSISTANT_VERSION` that is not UTF-8. None of them is in a recording.
-- WAITING (eos-pydantic): the class variable `config` of `SettingsBaseModel` is no
-  `ClassVar` of the declared class (eos-pydantic has no such metadata). Python refuses
-  `instance.config = value` with `AttributeError: 'config' is a ClassVar of
-  `<Class>` and cannot be set on an instance. ...`; the port gives the validation error
-  `no_such_attribute`. The case `configabc/assign_classvar` (each model, `None` and `1`)
-  is recorded and skipped by the replay.
 - WAITING (eos-coremodel): former penalties given as JSON text are decoded with
   `eos_coremodel::pyjson::loads` before the penalties given now take precedence. Python's
   `json` reads a lone surrogate escape (`{"a":"\ud800"}`) and 9500 nested lists; the
@@ -10015,9 +9999,8 @@ enums, constants and module functions their types, defaults, validators and comp
 fields use; not the providers, containers and adapters of the same files. One Rust module
 per Python module, one function per model that returns its class; `Classes::new` builds
 them all once (a nested class must be the same `Arc` wherever it is a field type).
-`SettingsBaseModel` is a stand-in (`base::settings_base_model`, marked `WAITING
-(eos-commonsettings)`): `PydanticBaseModel` with its config and `_uuid`, the class
-variable `config` being no field. Docstrings are declared as `inspect.cleandoc` gives
+The provider settings base has the private UUID of `PydanticBaseModel` and the
+class variable `config`. Docstrings are declared as `inspect.cleandoc` gives
 them (`ModelBuilder::doc`, the description of a JSON Schema).
 
 Recorded by `parity/targets/providersettings.py` (golden `parity/golden/providersettings`)
@@ -10029,8 +10012,8 @@ JSON text of a list and a dict, `[]`, `["a"]`, `{}`, `{"a": 1}`, in Python and J
 input), `assign` (`validate_assignment`), `dump` (the overridden `model_dump` and
 `model_dump_json` of `PydanticBaseModel` with `mode`, `by_alias`, `exclude_unset`,
 `exclude_defaults`, `exclude_none`, `include_computed_fields`, `exclude_computed_fields`,
-`indent`) and `describe` (`describe_class` of the pydantic models target, the docstring,
-and the fields again without the values of their factories); `provider_ids` records the
+`indent`) and `describe` (`describe_class` of the pydantic models target, the docstring
+and factory values); `provider_ids` records the
 lists the stand-in of the seam returns, `adapter_provider_ids` those of the adapter seam,
 `record_attribute` the answer of `DataRecord` for every name `hasattr` can find on it (the
 stand-in answers from these calls, `False` for any other name). The adapter group is
@@ -10097,40 +10080,10 @@ another callback fails `home_assistant_computed_fields_per_runtime_state`.
 | `AdapterCommonSettings.validate_provider` names the whole list (`Provider '['HomeAssistant', 'HA']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].`), not the unknown id; `None` passes. | `adapter/validate` ("provider unknown"; the unknown id fails `validate`, `validate_field`, `assign`) |
 | The field order is the class order (dumps, `repr`, errors). | `price/describe` (two fields swapped fails it) |
 
-**Waiting for dates** (`DATE_FIELDS_WAITING`, `// DATE FIELDS WAITING` at each place): the
-fields typed with dates, times and time windows, and their validators, are not declared:
-the `ValueTimeWindowSequence` fields (`config/configabc.py`, the class itself `WAITING
-(eos-commonsettings)`) `ElecPriceFixedCommonSettings.elecprice_marketprice_amt_kwh`,
-`ElecFeeFixedCommonSettings.consumption_amt_kwh`, `consumption_percent_amt`,
-`feedin_amt_kwh`, `feedin_percent_amt`, `FeedInTariffFixedCommonSettings.feed_in_tariff_amt_kwh`;
-`PresenceZoneSettings.ignore_windows` (`list[tuple[str, str]]` of clock times, with its
-validator `_valid_windows`, which needs `datetime.time.fromisoformat`, not public in
-`eos-time`); `PresenceAbsence.start` and `end` (`datetime`, `WAITING (eos-pydantic-time)`)
-with the model validator `validate_period`. `PresenceAbsence` lacks a required field, so no
-input validates as in the reference (`DATE_MODELS_WAITING`). The cases hold all of them as
-Python has them. The replays skip, with the reason, only what holds a missing field: a
-call whose input reaches a waiting field or a dict for `PresenceAbsence` (`input_waits`);
-of `validate`, a success whose instance holds an instance of a model that declares a
-waiting field (`value_waits`; an instance of the same outer class without one, such as
-`PresenceCommonSettings()`, is compared in full); of `validate_field`, a success whose
-returned field holds one (the other fields of the instance do not count); of `assign` on
-such an instance, the entry `state` and an `error` whose input holds the instance (the
-errors of a model validator), the exception, `ok` and the other errors compared; of
-`dump`, the `python` or `json` entry whose recorded dump holds a key named as a waiting
-field (`exclude_unset` can leave the fixed time windows out, and those dumps are compared;
-`exclude_defaults` does not: each of the eight calls on the outer price models keeps a
-waiting key in both entries, such as `elecpricefixed.elecprice_marketprice_amt_kwh = {}` of
-`ElecPriceCommonSettings`, so these 16 entries are skipped). Exceptions are always
-compared; validation errors are compared except the `error` entry of an assignment whose
-input holds the waiting instance (the two of `PresenceZoneSettings`). `describe` records
-the fields again without the values of their factories and without the waiting fields
-(`fields_without_factory_values`), compared for every model; `fields` is skipped for a
-model that declares a waiting field or whose factory builds an instance without one, and
-only the two validator lists that name a validator that waits
-(`PresenceZoneSettings.field_validators`, `PresenceAbsence.model_validators`). The case
-`computed` records every computed field on its own (the provider lists of the three outer
-price models, whose instances lack the fixed windows, among them): a provider list built
-from another kind fails it.
+**Schedules and absences.** All fixed fee, price and tariff schedules use
+`ValueTimeWindowSequence`. Presence ignore windows require local times. Absences accept
+naive or offset date-times and validate paired bounds in UTC. The tests compare the
+complete fields, validators, assignments, factory values and dumps for these models.
 
 **Limit: identity.** The values of the port have no identity (`eos_pydantic::value`, see
 its module docs): a value that Python shares as one object is two values here. One NaN
@@ -10143,15 +10096,6 @@ the household checks.
 **Waiting for eos-pydantic** (`// WAITING (eos-pydantic)` at each place; no other crate is
 changed here):
 
-- ClassVar metadata. `SettingsBaseModel.config` is a ClassVar: `instance.config = x`
-  raises AttributeError "'config' is a ClassVar of `<name>` and cannot be set on an
-  instance. If you want to set a value on the class, use `<name>.config = value`." on every
-  settings model. A `ModelClass` holds no ClassVar, so the port takes `config` as a name
-  the model does not declare. Every `*/assign` case records `config = "a"` on each of its
-  models, 45 settings models: `replay_assign` skips 44 with the reason `WAITING_CLASSVAR`
-  (`PresenceAbsence`, whose input waits for dates, is skipped before as `WAITING_INPUT`) and
-  compares the plain household models, which have no ClassVar (`ValueError
-  '"HouseholdSettings" object has no field "config"'`).
 - Serializer warnings. A dump of an instance whose field holds a value of another type (an
   input `key` set to 17, which `HouseholdInput` does not validate on assignment) writes the
   value and warns `PydanticSerializationUnexpectedValue` in Python; `eos_pydantic::serialize`
@@ -10990,10 +10934,10 @@ Recorded by `parity/targets/configeos.py` (golden `parity/golden/config`), repla
 
 | Case | Calls | What |
 |---|---|---|
-| `config/eos/config_session` | 33 | Sessions in a temporary folder: defaults, `EOS_DIR`/`EOS_CONFIG_DIR`/platform folder, environment, command line, init values, the nine EOS configuration fixtures in `tests/testdata`, unreadable files (invalid JSON, empty, BOM, list, number, list of pairs), a current file with an invalid value (stops), an old file with an invalid value (starts), an old file that cannot be migrated (blocks planning and saving), backups and revert, former planning paths, devices set at runtime. Each step observes the state, `to_config_json`, `_settings_data`, the file, the folder, the dump. |
+| `config/eos/config_session` | 34 | Sessions in a temporary folder: defaults, `EOS_DIR`/`EOS_CONFIG_DIR`/platform folder, environment, command line, init values, the nine EOS configuration fixtures in `tests/testdata`, unreadable files (invalid JSON, empty, BOM, list, number, list of pairs), a current file with an invalid value (stops), an old file with an invalid value (starts), an old file that cannot be migrated (blocks planning and saving), backups and revert, former planning paths, devices set at runtime, schedules and stored estimates across autosave and restart. Each step observes the state, `to_config_json`, `_settings_data`, the file, the folder, the dump. |
 | `config/eos/nested_value` | 168 | 76 reads and 92 writes through `get_nested_value` and `set_nested_value`, covering valid, coerced, invalid, read-only, unknown, former and device paths. Each write includes a readback and the runtime settings. |
 | `config/eos/environment` | 36 | Starts with environment variables: nested names, lists, JSON sections, case, unknown and invalid values. |
-| `config/migrate/migrate_file_data` | 27 | Nine configuration fixtures from `tests/testdata` and 18 edge cases. |
+| `config/migrate/migrate_file_data` | 29 | Nine configuration fixtures from `tests/testdata` and 20 edge cases. |
 | `config/migrate/remove_empty` | 6 | Nested empty values. |
 
 `rest_config_answers` replays the REST case `parity/rest/golden/a/config.json` through the
@@ -11019,7 +10963,9 @@ The REST handlers call:
 - `GET /v1/config`: `config.to_json_data()`, then the server's `redact`.
 - `GET /v1/config/{path}` uses `config.value_json_data(&config.get_nested_value(path)?)`.
   The server masks a secret scalar by its final key or redacts the encoded value.
-- `PUT /v1/config/{path}` uses `config.set_nested_value(path, &value)`. For a masked
+- `PUT /v1/config/{path}` uses `config.set_nested_value_detailed(path, &value)`
+  for the validation locations and messages. The original setter keeps the Python
+  `ValueError` wrapper. For a masked
   secret the server only checks the path with `get_nested_value`. For an object containing
   masks it strips them, wraps the update in the path and calls `merge_settings_from_dict`.
 - `PUT /v1/config` also handles dashboard file import. The server validates `SettingsEOS`,
@@ -11037,36 +10983,25 @@ The REST handlers call:
 - The server's logging setup: `config.assign("logging", "console_level", "INFO")`
   (`config_eos.logging.console_level = ...`).
 
-### Waiting for other crates
+### Live configuration
 
-- `eos-cache`, `eos-database`, thermal part 2: `CacheCommonSettings`,
-  `DatabaseCommonSettings` and `ThermalCommonSettings` are stand-ins in `waiting.rs`
-  with the fields, defaults and validators the configuration needs. `classes::Sections`
-  takes each as a class, so the join is one line per crate.
-- `eos-timewindow-model` and the pandas dates: the base crates leave out the time-window
-  and date fields (`eos_providersettings::DATE_FIELDS_WAITING`; `time_windows`,
-  `cycle_time_windows`, `reserve_soc_time_windows` and the date-times of
-  `eos-devsettings`; `capacity_estimate`). Saving loses these fields. Of 270 calls, 240
-  compare the full outcome. For 30 calls the replay decodes JSON and removes
-  `WAITING_FIELDS` and empty objects on both sides, so it cannot check formatting there.
-  The REST replay applies the same filter and simulates masking from the expected response.
-  Remove the filter when the base crates supply these fields.
-- `eos-pydantic exclude_defaults`: the only field serializer of the configuration is
-  `duration` of the time windows (`configabc.py`), so this waits with them.
+`ConfigEos::live(inputs, &init)` uses the real cache, database, thermal and device
+profile services. For custom provider IDs or Home Assistant entities, override the
+services in `Sections::live(&inputs)` and pass it to `ConfigEos::new` with `SystemHost`.
+The default Home Assistant entity lists are empty. `config.scoped` exposes the configured
+data folder to profile lookups, including after a folder change.
+
+All 273 configuration calls and nine REST exchanges compare schedules and empty objects
+without filtering. The REST replay simulates masking from the expected response.
+Time windows retain the duration serializer's `PT0S` under `exclude_defaults`.
+A scalar REST read uses ISO dates and times or seconds for durations. A model dump uses
+the model serializers. Private attribute inheritance keeps subclass defaults distinct.
 
 ### Differences in the crates this one builds on
 
-- `eos-devsettings` and `eos-providersettings` build their settings models on
-  `PydanticBaseModel` without the base `SettingsBaseModel`, so an `isinstance` check
-  cannot be ported by the classes. `config::is_settings_model` takes every model with a
-  `_uuid` below the sections: in Python these are all `SettingsBaseModel`s except the time
-  windows. Input: `set_nested_value("devices/batteries", {"bat1": {...}})`, then
-  `set_nested_value("devices/batteries/bat1/min_soc_percentage", 15)`. Python keeps the
-  whole `bat1` model in the runtime settings; checking by the base name kept only
-  `{"min_soc_percentage": 15}`, and the saved file lost `battery_profile`.
-- `eos_coremodel::pydantic::set_nested_value` gives a `ValidationError` as text, without
-  `errors()`. The REST handler's `_config_update_error` needs the `loc` and `msg` of each
-  error. The class and the message are the same as Python's.
+- `config::is_settings_model` recognizes the class variable `config`, the shared base
+  and models with the private UUID for compatibility with the cache and database classes.
+  A device updated through a nested path keeps its other runtime settings.
 - `eos_devsettings::formersettings` keeps the former field names of the profile
   adjustment (`FORMER_FIELDS`) and `former_groups` private. `configmigrate` declares the
   two tables of the Python source again.

@@ -1026,9 +1026,105 @@
      }
     ]
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[PresenceAbsence(start=datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2026, 12, 28, 18, 0, tzinfo=TzInfo(3600)), zone_ids=[], label=None)], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["absences"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": [
+        "list",
+        [
+         "model",
+         "PresenceAbsence",
+         {
+          "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+          "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "start"],
+         null
+        ]
+       ],
+       "absence_return_hold_minutes": 120
+      },
+      ["absences"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": [
+        "list",
+        {
+         "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+         "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+         "zone_ids": ["list"],
+         "label": null
+        }
+       ],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": [
+        "list",
+        {
+         "start": "2026-12-24T08:00:00+01:00",
+         "end": "2026-12-28T18:00:00+01:00",
+         "zone_ids": ["list"],
+         "label": null
+        }
+       ],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[{\"start\":\"2026-12-24T08:00:00+01:00\",\"end\":\"2026-12-28T18:00:00+01:00\",\"zone_ids\":[],\"label\":null}],\"absence_return_hold_minutes\":120}"
+     }
+    }
    }
   },
   {

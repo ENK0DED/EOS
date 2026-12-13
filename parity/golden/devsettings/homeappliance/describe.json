@@ -131,6 +131,45 @@
       "repr": true
      },
      {
+      "name": "cycle_time_windows",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Per-cycle allowed scheduling time windows. Each window's value field specifies the cycle index (0-based). When null, the appliance may start at any step and num_cycles must be set explicitly.",
+       "examples": [
+        "list",
+        null,
+        {
+         "windows": [
+          "list",
+          {
+           "start_time": "07:00",
+           "duration": "5 hours",
+           "value": 0
+          },
+          {
+           "start_time": "17:00",
+           "duration": "5 hours",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "x-scope": ["list", "OHMRAKEL42"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
       "name": "min_cycle_gap_h",
       "required": false,
       "default": 0,
@@ -266,6 +305,78 @@
       "repr": true
      },
      {
+      "name": "time_windows",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "List of allowed time windows. Defaults to optimization general time window.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {
+          "start_time": "10:00",
+          "duration": "3 hours"
+         }
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "earliest_start_datetime",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Absolute earliest moment the run may start. Starts before it are dropped, in addition to 'time_windows' and the horizon. A date time without timezone is read as local time. This bound is never relaxed.",
+       "examples": ["list", null, "2026-07-15T20:00:00+02:00"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "deadline_datetime",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Absolute deadline: the complete run must have *finished* at or before this moment (e.g. end of the day, or 03:00 tonight). A date time without timezone is read as local time. See 'deadline_policy' for what happens when no start can meet it.",
+       "examples": ["list", null, "2026-07-16T03:00:00+02:00"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
       "name": "deadline_policy",
       "required": false,
       "default": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
@@ -287,7 +398,7 @@
       "repr": true
      }
     ],
-    "waiting": ["cycle_time_windows", "time_windows", "earliest_start_datetime", "deadline_datetime"],
+    "waiting": [],
     "computed": [
      {
       "name": "effective_num_cycles",

@@ -1,9 +1,7 @@
 //! The exceptions of the configuration as one type: a `ValidationError` with its line
 //! errors, or another exception by its class and `str(exception)`.
 //!
-//! The errors of the other crates convert into it. `eos-coremodel` keeps of the
-//! `ValidationError` that `set_nested_value` raises its cause only as text, so such an
-//! error comes here as `ValueError` without line errors.
+//! The detailed nested setter exposes the original validation errors to REST.
 
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::PyErrorValue;

@@ -168,47 +168,15 @@ fn optional_error(result: Result<(), ModelError>) -> Result<Golden, PyError> {
     }
 }
 
-/// A recorded call the replay does not compare: its case, label and why.
-struct Skip {
-    case: &'static str,
-    label: &'static str,
-    reason: &'static str,
-}
-
-/// Every call the replays skip. A replay fails if it does not skip one of them.
-const SKIPS: &[Skip] = &[Skip {
-    case: "timewindow_model/time_window/validate_day_of_week_with_locale",
-    label: "true",
-    // WAITING (eos-pydantic): pydantic-core dumps a bool in a union of int and str as an
-    // int in mode json (`1`); eos-pydantic writes `true`. Only `model_construct` and
-    // `model_copy(update=...)` put a bool there.
-    reason: "eos-pydantic dumps a bool in Union[int, str] as true in mode json",
-}];
-
 fn replay(
     name: &str,
     mut each: impl FnMut(&Call) -> Result<Result<(), eos_parity::Mismatch>, Error>,
 ) -> Result<(), Error> {
     let mut report = Report::new();
-    let mut skipped = Vec::new();
     for call in &Case::load(name)?.calls {
-        if let Some(skip) = SKIPS
-            .iter()
-            .find(|skip| skip.case == name && skip.label == call.label)
-        {
-            call.skip(skip.reason);
-            skipped.push(skip.label);
-            continue;
-        }
         report.add(each(call)?);
     }
     report.finish();
-    let expected: Vec<&str> = SKIPS
-        .iter()
-        .filter(|skip| skip.case == name)
-        .map(|skip| skip.label)
-        .collect();
-    assert_eq!(skipped, expected, "{name}: the skipped calls");
     Ok(())
 }
 

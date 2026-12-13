@@ -12,14 +12,13 @@ use std::sync::{Arc, OnceLock};
 use eos_coremodel::pydantic::{self as core, DumpArgs};
 use eos_coremodel::pyjson::Indent;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_providersettings::Classes;
 use eos_providersettings::seams::{
     AdapterProviderIds, HomeAssistantRuntime, HostResolver, PredictionProviderIds, ProviderKind,
     RecordAttributes, Seams,
 };
-use eos_providersettings::{Classes, DATE_FIELDS_WAITING, DATE_MODELS_WAITING};
-use eos_pydantic::json::{self as pyjson, JsonValue};
 use eos_pydantic::model::{self, Error as ModelError};
-use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize;
 use eos_pydantic::value::{Dict, EnumClass, EnumKind, PyErrorValue, Value};
 
@@ -286,172 +285,6 @@ pub fn registry() -> &'static Registry {
 }
 
 // --------------------------------------------------------------------------------------
-// Models that wait for date fields
-// --------------------------------------------------------------------------------------
-
-/// Whether values of the type hold a model with a field of `DATE_FIELDS_WAITING`.
-pub fn type_waits(annotation: &Type) -> bool {
-    match annotation {
-        Type::Model(class) => class_waits(class),
-        Type::Optional(inner) | Type::List(inner) | Type::Set(inner) | Type::TupleOf(inner) => {
-            type_waits(inner)
-        }
-        Type::Union(items) | Type::Tuple(items) => items.iter().any(type_waits),
-        Type::Dict(key, value) => type_waits(key) || type_waits(value),
-        Type::Annotated(inner, _) => type_waits(inner),
-        _ => false,
-    }
-}
-
-/// Whether the model leaves out a field of `DATE_FIELDS_WAITING`, itself or in a nested
-/// model: its instances can differ from the reference's.
-pub fn class_waits(class: &ModelClass) -> bool {
-    declares_waiting(class)
-        || class
-            .fields
-            .iter()
-            .any(|field| type_waits(&field.annotation))
-}
-
-/// Whether the model itself leaves out a field of `DATE_FIELDS_WAITING`.
-pub fn declares_waiting(class: &ModelClass) -> bool {
-    DATE_FIELDS_WAITING
-        .iter()
-        .any(|(model, _)| *model == class.name)
-}
-
-/// Whether the value holds an instance of a model that leaves out a field of
-/// `DATE_FIELDS_WAITING`: such an instance differs from the reference's (the field is
-/// missing), an instance of the same class without one does not.
-pub fn value_waits(value: &Value) -> bool {
-    match value {
-        Value::Model(model) => {
-            declares_waiting(&model.class) || model.dict.iter().any(|(_, v)| value_waits(v))
-        }
-        Value::List(items) | Value::Tuple(items) => items.iter().any(value_waits),
-        Value::Dict(dict) => dict.iter().any(|(_, v)| value_waits(v)),
-        _ => false,
-    }
-}
-
-/// Whether an input of the type reaches a field of `DATE_FIELDS_WAITING` (a key of a dict
-/// validated as the model) or a model of `DATE_MODELS_WAITING` (a dict or an instance
-/// validated as it): the port validates it otherwise than the reference.
-pub fn input_waits(annotation: &Type, data: &Value) -> bool {
-    match (annotation, data) {
-        (Type::Model(class), Value::Dict(dict)) => {
-            DATE_MODELS_WAITING.contains(&class.name.as_str())
-                || dict.iter().any(|(key, value)| {
-                    let Value::Str(key) = key else {
-                        return false;
-                    };
-                    DATE_FIELDS_WAITING.contains(&(class.name.as_str(), key.as_str()))
-                        || class
-                            .field(key)
-                            .is_some_and(|field| input_waits(&field.annotation, value))
-                })
-        }
-        (Type::Model(class), Value::Model(_)) => DATE_MODELS_WAITING.contains(&class.name.as_str()),
-        (Type::Optional(inner) | Type::Annotated(inner, _), _) => input_waits(inner, data),
-        (Type::Union(items), _) => items.iter().any(|item| input_waits(item, data)),
-        (
-            Type::List(inner) | Type::Set(inner) | Type::TupleOf(inner),
-            Value::List(items) | Value::Tuple(items),
-        ) => items.iter().any(|item| input_waits(inner, item)),
-        (Type::Dict(_, inner), Value::Dict(dict)) => {
-            dict.iter().any(|(_, value)| input_waits(inner, value))
-        }
-        _ => false,
-    }
-}
-
-/// The value of a JSON text as `json.loads` gives it, `None` for text that is no JSON.
-fn json_loads(text: &str) -> Option<Value> {
-    fn convert(json: &JsonValue) -> Value {
-        match json {
-            JsonValue::Null => Value::None,
-            JsonValue::Bool(flag) => Value::Bool(*flag),
-            JsonValue::Int(int) => Value::Int(int.clone()),
-            JsonValue::Float(float) => Value::Float(*float),
-            JsonValue::Str(text) => Value::Str(text.clone()),
-            JsonValue::Array(items) => Value::List(items.iter().map(convert).collect()),
-            JsonValue::Object(entries) => {
-                let mut dict = Dict::new();
-                for (key, value) in entries {
-                    dict.insert(Value::from(key.as_str()), convert(value));
-                }
-                Value::Dict(dict)
-            }
-        }
-    }
-    pyjson::parse(text).ok().map(|json| convert(&json))
-}
-
-/// The input of a recorded call as a value: decoded (kind `python`) or parsed (`json`).
-fn input_value(data: &Golden, kind: &str) -> Value {
-    match kind {
-        "python" => decode(data, registry()),
-        _ => data
-            .as_str()
-            .ok()
-            .and_then(json_loads)
-            .unwrap_or(Value::None),
-    }
-}
-
-/// The reason of a skipped call whose outcome holds an instance without its date field.
-const WAITING: &str = "DATE FIELDS WAITING: the instance holds a model without its date field";
-
-/// The reason of a skipped call whose input reaches a field or model that waits.
-const WAITING_INPUT: &str =
-    "DATE FIELDS WAITING: the input reaches a date field or a model the port does not declare";
-
-/// The reason of a skipped assignment to the ClassVar `config` of a settings model.
-const WAITING_CLASSVAR: &str = "WAITING (eos-pydantic): ClassVar metadata, the AttributeError \
-     of an assignment to the ClassVar `config` of a settings model";
-
-/// The entry `key` of a recorded result that is a dict.
-fn recorded_entry<'a>(call: &'a Call, key: &str) -> Option<&'a Golden> {
-    call.result()
-        .and_then(|result| result.as_map().ok())
-        .and_then(|map| map.get(key))
-}
-
-/// Whether a recorded value (a golden value, or the JSON text of a dump) holds a key
-/// named as a field of `DATE_FIELDS_WAITING`.
-fn holds_waiting_field(value: &Golden) -> bool {
-    fn json_holds(json: &JsonValue) -> bool {
-        match json {
-            JsonValue::Array(items) => items.iter().any(json_holds),
-            JsonValue::Object(entries) => entries
-                .iter()
-                .any(|(key, value)| is_waiting_name(key) || json_holds(value)),
-            _ => false,
-        }
-    }
-    match value {
-        Golden::Map(map) => map
-            .iter()
-            .any(|(key, value)| is_waiting_name(key) || holds_waiting_field(value)),
-        Golden::List(items) => items.iter().any(holds_waiting_field),
-        Golden::Str(text) => pyjson::parse(text).is_ok_and(|json| json_holds(&json)),
-        _ => false,
-    }
-}
-
-/// Whether `name` is the name of a field of `DATE_FIELDS_WAITING`.
-fn is_waiting_name(name: &str) -> bool {
-    DATE_FIELDS_WAITING.iter().any(|(_, field)| *field == name)
-}
-
-/// Whether a recorded outcome is a success (`{"ok": ...}`).
-fn recorded_ok(call: &Call) -> bool {
-    call.result()
-        .and_then(|result| result.as_map().ok())
-        .is_some_and(|map| map.contains_key("ok"))
-}
-
-// --------------------------------------------------------------------------------------
 // Raised exceptions
 // --------------------------------------------------------------------------------------
 
@@ -548,21 +381,12 @@ fn with_private(value: Value) -> Value {
     }
 }
 
-/// Compares the outcome of a validation, or skips a success that holds an instance of a
-/// model without its date field after checking that the port succeeds too.
+/// Compare validation results including the full model.
 fn compare_validation(
     call: &Call,
     result: Result<Value, ModelError>,
-    waits: impl Fn(&Value) -> bool,
     ok: impl Fn(&Value) -> Golden,
 ) -> Result<(), eos_parity::Mismatch> {
-    if recorded_ok(call)
-        && let Ok(instance) = &result
-        && waits(instance)
-    {
-        call.skip(WAITING);
-        return Ok(());
-    }
     match result {
         Ok(instance) => call.compare_result(Golden::map([("ok", ok(&instance))])),
         Err(ModelError::Validation(error)) => {
@@ -578,12 +402,8 @@ pub fn replay_validate(name: &str) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         let class = registry().model(str_arg(call, "model")?);
         let (data, kind) = (call.arg("data")?, str_arg(call, "kind")?);
-        if input_waits(&Type::Model(Arc::clone(class)), &input_value(data, kind)) {
-            call.skip(WAITING_INPUT);
-            continue;
-        }
         let result = validated(class, data, kind);
-        report.add(compare_validation(call, result, value_waits, |instance| {
+        report.add(compare_validation(call, result, |instance| {
             instance_outcome(instance, registry())
         }));
     }
@@ -598,18 +418,8 @@ pub fn replay_validate_field(name: &str) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         let class = registry().model(str_arg(call, "model")?);
         let field = str_arg(call, "field")?;
-        if DATE_FIELDS_WAITING.contains(&(class.name.as_str(), field)) {
-            call.skip("DATE FIELDS WAITING: the field is not declared");
-            continue;
-        }
         let value = call.arg("value")?;
         let kind = str_arg(call, "kind")?;
-        let mut input = Dict::new();
-        input.insert(Value::from(field), input_value(value, kind));
-        if input_waits(&Type::Model(Arc::clone(class)), &Value::Dict(input)) {
-            call.skip(WAITING_INPUT);
-            continue;
-        }
         let result = match kind {
             "python" => {
                 let mut data = Dict::new();
@@ -622,73 +432,27 @@ pub fn replay_validate_field(name: &str) -> Result<(), Error> {
                 None,
             ),
         };
-        // Only the field is returned: the call waits when that value holds an instance
-        // without its date field, not when another field of the instance does.
         let field_of = |instance: &Value| match instance {
             Value::Model(model) => model.get(field).cloned().expect("the field"),
             _ => panic!("not a model"),
         };
-        report.add(compare_validation(
-            call,
-            result,
-            |instance| value_waits(&field_of(instance)),
-            |instance| encode(&field_of(instance)),
-        ));
+        report.add(compare_validation(call, result, |instance| {
+            encode(&field_of(instance))
+        }));
     }
     report.finish();
     Ok(())
 }
 
-/// Replays `assign(model, data, field, value)`; a model that waits for date fields is
-/// skipped (its state differs) after checking the kind of the outcome.
+/// Replay assignments including the resulting instance state.
 pub fn replay_assign(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let class = registry().model(str_arg(call, "model")?);
         let (data, field) = (call.arg("data")?, str_arg(call, "field")?);
         let value = decode(call.arg("value")?, registry());
-        let reaches =
-            |declared: &eos_pydantic::schema::ModelField| input_waits(&declared.annotation, &value);
-        if input_waits(
-            &Type::Model(Arc::clone(class)),
-            &input_value(data, "python"),
-        ) || DATE_FIELDS_WAITING.contains(&(class.name.as_str(), field))
-            || class.field(field).is_some_and(reaches)
-        {
-            call.skip(WAITING_INPUT);
-            continue;
-        }
-        if field == "config" && !PLAIN_MODELS.contains(&class.name.as_str()) {
-            // WAITING (eos-pydantic): ClassVar metadata. `SettingsBaseModel.config` is a
-            // ClassVar; Python raises AttributeError "'config' is a ClassVar of `X` and
-            // cannot be set on an instance. ..." (recorded for every settings model), the
-            // port has no ClassVar to name and answers as for any undeclared name.
-            call.skip(WAITING_CLASSVAR);
-            continue;
-        }
         let mut instance = validated(class, data, "python").expect("valid data");
         let result = model::setattr(&mut instance, field, value);
-        if value_waits(&instance) {
-            // The state holds an instance without its date field; the outcome of the
-            // assignment itself (an exception, the errors) does not.
-            match result {
-                Err(ModelError::Raised(error)) => report.add(call.compare_raised(&raised(&error))),
-                Ok(()) => report.add(call.compare_result_entry("ok", Golden::Bool(true))),
-                // The errors of a model validator hold the instance as their input.
-                Err(ModelError::Validation(_))
-                    if recorded_entry(call, "error").is_some_and(holds_waiting_field) =>
-                {
-                    call.skip_result_entry("error", WAITING);
-                }
-                Err(ModelError::Validation(error)) => {
-                    report.add(call.compare_result_entry("error", error_outcome(&error)));
-                }
-            }
-            if call.raised().is_none() {
-                call.skip_result_entry("state", WAITING);
-            }
-            continue;
-        }
         let state = instance_outcome(&instance, registry());
         let outcome = match result {
             Ok(()) => Ok(Golden::map([("ok", Golden::Bool(true)), ("state", state)])),
@@ -711,15 +475,7 @@ pub fn replay_dump(name: &str) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         let class = registry().model(str_arg(call, "model")?);
         let data = call.arg("data")?;
-        if input_waits(
-            &Type::Model(Arc::clone(class)),
-            &input_value(data, "python"),
-        ) {
-            call.skip(WAITING_INPUT);
-            continue;
-        }
         let instance = validated(class, data, "python").expect("valid data");
-        let waits = value_waits(&instance);
         let mut args = DumpArgs::default();
         let mut indent = None;
         for (key, value) in call.arg("options")?.as_map()? {
@@ -743,23 +499,10 @@ pub fn replay_dump(name: &str) -> Result<(), Error> {
         }
         let python = core::model_dump(&instance, &args).map(|value| encode(&value));
         let json = core::model_dump_json(&instance, &args, indent).map(Golden::Str);
-        if !waits {
-            report.add(call.compare_result(Golden::map([
-                ("python", attempt(python)),
-                ("json", attempt(json)),
-            ])));
-            continue;
-        }
-        // The instance lacks a date field: a dump is compared where the recorded one holds
-        // no such field (left out by `exclude_unset` or `exclude_defaults`, or an
-        // exception), skipped where it holds one.
-        for (key, actual) in [("python", attempt(python)), ("json", attempt(json))] {
-            if recorded_entry(call, key).is_some_and(holds_waiting_field) {
-                call.skip_result_entry(key, WAITING);
-            } else {
-                report.add(call.compare_result_entry(key, actual));
-            }
-        }
+        report.add(call.compare_result(Golden::map([
+            ("python", attempt(python)),
+            ("json", attempt(json)),
+        ])));
     }
     report.finish();
     Ok(())
@@ -807,28 +550,8 @@ fn plain_dump(
     Ok(())
 }
 
-/// The validator lists of the reference that name a validator the port leaves out with
-/// its date field: `PresenceZoneSettings._valid_windows`, `PresenceAbsence.validate_period`.
-const WAITING_VALIDATORS: [(&str, &str); 2] = [
-    ("PresenceZoneSettings", "field_validators"),
-    ("PresenceAbsence", "model_validators"),
-];
-
-/// Whether a factory of the model builds a value that holds an instance without its date
-/// field (the fixed price settings that `ElecPriceCommonSettings` nests).
-fn factory_waits(class: &ModelClass) -> bool {
-    class.fields.iter().any(|field| match &field.field.default {
-        eos_pydantic::schema::Default::Factory(factory, _) => {
-            factory().is_ok_and(|value| value_waits(&value))
-        }
-        _ => false,
-    })
-}
-
 /// Replays `describe(model)`: the field descriptions, the configuration, the validators
-/// and the docstring. The fields of a model that waits for date fields are compared
-/// without the values of their factories (a factory of a nested model builds an
-/// instance that differs).
+/// and the docstring.
 pub fn replay_describe(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
@@ -836,40 +559,8 @@ pub fn replay_describe(name: &str) -> Result<(), Error> {
         let Golden::Map(mut description) = common::describe::description(class) else {
             panic!("a description is a map");
         };
-        let Some(Golden::List(fields)) = description.get("fields").cloned() else {
-            panic!("a description has fields");
-        };
-        let without: Vec<Golden> = fields
-            .into_iter()
-            .map(|field| {
-                let Golden::Map(mut field) = field else {
-                    panic!("a field description is a map");
-                };
-                field.insert("factory", Golden::Null);
-                Golden::Map(field)
-            })
-            .collect();
-        description.insert("fields_without_factory_values", Golden::List(without));
         description.insert("doc", Golden::Str(class.doc.clone().unwrap_or_default()));
-        // The target leaves the fields of `DATE_FIELDS_WAITING` out of
-        // `fields_without_factory_values`. `fields` differs where the model leaves out such
-        // a field or a factory builds an instance without one; a validator list where it
-        // names a validator of the reference that waits (`// WAITING` at its place).
-        let fields_wait = declares_waiting(class) || factory_waits(class);
-        for (key, value) in description.iter() {
-            let waits = match key.as_str() {
-                "fields" => fields_wait,
-                "field_validators" | "model_validators" => {
-                    WAITING_VALIDATORS.contains(&(class.name.as_str(), key.as_str()))
-                }
-                _ => false,
-            };
-            if waits {
-                call.skip_result_entry(key, WAITING);
-            } else {
-                report.add(call.compare_result_entry(key, value.clone()));
-            }
-        }
+        report.add(call.compare_result(Golden::Map(description)));
     }
     report.finish();
     Ok(())
@@ -1054,7 +745,7 @@ pub fn replay_validate_power(name: &str) -> Result<(), Error> {
         let mut data = Dict::new();
         data.insert(Value::from(str_arg(call, "field")?), power_value(call)?);
         let result = model::model_validate(class, &Value::Dict(data), None);
-        report.add(compare_validation(call, result, value_waits, |instance| {
+        report.add(compare_validation(call, result, |instance| {
             instance_outcome(instance, registry())
         }));
     }
@@ -1087,19 +778,12 @@ pub fn replay_assign_power(name: &str) -> Result<(), Error> {
 }
 
 /// Replays `computed(model, data)`: each computed field of the validated instance on its
-/// own. The computed fields read no date field, so an instance that lacks one is compared.
+/// own.
 pub fn replay_computed(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let class = registry().model(str_arg(call, "model")?);
         let data = call.arg("data")?;
-        if input_waits(
-            &Type::Model(Arc::clone(class)),
-            &input_value(data, "python"),
-        ) {
-            call.skip(WAITING_INPUT);
-            continue;
-        }
         let Value::Model(instance) = validated(class, data, "python").expect("valid data") else {
             panic!("not a model");
         };

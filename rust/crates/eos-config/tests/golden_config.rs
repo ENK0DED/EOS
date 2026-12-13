@@ -67,7 +67,7 @@ fn raised(world: &World, error: &ConfigError) -> Golden {
 
 /// The runtime settings as the recording writes them: a model as its fields without the
 /// computed ones and its class as `__model__`.
-fn plain(value: &Value) -> Value {
+fn plain(config: &ConfigEos, value: &Value) -> Value {
     match value {
         Value::Model(instance) => {
             let options = eos_pydantic::serialize::DumpOptions {
@@ -86,10 +86,12 @@ fn plain(value: &Value) -> Value {
             Value::Dict(Dict::from_str_pairs(pairs))
         }
         Value::Dict(dict) => Value::Dict(Dict::from_str_pairs(
-            dict.iter().map(|(k, v)| (k.str(), plain(v))).collect(),
+            dict.iter()
+                .map(|(k, v)| (k.str(), plain(config, v)))
+                .collect(),
         )),
-        Value::List(items) => Value::List(items.iter().map(plain).collect()),
-        other => eos_pydantic::serialize::to_jsonable_python(other).unwrap_or(Value::None),
+        Value::List(items) => Value::List(items.iter().map(|v| plain(config, v)).collect()),
+        other => config.value_json_data(other).expect("a JSON value"),
     }
 }
 
@@ -135,126 +137,6 @@ fn write(world: &World, name: &str, text: &str) {
 
 fn json_text(world: &World, value: &Value) -> Golden {
     Golden::Str(world.rooted_out(&dumps(value)))
-}
-
-/// WAITING (eos-timewindow-model, pandas dates): the fields the base crates leave out
-/// (`eos_providersettings::DATE_FIELDS_WAITING`, the time windows and dates of
-/// `eos-devsettings`). Python writes them, the port cannot.
-const WAITING_FIELDS: &[&str] = &[
-    "elecprice_marketprice_amt_kwh",
-    "consumption_amt_kwh",
-    "consumption_percent_amt",
-    "feedin_amt_kwh",
-    "feedin_percent_amt",
-    "feed_in_tariff_amt_kwh",
-    "ignore_windows",
-    "capacity_estimate",
-    "time_windows",
-    "cycle_time_windows",
-    "reserve_soc_time_windows",
-    "min_soc_deadline_datetime",
-    "charge_start_datetime",
-    "earliest_start_datetime",
-    "deadline_datetime",
-];
-
-/// Whether the value holds a field of [`WAITING_FIELDS`].
-fn holds_waiting(value: &Value) -> bool {
-    let mut stack = vec![value];
-    while let Some(value) = stack.pop() {
-        match value {
-            Value::Dict(dict) => {
-                for (key, item) in dict.iter() {
-                    if WAITING_FIELDS.contains(&key.str().as_str()) {
-                        return true;
-                    }
-                    stack.push(item);
-                }
-            }
-            Value::List(items) => stack.extend(items.iter()),
-            _ => {}
-        }
-    }
-    false
-}
-
-/// The value without the [`WAITING_FIELDS`] and without empty dicts: the port leaves a
-/// dict empty where Python has a waiting field in it, so that empty dicts cannot be
-/// compared in such a result.
-fn without_waiting(value: &Value) -> Option<Value> {
-    match value {
-        Value::Dict(dict) => {
-            let mut kept = Dict::new();
-            for (key, item) in dict.iter() {
-                if WAITING_FIELDS.contains(&key.str().as_str()) {
-                    continue;
-                }
-                if let Some(item) = without_waiting(item) {
-                    kept.insert(key.clone(), item);
-                }
-            }
-            (!kept.is_empty()).then_some(Value::Dict(kept))
-        }
-        Value::List(items) => Some(Value::List(
-            items.iter().filter_map(without_waiting).collect(),
-        )),
-        other => Some(other.clone()),
-    }
-}
-
-/// A JSON text of a result as its data, where it is a dict or a list.
-fn json_data(golden: &Golden) -> Option<Value> {
-    let text = golden.as_str().ok()?;
-    match pyjson::loads(text) {
-        Ok(value @ (Value::Dict(_) | Value::List(_))) => Some(value),
-        _ => None,
-    }
-}
-
-/// Whether a result holds a JSON text with a field of [`WAITING_FIELDS`].
-fn golden_holds_waiting(golden: &Golden) -> bool {
-    match golden {
-        Golden::List(items) => items.iter().any(golden_holds_waiting),
-        Golden::Map(map) => map.iter().any(|(_, item)| golden_holds_waiting(item)),
-        other => json_data(other).is_some_and(|value| holds_waiting(&value)),
-    }
-}
-
-/// A result with its JSON texts decoded, without the [`WAITING_FIELDS`] and empty dicts.
-fn golden_without_waiting(golden: &Golden) -> Golden {
-    if let Golden::List(items) = golden {
-        return Golden::List(items.iter().map(golden_without_waiting).collect());
-    }
-    if let Golden::Map(map) = golden {
-        return Golden::map(
-            map.iter()
-                .map(|(key, item)| (key.clone(), golden_without_waiting(item))),
-        );
-    }
-    match json_data(golden) {
-        Some(value) => Golden::map([(
-            "json",
-            encode(&without_waiting(&value).unwrap_or(Value::Dict(Dict::new()))),
-        )]),
-        None => golden.clone(),
-    }
-}
-
-/// Compares a result with the recorded one; where the recorded one holds a field of
-/// [`WAITING_FIELDS`], both without these fields and empty dicts (the call ticked off).
-fn compare_waiting(report: &mut Report, call: &Call, actual: Result<Golden, Exc>) {
-    if let (Some(expected), Ok(actual)) = (call.result(), &actual)
-        && golden_holds_waiting(expected)
-    {
-        report.add(compare_identical(
-            &format!("{} result without the waiting fields", call.place()),
-            &golden_without_waiting(expected),
-            &golden_without_waiting(actual),
-        ));
-        call.skip("WAITING (eos-timewindow-model): compared without the time-window fields");
-        return;
-    }
-    report.add(call.compare_outcome(actual));
 }
 
 /// One step of a session.
@@ -349,7 +231,7 @@ fn step(
             ),
             (
                 "runtime",
-                Golden::Str(world.rooted_out(&dumps(&plain(config.runtime_settings())))),
+                Golden::Str(world.rooted_out(&dumps(&plain(config, config.runtime_settings())))),
             ),
             (
                 "config_file_path",
@@ -465,12 +347,23 @@ fn session(call: &Call) -> Result<Golden, Error> {
     Ok(Golden::List(results))
 }
 
+/// Device dates are serialized in the recorder's process timezone.
+fn recorded_time<T>(f: impl FnOnce() -> T) -> T {
+    use eos_time::context::{Clock, Context, Environ, with_context};
+    let ctx = Context::new(
+        eos_time::tzdb::TzSource::System,
+        Environ::tz("UTC"),
+        Clock::System,
+    );
+    with_context(ctx, f)
+}
+
 /// Replays the sessions of a case.
 fn sessions(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        let actual = session(call)?;
-        compare_waiting(&mut report, call, Ok(actual));
+        let actual = recorded_time(|| session(call))?;
+        report.add(call.compare_result(actual));
     }
     report.finish();
     Ok(())
@@ -507,12 +400,10 @@ fn migrate_file_data() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("config/migrate/migrate_file_data")?.calls {
         let data = decode(call.arg("config_data")?);
-        let result = configmigrate::migrate_file_data(config.classes(), &data, support::VERSION);
-        compare_waiting(
-            &mut report,
-            call,
-            result.map(|v| Golden::Str(dumps(&v))).map_err(Exc),
-        );
+        let result = recorded_time(|| {
+            configmigrate::migrate_file_data(config.classes(), &data, support::VERSION)
+        });
+        report.add(call.compare_outcome(result.map(|v| Golden::Str(dumps(&v))).map_err(Exc)));
     }
     report.finish();
     Ok(())
@@ -699,9 +590,8 @@ fn rest_config_answers() {
                 let expected = rest_body(exchange);
                 let actual = pyjson::loads(&world.rooted_out(&dumps(&answer))).expect("JSON");
                 let actual = masked_like(&expected, &actual);
-                let strip =
-                    |v: &Value| encode(&without_waiting(v).unwrap_or(Value::Dict(Dict::new())));
-                if let Err(mismatch) = compare_identical(&what, &strip(&expected), &strip(&actual))
+                if let Err(mismatch) =
+                    compare_identical(&what, &encode(&expected), &encode(&actual))
                 {
                     mismatches.push(mismatch.to_string());
                 }

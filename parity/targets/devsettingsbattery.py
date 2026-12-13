@@ -50,17 +50,8 @@ from parity import devsettingscodec as codec
 from parity.case import Case
 from parity.pydanticcodec import decode, encode
 
-WAITING: dict[str, tuple[str, ...]] = {
-    "BatteriesCommonSettings": (
-        "capacity_estimate",
-        "min_soc_deadline_datetime",
-        "charge_start_datetime",
-        "reserve_soc_time_windows",
-    )
-}
 REGISTRY = codec.Registry(
     [BatteryProfileAdjustment, BatteryCapacityEstimationSettings, BatteriesCommonSettings],
-    waiting=WAITING,
 )
 KINDS = ("python", "strict", "json", "json_strict")
 

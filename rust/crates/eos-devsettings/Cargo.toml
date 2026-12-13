@@ -12,6 +12,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-time.workspace = true
+eos-timewindow-model.workspace = true
+eos-pydantic-time.workspace = true
 eos-models.workspace = true
 eos-numeric.workspace = true
 eos-profile.workspace = true

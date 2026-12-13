@@ -215,15 +215,20 @@ dependencies = [
 name = "eos-config"
 version = "0.0.0"
 dependencies = [
+ "eos-cache",
  "eos-commonsettings",
  "eos-coremodel",
+ "eos-data",
+ "eos-database",
  "eos-devsettings",
  "eos-numeric",
  "eos-parity",
  "eos-profile",
  "eos-providersettings",
  "eos-pydantic",
+ "eos-pydantic-time",
  "eos-settings",
+ "eos-thermal",
  "eos-time",
 ]
 
@@ -295,6 +300,9 @@ dependencies = [
  "eos-profile",
  "eos-pvlib",
  "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-time",
+ "eos-timewindow-model",
  "num-bigint",
  "num-traits",
 ]
@@ -595,7 +603,9 @@ dependencies = [
  "eos-numeric",
  "eos-parity",
  "eos-pydantic",
+ "eos-pydantic-time",
  "eos-time",
+ "eos-timewindow-model",
  "num-bigint",
 ]
 

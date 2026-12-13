@@ -33,6 +33,7 @@ pub fn settings_base(name: &str) -> ModelBuilder {
 #[must_use]
 pub fn settings_base_with(name: &str, config: Config) -> ModelBuilder {
     ModelBuilder::new(name)
+        .class_var("config")
         .config(config)
         .try_private_attr("_uuid", || instance_uuid().map(Value::from))
 }
@@ -364,5 +365,23 @@ impl<S: ?Sized> ClassRegistry<S> {
         let class = declare();
         entries.push((Arc::clone(service), Arc::clone(&class)));
         class
+    }
+}
+
+/// The battery and appliance before validators accept the normal EOS date inputs.
+pub(crate) fn transform_to_datetime(value: &Value) -> Result<Value, FnError> {
+    use eos_pydantic_time::value::{fn_error, to_input};
+    use eos_time::datetimeutil::{Formatted, Input, to_datetime};
+
+    if matches!(value, Value::None) {
+        return Ok(Value::None);
+    }
+    let input = to_input(value)
+        .ok_or_else(|| value_error(format!("Unsupported date input type: {}", value.repr())))?;
+    match to_datetime(&input, &Input::None, &Input::None, false, false)
+        .map_err(|error| fn_error(&error))?
+    {
+        Formatted::Value(dt) => Ok(eos_pydantic_time::objects::from_datetime(dt)),
+        Formatted::Text(text) => Ok(Value::Str(text)),
     }
 }

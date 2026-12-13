@@ -56,6 +56,11 @@ impl Environment for FixedEnvironment {
 /// WAITING (eos-cache): the configuration and the registry of `core/coreabc.py` are ported
 /// in other packages; until they are, the caller that owns the configuration implements this.
 pub trait SettingsConfig: Send + Sync {
+    /// Directory for device profiles in this configuration, when available.
+    fn data_folder_path(&self) -> Option<std::path::PathBuf> {
+        None
+    }
+
     /// `config.general.data_output_path`: a `pathlib.Path` value
     /// (`eos_pydantic::ext::PathObject`), `None`, or the exception the access raises.
     ///

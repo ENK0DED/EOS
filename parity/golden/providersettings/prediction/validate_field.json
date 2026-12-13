@@ -5920,9 +5920,8 @@
     "value": 0,
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:00+00:00"]
    }
   },
   {
@@ -5933,9 +5932,8 @@
     "value": "0",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:00+00:00"]
    }
   },
   {
@@ -5946,9 +5944,8 @@
     "value": 1,
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:01+00:00"]
    }
   },
   {
@@ -5959,9 +5956,8 @@
     "value": "1",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:01+00:00"]
    }
   },
   {
@@ -5972,9 +5968,8 @@
     "value": -1,
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1969, 12, 31, 23, 59, 59, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1969-12-31 23:59:59+00:00"]
    }
   },
   {
@@ -5985,9 +5980,8 @@
     "value": "-1",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1969, 12, 31, 23, 59, 59, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1969-12-31 23:59:59+00:00"]
    }
   },
   {
@@ -6059,9 +6053,8 @@
     "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, 1, 500000, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:01.500000+00:00"]
    }
   },
   {
@@ -6072,9 +6065,8 @@
     "value": "1.5",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, 1, 500000, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:01.500000+00:00"]
    }
   },
   {
@@ -6085,9 +6077,8 @@
     "value": {"$f64": "8000000000000000", "repr": "-0.0"},
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:00+00:00"]
    }
   },
   {
@@ -6098,9 +6089,8 @@
     "value": "-0.0",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:00+00:00"]
    }
   },
   {
@@ -6303,9 +6293,8 @@
     "value": "1",
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:01+00:00"]
    }
   },
   {
@@ -6316,9 +6305,8 @@
     "value": "\"1\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=TzInfo(0))"
+   "result": {
+    "ok": ["datetime", "1970-01-01 00:00:01+00:00"]
    }
   },
   {
@@ -7079,9 +7067,8 @@
     "value": "2026-12-24T08:00:00+01:00",
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   "result": {
+    "ok": ["datetime", "2026-12-24 08:00:00+01:00"]
    }
   },
   {
@@ -7092,9 +7079,8 @@
     "value": "\"2026-12-24T08:00:00+01:00\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   "result": {
+    "ok": ["datetime", "2026-12-24 08:00:00+01:00"]
    }
   },
   {
@@ -35782,9 +35768,22 @@
     ],
     "kind": "python"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   "result": {
+    "ok": [
+     "list",
+     [
+      "model",
+      "PresenceAbsence",
+      {
+       "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+       "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "start"],
+      null
+     ]
+    ]
    }
   },
   {
@@ -35795,9 +35794,22 @@
     "value": "[{\"start\": \"2026-12-24T08:00:00+01:00\", \"end\": \"2026-12-28T18:00:00+01:00\"}]",
     "kind": "json"
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   "result": {
+    "ok": [
+     "list",
+     [
+      "model",
+      "PresenceAbsence",
+      {
+       "start": ["datetime", "2026-12-24 08:00:00+01:00"],
+       "end": ["datetime", "2026-12-28 18:00:00+01:00"],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "start"],
+      null
+     ]
+    ]
    }
   },
   {

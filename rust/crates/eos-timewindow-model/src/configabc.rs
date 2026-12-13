@@ -181,10 +181,8 @@ fn day_name_refs(names: &DayNames) -> [&str; 7] {
 }
 
 /// `class <name>(SettingsBaseModel)`: `PydanticBaseModel` with its config and `_uuid`.
-// WAITING (eos-commonsettings): `SettingsBaseModel` is `PydanticBaseModel` with the class
-// variable `config` (the `ConfigEOS` of `ConfigMixin`), which no time window reads.
 pub fn settings_base_model(name: &str) -> ModelBuilder {
-    pydantic_base_model(name).module(MODULE)
+    pydantic_base_model(name).class_var("config").module(MODULE)
 }
 
 /// `json_schema_extra={"description": ..., "examples": [...]}`.

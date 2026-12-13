@@ -1,0 +1,208 @@
+//! Exercise the public server constructor and the REST and Python assignment APIs.
+
+mod support;
+
+use std::sync::Arc;
+
+use eos_config::config::{ConfigEos, Host, Inputs, SystemHost};
+use eos_config::error::{Error, class_of};
+use eos_coremodel::pyjson::loads;
+use eos_pydantic::errors::LocItem;
+use eos_pydantic::value::{Dict, Value};
+use support::World;
+
+fn inputs(world: &World) -> Inputs {
+    world.inputs(
+        vec![
+            ("EOS_DIR".into(), world.text.clone()),
+            ("EOS_CONFIG_DIR".into(), world.text.clone()),
+        ],
+        Dict::new(),
+    )
+}
+
+#[test]
+fn live_settings_survive_a_restart_without_saving_environment_overrides() {
+    let world = World::new("live");
+    let mut startup = inputs(&world);
+    startup
+        .environ
+        .push(("EOS_CACHE__CLEANUP_INTERVAL".into(), "45".into()));
+    let mut config = ConfigEos::live(startup, &Dict::new()).unwrap();
+    let sections = config.sections();
+    assert!(Arc::ptr_eq(
+        &sections.cache,
+        &eos_cache::cachesettings::cache_common_settings()
+    ));
+    assert!(Arc::ptr_eq(
+        &sections.database,
+        eos_database::settings::database_common_settings()
+    ));
+    assert!(Arc::ptr_eq(
+        &sections.thermal,
+        eos_thermal::thermalsettings::thermal_common_settings()
+    ));
+    assert!(
+        config
+            .scoped(|| sections.battery_profiles.get("generic-lfp"))
+            .is_ok()
+    );
+    assert_eq!(
+        config
+            .get_nested_value("cache/cleanup_interval")
+            .unwrap()
+            .repr(),
+        "45.0"
+    );
+    let fee = "elecfee/elecfeefixed/consumption_amt_kwh/windows";
+    let windows = loads(r#"[{"start_time":"10:00","end_time":"11:00","value":0.1}]"#).unwrap();
+    config.set_nested_value_detailed(fee, &windows).unwrap();
+    config
+        .set_nested_value(&format!("{fee}/0/value"), &Value::Float(0.25))
+        .unwrap();
+    config.autosave().unwrap();
+
+    let reloaded = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    assert!(reloaded.load_error().is_none());
+    assert_eq!(
+        reloaded
+            .get_nested_value(&format!("{fee}/0/value"))
+            .unwrap()
+            .repr(),
+        "0.25"
+    );
+    assert_eq!(
+        reloaded
+            .get_nested_value("cache/cleanup_interval")
+            .unwrap()
+            .repr(),
+        "300.0"
+    );
+    assert_eq!(
+        std::fs::read_to_string(world.root.join("EOS.config.json")).unwrap(),
+        config.to_config_json().unwrap()
+    );
+    assert!(reloaded.to_json_data().is_ok());
+    let stamp = SystemHost.timestamp();
+    assert!(stamp.len() == 14 && stamp.bytes().all(|b| b.is_ascii_digit()));
+}
+
+#[test]
+fn detailed_errors_keep_the_cause_and_both_setters_roll_back() {
+    let world = World::new("cause");
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let generation = config.settings_generation();
+    let original = config.to_config_json().unwrap();
+    let invalid = loads(r#"[{"end":"2026-03-20"}]"#).unwrap();
+    let path = "presence/absences";
+    let legacy = config.set_nested_value(path, &invalid).unwrap_err();
+    assert_eq!(class_of(&legacy), "ValueError");
+    assert!(legacy.to_string().contains("Error updating model"));
+    let error = config
+        .set_nested_value_detailed(path, &invalid)
+        .unwrap_err();
+    let Error::Validation(validation) = error else {
+        panic!("{error}")
+    };
+    assert_eq!(validation.errors.len(), 1);
+    let line = &validation.errors[0];
+    assert_eq!(line.kind.type_name, "missing");
+    assert_eq!(
+        line.loc,
+        [
+            LocItem::Str("absences".into()),
+            LocItem::Int(0),
+            LocItem::Str("start".into())
+        ]
+    );
+    // Python invalidates settings caches in a finally block after each attempt.
+    assert_eq!(config.settings_generation(), generation + 2);
+    assert_eq!(config.to_config_json().unwrap(), original);
+}
+
+#[test]
+fn invalid_nested_models_and_references_cannot_be_saved() {
+    let world = World::new("invalid");
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let original = config.to_config_json().unwrap();
+    for (json, field) in [
+        (r#"{"database":{"provider":"absent"}}"#, "provider"),
+        (r#"{"cache":{"cleanup_interval":1}}"#, "cleanup_interval"),
+        (
+            r#"{"thermal":{"zones":{"desk":{"zone_id":"desk","presence_area_id":"unknown"}}}}"#,
+            "unknown presence area",
+        ),
+        (
+            r#"{"devices":{"batteries":{"b":{"capacity_estimate":{"start":"2026-02-01","unknown":true}}}}}"#,
+            "capacity_estimate",
+        ),
+        (
+            r#"{"presence":{"zones":{"desk":{"measurement_key":"pir","ignore_windows":[["01:00+02:00","03:00"]]}}}}"#,
+            "ignore_windows",
+        ),
+        (
+            r#"{"presence":{"absences":[{"start":"2026-02-01T10:00Z","end":"2026-02-01T12:00"}]}}"#,
+            "both carry an offset",
+        ),
+        (
+            r#"{"elecfee":{"elecfeefixed":{"feedin_amt_kwh":{"windows":[{"value":0.1,"duration":"1 hour"}]}}}}"#,
+            "start_time",
+        ),
+    ] {
+        let Value::Dict(update) = loads(json).unwrap() else {
+            unreachable!()
+        };
+        let error = config.merge_settings_from_dict(&update).expect_err(json);
+        assert!(error.to_string().contains(field), "{json} {error}");
+        assert_eq!(config.to_config_json().unwrap(), original, "{json}");
+    }
+}
+
+#[test]
+fn profile_store_tracks_the_live_data_folder() {
+    let world = World::new("profiles");
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let data = world.root.join("alternate");
+    let profiles = data.join("profile/battery");
+    std::fs::create_dir_all(&profiles).unwrap();
+    std::fs::copy(
+        std::path::Path::new(&support::package_root())
+            .join("data/profile/battery/generic-lfp.json"),
+        profiles.join("custom.json"),
+    )
+    .unwrap();
+    let custom =
+        |config: &ConfigEos| config.scoped(|| config.sections().battery_profiles.get("custom"));
+    assert!(custom(&config).is_err());
+    config
+        .set_nested_value(
+            "general/data_folder_path",
+            &Value::from(data.to_str().unwrap()),
+        )
+        .unwrap();
+    assert!(custom(&config).is_ok());
+    config.reset_settings().unwrap();
+    assert!(custom(&config).is_err());
+}
+
+#[test]
+fn invalid_current_file_is_rejected_without_overwriting_it() {
+    let world = World::new("invalid-file");
+    let path = world.root.join("EOS.config.json");
+    let input = r#"{"general":{"version":"VERSION"},"devices":{"batteries":{"b":{"capacity_estimate":{"end":"2026-03-20"}}}}}"#.replace("VERSION", support::VERSION);
+    std::fs::write(&path, &input).unwrap();
+    let Err(Error::Validation(validation)) = ConfigEos::live(inputs(&world), &Dict::new()) else {
+        panic!("Expected invalid capacity estimate to stop startup")
+    };
+    assert!(
+        validation
+            .errors
+            .iter()
+            .any(|error| error.kind.type_name == "timezone_aware"
+                && error.loc.ends_with(&[
+                    LocItem::Str("capacity_estimate".into()),
+                    LocItem::Str("end".into())
+                ]))
+    );
+    assert_eq!(std::fs::read_to_string(path).unwrap(), input);
+}

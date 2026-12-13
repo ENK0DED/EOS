@@ -2,12 +2,6 @@
 
 The module is ``devices/settings/homeappliancesettings.py`` with the enums and the load
 validator of ``devices/devicesabc.py`` it uses.
-
-``rust/crates/eos-devsettings`` declares ``HomeApplianceCommonSettings`` on ``eos-pydantic``
-without the fields that wait for other packages: ``cycle_time_windows`` and ``time_windows``
-(``eos-timewindow``), ``earliest_start_datetime`` and ``deadline_datetime``
-(``eos-pydantic-time``). The cases leave these fields unset; the outcomes leave them out
-(``devsettingscodec``).
 """
 
 import json
@@ -26,18 +20,9 @@ from parity import devsettingscodec as codec
 from parity.case import Case
 from parity.pydanticcodec import encode
 
-WAITING: dict[str, tuple[str, ...]] = {
-    "HomeApplianceCommonSettings": (
-        "cycle_time_windows",
-        "time_windows",
-        "earliest_start_datetime",
-        "deadline_datetime",
-    )
-}
 REGISTRY = codec.Registry(
     [HomeApplianceCommonSettings],
     enums=[ConsumerScheduleMode, ConsumerDeadlinePolicy],
-    waiting=WAITING,
 )
 KINDS = ("python", "strict", "json", "json_strict")
 MODEL = "HomeApplianceCommonSettings"

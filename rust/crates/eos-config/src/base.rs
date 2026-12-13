@@ -78,8 +78,7 @@ pub fn extra(description: &str, examples: Option<Vec<Value>>) -> Value {
     Value::Dict(Dict::from_str_pairs(pairs))
 }
 
-/// `getattr(value, name)` of a model, `value.get(name)` of a dict (the stand-ins hold dicts
-/// where Python has models).
+/// `getattr(value, name)` of a model, `value.get(name)` of a dict.
 #[must_use]
 pub fn attr<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
     match value {

@@ -2,8 +2,7 @@
 //! updates), `SettingsEOSDefaults` (every section with its defaults) and `ConfigEOS` (the
 //! configuration), composed from the section classes of the other crates.
 //!
-//! The sections that wait for packages not on the base of this crate are arguments
-//! ([`Sections`]): the join of such a package is the one line that builds its class.
+//! The section classes and their services can be injected through Sections.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -25,13 +24,10 @@ use crate::general::{Context, general_settings};
 #[derive(Clone)]
 pub struct Sections {
     /// `CacheCommonSettings`, see [`crate::waiting::cache_common_settings`].
-    // WAITING (eos-cache): the class of `core/cachesettings.py`.
     pub cache: Arc<ModelClass>,
     /// `DatabaseCommonSettings`, see [`crate::waiting::database_common_settings`].
-    // WAITING (eos-database): the class of `core/database.py`.
     pub database: Arc<ModelClass>,
     /// `ThermalCommonSettings`, see [`crate::waiting::thermal_common_settings`].
-    // WAITING (thermal part 2): the class of `thermal/thermalsettings.py`.
     pub thermal: Arc<ModelClass>,
     /// The battery profiles (`get_profile_store()`).
     pub battery_profiles: Arc<dyn BatteryProfileStore>,

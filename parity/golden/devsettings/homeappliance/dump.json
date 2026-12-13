@@ -55,17 +55,21 @@
      "consumption_wh": 3000,
      "duration_h": 3,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": null,
      "run_started_measurement_key": null,
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
     },
-    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
    }
   },
   {
@@ -91,17 +95,21 @@
      "consumption_wh": 2000,
      "duration_h": 2,
      "num_cycles": 2,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 1,
      "cycles_completed_measurement_key": "washer.cycles",
      "run_started_measurement_key": "washer.started",
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": "DAILY",
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": "STRICT",
      "effective_num_cycles": 2,
      "measurement_keys": ["list", "washer.cycles", "washer.started"]
     },
-    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"cycle_time_windows\":null,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
    }
   },
   {
@@ -127,6 +135,7 @@
      "consumption_wh": null,
      "duration_h": null,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": null,
      "run_started_measurement_key": null,
@@ -139,11 +148,14 @@
      ],
      "load_profile_interval_seconds": 900,
      "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
     },
-    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
+    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
    }
   },
   {
@@ -163,17 +175,21 @@
      "consumption_wh": 3000,
      "duration_h": 3,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": null,
      "run_started_measurement_key": null,
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": "ONCE",
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": "BEST_EFFORT",
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
     },
-    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
    }
   },
   {
@@ -201,17 +217,21 @@
      "consumption_wh": 2000,
      "duration_h": 2,
      "num_cycles": 2,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 1,
      "cycles_completed_measurement_key": "washer.cycles",
      "run_started_measurement_key": "washer.started",
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": "DAILY",
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": "STRICT",
      "effective_num_cycles": 2,
      "measurement_keys": ["list", "washer.cycles", "washer.started"]
     },
-    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"cycle_time_windows\":null,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
    }
   },
   {
@@ -239,6 +259,7 @@
      "consumption_wh": null,
      "duration_h": null,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": null,
      "run_started_measurement_key": null,
@@ -251,11 +272,14 @@
      ],
      "load_profile_interval_seconds": 900,
      "schedule_mode": "ONCE",
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": "BEST_EFFORT",
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
     },
-    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
+    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
    }
   },
   {
@@ -565,17 +589,21 @@
      "consumption_wh": 3000,
      "duration_h": 3,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": null,
      "run_started_measurement_key": null,
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
     },
-    "json": "{\n  \"device_id\": \"dishwasher\",\n  \"consumption_wh\": 3000,\n  \"duration_h\": 3,\n  \"num_cycles\": 1,\n  \"min_cycle_gap_h\": 0,\n  \"cycles_completed_measurement_key\": null,\n  \"run_started_measurement_key\": null,\n  \"load_profile_power_w\": null,\n  \"load_profile_interval_seconds\": null,\n  \"schedule_mode\": \"ONCE\",\n  \"deadline_policy\": \"BEST_EFFORT\",\n  \"effective_num_cycles\": 1,\n  \"measurement_keys\": [\n    \"dishwasher.cycles_completed\",\n    \"dishwasher.run_started_at\"\n  ]\n}"
+    "json": "{\n  \"device_id\": \"dishwasher\",\n  \"consumption_wh\": 3000,\n  \"duration_h\": 3,\n  \"num_cycles\": 1,\n  \"cycle_time_windows\": null,\n  \"min_cycle_gap_h\": 0,\n  \"cycles_completed_measurement_key\": null,\n  \"run_started_measurement_key\": null,\n  \"load_profile_power_w\": null,\n  \"load_profile_interval_seconds\": null,\n  \"schedule_mode\": \"ONCE\",\n  \"time_windows\": null,\n  \"earliest_start_datetime\": null,\n  \"deadline_datetime\": null,\n  \"deadline_policy\": \"BEST_EFFORT\",\n  \"effective_num_cycles\": 1,\n  \"measurement_keys\": [\n    \"dishwasher.cycles_completed\",\n    \"dishwasher.run_started_at\"\n  ]\n}"
    }
   },
   {
@@ -603,17 +631,21 @@
      "consumption_wh": 2000,
      "duration_h": 2,
      "num_cycles": 2,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 1,
      "cycles_completed_measurement_key": "washer.cycles",
      "run_started_measurement_key": "washer.started",
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": "DAILY",
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": "STRICT",
      "effective_num_cycles": 2,
      "measurement_keys": ["list", "washer.cycles", "washer.started"]
     },
-    "json": "{\n  \"device_id\": \"washing_machine\",\n  \"consumption_wh\": 2000,\n  \"duration_h\": 2,\n  \"num_cycles\": 2,\n  \"min_cycle_gap_h\": 1,\n  \"cycles_completed_measurement_key\": \"washer.cycles\",\n  \"run_started_measurement_key\": \"washer.started\",\n  \"load_profile_power_w\": null,\n  \"load_profile_interval_seconds\": null,\n  \"schedule_mode\": \"DAILY\",\n  \"deadline_policy\": \"STRICT\",\n  \"effective_num_cycles\": 2,\n  \"measurement_keys\": [\n    \"washer.cycles\",\n    \"washer.started\"\n  ]\n}"
+    "json": "{\n  \"device_id\": \"washing_machine\",\n  \"consumption_wh\": 2000,\n  \"duration_h\": 2,\n  \"num_cycles\": 2,\n  \"cycle_time_windows\": null,\n  \"min_cycle_gap_h\": 1,\n  \"cycles_completed_measurement_key\": \"washer.cycles\",\n  \"run_started_measurement_key\": \"washer.started\",\n  \"load_profile_power_w\": null,\n  \"load_profile_interval_seconds\": null,\n  \"schedule_mode\": \"DAILY\",\n  \"time_windows\": null,\n  \"earliest_start_datetime\": null,\n  \"deadline_datetime\": null,\n  \"deadline_policy\": \"STRICT\",\n  \"effective_num_cycles\": 2,\n  \"measurement_keys\": [\n    \"washer.cycles\",\n    \"washer.started\"\n  ]\n}"
    }
   },
   {
@@ -641,6 +673,7 @@
      "consumption_wh": null,
      "duration_h": null,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": null,
      "run_started_measurement_key": null,
@@ -653,11 +686,14 @@
      ],
      "load_profile_interval_seconds": 900,
      "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
     },
-    "json": "{\n  \"device_id\": \"dryer\",\n  \"consumption_wh\": null,\n  \"duration_h\": null,\n  \"num_cycles\": 1,\n  \"min_cycle_gap_h\": 0,\n  \"cycles_completed_measurement_key\": null,\n  \"run_started_measurement_key\": null,\n  \"load_profile_power_w\": [\n    200.0,\n    2000.0,\n    1800.5,\n    0.0\n  ],\n  \"load_profile_interval_seconds\": 900,\n  \"schedule_mode\": \"ONCE\",\n  \"deadline_policy\": \"BEST_EFFORT\",\n  \"effective_num_cycles\": 1,\n  \"measurement_keys\": [\n    \"dryer.cycles_completed\",\n    \"dryer.run_started_at\"\n  ]\n}"
+    "json": "{\n  \"device_id\": \"dryer\",\n  \"consumption_wh\": null,\n  \"duration_h\": null,\n  \"num_cycles\": 1,\n  \"cycle_time_windows\": null,\n  \"min_cycle_gap_h\": 0,\n  \"cycles_completed_measurement_key\": null,\n  \"run_started_measurement_key\": null,\n  \"load_profile_power_w\": [\n    200.0,\n    2000.0,\n    1800.5,\n    0.0\n  ],\n  \"load_profile_interval_seconds\": 900,\n  \"schedule_mode\": \"ONCE\",\n  \"time_windows\": null,\n  \"earliest_start_datetime\": null,\n  \"deadline_datetime\": null,\n  \"deadline_policy\": \"BEST_EFFORT\",\n  \"effective_num_cycles\": 1,\n  \"measurement_keys\": [\n    \"dryer.cycles_completed\",\n    \"dryer.run_started_at\"\n  ]\n}"
    }
   },
   {
@@ -678,17 +714,21 @@
      "consumption_wh": 3000,
      "duration_h": 3,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": "",
      "run_started_measurement_key": null,
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": "ONCE",
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": "BEST_EFFORT",
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
     },
-    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":\"\",\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":\"\",\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
    }
   },
   {
@@ -709,17 +749,21 @@
      "consumption_wh": 3000,
      "duration_h": 3,
      "num_cycles": 1,
+     "cycle_time_windows": null,
      "min_cycle_gap_h": 0,
      "cycles_completed_measurement_key": null,
      "run_started_measurement_key": null,
      "load_profile_power_w": null,
      "load_profile_interval_seconds": null,
      "schedule_mode": "DAILY",
+     "time_windows": null,
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
      "deadline_policy": "BEST_EFFORT",
      "effective_num_cycles": 1,
      "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
     },
-    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
    }
   }
  ]

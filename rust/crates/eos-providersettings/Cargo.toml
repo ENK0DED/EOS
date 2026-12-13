@@ -12,6 +12,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-timewindow-model.workspace = true
+eos-pydantic-time.workspace = true
 # The base model (`PydanticBaseModel`) the settings models build on.
 eos-coremodel.workspace = true
 # `pathlib.Path.resolve` and `Path.is_file` of the import file validators.

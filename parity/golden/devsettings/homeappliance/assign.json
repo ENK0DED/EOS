@@ -52,7 +52,7 @@
    },
    "result": {
     "ok": {
-     "repr": null,
+     "repr": "HomeApplianceCommonSettings(device_id='dishwasher', consumption_wh=1200, duration_h=3, num_cycles=1, cycle_time_windows=None, min_cycle_gap_h=0, cycles_completed_measurement_key=None, run_started_measurement_key=None, load_profile_power_w=None, load_profile_interval_seconds=None, schedule_mode=<ConsumerScheduleMode.ONCE: 'ONCE'>, time_windows=None, earliest_start_datetime=None, deadline_datetime=None, deadline_policy=<ConsumerDeadlinePolicy.BEST_EFFORT: 'BEST_EFFORT'>, effective_num_cycles=1, measurement_keys=['dishwasher.cycles_completed', 'dishwasher.run_started_at'])",
      "fields_set": ["consumption_wh", "device_id"],
      "value": [
       "model",
@@ -62,12 +62,16 @@
        "consumption_wh": 1200,
        "duration_h": 3,
        "num_cycles": 1,
+       "cycle_time_windows": null,
        "min_cycle_gap_h": 0,
        "cycles_completed_measurement_key": null,
        "run_started_measurement_key": null,
        "load_profile_power_w": null,
        "load_profile_interval_seconds": null,
        "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+       "time_windows": null,
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
        "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"]
       },
       ["consumption_wh", "device_id"],
@@ -78,17 +82,21 @@
       "consumption_wh": 1200,
       "duration_h": 3,
       "num_cycles": 1,
+      "cycle_time_windows": null,
       "min_cycle_gap_h": 0,
       "cycles_completed_measurement_key": null,
       "run_started_measurement_key": null,
       "load_profile_power_w": null,
       "load_profile_interval_seconds": null,
       "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+      "time_windows": null,
+      "earliest_start_datetime": null,
+      "deadline_datetime": null,
       "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
       "effective_num_cycles": 1,
       "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
      },
-     "dump_json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":1200,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+     "dump_json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":1200,\"duration_h\":3,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
     }
    }
   },
@@ -112,12 +120,39 @@
        "type": "value_error",
        "loc": ["tuple"],
        "msg": "Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.",
+       "input": [
+        "model",
+        "HomeApplianceCommonSettings",
+        {
+         "device_id": "dishwasher",
+         "consumption_wh": null,
+         "duration_h": 3,
+         "num_cycles": 1,
+         "cycle_time_windows": null,
+         "min_cycle_gap_h": 0,
+         "cycles_completed_measurement_key": null,
+         "run_started_measurement_key": null,
+         "load_profile_power_w": null,
+         "load_profile_interval_seconds": null,
+         "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+         "time_windows": null,
+         "earliest_start_datetime": null,
+         "deadline_datetime": null,
+         "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"]
+        },
+        ["consumption_wh", "device_id"],
+        null
+       ],
        "ctx": {
         "error": ["exception", "ValueError", "Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
-     ]
+     ],
+     "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value=HomeApplianceCommonSettin...washer.run_started_at']), input_type=HomeApplianceCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":null,\"duration_h\":3,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -144,12 +179,42 @@
        "type": "value_error",
        "loc": ["tuple"],
        "msg": "Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.",
+       "input": [
+        "model",
+        "HomeApplianceCommonSettings",
+        {
+         "device_id": "dishwasher",
+         "consumption_wh": 3000,
+         "duration_h": 3,
+         "num_cycles": 1,
+         "cycle_time_windows": null,
+         "min_cycle_gap_h": 0,
+         "cycles_completed_measurement_key": null,
+         "run_started_measurement_key": null,
+         "load_profile_power_w": [
+          "list",
+          {"$f64": "4059000000000000", "repr": "100.0"}
+         ],
+         "load_profile_interval_seconds": null,
+         "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+         "time_windows": null,
+         "earliest_start_datetime": null,
+         "deadline_datetime": null,
+         "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"]
+        },
+        ["device_id", "load_profile_power_w"],
+        null
+       ],
        "ctx": {
         "error": ["exception", "ValueError", "Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
-     ]
+     ],
+     "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both. [type=value_error, input_value=HomeApplianceCommonSettin...washer.run_started_at']), input_type=HomeApplianceCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\",\"input\":{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[100.0],\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]},\"ctx\":{\"error\":\"Conflicting home appliance load definition: provide either load_profile_power_w or consumption_wh together with duration_h, not both.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -181,12 +246,39 @@
        "type": "value_error",
        "loc": ["tuple"],
        "msg": "Value error, load_profile_power_w must not be empty.",
+       "input": [
+        "model",
+        "HomeApplianceCommonSettings",
+        {
+         "device_id": "dryer",
+         "consumption_wh": null,
+         "duration_h": null,
+         "num_cycles": 1,
+         "cycle_time_windows": null,
+         "min_cycle_gap_h": 0,
+         "cycles_completed_measurement_key": null,
+         "run_started_measurement_key": null,
+         "load_profile_power_w": ["list"],
+         "load_profile_interval_seconds": 900,
+         "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+         "time_windows": null,
+         "earliest_start_datetime": null,
+         "deadline_datetime": null,
+         "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"]
+        },
+        ["consumption_wh", "device_id", "duration_h", "load_profile_interval_seconds", "load_profile_power_w"],
+        null
+       ],
        "ctx": {
         "error": ["exception", "ValueError", "load_profile_power_w must not be empty."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
-     ]
+     ],
+     "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, load_profile_power_w must not be empty. [type=value_error, input_value=HomeApplianceCommonSettin...'dryer.run_started_at']), input_type=HomeApplianceCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, load_profile_power_w must not be empty.\",\"input\":{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]},\"ctx\":{\"error\":\"load_profile_power_w must not be empty.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -218,12 +310,39 @@
        "type": "value_error",
        "loc": ["tuple"],
        "msg": "Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.",
+       "input": [
+        "model",
+        "HomeApplianceCommonSettings",
+        {
+         "device_id": "dryer",
+         "consumption_wh": null,
+         "duration_h": null,
+         "num_cycles": 1,
+         "cycle_time_windows": null,
+         "min_cycle_gap_h": 0,
+         "cycles_completed_measurement_key": null,
+         "run_started_measurement_key": null,
+         "load_profile_power_w": null,
+         "load_profile_interval_seconds": 900,
+         "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+         "time_windows": null,
+         "earliest_start_datetime": null,
+         "deadline_datetime": null,
+         "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"]
+        },
+        ["consumption_wh", "device_id", "duration_h", "load_profile_interval_seconds", "load_profile_power_w"],
+        null
+       ],
        "ctx": {
         "error": ["exception", "ValueError", "Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
-     ]
+     ],
+     "str": "1 validation error for HomeApplianceCommonSettings\n  Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h. [type=value_error, input_value=HomeApplianceCommonSettin...'dryer.run_started_at']), input_type=HomeApplianceCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\",\"input\":{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"cycle_time_windows\":null,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]},\"ctx\":{\"error\":\"Incomplete home appliance load definition: provide a full load_profile_power_w or both consumption_wh and duration_h.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -247,7 +366,7 @@
    },
    "result": {
     "ok": {
-     "repr": null,
+     "repr": "HomeApplianceCommonSettings(device_id='washing_machine', consumption_wh=2000, duration_h=2, num_cycles=2, cycle_time_windows=None, min_cycle_gap_h=1, cycles_completed_measurement_key='washer.cycles', run_started_measurement_key='washer.started', load_profile_power_w=None, load_profile_interval_seconds=None, schedule_mode='ONCE', time_windows=None, earliest_start_datetime=None, deadline_datetime=None, deadline_policy='STRICT', effective_num_cycles=2, measurement_keys=['washer.cycles', 'washer.started'])",
      "fields_set": ["consumption_wh", "cycles_completed_measurement_key", "deadline_policy", "device_id", "duration_h", "min_cycle_gap_h", "num_cycles", "run_started_measurement_key", "schedule_mode"],
      "value": [
       "model",
@@ -257,12 +376,16 @@
        "consumption_wh": 2000,
        "duration_h": 2,
        "num_cycles": 2,
+       "cycle_time_windows": null,
        "min_cycle_gap_h": 1,
        "cycles_completed_measurement_key": "washer.cycles",
        "run_started_measurement_key": "washer.started",
        "load_profile_power_w": null,
        "load_profile_interval_seconds": null,
        "schedule_mode": "ONCE",
+       "time_windows": null,
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
        "deadline_policy": "STRICT"
       },
       ["consumption_wh", "cycles_completed_measurement_key", "deadline_policy", "device_id", "duration_h", "min_cycle_gap_h", "num_cycles", "run_started_measurement_key", "schedule_mode"],
@@ -273,17 +396,21 @@
       "consumption_wh": 2000,
       "duration_h": 2,
       "num_cycles": 2,
+      "cycle_time_windows": null,
       "min_cycle_gap_h": 1,
       "cycles_completed_measurement_key": "washer.cycles",
       "run_started_measurement_key": "washer.started",
       "load_profile_power_w": null,
       "load_profile_interval_seconds": null,
       "schedule_mode": "ONCE",
+      "time_windows": null,
+      "earliest_start_datetime": null,
+      "deadline_datetime": null,
       "deadline_policy": "STRICT",
       "effective_num_cycles": 2,
       "measurement_keys": ["list", "washer.cycles", "washer.started"]
      },
-     "dump_json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+     "dump_json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"cycle_time_windows\":null,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
     }
    }
   },
@@ -315,12 +442,17 @@
        "type": "enum",
        "loc": ["tuple", "deadline_policy"],
        "msg": "Input should be 'BEST_EFFORT' or 'STRICT'",
+       "input": "SOMETIMES",
        "ctx": {
         "expected": "'BEST_EFFORT' or 'STRICT'"
        },
        "url": "https://errors.pydantic.dev/2.14/v/enum"
       }
-     ]
+     ],
+     "str": "1 validation error for HomeApplianceCommonSettings\ndeadline_policy\n  Input should be 'BEST_EFFORT' or 'STRICT' [type=enum, input_value='SOMETIMES', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"deadline_policy\"],\"msg\":\"Input should be 'BEST_EFFORT' or 'STRICT'\",\"input\":\"SOMETIMES\",\"ctx\":{\"expected\":\"'BEST_EFFORT' or 'STRICT'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -344,7 +476,7 @@
    },
    "result": {
     "ok": {
-     "repr": null,
+     "repr": "HomeApplianceCommonSettings(device_id='washing_machine', consumption_wh=2000, duration_h=2, num_cycles=3, cycle_time_windows=None, min_cycle_gap_h=1, cycles_completed_measurement_key='washer.cycles', run_started_measurement_key='washer.started', load_profile_power_w=None, load_profile_interval_seconds=None, schedule_mode='DAILY', time_windows=None, earliest_start_datetime=None, deadline_datetime=None, deadline_policy='STRICT', effective_num_cycles=3, measurement_keys=['washer.cycles', 'washer.started'])",
      "fields_set": ["consumption_wh", "cycles_completed_measurement_key", "deadline_policy", "device_id", "duration_h", "min_cycle_gap_h", "num_cycles", "run_started_measurement_key", "schedule_mode"],
      "value": [
       "model",
@@ -354,12 +486,16 @@
        "consumption_wh": 2000,
        "duration_h": 2,
        "num_cycles": 3,
+       "cycle_time_windows": null,
        "min_cycle_gap_h": 1,
        "cycles_completed_measurement_key": "washer.cycles",
        "run_started_measurement_key": "washer.started",
        "load_profile_power_w": null,
        "load_profile_interval_seconds": null,
        "schedule_mode": "DAILY",
+       "time_windows": null,
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
        "deadline_policy": "STRICT"
       },
       ["consumption_wh", "cycles_completed_measurement_key", "deadline_policy", "device_id", "duration_h", "min_cycle_gap_h", "num_cycles", "run_started_measurement_key", "schedule_mode"],
@@ -370,17 +506,21 @@
       "consumption_wh": 2000,
       "duration_h": 2,
       "num_cycles": 3,
+      "cycle_time_windows": null,
       "min_cycle_gap_h": 1,
       "cycles_completed_measurement_key": "washer.cycles",
       "run_started_measurement_key": "washer.started",
       "load_profile_power_w": null,
       "load_profile_interval_seconds": null,
       "schedule_mode": "DAILY",
+      "time_windows": null,
+      "earliest_start_datetime": null,
+      "deadline_datetime": null,
       "deadline_policy": "STRICT",
       "effective_num_cycles": 3,
       "measurement_keys": ["list", "washer.cycles", "washer.started"]
      },
-     "dump_json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":3,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":3,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+     "dump_json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":3,\"cycle_time_windows\":null,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"time_windows\":null,\"earliest_start_datetime\":null,\"deadline_datetime\":null,\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":3,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
     }
    }
   },
@@ -412,12 +552,17 @@
        "type": "greater_than",
        "loc": ["tuple", "duration_h"],
        "msg": "Input should be greater than 0",
+       "input": 0,
        "ctx": {
         "gt": 0
        },
        "url": "https://errors.pydantic.dev/2.14/v/greater_than"
       }
-     ]
+     ],
+     "str": "1 validation error for HomeApplianceCommonSettings\nduration_h\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"duration_h\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   }

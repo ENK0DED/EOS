@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use eos_coremodel::pydantic::pydantic_base_config;
 use eos_pydantic::schema::{
-    Config, Extra, Field, ModelBuilder, ModelClass, ModelValidatorFn, Type,
+    Config, Extra, Field, FieldValidatorFn, ModelBuilder, ModelClass, ModelValidatorFn, Type,
 };
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{Dict, Value};
@@ -23,11 +23,6 @@ fn forbid_extra(builder: ModelBuilder, frozen: bool) -> ModelBuilder {
 }
 
 /// `presence.py:PresenceZoneSettings` (`extra="forbid"`).
-// DATE FIELDS WAITING: ignore_windows: list[tuple[str, str]] = Field(default_factory=list,
-// examples=[[["01:00", "03:00"]]], description="Daily local-time windows (start, end) whose
-// detections do not count as presence, ...") with its after validator `_valid_windows`,
-// which parses each text with `Time.fromisoformat` (`datetime.time.fromisoformat`, not
-// public in `eos-time`) and refuses a time with an offset.
 #[must_use]
 pub fn presence_zone_settings() -> Arc<ModelClass> {
     forbid_extra(
@@ -43,24 +38,65 @@ pub fn presence_zone_settings() -> Arc<ModelClass> {
         Type::Str,
         Field::required().min_length(1),
     )
+    .field(
+        "ignore_windows",
+        Type::list(Type::Tuple(vec![Type::Str, Type::Str])),
+        Field::factory("list", || Value::List(Vec::new()))
+            .examples(vec![Value::List(vec![Value::List(vec![
+                Value::from("01:00"),
+                Value::from("03:00"),
+            ])])])
+            .description(
+                "Daily local-time windows (start, end) whose \
+                detections do not count as presence, for \
+                example a robot vacuum that runs every night. Coverage is unchanged.",
+            ),
+    )
+    .field_validator(
+        &["ignore_windows"],
+        "_valid_windows",
+        FieldValidatorFn::After(Arc::new(|value, _| validate_windows(value))),
+    )
     .build()
 }
 
+fn validate_windows(value: &Value) -> Result<Value, FnError> {
+    if let Value::List(windows) = value {
+        for pair in windows {
+            if let Value::Tuple(times) = pair {
+                for text in times.iter().filter_map(Value::as_str_like) {
+                    validate_local_time(text)?;
+                }
+            }
+        }
+    }
+    Ok(value.clone())
+}
+
 /// `presence.py:PresenceAbsence` (`extra="forbid", frozen=True`).
-// DATE FIELDS WAITING: start: datetime = Field(examples=["2026-12-24T08:00:00+01:00"]),
-// end: datetime | None = Field(default=None, examples=["2026-12-28T18:00:00+01:00"]), and
-// the after validator `validate_period` (both bounds aware or both naive, end after start
-// in UTC). Without the required `start` no input validates as in the reference
-// (`DATE_MODELS_WAITING`). `resolve(timezone_name)` is no settings behaviour.
 #[must_use]
 pub fn presence_absence() -> Arc<ModelClass> {
+    const DOC: &str = "A reported absence (away from ... until ...); it beats the learned pattern.\n\
+        \n\
+        ``start``/``end`` are ISO date-times. A value with an offset (\"+01:00\", \"Z\") is exact; one\n\
+        without is read in the installation's time zone. ``end=None`` means \"until revoked\": the\n\
+        plan then assumes absence for its whole horizon. Revoke or shorten a running absence by\n\
+        setting ``end`` to the return time and keep the entry: reported absences are also\n\
+        excluded from learning for as long as they lie inside the history window.\n\
+        ``zone_ids`` limits the entry to some presence areas (empty = all areas).";
     forbid_extra(
-        settings_base_model(
-            "PresenceAbsence",
-            "akkudoktoreos.prediction.presence",
-            "A reported absence (away from ... until ...); it beats the learned pattern.\n\n``start``/``end`` are ISO date-times. A value with an offset (\"+01:00\", \"Z\") is exact; one\nwithout is read in the installation's time zone. ``end=None`` means \"until revoked\": the\nplan then assumes absence for its whole horizon. Revoke or shorten a running absence by\nsetting ``end`` to the return time and keep the entry: reported absences are also\nexcluded from learning for as long as they lie inside the history window.\n``zone_ids`` limits the entry to some presence areas (empty = all areas).",
-        ),
+        settings_base_model("PresenceAbsence", "akkudoktoreos.prediction.presence", DOC),
         true,
+    )
+    .field(
+        "start",
+        eos_pydantic_time::datetime(),
+        Field::required().examples(vec![Value::from("2026-12-24T08:00:00+01:00")]),
+    )
+    .field(
+        "end",
+        Type::optional(eos_pydantic_time::datetime()),
+        Field::default(Value::None).examples(vec![Value::from("2026-12-28T18:00:00+01:00")]),
     )
     .field(
         "zone_ids",
@@ -70,9 +106,38 @@ pub fn presence_absence() -> Arc<ModelClass> {
     .field(
         "label",
         Type::optional(Type::Str),
-        Field::default(Value::None).max_length(80).examples(vec![Value::from("Holiday")]),
+        Field::default(Value::None)
+            .max_length(80)
+            .examples(vec![Value::from("Holiday")]),
+    )
+    .model_validator(
+        "validate_period",
+        ModelValidatorFn::After(Arc::new(|value, _| validate_period(value))),
     )
     .build()
+}
+
+fn validate_period(value: &Value) -> Result<Value, FnError> {
+    use eos_pydantic_time::objects::as_datetime;
+    use eos_pydantic_time::value::fn_error;
+    use eos_time::datetime::convert;
+    let utc = eos_time::tz::utc();
+    if let Value::Model(model) = value
+        && let Some(start) = model.get("start").and_then(as_datetime)
+        && let Some(end) = model.get("end").and_then(as_datetime)
+    {
+        if start.tz.is_none() != end.tz.is_none() {
+            return Err(FnError::Value(
+                "Absence start and end must both carry an offset or both not".into(),
+            ));
+        }
+        let start = convert(&utc, start, false).map_err(|e| fn_error(&e))?;
+        let end = convert(&utc, end, false).map_err(|e| fn_error(&e))?;
+        if !end.py_cmp(&start).map_err(|e| fn_error(&e))?.is_gt() {
+            return Err(FnError::Value("Absence end must be after its start".into()));
+        }
+    }
+    Ok(value.clone())
 }
 
 /// `presence.py:PresenceCommonSettings` (`extra="forbid"`).
@@ -247,6 +312,26 @@ fn validate_bindings(instance: &Value) -> Result<(), FnError> {
     if provider && zones.is_empty() {
         return Err(FnError::Value(
             "An enabled presence provider requires measurement bindings".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Reuse the ISO clock parser through datetime.fromisoformat, as in presencehistory.
+fn validate_local_time(text: &str) -> Result<(), FnError> {
+    let body = text.strip_prefix('T').unwrap_or(text);
+    let time = eos_time::isoformat::datetime_fromisoformat(&format!("2000-01-01T{body}")).map_err(
+        |e| {
+            if e.message.starts_with("Invalid isoformat string") {
+                FnError::Value(format!("Invalid isoformat string: {}", pystr::repr(text)))
+            } else {
+                eos_pydantic_time::value::fn_error(&e)
+            }
+        },
+    )?;
+    if time.tz.is_some() {
+        return Err(FnError::Value(
+            "Presence ignore windows require local clock times without offsets.".into(),
         ));
     }
     Ok(())

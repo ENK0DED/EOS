@@ -1694,7 +1694,7 @@ impl ModelBuilder {
 
     /// `class <name>(<base>):` for `isinstance`: an instance of this class passes where
     /// `base` is expected. The declaration states the fields, validators and config the
-    /// class inherits itself.
+    /// class inherits itself. Private attribute factories and class variables are inherited.
     #[must_use]
     pub fn subclass_of(mut self, base: &Arc<ModelClass>) -> Self {
         self.bases.push(Arc::clone(base));
@@ -2033,6 +2033,21 @@ impl ModelBuilder {
                 ));
             }
         }
+        // Private attributes belong to instances of subclasses too. A more specific
+        // declaration replaces its inherited factory without changing field order.
+        let mut private: Vec<(String, FactoryFn)> = Vec::new();
+        for (name, factory) in self
+            .bases
+            .iter()
+            .flat_map(|base| &base.private)
+            .chain(&self.private)
+        {
+            if let Some((_, inherited)) = private.iter_mut().find(|(key, _)| key == name) {
+                *inherited = Arc::clone(factory);
+            } else {
+                private.push((name.clone(), Arc::clone(factory)));
+            }
+        }
         Ok(Arc::new(ModelClass {
             name: self.name,
             module: self.module,
@@ -2046,7 +2061,7 @@ impl ModelBuilder {
             model_validators: self.model_validators,
             computed: self.computed,
             field_serializers: self.field_serializers,
-            private: self.private,
+            private,
             generic_origin: self.generic_origin,
             class_vars: self.class_vars,
         }))

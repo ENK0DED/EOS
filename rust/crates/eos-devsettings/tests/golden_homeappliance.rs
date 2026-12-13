@@ -23,15 +23,7 @@ fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     REGISTRY.get_or_init(|| {
         let mut registry = Registry::default();
-        registry.add_waiting(
-            settings_class(),
-            &[
-                "cycle_time_windows",
-                "time_windows",
-                "earliest_start_datetime",
-                "deadline_datetime",
-            ],
-        );
+        registry.add(&[settings_class()]);
         registry.add_enums(&[&consumer_schedule_mode(), &consumer_deadline_policy()]);
         registry
     })

@@ -151,6 +151,23 @@ fn deep_runtime_settings() {
         let mut config = configuration(&world, None);
         let outcome = config.set_nested_value("general/latitude", &dicts(NESTED));
         assert!(outcome.is_err(), "a dict is no latitude");
+        let appliance = Value::Dict(one("deadline_datetime", dicts(NESTED)));
+        let appliances = Value::Dict(one("pump", appliance));
+        assert!(
+            config
+                .set_nested_value_detailed("devices/home_appliances", &appliances)
+                .is_err()
+        );
+        let window = Value::Dict(one("duration", dicts(NESTED)));
+        let windows = Value::List(vec![window]);
+        assert!(
+            config
+                .set_nested_value_detailed(
+                    "elecfee/elecfeefixed/feedin_percent_amt/windows",
+                    &windows
+                )
+                .is_err()
+        );
         let outcome = config.set_nested_value("utils", &dicts(NESTED));
         drop(outcome);
         let outcome = config.merge_settings_from_dict(&one("general", dicts(NESTED)));

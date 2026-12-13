@@ -517,6 +517,83 @@ ENVIRONMENTS: list[tuple[str, list[list[str]], str]] = [
 ]
 
 
+def _scheduled_settings() -> dict[str, Any]:
+    """A stored estimate, device schedules, tariffs, absences and a thermal zone."""
+    start = "2026-07-15T20:00:00+02:00"
+    end = "2026-07-16T03:00:00+02:00"
+    estimate = {
+        "battery_id": "bat",
+        "start": start,
+        "end": end,
+        "soc_reference": "bms",
+        "start_soc_percentage": 20,
+        "end_soc_percentage": 80,
+        "estimated_capacity_wh": 9000,
+        "configured_capacity_wh": 10000,
+        "capacity_change_percentage": -10,
+        "model_end_soc_percentage_unclipped": 74,
+        "model_soc_error_percentage_points": -6,
+        "charge_energy_wh": 6000,
+        "discharge_energy_wh": 0,
+        "stored_energy_change_wh": 5400,
+        "charging_efficiency": 0.9,
+        "discharging_efficiency": 0.94,
+        "power_key": "bat.dc",
+        "positive_power": "charging",
+        "integration_method": "step",
+        "coverage_seconds": 25200,
+        "samples_used": 28,
+        "warnings": ["Conditional estimate."],
+    }
+
+    def fixed(value: float) -> dict[str, Any]:
+        return {"windows": [{"start_time": "00:00", "end_time": "10:00", "value": value}]}
+
+    return {
+        "devices": {
+            "batteries": {
+                "bat": {
+                    "capacity_estimate": estimate,
+                    "reserve_soc_time_windows": {
+                        "windows": [{"start_time": "12:00", "duration": "2 hours", "value": 40}]
+                    },
+                }
+            },
+            "electric_vehicles": {
+                "ev": {"charge_start_datetime": start, "min_soc_deadline_datetime": end}
+            },
+            "home_appliances": {
+                "pump": {
+                    "earliest_start_datetime": start,
+                    "deadline_datetime": end,
+                    "time_windows": {"windows": [{"start_time": "20:00", "duration": "6 hours"}]},
+                    "cycle_time_windows": {
+                        "windows": [
+                            {"start_time": "20:00", "value": 0, "duration": "2 hours"},
+                            {"start_time": "23:00", "value": 1, "duration": "2 hours"},
+                        ]
+                    },
+                }
+            },
+        },
+        "presence": {
+            "zones": {"office": {"measurement_key": "pir", "ignore_windows": [["01:00", "03:00"]]}},
+            "absences": [{"start": start, "end": end}, {"start": "2026-08-01T10:00:00"}],
+        },
+        "thermal": {"zones": {"desk": {"zone_id": "desk", "presence_area_id": "office"}}},
+        "elecfee": {
+            "elecfeefixed": {
+                "consumption_amt_kwh": fixed(0.01),
+                "consumption_percent_amt": fixed(19.0),
+                "feedin_amt_kwh": fixed(0.003),
+                "feedin_percent_amt": fixed(2.0),
+            }
+        },
+        "elecprice": {"elecpricefixed": {"elecprice_marketprice_amt_kwh": fixed(0.3)}},
+        "feedintariff": {"feedintarifffixed": {"feed_in_tariff_amt_kwh": fixed(0.08)}},
+    }
+
+
 def _sessions() -> list[tuple[str, list[list[str]], dict[str, str], list[str], list[list[Any]]]]:
     """The sessions: label, environment, files, command line, steps."""
     sessions: list[tuple[str, list[list[str]], dict[str, str], list[str], list[list[Any]]]] = []
@@ -824,6 +901,37 @@ def _sessions() -> list[tuple[str, list[list[str]], dict[str, str], list[str], l
             ],
         )
     )
+    add(
+        (
+            "device schedules and tariffs survive autosave and restart",
+            HERE,
+            {FILE: _current(_scheduled_settings())},
+            [],
+            [
+                ["new", {}],
+                ["get", "devices/home_appliances/pump/effective_num_cycles"],
+                ["get", "devices/batteries/bat/capacity_estimate"],
+                ["get", "devices/home_appliances/pump/deadline_datetime"],
+                ["get", "devices/batteries/bat/reserve_soc_time_windows/windows/0/duration"],
+                ["get", "devices/batteries/bat/reserve_soc_time_windows/windows/0/start_time"],
+                ["settings_data"],
+                ["set", "elecfee/elecfeefixed/feedin_percent_amt/windows/0/value", 3],
+                ["set", "devices/batteries/bat/reserve_soc_time_windows/windows/0/value", 57],
+                ["set", "devices/home_appliances/pump/deadline_datetime", "2026-07-16T02:00:00Z"],
+                ["update"],
+                ["state"],
+                ["autosave"],
+                ["file", FILE],
+                ["new", {}],
+                ["settings_data"],
+                ["set", "devices/home_appliances/pump/deadline_datetime", "2026-01-01T00:00:00Z"],
+                ["set", "presence/absences", [{"start": "2026-01-01", "end": "2025-01-01"}]],
+                ["set", "devices/batteries/bat/min_soc_percentage", 60],
+                ["save"],
+                ["file", FILE],
+            ],
+        )
+    )
     return sessions
 
 
@@ -847,6 +955,18 @@ def record() -> list[Case]:
     )
     for name in TESTDATA_FILES:
         migrate.call(name, json.loads(_testdata(name)))
+    migrate.call("schedules and capacity estimate", _scheduled_settings())
+    migrate.call(
+        "legacy fixed rates",
+        {
+            "elecprice": {
+                "elecpricefixed": {
+                    "time_windows": {"windows": [{"start_time": "09:00", "value": 0.25}]}
+                }
+            },
+            "feedintariff": {"feedintarifffixed": {"feed_in_tariff_kwh": "0.12"}},
+        },
+    )
     for label, data in [
         ("empty", {}),
         ("list of pairs", [["general", {"latitude": 1.0}]]),
