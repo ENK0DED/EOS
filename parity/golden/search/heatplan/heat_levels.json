@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "search/heatplan/heat_levels",
  "function": "parity.targets.searchheat:heat_levels",
- "description": "heatplan.heat_levels for every thermal device of the setups.",
+ "description": "heatplan.heat_levels for every thermal device of the setups and a device whose first two operating heats sum to infinity.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -153,6 +153,17 @@
    "result": [
     {"$nd": {"dtype": "<f8", "shape": [36, 11], "zlib": "eNrt1WtQ1FUYx3EKUClRlBVSiQCLixpihLiJ8oMBBCQNgRFYEFau4hAIG/dBrq7sggrLLojLXlgQRDQDXBFxwXKUjOGSl4gQhZIcNUPAIgWpmdPfGYcXOzsML5rpefN5950zZ84zR02NzJ8bjtjtXhAKIgvDdfEVZjqZ+EwhNjUyOIQ4m85FTo0cFNdN/hHhUaDUf7Nq/pFuCdPPY0HMgIwBo83z2Xi83fZ6im4B7r6hIRJtKYRrwOPbB8Z4SqW6Txln7M8cTQYxD+f6n0W16RcjjkuTW0QcV1mquyRES6gt3QdiKsIedFTcNCnCvKSSgbDAcoiYt42Ht0pAn8/0Xj4oVeqrexj1inKLYINYgibpVS9OlhSO7iGjMZ7VCG5UfJnuVIMDhiuiC2xPKlXt/3ltrtA9N3fZZIPIwye0lyuGBEL4JvqkPX9Rgfaymzr6zypBV3hVWT85oVSq66rh3bdvOQvEHEhEPA7Xg4d3N02ZMfOFWHo5xGGqSITsVWGnOzwkmHwyRavtkIDVLEhje0hx2lq9KYZ/4p99ihnbNXDqVbfFTpO7uHcviMlo3sWyD6rIgN6S8Aty3xysZgwa7NjOxy+32Z8bb5SAY5H5aOXuKlilpUTq5dTOkOruuHdLyDf2AjEE5SMXMzWuZMJ0r6NQ1noYLfHXddnHCnG/Pt7P7gZPqVQ38eNg3r0fc0Hkg+s6ZGU7IYA4ILSzQK9UZaluqZ31Nwe900DMh8Jyk+PBMT7WtfabfNtSDh1zLQ2TcTGS2sviLi2TYg1ti+KqTwUGgga1uvmyGVLddff1Iqv+8gSRCYaRotJ8OgGLI5rcWzOyVJbqnnN2pmnTUkHkztq53gt4f7dnp2Y8iNkILV708GRrEarTz1fUTh5HX+I7hcK1UjCtbnX/7F+p1Lk+r5F6+r2GiFwQ+VhvPb+1SVMM6fr2zgHPSpWlui8TO4I8TMJBTJi1VPfitdCV1uI4ELPQlfir8dfNPLRxDeQPPxDBwjQ8tqFUhrh5itz9hjXo4/EN1fVr4Wgcfb54cd0Mqa7lxp/GBXm+IEbCZbzrruXWWLA8PnIucmOpLNXNl7s3rLLNBpGHAG2BvWtMOfTqR8LkN2Rgy7ydF9CrMVHc9L6/qBbXTE95Ffidxrb+7Q7Bb52d4X/1v7i2J2ENvcQTROaspbqcjJGem6uTQcybtVR3YpffZvl4JoiFs5bqXtWm9di0x4KYgUDGJdPUC1ykeFtvCfbhQXdkKDy3RoA6btGR2hfHlEp1U4ZGD+a8HQhiNNroZ78flhzC/js9DgnTxSo71+/BxGzjey4JLBBzEPWmT7rFskI4PdX+bd3vJSpLdTfoMdz45ttAZMCJxlzr5R+O6HJaI8MoBu7a3ebDbYchTP60vq+/TKlUd6ebFf8HeSaIhbAPeLpwDGUQ2Po5ssOkOPrIaGlYvgwc8YNBx4YqpVLd/U4LjevnJYOYh94PL48PWvCRRJ/sjeouh8sXd756WC0GxzfI+VyrRKl/A/nuE8Q="}},
     {"$nd": {"dtype": "<i8", "shape": [36], "zlib": "eNpjZ4AAdijNisaH0Yw4aJg8N5TmxGEeJxqfGYc5jDjUceIwD909zDhodPcwEvAvjAYAbjAAtw=="}}
+   ]
+  },
+  {
+   "label": "heated~huge, device 0",
+   "args": {
+    "problem": "heated~huge",
+    "device": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [24, 5], "zlib": "eNpjYICABSdet34+c7EeQj+sf9y/rXLplMf1ENkPUBoKDjQ5QOhJDj6npq5b7LsCQs/d7IBL3eyEjlR5+xUQuh+3uo19ntPfiKyA0Cm41ZVoS6m4Jq+A0Jtxq7s4nXu+zuUVEFp5C051Fhzi4l2vV0Boa9zqguYarmqVXAmhM3Gr2xhc+/ret5UQ2m0rTnVa4va5rvyrIHQ8bnX6/u9TPmutgtBVuNV17+Lf8GfdKgj9D7e6WVfKWtKWroLQX3GruyfmITpRaTWELtqGU92i2Q6P7e+ugtC6uNW1y2ddWv50FYQ2xa2uhZdNvXPbKgjNhlvdvydJWc6lqyD0Udz+cHW8vf8wyyoIHYJbXUm7n++hwyshtDBudQee3PsovG4lhP6HOx3YMsg/iX+7AkLb4lY3Y+HZex8OroDQgrjVRRdvX2EETPdgGpjuAVUkCY8="}},
+    {"$shared": "s1"}
    ]
   }
  ]

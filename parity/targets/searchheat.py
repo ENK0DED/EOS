@@ -11,6 +11,9 @@ every call, not only the ``None`` the reference returns for all of them.
 - ``lower_hull``, ``hull_segments``: points in and out of order, ties in x within 1e-12, three
   points on a line, NaN, infinities, -0.0, too few points; equal x of a segment
   (``ZeroDivisionError``).
+- ``heat_levels``: also a device whose first two operating heats sum to infinity
+  (``heated~huge``: the midpoint of 1e308 and 1.1e308 is 1.05e308 only if the sum is halved
+  last).
 - ``plan_heat``: the calls of the moves without a time limit and with one that is not hit
   (600 s, the same result), the time limit of 1 ms that is hit (status 1) and the clamp of
   smaller limits to it, an infeasible program (status 2, ``heated~fixed``), unbounded
@@ -272,11 +275,13 @@ def _levels_case() -> Case:
     case = Case(
         "search/heatplan/heat_levels",
         heat_levels,
-        "heatplan.heat_levels for every thermal device of the setups.",
+        "heatplan.heat_levels for every thermal device of the setups and a device whose first two "
+        "operating heats sum to infinity.",
     )
     for problem, _, _ in SETUPS:
         for device in range(len(ss.problem(problem).thermal)):
             case.call(f"{problem}, device {device}", problem, device)
+    case.call("heated~huge, device 0", "heated~huge", 0)
     return case
 
 

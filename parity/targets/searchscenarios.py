@@ -8,7 +8,8 @@ Problems are named like those of ``objectivescenarios`` (``house``, ``many+tail`
 have: a held full charge, an inverter that cannot charge from the grid, a discharge curve of
 the inverter with a single battery, charge power steps behind a grid import limit, a thermal
 device whose fixed power lies just above its electric power limit in one slot (the heat plan
-is infeasible), a thermal device that may never run and a vehicle that is never plugged in;
+is infeasible), a thermal device that may never run, a thermal device whose first two operating
+heats are finite but sum to infinity, and a vehicle that is never plugged in;
 ``<problem>~long`` repeats the forecasts and every per-slot value of the devices of a problem
 (the larger searches: ``many`` and ``rough`` four times, ``quarter`` twice).
 
@@ -138,6 +139,13 @@ def _heated_fixed(p: PlanningProblem) -> dict[str, Any]:
     return {"thermal": (replace(p.thermal[0]), replace(unit, fixed_power_w=fixed))}
 
 
+def _heated_huge(p: PlanningProblem) -> dict[str, Any]:
+    unit = p.thermal[0]
+    heat = np.array(unit.operating_heat_w, dtype=float)
+    heat[0, :2] = (1e308, 1.1e308)  # finite, but their sum is not
+    return {"thermal": (replace(unit, operating_heat_w=heat), replace(p.thermal[1]))}
+
+
 def _heated_blocked(p: PlanningProblem) -> dict[str, Any]:
     blocked = np.ones(p.slots, dtype=bool)
     return {"thermal": (replace(p.thermal[0], blocked=blocked), replace(p.thermal[1]))}
@@ -191,6 +199,7 @@ VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "quarter~hold": _quarter_hold,
     "heated~fixed": _heated_fixed,
     "heated~blocked": _heated_blocked,
+    "heated~huge": _heated_huge,
     "many~long": _long(4),
     "quarter~long": _long(2),
     "rough~long": _long(4),
