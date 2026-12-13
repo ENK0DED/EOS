@@ -4958,7 +4958,8 @@ that was made to the port, and the first call that then failed.
   `py_compare_follows_the_operators` derives `py_compare` from them)
   and `order/validate` (bounds of tuples, bytes, lists and frozensets).
 - **`RecursionError` of `repr`, `str` and `==`** (`Value::try_repr`, `try_str`,
-  `try_py_eq`; `stack::C_RECURSION_REMAINING`): CPython counts `PyObject_Repr`,
+  `try_py_eq`, `try_py_compare` and their `_at_depth` variants;
+  `stack::C_RECURSION_REMAINING`): CPython counts `PyObject_Repr`,
   `PyObject_RichCompare` and the call of a builtin against its C recursion limit, and at
   the top of a script 9,999 of them may run nested; one more raises `RecursionError`
   "maximum recursion depth exceeded while getting the repr of an object" or "... in
@@ -4977,9 +4978,14 @@ that was made to the port, and the first call that then failed.
   values of other kinds as two objects, as `json.loads` makes them. A set or dict lookup
   compares only items of the same hash, and two strs without a counted comparison, so
   frozensets of different hashes nested 12,000 deep compare as not equal. The count
-  carries over to the helper threads of `stack::deep`. Case
-  `pydantic/features/depth/deep_value` (the target runs each call at the top of a new
-  interpreter, `python -I -c`).
+  carries over to the helper threads of `stack::deep`. The `_at_depth` variants
+  (`Value::try_repr_at_depth`, `try_str_at_depth`, `value::try_py_eq_at_depth`,
+  `try_py_compare_at_depth`) take the number of levels Python already has open around the
+  call, a validator or a `__repr__` inside other calls, and raise that many levels sooner;
+  the functions without it are the count 0. Case `pydantic/features/depth/deep_value` (the
+  target runs each call at the top of a new interpreter, `python -I -c`); the test
+  `recursion_errors_with_open_levels` checks the variants with 7 levels open against the
+  calls 7 levels deeper.
   Not ported: the hash of an exception is its identity in Python, and a `Value::Exception`
   has none. Two frozensets nested 9,999 or 10,000 deep around two distinct
   `ValueError('x')` compare as not equal in Python, because the lookup finds no item of the

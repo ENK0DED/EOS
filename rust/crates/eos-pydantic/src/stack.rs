@@ -74,6 +74,25 @@ pub(crate) fn enter(place: &str) -> Result<Entered, PyErrorValue> {
     Ok(Entered)
 }
 
+/// Levels a caller has open around a call of the crate, counted by [`enter`] until it is
+/// dropped.
+pub(crate) struct Opened(usize);
+
+impl Drop for Opened {
+    fn drop(&mut self) {
+        ENTERED.with(|entered| entered.set(entered.get().saturating_sub(self.0)));
+    }
+}
+
+/// Counts `levels` nested calls as running, at most [`C_RECURSION_REMAINING`] (where the
+/// first [`enter`] raises): the levels Python has open where the caller's call runs, a
+/// validator or a `__repr__` inside other calls.
+pub(crate) fn open_levels(levels: usize) -> Opened {
+    let levels = levels.min(C_RECURSION_REMAINING);
+    ENTERED.with(|entered| entered.set(entered.get() + levels));
+    Opened(levels)
+}
+
 /// Resets the segment start when the outermost [`deep`] frame on a thread returns.
 struct Outermost;
 

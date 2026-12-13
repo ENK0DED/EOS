@@ -1096,6 +1096,22 @@ pub fn try_py_compare(a: &Value, b: &Value, op: CompareOp) -> Result<bool, PyErr
     rich_order(a, b, op)
 }
 
+/// [`try_py_compare`] with `open_levels` nested calls of Python already counted (see
+/// [`try_py_eq_at_depth`]). [`try_py_compare`] is the count 0.
+///
+/// # Errors
+///
+/// As [`try_py_compare`].
+pub fn try_py_compare_at_depth(
+    a: &Value,
+    b: &Value,
+    op: CompareOp,
+    open_levels: usize,
+) -> Result<bool, PyErrorValue> {
+    let _open = crate::stack::open_levels(open_levels);
+    try_py_compare(a, b, op)
+}
+
 /// `PyObject_RichCompare(a, b, op)` for an order: one comparison CPython counts.
 fn rich_order(a: &Value, b: &Value, op: CompareOp) -> Result<bool, PyErrorValue> {
     let _entered = enter(" in comparison")?;
@@ -1208,6 +1224,18 @@ pub fn py_eq(a: &Value, b: &Value) -> bool {
 pub fn try_py_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
     let _forget = ForgetHashes::new();
     rich_eq(a, b)
+}
+
+/// [`try_py_eq`] with `open_levels` nested calls of Python already counted: the comparison
+/// as it runs inside other calls (a validator), which raise `RecursionError` that many
+/// levels sooner. [`try_py_eq`] is the count 0.
+///
+/// # Errors
+///
+/// As [`try_py_eq`].
+pub fn try_py_eq_at_depth(a: &Value, b: &Value, open_levels: usize) -> Result<bool, PyErrorValue> {
+    let _open = crate::stack::open_levels(open_levels);
+    try_py_eq(a, b)
 }
 
 thread_local! {
@@ -1609,6 +1637,17 @@ impl Value {
     /// What a computed field in the repr of a model raises, the `ValueError` of an int past
     /// 4300 digits, and the `RecursionError` of a value nested past Python's limit.
     pub fn try_repr(&self) -> Result<String, PyErrorValue> {
+        self.try_repr_at_depth(0)
+    }
+
+    /// [`Value::try_repr`] with `open_levels` nested calls of Python already counted (see
+    /// [`try_py_eq_at_depth`]). [`Value::try_repr`] is the count 0.
+    ///
+    /// # Errors
+    ///
+    /// As [`Value::try_repr`].
+    pub fn try_repr_at_depth(&self, open_levels: usize) -> Result<String, PyErrorValue> {
+        let _open = crate::stack::open_levels(open_levels);
         let _builtin = enter(" while calling a Python object")?;
         self.object_repr()
     }
@@ -1716,6 +1755,17 @@ impl Value {
     /// 4300 digits, what [`ExtObject::try_str`] raises and the `RecursionError` of a value
     /// nested past Python's limit.
     pub fn try_str(&self) -> Result<String, PyErrorValue> {
+        self.try_str_at_depth(0)
+    }
+
+    /// [`Value::try_str`] with `open_levels` nested calls of Python already counted (see
+    /// [`try_py_eq_at_depth`]). [`Value::try_str`] is the count 0.
+    ///
+    /// # Errors
+    ///
+    /// As [`Value::try_str`].
+    pub fn try_str_at_depth(&self, open_levels: usize) -> Result<String, PyErrorValue> {
+        let _open = crate::stack::open_levels(open_levels);
         let _call = enter(" while calling a Python object")?;
         Ok(match self {
             Self::Str(text) => text.clone(),

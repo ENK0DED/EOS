@@ -2847,6 +2847,14 @@ fn recursion_errors_of_repr_str_and_eq() -> Result<(), Error> {
     common::replay_deep_value("pydantic/features/depth/deep_value", registry())
 }
 
+/// `try_repr_at_depth`, `try_str_at_depth`, `try_py_eq_at_depth` and
+/// `try_py_compare_at_depth` with 7 levels open raise where the calls at the count 0 raise
+/// on values nested 7 levels deeper.
+#[test]
+fn recursion_errors_with_open_levels() -> Result<(), Error> {
+    common::check_deep_value_at_depth("pydantic/features/depth/deep_value", registry(), 7)
+}
+
 #[test]
 fn validation_error_json_at_the_depth_limit() -> Result<(), Error> {
     common::replay_deep_error("pydantic/features/depth/deep_error", registry())

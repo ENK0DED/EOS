@@ -1155,6 +1155,60 @@ pub fn replay_deep_value(name: &str, registry: &Registry) -> Result<(), Error> {
     Ok(())
 }
 
+/// Checks the `_at_depth` variants against the calls of a case of `deep_value(...)`: `repr`,
+/// `str`, `==` and `<` of values nested `open` levels less, with `open` levels already
+/// open, end as the calls at the count 0 do (the same `RecursionError`, or the same bool,
+/// or a text). Lists, tuples, dicts and their mix count one level each; frozensets count
+/// two and are left out.
+///
+/// # Errors
+///
+/// A case that does not load.
+///
+/// # Panics
+///
+/// Where an outcome differs.
+pub fn check_deep_value_at_depth(
+    name: &str,
+    registry: &Registry,
+    open: usize,
+) -> Result<(), Error> {
+    use eos_pydantic::value::{CompareOp, try_py_compare_at_depth, try_py_eq_at_depth};
+    let mut checked = 0;
+    for call in &Case::load(name)?.calls {
+        let op = str_arg(call, "op")?;
+        let levels = call.arg("levels")?.as_usize()?;
+        let kind = str_arg(call, "kind")?;
+        if kind == "frozenset" || levels < open {
+            continue;
+        }
+        let at = |levels: usize, depth: usize| -> Result<Option<bool>, PyErrorValue> {
+            let first = nest_kinds(
+                levels,
+                decode(call.arg("leaf").expect("leaf"), registry),
+                kind,
+            );
+            let second = || {
+                nest_kinds(
+                    levels,
+                    decode(call.arg("other").expect("other"), registry),
+                    kind,
+                )
+            };
+            match op {
+                "repr" => first.try_repr_at_depth(depth).map(|_| None),
+                "str" => first.try_str_at_depth(depth).map(|_| None),
+                "<" => try_py_compare_at_depth(&first, &second(), CompareOp::Lt, depth).map(Some),
+                _ => try_py_eq_at_depth(&first, &second(), depth).map(Some),
+            }
+        };
+        assert_eq!(at(levels - open, open), at(levels, 0), "{}", call.label);
+        checked += 1;
+    }
+    assert!(checked > 0, "no call of {name} checked");
+    Ok(())
+}
+
 /// Returns whether the innermost value of one-item containers is an exception.
 fn has_exception_leaf(value: &Value) -> bool {
     let mut value = value;
