@@ -570,8 +570,9 @@ fn equal(left: &Scalar, right: &Scalar) -> PdResult<bool> {
         (Scalar::Timedelta(a), _) => {
             duration(right)?.is_some_and(|b| a.compare(Some(&b), CmpOp::Eq))
         }
-        // `BaseOffset.__eq__`: `self._params == other._params`.
-        (Scalar::Offset(a), Scalar::Offset(b)) => offset_params(a) == offset_params(b),
+        // `BaseOffset.__eq__`: `self._params == other._params`, the class and the values of
+        // `n` and the keyword `days` (a tick on the left is compared above).
+        (Scalar::Offset(a), Scalar::Offset(b)) => a == b,
         (Scalar::Offset(_), Scalar::Timedelta(_)) => false,
         _ => false,
     })
@@ -656,7 +657,7 @@ pub fn compare(left: &Scalar, op: CmpOp, right: &Scalar) -> PdResult<bool> {
     }
 }
 
-/// `offset._params`: the class, and the int hashes of `n` and the keyword `days`.
+/// `hash(offset._params)`: the class, and the int hashes of `n` and the keyword `days`.
 fn offset_params(offset: &Offset) -> PyHash {
     match offset {
         Offset::Tick(_, n) | Offset::Day(n) => {

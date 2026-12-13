@@ -3615,10 +3615,13 @@ below.
   number the port computes: CPython's tuple hash of the int hashes of days, seconds and
   microseconds, which no seed changes, so it equals ints as in Python (`hash(Timedelta(
   days=5)) == -711707770805717579`) and collides where `hash(-1) == hash(-2)` does
-  (`Timedelta(days=-1)` and `days=-2`) [binary `hash 16` to `hash 27`]. An offset hashes
+  (`Timedelta(days=-1)` and `days=-2`) [binary `hash 16` to `hash 19`, `hash 26`, `hash 28`]. An offset hashes
   a tuple that holds its class as a string (seeded): its key holds the int hashes of `n`
   and `days`, so `Day(-1)` and `Day(-2)` share a hash and no offset shares one with a
-  number [binary `hash 20` to `hash 24`].
+  number [binary `hash 20` to `hash 25`]. Equal hashes are no equality: `==` and `!=`
+  compare the values (`_params`: the class, `n` and `days`), `Day(-1) == Day(-2)` and
+  `Day(1) == Day(2**61)` are false [binary `hash {i} eq`, `hash {i} ne` of every pair
+  but two numbers].
 
 ### Timedelta
 

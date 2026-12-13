@@ -1740,6 +1740,8 @@ def _binary_case() -> Case:
         ({"kind": "offset", "freq": "-1D"}, {"kind": "offset", "freq": "-3D"}),
         ({"kind": "DateOffset", "days": -1}, {"kind": "DateOffset", "days": -2}),
         ({"kind": "DateOffset", "n": -1, "days": 1}, {"kind": "DateOffset", "n": -2, "days": 1}),
+        # hash(2**61) == hash(1): the modulus of int hashes is 2**61 - 1.
+        ({"kind": "Day", "n": 1}, {"kind": "Day", "n": 2**61}),
         # The hash of a timedelta or an aware datetime is a number that an int can have.
         (_td(days=5), -711707770805717579),
         (_ts(1, unit="s", tz="UTC"), 1237931821517701412),
@@ -1750,6 +1752,10 @@ def _binary_case() -> Case:
     ]
     for i, (stamp, other) in enumerate(hashed):
         case.call(f"hash {i} hash_eq", CTX, stamp, "hash_eq", other)
+        # Equal hashes are no equality: `==` compares the values.
+        if not (isinstance(stamp, (int, float)) and isinstance(other, (int, float))):
+            for op in ("eq", "ne"):
+                case.call(f"hash {i} {op}", CTX, stamp, op, other)
     near = [
         _ts("2262-04-11T23:47:16.854775807"),
         _ts("1677-09-21T00:12:43.145224193"),
