@@ -243,7 +243,7 @@ fn duration_text(seconds: f64) -> Result<Duration> {
 /// windows of each cycle, `plan_appliance` a dict entry of start slots): the reference
 /// keeps at least 64 bytes for each, so beyond `MEMORY_BOUND / 64` cycles it ends on the
 /// memory of its machine.
-pub const CYCLE_BOUND: i64 = (eos_numeric::MEMORY_BOUND / 64) as i64;
+pub const CYCLE_BOUND: usize = (eos_numeric::MEMORY_BOUND / 64) as usize;
 
 /// The `MemoryError` of the cycle `CYCLE_BOUND`, before the reference would keep it.
 fn too_many_cycles(num_cycles: &Int) -> Error {
@@ -259,15 +259,15 @@ fn too_many_cycles(num_cycles: &Int) -> Error {
 }
 
 /// `1 << cycle`.
-fn bit(cycle: i64) -> Result<Mask> {
-    Ok(Mask::shift_one(&Int::from(cycle))?)
+fn bit(cycle: &Int) -> Result<Mask> {
+    Ok(Mask::shift_one(cycle)?)
 }
 
 /// `sum(1 << run.cycle for run in runs)`.
 fn cycle_sum<'r>(runs: impl IntoIterator<Item = &'r ApplianceRun>) -> Result<Mask> {
     let mut sum = Mask::zero();
     for run in runs {
-        sum = sum.add(&bit(run.cycle)?);
+        sum = sum.add(&bit(&run.cycle)?);
     }
     Ok(sum)
 }
@@ -321,12 +321,12 @@ fn position(index: &Int, len: usize) -> Result<usize> {
 
 /// The date of a window value check: `window.value is not None and int(window.value) ==
 /// cycle` (`int` raises for an infinite value), compared as Python ints.
-fn is_cycle(window: &ValueTimeWindow, cycle: Option<i64>) -> Result<bool> {
+fn is_cycle(window: &ValueTimeWindow, cycle: Option<&Int>) -> Result<bool> {
     match window.value {
         None => Ok(false),
         Some(value) => {
             let index = Int::trunc_f64(value)?;
-            Ok(cycle.is_some_and(|c| Int::from(c) == index))
+            Ok(cycle.is_some_and(|c| *c == index))
         }
     }
 }
@@ -599,7 +599,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
 
     /// The windows of the settings whose value is the cycle (`window.value is not None and
     /// int(window.value) == cycle`); with `None` none is, but `int` is still evaluated.
-    fn cycle_windows(&self, cycle: Option<i64>) -> Result<Vec<&'a TimeWindow>> {
+    fn cycle_windows(&self, cycle: Option<&Int>) -> Result<Vec<&'a TimeWindow>> {
         let mut windows = Vec::new();
         for window in self.settings.cycle_time_windows().unwrap_or(&[]) {
             if is_cycle(window, cycle)? {
@@ -629,13 +629,17 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
             }
         }
         let mut mask = Mask::zero();
-        let mut cycle: i64 = 0;
-        while Int::from(cycle) < self.num_cycles {
-            let windows = self.cycle_windows(Some(cycle))?;
+        // A Python int: only the bits that are set are kept.
+        let mut cycle = Int::zero();
+        while cycle < self.num_cycles {
+            let windows = self.cycle_windows(Some(&cycle))?;
             if windows.is_empty() || windows_allow_run(&windows, start, &duration, true)? {
-                mask.or_shift(cycle)?;
+                match cycle.to_i64() {
+                    Some(cycle) => mask.or_shift(cycle)?,
+                    None => mask = mask.or(&Mask::shift_one(&cycle)?),
+                }
             }
-            cycle += 1;
+            cycle = cycle.add(&Int::from(1_i64));
         }
         Ok(mask)
     }
@@ -711,19 +715,20 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         let mut known = Vec::with_capacity(starts.len());
         if (0.0 < run_seconds && run_seconds < 86400.0) || (run_seconds > 0.0 && samples_meet) {
             let shared = self.settings.time_windows();
+            // One list of windows is kept for every cycle.
             let mut cycles = Vec::new();
-            let mut cycle: i64 = 0;
-            while Int::from(cycle) < self.num_cycles {
-                if cycle == CYCLE_BOUND {
+            let mut cycle = Int::zero();
+            while cycle < self.num_cycles {
+                if cycles.len() == CYCLE_BOUND {
                     return Err(too_many_cycles(&self.num_cycles));
                 }
                 let windows: Vec<TimeWindow> = self
-                    .cycle_windows(Some(cycle))?
+                    .cycle_windows(Some(&cycle))?
                     .into_iter()
                     .cloned()
                     .collect();
                 cycles.push(windows);
-                cycle += 1;
+                cycle = cycle.add(&Int::from(1_i64));
             }
             let mut masks = OrderMasks::new(shared, &cycles, run_seconds)?;
             for (_, start) in &starts {
@@ -990,7 +995,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         slot0: &DateTime,
         earliest_slot: &Int,
         horizon_end_slot: i64,
-        cycle_index: Option<i64>,
+        cycle_index: Option<&Int>,
     ) -> Result<Vec<i64>> {
         self.deadline_relaxed = false;
         let horizon_end_slot = Int::from(horizon_end_slot);
@@ -1040,7 +1045,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         slot0: &DateTime,
         earliest_slot: &Int,
         horizon_end_slot: i64,
-        cycle_index: i64,
+        cycle_index: &Int,
     ) -> Result<Vec<i64>> {
         let end =
             i128::from(horizon_end_slot.min(self.total_slots)) - i128::from(self.run_slots) + 1;
@@ -1061,7 +1066,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         slot0: &DateTime,
         earliest_slot: &Int,
         horizon_end_slot: &Int,
-        cycle_index: Option<i64>,
+        cycle_index: Option<&Int>,
         apply_deadline: bool,
         run_slots: Option<i64>,
     ) -> Result<Vec<i64>> {
@@ -1121,7 +1126,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
             return Ok(Vec::new());
         }
         if let Some(cycle) = cycle_index
-            && !(0 <= cycle && Int::from(cycle) < self.num_cycles)
+            && !(Int::zero() <= *cycle && *cycle < self.num_cycles)
         {
             return Err(value_error(
                 "Cycle index is outside the configured cycle range.",
@@ -1320,8 +1325,8 @@ pub fn windows_allow_run(
 /// `ApplianceRun`: one run an appliance still has to make within the horizon.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ApplianceRun {
-    /// `cycle`: configured cycle index.
-    pub cycle: i64,
+    /// `cycle`: configured cycle index, a Python int.
+    pub cycle: Int,
     /// `date`: local date of the run (daily appliances), `None` for a once appliance.
     pub date: Option<Date>,
     /// `allowed_starts`: allowed start slots, ascending, never empty.
@@ -1390,7 +1395,7 @@ pub struct AppliancePlanInput<'a, S: ApplianceSettings + ?Sized> {
 type ByDate<T> = Vec<(Date, T)>;
 
 /// The start slots of each cycle, in the order of the first insertion of a cycle.
-type CycleSlots = Vec<(i64, Vec<i64>)>;
+type CycleSlots = Vec<(Int, Vec<i64>)>;
 
 fn entry<'v, T: Default>(map: &'v mut ByDate<T>, date: &Date) -> &'v mut T {
     let index = match map.iter().position(|(d, _)| same_date(d, date)) {
@@ -1403,11 +1408,11 @@ fn entry<'v, T: Default>(map: &'v mut ByDate<T>, date: &Date) -> &'v mut T {
     &mut map[index].1
 }
 
-fn cycle_entry(map: &mut CycleSlots, cycle: i64) -> &mut Vec<i64> {
-    let index = match map.iter().position(|(c, _)| *c == cycle) {
+fn cycle_entry<'m>(map: &'m mut CycleSlots, cycle: &Int) -> &'m mut Vec<i64> {
+    let index = match map.iter().position(|(c, _)| c == cycle) {
         Some(index) => index,
         None => {
-            map.push((cycle, Vec::new()));
+            map.push((cycle.clone(), Vec::new()));
             map.len() - 1
         }
     };
@@ -1437,11 +1442,12 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
     let first_date = slot0.date();
     let completed = model.completed_cycles_on(&first_date);
     let earliest_slot = Int::from(start_slot).max(model.next_cycle_earliest_slot()?);
+    // A list of start slots is kept for every cycle.
     let mut allowed_by_cycle = Vec::new();
     let mut relaxed_by_cycle = Vec::new();
-    let mut cycle: i64 = 0;
-    while Int::from(cycle) < model.num_cycles {
-        if cycle == CYCLE_BOUND {
+    let mut cycle = Int::zero();
+    while cycle < model.num_cycles {
+        if allowed_by_cycle.len() == CYCLE_BOUND {
             return Err(too_many_cycles(&model.num_cycles));
         }
         let total = model.total_slots;
@@ -1449,50 +1455,52 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
             slot0,
             &earliest_slot,
             total,
-            Some(cycle),
+            Some(&cycle),
         )?);
         relaxed_by_cycle.push(model.deadline_relaxed);
-        cycle += 1;
+        cycle = cycle.add(&Int::from(1_i64));
     }
     if allow_missing {
         return plan_open_orders(model, slot0, &allowed_by_cycle, &relaxed_by_cycle, strict);
     }
-    let mut groups: Vec<(Option<Date>, i64, Vec<i64>)> = Vec::new();
+    let mut groups: Vec<(Option<Date>, Int, Vec<i64>)> = Vec::new();
     if model.schedule_mode == ScheduleMode::Once {
-        for (cycle, allowed) in (0..).zip(&allowed_by_cycle) {
-            if Int::from(cycle) >= completed {
+        for (cycle, allowed) in allowed_by_cycle.iter().enumerate() {
+            let cycle = Int::from(cycle);
+            if cycle >= completed {
                 groups.push((None, cycle, allowed.clone()));
             }
         }
     } else {
         let mut by_date: ByDate<CycleSlots> = Vec::new();
-        for (cycle, allowed) in (0..).zip(&allowed_by_cycle) {
+        for (cycle, allowed) in allowed_by_cycle.iter().enumerate() {
+            let cycle = Int::from(cycle);
             for &slot in allowed {
                 let date = slot_date(slot0, slot, model.slot_seconds)?;
-                if same_date(&date, &first_date) && Int::from(cycle) < completed {
+                if same_date(&date, &first_date) && cycle < completed {
                     continue;
                 }
-                cycle_entry(entry(&mut by_date, &date), cycle).push(slot);
+                cycle_entry(entry(&mut by_date, &date), &cycle).push(slot);
             }
         }
         let mut sorted: Vec<&(Date, CycleSlots)> = by_date.iter().collect();
         sorted.sort_by_key(|(date, _)| date_key(date));
         for (date, cycle_slots) in sorted {
-            let mut cycles: Vec<&(i64, Vec<i64>)> = cycle_slots.iter().collect();
-            cycles.sort_by_key(|(cycle, _)| *cycle);
+            let mut cycles: Vec<&(Int, Vec<i64>)> = cycle_slots.iter().collect();
+            cycles.sort_by(|(a, _), (b, _)| a.cmp(b));
             for (cycle, allowed) in cycles {
-                groups.push((Some(*date), *cycle, allowed.clone()));
+                groups.push((Some(*date), cycle.clone(), allowed.clone()));
             }
         }
         // A partially elapsed first day may have no feasible remaining run; later complete
         // days must keep all configured cycles.
         for (date, cycle_slots) in &by_date {
-            // Every cycle was given its start slots above: their number fits.
-            let cycles = i64::try_from(allowed_by_cycle.len()).unwrap_or(i64::MAX);
-            let expected: BTreeSet<i64> = (0..cycles)
-                .filter(|&c| !same_date(date, &first_date) || Int::from(c) >= completed)
+            // Every cycle was given its start slots above.
+            let expected: BTreeSet<Int> = (0..allowed_by_cycle.len())
+                .map(Int::from)
+                .filter(|c| !same_date(date, &first_date) || *c >= completed)
                 .collect();
-            let present: BTreeSet<i64> = cycle_slots.iter().map(|(c, _)| *c).collect();
+            let present: BTreeSet<Int> = cycle_slots.iter().map(|(c, _)| c.clone()).collect();
             if present != expected {
                 return Err(Error::DoesNotFit(format!(
                     "Home appliance '{}' has no complete cycle schedule on {}.",
@@ -1511,8 +1519,9 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
                 model.device_id
             )));
         }
-        let relaxed = usize::try_from(cycle)
-            .ok()
+        let relaxed = cycle
+            .to_i64()
+            .and_then(|c| usize::try_from(c).ok())
             .and_then(|c| relaxed_by_cycle.get(c).copied())
             .unwrap_or(false);
         runs.push(ApplianceRun {
@@ -1553,7 +1562,8 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
     let first_date = slot0.date();
     let once = model.schedule_mode == ScheduleMode::Once;
     let mut by_date: ByDate<Vec<ApplianceRun>> = vec![(first_date, Vec::new())];
-    for ((cycle, allowed), &relaxed) in (0..).zip(allowed_by_cycle).zip(relaxed_by_cycle) {
+    for ((cycle, allowed), &relaxed) in allowed_by_cycle.iter().enumerate().zip(relaxed_by_cycle) {
+        let cycle = Int::from(cycle);
         let mut slots: ByDate<Vec<i64>> = Vec::new();
         for &slot in allowed {
             let date = if once {
@@ -1565,7 +1575,7 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
         }
         for (date, starts) in slots {
             entry(&mut by_date, &date).push(ApplianceRun {
-                cycle,
+                cycle: cycle.clone(),
                 date: if once { None } else { Some(date) },
                 allowed_starts: starts,
                 deadline_relaxed: relaxed,
@@ -1716,18 +1726,18 @@ pub fn choose_orders(
 /// if no other one does.
 fn may_run_today<S: ApplianceSettings + ?Sized>(
     planned: &AppliancePlanInput<'_, S>,
-    cycle: i64,
+    cycle: &Int,
     first_date: &Date,
 ) -> Result<bool> {
     match &planned.open_orders {
         Some(orders) => Ok(orders.allows(&bit(cycle)?)?),
-        None => Ok(Int::from(cycle) >= planned.model.completed_cycles_on(first_date)),
+        None => Ok(*cycle >= planned.model.completed_cycles_on(first_date)),
     }
 }
 
 /// `_start_order(run)`: by the earliest and the latest start, then by cycle.
-fn start_order(run: &ApplianceRun) -> Result<(i64, i64, i64)> {
-    Ok((run.first()?, run.last()?, run.cycle))
+fn start_order(run: &ApplianceRun) -> Result<(i64, i64, Int)> {
+    Ok((run.first()?, run.last()?, run.cycle.clone()))
 }
 
 /// `_fitting_order(runs, separation, earliest)`: the earliest windows first, then the
@@ -1793,20 +1803,21 @@ pub fn daily_run_has_no_room<S: ApplianceSettings + ?Sized>(
         .runs
         .iter()
         .any(|run| run.date.as_ref().is_some_and(|d| same_date(d, &first_date)));
-    let mut cycle: i64 = 0;
-    while Int::from(cycle) < model.num_cycles {
+    // Nothing is kept for a cycle: a Python int counts them.
+    let mut cycle = Int::zero();
+    while cycle < model.num_cycles {
         let earliest = model.next_cycle_earliest_slot()?;
-        for slot in model.open_start_slots(slot0, &earliest, model.total_slots, cycle)? {
+        for slot in model.open_start_slots(slot0, &earliest, model.total_slots, &cycle)? {
             let date = slot_date(slot0, slot, model.slot_seconds)?;
             if same_date(&date, &first_date) {
-                if !planned_today && may_run_today(planned, cycle, &first_date)? {
+                if !planned_today && may_run_today(planned, &cycle, &first_date)? {
                     return Ok(true);
                 }
             } else if planned.runs.is_empty() {
                 return Ok(true);
             }
         }
-        cycle += 1;
+        cycle = cycle.add(&Int::from(1_i64));
     }
     Ok(false)
 }
@@ -1833,7 +1844,7 @@ fn pin_relaxed_runs(runs: &[ApplianceRun], separation: &Int) -> Result<Vec<Appli
             None => run.first()?,
         });
         result.push(ApplianceRun {
-            cycle: run.cycle,
+            cycle: run.cycle.clone(),
             date: run.date,
             allowed_starts: starts,
             deadline_relaxed: run.deadline_relaxed,
@@ -1899,6 +1910,26 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
     end_slot: i64,
     skip_planned_days: bool,
 ) -> Result<Vec<f64>> {
+    estimate_daily_load_within(
+        inputs,
+        slot0,
+        start_slot,
+        end_slot,
+        skip_planned_days,
+        CYCLE_BOUND,
+    )
+}
+
+/// [`estimate_daily_load`] keeping at most `cycle_bound` lists of start slots for each
+/// appliance (a test sets a small bound to reach it).
+fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
+    inputs: &[AppliancePlanInput<'_, S>],
+    slot0: &DateTime,
+    start_slot: i64,
+    end_slot: i64,
+    skip_planned_days: bool,
+    cycle_bound: usize,
+) -> Result<Vec<f64>> {
     check_moment(slot0)?;
     let mut estimate = zeros(&Int::from(
         (i128::from(end_slot) - i128::from(start_slot)).max(0),
@@ -1924,32 +1955,39 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
             false,
         )?;
         let mut by_date: ByDate<CycleSlots> = Vec::new();
+        // The lists of start slots kept, one for each day and cycle with a start: the
+        // cycles without one keep nothing, so a Python int counts them.
+        let mut kept: usize = 0;
         let earliest_slot = Int::from(start_slot);
-        let mut cycle: i64 = 0;
-        while Int::from(cycle) < appliance.num_cycles {
+        let mut cycle = Int::zero();
+        while cycle < appliance.num_cycles {
             let allowed =
-                probe.allowed_start_slots(slot0, &earliest_slot, end_slot, Some(cycle))?;
+                probe.allowed_start_slots(slot0, &earliest_slot, end_slot, Some(&cycle))?;
             for slot in allowed {
                 let date = slot_date(slot0, slot, appliance.slot_seconds)?;
-                if same_date(&date, &first_date) && !may_run_today(item, cycle, &first_date)? {
+                if same_date(&date, &first_date) && !may_run_today(item, &cycle, &first_date)? {
                     continue;
                 }
-                if cycle >= CYCLE_BOUND {
-                    return Err(too_many_cycles(&appliance.num_cycles));
+                let day = entry(&mut by_date, &date);
+                if !day.iter().any(|(c, _)| *c == cycle) {
+                    if kept == cycle_bound {
+                        return Err(too_many_cycles(&appliance.num_cycles));
+                    }
+                    kept += 1;
                 }
-                cycle_entry(entry(&mut by_date, &date), cycle).push(slot);
+                cycle_entry(day, &cycle).push(slot);
             }
-            cycle += 1;
+            cycle = cycle.add(&Int::from(1_i64));
         }
         let mut after_planned: Vec<(Option<Date>, Int)> = Vec::new();
         if skip_planned_days {
-            let done = |date: &Date, cycle: i64| {
+            let done = |date: &Date, cycle: &Int| {
                 item.runs.iter().any(|run| {
-                    run.cycle == cycle && run.date.as_ref().is_some_and(|d| same_date(d, date))
+                    run.cycle == *cycle && run.date.as_ref().is_some_and(|d| same_date(d, date))
                 })
             };
             for (date, cycles) in &mut by_date {
-                cycles.retain(|(cycle, _)| !done(date, *cycle));
+                cycles.retain(|(cycle, _)| !done(date, cycle));
             }
             // The planned runs end and keep their gap before any other run of their day,
             // each at its earliest start after the run before, as in the plan.
@@ -1989,14 +2027,14 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
                 .map_or_else(Int::zero, |(_, e)| e.clone());
             let mut earliest = first_start.clone().max(planned_after);
             // `cycle_slots[c][0]`: each list holds the slot it was made for.
-            let first_of = |cycle: i64| {
+            let first_of = |cycle: &Int| {
                 cycle_slots
                     .iter()
-                    .find(|(c, _)| *c == cycle)
+                    .find(|(c, _)| c == cycle)
                     .and_then(|(_, s)| s.first().copied())
             };
-            let mut order: Vec<i64> = cycle_slots.iter().map(|(c, _)| *c).collect();
-            order.sort_by_key(|&c| first_of(c));
+            let mut order: Vec<Int> = cycle_slots.iter().map(|(c, _)| c.clone()).collect();
+            order.sort_by_key(|c| first_of(c));
             if same_date(date, &first_date)
                 && let Some(open_orders) = &item.open_orders
             {
@@ -2009,7 +2047,7 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
                         .collect();
                     if !free.is_empty() {
                         possible.push(ApplianceRun {
-                            cycle: *cycle,
+                            cycle: cycle.clone(),
                             date: Some(*date),
                             allowed_starts: free,
                             deadline_relaxed: false,
@@ -2032,14 +2070,14 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
                     },
                     &earliest,
                 )?;
-                order = chosen.iter().map(|run| run.cycle).collect();
+                order = chosen.iter().map(|run| run.cycle.clone()).collect();
             } else if cycle_slots.len() > 1 {
                 // `order` holds the cycles of `cycle_slots`.
                 let candidates: Vec<ApplianceRun> = order
                     .iter()
-                    .filter_map(|&c| cycle_slots.iter().find(|(cycle, _)| *cycle == c))
+                    .filter_map(|c| cycle_slots.iter().find(|(cycle, _)| cycle == c))
                     .map(|(c, s)| ApplianceRun {
-                        cycle: *c,
+                        cycle: c.clone(),
                         date: Some(*date),
                         allowed_starts: s.clone(),
                         deadline_relaxed: false,
@@ -2047,7 +2085,7 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
                     .collect();
                 let fitting = fitting_order(&candidates, &gap_slots, &earliest)?;
                 if !fitting.is_empty() {
-                    order = fitting.iter().map(|run| run.cycle).collect();
+                    order = fitting.iter().map(|run| run.cycle.clone()).collect();
                 }
             }
             for cycle in order {
@@ -2072,4 +2110,93 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
         }
     }
     Ok(estimate)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A daily appliance of `num_cycles` cycles without windows, a 1 h run of 1000 Wh.
+    struct Daily {
+        num_cycles: Int,
+    }
+
+    impl ApplianceSettings for Daily {
+        fn device_id(&self) -> &str {
+            "washer"
+        }
+        fn schedule_mode(&self) -> ScheduleMode {
+            ScheduleMode::Daily
+        }
+        fn earliest_start_datetime(&self) -> Option<&DateTime> {
+            None
+        }
+        fn deadline_datetime(&self) -> Option<&DateTime> {
+            None
+        }
+        fn deadline_policy(&self) -> DeadlinePolicy {
+            DeadlinePolicy::BestEffort
+        }
+        fn effective_num_cycles(&self) -> std::result::Result<Int, eos_timewindow::Error> {
+            Ok(self.num_cycles.clone())
+        }
+        fn min_cycle_gap_h(&self) -> Int {
+            Int::zero()
+        }
+        fn time_windows(&self) -> Option<&[TimeWindow]> {
+            None
+        }
+        fn cycle_time_windows(&self) -> Option<&[ValueTimeWindow]> {
+            None
+        }
+        fn load_profile_power_w(&self) -> Option<&[f64]> {
+            None
+        }
+        fn load_profile_interval_seconds(&self) -> Option<Int> {
+            None
+        }
+        fn duration_h(&self) -> Option<i64> {
+            Some(1)
+        }
+        fn consumption_wh(&self) -> Option<Int> {
+            Some(Int::from(1000_i64))
+        }
+    }
+
+    fn midnight() -> DateTime {
+        DateTime::new(
+            eos_time::datetime::Naive::new(2024, 1, 1, 0, 0, 0, 0).expect("a date-time"),
+            0,
+            Some(eos_time::tz::utc()),
+            eos_time::datetime::DtClass::Pendulum,
+        )
+    }
+
+    /// The bound counts the lists the estimate keeps, not the index of a cycle: with
+    /// `n - 1` of `n` cycles done, one cycle is due and one list is kept. The reference
+    /// (`estimate_daily_load([AppliancePlanInput(ApplianceTimes(s, 1., 1,
+    /// completed_cycles=n - 1), (), 1)], midnight, 0, 1)`) gives `[1000.0]` for n = 4, 5
+    /// and 6, as the review measured; the port, with a bound of 4 lists, does too.
+    #[test]
+    fn the_estimate_bounds_the_lists_it_keeps() {
+        for n in [4_i64, 5, 6] {
+            let settings = Daily {
+                num_cycles: Int::from(n),
+            };
+            let model =
+                ApplianceTimes::new(&settings, 1.0, 1, Int::from(n - 1), None, false, false)
+                    .expect("an appliance");
+            let input = AppliancePlanInput {
+                model,
+                runs: Vec::new(),
+                min_gap_slots: Int::from(1_i64),
+                missing_runs: Int::zero(),
+                strict_rule: false,
+                open_orders: None,
+            };
+            let estimate = estimate_daily_load_within(&[input], &midnight(), 0, 1, false, 4)
+                .unwrap_or_else(|e| panic!("{n} cycles: {e}"));
+            assert_eq!(estimate, vec![1000.0], "{n} cycles");
+        }
+    }
 }

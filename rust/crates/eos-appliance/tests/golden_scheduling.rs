@@ -183,7 +183,7 @@ fn opt_date(date: Option<&Date>) -> Value {
 
 fn run(run: &ApplianceRun) -> Value {
     Value::List(vec![
-        int(run.cycle),
+        int_value(&run.cycle),
         opt_date(run.date.as_ref()),
         ints(&run.allowed_starts),
         Value::Bool(run.deadline_relaxed),
@@ -277,10 +277,6 @@ fn fields<S: ApplianceSettings + ?Sized>(times: &ApplianceTimes<'_, S>) -> Resul
 
 // ---------------------------------------------------------------- arguments
 
-fn opt_int(value: &Value) -> Result<Option<i64>, eos_parity::Error> {
-    optional(value, Value::as_i64)
-}
-
 fn int_list(value: &Value) -> Result<Vec<i64>, eos_parity::Error> {
     value.as_list()?.iter().map(Value::as_i64).collect()
 }
@@ -339,8 +335,8 @@ enum Step {
     OrderMask(DateTime, bool),
     OrderMasks(DateTime),
     OpenOrders(DateTime),
-    Allowed(DateTime, Int, i64, Option<i64>),
-    OpenStart(DateTime, Int, i64, i64),
+    Allowed(DateTime, Int, i64, Option<Int>),
+    OpenStart(DateTime, Int, i64, Int),
     RunEnd(i64, DateTime),
     DeadlineMissed(Vec<i64>, DateTime),
     CompletedCyclesOn(Date),
@@ -369,13 +365,13 @@ fn step(value: &Value) -> Result<Step, eos_parity::Error> {
             datetime(a(1)?)?,
             int_of(a(2)?)?,
             a(3)?.as_i64()?,
-            opt_int(a(4)?)?,
+            optional(a(4)?, int_of)?,
         ),
         "open_start" => Step::OpenStart(
             datetime(a(1)?)?,
             int_of(a(2)?)?,
             a(3)?.as_i64()?,
-            a(4)?.as_i64()?,
+            int_of(a(4)?)?,
         ),
         "run_end" => Step::RunEnd(a(1)?.as_i64()?, datetime(a(2)?)?),
         "deadline_missed" => Step::DeadlineMissed(int_list(a(1)?)?, datetime(a(2)?)?),
@@ -447,11 +443,11 @@ fn run_steps(settings: &TestSettings, args: TimesArgs, steps: Vec<Step>) -> Repl
                 ])
             }
             Step::Allowed(slot0, earliest, end, cycle) => {
-                let slots = times.allowed_start_slots(&slot0, &earliest, end, cycle)?;
+                let slots = times.allowed_start_slots(&slot0, &earliest, end, cycle.as_ref())?;
                 Value::List(vec![ints(&slots), Value::Bool(times.deadline_relaxed)])
             }
             Step::OpenStart(slot0, earliest, end, cycle) => {
-                ints(&times.open_start_slots(&slot0, &earliest, end, cycle)?)
+                ints(&times.open_start_slots(&slot0, &earliest, end, &cycle)?)
             }
             Step::RunEnd(slot, slot0) => encode_datetime(&times.run_end_datetime(slot, &slot0)?)?,
             Step::DeadlineMissed(starts, slot0) => {
@@ -596,7 +592,7 @@ fn run_of(value: &Value) -> Result<ApplianceRun, eos_parity::Error> {
         return Err(dates::err("a run has four items"));
     };
     Ok(ApplianceRun {
-        cycle: cycle.as_i64()?,
+        cycle: int_of(cycle)?,
         date: optional(day, date)?,
         allowed_starts: int_list(starts)?,
         deadline_relaxed: relaxed.as_bool()?,
@@ -935,12 +931,12 @@ fn fields_no_python_value_has_are_refused() {
     not_ported(times.open_orders(&month_13()).map(|_| ()));
     not_ported(
         times
-            .allowed_start_slots(&month_13(), &Int::zero(), 8, Some(0))
+            .allowed_start_slots(&month_13(), &Int::zero(), 8, Some(&Int::zero()))
             .map(|_| ()),
     );
     not_ported(
         times
-            .open_start_slots(&month_13(), &Int::zero(), 8, 0)
+            .open_start_slots(&month_13(), &Int::zero(), 8, &Int::zero())
             .map(|_| ()),
     );
     not_ported(times.run_end_datetime(0, &month_13()).map(|_| ()));
