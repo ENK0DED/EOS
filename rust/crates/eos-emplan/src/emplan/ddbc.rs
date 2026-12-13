@@ -115,6 +115,7 @@ model_class!(
     /// `core/emplan.py:DDBCActuatorDescription`: Description of an Actuator for Demand Driven Based Control (DDBC).
     ddbc_actuator_description,
     pydantic_base_model("DDBCActuatorDescription")
+        .subclass_of(ddbc_actuator_definition())
         .field(
             "id",
             Type::Str,

@@ -9,6 +9,9 @@ use super::MODULE;
 
 /// A `StrEnum` of the module with its members `(name, value)`, registered with the module
 /// for the hints of `eos-coremodel`.
+//
+// WAITING: eos-pydantic: the module of an enum class (`EnumClass` has none; `eos-coremodel`
+// keeps it by `register_enum`).
 fn str_enum(name: &str, members: &[(&str, &str)]) -> Arc<EnumClass> {
     let class = EnumClass::new(
         name,

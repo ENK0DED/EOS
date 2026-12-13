@@ -102,20 +102,9 @@ fn registry() -> &'static Registry {
     })
 }
 
-/// The calls of the cases of this file that the replay does not compare: the strict JSON
-/// calls with a `PEBCInstruction`, and errors whose input holds the instruction dicts that
-/// `accept_resource_id` changed in Python.
+/// The calls of the cases of this file that the replay does not compare: errors whose
+/// input holds the instruction dicts that `accept_resource_id` changed in Python.
 const SKIPS: &[Skip] = &[
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "full UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/plan/energy_management_plan/validate",
-        label: "full Berlin json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
     Skip {
         case: "emplan/plan/energy_management_plan/validate",
         label: "id missing UTC python",
@@ -149,7 +138,7 @@ fn dump() -> Result<(), Error> {
 
 #[test]
 fn describe() -> Result<(), Error> {
-    common::replay_describe("emplan/plan/describe", registry(), &|_| &[], &[])
+    common::replay_describe("emplan/plan/describe", registry(), &|_| &[])
 }
 
 #[test]
@@ -243,7 +232,7 @@ fn constructed(data: Value) -> Value {
         .into_iter()
         .map(|(key, value)| (key.str(), value))
         .collect();
-    model::model_construct(plan::energy_management_plan(), values)
+    model::model_construct(plan::energy_management_plan(), values).expect("no factory raises")
 }
 
 /// `plan_method` (on the validated plan) or `constructed_plan_method` (on
@@ -396,47 +385,50 @@ fn frozenset(value: Value) -> Value {
     Value::FrozenSet(py_set(vec![value]))
 }
 
-/// A `resource_id` of 4,000 dicts on a thread of 2 MiB, as Python writes it. (The port
-/// writes it without recursion, but `eos-pydantic` clones the input of a before validator
-/// recursively (`Input::to_value`) and drops a `Value` recursively: 5,000 dicts overflow
-/// the stack of 2 MiB there.)
+/// A deep `resource_id` on a thread of 2 MiB: 4,000 dicts as Python writes them, 20,000
+/// with Python's `RecursionError`. (The port writes it without recursion, but
+/// `eos-pydantic` drops a `Value` recursively: 25,000 dicts overflow the stack of 2 MiB
+/// there.)
 //
-// WAITING: eos-pydantic: a stack-safe `Value` (clone, drop, `Input::to_value`).
+// WAITING: eos-pydantic: drops without recursion.
 #[test]
 fn deep_resource_id_does_not_end_the_process() {
     assert_eq!(deep_resource_id(4_000, dict, 2), Ok(7 * 4_000 + 3 + 37));
+    assert_eq!(
+        deep_resource_id(20_000, dict, 2).map_err(|error| error.0),
+        Err("RecursionError".to_owned())
+    );
 }
 
 /// `str()` of a deep `resource_id` raises Python's `RecursionError` where CPython 3.13.13
 /// does, measured in `OMBCInstruction.model_validate`: 9,994 dicts are written, 9,995 are
 /// not; 4,997 frozensets, which count twice, are written, 4,998 are not. Python's id of
-/// 6,000 dicts has 42,040 characters. On a thread of 64 MiB, for the recursive clone and
-/// drop of the input in `eos-pydantic`.
+/// 6,000 dicts has 42,040 characters.
 #[test]
 fn deep_resource_id_raises_recursion_error_where_python_does() {
     let recursion = Err((
         "RecursionError".to_owned(),
         "maximum recursion depth exceeded while getting the repr of an object".to_owned(),
     ));
-    assert_eq!(deep_resource_id(6_000, dict, 64), Ok(42_040));
-    assert_eq!(deep_resource_id(9_994, dict, 64), Ok(7 * 9_994 + 3 + 37));
-    assert_eq!(deep_resource_id(9_995, dict, 64), recursion);
-    assert!(deep_resource_id(4_997, frozenset, 64).is_ok());
-    assert_eq!(deep_resource_id(4_998, frozenset, 64), recursion);
+    assert_eq!(deep_resource_id(6_000, dict, 2), Ok(42_040));
+    assert_eq!(deep_resource_id(9_994, dict, 2), Ok(7 * 9_994 + 3 + 37));
+    assert_eq!(deep_resource_id(9_995, dict, 2), recursion);
+    assert!(deep_resource_id(4_997, frozenset, 2).is_ok());
+    assert_eq!(deep_resource_id(4_998, frozenset, 2), recursion);
     // An enum member's value and a model's fields are one level deeper than they. Python's
-    // repr of them is Python code, which takes more: from the top of a script, Python
-    // writes `Commodity.GAS` in 9,991 dicts and `PowerValue.model_construct(value=5)` in
-    // 9,988, and refuses 9,992 and 9,989 (`resource_id_steps`, pinned), which the port
-    // writes.
+    // repr of them is Python code, which takes more: in the validator, Python writes
+    // `Commodity.GAS` in 9,991 dicts and `PowerValue.model_construct(value=5)` in 9,988,
+    // and refuses 9,992 and 9,989 (`resource_id_steps`, pinned), which the port writes.
     let gas = || enums::commodity().member("GAS");
     let power = || {
         model::model_construct(
             values::power_value(),
             vec![("value".to_owned(), Value::from(5))],
         )
+        .expect("no factory raises")
     };
     for leaf in [gas as fn() -> Value, power] {
-        assert!(deep_resource_id_around(leaf, 9_993, dict, 64).is_ok());
-        assert_eq!(deep_resource_id_around(leaf, 9_994, dict, 64), recursion);
+        assert!(deep_resource_id_around(leaf, 9_993, dict, 2).is_ok());
+        assert_eq!(deep_resource_id_around(leaf, 9_994, dict, 2), recursion);
     }
 }

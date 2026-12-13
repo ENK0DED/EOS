@@ -14,27 +14,22 @@ use std::sync::{Arc, OnceLock};
 use eos_coremodel::hint;
 use eos_coremodel::pydantic::{self as coremodel, DumpArgs};
 use eos_emplan::emplan::{enums, instruction};
-use eos_parity::{Call, Case, Error, Map, Mismatch, Report, Value as Golden, compare_identical};
+use eos_parity::{Call, Case, Error, Map, Mismatch, Report, Value as Golden};
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{Config, Default, Extra, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
 use eos_pydantic::value::{Dict, EnumClass, Value, py_set};
-use eos_pydantic_time::objects;
-use eos_pydantic_time::serialize as pt_serialize;
 use eos_time::context::with_context;
-use eos_time::duration::DurClass;
 
 pub use pt::{NoRustForm, encode};
 
-/// `pt::decode`, with the `pendulum_dt.Duration` values of a model instance marked as
-/// the values of their field: in Python the instance holds what the field validator
-/// returned, whose JSON text is `to_iso8601_string()` (`PT0.500S`, not `PT0.5S`).
+/// `pt::decode`, for the values of the targets of `eos_emplan::emplan`.
 ///
 /// A `frozenset` (an input of `accept_resource_id`), which `pt::decode` has no form of, is
 /// decoded here, with the containers that hold it.
 pub fn decode(golden: &Golden, registry: &pt::Registry) -> Result<Value, NoRustForm> {
     if !holds_frozenset(golden) {
-        return pt::decode(golden, registry).map(mark_field_durations);
+        return pt::decode(golden, registry);
     }
     let all = |items: &[Golden]| {
         items
@@ -65,11 +60,11 @@ pub fn decode(golden: &Golden, registry: &pt::Registry) -> Result<Value, NoRustF
                     }
                     Value::Dict(dict)
                 }
-                _ => return pt::decode(golden, registry).map(mark_field_durations),
+                _ => return pt::decode(golden, registry),
             },
-            _ => return pt::decode(golden, registry).map(mark_field_durations),
+            _ => return pt::decode(golden, registry),
         },
-        _ => return pt::decode(golden, registry).map(mark_field_durations),
+        _ => return pt::decode(golden, registry),
     })
 }
 
@@ -82,25 +77,6 @@ fn holds_frozenset(golden: &Golden) -> bool {
         }
         Golden::Map(map) => map.iter().any(|(_, item)| holds_frozenset(item)),
         _ => false,
-    }
-}
-
-fn mark_field_durations(value: Value) -> Value {
-    match value {
-        Value::Model(mut instance) => {
-            for (_, field) in &mut instance.dict {
-                let taken = std::mem::replace(field, Value::None);
-                *field = match objects::as_duration(&taken) {
-                    Some(duration) if duration.class == DurClass::Pydantic => {
-                        objects::from_field_duration(duration.clone())
-                    }
-                    _ => mark_field_durations(taken),
-                };
-            }
-            Value::Model(instance)
-        }
-        Value::List(items) => Value::List(items.into_iter().map(mark_field_durations).collect()),
-        other => other,
     }
 }
 
@@ -359,71 +335,16 @@ pub fn replay_validate_with(
         let result = in_process(call, || validator(class, data, kind, &registry.0))?;
         let result = result.unwrap_or_else(|e| panic!("{name} {:?}: {}", call.label, e.0));
         let outcome = in_process(call, || validation_outcome(result))?;
-        match (nan_dump_pin(call), outcome) {
-            (Some(expected), Ok(actual)) => {
-                let what = format!("{name} call {:?} with NaN and inf as None", call.label);
-                replay.add(compare_identical(&what, &expected, &actual));
-                call.skip(NAN_DUMP);
-            }
-            (_, outcome) => replay.add(call.compare_outcome(outcome)),
-        }
+        replay.add(call.compare_outcome(outcome));
     }
     replay.finish();
     Ok(())
 }
 
-// WAITING: eos-pydantic: strict JSON after a before model validator keeps the JSON rules.
-pub const STRICT_JSON_AFTER_BEFORE: &str = "after the before validator `accept_resource_id`, \
-     eos-pydantic validates the dict it returned with the strict rules of Python input (the \
-     enum `commodity_quantity` needs a member: `is_instance_of`), pydantic-core keeps those of \
-     the JSON input (a value of the enum)";
-
 /// The reason the replay does not compare the input after a call that changed it, or an
 /// error whose input holds the dicts it changed.
 pub const INPUT_CHANGED: &str = "accept_resource_id changes the dict of the caller in Python \
      (pops `resource_id`, writes `id`); the port validates a copy and leaves the input as it was";
-
-/// The reason of the calls [`nan_dump_pin`] compares.
-//
-// WAITING: eos-pydantic: `model_dump(mode="json")` keeps NaN and ±inf as floats.
-pub const NAN_DUMP: &str = "eos-pydantic writes NaN and ±inf as None in `model_dump(mode=\"json\")` \
-     (`json_to_python`), pydantic keeps them as floats: compared with them as None";
-
-fn has_non_finite(value: &Golden) -> bool {
-    match value {
-        Golden::Float(float) => !float.is_finite(),
-        Golden::List(items) => items.iter().any(has_non_finite),
-        Golden::Map(map) => map.values().any(has_non_finite),
-        _ => false,
-    }
-}
-
-fn non_finite_as_none(value: &Golden) -> Golden {
-    match value {
-        Golden::Float(float) if !float.is_finite() => Golden::Null,
-        Golden::List(items) => Golden::List(items.iter().map(non_finite_as_none).collect()),
-        Golden::Map(map) => Golden::Map(
-            map.iter()
-                .map(|(key, value)| (key.clone(), non_finite_as_none(value)))
-                .collect(),
-        ),
-        other => other.clone(),
-    }
-}
-
-/// The recorded outcome of a validation whose `dump_python_json` holds NaN or ±inf, with
-/// them as `None`, the one difference of `eos-pydantic` there ([`NAN_DUMP`]); `None` for
-/// any other call.
-pub fn nan_dump_pin(call: &Call) -> Option<Golden> {
-    let ok = call.result()?.as_map().ok()?.get("ok")?.as_map().ok()?;
-    let dump = ok.get("dump_python_json")?;
-    if !has_non_finite(dump) {
-        return None;
-    }
-    let mut ok = ok.clone();
-    ok.insert("dump_python_json", non_finite_as_none(dump));
-    Some(Golden::Map([("ok", Golden::Map(ok))].into_iter().collect()))
-}
 
 /// Replays a case of `validate` with [`plain_validate`].
 ///
@@ -481,9 +402,9 @@ pub fn replay_dump(name: &str, registry: &Registry, skips: &'static [Skip]) -> R
             let raised = |e: &SerializationError| Raised::from(e);
             let python = serialize::model_dump(&instance, &base).map_err(|e| raised(&e))?;
             let python_json =
-                pt_serialize::model_dump_json_mode(&instance, &base).map_err(|e| raised(&e))?;
+                serialize::model_dump_json_mode(&instance, &base).map_err(|e| raised(&e))?;
             let json =
-                pt_serialize::model_dump_json(&instance, &base, None).map_err(|e| raised(&e))?;
+                serialize::model_dump_json(&instance, &base, None).map_err(|e| raised(&e))?;
             let eos_python = coremodel::model_dump(&instance, &args)?;
             let eos_json = coremodel::model_dump_json(&instance, &args, None)?;
             Ok(Golden::map([
@@ -508,27 +429,9 @@ fn optional_value(value: Option<&Value>) -> Golden {
     value.map_or(Golden::Null, encode)
 }
 
-/// A text of `eos-pydantic` that differs from Python's `repr` of the same metadata, pinned:
-/// the description of the field `field` of `model` writes `python` where the crate writes
-/// `rust`.
-pub struct TextDifference {
-    /// The model.
-    pub model: &'static str,
-    /// The field.
-    pub field: &'static str,
-    /// `Meta::text()` of `eos-pydantic`.
-    pub rust: &'static str,
-    /// `repr()` in Python.
-    pub python: &'static str,
-}
-
 /// What `describe` of the target records, from a declaration; `abstract_methods` are the
 /// names of `__abstractmethods__`.
-pub fn description(
-    class: &ModelClass,
-    abstract_methods: &[&str],
-    differences: &[TextDifference],
-) -> Golden {
+pub fn description(class: &ModelClass, abstract_methods: &[&str]) -> Golden {
     let fields = class
         .fields
         .iter()
@@ -537,18 +440,16 @@ pub fn description(
             let (required, default, factory) = match &info.default {
                 Default::Required => (true, Golden::Null, Golden::Null),
                 Default::Value(value) => (false, encode(value), Golden::Null),
-                Default::Factory(func, _) => (false, Golden::Null, encode(&func())),
+                Default::Factory(func, _) => (
+                    false,
+                    Golden::Null,
+                    encode(&func().expect("no factory raises")),
+                ),
             };
             let metadata = info
                 .all_metadata()
                 .iter()
-                .map(|meta| {
-                    let text = meta.text();
-                    let known = differences
-                        .iter()
-                        .find(|d| d.model == class.name && d.field == field.name && d.rust == text);
-                    Golden::Str(known.map_or(text, |d| d.python.to_owned()))
-                })
+                .map(|meta| Golden::Str(meta.text()))
                 .collect();
             Golden::map([
                 ("name", Golden::Str(field.name.clone())),
@@ -682,7 +583,8 @@ pub fn description(
         .map(|validator| {
             let mode = match validator.func {
                 eos_pydantic::schema::ModelValidatorFn::Before(_) => "before",
-                eos_pydantic::schema::ModelValidatorFn::After(_) => "after",
+                eos_pydantic::schema::ModelValidatorFn::After(_)
+                | eos_pydantic::schema::ModelValidatorFn::AfterInPlace(_) => "after",
                 eos_pydantic::schema::ModelValidatorFn::Wrap(_) => "wrap",
             };
             Golden::List(vec![
@@ -719,13 +621,12 @@ pub fn replay_describe(
     name: &str,
     registry: &Registry,
     abstract_methods: &dyn Fn(&str) -> &'static [&'static str],
-    differences: &[TextDifference],
 ) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let model = call.arg("model")?.as_str()?;
         let class = registry.model(model);
-        report.add(call.compare_result(description(class, abstract_methods(model), differences)));
+        report.add(call.compare_result(description(class, abstract_methods(model))));
     }
     report.finish();
     Ok(())

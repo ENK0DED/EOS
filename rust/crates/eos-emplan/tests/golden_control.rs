@@ -6,7 +6,7 @@ mod common;
 use std::sync::{Arc, OnceLock};
 
 use common::pt::Registry as PtRegistry;
-use common::{Raised, Registry, Skip, TextDifference};
+use common::{Raised, Registry, Skip};
 use eos_coremodel::pydantic::getattr;
 use eos_emplan::emplan::{ddbc, frbc, instruction, ombc, pebc, ppbc, values};
 use eos_parity::{Call, Case, Error, Report, Value as Golden, compare_identical};
@@ -101,81 +101,8 @@ fn registry() -> &'static Registry {
     })
 }
 
-// WAITING: eos-pydantic: an instance of a subclass where its base class is declared.
-const SUBCLASS_INSTANCE: &str = "pydantic returns an instance of a subclass (the `...Description` \
-     of a `...Definition`) as it is, eos-pydantic has no class inheritance and refuses it";
-
 /// The calls of the cases of this file that the replay does not compare.
-const SKIPS: &[Skip] = &[
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "minimal UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "minimal Berlin json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "full UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "full Berlin json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "type None UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/pebc_instruction/validate",
-        label: "type int UTC json_strict",
-        reason: common::STRICT_JSON_AFTER_BEFORE,
-    },
-    Skip {
-        case: "emplan/control/ombc_system_definition/validate",
-        label: "input description instance UTC python",
-        reason: SUBCLASS_INSTANCE,
-    },
-    Skip {
-        case: "emplan/control/frbc_actuator_definition/validate",
-        label: "input description instance UTC python",
-        reason: SUBCLASS_INSTANCE,
-    },
-    Skip {
-        case: "emplan/control/frbc_storage_definition/validate",
-        label: "input description instance UTC python",
-        reason: SUBCLASS_INSTANCE,
-    },
-    Skip {
-        case: "emplan/control/ddbc_actuator_definition/validate",
-        label: "input description instance UTC python",
-        reason: SUBCLASS_INSTANCE,
-    },
-    Skip {
-        case: "emplan/control/base_instruction/validate",
-        label: "subclass instance python",
-        reason: SUBCLASS_INSTANCE_OF_BASE,
-    },
-];
-
-// WAITING: eos-pydantic: an instance of a subclass where its base class is declared.
-const SUBCLASS_INSTANCE_OF_BASE: &str = "pydantic returns a valid `OMBCInstruction` as it is from      `BaseInstruction.model_validate`, eos-pydantic does not know it for an instance of      `BaseInstruction` and runs `accept_resource_id` on it: AttributeError \"'OMBCInstruction'      object has no attribute 'pop'\"";
-
-/// `Meta::text()` of `eos-pydantic` writes `allow_inf_nan` as pydantic's general metadata.
-//
-// WAITING: eos-pydantic: the `repr` of `AllowInfNan` in `FieldInfo.metadata`.
-const DIFFERENCES: &[TextDifference] = &[TextDifference {
-    model: "FRBCInstruction",
-    field: "peak_shaving_threshold_w",
-    rust: "_PydanticGeneralMetadata(allow_inf_nan=False)",
-    python: "AllowInfNan(allow_inf_nan=False)",
-}];
+const SKIPS: &[Skip] = &[];
 
 /// The validate case of every class of the control types.
 const VALIDATE: [&str; 47] = [
@@ -296,18 +223,13 @@ fn dump() -> Result<(), Error> {
 
 #[test]
 fn describe() -> Result<(), Error> {
-    common::replay_describe(
-        "emplan/control/describe",
-        registry(),
-        &|model| {
-            if model == "BaseInstruction" {
-                &["duration"]
-            } else {
-                &[]
-            }
-        },
-        DIFFERENCES,
-    )
+    common::replay_describe("emplan/control/describe", registry(), &|model| {
+        if model == "BaseInstruction" {
+            &["duration"]
+        } else {
+            &[]
+        }
+    })
 }
 
 /// The validation of a case of `validate` on `BaseInstruction`: the abstract class refuses
@@ -468,13 +390,6 @@ fn real_uuid() -> Result<(), Error> {
     Ok(())
 }
 
-// WAITING: eos-pydantic: assigning a computed field raises the `AttributeError` of a
-// property without a setter before any validator runs.
-const COMPUTED_ASSIGNMENT: &str = "Python raises AttributeError \"property 'resource_id' of \
-     'OMBCInstruction' object has no setter\" and asks for no UUID; eos-pydantic's setattr \
-     runs the model validators (accept_resource_id asks for a UUID) and gives a \
-     ValidationError (no_such_attribute), so the next id is the second UUID";
-
 /// A `resource_id` deep enough for Python's `RecursionError` with a leaf whose `repr` is
 /// Python code: `pystr` counts one level for an enum member's value or a model's fields,
 /// Python's frames for that code take more, and more the deeper the caller's stack is.
@@ -505,7 +420,8 @@ fn resource_id_step(index: usize, step: &Golden) -> Result<Vec<(String, Golden)>
         match big.get(3).map(Golden::as_str).transpose()? {
             None => {}
             Some("model") => {
-                int = model::model_construct(values::power_value(), vec![("value".into(), int)]);
+                int = model::model_construct(values::power_value(), vec![("value".into(), int)])
+                    .expect("no factory raises");
             }
             Some("member") => {
                 int = EnumClass::new("BigPayload", EnumKind::Plain, vec![("A", int)]).member("A");
@@ -573,10 +489,6 @@ fn without_inputs(error: &Golden) -> Result<Golden, Error> {
 fn resource_id_steps() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("emplan/control/instruction/resource_id_steps")?.calls {
-        if call.label == "setattr resource_id" {
-            call.skip(COMPUTED_ASSIGNMENT);
-            continue;
-        }
         if matches!(
             call.label.as_str(),
             "Commodity.GAS in 9992 dicts" | "constructed PowerValue in 9989 dicts"

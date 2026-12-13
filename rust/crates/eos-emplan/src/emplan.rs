@@ -34,7 +34,8 @@ use std::sync::Arc;
 
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::hint::{self, ClassInfo, ClassRef, Hint};
-use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
+use eos_pydantic::schema::{ExtSerializer, ExtType, Field, ModelBuilder, ModelClass, Type};
+use eos_pydantic::validate::CoreSchema;
 use eos_pydantic::value::{Dict, EnumKind, Value};
 use eos_pydantic_time as pt;
 
@@ -86,17 +87,12 @@ pub(crate) fn python_iter(value: &Value) -> PyResult<Vec<Value>> {
 /// The name of the type of a value as Python's exception texts write it (`tp_name`): with
 /// the module for the date types of the standard library, `zoneinfo` and `pydantic_core`,
 /// which are written in C (`'datetime.date' object is not iterable`), without it for the
-/// classes written in Python (pendulum's `'Date'`) and for the other values.
+/// classes written in Python (pendulum's `'Date'`) and for the other values
+/// (`pt::objects::tp_name`).
 pub(crate) fn py_type_name(value: &Value) -> String {
-    let name = value.type_name();
-    if !matches!(value, Value::Ext(_)) {
-        return name;
-    }
-    match name.as_str() {
-        "date" | "time" | "datetime" | "timedelta" | "timezone" => format!("datetime.{name}"),
-        "ZoneInfo" => "zoneinfo.ZoneInfo".to_owned(),
-        "TzInfo" => "pydantic_core._pydantic_core.TzInfo".to_owned(),
-        _ => name,
+    match value {
+        Value::Ext(ext) => pt::objects::tp_name(ext.0.as_ref()),
+        other => other.type_name(),
     }
 }
 
@@ -140,43 +136,74 @@ pub(crate) fn duration() -> Type {
     pt::pendulum_duration()
 }
 
-/// The qualified name of a date type of `eos-pydantic-time` as `repr` of a hint shows it.
-fn ext_class(name: &str) -> Option<Hint> {
-    let qualified = match name {
+// WAITING: eos-pydantic-time: `ExtType::class_repr` of `pendulum_datetime()` and
+// `pendulum_duration()`. Their type writes the default `<class 'DateTime'>`; pydantic's
+// annotation is `<class 'pydantic_extra_types.pendulum_dt.DateTime'>` (`describe`).
+
+/// A date type of `eos-pydantic-time` with the class `repr` pydantic writes for it: the
+/// type itself in every other respect.
+struct QualifiedExt {
+    inner: Arc<dyn ExtType>,
+    qualified: &'static str,
+}
+
+impl ExtType for QualifiedExt {
+    fn name(&self) -> &str {
+        self.inner.name()
+    }
+
+    fn class_repr(&self) -> String {
+        format!("<class '{}'>", self.qualified)
+    }
+
+    fn core_schema(&self) -> CoreSchema {
+        self.inner.core_schema()
+    }
+
+    fn serializer(&self) -> Option<ExtSerializer> {
+        self.inner.serializer()
+    }
+}
+
+/// The hint of a date type of `eos-pydantic-time`, with its qualified class name.
+fn ext_class(ext: &Arc<dyn ExtType>) -> Option<Hint> {
+    let qualified = match ext.name() {
         "DateTime" => "pydantic_extra_types.pendulum_dt.DateTime",
         "Duration" => "pydantic_extra_types.pendulum_dt.Duration",
         _ => return None,
     };
-    Some(Hint::Class(ClassRef::Ext(qualified.to_owned())))
+    let ext: Arc<dyn ExtType> = Arc::new(QualifiedExt {
+        inner: Arc::clone(ext),
+        qualified,
+    });
+    Some(Hint::Class(ClassRef::Ext(ext)))
 }
 
 /// The hint of a date field (`DateTime`, `Optional[DateTime]`, the same for `Duration`) as
 /// pydantic holds it, `None` for a field whose hint `eos-coremodel` reads from its type.
 fn date_hint(annotation: &Type) -> Option<Hint> {
     match annotation {
-        Type::Ext(ext) => ext_class(ext.name()),
+        Type::Ext(ext) => ext_class(ext),
         Type::Optional(inner) => match inner.as_ref() {
-            Type::Ext(ext) => Some(Hint::Union(vec![ext_class(ext.name())?, hint::none_type()])),
+            Type::Ext(ext) => Some(Hint::Union(vec![ext_class(ext)?, hint::none_type()])),
             _ => None,
         },
         _ => None,
     }
 }
 
-/// Builds a class of the module and registers its module and the hints of its date fields
-/// (and the `extra` hints given) with `eos-coremodel`.
-pub(crate) fn register(builder: ModelBuilder, extra: Vec<(String, Hint)>) -> Arc<ModelClass> {
-    let class = builder.build();
-    let mut hints: Vec<(String, Hint)> = class
+/// Builds a class of the module (`__module__` [`MODULE`]) and registers the hints of its
+/// date fields with `eos-coremodel`.
+pub(crate) fn register(builder: ModelBuilder) -> Arc<ModelClass> {
+    let class = builder.module(MODULE).build();
+    let hints: Vec<(String, Hint)> = class
         .fields
         .iter()
         .filter_map(|field| Some((field.name.clone(), date_hint(&field.annotation)?)))
         .collect();
-    hints.extend(extra);
     hint::register_model(
         &class,
         ClassInfo {
-            module: MODULE.to_owned(),
             hints,
             mixin: false,
         },
@@ -193,7 +220,7 @@ macro_rules! model_class {
         pub fn $name() -> &'static std::sync::Arc<eos_pydantic::schema::ModelClass> {
             static CLASS: std::sync::OnceLock<std::sync::Arc<eos_pydantic::schema::ModelClass>> =
                 std::sync::OnceLock::new();
-            CLASS.get_or_init(|| $crate::emplan::register($build, Vec::new()))
+            CLASS.get_or_init(|| $crate::emplan::register($build))
         }
     };
 }
@@ -220,7 +247,8 @@ mod tests {
                 ("value".to_owned(), Value::from(5)),
                 ("commodity_quantity".to_owned(), Value::from("x")),
             ],
-        );
+        )
+        .expect("no factory raises");
         let add = |value: &mut Value, change: fn(&mut ModelInstance)| match value {
             Value::Model(instance) => change(instance),
             _ => panic!("an instance"),

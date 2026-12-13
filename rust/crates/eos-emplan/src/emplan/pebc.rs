@@ -10,7 +10,7 @@ use eos_time::duration::Duration;
 use super::enums::{
     commodity_quantity, pebc_power_envelope_consequence_type, pebc_power_envelope_limit_type,
 };
-use super::instruction::{add_durations, instruction_model, zero_duration};
+use super::instruction::{instruction_model, zero_duration};
 use super::values::number_range;
 use super::{date_time, described, duration, literal, model_class, none, required};
 
@@ -199,7 +199,7 @@ pub(crate) fn instruction_duration(instance: &ModelInstance) -> PyResult<Option<
                     super::py_type_name(&element_duration)
                 )));
             };
-            total = add_durations(&total, element_duration)?;
+            total = total.plus(element_duration)?;
         }
         // `max()` keeps the first of equal items: it replaces only on `>`.
         if longest.as_ref().is_none_or(|current| total.td > current.td) {

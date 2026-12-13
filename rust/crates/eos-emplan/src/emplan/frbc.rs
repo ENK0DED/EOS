@@ -134,6 +134,7 @@ model_class!(
     /// `core/emplan.py:FRBCActuatorDescription`: Description of an Actuator for Fill Rate Based Control (FRBC).
     frbc_actuator_description,
     pydantic_base_model("FRBCActuatorDescription")
+        .subclass_of(frbc_actuator_definition())
         .field(
             "id",
             Type::Str,
@@ -390,6 +391,7 @@ model_class!(
     /// `core/emplan.py:FRBCStorageDescription`: Description of a Storage for Fill Rate Based Control (FRBC).
     frbc_storage_description,
     pydantic_base_model("FRBCStorageDescription")
+        .subclass_of(frbc_storage_definition())
         .field(
             "diagnostic_label",
             Type::optional(Type::Str),

@@ -9,11 +9,9 @@ use std::cmp::Ordering;
 use std::sync::{Arc, OnceLock};
 
 use eos_coremodel::error::{PyError, PyResult};
-use eos_coremodel::hint::{ClassRef, Hint};
 use eos_coremodel::pydantic::{getattr, pydantic_base_model};
 use eos_pydantic::model;
-use eos_pydantic::schema::{ExtType, Field, ModelClass, Type};
-use eos_pydantic::validate::CoreSchema;
+use eos_pydantic::schema::{Field, Meta, ModelClass, Type};
 use eos_pydantic::value::{Dict, Value, py_eq};
 use eos_pydantic_time::objects;
 use eos_time::datetime::DateTime;
@@ -23,49 +21,13 @@ use super::instruction::{self, duration};
 use super::values::{energy_measurement, power_measurement};
 use super::{date_time, ddbc, frbc, none, ombc, pebc, ppbc, register, required};
 
-/// `Annotated[Union[...], Field(discriminator="type")]` as a type: the tagged union of the
-/// classes, by their `Literal` field `type`.
-//
-// WAITING: eos-pydantic: a discriminator inside `Annotated` in a container
-// (`list[Annotated[Union[...], Field(discriminator=...)]]`). `Field::discriminator` applies
-// to a field only; this type gives the schema `eos-pydantic` itself builds for such a field.
-struct Discriminated {
-    name: &'static str,
-    schema: CoreSchema,
-}
-
-impl ExtType for Discriminated {
-    fn name(&self) -> &str {
-        self.name
-    }
-
-    fn core_schema(&self) -> CoreSchema {
-        self.schema.clone()
-    }
-}
-
-/// The tagged union of `classes` named `name`, from the schema of a field
-/// `Union[...] = Field(discriminator="type")` of a class that is not kept.
-fn discriminated(name: &'static str, classes: &[&Arc<ModelClass>]) -> Type {
+/// `Annotated[Union[...], Field(discriminator="type")]`: the tagged union of the classes,
+/// by their `Literal` field `type`.
+fn discriminated(classes: &[&Arc<ModelClass>]) -> Type {
     let union = Type::Union(classes.iter().map(|c| Type::Model(Arc::clone(c))).collect());
-    let holder = pydantic_base_model(name)
-        .field("value", union, Field::required().discriminator("type"))
-        .build();
-    let schema = holder.fields[0].schema.clone();
-    Type::Ext(Arc::new(Discriminated { name, schema }))
-}
-
-/// The hint `Annotated[Union[...], Field(discriminator="type")]` as `repr` shows it below
-/// the top level.
-fn discriminated_hint(classes: &[&Arc<ModelClass>]) -> Hint {
-    Hint::Annotated(
-        Box::new(Hint::Union(
-            classes
-                .iter()
-                .map(|c| Hint::Class(ClassRef::Model(Arc::clone(c))))
-                .collect(),
-        )),
-        "FieldInfo(annotation=NoneType, required=True, discriminator='type')".to_owned(),
+    Type::annotated(
+        union,
+        vec![Meta::field_info(&Field::required().discriminator("type"))],
     )
 }
 
@@ -99,21 +61,15 @@ fn instruction_classes() -> [&'static Arc<ModelClass>; 7] {
 #[must_use]
 pub fn resource_status() -> Type {
     static TYPE: OnceLock<Type> = OnceLock::new();
-    TYPE.get_or_init(|| discriminated("ResourceStatus", &resource_status_classes()))
+    TYPE.get_or_init(|| discriminated(&resource_status_classes()))
         .clone()
-}
-
-/// The hint of `ResourceStatus` below the top level, for a class that holds it.
-#[must_use]
-pub fn resource_status_hint() -> Hint {
-    discriminated_hint(&resource_status_classes())
 }
 
 /// `EnergyManagementInstruction`: the seven instruction classes, by their field `type`.
 #[must_use]
 pub fn energy_management_instruction() -> Type {
     static TYPE: OnceLock<Type> = OnceLock::new();
-    TYPE.get_or_init(|| discriminated("EnergyManagementInstruction", &instruction_classes()))
+    TYPE.get_or_init(|| discriminated(&instruction_classes()))
         .clone()
 }
 
@@ -152,12 +108,7 @@ pub fn energy_management_plan() -> &'static Arc<ModelClass> {
                 Type::optional(Type::Str),
                 none("Optional comment or annotation for the plan."),
             );
-        let instructions = Hint::Generic {
-            origin: eos_coremodel::hint::Builtin::List,
-            args: vec![discriminated_hint(&instruction_classes())],
-            typing: false,
-        };
-        register(builder, vec![("instructions".to_owned(), instructions)])
+        register(builder)
     })
 }
 
@@ -165,15 +116,9 @@ pub fn energy_management_plan() -> &'static Arc<ModelClass> {
 // Methods
 // --------------------------------------------------------------------------------------
 
-/// `getattr(value, name)`: a field or computed field of a model (the `resource_id` of an
-/// instruction as [`instruction::resource_id_of`] computes it), else `AttributeError`.
+/// `getattr(value, name)`: a field or computed field of a model, else `AttributeError`.
 fn attribute(value: &Value, name: &str) -> PyResult<Value> {
     match value {
-        Value::Model(instance)
-            if name == "resource_id" && instruction::is_instruction(instance) =>
-        {
-            instruction::resource_id_of(instance)
-        }
         Value::Model(instance) => getattr(instance, name),
         other => Err(PyError::attribute(format!(
             "'{}' object has no attribute '{name}'",

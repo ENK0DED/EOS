@@ -9,20 +9,22 @@
 //! explicit stack, so the depth of a value does not use the stack of the thread, and an
 //! int anywhere in them is checked.
 //!
-//! What is not written here is written by `eos-pydantic` (`Value::repr`, `Value::str`): the
-//! other scalars, exceptions and the objects of `eos-pydantic-time`.
+//! What is not written here is written by `eos-pydantic` (`Value::try_repr`,
+//! `Value::try_str`): the other scalars, exceptions and the objects of `eos-pydantic-time`,
+//! with their errors (`ValueError` of a date-time whose `str()` raises).
 //
-// WAITING: eos-pydantic, eos-pydantic-time: a fallible `str()` (`Value::str` writes an int
-// of any length, `objects.rs` writes "" for a date-time whose `str()` fails) and a
-// stack-safe `Value`; this module writes the `resource_id` until then.
+// WAITING: eos-pydantic: a starting count for `try_str`. `Value::try_str` raises the
+// `RecursionError` where a call at the top of a script does: it writes a `str` in 9,998
+// dicts; Python inside the validator writes 9,994 (`model_validate` and the validator
+// take four levels). This module counts as Python inside the validator for a `str`, an int
+// and the other leaves whose `repr` is no Python code (`deep_resource_id` in
+// `tests/golden_control.rs`). Neither counts the frames of a leaf whose `repr` is Python
+// code (an enum member, a model, a pendulum object): `LEAF_FRAMES` there.
 
 use std::borrow::Cow;
 
 use eos_coremodel::error::{PyError, PyResult};
 use eos_pydantic::value::{Int, ModelInstance, Value};
-use eos_pydantic_time::objects;
-
-use super::instruction;
 
 /// `sys.get_int_max_str_digits()` of Python 3.13: the most digits `str(int)` writes.
 pub const MAX_STR_DIGITS: usize = 4300;
@@ -74,15 +76,9 @@ pub fn python_str(value: &Value, limits: Limits) -> PyResult<String> {
         }
         // `BaseModel.__str__`: `__repr_str__(" ")`, the fields without the class name.
         Value::Model(instance) => model_args(instance, 1, " ")?,
-        Value::Ext(_) => {
-            return match objects::as_datetime(value) {
-                Some(datetime) => Ok(datetime.str()?),
-                None => Ok(value.str()),
-            };
-        }
         // A member of a plain enum or a mixin writes `Class.NAME`, of a `StrEnum` its value
-        // (a str).
-        other => return Ok(other.str()),
+        // (a str); a date-time can raise.
+        other => return other.try_str().map_err(|error| PyError::from(&error)),
     };
     let mut text = String::new();
     write_repr(&mut text, steps, limits)?;
@@ -99,7 +95,9 @@ fn int_text(int: &Int, limits: Limits) -> PyResult<String> {
             return Err(too_many_digits(limits));
         }
     }
-    let text = Value::Int(int.clone()).repr();
+    let text = Value::Int(int.clone())
+        .try_repr()
+        .map_err(|error| PyError::from(&error))?;
     if text.trim_start_matches('-').len() > limits.max_str_digits {
         return Err(too_many_digits(limits));
     }
@@ -142,8 +140,7 @@ fn sequence<'a>(
 
 /// `__repr_str__(separator)` of a model instance: `name=repr(value)` of what
 /// `__repr_args__` gives, its values at `depth`. `__repr_args__` evaluates the computed
-/// fields first (the `resource_id` of an instruction as [`instruction::resource_id_of`]
-/// computes it), then gives the entries of `__dict__` that are fields with `repr`, the
+/// fields first, then gives the entries of `__dict__` that are fields with `repr`, the
 /// extra and the computed fields.
 ///
 /// # Errors
@@ -160,11 +157,7 @@ fn model_args<'a>(
         .iter()
         .filter(|computed| computed.repr)
         .map(|computed| {
-            let value = if computed.name == "resource_id" && instruction::is_instruction(instance) {
-                instruction::resource_id_of(instance)?
-            } else {
-                (computed.func)(instance)
-            };
+            let value = (computed.func)(instance).map_err(|error| PyError::from(&error))?;
             Ok((computed.name.as_str(), value))
         })
         .collect::<PyResult<Vec<_>>>()?;
@@ -264,7 +257,9 @@ fn write_repr(text: &mut String, steps: Vec<Step<'_>>, limits: Limits) -> PyResu
                 }
                 match leaf {
                     Value::Int(int) => text.push_str(&int_text(int, limits)?),
-                    other => text.push_str(&other.repr()),
+                    other => {
+                        text.push_str(&other.try_repr().map_err(|error| PyError::from(&error))?)
+                    }
                 }
                 continue;
             }
@@ -283,7 +278,7 @@ fn too_deep() -> PyError {
 
 #[cfg(test)]
 mod tests {
-    use eos_pydantic::value::{Dict, py_set};
+    use eos_pydantic::value::{Dict, EnumClass, EnumKind, py_set};
 
     use super::*;
 
@@ -348,6 +343,7 @@ mod tests {
                 crate::emplan::values::power_value(),
                 vec![("value".to_owned(), value)],
             )
+            .expect("no factory raises")
         };
         let member = |value: Value| {
             eos_pydantic::value::EnumClass::new(
@@ -476,6 +472,51 @@ mod tests {
         assert_eq!(
             python_str(&Value::Dict(dict), Limits::default()).map_err(|e| e.message),
             Ok("{'a': (1,), (1, 2): set(), 'b': frozenset(), 'c': frozenset({4})}".to_owned())
+        );
+    }
+
+    #[test]
+    fn mixed_sets_are_written_in_the_order_of_python() {
+        // `str(set([None, 'x', b'k', 5]))` and `str(frozenset([None, 'x', b'k', 5, 'abc',
+        // b'zz', 7.5]))` of Python 3.13 with PYTHONHASHSEED=0, built at run time (the set
+        // display `{None, 'x', b'k', 5}` of constants writes `{None, 'x', 5, b'k'}`).
+        let items = || {
+            vec![
+                Value::None,
+                Value::from("x"),
+                Value::Bytes(b"k".to_vec()),
+                Value::from(5),
+            ]
+        };
+        assert_eq!(
+            python_str(&Value::Set(py_set(items())), Limits::default()).map_err(|e| e.message),
+            Ok("{None, 5, 'x', b'k'}".to_owned())
+        );
+        let mut more = items();
+        more.extend([
+            Value::from("abc"),
+            Value::Bytes(b"zz".to_vec()),
+            Value::Float(7.5),
+        ]);
+        assert_eq!(
+            python_str(&Value::FrozenSet(py_set(more)), Limits::default()).map_err(|e| e.message),
+            Ok("frozenset({None, b'zz', 'x', 5, 7.5, b'k', 'abc'})".to_owned())
+        );
+    }
+
+    #[test]
+    fn an_int_enum_writes_its_value_and_an_int_mixin_its_name() {
+        // `class N(enum.IntEnum): A = 8` and `class M(int, enum.Enum): A = 8` of Python 3.13:
+        // `str(N.A)` is `8`, `str(M.A)` is `M.A`, `str([N.A, M.A])` is
+        // `[<N.A: 8>, <M.A: 8>]`.
+        let int_enum = EnumClass::new("N", EnumKind::IntEnum, vec![("A", Value::from(8))]);
+        let mixin = EnumClass::new("M", EnumKind::IntMixin, vec![("A", Value::from(8))]);
+        let text = |value: &Value| python_str(value, Limits::default()).map_err(|e| e.message);
+        assert_eq!(text(&int_enum.member("A")), Ok("8".to_owned()));
+        assert_eq!(text(&mixin.member("A")), Ok("M.A".to_owned()));
+        assert_eq!(
+            text(&Value::List(vec![int_enum.member("A"), mixin.member("A")])),
+            Ok("[<N.A: 8>, <M.A: 8>]".to_owned())
         );
     }
 }

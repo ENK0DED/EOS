@@ -121,6 +121,7 @@ model_class!(
     /// `core/emplan.py:OMBCSystemDescription`: Provides a comprehensive description of an Operation Mode Based Control system.
     ombc_system_description,
     pydantic_base_model("OMBCSystemDescription")
+        .subclass_of(ombc_system_definition())
         .field(
             "valid_from",
             date_time(),

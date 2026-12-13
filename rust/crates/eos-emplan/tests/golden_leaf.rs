@@ -35,49 +35,8 @@ fn registry() -> &'static Registry {
     REGISTRY.get_or_init(|| Registry::new(&classes()))
 }
 
-// WAITING: eos-pydantic: in JSON a key of the field that lost to the alias is extra.
-const BOTH_KEYS_JSON: &str = "eos-pydantic takes a JSON key that names a field but lost to a \
-     key of higher priority (`from_` beside `from`, `populate_by_name`) as used, pydantic-core \
-     reports it as `extra_forbidden` (model.rs, `json_found`)";
-
 /// The calls of the cases of this file that the replay does not compare.
-const SKIPS: &[Skip] = &[
-    Skip {
-        case: "emplan/leaf/transition/validate",
-        label: "from_ None UTC json",
-        reason: BOTH_KEYS_JSON,
-    },
-    Skip {
-        case: "emplan/leaf/transition/validate",
-        label: "from_ None UTC json_strict",
-        reason: BOTH_KEYS_JSON,
-    },
-    Skip {
-        case: "emplan/leaf/transition/validate",
-        label: "from_ int UTC json",
-        reason: BOTH_KEYS_JSON,
-    },
-    Skip {
-        case: "emplan/leaf/transition/validate",
-        label: "from_ int UTC json_strict",
-        reason: BOTH_KEYS_JSON,
-    },
-    Skip {
-        case: "emplan/leaf/transition/validate",
-        label: "from_ bool UTC json",
-        reason: BOTH_KEYS_JSON,
-    },
-    Skip {
-        case: "emplan/leaf/transition/validate",
-        label: "from_ bool UTC json_strict",
-        reason: BOTH_KEYS_JSON,
-    },
-    Skip {
-        case: "emplan/leaf/transition/validate",
-        label: "input alias and field name UTC json",
-        reason: BOTH_KEYS_JSON,
-    },
-];
+const SKIPS: &[Skip] = &[];
 
 /// The validate case of every leaf model.
 const VALIDATE: [&str; 14] = [
@@ -132,7 +91,7 @@ fn dump() -> Result<(), Error> {
 
 #[test]
 fn describe() -> Result<(), Error> {
-    common::replay_describe("emplan/leaf/describe", registry(), &|_| &[], &[])
+    common::replay_describe("emplan/leaf/describe", registry(), &|_| &[])
 }
 
 #[test]

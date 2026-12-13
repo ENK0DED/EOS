@@ -30,11 +30,16 @@ of the id by splitting at the last @.
 Returns:
     str: The resource identifier prefix of `id`, or an empty string if `id` is None.";
 
-/// A class that derives from `BaseInstruction`: its fields `id`, `execution_time` and
-/// `abnormal_condition`, the before validator `accept_resource_id` and the computed field
-/// `resource_id`.
+/// A class that derives from `BaseInstruction` (a subclass of it): its fields `id`,
+/// `execution_time` and `abnormal_condition`, the before validator `accept_resource_id`
+/// and the computed field `resource_id`.
 #[must_use]
 pub fn instruction_model(name: &str) -> ModelBuilder {
+    instruction_fields(name).subclass_of(base_instruction())
+}
+
+/// The declaration `BaseInstruction` gives its subclasses, on a class `name`.
+fn instruction_fields(name: &str) -> ModelBuilder {
     pydantic_base_model(name)
         .field(
             "id",
@@ -60,12 +65,12 @@ pub fn instruction_model(name: &str) -> ModelBuilder {
             "accept_resource_id",
             ModelValidatorFn::Before(Arc::new(accept_resource_id)),
         )
-        .computed_field(
-            "resource_id",
-            Type::Str,
-            Some(RESOURCE_ID_DOC),
-            resource_id,
-        )
+        .try_computed_field("resource_id", Type::Str, Some(RESOURCE_ID_DOC), |instance| {
+            resource_id_of(instance).map_err(|error| PyErrorValue {
+                class: error.class.to_owned(),
+                message: error.message,
+            })
+        })
 }
 
 /// `core/emplan.py:BaseInstruction`: the abstract base class of the instructions. Python
@@ -74,7 +79,7 @@ pub fn instruction_model(name: &str) -> ModelBuilder {
 #[must_use]
 pub fn base_instruction() -> &'static Arc<ModelClass> {
     static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
-    CLASS.get_or_init(|| super::register(instruction_model("BaseInstruction"), Vec::new()))
+    CLASS.get_or_init(|| super::register(instruction_fields("BaseInstruction")))
 }
 
 /// The `TypeError` of `ABC` for an instance of `BaseInstruction`.
@@ -116,7 +121,7 @@ pub fn construct(
     if Arc::ptr_eq(class, base_instruction()) {
         return Err(abstract_error());
     }
-    Ok(eos_pydantic::model::model_construct(class, values))
+    eos_pydantic::model::model_construct(class, values).map_err(ModelError::Raised)
 }
 
 /// What `BaseInstruction.model_validate(...)` and `model_validate_json` give: the
@@ -151,7 +156,9 @@ pub(crate) fn truthy(value: &Value) -> bool {
         Value::Dict(dict) => !dict.is_empty(),
         // A member of a `str` or `int` enum is a `str` or an `int`; other members are true.
         Value::Enum(member) => match member.class.kind {
-            EnumKind::StrEnum | EnumKind::StrMixin | EnumKind::IntMixin => truthy(member.value()),
+            EnumKind::StrEnum | EnumKind::StrMixin | EnumKind::IntEnum | EnumKind::IntMixin => {
+                truthy(member.value())
+            }
             EnumKind::Plain => true,
         },
         // `timedelta.__bool__`; the other objects of `eos-pydantic-time` are true.
@@ -248,31 +255,10 @@ fn without_key<'a>(dict: &'a Dict, key: &Value) -> (Dict, Option<&'a Value>) {
     }
 }
 
-/// The computed field `resource_id` of an instance whose `id` is a str or `None`, as
-/// validation leaves it: `self.id.rsplit("@", 1)[0] if self.id else ""`. See
-/// [`resource_id_of`] for any instance.
-//
-// WAITING: eos-pydantic: a computed field that can raise (for `model_dump` of an instance
-// that `model_construct` filled); `repr` and `str` of an instance in this crate, and the
-// plan methods, use `resource_id_of`.
-fn resource_id(instance: &ModelInstance) -> Value {
-    resource_id_of(instance).unwrap_or_else(|_| Value::from(""))
-}
-
-/// Whether the instance is of an instruction class (a class with the computed field
-/// `resource_id` of `BaseInstruction`).
+/// Whether the instance is of an instruction class: `isinstance(instance,
+/// BaseInstruction)`.
 pub(crate) fn is_instruction(instance: &ModelInstance) -> bool {
-    matches!(
-        instance.class.name.as_str(),
-        "BaseInstruction"
-            | "PEBCInstruction"
-            | "PPBCScheduleInstruction"
-            | "PPBCStartInterruptionInstruction"
-            | "PPBCEndInterruptionInstruction"
-            | "OMBCInstruction"
-            | "FRBCInstruction"
-            | "DDBCInstruction"
-    )
+    instance.class.inherits(base_instruction())
 }
 
 /// `instruction.resource_id` of any instance of an instruction class, also one that
@@ -353,26 +339,5 @@ pub(crate) fn zero_duration() -> PyResult<Duration> {
         0,
         0,
         DurClass::Pydantic,
-    )?)
-}
-
-/// `a + b` of two pendulum durations (`Duration.__add__` of pendulum 3.3):
-/// `self.__class__(seconds=self.total_seconds() + other.total_seconds())`, so the sum
-/// has the class of `a` and no years or months.
-//
-// WAITING: eos-time: `Duration + Duration` (`Duration.__add__`).
-pub(crate) fn add_durations(a: &Duration, b: &Duration) -> PyResult<Duration> {
-    let zero = Num::Int(0);
-    Ok(Duration::new(
-        zero,
-        Num::Float(a.total_seconds() + b.total_seconds()),
-        zero,
-        zero,
-        zero,
-        zero,
-        zero,
-        0,
-        0,
-        a.class,
     )?)
 }
