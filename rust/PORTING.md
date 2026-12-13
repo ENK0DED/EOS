@@ -6804,8 +6804,10 @@ speedate (`src/speedate.rs`):
   panics and Python raises `pyo3_runtime.PanicException: called `Result::unwrap()` on an
   `Err` value: Utf8Error { valid_up_to: 1, error_len: Some(1) }`, a `BaseException` the
   recorder cannot keep: `speedate::Time::text` returns it as `DisplayPanic` (unit test
-  `a_byte_past_ascii_is_the_panic_of_speedate`). Date, time and date-time have `text()`
-  instead of `Display`.
+  `a_byte_past_ascii_is_the_panic_of_speedate`), and `ExtObject::try_json_str` of the
+  date-time or time as a `PanicException` (unit test
+  `the_json_text_raises_the_panic_of_speedate`; see "What remains" below for the dumps).
+  Date, time and date-time have `text()` instead of `Display`.
 - A duration subclass whose `total_seconds()` reaches 10**9 days
   (`pendulum.Duration(days=999999999, seconds=86399, microseconds=999999)` rounds up) cannot
   be written: `ValueError: duration_days_too_large` (`speedate::DurationError`).
@@ -6853,12 +6855,21 @@ pydantic-core (`src/core.rs`, `src/objects.rs`):
   limit`), `model_dump_json` `PydanticSerializationError: Error serializing to JSON:
   ValueError: duration_days_too_large` and `model_dump(mode="json")` `ValueError:
   duration_days_too_large` (`pydantic/time/any_field/dumps` `object pendulum days limit`).
-  `ExtObject::json_str` of `eos-pydantic` has no error channel, so this crate checks first:
-  callers use `pt::serialize::error_json`, `model_dump_json` and `model_dump_json_mode`
-  instead of the functions of `eos-pydantic` (`objects::json_failure` names the failure).
-  A failure inside a list is found too (`any_field/dumps` `object list pendulum days
-  limit`). The check is a scan before the dump; its three differences are listed under
-  "What the rebase round must close" below.
+  The objects give that error from `ExtObject::try_json_str` (also the error of
+  `tzinfo.utcoffset()`, which only a `ZoneInfo` offset of 24 hours or more raises, and
+  speedate's panic), and `eos-pydantic`'s own dumps and `ValidationError::json` raise it
+  where pydantic-core writes the value: inside a list (`any_field/dumps` `object list
+  pendulum days limit`), after an earlier failure of another value, which wins (`object
+  list bytes and pendulum days limit`: `UnicodeDecodeError`), and not at all where a field
+  serializer replaced the value (`nested_field/validate` `DatetimeField UTC python
+  instance with a field serializer`, `strict`: `{"x": "masked"}`); a field serializer
+  runs once per dump (`field_serializer/dumps` `CountField UTC date`).
+- `str()` of a date-time is `isoformat(" ")`, which calls `datetime.utcoffset()` and
+  raises for a zone of 24 hours or more, where its JSON text takes the offset from the
+  tzinfo and writes `+48:00` (`ExtObject::try_str`, unit test
+  `the_str_of_a_date_time_raises_where_its_offset_is_out_of_range`); `Time._validate`
+  writes its value with an f-string through `Value::try_str`, so such an error would leave
+  the validator as a `value_error`.
 - `TzInfo.fromutc(dt)` is `dt.__add__(self.utcoffset(None))`: the standard library adds to
   the fields (`datetime(2024, 2, 29, 1, 0, tzinfo=TzInfo(3600))`, fold 0), pendulum's and
   pydantic_extra_types' `DateTime` add with `add(seconds=..)` and give a naive
@@ -6891,7 +6902,22 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   (`pydantic/time/utc_datetime/validate` `str #3`: `+01:00` becomes `23:00Z` of the day
   before).
 - EOS's `Time` validates any input with `to_time` and serializes as text also in mode
-  python (`pydantic/time/time/validate`). `to_time` reads the first four items of a tuple
+  python (`pydantic/time/time/validate`). Its serializer `Time._serialize` is the
+  `ExtType::serializer` of `pt::time()`, so it writes every value in a slot of the type:
+  the items of `list[Time]` and `dict[str, Time]` (`pydantic/time/time_list/all_dumps`)
+  and what `model_construct` puts there (`pydantic/time/construct/all_dumps`): `None` is
+  `""` (also as an item of a list), a pendulum `DateTime` writes its time of day
+  (`TimeField pendulum berlin`, and with `ZZ` where `str(tzinfo)` looks like an offset,
+  `pendulum TzInfo`: `12:00:00.000005-0030`), a value of the standard library raises
+  `AttributeError: 'datetime.time' object has no attribute 'format'` and any other value
+  `'<tp_name>' object has no attribute 'tzinfo'` (`'pydantic_core._pydantic_core.TzInfo'`,
+  `'zoneinfo.ZoneInfo'`, `'Hour'`), as `PydanticSerializationError: Error calling
+  function `_serialize`: ...` in every mode. The serializer of `pt::pendulum_duration()`
+  (`<lambda>`, `when_used='json-unless-none'`) leaves mode python and `None` to inference
+  and calls `to_iso8601_string()` in mode json, which pendulum's `DateTime` has too
+  (`DurationField pendulum berlin`: `2024-10-27T02:30:00+01:00`) and a pendulum
+  `Duration` that is not `pendulum_dt.Duration` lacks (`DurationField pendulum
+  duration`). `to_time` reads the first four items of a tuple
   (`(12, 34, 56, 123456, b"x")` is 12:34:56.123456, `other #7`, also strict) and enum
   members with `int` or `str` mixed in as their value (`object int enum` is 12:00,
   `object str enum time` 12:34, both modes); its error names the whole value
@@ -6906,13 +6932,12 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   `11:00 UTC` in winter; otherwise `datetime.time.__eq__`, which ignores the microseconds of
   the offsets (`pydantic/time/equal`). `==` of date-times calls `utcoffset()`, which raises
   for a zone of 24 hours or more: `ValueError` from `==` (`equal` `+24:00 objects`,
-  `round_trip` `+24:00`). `ExtObject::equals` returns `bool`, so callers compare with
-  `pt::objects::try_py_eq`, which returns the error. It compares lists and tuples item by
-  item and dicts as `dict_equal` does: the same length, then each entry of the left side
-  in its order, where a key the right side lacks is `False` and the values compare
-  (`pydantic/time/values_equal`: `{"a": 1, "x": t}` against `{"a": 2, "x": t}` is
-  `False` before `t` is compared, `{"x": t, "a": 1}` raises; also a dict in a list, a list
-  in a dict, and a dict in a model, `equal` `AnyField +24:00 objects in a dict`).
+  `round_trip` `+24:00`). The objects raise it from `ExtObject::try_equals`, so
+  `eos_pydantic::value::try_py_eq` returns it, also from inside lists, tuples, dicts
+  (`dict_equal`: `{"a": 1, "x": t}` against `{"a": 2, "x": t}` is `False` before `t` is
+  compared, `{"x": t, "a": 1}` raises, `pydantic/time/values_equal`) and models (`equal`
+  `AnyField +24:00 objects in a dict`); `ExtObject::equals` and `py_eq` take it as
+  unequal.
 - `UTCDatetime` raises `OverflowError: date value out of range` where the conversion leaves
   the years 1 to 9999 (`pydantic/time/utc_datetime/validate` `str #92`, `#93`; `#94`, `#95`
   stay inside).
@@ -6950,21 +6975,6 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   their packages; their before validators call `eos_time::datetimeutil::to_datetime` /
   `to_duration` on `pt::value::to_input(value)`. `PydanticDateTimeData` (`GetPydanticSchema`,
   with the after validator `validate_root`) is declared by its package too.
-- `eos-pydantic`'s `ExtType` has no serializer of its own. Two stopgaps, each with a limit
-  until that hook exists:
-  - EOS's `Time` needs `.field_serializer(&[..], "_serialize", pt::time_field_serializer())`
-    on each model with such fields. It turns a field value that is a `Time` into
-    `Time._serialize`'s text; it covers fields of type `Time` and `Optional[Time]` only. A
-    `list[Time]` (no field of EOS has one) passes the list unchanged, so its items are
-    dumped by inference: `Time` objects in mode python and speedate's `"12:34:00Z"` in
-    JSON, where Python gives `"12:34:00.000000 UTC"` in both. A model without the
-    serializer has the same difference for a scalar field.
-  - The values that `pt::pendulum_duration()` returns carry a mark
-    (`objects::from_field_duration`) so that their JSON text is `to_iso8601_string()`. Such
-    a value written anywhere else is written in that form too, where Python's inference
-    writes speedate's text: `DurationField(x="PT0.5S").x` passed to a `datetime` field gives
-    the error input `"PT0.500S"` where Python gives `"PT0.5S"`, and the same in a field of
-    type `Any`. No model of EOS passes a validated duration on.
 - Inputs that have no form in the port: `eos-pydantic`'s `Value` has no `Decimal`, and the
   objects of this crate are the classes of the standard library, pendulum,
   pydantic_extra_types and EOS named above; an object of any other class (`Decimal`,
@@ -7003,30 +7013,47 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   `PT0S`) has no Rust form. Its calls (`any_field/dumps` and `datetime/validate` `object
   pendulum years beyond the days`) are skipped with that reason; `SKIPS` in the same file
   names every skipped call, and a replay fails if it skips another or misses one.
-- Error types of pydantic-core that `eos-pydantic` has no template for (`datetime_type`,
-  `datetime_parsing`, `date_parsing`, `datetime_from_date_parsing`, `timezone_aware`,
-  `datetime_object_invalid`) are built in `src/core.rs` from `ErrorKind::custom`.
 
-### What the rebase round must close
+### Stopgaps gone with eos-pydantic part 2
 
-`pt::serialize` is a stopgap: `eos-pydantic` cannot serialize the objects of this crate in
-its own dump yet, so the crate scans a value for failures before the dump. Once
-`eos-pydantic` has a serializer hook for `ExtType`, the dump is one traversal and
-`pt::serialize` goes away. These differences remain until then. Each has its recorded case,
-which `SKIPS` in `tests/common/mod.rs` skips with the reason given there:
+Each was a stand-in for a hook `eos-pydantic` lacked; the hooks exist now and the
+stand-ins are removed:
 
-- Field serializers run twice in `model_dump_json` and `model_dump(mode="json")`:
-  `pydantic/time/field_serializer/dumps` `CountField UTC date` (Python `{"x": 1}` and
-  `{"x":2}` for the two dumps in a row, Rust `2` and `4`).
-- The first failure of a dump can change: a date failure wins over an earlier failure of
-  another value. `pydantic/time/any_field/dumps` `object list bytes and pendulum days
-  limit` (Python `UnicodeDecodeError` and `Error serializing to JSON: invalid utf-8 sequence
-  of 1 bytes from index 0`, Rust `ValueError: duration_days_too_large` in both).
-- `ValidationError.json` scans the attributes of a model input, not what its field
-  serializers write: `pydantic/time/nested_field/validate` `DatetimeField UTC python
-  instance with a field serializer` and `strict` (Python writes `{"x": "masked"}`, Rust
-  raises `Error serializing ValidationError to JSON: ValueError:
-  duration_days_too_large`).
-- EOS's `Time` in a container is dumped by inference (`list[Time]`), and a validated
-  duration keeps its mark of `to_iso8601_string()` wherever it is written; see the two
-  stopgaps under "Left out" above. Neither has a recorded case.
+- `pt::serialize` (a scan of each dump for the failures of date objects before
+  `eos-pydantic` dumped again) and `objects::json_failure`: the objects implement
+  `ExtObject::try_json_str`, and `eos-pydantic`'s dumps and `ValidationError::json` raise
+  its error in place. The calls the replay skipped for the scan are compared in full:
+  `field_serializer/dumps` `CountField UTC date`, `any_field/dumps` `AnyField object list
+  bytes and pendulum days limit`, `nested_field/validate` `DatetimeField UTC python
+  instance with a field serializer` and `DatetimeField UTC strict instance with a field
+  serializer`.
+- `pt::time_field_serializer` and the mark of validated durations
+  (`objects::from_field_duration`, `DurationObject::iso8601`): `Time` and `Duration` have
+  `ExtType` serializers, used in every slot, so `list[Time]` dumps as Python does
+  (`time_list/all_dumps`) and a duration written by inference gives speedate's text.
+- `objects::try_py_eq` and the public `objects::time_eq`: `ExtObject::try_equals` and
+  `eos_pydantic::value::try_py_eq`.
+- `ExtObject::str` swallowing the error of `DateTime::str()` and of the `str` of a time:
+  `ExtObject::try_str`.
+- The date error types built from `ErrorKind::custom` in `src/core.rs`: `ErrorKind::new`
+  with `eos-pydantic`'s templates.
+
+### What remains
+
+- speedate's panic (an offset of 833 hours, `FixedTimezone(3_000_000)`) is a
+  `PanicException` from `try_json_str`. Python raises the `PanicException` itself from
+  `model_dump(mode="json")`, `model_dump_json()` and `ValidationError.json()` (pyo3 turns
+  the panic into the exception of the whole call); `eos-pydantic` raises it as it is in
+  mode json but wraps it like any other exception in the other two
+  (`PydanticSerializationError: Error serializing to JSON: PanicException: ...`,
+  `ValueError: Error serializing ValidationError to JSON: PanicException: ...`). The
+  recorder cannot keep a `BaseException`, so no case shows it; `eos-pydantic` needs a way
+  to let an exception of `try_json_str` through unwrapped.
+- Not given, because EOS does not use them and no case records them: `ExtObject::try_order`
+  (`<` of date objects inside `eos-pydantic`; the crates order through `eos-time`),
+  `py_hash` (a date object in a `set`) and `ExtType::core_schema_description` (for the
+  JSON Schema crate). None of the six classes defines `__get_pydantic_json_schema__`, so
+  `ExtType::json_schema` keeps its default `None`.
+- `ExtObject` has no fallible `repr`: the `repr` of EOS's `Time` writes `str(tzinfo)`,
+  which raises `NotImplementedError` for a `ZoneInfo` without key; the decoder of the
+  port cannot build such a zone.
