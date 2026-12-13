@@ -260,7 +260,8 @@ fn count(table: &mut Tally<u64>, kind: &str) {
 ///
 /// `ValueError("max() iterable argument is empty")` without an array of two dimensions;
 /// numpy's `ValueError` for arrays whose shapes do not broadcast, also into the flags of
-/// the width; numpy's `IndexError` where the starts of `new` broadcast those of `old` to
+/// the width, and for comparisons whose iterator or output numpy refuses ("iterator is too
+/// large", "array is too big; ..."); numpy's `IndexError` where the starts of `new` broadcast those of `old` to
 /// more positions or axes than `old` has.
 pub fn first_changed_slot(old: &Plan, new: &Plan) -> Result<Option<usize>, Error> {
     let width = [

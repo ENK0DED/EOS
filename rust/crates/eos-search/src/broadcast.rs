@@ -87,6 +87,44 @@ pub(crate) fn in_place(out: &[usize], b: &[usize]) -> Result<(), Error> {
     }
 }
 
+/// Checks an elementwise operation over the broadcast shape `joint` as numpy does before
+/// it runs, for an output of elements of `R`.
+///
+/// First numpy's iterator: the lengths multiplied in the order of the axes, each step
+/// within `i64::MAX`, so a length of 0 ends the growth only from its axis on. Then the
+/// output array as numpy creates it: the lengths other than 0 times the bytes of an
+/// element, within `i64::MAX`. Measured on numpy 2.4.6 with empty int64 operands:
+/// `(2**32, 1, 0) != (1, 2**32, 0)` raises "iterator is too large", `(0, 2**32, 1) !=
+/// (0, 1, 2**32)` "array is too big; ...", `(2**31, 1, 0) != (1, 2**31 + 1, 0)` gives an
+/// empty array of booleans, and the same shapes raise "array is too big" for `|` of int64
+/// and for `np.where` with a float.
+///
+/// # Errors
+///
+/// numpy's `ValueError`s "iterator is too large" and "array is too big; ...".
+pub(crate) fn check_operation<R>(joint: &[usize]) -> Result<(), Error> {
+    let length = |length: usize| i64::try_from(length).ok();
+    let mut size: Option<i64> = Some(1);
+    for &axis in joint {
+        size = size.zip(length(axis)).and_then(|(size, axis)| size.checked_mul(axis));
+    }
+    if size.is_none() {
+        return Err(Error::value("iterator is too large"));
+    }
+    let item = i64::try_from(std::mem::size_of::<R>().max(1)).ok();
+    let mut bytes = item;
+    for &axis in joint.iter().filter(|&&axis| axis != 0) {
+        bytes = bytes.zip(length(axis)).and_then(|(bytes, axis)| bytes.checked_mul(axis));
+    }
+    if bytes.is_none() {
+        return Err(Error::value(
+            "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum \
+             possible size.",
+        ));
+    }
+    Ok(())
+}
+
 /// Returns the flat position (C order) in an operand of `shape` of the element at
 /// `position` of the broadcast shape (`position` has an index per axis of that shape).
 pub(crate) fn offset(position: &[usize], shape: &[usize]) -> usize {
@@ -116,13 +154,14 @@ pub(crate) fn positions(shape: &[usize]) -> impl Iterator<Item = Vec<usize>> + '
 ///
 /// # Errors
 ///
-/// numpy's `ValueError` for shapes that do not fit.
+/// numpy's `ValueError` for shapes that do not fit, then those of [`check_operation`].
 pub(crate) fn map<T: Copy, U: Copy, R>(
     a: (&[usize], &[T]),
     b: (&[usize], &[U]),
     f: impl Fn(T, U) -> R,
 ) -> Result<(Vec<usize>, Vec<R>), Error> {
     let joint = shape(a.0, b.0)?;
+    check_operation::<R>(&joint)?;
     let values = positions(&joint)
         .map(|position| f(a.1[offset(&position, a.0)], b.1[offset(&position, b.0)]))
         .collect();
@@ -345,7 +384,8 @@ pub(crate) fn all_axis0(a: (&[usize], &[bool])) -> (Vec<usize>, Vec<bool>) {
 ///
 /// # Errors
 ///
-/// numpy's `ValueError` for shapes that do not fit, which writes the three shapes.
+/// numpy's `ValueError` for shapes that do not fit, which writes the three shapes, then
+/// those of [`check_operation`].
 pub(crate) fn where_scalar<T: Copy>(
     condition: (&[usize], &[bool]),
     value: T,
@@ -358,6 +398,7 @@ pub(crate) fn where_scalar<T: Copy>(
             shape_text(other.0)
         )));
     };
+    check_operation::<T>(&joint)?;
     let values = positions(&joint)
         .map(|position| {
             if condition.1[offset(&position, condition.0)] {

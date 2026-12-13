@@ -20,7 +20,8 @@ time limit on the real clock.
   own; an objective of another problem, of an equal copy, a space of the wrong length.
 - ``first_changed_slot``: a random plan against copies changed in one array at one slot,
   in appliance starts (also from and to -1 and between negative values), with NaN; the idle
-  plan of ``house`` against its copy; arrays of other shapes (numpy broadcasts or raises).
+  plan of ``house`` against its copy; arrays of other shapes (numpy broadcasts or raises),
+  also empty appliance starts whose broadcast shape numpy's iterator or output refuses.
 - ``cheapest_valid``: totals with ties, NaN, ``-0.0`` and ``0.0``, descending runs with equal
   stretches, up to 400 candidates with NaN (where Python's ``sorted`` keeps an order of its
   own: binary insertion below 64, the merges of timsort with galloping from 64 on) and
@@ -521,6 +522,22 @@ def _structure_cases() -> list[Case]:
             replace(many, appliance_starts=moved),
         ),
     ]
+    # Empty appliance starts whose broadcast shape numpy's iterator or output refuses: the
+    # lengths are multiplied in the order of the axes (a later 0 does not help), then the
+    # output of booleans takes the lengths other than 0.
+    for old_shape, new_shape in (
+        ((2**30, 1, 0), (1, 2**30, 0)),
+        ((2**32, 1, 0), (1, 2**32, 0)),
+        ((2**31, 1, 0), (1, 2**32, 0)),
+        ((0, 2**32, 1), (0, 1, 2**32)),
+    ):
+        shaped.append(
+            (
+                f"empty appliance starts of shapes {old_shape} and {new_shape}",
+                replace(many, appliance_starts=np.empty(old_shape, dtype=np.int64)),
+                replace(many, appliance_starts=np.empty(new_shape, dtype=np.int64)),
+            )
+        )
     for label, old_plan, new_plan in shaped:
         changed.call(f"small and many: {label}", old_plan, new_plan)
     cases.append(changed)

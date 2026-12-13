@@ -103,7 +103,8 @@
   "s60": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}},
   "s61": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMo/QoPUqP0nSmAR6SqnE="}},
   "s62": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYBgFo2DkAgADAAAB"}},
-  "s63": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "//////////8DAAAAAAAAAP//////////AwAAAAAAAAA="}}
+  "s63": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "//////////8DAAAAAAAAAP//////////AwAAAAAAAAA="}},
+  "s64": {"$nd": {"dtype": "<i8", "shape": [1, 4294967296, 0], "b64": ""}}
  },
  "calls": [
   {
@@ -3176,6 +3177,295 @@
    "raises": {
     "type": "IndexError",
     "message": "too many indices for array: array is 1-dimensional, but 2 were indexed"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: empty appliance starts of shapes (1073741824, 1, 0) and (1, 1073741824, 0)",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [1073741824, 1, 0], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [1, 1073741824, 0], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": null,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: empty appliance starts of shapes (4294967296, 1, 0) and (1, 4294967296, 0)",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [4294967296, 1, 0], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s64"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "iterator is too large"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: empty appliance starts of shapes (2147483648, 1, 0) and (1, 4294967296, 0)",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2147483648, 1, 0], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s64"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "iterator is too large"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: empty appliance starts of shapes (0, 4294967296, 1) and (0, 1, 4294967296)",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 4294967296, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1, 4294967296], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
    },
    "aliases": {
     "before": [

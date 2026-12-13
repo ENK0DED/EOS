@@ -8948,6 +8948,18 @@ meets it (all measured on numpy 2.4.6, Python 3.13). The helpers are in `broadca
   `search/basics/fill_level` "energy of one value", "limit shorter",
   `search/basics/import_headroom_from`, `search/moves/load_from`, `add_end_value`,
   `search/warmstart/*`.
+- **Broadcast shapes beyond 64 bits.** Before an element-wise operation runs, numpy
+  multiplies the lengths of the broadcast shape in the order of the axes, each step within
+  `i64::MAX` ("iterator is too large"; a 0 counts only from its axis on), then creates the
+  output: the lengths other than 0 times the bytes of an element, within `i64::MAX`
+  ("array is too big; ..."). Measured on numpy 2.4.6 with empty int64 operands:
+  `(2**32, 1, 0) != (1, 2**32, 0)` and `(2**31, 1, 0) != (1, 2**32, 0)` raise the first,
+  `(0, 2**32, 1) != (0, 1, 2**32)` the second, `(2**30, 1, 0) != (1, 2**30, 0)` gives an
+  empty array; `|` of int64 and `np.where` with a float raise "array is too big" where `!=`
+  (one byte) does not. `broadcast::check_operation` does both checks for `broadcast::map`
+  and `broadcast::where_scalar` before a position is built
+  (`search/search/first_changed_slot` "small and many: empty appliance starts of shapes
+  ...").
 - **Plan rows that are missing** raise numpy's `IndexError` for the first row the
   reference reads, in its order (`neutral_plan`: the vehicle, then the grid charge, the
   export and the discharge limit; `search/basics/neutral_plan` and `drop_cut_charge` "..., no
