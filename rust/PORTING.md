@@ -11845,3 +11845,18 @@ retaining a configuration identity. The port omits Python tracebacks, singletons
 unused decorator options and the unused database load hint referring to a missing
 configuration attribute. The store loads its namespace on first access. Offline
 tests include the provider list in REST case `a/prediction`.
+
+## Server startup and maintenance
+
+The Linux CLI source (`eos_server::startup`) passes the known server options
+to the config layer, including the default `reload=false`. The user directory
+fallbacks follow XDG. `WATTWERK_PACKAGE_ROOT` selects the directory containing
+the installed EOS data, and `WATTWERK_WEB_ROOT` selects the production build.
+An empty web root disables the dashboard. The development defaults use the
+reference package and the local web build.
+
+The registry and measurements share `eos_server::admin::Stores`. Loading
+starts with the cache, then measurements, then predictions. Saving reverses
+this order. The database save endpoint explicitly stores measurements first.
+The cache load endpoint calls the save action in the Python reference too.
+The management and health tests replay `a/admin` and `a/health`.

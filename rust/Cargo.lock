@@ -762,13 +762,23 @@ dependencies = [
 name = "eos-server"
 version = "0.0.0"
 dependencies = [
+ "eos-cache",
+ "eos-commonsettings",
+ "eos-config",
+ "eos-core",
+ "eos-data",
+ "eos-devsettings",
  "eos-http",
  "eos-numeric",
  "eos-parity",
+ "eos-prediction",
+ "eos-profile",
+ "eos-providersettings",
  "eos-pydantic",
  "eos-pydantic-time",
  "eos-time",
  "num-bigint",
+ "serde_json",
  "tokio",
 ]
 

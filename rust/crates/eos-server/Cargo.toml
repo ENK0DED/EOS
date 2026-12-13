@@ -12,13 +12,23 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-cache.workspace = true
+eos-core.workspace = true
+eos-data.workspace = true
+eos-prediction.workspace = true
+eos-time.workspace = true
+eos-config.workspace = true
+eos-commonsettings.workspace = true
 eos-http.workspace = true
 tokio.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
 
 [dev-dependencies]
+eos-providersettings.workspace = true
+eos-devsettings.workspace = true
+eos-profile.workspace = true
+serde_json.workspace = true
 eos-parity.workspace = true
 eos-pydantic-time.workspace = true
-eos-time.workspace = true
 num-bigint.workspace = true
