@@ -257,6 +257,9 @@ def _step(times: sch.ApplianceTimes, step: list[Any]) -> Any:
     if name == "pin":
         times.pin_run_in_progress(decode(args[0]), decode(args[1]))
         return _pinned(times)
+    if name == "slot_seconds":
+        times.slot_seconds = args[0]
+        return None
     if name == "order_mask":
         return py_int(times.order_mask(decode(args[0]), whole_run=args[1]))
     if name == "order_masks":
@@ -1413,8 +1416,8 @@ def _wide_case() -> Case:
         appliance_times,
         "Validated settings without an upper bound: 64, 65 and 200 cycles (masks beyond 64 "
         "bits), a cycle window value of 1e20, gaps of 2**61 and 2**63 hours, a profile "
-        "interval of 921600 s with a gap near 2**61, a consumption of 2**63 Wh, and a "
-        "horizon end of -2**63.",
+        "interval of 921600 s with a gap near 2**61, a consumption of 2**63 Wh, a "
+        "horizon end of -2**63, 2**70 completed cycles, and pinning with 0 s slots.",
     )
     ctx = _ctx("UTC")
     zero = _at(UTC, (2024, 1, 1, 0, 0, 0))
@@ -1481,6 +1484,21 @@ def _wide_case() -> Case:
         False,
         False,
         [["fields"]],
+    )
+    # `slot_seconds` is a public attribute: set to 0 after the model was made, pinning a
+    # running hourly run divides by it.
+    _call(
+        case,
+        "pinning with 0 s slots",
+        ctx,
+        _appliance_settings("hourly", **daily),
+        1.0,
+        4,
+        0,
+        zero,
+        False,
+        False,
+        [["slot_seconds", 0.0], ["pin", zero, zero]],
     )
     _call(
         case,

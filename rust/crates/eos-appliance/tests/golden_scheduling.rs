@@ -332,6 +332,7 @@ enum Step {
     Fields,
     Report(Vec<DateTime>, Vec<(f64, f64)>, Option<f64>),
     Pin(DateTime, DateTime),
+    SlotSeconds(f64),
     OrderMask(DateTime, bool),
     OrderMasks(DateTime),
     OpenOrders(DateTime),
@@ -358,6 +359,7 @@ fn step(value: &Value) -> Result<Step, eos_parity::Error> {
             optional(a(3)?, Value::as_f64)?,
         ),
         "pin" => Step::Pin(datetime(a(1)?)?, datetime(a(2)?)?),
+        "slot_seconds" => Step::SlotSeconds(a(1)?.as_f64()?),
         "order_mask" => Step::OrderMask(datetime(a(1)?)?, a(2)?.as_bool()?),
         "order_masks" => Step::OrderMasks(datetime(a(1)?)?),
         "open_orders" => Step::OpenOrders(datetime(a(1)?)?),
@@ -425,6 +427,10 @@ fn run_steps(settings: &TestSettings, args: TimesArgs, steps: Vec<Step>) -> Repl
                 times.reported_starts = starts;
                 times.reported_ends = ends_dict(ends);
                 times.none_completed_until = until;
+                Value::Null
+            }
+            Step::SlotSeconds(seconds) => {
+                times.slot_seconds = seconds;
                 Value::Null
             }
             Step::Pin(slot0, observation) => {

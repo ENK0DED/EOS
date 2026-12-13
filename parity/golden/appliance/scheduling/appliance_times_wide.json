@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "appliance/scheduling/appliance_times_wide",
  "function": "parity.targets.appliancescheduling:appliance_times",
- "description": "Validated settings without an upper bound: 64, 65 and 200 cycles (masks beyond 64 bits), a cycle window value of 1e20, gaps of 2**61 and 2**63 hours, a profile interval of 921600 s with a gap near 2**61, a consumption of 2**63 Wh, and a horizon end of -2**63.",
+ "description": "Validated settings without an upper bound: 64, 65 and 200 cycles (masks beyond 64 bits), a cycle window value of 1e20, gaps of 2**61 and 2**63 hours, a profile interval of 921600 s with a gap near 2**61, a consumption of 2**63 Wh, a horizon end of -2**63, 2**70 completed cycles, and pinning with 0 s slots.",
  "causes": true,
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
@@ -1089,6 +1089,78 @@
    "raises": {
     "type": "ValueError",
     "message": "completed_cycles must not exceed num_cycles."
+   }
+  },
+  {
+   "label": "pinning with 0 s slots",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "settings": {
+     "device_id": "hourly",
+     "schedule_mode": "DAILY",
+     "earliest_start_datetime": null,
+     "deadline_datetime": null,
+     "deadline_policy": "BEST_EFFORT",
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "time_windows": null,
+     "cycle_time_windows": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "duration_h": 1,
+     "consumption_wh": 1000
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "total_slots": 4,
+    "completed_cycles": 0,
+    "run_started": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "ignore_deadline": false,
+    "ignore_gap": false,
+    "steps": [
+     [
+      "slot_seconds",
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      "pin",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float floor division by zero"
    }
   },
   {

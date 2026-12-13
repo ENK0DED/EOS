@@ -898,8 +898,11 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
             let mut segment_start = py::max(start_offset + index * interval, now_offset);
             let segment_end = start_offset + (index + 1.0) * interval;
             while power > 0.0 && segment_start < segment_end {
-                let slot =
-                    Int::trunc_f64(py::floor_div(segment_start, slot_seconds).unwrap_or(f64::NAN))?;
+                // `slot_seconds` is a public attribute: 0 raises the reference's error.
+                let slot = Int::trunc_f64(
+                    py::floor_div(segment_start, slot_seconds)
+                        .map_err(|e| PyError::new(Kind::ZeroDivisionError, e.to_string()))?,
+                )?;
                 if slot >= Int::from(self.total_slots) {
                     break;
                 }
