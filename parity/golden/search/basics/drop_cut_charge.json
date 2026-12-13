@@ -3146,6 +3146,140 @@
     }
    },
    "result": null
+  },
+  {
+   "label": "small~limit, idle, no rows of battery_grid_charge",
+   "args": {
+    "problem": "small~limit",
+    "plan": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "battery_discharge_limit": {"$shared": "s211"},
+     "battery_pv_charge": {"$shared": "s211"},
+     "battery_export": {"$shared": "s210"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "small~limit, idle, no rows of battery_export",
+   "args": {
+    "problem": "small~limit",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s210"},
+     "battery_discharge_limit": {"$shared": "s211"},
+     "battery_pv_charge": {"$shared": "s211"},
+     "battery_export": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "small~limit, idle, no rows of battery_discharge_limit",
+   "args": {
+    "problem": "small~limit",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s210"},
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "battery_pv_charge": {"$shared": "s211"},
+     "battery_export": {"$shared": "s210"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "small~limit, idle, grid charge of one dimension",
+   "args": {
+    "problem": "small~limit",
+    "plan": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+     "battery_discharge_limit": {"$shared": "s211"},
+     "battery_pv_charge": {"$shared": "s211"},
+     "battery_export": {"$shared": "s210"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many, idle, no rows of battery_grid_charge",
+   "args": {
+    "problem": "many",
+    "plan": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}},
+     "battery_discharge_limit": {"$shared": "s21"},
+     "battery_pv_charge": {"$shared": "s21"},
+     "battery_export": {"$shared": "s20"},
+     "vehicle_charge": {"$shared": "s22"},
+     "appliance_starts": {"$shared": "s23"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "many, idle, no rows of battery_export",
+   "args": {
+    "problem": "many",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s20"},
+     "battery_discharge_limit": {"$shared": "s21"},
+     "battery_pv_charge": {"$shared": "s21"},
+     "battery_export": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}},
+     "vehicle_charge": {"$shared": "s22"},
+     "appliance_starts": {"$shared": "s23"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many, idle, no rows of battery_discharge_limit",
+   "args": {
+    "problem": "many",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s20"},
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}},
+     "battery_pv_charge": {"$shared": "s21"},
+     "battery_export": {"$shared": "s20"},
+     "vehicle_charge": {"$shared": "s22"},
+     "appliance_starts": {"$shared": "s23"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "many, idle, grid charge of one dimension",
+   "args": {
+    "problem": "many",
+    "plan": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
+     "battery_discharge_limit": {"$shared": "s21"},
+     "battery_pv_charge": {"$shared": "s21"},
+     "battery_export": {"$shared": "s20"},
+     "vehicle_charge": {"$shared": "s22"},
+     "appliance_starts": {"$shared": "s23"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": null
   }
  ]
 }

@@ -285,6 +285,62 @@ pub(crate) fn assign<T: Copy>(
     Ok(())
 }
 
+/// Writes `array[index, mask] = value` of numpy for a Python int `index` and a boolean
+/// mask of the leading axes of `array[index]`.
+///
+/// # Errors
+///
+/// numpy's `OverflowError` for an index from 2^63 on, then its `IndexError`s for more
+/// indices than dimensions, a mask whose length does not match an axis and an index
+/// outside axis 0, in this order (measured on numpy 2.4.6).
+pub(crate) fn mask_fill<T: Copy>(
+    array: &mut NdArray<T>,
+    index: usize,
+    mask: (&[usize], &[bool]),
+    value: T,
+) -> Result<(), Error> {
+    if i64::try_from(index).is_err() {
+        return Err(Error::numpy_index_size());
+    }
+    let rank = array.shape().len();
+    let masked = mask.0.len();
+    if 1 + masked > rank {
+        return Err(too_many_indices(rank, 1 + masked));
+    }
+    for (axis, (&length, &size)) in mask.0.iter().zip(&array.shape()[1..]).enumerate() {
+        if length != size {
+            return Err(Error::index(format!(
+                "boolean index did not match indexed array along axis {}; size of axis is \
+                 {size} but size of corresponding boolean axis is {length}",
+                axis + 1
+            )));
+        }
+    }
+    let (shape, elements) = item_mut(array, index)?;
+    let block: usize = shape[masked..].iter().product();
+    for (part, &set) in elements.chunks_mut(block.max(1)).zip(mask.1) {
+        if set {
+            part.fill(value);
+        }
+    }
+    Ok(())
+}
+
+/// Returns `np.all(a, axis=0)` of numpy (an operand of no dimensions is returned as it is).
+pub(crate) fn all_axis0(a: (&[usize], &[bool])) -> (Vec<usize>, Vec<bool>) {
+    let Some((&rows, rest)) = a.0.split_first() else {
+        return (Vec::new(), a.1.to_vec());
+    };
+    let width: usize = rest.iter().product();
+    let mut all = vec![true; width];
+    for row in 0..rows {
+        for (value, &element) in all.iter_mut().zip(&a.1[row * width..(row + 1) * width]) {
+            *value &= element;
+        }
+    }
+    (rest.to_vec(), all)
+}
+
 /// Returns `np.where(condition, value, other)` of numpy for a float `value`.
 ///
 /// # Errors

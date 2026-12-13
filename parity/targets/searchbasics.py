@@ -14,7 +14,9 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
   rated energy that fits everything, NaN; arrays of one value (broadcast) and of other lengths.
 - ``import_headroom``, ``drop_cut_charge``, ``neutral_plan``, ``normalize_discharge``,
   ``release_reserve``, ``battery_actions``, ``vehicle_actions``: the plans of every setup.
-  A result of ``None`` is the plan object itself (the function changed nothing).
+  A result of ``None`` is the plan object itself (the function changed nothing). The
+  rewrites also of plans without the rows of the batteries or of other dimensions, which
+  the reference reads before a simulation checks the plan.
 - ``import_headroom_from``: simulations from a later slot (series shorter than the slots).
 - ``runnable``, ``anywhere``, ``default_space``, ``joint_size``, ``joint_rows``,
   ``cycle_rows``: schedules with gaps, unsorted and empty windows.
@@ -23,6 +25,7 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
 - ``on_levels``, ``snap``: the comparisons with the levels, with ties, NaN and -0.0.
 """
 
+from dataclasses import replace
 from typing import Any, Optional
 
 import numpy as np
@@ -669,6 +672,7 @@ def _plan_cases() -> list[Case]:
             neutral.call(f"{problem}, vehicle {vehicle}", random, None, vehicle)
         neutral.call(f"{problem}, both", random, 0, 0)
         neutral.call(f"{problem}, none", random, None, None)
+    _short_plan_calls(dropped, neutral, normalized, released)
     later = Case(
         "search/basics/import_headroom_from",
         import_headroom_from,
@@ -683,6 +687,70 @@ def _plan_cases() -> list[Case]:
             tag = f"small~limit, idle, from {start}, {shaves}"
             later.call(tag, "small~limit", idle, start, empty, shaves)
     return [headroom, dropped, neutral, normalized, released, later]
+
+
+def _short_plan_calls(dropped: Case, neutral: Case, normalized: Case, released: Case) -> None:
+    """Record the rewrites of plans whose rows the reference reads before it checks them."""
+    for problem in ("small~limit", "many"):
+        idle = ss.plan(problem, None)
+        rows = {
+            name: replace(idle, **{name: getattr(idle, name)[:0].copy()})
+            for name in ("battery_grid_charge", "battery_export", "battery_discharge_limit")
+        }
+        flat = replace(idle, battery_grid_charge=idle.battery_grid_charge[0].copy())
+        point = replace(idle, battery_export=np.array(0.0))
+        for name, plan in rows.items():
+            tag = f"{problem}, idle, no rows of {name}"
+            dropped.call(tag, problem, plan)
+            neutral.call(tag, plan, 0, None)
+            # Without a reference: the wrapper would simulate the plan first.
+            normalized.call(tag, problem, plan, "default", False)
+            released.call(tag, problem, plan, "default", False)
+        dropped.call(f"{problem}, idle, grid charge of one dimension", problem, flat)
+        neutral.call(f"{problem}, idle, export of no dimension", point, 0, None)
+        normalized.call(
+            f"{problem}, idle, export of no dimension", problem, point, "default", False
+        )
+        released.call(f"{problem}, idle, export of no dimension", problem, point, "default", False)
+    vehicles = ss.plan("many", None)
+    neutral.call(
+        "many, idle, vehicle charge of one dimension",
+        replace(vehicles, vehicle_charge=vehicles.vehicle_charge[0].copy()),
+        None,
+        0,
+    )
+    # Two rows missing: the error is that of the row the reference writes first.
+    none_of = {
+        name: getattr(vehicles, name)[:0].copy()
+        for name in ("battery_grid_charge", "battery_discharge_limit")
+    }
+    for label, changes, battery, vehicle in (
+        (
+            "vehicle 1 of one row, no rows of battery_grid_charge",
+            {"vehicle_charge": vehicles.vehicle_charge[:1].copy(), **none_of},
+            0,
+            1,
+        ),
+        (
+            "no rows of battery_grid_charge, export of no dimension",
+            {
+                "battery_grid_charge": none_of["battery_grid_charge"],
+                "battery_export": np.array(0.0),
+            },
+            0,
+            None,
+        ),
+        (
+            "export of no dimension, no rows of battery_discharge_limit",
+            {
+                "battery_export": np.array(0.0),
+                "battery_discharge_limit": none_of["battery_discharge_limit"],
+            },
+            0,
+            None,
+        ),
+    ):
+        neutral.call(f"many, idle, {label}", replace(vehicles, **changes), battery, vehicle)
 
 
 def _action_cases() -> list[Case]:

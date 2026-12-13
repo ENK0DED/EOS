@@ -39,7 +39,8 @@ pub struct ActionTable {
     pub extra: NdArray<f64>,
 }
 
-/// Returns the row `index` of an array of two dimensions.
+/// Returns the row `index` of an array of two dimensions; for the arrays of a checked plan
+/// (see [`Plan::validate`]) and of a simulation.
 pub(crate) fn row<T>(array: &NdArray<T>, index: usize) -> &[T] {
     let width = array.shape()[1];
     &array.as_slice()[index * width..(index + 1) * width]
@@ -49,20 +50,6 @@ pub(crate) fn row<T>(array: &NdArray<T>, index: usize) -> &[T] {
 pub(crate) fn row_mut<T>(array: &mut NdArray<T>, index: usize) -> &mut [T] {
     let width = array.shape()[1];
     &mut array.as_mut_slice()[index * width..(index + 1) * width]
-}
-
-/// Returns the row `index` of an array of two dimensions as numpy checks it: its
-/// `IndexError` for a row it does not have.
-pub(crate) fn checked_row<T>(array: &NdArray<T>, index: usize) -> Result<&[T], Error> {
-    let rows = array.shape()[0];
-    if index >= rows {
-        return Err(Error::numpy_index(
-            i64::try_from(index).expect("an index"),
-            0,
-            rows,
-        ));
-    }
-    Ok(row(array, index))
 }
 
 /// Returns `count` levels spread evenly over the levels; the largest one stays.
@@ -358,17 +345,18 @@ fn all_equal_per_slot(left: &NdArray<f64>, right: &NdArray<f64>) -> Vec<bool> {
 ///
 /// # Errors
 ///
-/// What [`simulate`] and [`held_slots`] return.
+/// numpy's `IndexError` of `plan.battery_grid_charge[cut]` (see [`broadcast::items`]),
+/// what [`simulate`] and [`held_slots`] return. The plan is checked by the simulation
+/// before any other of its rows is read.
 pub fn drop_cut_charge(problem: &PlanningProblem, plan: &Plan) -> Result<Option<Plan>, Error> {
     let cut: Vec<usize> = (0..problem.batteries.len())
         .filter(|&index| problem.batteries[index].peak_shaving)
         .collect();
     if problem.grid.import_limit_w.is_none()
-        || !cut.iter().any(|&battery| {
-            row(&plan.battery_grid_charge, battery)
-                .iter()
-                .any(|&level| level != 0.0)
-        })
+        || !broadcast::items(&plan.battery_grid_charge, &cut)?
+            .1
+            .iter()
+            .any(|&level| level != 0.0)
     {
         return Ok(None);
     }
@@ -435,7 +423,8 @@ pub fn drop_cut_charge(problem: &PlanningProblem, plan: &Plan) -> Result<Option<
 ///
 /// # Errors
 ///
-/// numpy's `IndexError` for a device the plan has no row for.
+/// numpy's errors of `array[index] = 0.0` (see [`broadcast::item`]) for the vehicle, then
+/// for the grid charge, export and discharge rows of the battery, in this order.
 pub fn neutral_plan(
     plan: &Plan,
     battery: Option<usize>,
@@ -443,14 +432,18 @@ pub fn neutral_plan(
 ) -> Result<Plan, Error> {
     let mut copy = plan.copy();
     if let Some(vehicle) = vehicle {
-        checked_row(&copy.vehicle_charge, vehicle)?;
-        row_mut(&mut copy.vehicle_charge, vehicle).fill(0.0);
+        broadcast::item_mut(&mut copy.vehicle_charge, vehicle)?
+            .1
+            .fill(0.0);
     }
     if let Some(battery) = battery {
-        checked_row(&copy.battery_grid_charge, battery)?;
-        row_mut(&mut copy.battery_grid_charge, battery).fill(0.0);
-        row_mut(&mut copy.battery_export, battery).fill(0.0);
-        row_mut(&mut copy.battery_discharge_limit, battery).fill(0.0);
+        for array in [
+            &mut copy.battery_grid_charge,
+            &mut copy.battery_export,
+            &mut copy.battery_discharge_limit,
+        ] {
+            broadcast::item_mut(array, battery)?.1.fill(0.0);
+        }
     }
     Ok(copy)
 }
@@ -458,16 +451,61 @@ pub fn neutral_plan(
 /// An array of numpy: its shape and its elements in C order.
 type Dense<T> = (Vec<usize>, Vec<T>);
 
+/// Returns `a & b` of numpy for two boolean arrays.
+fn and(a: &Dense<bool>, b: (&[usize], &[bool])) -> Result<Dense<bool>, Error> {
+    broadcast::map((&a.0, &a.1), b, |x, y| x & y)
+}
+
+/// Returns `a == b` of numpy for two float arrays.
+fn equal(a: (&[usize], &[f64]), b: (&[usize], &[f64])) -> Result<Dense<bool>, Error> {
+    broadcast::map(a, b, |x, y| x == y)
+}
+
+/// Returns an array of numpy as an operand.
+fn whole<T>(array: &NdArray<T>) -> (&[usize], &[T]) {
+    (array.shape(), array.as_slice())
+}
+
+/// Returns a vector as an operand of one dimension.
+fn vector(values: &[f64]) -> ([usize; 1], &[f64]) {
+    ([values.len()], values)
+}
+
+/// Writes `target &= other` of numpy.
+fn and_in_place(target: &mut Dense<bool>, other: (&[usize], &[bool])) -> Result<(), Error> {
+    broadcast::in_place(&target.0, other.0)?;
+    for (value, position) in target.1.iter_mut().zip(broadcast::positions(&target.0)) {
+        *value &= other.1[broadcast::offset(&position, other.0)];
+    }
+    Ok(())
+}
+
+/// Writes `array[index] = np.where(condition, value, other)` of numpy.
+fn set_where(
+    array: &mut NdArray<f64>,
+    index: usize,
+    condition: &Dense<bool>,
+    value: f64,
+    other: (&[usize], &[f64]),
+) -> Result<(), Error> {
+    let chosen = broadcast::where_scalar((&condition.0, &condition.1), value, other)?;
+    let (shape, elements) = broadcast::item_mut(array, index)?;
+    broadcast::assign((&shape, elements), (&chosen.0, &chosen.1))
+}
+
 /// Raises positive discharge ceilings where the largest level delivers the same energy;
 /// `None` if nothing changes (the reference returns the plan object itself then).
 ///
 /// Port of `actions.py:normalize_discharge`. One battery at a time is probed from the
 /// original state of charge of each slot; the ceilings and the reference simulation are
-/// those of the original plan, the trial is a copy of the candidate so far.
+/// those of the original plan, the trial is a copy of the candidate so far. The rows of
+/// the plan are read before a simulation checks the plan, and a given reference is not
+/// checked, so they are read and compared as numpy does (see [`broadcast`]).
 ///
 /// # Errors
 ///
-/// What [`simulate`] returns.
+/// What [`simulate`] returns, and numpy's errors of the rows and of their elementwise
+/// operations in the order of the reference.
 pub fn normalize_discharge(
     problem: &PlanningProblem,
     plan: &Plan,
@@ -481,14 +519,19 @@ pub fn normalize_discharge(
         let Some(&top) = levels.last() else {
             continue;
         };
-        let ceiling = row(&plan.battery_discharge_limit, battery).to_vec();
-        let export = row(&plan.battery_export, battery);
-        let eligible: Vec<bool> = ceiling
-            .iter()
-            .zip(export)
-            .map(|(&ceiling, &export)| ceiling > 0.0 && ceiling < top && export == 0.0)
-            .collect();
-        if !eligible.iter().any(|&slot| slot) {
+        let ceiling = broadcast::item(&plan.battery_discharge_limit, battery)?;
+        let below: Dense<bool> = (
+            ceiling.0.to_vec(),
+            ceiling
+                .1
+                .iter()
+                .map(|&ceiling| ceiling > 0.0 && ceiling < top)
+                .collect(),
+        );
+        let export = broadcast::item(&plan.battery_export, battery)?;
+        let no_export: Vec<bool> = export.1.iter().map(|&export| export == 0.0).collect();
+        let eligible = and(&below, (export.0, &no_export))?;
+        if !eligible.1.iter().any(|&slot| slot) {
             continue;
         }
         let reference = match reference {
@@ -501,34 +544,36 @@ pub fn normalize_discharge(
             }
         };
         let mut trial = candidate.as_ref().unwrap_or(plan).copy();
-        for (value, &raise) in row_mut(&mut trial.battery_discharge_limit, battery)
-            .iter_mut()
-            .zip(&eligible)
-        {
-            if raise {
-                *value = top;
-            }
-        }
+        broadcast::mask_fill(
+            &mut trial.battery_discharge_limit,
+            battery,
+            (&eligible.0, &eligible.1),
+            top,
+        )?;
         let result = simulate(problem, &trial, 0, None, None, Some(&reference.soc_wh))?;
-        let equivalent: Vec<bool> = (0..eligible.len())
-            .map(|slot| {
-                eligible[slot]
-                    && result.discharge_raw_wh[[battery, slot]]
-                        == reference.discharge_raw_wh[[battery, slot]]
-                    && result.discharge_dc_wh[[battery, slot]]
-                        == reference.discharge_dc_wh[[battery, slot]]
-                    && result.battery_discharge_ac_wh[[battery, slot]]
-                        == reference.battery_discharge_ac_wh[[battery, slot]]
-            })
-            .collect();
-        if equivalent.iter().any(|&slot| slot) {
-            for ((value, &equivalent), &old) in row_mut(&mut trial.battery_discharge_limit, battery)
-                .iter_mut()
-                .zip(&equivalent)
-                .zip(&ceiling)
-            {
-                *value = if equivalent { top } else { old };
-            }
+        let mut equivalent = eligible;
+        for (after, before) in [
+            (&result.discharge_raw_wh, &reference.discharge_raw_wh),
+            (&result.discharge_dc_wh, &reference.discharge_dc_wh),
+            (
+                &result.battery_discharge_ac_wh,
+                &reference.battery_discharge_ac_wh,
+            ),
+        ] {
+            let same = equal(
+                broadcast::item(after, battery)?,
+                broadcast::item(before, battery)?,
+            )?;
+            equivalent = and(&equivalent, (&same.0, &same.1))?;
+        }
+        if equivalent.1.iter().any(|&slot| slot) {
+            set_where(
+                &mut trial.battery_discharge_limit,
+                battery,
+                &equivalent,
+                top,
+                ceiling,
+            )?;
             candidate = Some(trial);
         }
     }
@@ -540,11 +585,14 @@ pub fn normalize_discharge(
 ///
 /// Port of `actions.py:release_reserve`. A held slot (no grid charging, no export, no
 /// discharging) where a floor above the minimum state of charge applies gets the largest
-/// discharge ceiling with PV charging on, if its simulation stays the same.
+/// discharge ceiling with PV charging on, if its simulation stays the same. The rows of
+/// the plan and a given reference are read and compared as numpy does, see
+/// [`normalize_discharge`].
 ///
 /// # Errors
 ///
-/// What [`simulate`] and [`PlanningProblem::kernel_arrays`] return.
+/// What [`simulate`] and [`PlanningProblem::kernel_arrays`] return, and numpy's errors of
+/// the rows and of their elementwise operations in the order of the reference.
 pub fn release_reserve(
     problem: &PlanningProblem,
     plan: &Plan,
@@ -563,16 +611,21 @@ pub fn release_reserve(
             continue;
         }
         let min_soc_wh = unit.min_soc_pct / 100.0 * unit.capacity_wh;
-        let slots = problem.slots();
-        let held: Vec<bool> = (0..slots)
-            .map(|slot| {
-                floors[[battery, slot]] > min_soc_wh
-                    && plan.battery_discharge_limit[[battery, slot]] == 0.0
-                    && plan.battery_grid_charge[[battery, slot]] == 0.0
-                    && plan.battery_export[[battery, slot]] == 0.0
-            })
-            .collect();
-        if !held.iter().any(|&slot| slot) {
+        let floor = broadcast::item(floors, battery)?;
+        let mut held: Dense<bool> = (
+            floor.0.to_vec(),
+            floor.1.iter().map(|&floor| floor > min_soc_wh).collect(),
+        );
+        for array in [
+            &plan.battery_discharge_limit,
+            &plan.battery_grid_charge,
+            &plan.battery_export,
+        ] {
+            let (shape, values) = broadcast::item(array, battery)?;
+            let zero: Vec<bool> = values.iter().map(|&value| value == 0.0).collect();
+            held = and(&held, (shape, &zero))?;
+        }
+        if !held.1.iter().any(|&slot| slot) {
             continue;
         }
         let reference = match reference {
@@ -586,22 +639,9 @@ pub fn release_reserve(
         };
         let current = candidate.as_ref().unwrap_or(plan);
         let mut trial = current.copy();
-        for (value, &set) in row_mut(&mut trial.battery_discharge_limit, battery)
-            .iter_mut()
-            .zip(&held)
-        {
-            if set {
-                *value = top;
-            }
-        }
-        for (value, &set) in row_mut(&mut trial.battery_pv_charge, battery)
-            .iter_mut()
-            .zip(&held)
-        {
-            if set {
-                *value = 1.0;
-            }
-        }
+        let mask = (held.0.as_slice(), held.1.as_slice());
+        broadcast::mask_fill(&mut trial.battery_discharge_limit, battery, mask, top)?;
+        broadcast::mask_fill(&mut trial.battery_pv_charge, battery, mask, 1.0)?;
         let result = simulate(problem, &trial, 0, None, None, Some(&reference.soc_wh))?;
         let mut same = held.clone();
         for (after, before) in [
@@ -617,32 +657,34 @@ pub fn release_reserve(
                 &reference.battery_grid_charge_ac_wh,
             ),
         ] {
-            for (value, equal) in same.iter_mut().zip(all_equal_per_slot(after, before)) {
-                *value &= equal;
-            }
+            let equal = equal(whole(after), whole(before))?;
+            let all = broadcast::all_axis0((&equal.0, &equal.1));
+            and_in_place(&mut same, (&all.0, &all.1))?;
         }
-        for (slot, value) in same.iter_mut().enumerate() {
-            *value &= result.grid_import_wh[slot] == reference.grid_import_wh[slot]
-                && result.grid_export_wh[slot] == reference.grid_export_wh[slot];
-        }
-        if same.iter().any(|&slot| slot) {
+        let (import_shape, import) = vector(&result.grid_import_wh);
+        let (import_before, import_reference) = vector(&reference.grid_import_wh);
+        let imports = equal((&import_shape, import), (&import_before, import_reference))?;
+        let (export_shape, export) = vector(&result.grid_export_wh);
+        let (export_before, export_reference) = vector(&reference.grid_export_wh);
+        let exports = equal((&export_shape, export), (&export_before, export_reference))?;
+        let grid = and(&imports, (&exports.0, &exports.1))?;
+        and_in_place(&mut same, (&grid.0, &grid.1))?;
+        if same.1.iter().any(|&slot| slot) {
             let mut released = current.copy();
-            for (value, &set) in row_mut(&mut released.battery_discharge_limit, battery)
-                .iter_mut()
-                .zip(&same)
-            {
-                if set {
-                    *value = top;
-                }
-            }
-            for (value, &set) in row_mut(&mut released.battery_pv_charge, battery)
-                .iter_mut()
-                .zip(&same)
-            {
-                if set {
-                    *value = 1.0;
-                }
-            }
+            set_where(
+                &mut released.battery_discharge_limit,
+                battery,
+                &same,
+                top,
+                broadcast::item(&current.battery_discharge_limit, battery)?,
+            )?;
+            set_where(
+                &mut released.battery_pv_charge,
+                battery,
+                &same,
+                1.0,
+                broadcast::item(&current.battery_pv_charge, battery)?,
+            )?;
             candidate = Some(released);
         }
     }
