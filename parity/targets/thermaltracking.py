@@ -272,6 +272,8 @@ def _grants(call: _Steps) -> None:
     call("continuous power below 1 W: no heating", [(cont, _request(now, powered), now)])
     call("continuous power below 1 W, room below the minimum",
          [(cont, _request(now, powered, room=20.0, manual=20.0), now)])  # fmt: skip
+    call("continuous power below 1 W, room 19 below the minimum 20",
+         [(cont, _request(now, powered, room=19.0, manual=20.0), now)])  # fmt: skip
     call("pilot power is reported", [(ok, _request(now, powered), now)])
     call("continuous power at the second interval",
          [(cont, _request(now + Q, powered), now + Q)])  # fmt: skip

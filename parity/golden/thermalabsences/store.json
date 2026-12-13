@@ -4888,6 +4888,1681 @@
    }
   },
   {
+   "label": "63 entries take a 64th, then refuse a 65th",
+   "args": {
+    "files": [
+     ["file", "absences.json", "{\"version\": 1, \"absences\": [{\"id\": \"r00\", \"start\": \"2026-12-01T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r01\", \"start\": \"2026-12-02T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r02\", \"start\": \"2026-12-03T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r03\", \"start\": \"2026-12-04T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r04\", \"start\": \"2026-12-05T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r05\", \"start\": \"2026-12-06T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r06\", \"start\": \"2026-12-07T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r07\", \"start\": \"2026-12-08T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r08\", \"start\": \"2026-12-09T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r09\", \"start\": \"2026-12-10T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r10\", \"start\": \"2026-12-11T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r11\", \"start\": \"2026-12-12T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r12\", \"start\": \"2026-12-13T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r13\", \"start\": \"2026-12-14T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r14\", \"start\": \"2026-12-15T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r15\", \"start\": \"2026-12-16T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r16\", \"start\": \"2026-12-17T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r17\", \"start\": \"2026-12-18T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r18\", \"start\": \"2026-12-19T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r19\", \"start\": \"2026-12-20T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r20\", \"start\": \"2026-12-21T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r21\", \"start\": \"2026-12-22T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r22\", \"start\": \"2026-12-23T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r23\", \"start\": \"2026-12-24T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r24\", \"start\": \"2026-12-25T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r25\", \"start\": \"2026-12-26T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r26\", \"start\": \"2026-12-27T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r27\", \"start\": \"2026-12-28T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r28\", \"start\": \"2026-12-01T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r29\", \"start\": \"2026-12-02T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r30\", \"start\": \"2026-12-03T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r31\", \"start\": \"2026-12-04T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r32\", \"start\": \"2026-12-05T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r33\", \"start\": \"2026-12-06T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r34\", \"start\": \"2026-12-07T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r35\", \"start\": \"2026-12-08T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r36\", \"start\": \"2026-12-09T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r37\", \"start\": \"2026-12-10T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r38\", \"start\": \"2026-12-11T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r39\", \"start\": \"2026-12-12T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r40\", \"start\": \"2026-12-13T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r41\", \"start\": \"2026-12-14T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r42\", \"start\": \"2026-12-15T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r43\", \"start\": \"2026-12-16T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r44\", \"start\": \"2026-12-17T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r45\", \"start\": \"2026-12-18T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r46\", \"start\": \"2026-12-19T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r47\", \"start\": \"2026-12-20T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r48\", \"start\": \"2026-12-21T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r49\", \"start\": \"2026-12-22T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r50\", \"start\": \"2026-12-23T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r51\", \"start\": \"2026-12-24T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r52\", \"start\": \"2026-12-25T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r53\", \"start\": \"2026-12-26T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r54\", \"start\": \"2026-12-27T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r55\", \"start\": \"2026-12-28T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r56\", \"start\": \"2026-12-01T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r57\", \"start\": \"2026-12-02T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r58\", \"start\": \"2026-12-03T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r59\", \"start\": \"2026-12-04T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r60\", \"start\": \"2026-12-05T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r61\", \"start\": \"2026-12-06T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}, {\"id\": \"r62\", \"start\": \"2026-12-07T00:00:00+00:00\", \"end\": \"2027-01-01T00:00:00+00:00\", \"zone_ids\": [], \"label\": null}]}"]
+    ],
+    "path": "<root>/absences.json",
+    "timezone_name": "Europe/Berlin",
+    "history_days": 89,
+    "clock": [1797152400000000, 0],
+    "uuids": ["0000000000014000a000000000000001", "0000000000024000a000000000000002", "0000000000034000a000000000000003", "0000000000044000a000000000000004", "0000000000054000a000000000000005", "0000000000064000a000000000000006", "0000000000074000a000000000000007", "0000000000084000a000000000000008"],
+    "ops": [
+     {
+      "op": "add",
+      "body": {
+       "validate": {}
+      }
+     },
+     {
+      "op": "add",
+      "body": {
+       "validate": {}
+      }
+     },
+     {
+      "op": "entries"
+     }
+    ]
+   },
+   "result": {
+    "steps": [
+     {
+      "outcome": {
+       "value": [
+        "model",
+        "AbsenceRecord",
+        {
+         "id": "000000000001",
+         "start": [
+          "datetime",
+          "pendulum",
+          [2026, 12, 13, 9, 0, 0, 0],
+          0,
+          ["Timezone", "UTC"]
+         ],
+         "end": null,
+         "zone_ids": ["list"],
+         "label": null
+        },
+        ["end", "id", "label", "start", "zone_ids"],
+        null
+       ]
+      },
+      "log": [],
+      "folder": [
+       ["file", "absences.json", "{\n \"version\": 1,\n \"absences\": [\n  {\n   \"id\": \"r00\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r01\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r02\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r03\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r04\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r05\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r06\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r07\",\n   \"start\": \"2026-12-08T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r08\",\n   \"start\": \"2026-12-09T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r09\",\n   \"start\": \"2026-12-10T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r10\",\n   \"start\": \"2026-12-11T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r11\",\n   \"start\": \"2026-12-12T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r12\",\n   \"start\": \"2026-12-13T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r13\",\n   \"start\": \"2026-12-14T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r14\",\n   \"start\": \"2026-12-15T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r15\",\n   \"start\": \"2026-12-16T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r16\",\n   \"start\": \"2026-12-17T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r17\",\n   \"start\": \"2026-12-18T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r18\",\n   \"start\": \"2026-12-19T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r19\",\n   \"start\": \"2026-12-20T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r20\",\n   \"start\": \"2026-12-21T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r21\",\n   \"start\": \"2026-12-22T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r22\",\n   \"start\": \"2026-12-23T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r23\",\n   \"start\": \"2026-12-24T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r24\",\n   \"start\": \"2026-12-25T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r25\",\n   \"start\": \"2026-12-26T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r26\",\n   \"start\": \"2026-12-27T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r27\",\n   \"start\": \"2026-12-28T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r28\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r29\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r30\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r31\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r32\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r33\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r34\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r35\",\n   \"start\": \"2026-12-08T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r36\",\n   \"start\": \"2026-12-09T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r37\",\n   \"start\": \"2026-12-10T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r38\",\n   \"start\": \"2026-12-11T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r39\",\n   \"start\": \"2026-12-12T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r40\",\n   \"start\": \"2026-12-13T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r41\",\n   \"start\": \"2026-12-14T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r42\",\n   \"start\": \"2026-12-15T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r43\",\n   \"start\": \"2026-12-16T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r44\",\n   \"start\": \"2026-12-17T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r45\",\n   \"start\": \"2026-12-18T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r46\",\n   \"start\": \"2026-12-19T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r47\",\n   \"start\": \"2026-12-20T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r48\",\n   \"start\": \"2026-12-21T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r49\",\n   \"start\": \"2026-12-22T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r50\",\n   \"start\": \"2026-12-23T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r51\",\n   \"start\": \"2026-12-24T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r52\",\n   \"start\": \"2026-12-25T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r53\",\n   \"start\": \"2026-12-26T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r54\",\n   \"start\": \"2026-12-27T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r55\",\n   \"start\": \"2026-12-28T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r56\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r57\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r58\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r59\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r60\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r61\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r62\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"000000000001\",\n   \"start\": \"2026-12-13T09:00:00Z\",\n   \"end\": null,\n   \"zone_ids\": [],\n   \"label\": null\n  }\n ]\n}"]
+      ]
+     },
+     {
+      "outcome": {
+       "error": ["ValueError", "At most 64 stored absences"]
+      },
+      "log": [],
+      "folder": [
+       ["file", "absences.json", "{\n \"version\": 1,\n \"absences\": [\n  {\n   \"id\": \"r00\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r01\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r02\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r03\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r04\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r05\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r06\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r07\",\n   \"start\": \"2026-12-08T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r08\",\n   \"start\": \"2026-12-09T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r09\",\n   \"start\": \"2026-12-10T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r10\",\n   \"start\": \"2026-12-11T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r11\",\n   \"start\": \"2026-12-12T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r12\",\n   \"start\": \"2026-12-13T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r13\",\n   \"start\": \"2026-12-14T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r14\",\n   \"start\": \"2026-12-15T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r15\",\n   \"start\": \"2026-12-16T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r16\",\n   \"start\": \"2026-12-17T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r17\",\n   \"start\": \"2026-12-18T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r18\",\n   \"start\": \"2026-12-19T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r19\",\n   \"start\": \"2026-12-20T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r20\",\n   \"start\": \"2026-12-21T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r21\",\n   \"start\": \"2026-12-22T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r22\",\n   \"start\": \"2026-12-23T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r23\",\n   \"start\": \"2026-12-24T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r24\",\n   \"start\": \"2026-12-25T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r25\",\n   \"start\": \"2026-12-26T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r26\",\n   \"start\": \"2026-12-27T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r27\",\n   \"start\": \"2026-12-28T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r28\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r29\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r30\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r31\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r32\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r33\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r34\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r35\",\n   \"start\": \"2026-12-08T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r36\",\n   \"start\": \"2026-12-09T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r37\",\n   \"start\": \"2026-12-10T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r38\",\n   \"start\": \"2026-12-11T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r39\",\n   \"start\": \"2026-12-12T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r40\",\n   \"start\": \"2026-12-13T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r41\",\n   \"start\": \"2026-12-14T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r42\",\n   \"start\": \"2026-12-15T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r43\",\n   \"start\": \"2026-12-16T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r44\",\n   \"start\": \"2026-12-17T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r45\",\n   \"start\": \"2026-12-18T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r46\",\n   \"start\": \"2026-12-19T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r47\",\n   \"start\": \"2026-12-20T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r48\",\n   \"start\": \"2026-12-21T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r49\",\n   \"start\": \"2026-12-22T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r50\",\n   \"start\": \"2026-12-23T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r51\",\n   \"start\": \"2026-12-24T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r52\",\n   \"start\": \"2026-12-25T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r53\",\n   \"start\": \"2026-12-26T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r54\",\n   \"start\": \"2026-12-27T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r55\",\n   \"start\": \"2026-12-28T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r56\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r57\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r58\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r59\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r60\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r61\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r62\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"000000000001\",\n   \"start\": \"2026-12-13T09:00:00Z\",\n   \"end\": null,\n   \"zone_ids\": [],\n   \"label\": null\n  }\n ]\n}"]
+      ]
+     },
+     {
+      "outcome": {
+       "value": [
+        "list",
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r00",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r28",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r56",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r01",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 2, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r29",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 2, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r57",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 2, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r02",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 3, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r30",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 3, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r58",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 3, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r03",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 4, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r31",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 4, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r59",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 4, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r04",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 5, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r32",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 5, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r60",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 5, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r05",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 6, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r33",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 6, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r61",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 6, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r06",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 7, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r34",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 7, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r62",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 7, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r07",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 8, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r35",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 8, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r08",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 9, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r36",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 9, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r09",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 10, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r37",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 10, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r10",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 11, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r38",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 11, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r11",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 12, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r39",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 12, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r12",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 13, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r40",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 13, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "000000000001",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 13, 9, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": null,
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r13",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 14, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r41",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 14, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r14",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 15, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r42",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 15, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r15",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 16, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r43",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 16, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r16",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 17, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r44",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 17, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r17",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 18, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r45",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 18, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r18",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 19, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r46",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 19, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r19",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 20, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r47",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 20, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r20",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 21, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r48",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 21, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r21",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 22, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r49",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 22, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r22",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 23, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r50",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 23, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r23",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 24, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r51",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 24, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r24",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 25, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r52",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 25, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r25",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 26, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r53",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 26, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r26",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 27, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r54",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 27, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r27",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 28, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ],
+        [
+         "model",
+         "AbsenceRecord",
+         {
+          "id": "r55",
+          "start": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 28, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "end": [
+           "datetime",
+           "stdlib",
+           [2027, 1, 1, 0, 0, 0, 0],
+           0,
+           ["TzInfo", 0]
+          ],
+          "zone_ids": ["list"],
+          "label": null
+         },
+         ["end", "id", "label", "start", "zone_ids"],
+         null
+        ]
+       ]
+      },
+      "log": [],
+      "folder": [
+       ["file", "absences.json", "{\n \"version\": 1,\n \"absences\": [\n  {\n   \"id\": \"r00\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r01\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r02\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r03\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r04\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r05\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r06\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r07\",\n   \"start\": \"2026-12-08T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r08\",\n   \"start\": \"2026-12-09T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r09\",\n   \"start\": \"2026-12-10T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r10\",\n   \"start\": \"2026-12-11T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r11\",\n   \"start\": \"2026-12-12T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r12\",\n   \"start\": \"2026-12-13T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r13\",\n   \"start\": \"2026-12-14T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r14\",\n   \"start\": \"2026-12-15T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r15\",\n   \"start\": \"2026-12-16T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r16\",\n   \"start\": \"2026-12-17T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r17\",\n   \"start\": \"2026-12-18T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r18\",\n   \"start\": \"2026-12-19T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r19\",\n   \"start\": \"2026-12-20T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r20\",\n   \"start\": \"2026-12-21T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r21\",\n   \"start\": \"2026-12-22T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r22\",\n   \"start\": \"2026-12-23T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r23\",\n   \"start\": \"2026-12-24T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r24\",\n   \"start\": \"2026-12-25T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r25\",\n   \"start\": \"2026-12-26T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r26\",\n   \"start\": \"2026-12-27T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r27\",\n   \"start\": \"2026-12-28T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r28\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r29\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r30\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r31\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r32\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r33\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r34\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r35\",\n   \"start\": \"2026-12-08T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r36\",\n   \"start\": \"2026-12-09T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r37\",\n   \"start\": \"2026-12-10T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r38\",\n   \"start\": \"2026-12-11T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r39\",\n   \"start\": \"2026-12-12T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r40\",\n   \"start\": \"2026-12-13T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r41\",\n   \"start\": \"2026-12-14T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r42\",\n   \"start\": \"2026-12-15T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r43\",\n   \"start\": \"2026-12-16T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r44\",\n   \"start\": \"2026-12-17T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r45\",\n   \"start\": \"2026-12-18T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r46\",\n   \"start\": \"2026-12-19T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r47\",\n   \"start\": \"2026-12-20T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r48\",\n   \"start\": \"2026-12-21T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r49\",\n   \"start\": \"2026-12-22T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r50\",\n   \"start\": \"2026-12-23T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r51\",\n   \"start\": \"2026-12-24T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r52\",\n   \"start\": \"2026-12-25T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r53\",\n   \"start\": \"2026-12-26T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r54\",\n   \"start\": \"2026-12-27T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r55\",\n   \"start\": \"2026-12-28T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r56\",\n   \"start\": \"2026-12-01T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r57\",\n   \"start\": \"2026-12-02T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r58\",\n   \"start\": \"2026-12-03T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r59\",\n   \"start\": \"2026-12-04T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r60\",\n   \"start\": \"2026-12-05T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r61\",\n   \"start\": \"2026-12-06T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"r62\",\n   \"start\": \"2026-12-07T00:00:00Z\",\n   \"end\": \"2027-01-01T00:00:00Z\",\n   \"zone_ids\": [],\n   \"label\": null\n  },\n  {\n   \"id\": \"000000000001\",\n   \"start\": \"2026-12-13T09:00:00Z\",\n   \"end\": null,\n   \"zone_ids\": [],\n   \"label\": null\n  }\n ]\n}"]
+      ]
+     }
+    ]
+   }
+  },
+  {
    "label": "expired entries make room",
    "args": {
     "files": [

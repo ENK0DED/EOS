@@ -23717,6 +23717,522 @@
    ]
   },
   {
+   "label": "continuous power below 1 W, room 19 below the minimum 20",
+   "args": {
+    "steps": [
+     {
+      "settings": [
+       "model",
+       "ThermalTrackingSettings",
+       {
+        "enabled": true,
+        "operation": "continuous",
+        "zone_id": "living",
+        "minimum_temperature_c": 18,
+        "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+        "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+        "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+        "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "lease_seconds": 150,
+        "operator_max_age_seconds": 90,
+        "room_max_age_seconds": 180,
+        "presence_max_age_seconds": 90,
+        "source_max_age_seconds": 1800,
+        "absence_delay_seconds": 1800
+       },
+       ["enabled", "operation", "zone_id"],
+       null
+      ],
+      "request": [
+       "model",
+       "ThermalTrackingRequest",
+       {
+        "zone_id": "living",
+        "operator": [
+         "model",
+         "ThermalTrackingOperator",
+         {
+          "master_power": "On",
+          "control_mode": "mpc",
+          "target_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+          "control_revision": 7,
+          "observed_at": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 13, 6, 0, 50, 0],
+           0,
+           ["Timezone", "UTC"]
+          ]
+         },
+         ["control_mode", "control_revision", "master_power", "observed_at", "target_temperature_c"],
+         null
+        ],
+        "room_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+        "room_observed_at": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 6, 0, 50, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "presence": [
+         "model",
+         "ThermalTrackingPresence",
+         {
+          "valid": false,
+          "present": null,
+          "require_comfort": null,
+          "verified_at": null,
+          "absent_since": null
+         },
+         [],
+         null
+        ],
+        "source": [
+         "model",
+         "ThermalTrackingSource",
+         {
+          "status": "optimal",
+          "issued_at": [
+           "datetime",
+           "stdlib",
+           [2026, 12, 13, 6, 0, 0, 0],
+           0,
+           ["Timezone", "UTC"]
+          ],
+          "plan": [
+           "model",
+           "ThermalPlan",
+           {
+            "zone_id": "living",
+            "plan_id": "p1",
+            "source": "eos",
+            "revision": 1,
+            "basis_control_revision": 7,
+            "issued_at": [
+             "datetime",
+             "stdlib",
+             [2026, 12, 13, 6, 0, 0, 0],
+             0,
+             ["Timezone", "UTC"]
+            ],
+            "valid_until": [
+             "datetime",
+             "stdlib",
+             [2026, 12, 13, 7, 0, 0, 0],
+             0,
+             ["Timezone", "UTC"]
+            ],
+            "intervals": [
+             "tuple",
+             [
+              "model",
+              "TemperatureInterval",
+              {
+               "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+               "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+               "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+               "start_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 6, 0, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "end_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 6, 15, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "heating_allowed": true,
+               "defrost_rate_per_run_hour": null,
+               "defrost_extra_electric_w": null,
+               "defrost_probability": null
+              },
+              ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+              null
+             ],
+             [
+              "model",
+              "TemperatureInterval",
+              {
+               "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+               "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+               "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+               "start_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 6, 15, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "end_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 6, 30, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "heating_allowed": true,
+               "defrost_rate_per_run_hour": null,
+               "defrost_extra_electric_w": null,
+               "defrost_probability": null
+              },
+              ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+              null
+             ],
+             [
+              "model",
+              "TemperatureInterval",
+              {
+               "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+               "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+               "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+               "start_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 6, 30, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "end_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 6, 45, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "heating_allowed": true,
+               "defrost_rate_per_run_hour": null,
+               "defrost_extra_electric_w": null,
+               "defrost_probability": null
+              },
+              ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+              null
+             ],
+             [
+              "model",
+              "TemperatureInterval",
+              {
+               "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+               "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+               "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+               "start_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 6, 45, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "end_datetime": [
+                "datetime",
+                "stdlib",
+                [2026, 12, 13, 7, 0, 0, 0],
+                0,
+                ["Timezone", "UTC"]
+               ],
+               "heating_allowed": true,
+               "defrost_rate_per_run_hour": null,
+               "defrost_extra_electric_w": null,
+               "defrost_probability": null
+              },
+              ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+              null
+             ]
+            ],
+            "defrost_flags": ["tuple"]
+           },
+           ["basis_control_revision", "intervals", "issued_at", "plan_id", "revision", "source", "valid_until", "zone_id"],
+           null
+          ],
+          "physical_checks_passed": true,
+          "recovery_active": false,
+          "electric_power_w": [
+           "tuple",
+           {"$f64": "3fe0000000000000", "repr": "0.5"},
+           {"$f64": "4000000000000000", "repr": "2.0"},
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "0000000000000000", "repr": "0.0"}
+          ],
+          "shadow_only": true,
+          "execution_allowed": false
+         },
+         ["electric_power_w", "issued_at", "physical_checks_passed", "plan", "status"],
+         null
+        ],
+        "presence_correction": null,
+        "pilot_expires_at": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 7, 1, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["operator", "pilot_expires_at", "room_observed_at", "room_temperature_c", "source", "zone_id"],
+       null
+      ],
+      "now": [
+       "datetime",
+       "stdlib",
+       [2026, 12, 13, 6, 1, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ]
+     }
+    ]
+   },
+   "result": [
+    {
+     "outcome": {
+      "value": [
+       "model",
+       "ThermalTrackingProposal",
+       {
+        "source": "eos",
+        "scope": "room_target_only",
+        "shadow_only": true,
+        "execution_allowed": false,
+        "full_optimization_execution_allowed": false,
+        "battery_execution_allowed": false,
+        "native_tracking_validated": false,
+        "pilot_tracking_allowed": true,
+        "proposal_kind": "tracking",
+        "proposal_id": "tracking-bf112138de52312657fda946",
+        "zone_id": "living",
+        "plan_id": "p1",
+        "plan_revision": 1,
+        "basis_control_revision": 7,
+        "manual_target_c": {"$f64": "4034000000000000", "repr": "20.0"},
+        "target_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+        "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+        "max_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 6, 1, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "valid_until": [
+         "datetime",
+         "pendulum",
+         [2026, 12, 13, 6, 3, 30, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "interval_start": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 6, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "interval_end": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 6, 15, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "plan_issued_at": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 6, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "require_comfort": true,
+        "absence_delay_satisfied": false,
+        "quiet_max_fan": 3,
+        "reason": "continuous_room_control",
+        "operation": "continuous",
+        "heating_allowed": true,
+        "electric_power_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       },
+       ["absence_delay_satisfied", "basis_control_revision", "electric_power_w", "heating_allowed", "interval_end", "interval_start", "issued_at", "manual_target_c", "max_temperature_c", "min_temperature_c", "operation", "pilot_tracking_allowed", "plan_id", "plan_issued_at", "plan_revision", "proposal_id", "proposal_kind", "quiet_max_fan", "reason", "require_comfort", "target_temperature_c", "valid_until", "zone_id"],
+       null
+      ]
+     },
+     "state": {
+      "_active": [
+       "model",
+       "ThermalPlan",
+       {
+        "zone_id": "living",
+        "plan_id": "p1",
+        "source": "eos",
+        "revision": 1,
+        "basis_control_revision": 7,
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 6, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2026, 12, 13, 7, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "intervals": [
+         "tuple",
+         [
+          "model",
+          "TemperatureInterval",
+          {
+           "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+           "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+           "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+           "start_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 6, 0, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "end_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 6, 15, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "heating_allowed": true,
+           "defrost_rate_per_run_hour": null,
+           "defrost_extra_electric_w": null,
+           "defrost_probability": null
+          },
+          ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+          null
+         ],
+         [
+          "model",
+          "TemperatureInterval",
+          {
+           "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+           "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+           "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+           "start_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 6, 15, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "end_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 6, 30, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "heating_allowed": true,
+           "defrost_rate_per_run_hour": null,
+           "defrost_extra_electric_w": null,
+           "defrost_probability": null
+          },
+          ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+          null
+         ],
+         [
+          "model",
+          "TemperatureInterval",
+          {
+           "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+           "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+           "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+           "start_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 6, 30, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "end_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 6, 45, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "heating_allowed": true,
+           "defrost_rate_per_run_hour": null,
+           "defrost_extra_electric_w": null,
+           "defrost_probability": null
+          },
+          ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+          null
+         ],
+         [
+          "model",
+          "TemperatureInterval",
+          {
+           "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+           "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+           "max_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+           "start_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 6, 45, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "end_datetime": [
+            "datetime",
+            "stdlib",
+            [2026, 12, 13, 7, 0, 0, 0],
+            0,
+            ["Timezone", "UTC"]
+           ],
+           "heating_allowed": true,
+           "defrost_rate_per_run_hour": null,
+           "defrost_extra_electric_w": null,
+           "defrost_probability": null
+          },
+          ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+          null
+         ]
+        ],
+        "defrost_flags": ["tuple"]
+       },
+       ["basis_control_revision", "intervals", "issued_at", "plan_id", "revision", "source", "valid_until", "zone_id"],
+       null
+      ],
+      "_pending": null,
+      "_active_power": [
+       "tuple",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ],
+      "_pending_power": ["tuple"],
+      "_source_stamp": [
+       "datetime",
+       "stdlib",
+       [2026, 12, 13, 6, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "_source_fingerprint": "ec82ab350267fc830da009c64b0782b394ae88d07045048db250257ea423dfb8",
+      "_zone_id": "living",
+      "_max_plan_revision": 1,
+      "_operator_revision": 7,
+      "_absence_since": null,
+      "_absence_last_checked": null
+     }
+    }
+   ]
+  },
+  {
    "label": "pilot power is reported",
    "args": {
     "steps": [

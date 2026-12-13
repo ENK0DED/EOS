@@ -90528,6 +90528,244 @@
    }
   },
   {
+   "label": "ThermalZoneSettings UTC python enabled without a room key",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalZoneSettings",
+    "data": {
+     "zone_id": "r",
+     "enabled": true,
+     "model_reference": "m",
+     "comfort": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference",
+       "input": {
+        "zone_id": "r",
+        "enabled": true,
+        "model_reference": "m",
+        "comfort": {
+         "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalZoneSettings\n  Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference [type=value_error, input_value={'zone_id': 'r', 'enabled...x_temperature_c': 23.0}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\",\"input\":{\"zone_id\":\"r\",\"enabled\":true,\"model_reference\":\"m\",\"comfort\":{\"min_temperature_c\":18.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0}},\"ctx\":{\"error\":\"Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalZoneSettings Berlin python enabled without a room key",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalZoneSettings",
+    "data": {
+     "zone_id": "r",
+     "enabled": true,
+     "model_reference": "m",
+     "comfort": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference",
+       "input": {
+        "zone_id": "r",
+        "enabled": true,
+        "model_reference": "m",
+        "comfort": {
+         "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalZoneSettings\n  Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference [type=value_error, input_value={'zone_id': 'r', 'enabled...x_temperature_c': 23.0}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\",\"input\":{\"zone_id\":\"r\",\"enabled\":true,\"model_reference\":\"m\",\"comfort\":{\"min_temperature_c\":18.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0}},\"ctx\":{\"error\":\"Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalZoneSettings UTC strict enabled without a room key",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalZoneSettings",
+    "data": {
+     "zone_id": "r",
+     "enabled": true,
+     "model_reference": "m",
+     "comfort": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference",
+       "input": {
+        "zone_id": "r",
+        "enabled": true,
+        "model_reference": "m",
+        "comfort": {
+         "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalZoneSettings\n  Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference [type=value_error, input_value={'zone_id': 'r', 'enabled...x_temperature_c': 23.0}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\",\"input\":{\"zone_id\":\"r\",\"enabled\":true,\"model_reference\":\"m\",\"comfort\":{\"min_temperature_c\":18.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0}},\"ctx\":{\"error\":\"Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalZoneSettings UTC json enabled without a room key",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalZoneSettings",
+    "data": "{\"zone_id\": \"r\", \"enabled\": true, \"model_reference\": \"m\", \"comfort\": {\"min_temperature_c\": 18.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference",
+       "input": {
+        "zone_id": "r",
+        "enabled": true,
+        "model_reference": "m",
+        "comfort": {
+         "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalZoneSettings\n  Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference [type=value_error, input_value={'zone_id': 'r', 'enabled...x_temperature_c': 23.0}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\",\"input\":{\"zone_id\":\"r\",\"enabled\":true,\"model_reference\":\"m\",\"comfort\":{\"min_temperature_c\":18.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0}},\"ctx\":{\"error\":\"Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalZoneSettings UTC json_strict enabled without a room key",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalZoneSettings",
+    "data": "{\"zone_id\": \"r\", \"enabled\": true, \"model_reference\": \"m\", \"comfort\": {\"min_temperature_c\": 18.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0}}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference",
+       "input": {
+        "zone_id": "r",
+        "enabled": true,
+        "model_reference": "m",
+        "comfort": {
+         "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"}
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalZoneSettings\n  Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference [type=value_error, input_value={'zone_id': 'r', 'enabled...x_temperature_c': 23.0}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\",\"input\":{\"zone_id\":\"r\",\"enabled\":true,\"model_reference\":\"m\",\"comfort\":{\"min_temperature_c\":18.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0}},\"ctx\":{\"error\":\"Enabled thermal zones require room_temperature_measurement_key, comfort and model_reference\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "ThermalZoneSettings UTC python blank id",
    "args": {
     "ctx": {

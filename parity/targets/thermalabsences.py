@@ -375,6 +375,8 @@ def _expiry(call: _Calls) -> None:
     many = [_row(f"r{n:02d}", f"2026-12-{1 + n % 28:02d}T00:00:00+00:00",
                  "2027-01-01T00:00:00+00:00") for n in range(64)]  # fmt: skip
     call("64 entries refuse one more", [_add({}), ENTRIES], [_file(many)])
+    call("63 entries take a 64th, then refuse a 65th", [_add({}), _add({}), ENTRIES],
+         [_file(many[:63])])  # fmt: skip
     old = [{**row, "end": "2026-12-05T00:00:00+00:00"} if n < 3 else row
            for n, row in enumerate(many)]  # fmt: skip
     call("expired entries make room", [_add({}), ENTRIES], [_file(old)], history_days=1)
