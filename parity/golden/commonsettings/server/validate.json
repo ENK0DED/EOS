@@ -1095,9 +1095,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1110,9 +1115,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "0",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1125,9 +1135,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1.5",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1140,9 +1155,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "true",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1155,9 +1175,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "True",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1170,9 +1195,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "off",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1219,9 +1249,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "null",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1234,9 +1269,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "None",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1249,9 +1289,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "nan",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1264,9 +1309,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "inf",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1313,9 +1363,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0663",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1328,9 +1383,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "abc",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1890,9 +1950,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1935,9 +2000,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "true",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1948,9 +2018,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "null",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -1961,9 +2036,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "abc",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -2714,9 +2794,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -2729,9 +2808,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -3254,9 +3332,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'list'"]
    }
   },
   {
@@ -3269,9 +3346,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'list'"]
    }
   },
   {
@@ -3284,9 +3360,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'dict'"]
    }
   },
   {
@@ -3301,9 +3376,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'dict'"]
    }
   },
   {
@@ -3350,9 +3424,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'tuple'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'tuple'"]
    }
   },
   {
@@ -3589,9 +3662,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -3634,9 +3706,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -3871,9 +3942,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'list'"]
    }
   },
   {
@@ -3884,9 +3954,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'dict'"]
    }
   },
   {
@@ -9720,9 +9789,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9735,9 +9809,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "0",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9750,9 +9829,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1.5",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9765,9 +9849,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "true",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9780,9 +9869,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "True",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9795,9 +9889,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "off",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9844,9 +9943,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "null",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9859,9 +9963,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "None",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9874,9 +9983,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "nan",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9889,9 +10003,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "inf",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9938,9 +10057,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0663",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -9953,9 +10077,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "abc",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -10515,9 +10644,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -10560,9 +10694,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "true",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -10573,9 +10712,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "null",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -10586,9 +10730,14 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "abc",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -11339,9 +11488,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -11354,9 +11502,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -11879,9 +12026,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'list'"]
    }
   },
   {
@@ -11894,9 +12040,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'list'"]
    }
   },
   {
@@ -11909,9 +12054,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'dict'"]
    }
   },
   {
@@ -11926,9 +12070,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'dict'"]
    }
   },
   {
@@ -11975,9 +12118,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'tuple'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'tuple'"]
    }
   },
   {
@@ -12214,9 +12356,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -12259,9 +12400,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "cannot convert float infinity to integer"
+   "result": {
+    "raised": ["OverflowError", "cannot convert float infinity to integer"]
    }
   },
   {
@@ -12496,9 +12636,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'list'"]
    }
   },
   {
@@ -12509,9 +12648,8 @@
     "kind": "json",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+   "result": {
+    "raised": ["TypeError", "int() argument must be a string, a bytes-like object or a real number, not 'dict'"]
    }
   },
   {
@@ -22568,9 +22706,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "LOCALHOST",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -22583,9 +22726,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "LOCALHOST",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -22882,9 +23030,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -22897,9 +23050,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -22980,9 +23138,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -22995,9 +23158,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -23350,9 +23518,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "a--b",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -23365,9 +23538,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "a--b",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -23720,9 +23898,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "a.",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -23735,9 +23918,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "a.",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24158,9 +24346,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0661\u0662\u0663",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24173,9 +24366,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0661\u0662\u0663",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24188,9 +24386,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0130",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24203,9 +24406,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0130",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24218,9 +24426,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0131",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24233,9 +24446,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u0131",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24248,9 +24466,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u017f",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24263,9 +24486,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "\u017f",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24278,9 +24506,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "K",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24293,9 +24526,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "K",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24376,9 +24614,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1.2.3",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24391,9 +24634,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "1.2.3",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24406,9 +24654,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "300.1.1.1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24421,9 +24674,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "300.1.1.1",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24504,9 +24762,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "xn--bcher-kva",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {
@@ -24519,9 +24782,14 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "lookups": [
+     [
+      "xn--bcher-kva",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {

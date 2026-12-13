@@ -594,9 +594,47 @@
     "value": ["list", "list"],
     "context": null
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "property 'modes' of 'EnergyManagementCommonSettings' object has no setter"
+   "result": {
+    "raised": ["AttributeError", "property 'modes' of 'EnergyManagementCommonSettings' object has no setter"],
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
    }
   },
   {

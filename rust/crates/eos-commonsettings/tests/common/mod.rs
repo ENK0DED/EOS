@@ -672,6 +672,15 @@ pub fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
 // Replays
 // --------------------------------------------------------------------------------------
 
+/// The entry `raised` of an outcome: the class and message of an exception that is not a
+/// `ValidationError`.
+pub fn raised_entry(error: &PyErrorValue) -> Golden {
+    Golden::List(vec![
+        Golden::Str(error.class.clone()),
+        Golden::Str(error.message.clone()),
+    ])
+}
+
 /// Replays a case of `validate(model, data, kind, context)`.
 ///
 /// # Errors
@@ -691,17 +700,14 @@ pub fn replay_validate(name: &str) -> Result<(), Error> {
                 model::model_validate_json(class, data.as_str().expect("a text"), None)
             };
             match result {
-                Ok(instance) => Ok(("ok", instance_outcome(&instance))),
-                Err(ModelError::Validation(error)) => Ok(("error", error_outcome(&error))),
-                Err(ModelError::Raised(error)) => Err(Raised::from(&error)),
+                Ok(instance) => ("ok", instance_outcome(&instance)),
+                Err(ModelError::Validation(error)) => ("error", error_outcome(&error)),
+                Err(ModelError::Raised(error)) => ("raised", raised_entry(&error)),
             }
         });
-        let outcome = outcome.map(|(key, value)| {
-            let mut pairs = vec![(key, value)];
-            observed.add_to(&mut pairs);
-            Golden::map(pairs)
-        });
-        report.add(call.compare_outcome(outcome));
+        let mut pairs = vec![outcome];
+        observed.add_to(&mut pairs);
+        report.add(call.compare_result(Golden::map(pairs)));
     }
     report.finish();
     Ok(())
@@ -728,19 +734,16 @@ pub fn replay_assign(name: &str) -> Result<(), Error> {
                 decode(call.arg("value").expect("value")),
             );
             let state = instance_outcome(&instance);
-            match result {
-                Ok(()) => Ok(vec![("ok", Golden::Bool(true)), ("state", state)]),
-                Err(ModelError::Validation(error)) => {
-                    Ok(vec![("error", error_outcome(&error)), ("state", state)])
-                }
-                Err(ModelError::Raised(error)) => Err(Raised::from(&error)),
-            }
+            let outcome = match result {
+                Ok(()) => ("ok", Golden::Bool(true)),
+                Err(ModelError::Validation(error)) => ("error", error_outcome(&error)),
+                Err(ModelError::Raised(error)) => ("raised", raised_entry(&error)),
+            };
+            vec![outcome, ("state", state)]
         });
-        let outcome = outcome.map(|mut pairs| {
-            observed.add_to(&mut pairs);
-            Golden::map(pairs)
-        });
-        report.add(call.compare_outcome(outcome));
+        let mut pairs = outcome;
+        observed.add_to(&mut pairs);
+        report.add(call.compare_result(Golden::map(pairs)));
     }
     report.finish();
     Ok(())

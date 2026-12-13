@@ -380,9 +380,44 @@
     "value": "/x",
     "context": null
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "property 'file_path' of 'LoggingCommonSettings' object has no setter"
+   "result": {
+    "raised": ["AttributeError", "property 'file_path' of 'LoggingCommonSettings' object has no setter"],
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
    }
   }
  ]

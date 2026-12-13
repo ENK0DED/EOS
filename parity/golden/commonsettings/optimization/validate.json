@@ -30771,9 +30771,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "string indices must be integers, not 'str'"
+   "result": {
+    "raised": ["TypeError", "string indices must be integers, not 'str'"]
    }
   },
   {
@@ -30888,9 +30887,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "list indices must be integers or slices, not str"
+   "result": {
+    "raised": ["TypeError", "list indices must be integers or slices, not str"]
    }
   },
   {
@@ -30903,9 +30901,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "tuple indices must be integers or slices, not str"
+   "result": {
+    "raised": ["TypeError", "tuple indices must be integers or slices, not str"]
    }
   },
   {
@@ -30918,9 +30915,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "'set' object is not subscriptable"
+   "result": {
+    "raised": ["TypeError", "'set' object is not subscriptable"]
    }
   },
   {
@@ -30933,9 +30929,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "'frozenset' object is not subscriptable"
+   "result": {
+    "raised": ["TypeError", "'frozenset' object is not subscriptable"]
    }
   },
   {
@@ -31050,9 +31045,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "argument of type 'int' is not iterable"
+   "result": {
+    "raised": ["TypeError", "argument of type 'int' is not iterable"]
    }
   },
   {
@@ -31065,9 +31059,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "argument of type 'float' is not iterable"
+   "result": {
+    "raised": ["TypeError", "argument of type 'float' is not iterable"]
    }
   },
   {
@@ -31080,9 +31073,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "argument of type 'bool' is not iterable"
+   "result": {
+    "raised": ["TypeError", "argument of type 'bool' is not iterable"]
    }
   },
   {
@@ -31095,9 +31087,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "a bytes-like object is required, not 'str'"
+   "result": {
+    "raised": ["TypeError", "a bytes-like object is required, not 'str'"]
    }
   },
   {
@@ -31630,9 +31621,12 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "string indices must be integers, not 'str'"
+   "result": {
+    "raised": ["TypeError", "string indices must be integers, not 'str'"],
+    "logs": [
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+    ],
+    "ignored": ["algorithm"]
    }
   },
   {
@@ -33265,9 +33259,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "float() argument must be a string or a real number, not 'NoneType'"
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'NoneType'"]
    }
   },
   {
@@ -33280,9 +33273,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "float() argument must be a string or a real number, not 'list'"
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'list'"]
    }
   },
   {
@@ -33295,9 +33287,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "float() argument must be a string or a real number, not 'dict'"
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'dict'"]
    }
   },
   {
@@ -33310,9 +33301,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "int too large to convert to float"
+   "result": {
+    "raised": ["OverflowError", "int too large to convert to float"]
    }
   },
   {
@@ -33463,9 +33453,8 @@
     "kind": "python",
     "context": null
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "float() argument must be a string or a real number, not 'SearchCommonSettings'"
+   "result": {
+    "raised": ["TypeError", "float() argument must be a string or a real number, not 'SearchCommonSettings'"]
    }
   },
   {

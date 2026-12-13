@@ -120,9 +120,69 @@
     "value": "unknown.host",
     "context": null
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "state": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    },
+    "lookups": [
+     [
+      "unknown.host",
+      ["raised", "gaierror", "[Errno -2] Name or service not known"]
+     ]
+    ]
    }
   },
   {

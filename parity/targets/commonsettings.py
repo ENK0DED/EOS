@@ -245,7 +245,7 @@ def validate(model: str, data: Any, kind: str, context: Any = None) -> dict[str,
 
     ``kind`` is ``python`` (``model_validate`` of the decoded value) or ``json``
     (``model_validate_json`` of the text ``data``). An exception other than
-    ``ValidationError`` is recorded as the raise of the call.
+    ``ValidationError`` is ``raised`` (class and message), with the observations.
     """
     cls = MODELS[model]
     with _runtime(context) as observed:
@@ -257,13 +257,17 @@ def validate(model: str, data: Any, kind: str, context: Any = None) -> dict[str,
             outcome: dict[str, Any] = {"ok": instance_outcome(instance, private=False)}
         except ValidationError as error:
             outcome = {"error": error_outcome(error)}
+        except Exception as error:
+            outcome = {"raised": [type(error).__name__, str(error)]}
     return _with_observed(outcome, observed)
 
 
 def assign(model: str, data: Any, field: str, value: Any, context: Any = None) -> dict[str, Any]:
     """Validate ``data``, then assign ``value`` to the attribute ``field``.
 
-    The outcome holds the state after the assignment, also after a failed one.
+    The outcome holds the state after the assignment, also after a failed one. An
+    exception other than ``ValidationError`` is ``raised`` (class and message), with the
+    state and the observations.
     """
     with _runtime(context) as observed:
         instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
@@ -272,6 +276,8 @@ def assign(model: str, data: Any, field: str, value: Any, context: Any = None) -
             setattr(instance, field, decode(value, ENUMS, MODELS))
         except ValidationError as error:
             outcome = {"error": error_outcome(error)}
+        except Exception as error:
+            outcome = {"raised": [type(error).__name__, str(error)]}
         outcome["state"] = instance_outcome(instance, private=False)
     return _with_observed(outcome, observed)
 

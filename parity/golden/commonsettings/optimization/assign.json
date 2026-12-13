@@ -1144,9 +1144,97 @@
     "value": 5,
     "context": null
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "property 'horizon' of 'OptimizationCommonSettings' object has no setter"
+   "result": {
+    "raised": ["AttributeError", "property 'horizon' of 'OptimizationCommonSettings' object has no setter"],
+    "state": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 10, 'ac_charge_break_even': 1.0, 'battery_full_charge_miss': 10, 'battery_reserve_miss': 10}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
    }
   },
   {
@@ -1158,9 +1246,97 @@
     "value": ["list"],
     "context": null
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "property 'keys' of 'OptimizationCommonSettings' object has no setter"
+   "result": {
+    "raised": ["AttributeError", "property 'keys' of 'OptimizationCommonSettings' object has no setter"],
+    "state": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 10, 'ac_charge_break_even': 1.0, 'battery_full_charge_miss': 10, 'battery_reserve_miss': 10}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
    }
   },
   {
