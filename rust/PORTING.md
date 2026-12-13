@@ -8117,20 +8117,26 @@ plan, instructions whose `id` is no str, or a date object.
   and the port writes (`resource_id_steps` "Commodity.GAS in 9992 dicts", "constructed
   PowerValue in 9989 dicts", `LEAF_FRAMES`); not modelled. The deepest nesting of dicts
   around the leaf that each side writes, Python measured with `model_validate` at the top
-  of a script (CPython 3.13.13), the port with `pystr::python_str`:
+  of a script (CPython 3.13.13), the port with `pystr::python_str`, and, for comparison,
+  `Value::try_str` of `eos-pydantic`, which counts as `str()` at the top of a script does
+  (Python writes 9,998 dicts around a str there, four more than in the validator):
 
-  | Leaf | Python | Port | Levels the port writes and Python refuses |
-  |---|---|---|---|
-  | str, int, empty list, naive `datetime.datetime`, `datetime.timedelta` | 9,994 | 9,994 | none |
-  | aware `datetime.datetime` (UTC), an exception | 9,993 | 9,994 | 1 |
-  | pendulum `Timezone` | 9,992 | 9,994 | 2 |
-  | a `StrEnum` member (`Commodity.GAS`) | 9,991 | 9,993 | 2 |
-  | pendulum `Duration`, `Date`, `Time`, `FixedTimezone` | 9,991 | 9,994 | 3 |
-  | a plain enum member | 9,990 | 9,993 | 3 |
-  | a validated `PowerValue`; `PowerValue.model_construct(value=5)` | 9,988 | 9,993 | 5 |
-  | `PowerValue.model_construct()` (no field); a pendulum or field `DateTime` | 9,988 | 9,994 | 6 |
-  | `OMBCInstruction.model_construct(id="x@y")` | 9,987 | 9,993 | 6 |
+  | Leaf | Python | Port | Levels the port writes and Python refuses | `try_str` |
+  |---|---|---|---|---|
+  | str, int, empty list, naive `datetime.datetime`, `datetime.timedelta` | 9,994 | 9,994 | none | 9,998 |
+  | aware `datetime.datetime` (UTC), an exception | 9,993 | 9,994 | 1 | 9,998 |
+  | pendulum `Timezone` | 9,992 | 9,994 | 2 | 9,998 |
+  | a `StrEnum` member (`Commodity.GAS`) | 9,991 | 9,993 | 2 | 9,997 |
+  | pendulum `Duration`, `Date`, `Time`, `FixedTimezone` | 9,991 | 9,994 | 3 | 9,998 |
+  | a plain enum member | 9,990 | 9,993 | 3 | 9,997 |
+  | a validated `PowerValue`; `PowerValue.model_construct(value=5)` | 9,988 | 9,993 | 5 | 9,997 |
+  | `PowerValue.model_construct()` (no field); a pendulum or field `DateTime` | 9,988 | 9,994 | 6 | 9,998 |
+  | `OMBCInstruction.model_construct(id="x@y")` | 9,987 | 9,993 | 6 | 9,997 |
 
+  Inside the validator Python allows exactly four levels fewer than at the top of a script
+  for every leaf of the table (measured again on the base of eos-pydantic part 2). A
+  starting count of four for `try_str` would match the first row; the frames of a leaf
+  whose `repr` is Python code it does not count either.
   The second reviewer measured the same for `Commodity.GAS` (9,991) and the constructed
   `PowerValue` (9,988).
 - `resource_id` (computed) is the part of `id` before the last `@`, `""` without `id`
@@ -8207,7 +8213,8 @@ plan, instructions whose `id` is no str, or a date object.
   anything changes, `add_instruction` raises the `AttributeError` of `append` for a value
   that is no list (`plan/constructed_plan_method`; "model with a hidden attribute ...",
   "plan clear", "plan of a plan clear", "plan of a tuple clear").
-- Exception texts name a type as Python's `tp_name` does (`emplan::py_type_name`): with
+- Exception texts name a type as Python's `tp_name` does (`emplan::py_type_name`, by
+  `pt::objects::tp_name`): with
   its module for the types written in C, `'datetime.date' object is not iterable` (also
   `datetime.time`, `datetime.datetime`, `datetime.timedelta`, `datetime.timezone`,
   `zoneinfo.ZoneInfo`, `pydantic_core._pydantic_core.TzInfo`), without it for pendulum's
@@ -8244,52 +8251,32 @@ plan, instructions whose `id` is no str, or a date object.
 
 ### Left out, and what other crates need
 
-The skipped and pinned calls of this crate, each with what it waits for:
+The skipped and pinned calls of this crate and its stand-ins, each with what it waits for:
 
-- **NaN and ±inf in `model_dump(mode="json")`.** pydantic keeps them as floats,
-  `eos-pydantic` writes `None` (`json_to_python`). The 132 validation calls whose dump holds
-  one (52 of `emplan/leaf`, 80 of `emplan/control`) are compared with them as `None`
-  (`NAN_DUMP` in `tests/common`); everything else of those calls is compared.
-  `// WAITING: eos-pydantic`.
-- **A JSON key that lost to the alias.** In JSON `eos-pydantic` takes `from_` beside
-  `from` as used, pydantic-core reports it as `extra_forbidden`. The seven JSON calls
-  that give both keys are skipped (`BOTH_KEYS_JSON` in `tests/golden_leaf.rs`).
-  `// WAITING: eos-pydantic`.
-- **Strict JSON after a before model validator.** pydantic-core validates what
-  `accept_resource_id` returns with the rules of the JSON input; `eos-pydantic` with those
-  of Python input, so in strict mode the enum `commodity_quantity` below a
-  `PEBCInstruction` wants a member (`is_instance_of`). Skipped
-  (`STRICT_JSON_AFTER_BEFORE`): 6 `json_strict` calls of `pebc_instruction/validate` (the
-  minimal and full inputs in UTC and Berlin, `type` None and int) and 2 of
-  `energy_management_plan/validate` (the full day, whose PEBC instructions hold the enum,
-  in UTC and Berlin). Before the strict and JSON calls of proven fields were cut they were
-  15 and 14; the call "power_envelopes None UTC json_strict" (no enum below it) is
-  compared. The other instruction classes have no enum below them.
-  `// WAITING: eos-pydantic`.
-- **A subclass instance where the base class is declared.** pydantic returns an
-  `OMBCSystemDescription` given to `OMBCSystemDefinition` as it is (also the FRBC and DDBC
-  pairs), and an `OMBCInstruction` given to `BaseInstruction.model_validate`; `eos-pydantic`
-  has no inheritance: it refuses the first four (`model_type`) and runs
-  `accept_resource_id` on the last (`AttributeError` "'OMBCInstruction' object has no
-  attribute 'pop'"). Five calls skipped (`SUBCLASS_INSTANCE`, `SUBCLASS_INSTANCE_OF_BASE`).
-  `// WAITING: eos-pydantic: subclass recognition, the abstract base too`.
-- **Assigning the computed `resource_id`.** Python raises `AttributeError` "property
-  'resource_id' of 'OMBCInstruction' object has no setter" before any validator, so the next
-  id takes the first UUID; `eos-pydantic`'s `setattr` runs the model validators (a UUID is
-  used) and gives a `ValidationError` (`no_such_attribute`), so the next id takes the
-  second. One call skipped (`resource_id_steps` "setattr resource_id",
-  `COMPUTED_ASSIGNMENT`). `// WAITING: eos-pydantic: read-only properties before
-  validation`. EOS assigns no `resource_id`.
-- **`AllowInfNan` in `FieldInfo.metadata`.** `eos-pydantic` writes
-  `_PydanticGeneralMetadata(allow_inf_nan=False)` where pydantic writes
-  `AllowInfNan(allow_inf_nan=False)`; pinned for `FRBCInstruction.peak_shaving_threshold_w`
-  (`DIFFERENCES`, one `describe` call). `// WAITING: eos-pydantic`.
-- **`Duration + Duration`.** `eos-time` has no `Duration.__add__`; `instruction::
-  add_durations` builds the sum of pendulum from `total_seconds()` and `Duration::new`
-  (a stand-in, compared: the 51 PEBC calls of `instruction/duration`, the 4 calls of
-  `instruction/constructed_duration` that give a sum and the PEBC plans of
-  `plan_method`).
-  `// WAITING: eos-time`.
+- **The class `repr` of the date annotations.** The types of `pt::pendulum_datetime()` and
+  `pt::pendulum_duration()` write the default `<class 'DateTime'>`; pydantic's annotation
+  is `<class 'pydantic_extra_types.pendulum_dt.DateTime'>` (and `typing.Optional[...]` of
+  it). `emplan::register` registers the hints of the date fields with a wrapper of the type
+  that writes the qualified name (`QualifiedExt`), compared in the `describe` cases.
+  `// WAITING: eos-pydantic-time: ExtType::class_repr`.
+- **The module of an enum class.** `EnumClass` has none; `enums::str_enum` gives it to
+  `eos-coremodel` (`hint::register_enum`) for the hints. `// WAITING: eos-pydantic`.
+- **The depth of `str()` in the validator.** `pystr::python_str` writes the containers,
+  models and enum members of a `resource_id` from an explicit stack and counts the depth
+  as Python does inside the validator; `Value::try_str` counts as at the top of a script,
+  four levels more (the table above). The leaves go through `Value::try_repr` and
+  `Value::try_str`. `// WAITING: eos-pydantic: a starting count for try_str`.
+- **Leaves whose `repr` is Python code near the recursion limit.** Pinned, not modelled
+  (see the rules above): 2 calls of `resource_id_steps` skipped (`LEAF_FRAMES`). Neither
+  `pystr` nor `try_str` counts those frames.
+- **Deep values.** This crate writes and borrows a deep `resource_id` without recursion;
+  `eos-pydantic` drops a `Value` recursively. On a thread of 2 MiB 20,000 nested dicts
+  give Python's `RecursionError` and 25,000 overflow the stack
+  (`deep_resource_id_does_not_end_the_process`); the test of the measured limit (9,994 and
+  9,995 dicts, 4,997 and 4,998 frozensets, 6,000 dicts with Python's id of 42,040
+  characters) runs on 2 MiB. A deep JSON input ends in the error of the JSON parser
+  (`deep_inputs_do_not_end_the_process`, 2 MiB). `// WAITING: eos-pydantic: drops without
+  recursion`. No golden call waits.
 - **The dict of the caller, and shared objects.** Python's `accept_resource_id` pops
   `resource_id` from the dict given to `model_validate` and writes `id` into it; the port
   validates a copy and leaves the input as it was. `eos-pydantic` has no shared, mutable
@@ -8302,50 +8289,51 @@ The skipped and pinned calls of this crate, each with what it waits for:
   `resource_id_steps` the full error is skipped and its line errors without the input are
   compared. No caller in EOS reads the dict afterwards (`optimization/solution.py` passes
   keywords).
-- **The unions inside `list[...]`.** `eos-pydantic` applies a discriminator to a field
-  only. `plan::resource_status()` and `plan::energy_management_instruction()` are types
-  whose core schema is the tagged union `eos-pydantic` builds for a field
-  `Union[...] = Field(discriminator="type")` of a class it does not keep (a stand-in, which
-  every validation of a plan and of `StatusHolder` in `emplan/plan` goes through). `// WAITING: eos-pydantic: a discriminator
-  inside Annotated in a container`. Other crates that hold `ResourceStatus`
-  (`devices/devices.py`: in a dict and a tuple) use these, with
-  `plan::resource_status_hint()` for the description.
-- **Formatting that cannot fail.** `eos-pydantic-time/src/objects.rs:193` writes `str()` of
-  a date-time as `self.0.str().unwrap_or_default()` (an empty string where Python raises
-  `ValueError`), and `eos-pydantic/src/value.rs:709` writes an int of any length (Python
-  refuses more than 4,300 digits), also inside the `repr` of a model or an enum member.
-  This crate does not use them for the id: `pystr::python_str` writes the containers,
-  models and enum members itself; no call waits. `// WAITING: eos-pydantic, eos-pydantic-time:
-  fallible str()`, for other crates.
-- **Deep values.** This crate writes and borrows a deep `resource_id` without recursion.
-  `eos-pydantic` clones the input of a before validator (`Input::to_value`) and drops a
-  `Value` recursively: 4,000 nested dicts pass on a stack of 2 MiB
-  (`deep_resource_id_does_not_end_the_process`), 5,000 overflow it there; the test of the
-  measured `RecursionError` limit (9,994 and 9,995 dicts, 6,000 dicts with Python's id of
-  42,040 characters) runs on a thread of 64 MiB. A deep JSON input ends in the error of the
-  JSON parser (`deep_inputs_do_not_end_the_process`, 2 MiB). `// WAITING: eos-pydantic:
-  a stack-safe Value`. No golden call waits.
-- **A computed field that can raise.** The `resource_id` of `eos-pydantic`'s computed
-  field is infallible (`""` where Python raises for an `id` that is no str); this crate
-  uses `instruction::resource_id_of` in `pystr` and the plan methods, so no call waits;
-  `model_dump` of such an instruction would give `""`. `// WAITING: eos-pydantic`.
-- **`IntEnum` and an int mixin.** `EnumKind::IntMixin` stands for both `enum.IntEnum` and
-  `class N(int, Enum)`; `str()` of `IntEnum` is the int (`class N(enum.IntEnum): A = 8`
-  gives the id prefix `8`), of the mixin `N.A`, which the port writes for both. The enums
-  of this module are `StrEnum`s, so no call waits. `// WAITING: eos-pydantic: tell IntEnum
-  from the int mixin`.
-- **The order of a set of mixed items.** `pystr` and `python_iter` follow the order of a
-  `Value::Set`; `py_set` (`eos-pydantic/src/value.rs:962`, which the decoder of the replay
-  uses) puts items whose hash it does not compute last. Under `PYTHONHASHSEED=0` Python
-  writes `{None, 'x', b'k', 5}` as `{None, 'x', 5, b'k'}`, the replay as `{None, 5, 'x',
-  b'k'}` (found by the second reviewer). The recorded sets hold numbers only (the hashes of
-  str and bytes depend on `PYTHONHASHSEED`), which the decoder orders as Python does: no
-  recorded call is affected. `// WAITING: eos-pydantic: Python's set order at the
-  boundary, or the missing hashes`.
-- **Leaves whose `repr` is Python code near the recursion limit.** Pinned, not modelled
-  (see the rules above): 2 calls of `resource_id_steps` skipped (`LEAF_FRAMES`).
 - `logger.error` of `get_active_instructions` sits in a branch that cannot run (a group
   without instructions) and is not ported.
+
+Gone with eos-pydantic part 2, the adapted `eos-coremodel` and `eos-pydantic-time` and
+`Duration::plus` of `eos-time` (the calls they skipped or pinned are compared in full):
+
+- NaN and ±inf in `model_dump(mode="json")` (`NAN_DUMP`): the 132 validation calls whose
+  dump holds one (52 of `emplan/leaf`, 80 of `emplan/control`).
+- A JSON key that lost to the alias (`BOTH_KEYS_JSON`): the 7 JSON calls of
+  `transition/validate` that give `from` and `from_`.
+- Strict JSON after a before model validator (`STRICT_JSON_AFTER_BEFORE`): 6 `json_strict`
+  calls of `pebc_instruction/validate`, 2 of `energy_management_plan/validate`.
+- A subclass instance where the base class is declared (`SUBCLASS_INSTANCE`,
+  `SUBCLASS_INSTANCE_OF_BASE`): the 5 calls "input description instance UTC python" of
+  the OMBC, FRBC and DDBC definitions and "subclass instance python" of
+  `base_instruction/validate`. The four `...Description` classes are declared with
+  `subclass_of` their `...Definition`, every instruction class with `subclass_of`
+  `BaseInstruction`; `instruction::is_instruction` is `ModelClass::inherits`.
+- Assigning the computed `resource_id` (`COMPUTED_ASSIGNMENT`): `resource_id_steps`
+  "setattr resource_id", refused before validation, so the next id takes the first UUID.
+- `AllowInfNan` in `FieldInfo.metadata` (`DIFFERENCES` and `TextDifference` of the
+  replay): the `describe` call of `FRBCInstruction`.
+- `Duration + Duration` (`instruction::add_durations`): `Duration::plus`, for the 51 PEBC
+  calls of `instruction/duration`, the 4 calls of `instruction/constructed_duration` that
+  give a sum and the PEBC plans of `plan_method`.
+- The unions inside `list[...]` (the type `plan::Discriminated` and
+  `plan::resource_status_hint()`): `ResourceStatus` and `EnergyManagementInstruction` are
+  `Annotated[Union[...], Field(discriminator="type")]` (`Type::annotated` with
+  `Meta::field_info`), and `eos-coremodel` reads their hints from the type.
+- The fallible computed field: `resource_id` is a `try_computed_field` that raises what
+  `instruction::resource_id_of` raises, in `getattr`, the dumps and the `repr`.
+- Formatting that cannot fail: the leaves of `pystr` go through `Value::try_repr` and
+  `Value::try_str`. `Value::repr` writes `<unprintable int object>` for an int past 4,300
+  digits, which the length check of `pystr` let through: the four calls "int of 4301
+  digits", "negative int of 4301 digits", "... in a list", "... before a date-time
+  +24:00" of `resource_id_steps` failed that way on the new base.
+- `IntEnum` and an int mixin: `EnumKind::IntEnum`; `str()` of `N.A` writes `8`, of the
+  mixin `M.A` (unit test of `pystr`).
+- The order of a set of mixed items: `py_set` hashes str and bytes as CPython does with
+  `PYTHONHASHSEED=0` and orders `set([None, 'x', b'k', 5])` as Python built at run time
+  does, `{None, 5, 'x', b'k'}` (unit test of `pystr`). The other order the second reviewer
+  found, `{None, 'x', 5, b'k'}`, is that of the set display of constants.
+- `emplan::py_type_name` is `pt::objects::tp_name`; the module of a model class is
+  `ModelBuilder::module`; the field durations of a decoded instance need no mark in the
+  replay (`Duration` has its own serializer).
 
 ### Deliberate changes and the case that failed
 
@@ -8384,6 +8372,10 @@ The skipped and pinned calls of this crate, each with what it waits for:
 | `clear` without the inner plan | `constructed_plan_method` "plan clear", "plan of a plan clear", "plan of a tuple clear" |
 | `element.duration` of an instruction as a missing attribute | `constructed_duration` "envelope with an instruction as element" |
 | The items of a set, or of a frozenset, written in reverse (the second reviewer's mutation) | `resource_id_steps` "set of numbers" / "frozenset of numbers in a list" |
+| `int` of the leaves of `pystr` by the infallible `Value::repr` (the base of eos-pydantic part 2) | `resource_id_steps` "int of 4301 digits", "negative int of 4301 digits", "... in a list", "... before a date-time +24:00" |
+| `OMBCSystemDescription` without `subclass_of` | `ombc_system_definition/validate` "input description instance UTC python" |
+| The unions without the discriminator in `Annotated` | `validate_status`, `dump`, `plan_method`, `energy_management_plan/validate` |
+| The date hints without the qualified class name | `describe` of `emplan/leaf` and `emplan/control` |
 | `add_instruction` sorts descending | `plan_method` |
 | `max` and `min` of the plan keep the last of equal ones | `plan_method` (each) |
 | Instructions that start at `now` count as future | `plan_method` |
