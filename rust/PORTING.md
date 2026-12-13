@@ -11325,10 +11325,11 @@ reply and answers what is raised.
 ### Stack
 
 - **tokio** (`=1.48.0`, features `rt`, `net`, `io-util`, `time`, `sync`, `signal`,
-  `macros`): one current-thread runtime is the event loop (asyncio): `async def`
-  handlers run on it one at a time between their awaits; `def` handlers run on its
-  blocking pool of 40 threads (anyio's thread limiter of `run_in_threadpool`). A panic
-  of either (of an `async def` handler also one of its closure before the future exists:
+  `macros`; no `rt-multi-thread`: every runtime is current-thread): one current-thread
+  runtime is the event loop (asyncio): `async def` handlers run on it one at a time
+  between their awaits; `def` handlers run on its blocking pool of 40 threads (the
+  blocking pool belongs to every tokio runtime, `max_blocking_threads(40)`, as anyio's
+  thread limiter of `run_in_threadpool`). A panic of either (of an `async def` handler also one of its closure before the future exists:
   the closure is called inside the task) is caught at the join of its task, a panic of a
   default factory where the parameters are solved; each is answered as an unexpected
   exception `PanicException` (500 problem document, log lines, connection closed); the
@@ -11336,13 +11337,11 @@ reply and answers what is raised.
 - **No HTTP library.** The request head and body are parsed by `eos_http::parse`, a
   port of what llhttp accepts as uvicorn configures it, and the connection is the state
   machine of uvicorn's `HttpToolsProtocol` and `RequestResponseCycle`
-  (`eos_http::wire`). hyper and httparse accept and refuse other bytes than llhttp
-  (measured with the probes below: bare LF line ends, obs-fold, a space before the
-  colon, the method list, a target with a tab, `Transfer-Encoding: chunked, gzip`), and
-  uvicorn's answers (its 400 text and framing, `100 Continue` only on the first read of
-  the body, the order of answers when a later pipelined request is invalid) are written
-  by uvicorn itself, not by the parser. Reproducing them on top of hyper would mean
-  undoing most of it.
+  (`eos_http::wire`). This is a design decision, not a measured comparison: the bytes
+  llhttp accepts and refuses are what the wire probes record, and uvicorn's answers (its
+  400 text and framing, `100 Continue` only on the first read of the body, the order of
+  answers when a later pipelined request is invalid, the access line) are written by
+  uvicorn itself, not by a parser; a port of both keeps them in one place.
 
 ### Proof
 
