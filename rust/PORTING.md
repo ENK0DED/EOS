@@ -4933,6 +4933,15 @@ that was made to the port, and the first call that then failed.
   the classes in `pydantic`, `pydantic.errors`, `pydantic.warnings`, `pydantic.json_schema`
   and `pydantic_core`, so the case names each of them. Cases `pydantic/features/class_repr`
   and `class_attributes`.
+- **The module and docstring of an enum class** (`EnumClass::new_in_module`,
+  `EnumClass::module`, `module_name`, `doc`, `typing_repr`): `__module__` (`__main__` where
+  the declaration states none, as `EnumClass::new` declares) and `__doc__` (`None` without
+  a docstring, also for the functional API). `repr` of the class names no module
+  (`EnumType.__repr__`: `<enum 'Color'>`), while `typing` writes the module inside the repr
+  of an annotation (`typing.Optional[module.Color]`, `list[module.Color]`), which
+  `typing_repr` gives. The name is also `__qualname__`: EOS declares no enum inside a class
+  or function (an `ast` scan of `src/akkudoktoreos`). Case
+  `pydantic/features/enum_attributes`.
 - **Order comparisons** (`value::try_py_compare`, `CompareOp`, `py_compare`,
   `ExtObject::try_order`, `ExtObject::try_compare`, `CompareOp::reflected`): `a < b`, `<=`, `>`, `>=` as Python evaluates them: numbers with
   numbers (an int and a float exactly), strs with strs (a member of a str enum is a str,

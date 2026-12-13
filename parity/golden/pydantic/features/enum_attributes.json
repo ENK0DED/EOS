@@ -1,0 +1,142 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/enum_attributes",
+ "function": "parity.targets.pydanticfeatures:enum_attributes",
+ "description": "__module__, __qualname__ and __doc__ of enum classes, also of the functional API without a docstring; repr of the class and of Optional and list of it.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Color",
+   "args": {
+    "name": "Color"
+   },
+   "result": {
+    "module": "parity.targets.pydanticfeatures",
+    "qualname": "Color",
+    "doc": "A ``StrEnum`` as most enums of EOS are.",
+    "repr": "<enum 'Color'>",
+    "optional": "typing.Optional[parity.targets.pydanticfeatures.Color]",
+    "list": "list[parity.targets.pydanticfeatures.Color]"
+   }
+  },
+  {
+   "label": "Mode",
+   "args": {
+    "name": "Mode"
+   },
+   "result": {
+    "module": "parity.targets.pydanticfeatures",
+    "qualname": "Mode",
+    "doc": "A ``str, Enum`` as ``CurveInterpolation`` is.",
+    "repr": "<enum 'Mode'>",
+    "optional": "typing.Optional[parity.targets.pydanticfeatures.Mode]",
+    "list": "list[parity.targets.pydanticfeatures.Mode]"
+   }
+  },
+  {
+   "label": "Level",
+   "args": {
+    "name": "Level"
+   },
+   "result": {
+    "module": "parity.targets.pydanticfeatures",
+    "qualname": "Level",
+    "doc": "An enum without a mixed-in type.",
+    "repr": "<enum 'Level'>",
+    "optional": "typing.Optional[parity.targets.pydanticfeatures.Level]",
+    "list": "list[parity.targets.pydanticfeatures.Level]"
+   }
+  },
+  {
+   "label": "Priority",
+   "args": {
+    "name": "Priority"
+   },
+   "result": {
+    "module": "parity.targets.pydanticfeatures",
+    "qualname": "Priority",
+    "doc": "An ``IntEnum``.",
+    "repr": "<enum 'Priority'>",
+    "optional": "typing.Optional[parity.targets.pydanticfeatures.Priority]",
+    "list": "list[parity.targets.pydanticfeatures.Priority]"
+   }
+  },
+  {
+   "label": "Extreme",
+   "args": {
+    "name": "Extreme"
+   },
+   "result": {
+    "module": "parity.targets.pydanticfeatures",
+    "qualname": "Extreme",
+    "doc": "An enum without a mixed-in type whose values are floats that are not finite.",
+    "repr": "<enum 'Extreme'>",
+    "optional": "typing.Optional[parity.targets.pydanticfeatures.Extreme]",
+    "list": "list[parity.targets.pydanticfeatures.Extreme]"
+   }
+  },
+  {
+   "label": "Rank",
+   "args": {
+    "name": "Rank"
+   },
+   "result": {
+    "module": "parity.targets.pydanticfeatures",
+    "qualname": "Rank",
+    "doc": "An ``int, Enum``.",
+    "repr": "<enum 'Rank'>",
+    "optional": "typing.Optional[parity.targets.pydanticfeatures.Rank]",
+    "list": "list[parity.targets.pydanticfeatures.Rank]"
+   }
+  },
+  {
+   "label": "Bare",
+   "args": {
+    "name": "Bare"
+   },
+   "result": {
+    "module": "parity.targets.pydanticfeatures",
+    "qualname": "Bare",
+    "doc": null,
+    "repr": "<enum 'Bare'>",
+    "optional": "typing.Optional[parity.targets.pydanticfeatures.Bare]",
+    "list": "list[parity.targets.pydanticfeatures.Bare]"
+   }
+  }
+ ]
+}

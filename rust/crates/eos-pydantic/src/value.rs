@@ -181,20 +181,74 @@ pub struct EnumClass {
     pub kind: EnumKind,
     /// The members: name and value.
     pub members: Vec<(String, Value)>,
+    /// `__module__`, `None` where the declaration does not state it (see
+    /// [`EnumClass::module_name`]).
+    pub module: Option<String>,
+    /// `__doc__`: the docstring as Python 3.13 stores it, `None` for a class without one.
+    pub doc: Option<String>,
 }
 
 impl EnumClass {
-    /// Returns a new enum class.
+    /// Returns a new enum class, without a module or a docstring.
     #[must_use]
     pub fn new(name: &str, kind: EnumKind, members: Vec<(&str, Value)>) -> Arc<Self> {
-        Arc::new(Self {
+        Arc::new(Self::declared(name, kind, members, None, None))
+    }
+
+    /// Returns a new enum class of the module `module` (`__module__`) with the docstring
+    /// `doc` (`None` for a class without one).
+    #[must_use]
+    pub fn new_in_module(
+        module: &str,
+        name: &str,
+        kind: EnumKind,
+        members: Vec<(&str, Value)>,
+        doc: Option<&str>,
+    ) -> Arc<Self> {
+        Arc::new(Self::declared(
+            name,
+            kind,
+            members,
+            Some(module.to_owned()),
+            doc.map(str::to_owned),
+        ))
+    }
+
+    /// The class of the declaration.
+    fn declared(
+        name: &str,
+        kind: EnumKind,
+        members: Vec<(&str, Value)>,
+        module: Option<String>,
+        doc: Option<String>,
+    ) -> Self {
+        Self {
             name: name.to_owned(),
             kind,
             members: members
                 .into_iter()
                 .map(|(n, v)| (n.to_owned(), v))
                 .collect(),
-        })
+            module,
+            doc,
+        }
+    }
+
+    /// `__module__`: the module of the declaration, `__main__` where it states none (a class
+    /// of the script that runs), as [`ModelClass::repr`](crate::schema::ModelClass::repr)
+    /// takes it.
+    #[must_use]
+    pub fn module_name(&self) -> &str {
+        self.module.as_deref().unwrap_or("__main__")
+    }
+
+    /// The class as `typing` writes it inside the repr of an annotation
+    /// (`typing._type_repr`): `module.Color`, so `typing.Optional[module.Color]` and
+    /// `list[module.Color]`. `repr` of the class itself names no module (`<enum 'Color'>`,
+    /// [`Value::class_repr`] of a member).
+    #[must_use]
+    pub fn typing_repr(&self) -> String {
+        format!("{}.{}", self.module_name(), self.name)
     }
 
     /// Returns the member of the given name.

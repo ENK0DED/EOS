@@ -88,42 +88,57 @@ fn inverse(n: &BigInt) -> Result<f64, PyErrorValue> {
     clippy::too_many_lines,
     reason = "one declaration per model of the target"
 )]
+/// The module of the classes of `parity/targets/pydanticfeatures.py`.
+const FEATURES: &str = "parity.targets.pydanticfeatures";
+
 fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     REGISTRY.get_or_init(|| {
         let mut registry = Registry::default();
-        let color = EnumClass::new(
+        let color = EnumClass::new_in_module(
+            FEATURES,
             "Color",
             EnumKind::StrEnum,
             vec![("RED", Value::from("red")), ("GREEN", Value::from("green"))],
+            Some("A ``StrEnum`` as most enums of EOS are."),
         );
-        let mode = EnumClass::new(
+        let mode = EnumClass::new_in_module(
+            FEATURES,
             "Mode",
             EnumKind::StrMixin,
             vec![("AUTO", Value::from("auto")), ("OFF", Value::from("off"))],
+            Some("A ``str, Enum`` as ``CurveInterpolation`` is."),
         );
-        let level = EnumClass::new(
+        let level = EnumClass::new_in_module(
+            FEATURES,
             "Level",
             EnumKind::Plain,
             vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
+            Some("An enum without a mixed-in type."),
         );
-        let priority = EnumClass::new(
+        let priority = EnumClass::new_in_module(
+            FEATURES,
             "Priority",
             EnumKind::IntEnum,
             vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
+            Some("An ``IntEnum``."),
         );
-        let extreme = EnumClass::new(
+        let extreme = EnumClass::new_in_module(
+            FEATURES,
             "Extreme",
             EnumKind::Plain,
             vec![
                 ("INF", Value::Float(f64::INFINITY)),
                 ("NAN", Value::Float(f64::NAN)),
             ],
+            Some("An enum without a mixed-in type whose values are floats that are not finite."),
         );
-        let rank = EnumClass::new(
+        let rank = EnumClass::new_in_module(
+            FEATURES,
             "Rank",
             EnumKind::IntMixin,
             vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
+            Some("An ``int, Enum``."),
         );
         for class in [&color, &mode, &level, &priority, &extreme, &rank] {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
@@ -3368,6 +3383,46 @@ fn class_attributes() -> Result<(), Error> {
             ("qualname", text(Some(class.qualified_name()))),
             ("doc", text(class.doc.as_deref())),
             ("repr", Golden::Str(class.repr())),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `enum_attributes(name)`: [`EnumClass::module`], the name as `__qualname__`,
+/// [`EnumClass::doc`], `repr` of the class (`Value::class_repr` of a member) and
+/// [`EnumClass::typing_repr`] inside `typing.Optional[...]` and `list[...]`.
+#[test]
+fn enum_attributes() -> Result<(), Error> {
+    let registry = registry();
+    let bare = EnumClass::new_in_module(
+        FEATURES,
+        "Bare",
+        EnumKind::Plain,
+        vec![("A", Value::from(1))],
+        None,
+    );
+    let text = |text: Option<&str>| text.map_or(Golden::Null, |text| Golden::Str(text.to_owned()));
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/enum_attributes")?.calls {
+        let class = match common::str_arg(call, "name")? {
+            "Bare" => &bare,
+            name => &registry.enums[name],
+        };
+        let member = class.member(&class.members[0].0);
+        report.add(call.compare_result(Golden::map([
+            ("module", text(class.module.as_deref())),
+            ("qualname", Golden::Str(class.name.clone())),
+            ("doc", text(class.doc.as_deref())),
+            ("repr", Golden::Str(member.class_repr())),
+            (
+                "optional",
+                Golden::Str(format!("typing.Optional[{}]", class.typing_repr())),
+            ),
+            (
+                "list",
+                Golden::Str(format!("list[{}]", class.typing_repr())),
+            ),
         ])));
     }
     report.finish();

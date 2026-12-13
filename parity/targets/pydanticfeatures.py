@@ -124,6 +124,8 @@ ENUMS: dict[str, type[enum.Enum]] = {
     "Color": Color, "Mode": Mode, "Level": Level, "Priority": Priority, "Extreme": Extreme,
     "Rank": Rank,
 }  # fmt: skip
+# An enum of the functional API, without a docstring.
+Bare = enum.Enum("Bare", {"A": 1})
 
 
 # --------------------------------------------------------------------------------------
@@ -2797,6 +2799,24 @@ def class_attributes(model: str) -> dict[str, Any]:
     }
 
 
+def enum_attributes(name: str) -> dict[str, Any]:
+    """Return ``__module__``, ``__qualname__``, ``__doc__`` and ``repr`` of an enum class.
+
+    Also ``repr`` of ``Optional[cls]`` and ``list[cls]``, which name the class with its
+    module.
+    """
+    classes: dict[str, type[enum.Enum]] = {**ENUMS, "Bare": Bare}
+    cls = classes[name]
+    return {
+        "module": cls.__module__,
+        "qualname": cls.__qualname__,
+        "doc": cls.__doc__,
+        "repr": repr(cls),
+        "optional": repr(Optional[cls]),
+        "list": repr(list[cls]),  # type: ignore[valid-type]
+    }
+
+
 # The annotations of another package whose class ``class_repr`` writes.
 _EXT_CLASSES: dict[str, type] = {"UUID": UUID, "Path": Path}
 
@@ -4398,6 +4418,15 @@ def record() -> list[Case]:
     for name in CLASSES:
         attributes.call(name, name)
     cases.append(attributes)
+    enum_classes = Case(
+        "pydantic/features/enum_attributes",
+        enum_attributes,
+        "__module__, __qualname__ and __doc__ of enum classes, also of the functional API "
+        "without a docstring; repr of the class and of Optional and list of it.",
+    )
+    for enum_name in [*ENUMS, "Bare"]:
+        enum_classes.call(enum_name, enum_name)
+    cases.append(enum_classes)
     class_reprs = Case(
         "pydantic/features/class_repr",
         class_repr,
