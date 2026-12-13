@@ -11215,3 +11215,38 @@ day, 64 items per list and 4096 bytes per text field. Each detail has 24 hours
 except on the final day, which may be shorter. The horizon is capped at 8784
 hours, the water grid at 8808 hours and its interpolation span at 100000 hours.
 Irradiance accepts up to 100000 samples in the nanosecond timestamp range.
+
+## PV and load forecasts (`eos-pvfeed`, `eos-loadfeed`)
+
+The two crates use the models from `eos-providersettings`, write `eos-data` sequences
+and accept an `eos-requests` transport. The `pvfeed` and `loadfeed` replays compare
+requests, errors and every record key, including missing values and timestamps.
+
+- Remote Akkudoktor keeps all planes from the first response and only the first
+  plane from each later response. It zips by position and takes weather and time
+  from plane zero (`pvfeed/akkudoktor/update_data`). Measured AC wins even at zero.
+- Forecast.Solar integrates each local day separately in UTC seconds. Incomplete
+  quarters and gaps over one hour stay missing, including when adding planes
+  (`pvfeed/forecastsolar/interval_power`). PVNode treats null night power as zero.
+  Solcast shifts period ends back to starts. Home Assistant accepts an entity
+  supplied by the adapter or fetched over HTTP and replaces AC in the active window.
+- VRM validates both series before use. PV rounds DC before multiplying by 0.96.
+  Profile load reads the two bundled uncompressed NPY arrays and adjusts by weekday
+  group and hour over up to 168 hours. Integer seconds decide the comparison bounds
+  (`loadfeed/akkudoktor/update_data`). The caller supplies meter data and handles
+  conversion feedback. Both consumption methods use the packaged `eos-scipy` grid.
+
+Provider registration, cache hits, force flags and measurement lookups belong to
+the pending frameworks. The four cacheable requests expose their key paths and
+fresh results. Successful updates return the refresh time. A failed request or
+conversion does not expose Python's intermediate update time. The interpolator
+is caller-owned with explicit run resets. Python singleton and decorator machinery,
+arbitrary profile archives, local PV models and imports are outside this port.
+
+Oversized service inputs get a typed error before JSON parsing at 4 MiB per body,
+16 nested containers, 8,192 items per container, 160,000 structural markers,
+16 KiB per string or 256 bytes per numeric token. Validation diagnostics stop at
+1 MiB. Date strings and service zone names are limited to 256 bytes where parsed.
+The limits are 64 configured planes, 4,096 horizon points, 32,768 combined
+Akkudoktor rows, 8,192 hours per horizon or slots per series, 90 Forecast.Solar
+days and 5,300,000 minutes per Solcast period. No missing days are generated.
