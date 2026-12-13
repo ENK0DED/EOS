@@ -108,7 +108,9 @@ a smaller app for the builder's CPU. It runs that app twice on an isolated
 Docker network with the same fresh volume and verifies ownership, health,
 dashboard delivery, settings persistence and clean shutdown. Checksum the
 three archives before copying. The CPU-specific and source app archives
-are alternatives. Install only one.
+are alternatives. Install only one. Use the Samba shares for `addons` and
+`config` or the Terminal & SSH app to transfer and extract the archives.
+Check that the extracted files sit directly inside the folders listed below.
 
 1. Choose `wattwerk-app-<version>-amd64.tar.gz` for x86-64 or the matching
    `aarch64` build for ARM64. Extract into `/addons` so the result includes

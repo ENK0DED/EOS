@@ -23,6 +23,8 @@ class TestWattwerkPackage(TestCase):
     def test_ingress(self) -> None:
         """Keep the upstream app installed and expose only a single internal port."""
         self.assertEqual(self.app["slug"], "wattwerk")
+        manifest = Path(__file__).resolve().parents[2] / "custom_components/wattwerk/manifest.json"
+        self.assertEqual(self.app["version"], json.loads(manifest.read_text())["version"])
         self.assertIs(self.app["ingress"], True)
         self.assertEqual(self.app["ingress_port"], 8503)
         self.assertEqual(self.app["ports"], {"8503/tcp": None})

@@ -25,7 +25,9 @@ rust/packaging/prepare.sh "$context"
 rust/packaging/check.sh "$context"
 
 build() {
-    docker build --network=none --pull=false --build-arg START_USER=0:0 \
+    local -a platform=()
+    if [[ -n ${2:-} ]]; then platform=(--build-arg "BUILD_ARCH=$2"); fi
+    docker build "${platform[@]}" --network=none --pull=false --build-arg START_USER=0:0 \
         --build-arg "BUILD_VERSION=$version" --iidfile "$work/image" "$1"
 }
 build "$context"
@@ -47,7 +49,7 @@ sed -e '1,/^ARG BUILD_FROM=/b' -e '/^FROM rust:/,/^FROM ${BUILD_FROM}/{ /^FROM $
     -e 's@^COPY --from=builder [^ ]* @COPY wattwerk @' "$context/Dockerfile" > "$app/Dockerfile"
 sed -E "/^  - (amd64|aarch64)$/ { /$arch$/!d; }" "$context/config.yaml" > "$app/config.yaml"
 sed -E "/^  (amd64|aarch64):/ { /$arch:/!d; }" "$context/build.yaml" > "$app/build.yaml"
-build "$app"
+build "$app" "$arch"
 rust/packaging/check-container.sh "$(cat "$work/image")"
 
 archive() {
