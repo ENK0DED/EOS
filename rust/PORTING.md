@@ -4683,7 +4683,14 @@ that was made to the port, and the first call that then failed.
   `_PydanticGeneralMetadata`: `strip_whitespace` before `pattern`, so
   `Annotated[str, AfterValidator(f), StringConstraints(strip_whitespace=True,
   pattern="^a")]` gives `'ab'` for `" ab"` (`GroupedAfterValidator` of
-  `metadata/validate`, pattern first fails call 180).
+  `metadata/validate`, pattern first fails call 180). The discriminator of a field goes
+  on the schema of the type before any metadata (`transform_inner_schema` of
+  `_common_field_schema`): a before validator in the same `Annotated` wraps the tagged
+  union, so in JSON input the tag of what it returns is read from a Python value
+  (`model_attributes_type` "Input should be an object", `TaggedAfterMetadata`), and
+  `Strict()` there raises `RuntimeError` "Unable to apply constraint 'strict' to schema of
+  type 'tagged-union'" (case `declared`; the discriminator applied last fails calls 39, 40
+  and `metadata/validate` 48).
 - **Numeric bounds at declaration and in `_validators.py`**: an int schema takes a bound
   by lax int validation (`gt="1"`, `ge=" 2_0 "` and `gt=1.0` are ints; `gt=1.5`, a float
   beyond `i64` such as `1e30` and `"x"` raise the `SchemaError` "must be coercible to an

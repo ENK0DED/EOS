@@ -2060,22 +2060,25 @@ fn field_metadata(annotation: &Type, field: &Field) -> Vec<Meta> {
     metadata
 }
 
-/// The core schema of a field: the annotation's, then the metadata of `Field(...)` and the
-/// discriminator.
+/// The core schema of a field: the annotation's with the field's discriminator, then the
+/// metadata of `Field(...)` and of the top-level `Annotated`.
 fn field_schema(
     annotation: &Type,
     field: &Field,
     config: &Config,
 ) -> Result<CoreSchema, PyErrorValue> {
-    // pydantic moves the metadata of an outer `Annotated` into `FieldInfo.metadata` after
-    // the constraints of `Field(...)`, and applies them in that order to the type inside.
+    // `_common_field_schema` applies the discriminator to the schema of the type inside
+    // (`transform_inner_schema`), before any metadata: a validator wraps the tagged union,
+    // `Strict()` meets a tagged union. pydantic moves the metadata of an outer `Annotated`
+    // into `FieldInfo.metadata` after the constraints of `Field(...)`, and applies them in
+    // that order.
     let (bare, _) = top_level_annotated(annotation);
     let mut schema = type_schema(bare, config)?;
-    for meta in field_metadata(annotation, field) {
-        schema = apply_meta(schema, &meta)?;
-    }
     if let Some(discriminator) = &field.discriminator {
         schema = apply_discriminator(schema, discriminator)?;
+    }
+    for meta in field_metadata(annotation, field) {
+        schema = apply_meta(schema, &meta)?;
     }
     Ok(schema)
 }

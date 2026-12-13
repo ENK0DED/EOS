@@ -1590,6 +1590,40 @@ class GroupedAfterValidator(BaseModel):
     ] = ""
 
 
+def _same_pet(value: Any) -> Any:
+    """Return ``value``: an after validator that changes nothing."""
+    return value
+
+
+def _cat_from_c(value: Any) -> Any:
+    """Turn ``"c"`` into a cat's data: a before validator."""
+    return {"kind": "cat"} if value == "c" else value
+
+
+class TaggedAfterMetadata(BaseModel):
+    """A discriminator with other metadata in the same top-level ``Annotated``.
+
+    pydantic applies the discriminator to the union first (``transform_inner_schema``),
+    then the metadata around it.
+    """
+
+    after_assigned: Annotated[Union[Cat, Dog], AfterValidator(_same_pet)] = Field(
+        None, discriminator="kind"
+    )
+    after_inner: Annotated[
+        Union[Cat, Dog], AfterValidator(_same_pet), Field(None, discriminator="kind")
+    ]
+    max_len: Annotated[Union[Cat, Dog], annotated_types.MaxLen(1)] = Field(
+        None, discriminator="kind"
+    )
+    optional_after: Annotated[Optional[Union[Cat, Dog]], AfterValidator(_same_pet)] = Field(
+        None, discriminator="kind"
+    )
+    before: Annotated[Union[Cat, Dog], BeforeValidator(_cat_from_c)] = Field(
+        None, discriminator="kind"
+    )
+
+
 class AnnotatedFieldInfo(BaseModel):
     """``Field(...)`` in the top-level ``Annotated`` of a field.
 
@@ -1629,7 +1663,7 @@ MODELS: dict[str, type[BaseModel]] = {
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
         MetadataOrder, AnnotatedReprs, AnnotatedFieldInfo, GroupedAfterValidator,
-        RootBefore, RootRepr, RootPrivate, RootPrivateRaises, PrivateValueError,
+        TaggedAfterMetadata, RootBefore, RootRepr, RootPrivate, RootPrivateRaises, PrivateValueError,
         PrivateAssertionError, PrivateOverride,
     )
 }  # fmt: skip
@@ -2270,6 +2304,20 @@ def _annotated_default_and_factory() -> object:
     return Declared
 
 
+def _tagged_strict() -> object:
+    class Declared(BaseModel):
+        pet: Annotated[Union[Cat, Dog], Strict()] = Field(None, discriminator="kind")
+
+    return Declared
+
+
+def _tagged_strict_inner() -> object:
+    class Declared(BaseModel):
+        pet: Annotated[Union[Cat, Dog], Strict(), Field(None, discriminator="kind")]
+
+    return Declared
+
+
 def _root_model_extra() -> object:
     class Declared(RootModel[int]):
         model_config = ConfigDict(extra="forbid")
@@ -2356,6 +2404,8 @@ DECLARED: dict[str, Callable[[], object]] = {
     "model Any multiple_of huge then strict": _model_huge_multiple_of_then_strict,
     "root model": _root_model,
     "root model with extra forbid": _root_model_extra,
+    "discriminator with Strict in the Annotated": _tagged_strict,
+    "Field(discriminator) with Strict in the same Annotated": _tagged_strict_inner,
     "Annotated default_factory, assigned default": _annotated_factory_then_default,
     "Annotated default, assigned default_factory": _annotated_default_then_factory,
     "Annotated default and default_factory": _annotated_default_and_factory,
@@ -4049,6 +4099,19 @@ def record() -> list[Case]:
         ("y=' ab'", {"y": " ab"}), ("y='  abcd  '", {"y": "  abcd  "}), ("y='ab'", {"y": "ab"}),
         ("y=' ba '", {"y": " ba "}),
     ]  # fmt: skip
+    tagged_inputs: list[tuple[str, Any]] = [
+        (f"{field}={label}", {field: value})
+        for field in ("after_assigned", "after_inner", "max_len", "optional_after", "before")
+        for label, value in (("dog", {"kind": "dog"}), ("bird", {"kind": "bird"}), ("{}", {}),
+                             ("'x'", "x"), ("None", None))
+    ]  # fmt: skip
+    _calls(metadata, "TaggedAfterMetadata", tagged_inputs, ("python",))
+    _calls(
+        metadata,
+        "TaggedAfterMetadata",
+        [(label, json.dumps(v)) for label, v in tagged_inputs],
+        ("json",),
+    )
     root_inputs: list[tuple[str, Any]] = [("1", 1), ("2", 2), ("'x'", "x")]
     for root_model in ("RootBefore", "RootRepr", "RootPrivate", "RootPrivateRaises"):
         _calls(metadata, root_model, root_inputs, ("python", "strict"))

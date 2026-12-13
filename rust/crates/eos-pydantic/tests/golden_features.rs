@@ -959,6 +959,61 @@ fn registry() -> &'static Registry {
                 Field::default(""),
             )
             .build();
+        let pets = || {
+            union(vec![
+                Type::Model(Arc::clone(&cat)),
+                Type::Model(Arc::clone(&dog)),
+            ])
+        };
+        let same_pet = || Meta::after("_same_pet", |value| Ok(value.clone()));
+        let tagged_after_metadata = ModelBuilder::new("TaggedAfterMetadata")
+            .field(
+                "after_assigned",
+                annotated(pets(), vec![same_pet()]),
+                Field::default(Value::None).discriminator("kind"),
+            )
+            .field(
+                "after_inner",
+                annotated(
+                    pets(),
+                    vec![
+                        same_pet(),
+                        field_info(Field::default(Value::None).discriminator("kind")),
+                    ],
+                ),
+                Field::required(),
+            )
+            .field(
+                "max_len",
+                annotated(pets(), vec![Meta::MaxLen(1)]),
+                Field::default(Value::None).discriminator("kind"),
+            )
+            .field(
+                "optional_after",
+                annotated(Type::optional(pets()), vec![same_pet()]),
+                Field::default(Value::None).discriminator("kind"),
+            )
+            .field(
+                "before",
+                annotated(
+                    pets(),
+                    vec![Meta::Before(
+                        Arc::new(|value: &Value, _| {
+                            Ok(if py_eq(value, &Value::from("c")) {
+                                Value::Dict(Dict::from_str_pairs(vec![(
+                                    "kind".to_owned(),
+                                    Value::from("cat"),
+                                )]))
+                            } else {
+                                value.clone()
+                            })
+                        }),
+                        "_cat_from_c".into(),
+                    )],
+                ),
+                Field::default(Value::None).discriminator("kind"),
+            )
+            .build();
         let annotated_field_info = ModelBuilder::new("AnnotatedFieldInfo")
             .field(
                 "x",
@@ -2555,6 +2610,7 @@ fn registry() -> &'static Registry {
             &aliased_computed,
             &annotated_field_info,
             &grouped_after_validator,
+            &tagged_after_metadata,
             &root_before,
             &root_repr,
             &root_private,
@@ -3617,6 +3673,24 @@ fn declaration(name: &str) -> Result<(), PyErrorValue> {
             ),
             Field::required(),
         )),
+        "discriminator with Strict in the Annotated" => model(ModelBuilder::new("Declared").field(
+            "pet",
+            Type::annotated(cat_or_dog(), vec![Meta::Strict(true)]),
+            Field::default(Value::None).discriminator("kind"),
+        )),
+        "Field(discriminator) with Strict in the same Annotated" => {
+            model(ModelBuilder::new("Declared").field(
+                "pet",
+                Type::annotated(
+                    cat_or_dog(),
+                    vec![
+                        Meta::Strict(true),
+                        Meta::field_info(&Field::default(Value::None).discriminator("kind")),
+                    ],
+                ),
+                Field::required(),
+            ))
+        }
         "root model with extra forbid" => model(
             ModelBuilder::root("Declared", Type::Int, Field::required()).config(Config {
                 extra: Extra::Forbid,
@@ -3727,6 +3801,14 @@ fn lookup(by_alias: Option<bool>, by_name: Option<bool>) -> model::ValidateOptio
         by_name,
         ..model::ValidateOptions::default()
     }
+}
+
+/// `Union[Cat, Dog]` of the registry.
+fn cat_or_dog() -> Type {
+    Type::Union(vec![
+        Type::Model(Arc::clone(registry().model("Cat"))),
+        Type::Model(Arc::clone(registry().model("Dog"))),
+    ])
 }
 
 /// The call `name` of `DIRECT` of the target.

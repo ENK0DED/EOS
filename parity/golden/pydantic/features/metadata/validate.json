@@ -41,6 +41,1894 @@
  },
  "calls": [
   {
+   "label": "TaggedAfterMetadata python after_assigned=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_assigned": {
+      "kind": "dog"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=Dog(kind='dog', name='rex'), after_inner=None, max_len=None, optional_after=None, before=None)"
+     },
+     "fields_set": ["after_assigned"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ],
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      },
+      ["after_assigned"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":{\"kind\":\"dog\",\"name\":\"rex\"},\"after_inner\":null,\"max_len\":null,\"optional_after\":null,\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_assigned=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_assigned": {
+      "kind": "bird"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"after_assigned\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_assigned={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_assigned": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"after_assigned\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_assigned='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_assigned": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"after_assigned\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_assigned=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_assigned": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"after_assigned\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_inner=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_inner": {
+      "kind": "dog"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=Dog(kind='dog', name='rex'), max_len=None, optional_after=None, before=None)"
+     },
+     "fields_set": ["after_inner"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ],
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      },
+      ["after_inner"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":{\"kind\":\"dog\",\"name\":\"rex\"},\"max_len\":null,\"optional_after\":null,\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_inner=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_inner": {
+      "kind": "bird"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"after_inner\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_inner={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_inner": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"after_inner\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_inner='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_inner": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"after_inner\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python after_inner=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "after_inner": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"after_inner\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python max_len=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "max_len": {
+      "kind": "dog"
+     }
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unable to apply constraint 'max_length' to supplied value kind='dog' name='rex'"
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python max_len=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "max_len": {
+      "kind": "bird"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "max_len"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"max_len\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python max_len={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "max_len": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "max_len"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"max_len\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python max_len='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "max_len": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "max_len"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"max_len\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python max_len=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "max_len": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "max_len"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"max_len\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python optional_after=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "optional_after": {
+      "kind": "dog"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=None, max_len=None, optional_after=Dog(kind='dog', name='rex'), before=None)"
+     },
+     "fields_set": ["optional_after"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ],
+       "before": null
+      },
+      ["optional_after"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":null,\"max_len\":null,\"optional_after\":{\"kind\":\"dog\",\"name\":\"rex\"},\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python optional_after=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "optional_after": {
+      "kind": "bird"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "optional_after"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\noptional_after\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"optional_after\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python optional_after={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "optional_after": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "optional_after"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\noptional_after\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"optional_after\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python optional_after='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "optional_after": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "optional_after"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\noptional_after\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"optional_after\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python optional_after=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "optional_after": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=None, max_len=None, optional_after=None, before=None)"
+     },
+     "fields_set": ["optional_after"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      },
+      ["optional_after"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":null,\"max_len\":null,\"optional_after\":null,\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python before=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "before": {
+      "kind": "dog"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=None, max_len=None, optional_after=None, before=Dog(kind='dog', name='rex'))"
+     },
+     "fields_set": ["before"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ]
+      },
+      ["before"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":null,\"max_len\":null,\"optional_after\":null,\"before\":{\"kind\":\"dog\",\"name\":\"rex\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python before=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "before": {
+      "kind": "bird"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "before"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"before\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python before={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "before": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "before"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"before\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python before='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "before": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "before"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata python before=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": {
+     "before": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "before"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_assigned=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_assigned\": {\"kind\": \"dog\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=Dog(kind='dog', name='rex'), after_inner=None, max_len=None, optional_after=None, before=None)"
+     },
+     "fields_set": ["after_assigned"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ],
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      },
+      ["after_assigned"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":{\"kind\":\"dog\",\"name\":\"rex\"},\"after_inner\":null,\"max_len\":null,\"optional_after\":null,\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_assigned=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_assigned\": {\"kind\": \"bird\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"after_assigned\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_assigned={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_assigned\": {}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"after_assigned\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_assigned='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_assigned\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Input should be an object [type=dict_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"after_assigned\"],\"msg\":\"Input should be an object\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_assigned=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_assigned\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "after_assigned"],
+       "msg": "Input should be an object",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_assigned\n  Input should be an object [type=dict_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"after_assigned\"],\"msg\":\"Input should be an object\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_inner=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_inner\": {\"kind\": \"dog\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=Dog(kind='dog', name='rex'), max_len=None, optional_after=None, before=None)"
+     },
+     "fields_set": ["after_inner"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ],
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      },
+      ["after_inner"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":{\"kind\":\"dog\",\"name\":\"rex\"},\"max_len\":null,\"optional_after\":null,\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_inner=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_inner\": {\"kind\": \"bird\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"after_inner\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_inner={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_inner\": {}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"after_inner\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_inner='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_inner\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Input should be an object [type=dict_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"after_inner\"],\"msg\":\"Input should be an object\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json after_inner=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"after_inner\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "after_inner"],
+       "msg": "Input should be an object",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nafter_inner\n  Input should be an object [type=dict_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"after_inner\"],\"msg\":\"Input should be an object\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json max_len=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"max_len\": {\"kind\": \"dog\"}}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unable to apply constraint 'max_length' to supplied value kind='dog' name='rex'"
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json max_len=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"max_len\": {\"kind\": \"bird\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "max_len"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"max_len\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json max_len={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"max_len\": {}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "max_len"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"max_len\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json max_len='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"max_len\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "max_len"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Input should be an object [type=dict_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"max_len\"],\"msg\":\"Input should be an object\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json max_len=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"max_len\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "max_len"],
+       "msg": "Input should be an object",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nmax_len\n  Input should be an object [type=dict_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"max_len\"],\"msg\":\"Input should be an object\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json optional_after=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"optional_after\": {\"kind\": \"dog\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=None, max_len=None, optional_after=Dog(kind='dog', name='rex'), before=None)"
+     },
+     "fields_set": ["optional_after"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ],
+       "before": null
+      },
+      ["optional_after"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": {
+        "kind": "dog",
+        "name": "rex"
+       },
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":null,\"max_len\":null,\"optional_after\":{\"kind\":\"dog\",\"name\":\"rex\"},\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json optional_after=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"optional_after\": {\"kind\": \"bird\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "optional_after"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\noptional_after\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"optional_after\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json optional_after={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"optional_after\": {}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "optional_after"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\noptional_after\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"optional_after\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json optional_after='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"optional_after\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "optional_after"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\noptional_after\n  Input should be an object [type=dict_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"optional_after\"],\"msg\":\"Input should be an object\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json optional_after=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"optional_after\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=None, max_len=None, optional_after=None, before=None)"
+     },
+     "fields_set": ["optional_after"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      },
+      ["optional_after"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":null,\"max_len\":null,\"optional_after\":null,\"before\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json before=dog",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"before\": {\"kind\": \"dog\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "TaggedAfterMetadata(after_assigned=None, after_inner=None, max_len=None, optional_after=None, before=Dog(kind='dog', name='rex'))"
+     },
+     "fields_set": ["before"],
+     "value": [
+      "model",
+      "TaggedAfterMetadata",
+      {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": [
+        "model",
+        "Dog",
+        {
+         "kind": "dog",
+         "name": "rex"
+        },
+        ["kind"],
+        null
+       ]
+      },
+      ["before"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "after_assigned": null,
+       "after_inner": null,
+       "max_len": null,
+       "optional_after": null,
+       "before": {
+        "kind": "dog",
+        "name": "rex"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"after_assigned\":null,\"after_inner\":null,\"max_len\":null,\"optional_after\":null,\"before\":{\"kind\":\"dog\",\"name\":\"rex\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json before=bird",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"before\": {\"kind\": \"bird\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "before"],
+       "msg": "Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "bird"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "bird",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'bird'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"before\"],\"msg\":\"Input tag 'bird' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"bird\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"bird\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json before={}",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"before\": {}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "before"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"before\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json before='x'",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"before\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "before"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Input should be an object [type=model_attributes_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"before\"],\"msg\":\"Input should be an object\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "TaggedAfterMetadata json before=None",
+   "args": {
+    "model": "TaggedAfterMetadata",
+    "data": "{\"before\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedAfterMetadata",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "before"],
+       "msg": "Input should be an object",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for TaggedAfterMetadata\nbefore\n  Input should be an object [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"before\"],\"msg\":\"Input should be an object\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "RootBefore python 1",
    "args": {
     "model": "RootBefore",

@@ -392,6 +392,24 @@
    }
   },
   {
+   "label": "discriminator with Strict in the Annotated",
+   "args": {
+    "name": "discriminator with Strict in the Annotated"
+   },
+   "result": {
+    "raised": ["RuntimeError", "Unable to apply constraint 'strict' to schema of type 'tagged-union'"]
+   }
+  },
+  {
+   "label": "Field(discriminator) with Strict in the same Annotated",
+   "args": {
+    "name": "Field(discriminator) with Strict in the same Annotated"
+   },
+   "result": {
+    "raised": ["RuntimeError", "Unable to apply constraint 'strict' to schema of type 'tagged-union'"]
+   }
+  },
+  {
    "label": "Annotated default_factory, assigned default",
    "args": {
     "name": "Annotated default_factory, assigned default"
