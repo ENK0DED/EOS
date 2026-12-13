@@ -43,8 +43,9 @@ pub const MODULE: &str = "akkudoktoreos.core.emplan";
 
 /// `for item in value` of Python: the items of a list, tuple, set or frozenset, the keys of
 /// a dict, the characters of a str (and of a member of a str enum), the ints of bytes, and
-/// the `(name, value)` tuples of a model instance (`BaseModel.__iter__`: its fields, then
-/// its extra). A field that `model_construct` filled holds any of them.
+/// the `(name, value)` tuples of a model instance (`BaseModel.__iter__`: the entries of its
+/// `__dict__` whose names do not start with "_", then its extra). A field that
+/// `model_construct` filled holds any of them.
 ///
 /// # Errors
 ///
@@ -66,9 +67,12 @@ pub(crate) fn python_iter(value: &Value) -> PyResult<Vec<Value>> {
         {
             Ok(chars(member.value().as_str_like().unwrap_or_default()))
         }
+        // `pydantic/main.py` `BaseModel.__iter__`: the names of `__dict__` that do not start
+        // with "_" (`model_copy(update=...)` can put any name there), then all the extra.
         Value::Model(instance) => Ok(instance
             .dict
             .iter()
+            .filter(|(name, _)| !name.starts_with('_'))
             .chain(instance.extra.iter().flatten())
             .map(|(name, item)| Value::Tuple(vec![Value::from(name.as_str()), item.clone()]))
             .collect()),

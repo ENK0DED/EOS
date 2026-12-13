@@ -266,7 +266,8 @@ def _constructed_method_case() -> Case:
         f"{FOLDER}/constructed_plan_method",
         constructed_plan_method,
         "The methods of an EnergyManagementPlan made by model_construct, whose instructions "
-        "are a tuple, dict, set, str, bytes, None or a model instance: Python iterates them, "
+        "are a tuple, dict, set, str, bytes, None or a model instance: Python iterates them "
+        "(a model by its attributes not starting with '_'), "
         "and append, sort and clear exist only where the type has them.",
     )
     one = _instance(emplan.FRBCInstruction, frbc("2024-06-15T12:00:00Z", "charge", 0.5))
@@ -274,6 +275,9 @@ def _constructed_method_case() -> Case:
     power = emplan.PowerValue(
         commodity_quantity=emplan.CommodityQuantity.ELECTRIC_POWER_L1, value=1
     )
+    # model_copy(update=...) puts a name that is no field into __dict__; iteration skips
+    # the names starting with "_".
+    hidden = emplan.PowerValue.model_construct().model_copy(update={"_hidden": 5})
     now = _at("2024-06-15T12:30:00Z")
     for label, instructions in (
         ("empty tuple", ()),
@@ -288,6 +292,7 @@ def _constructed_method_case() -> Case:
         ("None", None),
         ("int", 0),
         ("model", power),
+        ("model with a hidden attribute", hidden),
     ):
         data = encode({"id": "p", "instructions": instructions})
         for method, args in (
@@ -297,6 +302,7 @@ def _constructed_method_case() -> Case:
             ("get_active_instructions", [now]),
             ("get_next_instruction", [now]),
             ("get_instructions_for_resource", ["battery1"]),
+            ("_update_time_range", []),
         ):
             case.call(f"{label} {method}", UTC_CTX, data, method, [encode(arg) for arg in args])
     return case

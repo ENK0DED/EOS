@@ -708,6 +708,7 @@ def _constructed_duration_case() -> Case:
     letters = emplan.PEBCPowerEnvelope.model_construct(
         **{**fields, "power_envelope_elements": "ab"}
     )
+    hidden = emplan.PowerValue.model_construct().model_copy(update={"_hidden": 5})
     for label, envelopes in (
         ("empty str", ""),
         ("str", "oops"),
@@ -724,6 +725,7 @@ def _constructed_duration_case() -> Case:
         ("int", 5),
         ("enum", emplan.CommodityQuantity.ELECTRIC_POWER_L1),
         ("model", power),
+        ("model with a hidden attribute", hidden),
         ("envelope with empty str elements", [hollow]),
         ("envelope with str elements", [letters]),
     ):

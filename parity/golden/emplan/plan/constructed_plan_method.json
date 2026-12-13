@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "emplan/plan/constructed_plan_method",
  "function": "parity.targets.emplanplan:constructed_plan_method",
- "description": "The methods of an EnergyManagementPlan made by model_construct, whose instructions are a tuple, dict, set, str, bytes, None or a model instance: Python iterates them, and append, sort and clear exist only where the type has them.",
+ "description": "The methods of an EnergyManagementPlan made by model_construct, whose instructions are a tuple, dict, set, str, bytes, None or a model instance: Python iterates them (a model by its attributes not starting with '_'), and append, sort and clear exist only where the type has them.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -212,6 +212,35 @@
     "result": ["list"],
     "state": {
      "valid_from": null,
+     "valid_until": null,
+     "instructions": ["tuple"]
+    }
+   }
+  },
+  {
+   "label": "empty tuple _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["tuple"]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
      "valid_until": null,
      "instructions": ["tuple"]
     }
@@ -990,6 +1019,123 @@
    }
   },
   {
+   "label": "tuple _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "tuple",
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "charge",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": "heatpump@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 13, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction",
+        "operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "tuple",
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "charge",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": "heatpump@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 13, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction",
+        "operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
    "label": "empty dict get_resources",
    "args": {
     "ctx": {
@@ -1167,6 +1313,35 @@
     "result": ["list"],
     "state": {
      "valid_from": null,
+     "valid_until": null,
+     "instructions": {}
+    }
+   }
+  },
+  {
+   "label": "empty dict _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": {}
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
      "valid_until": null,
      "instructions": {}
     }
@@ -1609,6 +1784,75 @@
    }
   },
   {
+   "label": "dict _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": {
+      "a": [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "charge",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ]
+     }
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'str' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": {
+      "a": [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "charge",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ]
+     }
+    }
+   }
+  },
+  {
    "label": "empty set get_resources",
    "args": {
     "ctx": {
@@ -1792,6 +2036,35 @@
    }
   },
   {
+   "label": "empty set _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["set"]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": ["set"]
+    }
+   }
+  },
+  {
    "label": "frozenset get_resources",
    "args": {
     "ctx": {
@@ -1961,6 +2234,29 @@
    },
    "result": {
     "raised": ["AttributeError", "'str' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["frozenset", "a"]
+    }
+   }
+  },
+  {
+   "label": "frozenset _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["frozenset", "a"]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'str' object has no attribute 'execution_time'"],
     "state": {
      "valid_from": null,
      "valid_until": null,
@@ -2146,6 +2442,35 @@
    }
   },
   {
+   "label": "empty str _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ""
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": ""
+    }
+   }
+  },
+  {
    "label": "str get_resources",
    "args": {
     "ctx": {
@@ -2315,6 +2640,29 @@
    },
    "result": {
     "raised": ["AttributeError", "'str' object has no attribute 'resource_id'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": "ab"
+    }
+   }
+  },
+  {
+   "label": "str _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": "ab"
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'str' object has no attribute 'execution_time'"],
     "state": {
      "valid_from": null,
      "valid_until": null,
@@ -2500,6 +2848,29 @@
    }
   },
   {
+   "label": "bytes _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": {"$bytes": "eA=="}
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'int' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": {"$bytes": "eA=="}
+    }
+   }
+  },
+  {
    "label": "None get_resources",
    "args": {
     "ctx": {
@@ -2677,6 +3048,35 @@
    }
   },
   {
+   "label": "None _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": null
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": null
+    }
+   }
+  },
+  {
    "label": "int get_resources",
    "args": {
     "ctx": {
@@ -2848,6 +3248,35 @@
     "raised": ["TypeError", "'int' object is not iterable"],
     "state": {
      "valid_from": null,
+     "valid_until": null,
+     "instructions": 0
+    }
+   }
+  },
+  {
+   "label": "int _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": 0
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
      "valid_until": null,
      "instructions": 0
     }
@@ -3133,6 +3562,359 @@
        "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
       },
       ["commodity_quantity", "value"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'tuple' object has no attribute 'execution_time'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["commodity_quantity", "value"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "result": ["list"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'PowerValue' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'PowerValue' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "result": ["list"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "result": ["list"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "model with a hidden attribute _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["ValueError", "min() iterable argument is empty"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "model",
+      "PowerValue",
+      {
+       "_hidden": 5
+      },
+      ["_hidden"],
       null
      ]
     }
