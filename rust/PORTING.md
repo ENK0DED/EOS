@@ -5817,13 +5817,13 @@ The parts of `akkudoktoreos/core/pydantic.py` that do not hold dates (lines 1–
 `utils/stringutil.py` and `NumpyEncoder` of `utils/utils.py`. Built on `eos-pydantic`
 for validation and dumps, `eos-time` for Python's `str` methods and `int()`.
 
-Recorded by four targets on the models of `parity/coremodelmodels.py` (seventeen small
+Recorded by four targets on the models of `parity/coremodelmodels.py` (eighteen small
 models written for the cases and 22 date-free classes of five EOS models, declared again
 in `crates/eos-coremodel/tests/common`): `parity/targets/coremodelnested.py` (golden
-`parity/golden/coremodel/nested`, 423 calls), `coremodelbase.py` (`base`, 520),
+`parity/golden/coremodel/nested`, 438 calls), `coremodelbase.py` (`base`, 520),
 `coremodeljson.py` (`json`, 546: CPython's `json.dumps`, `json.loads` and `list.sort`,
 which the base model and the other call sites of EOS use for their JSON) and
-`coremodelleaf.py` (`leaf`, 141), 1,630 calls. Calls the recorder cannot write (Python
+`coremodelleaf.py` (`leaf`, 141), 1,645 calls. Calls the recorder cannot write (Python
 functions as keys or as `default`, values nested 9,993 to 50,000 levels) are pinned in
 `crates/eos-coremodel/tests/dumps.rs` and `tests/deep.rs` against the results CPython
 3.13 printed for the same calls. Values cross in the tagged
@@ -5840,12 +5840,10 @@ their chain of `__cause__`. No case uses a tolerance.
   raises later. Proved by `nested/set_nested_value` ("list extended", "none model
   replaced", and "list extended wrong type", which raises after it extended the list).
 - `model.__pydantic_validator__.validate_assignment(...)` validates whatever the config
-  says: `eos-pydantic` validates only through `setattr` with `validate_assignment=True`
-  and refuses a model with `frozen=True`, so the port assigns through a copy of the class
-  with `validate_assignment` set and `frozen` unset and gives the instance its class
-  back. A frozen *field* still fails. Case `set_nested_value` ("frozen model" and
-  "frozen model none" set the field of a frozen model, as pydantic does; without the
-  `frozen` override both fail).
+  says: `eos_pydantic::model::validate_assignment`, which validates without
+  `validate_assignment=True` and into a frozen model; a frozen *field* still fails. Case
+  `set_nested_value` ("frozen model" and "frozen model none" set the field of a frozen
+  model, as pydantic does).
 - The private state (`_model_private_state`, a `WeakKeyDictionary` keyed by the instance)
   is a `PrivateStore` the caller owns and passes. Python finds an entry by `hash(model)`
   (`hash(_uuid)`) and then by `==` with the instance that made it (the owner) as the
@@ -5868,33 +5866,36 @@ their chain of `__cause__`. No case uses a tolerance.
   owner; a new instance at the address of a dropped owner with the same `_uuid` counts as
   the owner. The exact behaviour needs a model instance behind a shared handle in
   `eos-pydantic`'s `Value` (an `Arc` with interior mutability), so that an entry can hold a
-  `Weak` reference to its owner, compare with its current state and end with it.
+  `Weak` reference to its owner, compare with its current state and end with it (marked
+  `WAITING (eos-pydantic)` in `PrivateStore`).
 - A callback of `track_nested_value` is a Python function object: a `Value::Ext` made by
   `pydantic::function`, whose `id()` is the address of the shared object. The registry is
   a dict of lists of them as in Python. Case `track_nested_value`, `set_nested_value`
   ("callback same function twice": a function called once per registered path).
-- `hash(instance)` is `hash(self._uuid)`: Python's SipHash-1-3 of the `str` with the key
-  of `PYTHONHASHSEED=0` (the recorder pins it), over the UCS-1/2/4 bytes CPython stores;
-  ints, floats and `None` hash as in `eos-pydantic`, and a tuple with CPython's xxHash
-  combination of the hashes of its items (`pyhash`), so that a tuple holding a str
-  hashes as in Python. With another seed Python's value differs. Case `base/model_hash`
-  (22; a changed finalization constant fails calls 0, 1 and 3 to 8 among others, a
-  changed rotation of the tuple hash or the length left out fails calls 15 to 17).
+- `hash(instance)` is `hash(self._uuid)`: `eos_pydantic::value::py_hash` (Python's
+  SipHash-1-3 of a `str` with the key of `PYTHONHASHSEED=0`, which the recorder pins, and
+  CPython's tuple hash). With another seed Python's value differs. A tuple holding a
+  `PydanticBaseModel`, whose items `py_hash` does not hash, combines the hashes of its
+  items with this crate's copy of the tuple hash (`pyhash::tuple_hash`, marked `WAITING
+  (eos-pydantic)`; a unit test checks it against `py_hash`). Case `base/model_hash` (22).
 
 **Type hints.** `_get_key_types` walks `model_fields[key].annotation` with
 `typing.get_origin` and `get_args`; `_initialize_value` and the type checks of the walk
 look at the objects it returns and write their `repr` into messages. A `Type` of
 `eos-pydantic` says what pydantic validates, not how Python spells it: `Optional[X]` and
-`X | None`, `list[X]` and `typing.List[X]`, a bare `list` and `list[Any]`, and the text of
-an `Annotated` with a `FieldInfo` or `StringConstraints` are one `Type` each but different
-objects to the mixin. `hint::Hint` is the Python object; `hint::from_type` reads the
-common spelling (`Optional`, `list`, `dict`, `tuple[X, ...]`, `Literal`, `Any`, classes)
-from a `Type`, and `hint::register_model` records the module of each class and the hints
-of the fields whose spelling differs (in the tests: `Settings.home`, `typing_items`,
-`pep_map`, `nonempty`, `bare_list`, `bare_dict`; the `typing.List` fields of the Tibber
-and forecast models; the `Annotated` fields of `EOSdashPlanSettings`). A model declared
-without registration gets the common spelling and the module `__main__`. Case
-`nested/get_key_types` (141 calls, one per field of 19 classes; the separator of
+`X | None`, and `list[X]` and `typing.List[X]`, are one `Type` each but different objects
+to the mixin. `hint::Hint` is the Python object; `hint::from_type` reads the spelling
+from a `Type` (`Optional`, `list`, `dict`, `set`, `frozenset`, `tuple[X, ...]`, the bare
+classes of `Type::Bare`, `Literal`, `Any`, type variables with their bound, `Annotated`
+with the `repr` of its metadata (`FieldInfo(...)`, `StringConstraints(...)`), classes
+with the module and qualified name they state, `<class 'uuid.UUID'>` of an extension
+type), and `hint::register_model` records the hints of the fields whose spelling differs
+(in the tests: `Settings.home`, `typing_items`, `pep_map`; the `typing.List` fields of
+the Tibber and forecast models). `_get_key_types` takes a type variable as its
+`__bound__`, else `Any` (`Boxed`, a generic model left open). An enum class has no
+module in `eos-pydantic`: `hint::register_enum` records it (marked `WAITING
+(eos-pydantic)`), else `__main__`. Case `nested/get_key_types` (146 calls, one per field
+of 20 classes; the separator of
 `X | None` changed fails calls 4 and 13, `initialize_value` call 3, `track_nested_value`
 call 4, `validate_path_structure` calls 3 to 6 and 23 and `set_nested_value` calls 12, 13
 and 43).
@@ -5916,10 +5917,11 @@ and 43).
   bound on the count of items is checked, as Python fails on the first item); raw assignment into lists and dicts
   after an `isinstance` check of the item type (`bool` is an `int`, `typing.Any` raises
   `TypeError: typing.Any cannot be used with isinstance()`); a root model refused at the
-  final key (`'Tags' object has no attribute 'validate_and_set'`). Then the callbacks of
+  final key (`'Tags' object has no attribute 'validate_and_set'`); a type variable taken
+  as its bound (a model initialized) or `Any`. Then the callbacks of
   the set path and its parents in the order of registration, each function once per
   path; the error of a callback is passed on after the assignment. Case
-  `set_nested_value` (110; the registry walked in reverse fails calls 72 and 77, a callback
+  `set_nested_value` (116; the registry walked in reverse fails calls 72 and 77, a callback
   error ignored fails calls 80 and 81; "extension of enum refused" asks for index
   1,048,577 of a list of one item, one beyond the bound below, and gets the `TypeError`
   of the enum's initialization). Before the walk, `set_nested_value` reads the old value
@@ -5933,7 +5935,10 @@ and 43).
 - **`_initialize_value`**: list, dict, model by `model_construct()` (required fields
   missing, `RootModel` raising), `int()`, `float()`, `str()`, `bool()`, an enum class
   raising `EnumType.__call__() missing 1 required positional argument: 'value'`, `Any`
-  raising `Any cannot be instantiated`. Case `initialize_value` (32).
+  raising `Any cannot be instantiated`, `frozenset[str]` refused with `Unsupported type
+  hint`. A failure of `model_construct()` (eos-pydantic's error, `RootModel` without its
+  root) is wrapped as `TypeError("Failed to initialize model '...': ...")`. Case
+  `initialize_value` (36).
 - **`deep_merge` / `merge_models`**: dicts merged by key in the order of the source, new
   keys last, everything else replaced; `merge_models` dumps with `exclude_unset=True` and
   without computed fields. Cases `base/deep_merge` (17; swapped operands fail calls 0 to
@@ -6026,7 +6031,8 @@ and 43).
   equal to a copy of themselves, each with Python's result and number of calls). Besides
   the token, an extension object is found by its `Arc`. Where the value of a `default`
   holds no token, the port also takes a value of the same type equal to the object for
-  the object (within `DEPTH_LIMIT`), so a `default` written without the token still
+  the object (by `==`, which is false past Python's limit), so a `default` written
+  without the token still
   meets Python where it returns a copy of its argument. What remains, only for a
   `default` whose value holds no token:
   - false positive: a new object of the same type equal to the argument (`return
@@ -6034,7 +6040,7 @@ and 43).
     call, where Python calls `default` again with the new object (`[0]` after two calls
     for a `default` that returns 0 the second time);
   - false negative: a copy that is not equal to the argument (an exception, a container
-    holding NaN, a value deeper than `DEPTH_LIMIT`) is not
+    holding NaN, a value nested so deep that `==` raises `RecursionError`) is not
     found, and `default` is called again with the copy, where Python raises after one
     call.
   With the token, a copy is another object, as in Python (`[copy, obj]`: two calls, then
@@ -6101,7 +6107,12 @@ process):
     model each count, the value itself too): the model helpers (`deep_merge`,
     `merge_models`, get, set, track, `reset_to_defaults`, dumps, `from_dict`, private
     state) refuse a deeper value with `RecursionError: maximum recursion depth exceeded`
-    before they copy, compare or hand it to `eos-pydantic`, which works by recursion. Their
+    before they copy, compare or hand it to `eos-pydantic`. The bound dates from an
+    `eos-pydantic` that cloned, compared, printed and dumped by recursion; it now drops by
+    recursion only (about 30,000 levels on a 2 MiB stack), also inside the assignments and
+    validations the helpers run, where this crate cannot take a replaced or rejected value
+    apart itself. So the bound stays (marked `WAITING (eos-pydantic)` at `DEPTH_LIMIT`)
+    until `Value` drops without recursion; then Python's own limits can decide. Their
     own walks (`deep_merge`, the walk of a path, the depth count) use a stack of their own
     and borrow until a copy is needed. `set_nested_value` checks the bound at the place
     the value goes (each key of the path one level down) before the walk changes
@@ -6155,7 +6166,14 @@ process):
     `[pyjson::argument()]`, `ValueError` at 9,995, `in comparison` at 9,996. Two keys
     `(t,)` and `(t, 1)` with `t` nested 1-tuples sort at the top level up to 9,996
     tuples and raise `in comparison` at 9,997 (two copies of `t`: compared to the 0
-    inside); the port walks them with a stack, also at 50,000.
+    inside); the port walks them with a stack, also at 50,000. Other values the sort
+    compares (frozensets, dicts, sets by inclusion) and the `str` of `default=str` go to
+    `eos-pydantic` (`try_py_eq`, `try_py_compare`, `Value::try_str`), which counts its
+    levels from the top of a script, not below the levels the encoder holds: a value 700
+    or 3,000 levels deep compares and prints as in Python
+    (`dumps_compares_and_prints_deep_frozensets_as_python_does`); one that needs more
+    than the levels left below the encoder raises in Python and not here (marked in
+    `pyjson`; `eos-pydantic` takes no starting count).
   - **Values the crate owns.** `eos-pydantic` drops a value by recursion (below), and a
     value nested deeper than it drops ends the process. Wherever this crate owns a value
     whose depth an input, a `default` function or a computed field decides, it takes it
@@ -6179,7 +6197,12 @@ process):
     (their defaults, which the class decides). A value the crate returns is the caller's;
     `owned::dispose` takes apart one of any depth. Copies the crate makes are of values
     within `DEPTH_LIMIT`. What still ends the process lies in `eos-pydantic` (below): a
-    dump of a model whose computed field returns a value deeper than it dumps.
+    computed field whose value is nested deeper than `eos-pydantic` drops (a dump or a
+    read drops it there). Below that the dumps are Python's: 20,000 nested lists from a
+    computed field are returned by `model_dump()` and `to_dict()`, refused by
+    `model_dump(mode="json")` with `ValueError: Maximum serialization depth exceeded` and
+    by `model_dump_json()` with the `RecursionError` of `json.dumps`
+    (`a_deep_computed_field_dumps_as_python_does`, against CPython's output).
 - Where the port meets something it does not cover it returns the typed error
   `Unported`: the hash pydantic generates for a frozen `BaseModel` and the hash of a value
   of another crate, a class attribute of a model through `getattr` (the dunder names of
@@ -6208,43 +6231,44 @@ process):
   results hold two separate lists, so `[1]` appears only under `a`, and the inputs are
   never changed.
 
-**Gaps of `eos-pydantic`** (worked around in this crate or skipped, not changed there):
-- `model_dump(mode="json")` of bytes that are not UTF-8 raises
-  `PydanticSerializationError: Error serializing to JSON: invalid utf-8 sequence of 1
-  bytes from index 1`; pydantic raises `UnicodeDecodeError: 'utf-8' codec can't decode
-  byte 0xff in position 1: invalid utf-8`. The two calls that record it
-  (`base/model_dump` "dumped json", `base/model_dump_json` "mode json") are skipped.
-- No `exclude_computed_fields` in `DumpOptions`: the port uses `round_trip`, which in
-  `eos-pydantic` only leaves out the computed fields.
-- No validated assignment without `validate_assignment=True` or into a frozen model: the
-  class copy described above.
-- `py_hash` has no hash of `str` or of a tuple holding a str (this crate has `pyhash`,
-  with CPython's tuple hash); `Dict` has no `get_mut` (dicts are rebuilt to change one
-  value) and finds and inserts keys by a linear search, so building a dict of n keys
-  takes n² comparisons; the class `repr` of the UUID extension is `<class 'UUID'>` where
-  Python writes `<class 'uuid.UUID'>`; `Meta::text()` is not the `repr` Python writes for
-  an `Annotated` (hence the registered hints).
-- `Value` clones, compares, drops, prints, dumps and validates by recursion, and a value
-  nested too deep ends the process with a stack overflow. Measured on a thread with a
-  2 MiB stack in the dev profile, the deepest nesting that still passed (within 10
-  levels): `repr` of lists 1,122, dicts 1,034, models 937; clone, `==` and drop of lists
-  2,607, dicts 1,914, models 1,628; `model_dump` of lists 1,367, dicts 1,289, models
-  1,130; the JSON-mode dump of lists 2,597, dicts 1,904, models 954; validation of lists
-  2,587, dicts 1,894; for a dict in a list in a tuple in a model, repeated, `repr` 286
-  repetitions (1,144 containers) and the JSON-mode dump 263 (1,052). Hence
-  `DEPTH_LIMIT` (600) above.
-- No shared handle for a model instance and no identity of a value: needed for the
-  private state (above), for shared lists in merges and for `check_circular` (the
-  token above).
-- `model_dump` of a model whose computed field returns a value deeper than `eos-pydantic`
-  dumps by recursion ends the process (50,000 nested lists on a 2 MiB thread); Python's
-  dump in Python mode returns it, in JSON mode raises `ValueError: Maximum serialization
-  depth exceeded` from 255 levels. The crate cannot check the value before
-  `eos-pydantic` computes it (computing it twice would read the field twice).
-- `Dict::insert` and `Dict::get` compare keys with `py_eq`, by recursion, and `Dict` has
-  no constructor that takes pairs without comparing them: the crate cannot copy a deep
-  dict without recursion, hence `DEPTH_LIMIT` on its copies (a deep private attribute
-  read by `get_private_attr` raises `RecursionError`).
+**Gaps of `eos-pydantic`.** Part 2 of `eos-pydantic` closed these, and the crate uses it
+now:
+- `model_dump(mode="json")` of bytes that are not UTF-8 raises pydantic's
+  `UnicodeDecodeError`: the two calls that were skipped (`base/model_dump` "dumped json",
+  `base/model_dump_json` "mode json") are compared in full.
+- `DumpOptions::exclude_computed_fields` replaces `round_trip`, which stood in for it.
+- `model::validate_assignment` replaces the copy of the class with `validate_assignment`
+  set and `frozen` unset.
+- `model_construct` raises (a `RootModel` without its root): `_initialize_value` wraps
+  its error instead of a stand-in for root models.
+- `py_hash` hashes `str` (this crate's SipHash is gone), the hash index of `Dict` and
+  `Dict::get_mut` / `position` replace the dicts rebuilt to change one value and the own
+  index of str keys in `deep_merge`.
+- Clone, `==`, `repr`, `str` and `Debug` of `Value` do not recurse: the encoder's guards
+  that refused values deeper than `DEPTH_LIMIT` before `str`, `==` and `<` are gone, its
+  comparisons are `try_py_eq` and `try_py_compare` (bytes and sets ordered there, not
+  here), and `Debug` of `owned::Owned` prints the value.
+- `ModelClass::module`, `qualname` and `repr()` replace the registered modules of model
+  classes; `Value::class_repr` replaces this crate's `repr(type(value))`; an extension
+  type's `class_repr` gives `<class 'uuid.UUID'>`; `Type::Bare`, `Meta::FieldInfo` and
+  `Meta::StringConstraints` spell bare classes and the metadata of `Annotated` as Python,
+  so their registered hints are gone; `ModelClass::inherits` decides `isinstance` of a
+  model class.
+- The dumps of a deep computed field no longer recurse (see "Values the crate owns").
+
+What remains, each marked `WAITING (eos-pydantic)` in the code:
+- `Value` drops by recursion (about 30,000 levels on a 2 MiB stack): `DEPTH_LIMIT` and
+  the `owned` holders stay. For example `get_nested_value(D(payload=<601 nested
+  lists>), "payload")` returns the payload in Python and raises `RecursionError` here.
+- No shared handle for a model instance and no identity of a value: the private state
+  (above), shared lists in merges and `check_circular` (the token above).
+- No public tuple hash over item hashes: `pyhash::tuple_hash` stays for a tuple holding a
+  `PydanticBaseModel` (`hash((instance,))` with `instance._uuid` a str).
+- `try_py_eq`, `try_py_compare` and `try_str` count their levels from the top of a script:
+  the encoder cannot start them below the levels it holds (above).
+- `EnumClass` has no `__module__`: `hint::register_enum` records it.
+- `Type` does not tell `X | None` from `Optional[X]`, nor `typing.List[X]` from `list[X]`:
+  `hint::register_model` records those hints.
 
 **Left out.**
 - `PydanticDateTimeData`, `PydanticDateTimeDataFrame`, `PydanticDateTimeSeries` and their
