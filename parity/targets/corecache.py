@@ -17,6 +17,7 @@ import functools
 import hashlib
 import inspect
 import io
+import json
 import os
 import pickle
 import re
@@ -646,6 +647,52 @@ def _file_operation(script: _FileScript, op: list[Any]) -> Any:
     raise KeyError(kind)
 
 
+_INVALID_TTLS: list[Any] = [
+    2**63,
+    10**40,
+    10**400,
+    "1e40",
+    8.63e13,
+    8.64e13,
+    1e14,
+    1e15,
+    1e300,
+    True,
+    False,
+    0,
+    0.0,
+    "",
+    [],
+    {},
+    [1],
+    {"a": 1},
+    "abc",
+]
+"""``ttl_duration`` values of a stored record: overflows, falsy values, other types."""
+
+_STORED_DATETIMES: list[str] = [
+    "2024-06-15T12:00:00+25:00",
+    "2024-06-15T12:00:00+24:01",
+    "2024-06-15T12:00:00+23:99",
+    "2024-02-31T12:00:00Z",
+    "2023-02-29T12:00:00Z",
+    "2024-13-01T12:00:00Z",
+    "2024-06-00T12:00:00Z",
+    "2024-06-15T24:00:00Z",
+    "2024-06-15T23:60:00Z",
+    "2024-06-15T23:59:60Z",
+    "0000-01-01T00:00:00Z",
+    "2024-06-15T12:00:00+00:99",
+    "2024-02-29T12:00:00Z",
+    "2024-06-15T12:00:00+23:60",
+    "2024-06-15T12:00:00-25:00",
+    "2024-06-15T12:00:00-99:99",
+    "2024-06-15T12:00:00+24:00",
+]
+"""``until_datetime`` texts of a stored record. The last four enter the store with an
+offset ``datetime`` refuses, which makes every later ``current_store`` raise.
+"""
+
 RECORDED_BLKSIZE = 4096
 """The ``st_blksize`` the write buffer cases are recorded with (the buffer size of
 ``BufferedWriter``); the recorder refuses another one and the replay skips them."""
@@ -971,6 +1018,24 @@ def _file_case() -> Case:
             ["reset"],
             ["sizes"],
         ],
+    )
+    record_ops: list[list[Any]] = [["write_disk", "cache/a", ""]]
+    stored: list[tuple[Any, Any]] = [
+        *[(TODAY_NOON, ttl) for ttl in _INVALID_TTLS],
+        *[(when, None) for when in _STORED_DATETIMES],
+    ]
+    for n, (when, ttl) in enumerate(stored):
+        record = {"cache_file": "{dir}/cache/a", "mode": "wb+", "until_datetime": when}
+        record["ttl_duration"] = ttl
+        record_ops += [
+            ["write_disk", "cache/cachefilestore.json", json.dumps({f"k{n}": record})],
+            ["load_store"],
+            ["current_store"],
+        ]
+    case.call(
+        "stored records are validated before they enter the store: dates, offsets, ttls",
+        "path",
+        record_ops,
     )
     case.call(
         "the last reference to a file object closes it; delete=True removes the file",

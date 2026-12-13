@@ -2105,6 +2105,1078 @@
    ]
   },
   {
+   "label": "stored records are validated before they enter the store: dates, offsets, ttls",
+   "args": {
+    "config": "path",
+    "ops": [
+     ["write_disk", "cache/a", ""],
+     ["write_disk", "cache/cachefilestore.json", "{\"k0\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 9223372036854775808}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k1\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 10000000000000000000000000000000000000000}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k2\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k3\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": \"1e40\"}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k4\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 86300000000000.0}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k5\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 86400000000000.0}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k6\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 100000000000000.0}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k7\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 1000000000000000.0}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k8\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 1e+300}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k9\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": true}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k10\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": false}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k11\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 0}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k12\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": 0.0}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k13\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": \"\"}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k14\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": []}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k15\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": {}}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k16\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": [1]}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k17\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": {\"a\": 1}}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k18\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:00\", \"ttl_duration\": \"abc\"}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k19\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+25:00\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k20\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+24:01\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k21\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+23:99\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k22\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-02-31T12:00:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k23\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2023-02-29T12:00:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k24\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-13-01T12:00:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k25\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-00T12:00:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k26\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T24:00:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k27\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T23:60:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k28\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T23:59:60Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k29\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"0000-01-01T00:00:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k30\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+00:99\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k31\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-02-29T12:00:00Z\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k32\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+23:60\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k33\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00-25:00\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k34\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00-99:99\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"],
+     ["write_disk", "cache/cachefilestore.json", "{\"k35\": {\"cache_file\": \"{dir}/cache/a\", \"mode\": \"wb+\", \"until_datetime\": \"2024-06-15T12:00:00+24:00\", \"ttl_duration\": null}}"],
+     ["load_store"],
+     ["current_store"]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C int"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C int"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "int too large to convert to float"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C int"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {},
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-06-15T12:00:00+00:00",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "days=1000000000; must have magnitude <= 999999999"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "days=1157407407; must have magnitude <= 999999999"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C int"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["OverflowError", "Python int too large to convert to C int"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-06-15T12:00:00+00:00",
+       "ttl_duration": true
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nttl_duration\n  value is not a valid duration [type=value_error, input_value='', input_type=str]"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["TypeError", "float() argument must be a string or a real number, not 'list'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["TypeError", "float() argument must be a string or a real number, not 'dict'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "could not convert string to float: 'abc'"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-06-15T12:00:00+25:00] [type=value_error, input_value='2024-06-15T12:00:00+25:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-06-15T12:00:00+24:01] [type=value_error, input_value='2024-06-15T12:00:00+24:01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-06-15T12:00:00+23:99] [type=value_error, input_value='2024-06-15T12:00:00+23:99', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-02-31T12:00:00Z] [type=value_error, input_value='2024-02-31T12:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2023-02-29T12:00:00Z] [type=value_error, input_value='2023-02-29T12:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-13-01T12:00:00Z] [type=value_error, input_value='2024-13-01T12:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-06-00T12:00:00Z] [type=value_error, input_value='2024-06-00T12:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-06-15T24:00:00Z] [type=value_error, input_value='2024-06-15T24:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-06-15T23:60:00Z] [type=value_error, input_value='2024-06-15T23:60:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [2024-06-15T23:59:60Z] [type=value_error, input_value='2024-06-15T23:59:60Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValidationError", "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [0000-01-01T00:00:00Z] [type=value_error, input_value='0000-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k30": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-06-15T12:00:00+00:99",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "k30": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T10:21:00Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k31": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-02-29T12:00:00Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k4": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "42d39f5236060000", "repr": "86300000000000.0"}
+      },
+      "k9": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T12:00:00Z",
+       "ttl_duration": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "k30": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-06-15T10:21:00Z",
+       "ttl_duration": null
+      },
+      "k31": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "rb+",
+       "until_datetime": "2024-02-29T12:00:00Z",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k32": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-06-15T12:00:00+23:60",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k33": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-06-15T12:00:00-25:00",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k34": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-06-15T12:00:00-99:99",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "k35": {
+       "cache_file": "{dir}/cache/a",
+       "mode": "wb+",
+       "until_datetime": "2024-06-15T12:00:00+24:00",
+       "ttl_duration": null
+      }
+     },
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
    "label": "the last reference to a file object closes it; delete=True removes the file",
    "args": {
     "config": "path",

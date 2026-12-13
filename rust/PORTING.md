@@ -10094,11 +10094,22 @@ the files are read under it as in the reference.
 
 Not ported or not proven:
 - `until_datetime` of `cachefilestore.json` in another form than
-  `YYYY-MM-DDTHH:MM:SS[.ffffff]` with `Z` or `±HH:MM`, and a falsy `ttl_duration` other
-  than `null` (pydantic validates them; `0` raises its `Assertion failed`):
-  `Unported`, marked `DATE FIELDS WAITING`. `CacheFileRecord` is a struct (its base
-  `PydanticBaseModel` is `// WAITING (configabc)`); the record is never validated from a
-  dict nor dumped.
+  `YYYY-MM-DDTHH:MM:SS[.ffffff]` with `Z` or `±HH:MM`: `Unported`, marked `DATE FIELDS
+  WAITING`. In that form a record is validated before it enters the store, as
+  `CacheFileRecord(...)` validates it: a date or time that does not exist (`2024-02-31`,
+  `24:00:00`, `23:60`, `23:59:60`, year 0) and a positive offset past 24 hours (`+25:00`,
+  `+24:01`, `+23:99`) raise pydantic's `ValidationError` with pendulum's `Unable to parse
+  string [...]`; pendulum takes minutes of an offset up to 99 and any negative offset
+  (`+00:99`, `-99:99`), which enter the store, and `current_store` then raises
+  `datetime`'s `offset must be a timedelta strictly between ...` for one of a day or
+  more. A falsy `ttl_duration` other than `null` raises `Assertion failed, ` of
+  `Duration._validate` (`false`, `0`, `0.0`, `[]`, `{}`) or `value is not a valid
+  duration` (`""`). `float(ttl)` of a big int is correctly rounded (`int too large to
+  convert to float` past the largest float), and `to_duration` of it raises
+  `days=...; must have magnitude <= 999999999` or `Python int too large to convert to C
+  int` as Python does. Case "stored records are validated before they enter the store:
+  dates, offsets, ttls". `CacheFileRecord` is a struct (its base `PydanticBaseModel` is
+  `// WAITING (configabc)`); the record is never dumped.
 - A number as `cache_file` in `cachefilestore.json`: Python opens that file descriptor;
   the port logs the warning with `Unported` as the reason.
 - A ttl of zero length (`with_ttl="0 seconds"`): `current_store` returns the `Duration`

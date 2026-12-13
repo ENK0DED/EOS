@@ -15,6 +15,7 @@ use std::thread::ThreadId;
 
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pyjson::{self, DumpsOptions, Indent};
+use eos_pydantic::errors::{ErrorKind, InputType, LineError, LocItem, ValidationError};
 use eos_pydantic::value::{Dict, Int, Value};
 use eos_time::datetime::{DateTime, DtClass, Units};
 use eos_time::datetimeutil::{Formatted, Input, compare_datetimes, to_datetime, to_duration};
@@ -143,6 +144,30 @@ fn duration_field(value: &Duration) -> PyResult<Duration> {
 
 /// `until_datetime` of a record from `cachefilestore.json`: the ISO 8601 text the store
 /// writes (`YYYY-MM-DDTHH:MM:SS[.ffffff]` with `Z` or `±HH:MM`).
+/// The `ValidationError` of `CacheFileRecord` for one field.
+fn record_error(field: &str, kind: ErrorKind, input: Value) -> PyError {
+    let error = ValidationError {
+        title: "CacheFileRecord".to_owned(),
+        input_type: InputType::Python,
+        errors: vec![LineError::new(kind, input).with_outer(LocItem::Str(field.to_owned()))],
+    };
+    PyError::new("ValidationError", error.to_string())
+}
+
+/// `Optional[Duration]` of a falsy JSON value other than `None` (`Duration._validate` of
+/// pydantic-extra-types: `assert isinstance(value, str)`, and `''` is no duration).
+fn falsy_ttl_error(value: Value) -> PyError {
+    let kind = if matches!(value, Value::Str(_)) {
+        ErrorKind::custom("value_error", "value is not a valid duration")
+    } else {
+        ErrorKind::new(
+            "assertion_error",
+            vec![("error", Value::Str(String::new()))],
+        )
+    };
+    record_error("ttl_duration", kind, value)
+}
+
 // DATE FIELDS WAITING: until_datetime: DateTime = Field(...) from any other value
 // (pydantic's datetime parser, then `pendulum.parse`): eos-pydantic-time.
 fn stored_datetime(value: &Value) -> PyResult<DateTime> {
@@ -204,6 +229,25 @@ fn stored_datetime(value: &Value) -> PyResult<DateTime> {
     let Some((year, month, day, hour, minute, second, micro, offset)) = parsed else {
         return Err(unported());
     };
+    // pydantic's parser refuses what follows, and so does `pendulum.parse`, whose message
+    // the field reports; pendulum takes minutes of an offset up to 99 and any negative
+    // offset, but no positive one past 24 hours (measured, `stored records ...`).
+    let unparsed = || {
+        record_error(
+            "until_datetime",
+            ErrorKind::new(
+                "value_error",
+                vec![(
+                    "error",
+                    Value::Str(format!("Unable to parse string [{text}]")),
+                )],
+            ),
+            value.clone(),
+        )
+    };
+    if offset.is_some_and(|seconds| seconds > 86_400) {
+        return Err(unparsed());
+    }
     let tz = match offset {
         None => eos_time::tz::utc(),
         Some(seconds) => eos_time::tz::fixed(seconds, None),
@@ -221,7 +265,7 @@ fn stored_datetime(value: &Value) -> PyResult<DateTime> {
         true,
         DtClass::Pydantic,
     )
-    .map_err(|_| unported())?;
+    .map_err(|_| unparsed())?;
     Ok(dt)
 }
 
@@ -531,13 +575,11 @@ fn float_of(value: &Value) -> PyResult<f64> {
             #[allow(clippy::cast_precision_loss)]
             Ok(*i as f64)
         }
-        Value::Int(Int::Big(_)) | Value::Float(_) => match value {
-            Value::Float(f) => Ok(*f),
-            _ => Err(PyError::new(
-                "OverflowError",
-                "int too large to convert to float",
-            )),
-        },
+        Value::Float(f) => Ok(*f),
+        // `float(int)`: correctly rounded, `OverflowError` past the largest float.
+        Value::Int(int @ Int::Big(_)) => int
+            .to_f64()
+            .ok_or_else(|| PyError::new("OverflowError", "int too large to convert to float")),
         Value::Str(s) => Ok(pystr::float(s)?),
         other => Err(PyError::type_error(format!(
             "float() argument must be a string or a real number, not '{}'",
@@ -1225,12 +1267,7 @@ impl CacheFileStore {
             };
             let until = stored_datetime(&subscript(record, "until_datetime")?)?;
             if ttl.is_none() && !matches!(ttl_value, Value::None) {
-                // DATE FIELDS WAITING: ttl_duration: Optional[Duration] = None from a falsy
-                // value other than None (pydantic's timedelta validation): eos-pydantic-time.
-                return Err(PyError::unported(format!(
-                    "CacheFileRecord.ttl_duration from {} (DATE FIELDS WAITING)",
-                    ttl_value.try_repr().unwrap_or_default()
-                )));
+                return Err(falsy_ttl_error(ttl_value));
             }
             let entry = CacheFileRecord {
                 cache_file: file.clone(),
