@@ -28,6 +28,10 @@ free) and by its body bytes, after the recorded exclusions are applied to both s
 the root placeholder is replaced by the root. ``content-length`` must be the length of the
 body. The outgoing requests a case records are not compared: a server on a port reports
 none.
+
+``--report`` prints for every request of every case whether its answer (and the files
+after it) matched, so that a server that answers only some requests (a port in progress)
+can name the ones it answers.
 """
 
 from __future__ import annotations
@@ -362,6 +366,7 @@ def replay_case(
     base_url: str,
     root: Path,
     process: Optional[subprocess.Popen[bytes]] = None,
+    report: Optional[list[tuple[str, bool]]] = None,
 ) -> list[str]:
     """Replay one case against a server that serves ``root``; returns the differences.
 
@@ -371,6 +376,7 @@ def replay_case(
         root: The root folder of the server (``prepare_root`` wrote the case's files).
         process: The server process if this client started it: it is ended afterwards
             and the files written at its end are compared.
+        report: Gets ``(label, matched)`` for every request sent, if given.
     """
     setup = document["setup"]
     shown_root = str(root)
@@ -395,16 +401,21 @@ def replay_case(
             status, headers, body = _send(base, exchange["request"])
         except (OSError, http.client.HTTPException) as error:
             problems.append(f"{label}: no answer ({error})")
+            if report is not None:
+                report.append((label, False))
             break
         after = scenario_module.snapshot(root, watch)
-        problems += [
+        differences = [
             f"{label}: {item}"
             for item in _compare_response(exchange, status, headers, body, shown_root, values)
         ]
-        problems += [
+        differences += [
             f"{label}: {item}"
             for item in _files_difference(exchange["files"], files, after, shown_root)
         ]
+        problems += differences
+        if report is not None:
+            report.append((label, not differences))
         files = after
         ended = exchange["ends_server"]
     if process is not None:
@@ -487,7 +498,11 @@ def _wait_for_port(host: str, port: int, process: subprocess.Popen[bytes]) -> Op
 
 
 def launch_case(
-    document: dict[str, Any], base_url: str, command: str, scratch: Path
+    document: dict[str, Any],
+    base_url: str,
+    command: str,
+    scratch: Path,
+    report: Optional[list[tuple[str, bool]]] = None,
 ) -> tuple[list[str], str]:
     """Start a server for one case, replay the case, end the server.
 
@@ -496,6 +511,7 @@ def launch_case(
         base_url: Where the server listens, with ``{port}`` for the port.
         command: The command that starts the server, with ``{port}``.
         scratch: Folder for the root of the case and the log of the server.
+        report: Gets ``(label, matched)`` for every request sent, if given.
 
     Returns:
         The differences, and the log of the server if there are any.
@@ -519,7 +535,7 @@ def launch_case(
             failed = _wait_for_port(
                 urllib.parse.urlsplit(url).hostname or "127.0.0.1", port, process
             )
-            problems = [failed] if failed else replay_case(document, url, root, process)
+            problems = [failed] if failed else replay_case(document, url, root, process, report)
         finally:
             if process.poll() is None:
                 process.kill()
@@ -529,9 +545,15 @@ def launch_case(
 
 
 def _launch_named(
-    name: str, base_url: str, command: str, scratch: Path
+    name: str,
+    base_url: str,
+    command: str,
+    scratch: Path,
+    reports: dict[str, list[tuple[str, bool]]],
 ) -> tuple[str, list[str], str]:
-    problems, log = launch_case(fmt.load(name), base_url, command, scratch)
+    report: list[tuple[str, bool]] = []
+    problems, log = launch_case(fmt.load(name), base_url, command, scratch, report)
+    reports[name] = report
     return name, problems, log
 
 
@@ -546,6 +568,7 @@ def main(arguments: Optional[list[str]] = None) -> int:
         "--prepare", type=Path, metavar="ROOT", help="write the root of a case, print its variables"
     )
     parser.add_argument("--jobs", type=int, default=4, help="cases replayed at once with --launch")
+    parser.add_argument("--report", action="store_true", help="print whether each request matched")
     options = parser.parse_args(sys.argv[1:] if arguments is None else arguments)
     if options.prepare:
         names = _selected([options.base_url, *options.cases] if options.base_url else options.cases)
@@ -564,13 +587,14 @@ def main(arguments: Optional[list[str]] = None) -> int:
         parser.error("a base URL and cases are needed")
     names = _selected(options.cases)
     results: list[tuple[str, list[str], str]] = []
+    reports: dict[str, list[tuple[str, bool]]] = {}
     if options.launch:
         with tempfile.TemporaryDirectory(prefix="eos-rest-replay-") as scratch:
             with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
                 results = list(
                     pool.map(
                         lambda name: _launch_named(
-                            name, options.base_url, options.launch, Path(scratch)
+                            name, options.base_url, options.launch, Path(scratch), reports
                         ),
                         names,
                     )
@@ -579,7 +603,17 @@ def main(arguments: Optional[list[str]] = None) -> int:
         if len(names) != 1 or options.root is None:
             parser.error("without --launch, give one case and --root")
         root = options.root.resolve()
-        results = [(names[0], replay_case(fmt.load(names[0]), options.base_url, root), "")]
+        report: list[tuple[str, bool]] = []
+        problems = replay_case(fmt.load(names[0]), options.base_url, root, report=report)
+        reports[names[0]] = report
+        results = [(names[0], problems, "")]
+    if options.report:
+        for name in names:
+            report = reports.get(name, [])
+            matched = sum(1 for _, ok in report if ok)
+            print(f"  REPORT: {name}: {matched} of {len(fmt.load(name)['exchanges'])} match")
+            for label, ok in report:
+                print(f"    {'match' if ok else 'DIFFERS'}: {label}")
     exchanges = 0
     differing = 0
     for name, problems, log in results:

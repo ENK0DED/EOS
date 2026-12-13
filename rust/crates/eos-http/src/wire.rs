@@ -1,0 +1,653 @@
+//! The server: uvicorn 0.54 with `httptools` (`HttpToolsProtocol`, `RequestResponseCycle`)
+//! as `akkudoktoreos.server.eos` runs it, on one event loop.
+//!
+//! A connection is one task, a state machine of uvicorn's protocol object:
+//!
+//! - Every chunk read is parsed at once to its end, as `llhttp` does in `feed_data`: a head
+//!   becomes a request cycle, body bytes go to the cycle being parsed. A chunk llhttp
+//!   refuses is answered with uvicorn's 400 at once, also before the answers of earlier
+//!   requests of the same connection that are not sent yet, and the connection closes.
+//! - The first cycle runs; the cycles parsed while it runs wait in the pipeline, and
+//!   reading pauses until it is answered (`flow.pause_reading`). Reading also pauses while
+//!   the body of a cycle that does not read it holds more than 64 KiB (`HIGH_WATER_LIMIT`).
+//! - A route that reads the body (FastAPI's body parameter) gets `100 Continue` first if
+//!   the client asked for it (`receive`), then waits for the whole body; other routes run
+//!   at once, and the rest of their body is discarded after the answer.
+//! - After a request without keep-alive the parser takes no more bytes; the connection
+//!   closes after its answer. After an upgrade request other than WebSocket it takes no
+//!   more bytes either (`HPE_PAUSED_UPGRADE`), with the warning `Unsupported upgrade
+//!   request.` for every chunk.
+//! - After an answer with an empty pipeline the keep-alive timer starts (5 s); any chunk
+//!   read stops it. A new connection has no timer.
+//! - The client closing the connection (end of stream or an error) ends reading. A
+//!   handler that runs is not cancelled (a thread of Python is not either): it finishes,
+//!   its answer is dropped, the pipeline is never started.
+//! - At shutdown an idle connection closes; one whose last cycle is not answered gets
+//!   `connection: close` on that answer (`HttpToolsProtocol.shutdown`).
+
+use std::collections::VecDeque;
+use std::future::Future;
+use std::net::SocketAddr;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::tcp::OwnedWriteHalf;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::watch;
+use tokio::task::JoinSet;
+use tokio::time::Instant;
+
+use crate::app::App;
+use crate::log::LogRecord;
+use crate::parse::{self, BodyState, Head, MAX_HEAD, Parsed};
+use crate::request::Request;
+use crate::response::Response;
+use crate::router::Routed;
+use crate::status;
+use crate::websocket;
+
+/// `HIGH_WATER_LIMIT` of `uvicorn.protocols.http.flow_control`.
+const HIGH_WATER_LIMIT: usize = 65_536;
+
+/// The bytes asyncio reads at most at once (`uvloop`'s read buffer).
+const READ_SIZE: usize = 256 * 1024;
+
+/// The message of uvicorn's 400 answer.
+const INVALID_REQUEST: &str = "Invalid HTTP request received.";
+
+/// The settings of the server that change what it sends.
+#[derive(Clone, Debug)]
+pub struct ServerConfig {
+    /// `timeout_keep_alive`: seconds an idle kept-alive connection stays open (5).
+    pub keep_alive: Duration,
+    /// The `server: uvicorn` header (`server_header=True`).
+    pub server_header: bool,
+    /// The `date` header (`date_header=True`).
+    pub date_header: bool,
+}
+
+impl Default for ServerConfig {
+    fn default() -> Self {
+        Self {
+            keep_alive: Duration::from_secs(5),
+            server_header: true,
+            date_header: true,
+        }
+    }
+}
+
+/// `email.utils.formatdate(time, usegmt=True)`: `Sun, 13 Dec 2026 10:00:00 GMT`.
+pub fn http_date(time: SystemTime) -> String {
+    let seconds = time
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs());
+    let days = seconds / 86_400;
+    let rest = seconds % 86_400;
+    let (year, month, day) = civil_from_days(days);
+    const WEEKDAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let weekday = WEEKDAYS[usize::try_from(days % 7).unwrap_or(0)];
+    let month_name = MONTHS[usize::try_from(month.saturating_sub(1))
+        .unwrap_or(0)
+        .min(11)];
+    format!(
+        "{weekday}, {day:02} {month_name} {year:04} {:02}:{:02}:{:02} GMT",
+        rest / 3600,
+        rest % 3600 / 60,
+        rest % 60
+    )
+}
+
+/// The proleptic Gregorian date of a day count since 1970-01-01 (not before it).
+fn civil_from_days(days: u64) -> (u64, u64, u64) {
+    let z = days + 719_468;
+    let era = z / 146_097;
+    let doe = z % 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + u64::from(month <= 2);
+    (year, month, day)
+}
+
+/// uvicorn's `server_state.default_headers`: `date`, then `server`.
+fn default_headers(config: &ServerConfig) -> Vec<(Vec<u8>, Vec<u8>)> {
+    let mut headers = Vec::new();
+    if config.date_header {
+        headers.push((b"date".to_vec(), http_date(SystemTime::now()).into_bytes()));
+    }
+    if config.server_header {
+        headers.push((b"server".to_vec(), b"uvicorn".to_vec()));
+    }
+    headers
+}
+
+/// Serve connections from `listener` until `shutdown` completes, then wait for the
+/// connections to end (`Server.shutdown` without `timeout_graceful_shutdown`).
+///
+/// # Errors
+///
+/// None at present: a failing `accept` is retried, as asyncio's server does.
+pub async fn serve(
+    app: Arc<App>,
+    listener: TcpListener,
+    config: ServerConfig,
+    shutdown: impl Future<Output = ()>,
+) -> std::io::Result<()> {
+    let config = Arc::new(config);
+    let (stop, stopped) = watch::channel(false);
+    let mut connections = JoinSet::new();
+    tokio::pin!(shutdown);
+    loop {
+        tokio::select! {
+            () = &mut shutdown => break,
+            accepted = listener.accept() => {
+                if let Ok((stream, peer)) = accepted {
+                    let app = Arc::clone(&app);
+                    let config = Arc::clone(&config);
+                    let stopped = stopped.clone();
+                    connections.spawn(async move {
+                        connection(app, stream, peer, config, stopped).await;
+                    });
+                }
+            }
+            Some(_) = connections.join_next(), if !connections.is_empty() => {}
+        }
+    }
+    drop(listener);
+    let _ = stop.send(true);
+    while connections.join_next().await.is_some() {}
+    Ok(())
+}
+
+/// Completes at the first `SIGTERM` or `SIGINT` (uvicorn's `handle_exit`): the server
+/// stops accepting and ends when its connections have ended. A signal that cannot be
+/// watched is never received.
+pub async fn shutdown_signal() {
+    use tokio::signal::unix::{SignalKind, signal};
+    let terminate = signal(SignalKind::terminate());
+    let interrupt = signal(SignalKind::interrupt());
+    match (terminate, interrupt) {
+        (Ok(mut terminate), Ok(mut interrupt)) => {
+            tokio::select! {
+                _ = terminate.recv() => {}
+                _ = interrupt.recv() => {}
+            }
+        }
+        (Ok(mut only), Err(_)) | (Err(_), Ok(mut only)) => {
+            only.recv().await;
+        }
+        (Err(_), Err(_)) => std::future::pending().await,
+    }
+}
+
+/// One request of a connection, from its head to its answer.
+struct Cycle {
+    request: Request,
+    keep_alive: bool,
+    expect_continue: bool,
+    more_body: bool,
+    /// The route is resolved and the cycle waits for its body or runs.
+    started: Option<Routed>,
+}
+
+/// Where the parser is.
+enum ParseState {
+    /// Before a request head.
+    Head,
+    /// In the body of the last cycle; its bytes are dropped if that cycle is answered.
+    Body(BodyState),
+    /// The parser takes no more bytes: after a request without keep-alive.
+    Closed,
+    /// The parser takes no more bytes: after an upgrade request uvicorn does not upgrade.
+    Upgraded,
+}
+
+/// The future of a running cycle.
+type Running = Pin<Box<dyn Future<Output = Response> + Send>>;
+
+/// What the parser asks the connection to do after a chunk.
+enum Fed {
+    /// Go on.
+    Continue,
+    /// Answer with the 400 and close.
+    BadRequest,
+    /// Answer a WebSocket upgrade request and close.
+    WebSocket(Head),
+}
+
+/// The state of one connection.
+struct Connection {
+    app: Arc<App>,
+    config: Arc<ServerConfig>,
+    server: Option<(String, u16)>,
+    client: Option<(String, u16)>,
+    buffer: Vec<u8>,
+    parse: ParseState,
+    /// The last cycle still takes body bytes (it is not answered).
+    body_target: bool,
+    cycles: VecDeque<Cycle>,
+    running: Option<Running>,
+    deadline: Option<Instant>,
+    closing: bool,
+    /// The head being parsed asks for an upgrade (llhttp's `should_upgrade`).
+    upgrade_pending: bool,
+    /// The head being parsed keeps the connection alive.
+    keep_alive_pending: bool,
+}
+
+/// The `(host, port)` of an address as asyncio gives it.
+fn address(addr: SocketAddr) -> (String, u16) {
+    (addr.ip().to_string(), addr.port())
+}
+
+/// Serve one connection.
+async fn connection(
+    app: Arc<App>,
+    stream: TcpStream,
+    peer: SocketAddr,
+    config: Arc<ServerConfig>,
+    mut stopped: watch::Receiver<bool>,
+) {
+    let _ = stream.set_nodelay(true);
+    let server = stream.local_addr().ok().map(address);
+    let (mut reader, mut writer) = stream.into_split();
+    let mut state = Connection {
+        app,
+        config,
+        server,
+        client: Some(address(peer)),
+        buffer: Vec::new(),
+        parse: ParseState::Head,
+        body_target: false,
+        cycles: VecDeque::new(),
+        running: None,
+        deadline: None,
+        closing: false,
+        upgrade_pending: false,
+        keep_alive_pending: true,
+    };
+    let mut chunk = vec![0u8; READ_SIZE];
+    let mut shutting_down = false;
+    loop {
+        state.start(&mut writer).await;
+        if state.closing {
+            break;
+        }
+        let reading = state.reading();
+        let deadline = state.deadline;
+        tokio::select! {
+            read = reader.read(&mut chunk), if reading => {
+                match read {
+                    Ok(0) | Err(_) => break,
+                    Ok(count) => {
+                        state.deadline = None;
+                        let data = chunk.get(..count).unwrap_or_default().to_vec();
+                        match state.feed(&data) {
+                            Fed::Continue => {}
+                            Fed::BadRequest => {
+                                state.bad_request(&mut writer).await;
+                                state.closing = true;
+                            }
+                            Fed::WebSocket(head) => {
+                                let answer = websocket::answer(&head, &http_date(SystemTime::now()));
+                                let _ = writer.write_all(&answer).await;
+                                state.closing = true;
+                            }
+                        }
+                    }
+                }
+            }
+            response = run(&mut state.running), if state.running.is_some() => {
+                state.running = None;
+                state.respond(response, &mut writer).await;
+            }
+            () = sleep_until(deadline), if deadline.is_some() => {
+                state.closing = true;
+            }
+            changed = stopped.changed(), if !shutting_down => {
+                shutting_down = true;
+                if changed.is_ok() {
+                    if state.cycles.is_empty() {
+                        state.closing = true;
+                    } else if let Some(last) = state.cycles.back_mut() {
+                        last.keep_alive = false;
+                    }
+                }
+            }
+        }
+    }
+    let _ = writer.shutdown().await;
+    // A handler that runs finishes; its answer goes nowhere.
+    if let Some(running) = state.running.take() {
+        let _ = running.await;
+    }
+}
+
+/// The answer of the running cycle (the branch of `select!` is disabled without one).
+async fn run(running: &mut Option<Running>) -> Response {
+    match running {
+        Some(running) => running.await,
+        None => std::future::pending().await,
+    }
+}
+
+/// Sleep until a deadline (the branch is disabled without one).
+async fn sleep_until(deadline: Option<Instant>) {
+    match deadline {
+        Some(deadline) => tokio::time::sleep_until(deadline).await,
+        None => std::future::pending().await,
+    }
+}
+
+impl Connection {
+    /// Whether the connection reads (`flow.pause_reading` and `resume_reading`).
+    fn reading(&self) -> bool {
+        if self.closing || self.cycles.len() > 1 {
+            return false;
+        }
+        match self.cycles.front() {
+            Some(cycle) => {
+                let consuming = cycle
+                    .started
+                    .as_ref()
+                    .is_some_and(|routed| self.app.reads_body(routed));
+                consuming || cycle.request.body.len() <= HIGH_WATER_LIMIT
+            }
+            None => true,
+        }
+    }
+
+    /// Parse a chunk to its end (`feed_data`).
+    fn feed(&mut self, data: &[u8]) -> Fed {
+        match self.parse {
+            ParseState::Closed => return Fed::Continue,
+            ParseState::Upgraded => {
+                self.app
+                    .log
+                    .log(LogRecord::uvicorn_warning("Unsupported upgrade request."));
+                return Fed::Continue;
+            }
+            ParseState::Head | ParseState::Body(_) => {}
+        }
+        self.buffer.extend_from_slice(data);
+        loop {
+            match &mut self.parse {
+                ParseState::Closed | ParseState::Upgraded => {
+                    self.buffer.clear();
+                    return Fed::Continue;
+                }
+                ParseState::Head => {
+                    if self.buffer.is_empty() {
+                        return Fed::Continue;
+                    }
+                    match parse::parse_head(&self.buffer) {
+                        Parsed::Incomplete => {
+                            if self.buffer.len() > MAX_HEAD {
+                                return Fed::BadRequest;
+                            }
+                            return Fed::Continue;
+                        }
+                        Parsed::Invalid => return Fed::BadRequest,
+                        Parsed::Complete(head, used) => {
+                            self.buffer.drain(..used);
+                            if let Some(fed) = self.headers_complete(head) {
+                                return fed;
+                            }
+                        }
+                    }
+                }
+                ParseState::Body(body) => {
+                    let mut bytes = Vec::new();
+                    let Some(used) = parse::read_body(body, &self.buffer, &mut bytes) else {
+                        return Fed::BadRequest;
+                    };
+                    let done = *body == BodyState::Done;
+                    self.buffer.drain(..used);
+                    if self.body_target
+                        && let Some(cycle) = self.cycles.back_mut()
+                    {
+                        cycle.request.body.extend_from_slice(&bytes);
+                    }
+                    if !done {
+                        return Fed::Continue;
+                    }
+                    if let Some(fed) = self.message_complete() {
+                        return fed;
+                    }
+                }
+            }
+        }
+    }
+
+    /// `on_headers_complete`: a new cycle, or the WebSocket answer.
+    fn headers_complete(&mut self, head: Head) -> Option<Fed> {
+        let websocket = head.upgrade && head.upgrade_protocol().as_deref() == Some(b"websocket");
+        if websocket {
+            return Some(Fed::WebSocket(head));
+        }
+        let Some(target) = parse::parse_target(&head.target) else {
+            return Some(Fed::BadRequest);
+        };
+        let request = Request::from_head(
+            &head,
+            &target.path,
+            &target.query,
+            self.server.clone(),
+            self.client.clone(),
+        );
+        self.cycles.push_back(Cycle {
+            request,
+            keep_alive: head.keep_alive(),
+            expect_continue: head.expect_continue(),
+            more_body: true,
+            started: None,
+        });
+        self.body_target = true;
+        let body = BodyState::new(head.framing);
+        let complete = body == BodyState::Done;
+        self.parse = ParseState::Body(body);
+        if complete {
+            return self.message_complete_with(head.upgrade, head.keep_alive());
+        }
+        self.upgrade_pending = head.upgrade;
+        self.keep_alive_pending = head.keep_alive();
+        None
+    }
+
+    /// `on_message_complete` of the cycle being parsed.
+    fn message_complete(&mut self) -> Option<Fed> {
+        self.message_complete_with(self.upgrade_pending, self.keep_alive_pending)
+    }
+
+    fn message_complete_with(&mut self, upgrade: bool, keep_alive: bool) -> Option<Fed> {
+        if self.body_target
+            && let Some(cycle) = self.cycles.back_mut()
+        {
+            cycle.more_body = false;
+        }
+        self.parse = if upgrade {
+            self.app
+                .log
+                .log(LogRecord::uvicorn_warning("Unsupported upgrade request."));
+            ParseState::Upgraded
+        } else if keep_alive {
+            ParseState::Head
+        } else {
+            ParseState::Closed
+        };
+        None
+    }
+
+    /// Start the first cycle if nothing runs (`_start_asgi_task`), and the handler of a
+    /// cycle that waited for its body.
+    ///
+    /// uvicorn starts the task of a cycle when it parses its head, so a cycle parsed in
+    /// the chunk that ends the connection (a 400 later in the chunk, a WebSocket answer)
+    /// still runs, without `100 Continue`, and its answer goes nowhere.
+    async fn start(&mut self, writer: &mut OwnedWriteHalf) {
+        if self.running.is_some() {
+            return;
+        }
+        let Some(cycle) = self.cycles.front_mut() else {
+            return;
+        };
+        if cycle.started.is_none() {
+            let routed = self.app.resolve(&cycle.request);
+            if self.app.reads_body(&routed) && cycle.expect_continue && !self.closing {
+                // `receive`: the first read of the body.
+                let _ = writer.write_all(b"HTTP/1.1 100 Continue\r\n\r\n").await;
+            }
+            cycle.started = Some(routed);
+        }
+        let reads_body = cycle
+            .started
+            .as_ref()
+            .is_some_and(|routed| self.app.reads_body(routed));
+        if reads_body && cycle.more_body {
+            return;
+        }
+        let Some(routed) = cycle.started.clone() else {
+            return;
+        };
+        let mut request = cycle.request.clone();
+        if !reads_body {
+            request.body.clear();
+        }
+        let app = Arc::clone(&self.app);
+        self.running = Some(Box::pin(async move { app.answer(routed, request).await }));
+    }
+
+    /// Send the answer of the first cycle (`RequestResponseCycle.send`) and go on with the
+    /// next one (`on_response_complete`).
+    async fn respond(&mut self, response: Response, writer: &mut OwnedWriteHalf) {
+        let Some(cycle) = self.cycles.pop_front() else {
+            return;
+        };
+        if self.cycles.is_empty() {
+            // The answered cycle was the one being parsed: the rest of its body is dropped.
+            self.body_target = false;
+        }
+        let mut keep_alive = cycle.keep_alive;
+        let invalid_value = response.headers.iter().any(|(_, value)| {
+            value
+                .iter()
+                .any(|&byte| matches!(byte, 0x00..=0x08 | 0x0a..=0x1f | 0x7f))
+        });
+        if invalid_value {
+            // `RuntimeError("Invalid HTTP header value.")` in `send`: nothing is written,
+            // `run_asgi` logs it and closes the connection.
+            self.app.log.log(LogRecord::uvicorn_error(
+                "Exception in ASGI application\n",
+                "RuntimeError",
+                "Invalid HTTP header value.",
+            ));
+            self.closing = true;
+            return;
+        }
+        let mut out = status::status_line(response.status);
+        let mut has_close = false;
+        let mut length = false;
+        let mut chunked = false;
+        let mut fields: Vec<(Vec<u8>, Vec<u8>)> = default_headers(&self.config);
+        fields.extend(
+            response
+                .headers
+                .iter()
+                .map(|(name, value)| (name.as_bytes().to_ascii_lowercase(), value.clone())),
+        );
+        for (name, value) in &fields {
+            if name == b"content-length" && !length && !chunked {
+                length = true;
+            } else if name == b"transfer-encoding" && value.eq_ignore_ascii_case(b"chunked") {
+                chunked = true;
+            } else if name == b"connection"
+                && value
+                    .split(|&byte| byte == b',')
+                    .any(|token| token.trim_ascii().eq_ignore_ascii_case(b"close"))
+            {
+                keep_alive = false;
+                has_close = true;
+            }
+            out.extend_from_slice(name);
+            out.extend_from_slice(b": ");
+            out.extend_from_slice(value);
+            out.extend_from_slice(b"\r\n");
+        }
+        if !keep_alive && !has_close {
+            out.extend_from_slice(b"connection: close\r\n");
+        }
+        let head = cycle.request.method == "HEAD";
+        if !length && !chunked && !head && response.status != 204 && response.status != 304 {
+            chunked = true;
+            out.extend_from_slice(b"transfer-encoding: chunked\r\n");
+        }
+        out.extend_from_slice(b"\r\n");
+        if !head {
+            if chunked {
+                if !response.body.is_empty() {
+                    out.extend_from_slice(format!("{:x}\r\n", response.body.len()).as_bytes());
+                    out.extend_from_slice(&response.body);
+                    out.extend_from_slice(b"\r\n");
+                }
+                out.extend_from_slice(b"0\r\n\r\n");
+            } else {
+                out.extend_from_slice(&response.body);
+            }
+        }
+        if writer.write_all(&out).await.is_err() {
+            self.closing = true;
+            return;
+        }
+        if !keep_alive || response.close {
+            self.closing = true;
+            return;
+        }
+        if self.cycles.is_empty() {
+            self.deadline = Some(Instant::now() + self.config.keep_alive);
+        }
+    }
+
+    /// uvicorn's `send_400_response`, with its warning.
+    async fn bad_request(&mut self, writer: &mut OwnedWriteHalf) {
+        self.app
+            .log
+            .log(LogRecord::uvicorn_warning(INVALID_REQUEST));
+        let mut out = status::status_line(400);
+        for (name, value) in default_headers(&self.config) {
+            out.extend_from_slice(&name);
+            out.extend_from_slice(b": ");
+            out.extend_from_slice(&value);
+            out.extend_from_slice(b"\r\n");
+        }
+        out.extend_from_slice(b"content-type: text/plain; charset=utf-8\r\n");
+        out.extend_from_slice(format!("content-length: {}\r\n", INVALID_REQUEST.len()).as_bytes());
+        out.extend_from_slice(b"connection: close\r\n\r\n");
+        out.extend_from_slice(INVALID_REQUEST.as_bytes());
+        let _ = writer.write_all(&out).await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, UNIX_EPOCH};
+
+    use super::http_date;
+
+    #[test]
+    fn http_date_is_formatdate_usegmt() {
+        // `email.utils.formatdate(t, usegmt=True)` of Python 3.13.
+        let at = |seconds: u64| http_date(UNIX_EPOCH + Duration::from_secs(seconds));
+        assert_eq!(at(0), "Thu, 01 Jan 1970 00:00:00 GMT");
+        assert_eq!(at(1_797_156_000), "Sun, 13 Dec 2026 10:00:00 GMT");
+        assert_eq!(at(1_796_983_200), "Fri, 11 Dec 2026 10:00:00 GMT");
+        assert_eq!(at(951_782_400), "Tue, 29 Feb 2000 00:00:00 GMT");
+        assert_eq!(at(4_102_444_799), "Thu, 31 Dec 2099 23:59:59 GMT");
+    }
+}

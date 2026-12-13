@@ -11310,3 +11310,95 @@ is bounded to −500 through 10000 m. There are at most 64 planes and 32 weather
 models. Snapshots are limited to 256 KiB and metadata to 4 MiB per entry.
 Short archive reads have a 64 MiB payload budget. Long histories stream in pages
 of 128 with a 200000-row limit.
+
+## The HTTP layer (`eos-http`)
+
+The layer below the handlers of the REST interface: uvicorn 0.54.0 with httptools 0.8.0
+(llhttp) and uvloop 0.22.1, Starlette 1.7.0 and FastAPI 0.162.0 as
+`akkudoktoreos.server.eos` runs them (`run_eos`: proxy headers with
+`forwarded_allow_ips="*"`, keep-alive 5 s, no limits), `server/rest/error.py`, the
+retention manager, the command line and the container health check. A handler crate
+gets a `Request` and returns a `Reply` or raises a `Raised` (`eos_http::app`); the
+layer routes, reads the body, runs the handler where FastAPI runs it, serializes the
+reply and answers what is raised.
+
+### Stack
+
+- **tokio** (`=1.48.0`, features `rt`, `net`, `io-util`, `time`, `sync`, `signal`,
+  `macros`): one current-thread runtime is the event loop (asyncio): `async def`
+  handlers run on it one at a time between their awaits; `def` handlers run on its
+  blocking pool of 40 threads (anyio's thread limiter of `run_in_threadpool`). A panic
+  of either is caught at the join of its task and answered as an unexpected exception
+  (500 problem document, log lines, connection closed); the process goes on.
+- **No HTTP library.** The request head and body are parsed by `eos_http::parse`, a
+  port of what llhttp accepts as uvicorn configures it, and the connection is the state
+  machine of uvicorn's `HttpToolsProtocol` and `RequestResponseCycle`
+  (`eos_http::wire`). hyper and httparse accept and refuse other bytes than llhttp
+  (measured with the probes below: bare LF line ends, obs-fold, a space before the
+  colon, the method list, a target with a tab, `Transfer-Encoding: chunked, gzip`), and
+  uvicorn's answers (its 400 text and framing, `100 Continue` only on the first read of
+  the body, the order of answers when a later pipelined request is invalid) are written
+  by uvicorn itself, not by the parser. Reproducing them on top of hyper would mean
+  undoing most of it.
+
+### Proof
+
+- **Wire probes** (`parity/rest/wire.py`): 105 raw byte sequences, each on its own
+  connection, answers compared byte for byte with the `date` and `server` lines
+  blanked. The answers of the reference are recorded in `parity/rest/wireanswers.json`
+  (`--record`); `cargo test -p eos-http --test wire` replays them against the server in
+  process, `python -m parity.rest.wire --check --against '<command>'` against a
+  binary. All 105 match.
+- **REST cases** with the binary `eos-http-parity` (the documentation routes, every
+  operation of the reference as a stub that raises `NotImplementedError`, `/site-map`,
+  the catch-all routes, the control routes with `EOS_PARITY_CONTROL=1`):
+  `python -m parity.rest.replay 'http://127.0.0.1:{port}' a/docs --report --launch
+  'rust/target/debug/eos-http-parity --port {port}'`. `--report` names the requests
+  that match.
+- **Framework tests** (`tests/framework.rs`): the rules of Starlette that the catch-all
+  routes of EOS hide (`redirect_slashes`, the 404 of the router), on small
+  applications.
+
+### Rules of the server
+
+| Rule | Proof |
+|---|---|
+| Status line `HTTP/1.1 <code> <phrase>` (Python 3.13 `HTTPStatus`, empty phrase for an unknown code), then `date` (`email.utils.formatdate(usegmt=True)`) and `server: uvicorn`, then the headers of the response in their order, names in lower case. | every probe |
+| `connection: close` is added unless the request keeps the connection alive: HTTP/1.1 without `connection: close`, HTTP/1.0 never (also with `keep-alive`), HTTP/0.9 and 2.0 only with `connection: keep-alive`; the connection closes after the answer. | probes `connection close`, `http 1.0 keep-alive`, `http 2.0`, `http 0.9` |
+| `transfer-encoding: chunked` is added to an answer without `content-length` (not for `HEAD`, 204, 304); the body of `HEAD` is not sent, its headers are those of `GET`. | probes `head`, `head of a 404 page` |
+| A request llhttp refuses is answered `400 Bad Request` with `content-type: text/plain; charset=utf-8`, `content-length: 30`, `connection: close` and `Invalid HTTP request received.`, then closed, with that warning in the log. Refused: an unknown or lower-case method, `PRI`, the RTSP methods, `CONNECT` with an authority target, a version other than 0.9, 1.0, 1.1, 2.0 (also `1.10`, `http/1.1`), a space in or before the colon of a header name, a header without a colon, bare LF or CR, obs-fold, a control character in a value, non-ASCII, tab or DEL in the target, a target that is not `/`, `*` or an absolute URL with a path, a target over 65 535 bytes, an invalid, negative, signed, huge or repeated `content-length`, `transfer-encoding` with `content-length`, a last coding other than `chunked`, a chunk size that is not hex or has a space, chunk data without CR LF. | probes of each |
+| Accepted: `PROPFIND`, `QUERY`, `SOURCE`, `M-SEARCH`, `TRACE` (405 or the catch-all), two spaces after the method, `content-length` with spaces around it, `transfer-encoding: CHUNKED` and `gzip, chunked`, chunk extensions and trailers, latin-1 header values, 100 KB headers, 300 headers, brackets, quotes and `^` in the target, leading CR LF before a request. | probes of each |
+| Every chunk read is parsed to its end before the application runs: an invalid request later in the same data answers 400 before the answers of the requests before it, which are still run (their answers go nowhere). | probe `pipelined after garbage` |
+| Pipelined requests are answered in order; reading pauses while one is pending. After a request without keep-alive, every further byte is ignored (also garbage). | probes `pipelined`, `pipelined two gets`, `request after connection close`, `garbage after connection close` |
+| `100 Continue` is sent only when the route reads the body (an operation with a body parameter) and the request has `expect: 100-continue`, before the body is read; a route without body parameter answers without it and its body is discarded. | probes `expect continue with a body route`, `expect continue on a 405`, `expect continue, no body read` |
+| A WebSocket upgrade (the last `connection` names `upgrade`, `upgrade: websocket`) goes to `websockets` 17.1: without `Sec-WebSocket-Key` 400 `Failed to open a WebSocket connection: missing Sec-WebSocket-Key header.`, with a valid handshake 403 with an empty body (the application has no WebSocket route); `Date`, `Connection: close`, `Content-Length`, `Content-Type` in this spelling, no `server`. Another upgrade (`h2c`) is served as HTTP, then the connection takes no more bytes. | probes `upgrade websocket`, `websocket with key`, `upgrade h2c`; `websocket::tests` for the base64 check |
+| The URL of a request: the scheme from the last `x-forwarded-proto` (stripped, if `http`, `https`, `ws`, `wss`), the client from the first entry of the `x-forwarded-for` values joined; the first `host` header if it is a valid host (port 1–65535, IPv6 in brackets), else the address the server listens on; `x-forwarded-host` is ignored. The path is decoded (UTF-8 with replacement) only if it holds `%`. | probes `forwarded proto`, `forwarded host`, `two hosts`, `invalid host`, `tab and spaces around value`, `http 1.0 without host`, `percent forms` |
+| Keep-alive: an idle connection closes 5 s after its last answer; a new connection without a request has no timer. | `wire::Connection` (no probe: the probes end after 0.6 s of silence) |
+| SIGTERM or SIGINT: the server stops accepting, idle connections close, a pending answer gets `connection: close`, the process ends with 0 when its connections have ended. | by hand |
+
+### Rules of the router
+
+| Rule | Proof |
+|---|---|
+| Routes in the order of the reference: the control routes (with `EOS_PARITY_CONTROL=1`) in front, the documentation routes, the included routers (measurement, presence, profile, adaptive PV), the operations of `eos.py`, `/site-map`, the catch-all routes `/{path:path}` for `DELETE`, `GET`, `POST`, `PUT` (`eosroutes::ROUTES`). | `a/docs` |
+| First full match handles; else the first partial match answers 405 `{"detail":"Method Not Allowed"}` with `allow` of its methods (`GET, HEAD` for a documentation route); else `redirect_slashes` (307 to the URL with a trailing slash added or every one removed, if that path matches anything); else 404 `{"detail":"Not Found"}`. With the catch-all routes only paths with a newline inside reach the 404. | `a/docs`, probes `patch`, `patch of docs`, `newline inside path`, `asterisk`; `tests/framework.rs` |
+| Path patterns with Python's `re`: `[^/]+` takes a newline, `.*` does not, `$` matches before a final newline (`/v1/health%0A` is the health route). | probes `newline at the end`, `newline inside path`; `tests/framework.rs` |
+| An API route for `GET` does not take `HEAD` (405); a Starlette route does. | `a/docs` |
+| The documentation routes answer the recorded bytes of the reference (`data/`, checked against `a/docs` by `tests/docs.rs`). | `a/docs` |
+| `/`, `/eosdash...` and the other paths of the catch-all routes: `eos.py`'s `redirect` with the server settings (`eosredirect::ServerSettings`), the host trusted only if it is a loopback name, the configured host or EOSdash host, or the address of the host. | `a/docs`, `eosredirect::tests` |
+
+### Deliberate changes and the case that catches them
+
+(Filled per step, see the final report of the port.)
+
+### Left out
+
+- A head larger than 8 MiB is refused with the 400; llhttp has no limit. Bounded on
+  purpose.
+- The WebSocket checks of `websockets` beyond the key, the version and `Origin`: the
+  grammar of `Connection` and `Upgrade`, the extension and subprotocol headers, the
+  request limits of its parser (128 fields, 8 KiB lines).
+- The timing of the date header (uvicorn renews it every second, the port on every
+  answer); the cases ignore it.
+- uvicorn's flow control on writing (`pause_writing`): the port writes each answer at
+  once.

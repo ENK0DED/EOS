@@ -1,0 +1,678 @@
+//! The request parser of the reference: llhttp (httptools 0.8.0, strict mode) as uvicorn
+//! 0.54 calls it, and httptools' `parse_url`.
+//!
+//! The rules are those that `parity/rest/wire.py` measured on the reference server (each
+//! probe there names one); what no probe measured follows the grammar of llhttp and is
+//! named so in `rust/PORTING.md`. A request that llhttp refuses gets uvicorn's answer
+//! `400 Invalid HTTP request received.` and the connection is closed (`wire`).
+//!
+//! The parser works on the bytes a connection has received so far. It answers
+//! [`Parsed::Incomplete`] while what it has seen can still become a valid request, so that
+//! an invalid byte is refused as soon as it arrives, as llhttp does.
+
+/// The methods llhttp accepts in a request line (`METHODS_HTTP` of llhttp 9). `PRI` (the
+/// preface of HTTP/2) is refused by the reference (probe "pri method") and is not here.
+/// The methods of RTSP are refused (probe "rtsp method").
+const METHODS: [&str; 35] = [
+    "DELETE",
+    "GET",
+    "HEAD",
+    "POST",
+    "PUT",
+    "CONNECT",
+    "OPTIONS",
+    "TRACE",
+    "COPY",
+    "LOCK",
+    "MKCOL",
+    "MOVE",
+    "PROPFIND",
+    "PROPPATCH",
+    "SEARCH",
+    "UNLOCK",
+    "BIND",
+    "REBIND",
+    "UNBIND",
+    "ACL",
+    "REPORT",
+    "MKACTIVITY",
+    "CHECKOUT",
+    "MERGE",
+    "M-SEARCH",
+    "NOTIFY",
+    "SUBSCRIBE",
+    "UNSUBSCRIBE",
+    "PATCH",
+    "PURGE",
+    "MKCALENDAR",
+    "LINK",
+    "UNLINK",
+    "SOURCE",
+    "QUERY",
+];
+
+/// The most bytes of a request head the port reads. The reference has no bound (llhttp
+/// without a header limit: probes "long header", "many headers"); the port refuses a
+/// longer head as malformed, so that a client cannot fill the memory of the process.
+pub const MAX_HEAD: usize = 8 << 20;
+
+/// The longest request target. httptools' `parse_url` keeps offsets in 16 bits and
+/// fails for a longer URL (probe "long path", 70 000 bytes).
+pub const MAX_TARGET: usize = 65_535;
+
+/// How the body of a request is framed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Framing {
+    /// No body.
+    None,
+    /// `content-length` bytes.
+    Length(u64),
+    /// `transfer-encoding: chunked`.
+    Chunked,
+}
+
+/// A request head as llhttp hands it to uvicorn.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Head {
+    /// The method, as sent (upper case).
+    pub method: String,
+    /// The request target, as sent.
+    pub target: Vec<u8>,
+    /// The HTTP version: `(1, 1)`, `(1, 0)`, `(0, 9)` (also a request line without a
+    /// version) or `(2, 0)`.
+    pub version: (u8, u8),
+    /// The header fields in their order, names in lower case (uvicorn's `on_header`),
+    /// values without leading white space.
+    pub headers: Vec<(Vec<u8>, Vec<u8>)>,
+    /// The framing of the body.
+    pub framing: Framing,
+    /// `connection` names `upgrade` and an `upgrade` field is present (llhttp's
+    /// `should_upgrade`).
+    pub upgrade: bool,
+}
+
+impl Head {
+    /// uvicorn's `scope["http_version"]`.
+    pub fn http_version(&self) -> String {
+        format!("{}.{}", self.version.0, self.version.1)
+    }
+
+    /// `keep_alive` of uvicorn: not HTTP/1.0, and llhttp's `should_keep_alive`
+    /// (HTTP/1.1 unless `connection: close`; other versions only with
+    /// `connection: keep-alive`).
+    pub fn keep_alive(&self) -> bool {
+        if self.version == (1, 0) {
+            return false;
+        }
+        let tokens = self.connection_tokens();
+        if self.version.0 > 0 && self.version.1 > 0 {
+            !tokens.iter().any(|token| token == b"close")
+        } else {
+            tokens.iter().any(|token| token == b"keep-alive")
+        }
+    }
+
+    /// The tokens of every `connection` field, lower case.
+    fn connection_tokens(&self) -> Vec<Vec<u8>> {
+        let mut tokens = Vec::new();
+        for (name, value) in &self.headers {
+            if name == b"connection" {
+                for token in value.split(|&byte| byte == b',') {
+                    tokens.push(trim_ows(token).to_ascii_lowercase());
+                }
+            }
+        }
+        tokens
+    }
+
+    /// uvicorn's `expect_100_continue`: a field `expect: 100-continue` (any case).
+    pub fn expect_continue(&self) -> bool {
+        self.headers
+            .iter()
+            .any(|(name, value)| name == b"expect" && value.eq_ignore_ascii_case(b"100-continue"))
+    }
+
+    /// uvicorn's `_get_upgrade`: the `upgrade` value in lower case if the last
+    /// `connection` field names `upgrade`.
+    pub fn upgrade_protocol(&self) -> Option<Vec<u8>> {
+        let mut connection: Vec<Vec<u8>> = Vec::new();
+        let mut upgrade = None;
+        for (name, value) in &self.headers {
+            if name == b"connection" {
+                connection = value
+                    .split(|&byte| byte == b',')
+                    .map(|token| python_strip(&token.to_ascii_lowercase()).to_vec())
+                    .collect();
+            }
+            if name == b"upgrade" {
+                upgrade = Some(value.to_ascii_lowercase());
+            }
+        }
+        if connection.iter().any(|token| token == b"upgrade") {
+            upgrade
+        } else {
+            None
+        }
+    }
+
+    /// The first value of a field (names in lower case).
+    pub fn header(&self, name: &[u8]) -> Option<&[u8]> {
+        self.headers
+            .iter()
+            .find(|(found, _)| found == name)
+            .map(|(_, value)| value.as_slice())
+    }
+}
+
+/// `bytes.strip()`: ASCII white space at both ends.
+fn python_strip(data: &[u8]) -> &[u8] {
+    let is_space = |byte: &u8| matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
+    let start = data
+        .iter()
+        .position(|byte| !is_space(byte))
+        .unwrap_or(data.len());
+    let end = data
+        .iter()
+        .rposition(|byte| !is_space(byte))
+        .map_or(start, |end| end + 1);
+    &data[start..end]
+}
+
+/// Space and tab at both ends.
+fn trim_ows(data: &[u8]) -> &[u8] {
+    let is_ows = |byte: &u8| matches!(byte, b' ' | b'\t');
+    let start = data
+        .iter()
+        .position(|byte| !is_ows(byte))
+        .unwrap_or(data.len());
+    let end = data
+        .iter()
+        .rposition(|byte| !is_ows(byte))
+        .map_or(start, |end| end + 1);
+    &data[start..end]
+}
+
+/// The outcome of parsing from the start of a buffer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Parsed<T> {
+    /// What was received is a valid beginning; more bytes are needed.
+    Incomplete,
+    /// llhttp refuses the bytes.
+    Invalid,
+    /// Complete, with the number of bytes it took.
+    Complete(T, usize),
+}
+
+/// A `tchar` of RFC 9110: the characters of a header name.
+fn is_token(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte)
+}
+
+/// A byte of a header value: tab, space, visible ASCII and obs-text; every other control
+/// byte is refused (probe "control in value").
+fn is_value_byte(byte: u8) -> bool {
+    byte == b'\t' || byte == b' ' || (0x21..=0x7e).contains(&byte) || byte >= 0x80
+}
+
+/// A byte of a request target (probes "tab in url", "DEL in url", "non-ASCII in path",
+/// "brackets and quotes in url").
+fn is_target_byte(byte: u8) -> bool {
+    (0x21..=0x7e).contains(&byte)
+}
+
+struct Cursor<'a> {
+    data: &'a [u8],
+    at: usize,
+}
+
+/// `Err(true)`: the data ended (incomplete), `Err(false)`: invalid.
+type Step<T> = Result<T, bool>;
+
+impl Cursor<'_> {
+    fn peek(&self) -> Step<u8> {
+        self.data.get(self.at).copied().ok_or(true)
+    }
+
+    fn next(&mut self) -> Step<u8> {
+        let byte = self.peek()?;
+        self.at += 1;
+        Ok(byte)
+    }
+
+    fn expect(&mut self, wanted: u8) -> Step<()> {
+        if self.next()? == wanted {
+            Ok(())
+        } else {
+            Err(false)
+        }
+    }
+
+    /// A line end: CR LF. A bare LF or a CR without LF is invalid (probes "bare LF",
+    /// "bare CR", "bare LF after headers").
+    fn crlf(&mut self) -> Step<()> {
+        self.expect(b'\r')?;
+        self.expect(b'\n')
+    }
+}
+
+/// Parse a request head from the start of `data`.
+pub fn parse_head(data: &[u8]) -> Parsed<Head> {
+    let mut cursor = Cursor { data, at: 0 };
+    let result = head(&mut cursor);
+    match result {
+        Ok(head) => Parsed::Complete(head, cursor.at),
+        Err(true) if data.len() <= MAX_HEAD => Parsed::Incomplete,
+        Err(_) => Parsed::Invalid,
+    }
+}
+
+fn head(cursor: &mut Cursor<'_>) -> Step<Head> {
+    // Empty lines before the request line are skipped (probe "only CRLF before request").
+    while matches!(cursor.peek()?, b'\r' | b'\n') {
+        cursor.at += 1;
+    }
+    let method = method(cursor)?;
+    // One or more spaces (probe "two spaces after method").
+    cursor.expect(b' ')?;
+    while cursor.peek()? == b' ' {
+        cursor.at += 1;
+    }
+    let start = cursor.at;
+    while is_target_byte(cursor.peek()?) {
+        cursor.at += 1;
+        if cursor.at - start > MAX_HEAD {
+            return Err(false);
+        }
+    }
+    let target = cursor.data[start..cursor.at].to_vec();
+    if target.is_empty() {
+        return Err(false);
+    }
+    let version = match cursor.peek()? {
+        b' ' => {
+            while cursor.peek()? == b' ' {
+                cursor.at += 1;
+            }
+            let version = version(cursor)?;
+            cursor.crlf()?;
+            version
+        }
+        // A request line without a version is HTTP/0.9 (probe "no version").
+        b'\r' => {
+            cursor.crlf()?;
+            (0, 9)
+        }
+        _ => return Err(false),
+    };
+    let headers = headers(cursor)?;
+    let framing = framing(&headers).ok_or(false)?;
+    let mut head = Head {
+        method,
+        target,
+        version,
+        headers,
+        framing,
+        upgrade: false,
+    };
+    let has_upgrade = head.headers.iter().any(|(name, _)| name == b"upgrade");
+    head.upgrade = has_upgrade
+        && head
+            .connection_tokens()
+            .iter()
+            .any(|token| token == b"upgrade");
+    Ok(head)
+}
+
+fn method(cursor: &mut Cursor<'_>) -> Step<String> {
+    let start = cursor.at;
+    loop {
+        let byte = cursor.peek()?;
+        if byte == b' ' {
+            break;
+        }
+        cursor.at += 1;
+        let prefix = &cursor.data[start..cursor.at];
+        if !METHODS
+            .iter()
+            .any(|method| method.as_bytes().starts_with(prefix))
+        {
+            return Err(false);
+        }
+    }
+    let name = &cursor.data[start..cursor.at];
+    METHODS
+        .iter()
+        .find(|method| method.as_bytes() == name)
+        .map(|method| (*method).to_owned())
+        .ok_or(false)
+}
+
+/// `HTTP/<digit>.<digit>` with the versions llhttp accepts (probes "http 0.9", "http 2.0";
+/// "http 1.2", "http 3.0", "http 1.10" and "lower case http" are refused).
+fn version(cursor: &mut Cursor<'_>) -> Step<(u8, u8)> {
+    for &wanted in b"HTTP/" {
+        cursor.expect(wanted)?;
+    }
+    let major = cursor.next()?;
+    cursor.expect(b'.')?;
+    let minor = cursor.next()?;
+    if !major.is_ascii_digit() || !minor.is_ascii_digit() {
+        return Err(false);
+    }
+    let version = (major - b'0', minor - b'0');
+    if matches!(version, (0, 9) | (1, 0) | (1, 1) | (2, 0)) {
+        Ok(version)
+    } else {
+        Err(false)
+    }
+}
+
+fn headers(cursor: &mut Cursor<'_>) -> Step<Vec<(Vec<u8>, Vec<u8>)>> {
+    let mut headers = Vec::new();
+    loop {
+        let first = cursor.peek()?;
+        if first == b'\r' {
+            cursor.crlf()?;
+            return Ok(headers);
+        }
+        let start = cursor.at;
+        while is_token(cursor.peek()?) {
+            cursor.at += 1;
+        }
+        let name = cursor.data[start..cursor.at].to_ascii_lowercase();
+        // No name, a space before the colon, a line without a colon or a continuation
+        // line (obs-fold) is refused.
+        if name.is_empty() {
+            return Err(false);
+        }
+        cursor.expect(b':')?;
+        while matches!(cursor.peek()?, b' ' | b'\t') {
+            cursor.at += 1;
+        }
+        let start = cursor.at;
+        loop {
+            let byte = cursor.peek()?;
+            if byte == b'\r' {
+                break;
+            }
+            if !is_value_byte(byte) {
+                return Err(false);
+            }
+            cursor.at += 1;
+        }
+        let value = cursor.data[start..cursor.at].to_vec();
+        cursor.crlf()?;
+        headers.push((name, value));
+    }
+}
+
+/// The framing of the body from the fields, `None` where llhttp refuses them: a
+/// `content-length` twice, one that is not digits with optional white space after
+/// them (probes "content-length plus", "negative content-length", "content-length huge",
+/// "two content-lengths"), `transfer-encoding` together with `content-length`
+/// (probe "chunked and content-length"), a `transfer-encoding` whose last coding is not
+/// `chunked` (probes "gzip transfer-encoding", "chunked then gzip").
+fn framing(headers: &[(Vec<u8>, Vec<u8>)]) -> Option<Framing> {
+    let mut length: Option<u64> = None;
+    let mut chunked: Option<bool> = None;
+    for (name, value) in headers {
+        if name == b"content-length" {
+            if length.is_some() {
+                return None;
+            }
+            let digits = value
+                .iter()
+                .take_while(|byte| byte.is_ascii_digit())
+                .count();
+            if digits == 0
+                || !value[digits..]
+                    .iter()
+                    .all(|&byte| byte == b' ' || byte == b'\t')
+            {
+                return None;
+            }
+            let mut number: u64 = 0;
+            for &byte in &value[..digits] {
+                number = number
+                    .checked_mul(10)?
+                    .checked_add(u64::from(byte - b'0'))?;
+            }
+            length = Some(number);
+        } else if name == b"transfer-encoding" {
+            let last = value.split(|&byte| byte == b',').next_back().map(trim_ows);
+            chunked = Some(last.is_some_and(|coding| coding.eq_ignore_ascii_case(b"chunked")));
+        }
+    }
+    match (chunked, length) {
+        (Some(_), Some(_)) | (Some(false), None) => None,
+        (Some(true), None) => Some(Framing::Chunked),
+        (None, Some(length)) => Some(Framing::Length(length)),
+        (None, None) => Some(Framing::None),
+    }
+}
+
+/// The state of a body being read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BodyState {
+    /// `n` more bytes of a body of known length.
+    Length(u64),
+    /// Before the size line of a chunk.
+    ChunkSize,
+    /// `n` more bytes of the data of a chunk.
+    ChunkData(u64),
+    /// The CR LF after the data of a chunk.
+    ChunkEnd,
+    /// The trailer fields after the last chunk.
+    Trailers,
+    /// The body is complete.
+    Done,
+}
+
+impl BodyState {
+    /// The state at the start of a body.
+    pub fn new(framing: Framing) -> Self {
+        match framing {
+            Framing::None | Framing::Length(0) => Self::Done,
+            Framing::Length(length) => Self::Length(length),
+            Framing::Chunked => Self::ChunkSize,
+        }
+    }
+}
+
+/// Read as much of a body as `data` holds: the body bytes go to `out`. Returns the number
+/// of bytes of `data` used, `None` for a body llhttp refuses (probes "bad chunk size",
+/// "chunk size with space", "chunk without CRLF after data").
+pub fn read_body(state: &mut BodyState, data: &[u8], out: &mut Vec<u8>) -> Option<usize> {
+    let mut used = 0;
+    loop {
+        let rest = &data[used..];
+        match state {
+            BodyState::Done => return Some(used),
+            BodyState::Length(left) => {
+                let take = usize::try_from(*left).map_or(rest.len(), |left| left.min(rest.len()));
+                out.extend_from_slice(&rest[..take]);
+                used += take;
+                *left -= take as u64;
+                if *left == 0 {
+                    *state = BodyState::Done;
+                }
+                return Some(used);
+            }
+            BodyState::ChunkData(left) => {
+                let take = usize::try_from(*left).map_or(rest.len(), |left| left.min(rest.len()));
+                out.extend_from_slice(&rest[..take]);
+                used += take;
+                *left -= take as u64;
+                if *left > 0 {
+                    return Some(used);
+                }
+                *state = BodyState::ChunkEnd;
+            }
+            BodyState::ChunkEnd => match rest {
+                [] | [b'\r'] => return Some(used),
+                [b'\r', b'\n', ..] => {
+                    used += 2;
+                    *state = BodyState::ChunkSize;
+                }
+                _ => return None,
+            },
+            BodyState::ChunkSize => match chunk_size(rest) {
+                Parsed::Incomplete => return Some(used),
+                Parsed::Invalid => return None,
+                Parsed::Complete(size, taken) => {
+                    used += taken;
+                    *state = if size == 0 {
+                        BodyState::Trailers
+                    } else {
+                        BodyState::ChunkData(size)
+                    };
+                }
+            },
+            BodyState::Trailers => {
+                let mut cursor = Cursor { data: rest, at: 0 };
+                match headers(&mut cursor) {
+                    Ok(_) => {
+                        used += cursor.at;
+                        *state = BodyState::Done;
+                    }
+                    Err(true) => return Some(used),
+                    Err(false) => return None,
+                }
+            }
+        }
+    }
+}
+
+/// A chunk size line: hex digits, an optional extension after `;`, CR LF.
+fn chunk_size(data: &[u8]) -> Parsed<u64> {
+    let mut cursor = Cursor { data, at: 0 };
+    let mut size: u64 = 0;
+    let mut digits = 0;
+    let result: Step<u64> = (|| {
+        loop {
+            let byte = cursor.peek()?;
+            let Some(value) = (byte as char).to_digit(16) else {
+                break;
+            };
+            size = size
+                .checked_mul(16)
+                .and_then(|size| size.checked_add(u64::from(value)))
+                .ok_or(false)?;
+            digits += 1;
+            cursor.at += 1;
+        }
+        if digits == 0 {
+            return Err(false);
+        }
+        if cursor.peek()? == b';' {
+            while cursor.peek()? != b'\r' {
+                let byte = cursor.next()?;
+                if !is_value_byte(byte) {
+                    return Err(false);
+                }
+            }
+        }
+        cursor.crlf()?;
+        Ok(size)
+    })();
+    match result {
+        Ok(size) => Parsed::Complete(size, cursor.at),
+        Err(true) => Parsed::Incomplete,
+        Err(false) => Parsed::Invalid,
+    }
+}
+
+/// Whether the bytes after a request head are a valid beginning: the rest of its body
+/// and the requests sent after it on the connection. llhttp parses every byte uvicorn
+/// received before the application runs, so an invalid request later in the same data
+/// is answered with the 400 before the earlier request (probe "pipelined after garbage").
+pub fn valid_ahead(state: &BodyState, data: &[u8]) -> bool {
+    let mut state = state.clone();
+    let mut sink = Vec::new();
+    let mut at = 0;
+    loop {
+        let Some(used) = read_body(&mut state, &data[at..], &mut sink) else {
+            return false;
+        };
+        sink.clear();
+        at += used;
+        if state != BodyState::Done || at >= data.len() {
+            return true;
+        }
+        match parse_head(&data[at..]) {
+            Parsed::Incomplete => return true,
+            Parsed::Invalid => return false,
+            Parsed::Complete(head, used) => {
+                at += used;
+                state = BodyState::new(head.framing);
+            }
+        }
+    }
+}
+
+/// The parts of a request target that uvicorn reads from httptools' `parse_url`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Target {
+    /// The path (`raw_path`), ASCII.
+    pub path: Vec<u8>,
+    /// The query without `?`, empty if none.
+    pub query: Vec<u8>,
+}
+
+/// httptools' `parse_url` (http-parser's `http_parser_parse_url`): an origin form
+/// (`/path?query#fragment`, also `*`) or an absolute form (`scheme://authority/path...`,
+/// whose authority uvicorn ignores, probes "absolute form", "absolute with userinfo").
+/// `None` where it fails: another first character (probe "empty path"), an absolute form
+/// without a path (probe "absolute without path").
+pub fn parse_target(target: &[u8]) -> Option<Target> {
+    if target.len() > MAX_TARGET {
+        return None;
+    }
+    let rest = match target.first()? {
+        b'/' | b'*' => target,
+        first if first.is_ascii_alphabetic() => {
+            let scheme = target
+                .iter()
+                .take_while(|byte| byte.is_ascii_alphabetic())
+                .count();
+            let after = target[scheme..].strip_prefix(b"://")?;
+            let authority = after
+                .iter()
+                .position(|byte| matches!(byte, b'/' | b'?' | b'#'))
+                .unwrap_or(after.len());
+            if authority == 0
+                || !after[..authority]
+                    .iter()
+                    .all(|&byte| is_authority_byte(byte))
+            {
+                return None;
+            }
+            let path = &after[authority..];
+            if !path.starts_with(b"/") {
+                return None;
+            }
+            path
+        }
+        _ => return None,
+    };
+    let end = rest
+        .iter()
+        .position(|&byte| byte == b'#')
+        .unwrap_or(rest.len());
+    let rest = &rest[..end];
+    Some(match rest.iter().position(|&byte| byte == b'?') {
+        Some(question) => Target {
+            path: rest[..question].to_vec(),
+            query: rest[question + 1..].to_vec(),
+        },
+        None => Target {
+            path: rest.to_vec(),
+            query: Vec::new(),
+        },
+    })
+}
+
+/// A byte of the authority of an absolute target in http-parser.
+fn is_authority_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || b"-._~!$&'()*+,;=%:@[]".contains(&byte)
+}

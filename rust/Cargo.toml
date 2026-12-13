@@ -62,6 +62,7 @@ eos-weather = { path = "crates/eos-weather" }
 eos-pvfeed = { path = "crates/eos-pvfeed" }
 eos-loadfeed = { path = "crates/eos-loadfeed" }
 eos-pvadapt = { path = "crates/eos-pvadapt" }
+eos-http = { path = "crates/eos-http" }
 
 base64 = "0.22"
 cc = "1"
@@ -83,6 +84,9 @@ geometry-rs = "=0.5.1"
 rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 webpki-roots = "=1.0.11"
 rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "crypto"] }
+# The server of eos-http: its event loop, sockets, timers and signals (rust/PORTING.md,
+# "The HTTP layer").
+tokio = { version = "=1.48.0", default-features = false, features = ["rt", "rt-multi-thread", "net", "io-util", "time", "sync", "signal", "macros"] }
 
 # Warnings are errors: a crate inherits these with `[lints] workspace = true`.
 [workspace.lints.rust]

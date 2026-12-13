@@ -1,0 +1,28 @@
+[package]
+name = "eos-http"
+description = "The HTTP layer of the EOS server: uvicorn, Starlette and FastAPI as the reference uses them, error.py, the retention manager, the CLI and the health check."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+eos-coremodel.workspace = true
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+eos-time.workspace = true
+num-bigint.workspace = true
+# The async runtime of the server: one thread for the event loop (asyncio), a pool for
+# the synchronous handlers (anyio's thread pool), sockets, timers and signals.
+tokio.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+base64.workspace = true
+miniz_oxide.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
