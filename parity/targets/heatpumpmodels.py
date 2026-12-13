@@ -14,6 +14,7 @@ which the Rust values cannot express.
 """
 
 import json
+import typing
 from typing import Any
 
 import numpy as np
@@ -222,6 +223,11 @@ def dump(model: str, data: Any) -> dict[str, Any]:
 def describe(model: str) -> dict[str, Any]:
     """Return the field descriptions of the model named ``model`` and its configuration."""
     return describe_class(MODELS[model])
+
+
+def preset_ids() -> list[str]:
+    """Return the values of the ``HeatPumpPresetId`` literal, in their order."""
+    return list(typing.get_args(hp.HeatPumpPresetId))
 
 
 def startup_modelled(data: Any) -> bool:
@@ -976,6 +982,17 @@ def _describe_case() -> Case:
     return case
 
 
+def _preset_ids_case() -> Case:
+    """Return the case of ``preset_ids``: the ordered values of ``HeatPumpPresetId``."""
+    case = Case(
+        "heatpump/models/preset_ids",
+        preset_ids,
+        "typing.get_args(HeatPumpPresetId) in order, which the Rust Literal declares.",
+    )
+    case.call("HeatPumpPresetId")
+    return case
+
+
 def _startup_case() -> Case:
     """Return the case of ``startup_modelled``."""
     case = Case(
@@ -1017,5 +1034,6 @@ def record() -> list[Case]:
         _hash_case(),
         _dump_case(),
         _describe_case(),
+        _preset_ids_case(),
         _startup_case(),
     ]

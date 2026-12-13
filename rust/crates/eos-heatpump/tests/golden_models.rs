@@ -11,6 +11,7 @@ use eos_heatpump::heatpump::classes;
 use eos_heatpump::heatpump::{FromInstance, HeatPumpElectricalSettings};
 use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_pydantic::model;
+use eos_pydantic::schema::Type;
 use eos_pydantic::value::{Value, py_eq};
 
 fn str_arg<'a>(call: &'a eos_parity::Call, name: &str) -> Result<&'a str, Error> {
@@ -218,6 +219,27 @@ fn declarations_match_the_field_descriptions() -> Result<(), Error> {
     for call in &Case::load("heatpump/models/describe")?.calls {
         let class = registry().model(str_arg(call, "model")?);
         report.add(call.compare_result(common::describe::description(class)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// The values of the `HeatPumpPresetId` literal, in their order.
+#[test]
+fn preset_ids() -> Result<(), Error> {
+    let mut report = Report::new();
+    let Type::Literal(values) = classes::heat_pump_preset_id() else {
+        panic!("HeatPumpPresetId is a Literal");
+    };
+    let ids: Vec<Golden> = values
+        .iter()
+        .map(|value| match value {
+            Value::Str(id) => Golden::Str(id.clone()),
+            other => panic!("a str literal, not {other:?}"),
+        })
+        .collect();
+    for call in &Case::load("heatpump/models/preset_ids")?.calls {
+        report.add(call.compare_result(Golden::List(ids.clone())));
     }
     report.finish();
     Ok(())
